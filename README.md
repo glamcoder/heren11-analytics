@@ -1,0 +1,2 @@
+# Nevobo data
+Official RSS snapshots for Spaarnestad HS11 and Regio West H2C. Run Sync Nevobo manually from Actions or wait for the six-hour schedule. No external credentials or Cloudflare dependency. Read data/*.json for lossless XML-tree representations and raw/*.xml for original feeds. metadata.json records last successful retrieval. Failed runs do not commit. The pool fixtures URL is provisional until the first successful fetch. JSON is structural, not a verified match-specific schema; do not infer missing scores. All times in metadata are UTC.
