@@ -2,7 +2,7 @@ name: Sync Nevobo
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 2 * * *'
+    - cron: '10 0 * * *'
 permissions:
   contents: write
 concurrency:
