@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "id": 10,
+  "status": "finished",
+  "home": {
+    "name": "Spaarnestad HS 11",
+    "short": "Spaarnestad",
+    "town": "Haarlem"
+  },
+  "guest": {
+    "name": "VVM'63 HS 1",
+    "short": "VVM'63",
+    "town": "Monnickendam"
+  },
+  "start": "2026-10-02T19:10:06.833Z",
+  "end": "2026-10-02T20:41:54.458Z",
+  "setsWon": [
+    1,
+    3
+  ],
+  "winner": "guest",
+  "points": [
+    83,
+    96
+  ],
+  "sets": [
+    {
+      "number": 1,
+      "start": "2026-10-02T19:10:06.833Z",
+      "end": "2026-10-02T19:28:21.18Z",
+      "durationMs": 1094346,
+      "score": [
+        16,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 2,
+      "start": "2026-10-02T19:30:47.533Z",
+      "end": "2026-10-02T19:52:07.981Z",
+      "durationMs": 1280447,
+      "score": [
+        23,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 3,
+      "start": "2026-10-02T19:54:23.22Z",
+      "end": "2026-10-02T20:19:47.341Z",
+      "durationMs": 1524120,
+      "score": [
+        25,
+        21
+      ],
+      "winner": "home",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 4,
+      "start": "2026-10-02T20:21:58.18Z",
+      "end": "2026-10-02T20:41:47.674Z",
+      "durationMs": 1189493,
+      "score": [
+        19,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    }
+  ]
+}

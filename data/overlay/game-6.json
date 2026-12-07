@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "id": 6,
+  "status": "finished",
+  "home": {
+    "name": "Kroefi HS 1",
+    "short": "Kroefi",
+    "town": "Krommenie"
+  },
+  "guest": {
+    "name": "Croonenburg HS 3",
+    "short": "Croonenburg",
+    "town": "Castricum"
+  },
+  "start": "2026-03-22T21:38:02.461Z",
+  "end": "2026-03-22T21:43:25.675Z",
+  "setsWon": [
+    1,
+    3
+  ],
+  "winner": "guest",
+  "points": [
+    31,
+    77
+  ],
+  "sets": [
+    {
+      "number": 1,
+      "start": "2026-03-22T21:38:02.461Z",
+      "end": "2026-03-22T21:39:51.2Z",
+      "durationMs": 108738,
+      "score": [
+        2,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 2,
+      "start": "2026-03-22T21:39:52.575Z",
+      "end": "2026-03-22T21:41:31.484Z",
+      "durationMs": 98908,
+      "score": [
+        1,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 3,
+      "start": "2026-03-22T21:41:32.899Z",
+      "end": "2026-03-22T21:42:16.46Z",
+      "durationMs": 43560,
+      "score": [
+        3,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 4,
+      "start": "2026-03-22T21:42:30.46Z",
+      "end": "2026-03-22T21:43:18.991Z",
+      "durationMs": 48530,
+      "score": [
+        25,
+        2
+      ],
+      "winner": "home",
+      "history": "none",
+      "events": []
+    }
+  ]
+}
