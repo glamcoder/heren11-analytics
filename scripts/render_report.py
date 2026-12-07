@@ -20,7 +20,7 @@ def render(folder):
     import datetime as dt
     y,w,_=dt.date.fromisoformat(metrics["cutoff_exclusive"]).isocalendar()
     if analysis["week"]!=f"{y}-W{w:02}": raise ValueError("Snapshot week mismatch")
-    fingerprint=hashlib.sha256(b"".join(Path(p).read_bytes() for p in [folder/"metrics.json",folder/"analysis.json","templates/report.css","scripts/render_report.py"])).hexdigest()
+    fingerprint=hashlib.sha256(b"".join(Path(p).read_bytes() for p in [folder/"metrics.json",folder/"analysis.json","templates/report.css","scripts/render_report.py","schemas/analysis.schema.json"])).hexdigest()
     marker=folder/"render.json"
     if marker.exists() and json.loads(marker.read_text()).get("sha256")==fingerprint and all((folder/n).exists() for n in ("report.pdf","report.md")): return
     e=lambda x:escape(str(x))
@@ -66,7 +66,20 @@ def render(folder):
         md.append(f"- {label} — {m.get('venue','Venue unavailable')}")
     if not metrics.get("fixtures"): html.append("<p>No fixtures supplied for this report week.</p>")
     html.append("</section>")
-    for section in analysis["sections"]:
+    if analysis.get("editorial_version")==2:
+        if set(analysis["opponents"])!=set(metrics["difficulty"]):
+            raise ValueError("Opponent assessments must cover every opponent")
+        expected={m["url"] for m in metrics.get("fixtures",[]) if TEAM in (m.get("home"),m.get("away"))}
+        actual=[b["fixture_url"] for b in analysis["briefings"]]
+        if set(actual)!=expected or len(actual)!=len(expected):
+            raise ValueError("Briefings must cover each HS11 fixture exactly once")
+        editorial=[{"title":"Executive conclusions","paragraphs":analysis["executive_conclusions"]}]
+        editorial+= [{"title":"Opponent assessments","paragraphs":[f"{t} · confidence {v['confidence']}: {v['assessment']} Evidence: {'; '.join(v['evidence'])}" for t,v in sorted(analysis["opponents"].items())]}]
+        editorial+= [{"title":"Match briefing: "+b["opponent"],"paragraphs":[b["assessment"]]+b["priorities"]} for b in analysis["briefings"]]
+        editorial+= [{"title":"Evidence limitations","paragraphs":analysis["limitations"]}]
+    else:
+        editorial=[]
+    for section in analysis["sections"]+editorial:
         html.append(f'<section class="page"><div class="kicker">ANALYST INTELLIGENCE</div><h2>{e(section["title"])}</h2>')
         md+=["",f"## {section['title']}",""]
         for p in section["paragraphs"]:
