@@ -1,0 +1,85 @@
+# HS11 Weekly Championship Intelligence — 2026-W50
+
+Source revision: b7ad2c50c4678d32db50b6c28e3354b7fbcf91cb
+
+## Executive metrics
+
+- Position: 8
+- Points: 16
+- Points per match: 2.2857
+- Rally differential: -9
+- Match record: 3–4
+- Set record: 14–16
+
+## Championship standings
+
+| # | Team | MP | Pts | W–L | Sets | Rally Δ | PPM | Move | Form |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Zaanstad HS 6 | 8 | 37 | 8–0 | 29–3 | 216 | 4.625 | 0 | W W W W W |
+| 2 | The Setfighters HS 1 | 6 | 22 | 5–1 | 17–7 | 109 | 3.6667 | 0 | W W W W W |
+| 3 | vc De Where HS 4 | 8 | 22 | 4–4 | 19–15 | -1 | 2.75 | 0 | W W L W W |
+| 4 | Croonenburg HS 2 | 9 | 21 | 4–5 | 18–20 | -16 | 2.3333 | 1 | W L L L W |
+| 5 | MOVE HS 3 | 7 | 19 | 4–3 | 16–14 | 40 | 2.7143 | -1 | W L W L W |
+| 6 | VVM'63 HS 1 | 8 | 19 | 4–4 | 17–19 | -28 | 2.375 | 2 | L L W L W |
+| 7 | vc De Where HS 3 | 8 | 17 | 4–4 | 16–21 | -34 | 2.125 | -1 | W L W L L |
+| 8 | Spaarnestad HS 11 | 7 | 16 | 3–4 | 14–16 | -9 | 2.2857 | -1 | W L L W L |
+| 9 | vv Jonas HS 4 | 8 | 9 | 1–7 | 9–25 | -115 | 1.125 | 0 | L L L L L |
+| 10 | Spaarnestad HS 8 | 7 | 8 | 1–6 | 8–23 | -162 | 1.1429 | 0 | L L L L W |
+
+## Opponent challenge index
+
+| Opponent | Score | Weekly delta |
+|---|---:|---:|
+| Zaanstad HS 6 | 9.00 | 0 |
+| The Setfighters HS 1 | 7.49 | 0 |
+| vc De Where HS 4 | 6.04 | 0 |
+| MOVE HS 3 | 5.78 | 0 |
+| Croonenburg HS 2 | 5.56 | 0.44 |
+| VVM'63 HS 1 | 5.47 | 0.35 |
+| vc De Where HS 3 | 4.90 | 0 |
+| vv Jonas HS 4 | 3.28 | 0.01 |
+| Spaarnestad HS 8 | 2.74 | 0 |
+
+## Weekly championship assessment
+
+Croonenburg and VVM gained four championship points each, moving ahead of nearby rivals. HS11 dropped one position despite collecting a set point. The middle of the table remains compressed; games in hand make raw position an incomplete measure of strength.
+
+Zaanstad remains the clear leader. Setfighters has played fewer matches and is the strongest challenger on points per match. MOVE and De Where HS4 remain credible mid-table threats.
+
+
+## Latest league results
+
+4 December: Spaarnestad HS11 1–3 Croonenburg HS2 (21–25, 19–25, 25–21, 9–25). The fourth set contributed 16 of the 22-point rally deficit.
+
+4 December: Jonas HS4 1–3 VVM’63 HS1 (24–26, 25–12, 23–25, 17–25). Jonas won more rallies overall, illustrating why aggregate rally margin alone does not determine championship points.
+
+
+## HS11 performance and match review
+
+The team remains close to parity in aggregate rally scoring but has lost more matches than it has won. The sweep of HS8 masks a negative rally balance against the other opponents. The priority is to convert competitive sets into set wins and avoid large late-match deficits.
+
+Scoreboard game 16 confirms the official set scores and a match duration of 85 minutes 44 seconds. Point-by-point events are absent, so scoring runs, lead changes and causes of the fourth-set defeat cannot be established. Historical game 13 has conflicting set scores and should not be combined with official rally totals.
+
+
+## Opponent scouting
+
+Zaanstad and Setfighters are the leading challenges. De Where HS4 and MOVE combine stronger season results with competitive recent performance. Croonenburg’s rating rose after the direct meeting; VVM also improved after its win. De Where HS3 remains a competitive matchup despite a lower model rating.
+
+Jonas and HS8 have the lowest calculated scores, but neither should be treated as an automatic win. HS8 is a newly formed young team. The model is uncalibrated and does not measure individual players, rotations or tactical strengths.
+
+
+## Friday rematch: Croonenburg HS2
+
+11 December, 21:15 CET, De Bloemen, De Bloemen 71, Castricum. Target: at least three championship points. The previous meeting showed HS11 can win a set but must sustain its level across the match.
+
+Serve with controlled pressure and observe which receivers struggle rather than assuming a weak rotation. Prioritize stable first contact, high-percentage attacks from the right side, deep placement and block-outs. Reset immediately after consecutive conceded points; use timeouts and simple communication to interrupt deteriorating play.
+
+These are tactical recommendations, not observed opponent-specific weaknesses.
+
+
+## Championship outlook
+
+Friday 11 December: MOVE–VVM 20:45; HS8–Zaanstad 21:00; Croonenburg–HS11 and Setfighters–De Where HS4 both 21:15. The MOVE–VVM match directly affects the mid-table race. HS11 hosts MOVE on 18 December at 19:15.
+
+Source: Nevobo normalized results and reconstructed Week 50 analytics, verified in successful workflow run 10 on 7 December at 14:07 CET. Historical ranking tie order is provisional.
+
