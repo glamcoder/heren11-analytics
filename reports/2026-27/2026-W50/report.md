@@ -40,6 +40,40 @@ Source revision: b7ad2c50c4678d32db50b6c28e3354b7fbcf91cb
 | vv Jonas HS 4 | 3.28 | 0.01 |
 | Spaarnestad HS 8 | 2.74 | 0 |
 
+## Competitive landscape
+
+| Team | PPM | Rally differential |
+|---|---:|---:|
+| Zaanstad HS 6 | 4.62 | +216 |
+| The Setfighters HS 1 | 3.67 | +109 |
+| vc De Where HS 4 | 2.75 | -1 |
+| MOVE HS 3 | 2.71 | +40 |
+| VVM'63 HS 1 | 2.38 | -28 |
+| Croonenburg HS 2 | 2.33 | -16 |
+| Spaarnestad HS 11 | 2.29 | -9 |
+| vc De Where HS 3 | 2.12 | -34 |
+| Spaarnestad HS 8 | 1.14 | -162 |
+| vv Jonas HS 4 | 1.12 | -115 |
+
+## HS11 match performance
+
+| Date | Opponent | Sets | Rally points |
+|---|---|---|---|
+| 2026-10-02 | VVM'63 HS 1 | 1–3 | 83–96 |
+| 2026-10-09 | vc De Where HS 4 | 3–2 | 104–98 |
+| 2026-10-23 | Spaarnestad HS 8 | 4–0 | 100–67 |
+| 2026-10-30 | vc De Where HS 3 | 2–3 | 99–94 |
+| 2026-11-06 | Zaanstad HS 6 | 0–4 | 77–100 |
+| 2026-11-20 | vv Jonas HS 4 | 3–1 | 93–88 |
+| 2026-12-04 | Croonenburg HS 2 | 1–3 | 74–96 |
+
+## Upcoming fixtures
+
+- 2026-12-11 20:45 · MOVE HS 3 – VVM'63 HS 1 — 't Bolwerck, Keetzijde 22, 1135VX  Edam
+- 2026-12-11 21:00 · Spaarnestad HS 8 – Zaanstad HS 6 — Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem
+- 2026-12-11 21:15 · Croonenburg HS 2 – Spaarnestad HS 11 — De Bloemen, De Bloemen 71, 1902GT  Castricum
+- 2026-12-11 21:15 · The Setfighters HS 1 – vc De Where HS 4 — Zaanlands West, Nieuwendamstraat 2, 1507JE  Zaandam
+
 ## Weekly championship assessment
 
 Croonenburg and VVM gained four championship points each, moving ahead of nearby rivals. HS11 dropped one position despite collecting a set point. The middle of the table remains compressed; games in hand make raw position an incomplete measure of strength.
