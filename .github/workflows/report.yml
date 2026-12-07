@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'reports/**/analysis.json'
+      - 'scripts/render_report.py'
+      - 'templates/report.css'
+      - 'schemas/analysis.schema.json'
   workflow_dispatch:
 permissions:
   contents: write
