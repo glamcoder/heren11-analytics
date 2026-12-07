@@ -1,0 +1,91 @@
+{
+  "v": 1,
+  "id": 2,
+  "status": "finished",
+  "home": {
+    "name": "Spaarnestad HS 14",
+    "short": "Spaarnestad",
+    "town": "Haarlem"
+  },
+  "guest": {
+    "name": "Croonenburg HS 3",
+    "short": "Croonenburg",
+    "town": "Castricum"
+  },
+  "start": "2026-03-12T12:01:00.93Z",
+  "end": "2026-03-12T12:23:51.569Z",
+  "setsWon": [
+    3,
+    1
+  ],
+  "winner": "home",
+  "points": [
+    94,
+    36
+  ],
+  "sets": [
+    {
+      "number": 1,
+      "start": "2026-03-12T12:01:00.93Z",
+      "end": "2026-03-12T12:20:00.647Z",
+      "durationMs": 1139716,
+      "score": [
+        25,
+        2
+      ],
+      "winner": "home",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 1,
+      "start": "2026-03-12T12:07:29.81Z",
+      "end": "2026-03-12T12:20:50.587Z",
+      "durationMs": 800776,
+      "score": [
+        25,
+        4
+      ],
+      "winner": "home",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 2,
+      "start": "2026-03-12T12:20:00.651Z",
+      "end": "2026-03-12T12:22:39.959Z",
+      "durationMs": 159307,
+      "score": [
+        25,
+        5
+      ],
+      "winner": "home",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 3,
+      "start": "2026-03-12T12:20:50.597Z",
+      "end": "2026-03-12T12:23:49.674Z",
+      "durationMs": 179076,
+      "score": [
+        19,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 4,
+      "start": "2026-03-12T12:22:39.962Z",
+      "end": null,
+      "score": [
+        0,
+        0
+      ],
+      "history": "none",
+      "events": []
+    }
+  ]
+}

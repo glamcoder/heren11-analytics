@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "id": 3,
+  "status": "finished",
+  "home": {
+    "name": "Kroefi HS 1",
+    "short": "Kroefi",
+    "town": "Krommenie"
+  },
+  "guest": {
+    "name": "Spaarnestad HS 14",
+    "short": "Spaarnestad",
+    "town": "Haarlem"
+  },
+  "start": "2026-03-13T19:04:24.601Z",
+  "end": "2026-03-13T20:45:33.491Z",
+  "setsWon": [
+    1,
+    3
+  ],
+  "winner": "guest",
+  "points": [
+    68,
+    98
+  ],
+  "sets": [
+    {
+      "number": 1,
+      "start": "2026-03-13T19:04:24.601Z",
+      "end": "2026-03-13T19:40:34.079Z",
+      "durationMs": 2169477,
+      "score": [
+        25,
+        23
+      ],
+      "winner": "home",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 2,
+      "start": "2026-03-13T19:40:34.083Z",
+      "end": "2026-03-13T20:07:19.38Z",
+      "durationMs": 1605296,
+      "score": [
+        20,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 3,
+      "start": "2026-03-13T20:07:19.385Z",
+      "end": "2026-03-13T20:26:48.664Z",
+      "durationMs": 1169278,
+      "score": [
+        10,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    },
+    {
+      "number": 4,
+      "start": "2026-03-13T20:26:48.681Z",
+      "end": "2026-03-13T20:45:32.562Z",
+      "durationMs": 1123880,
+      "score": [
+        13,
+        25
+      ],
+      "winner": "guest",
+      "history": "none",
+      "events": []
+    }
+  ]
+}
