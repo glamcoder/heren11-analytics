@@ -26,3 +26,11 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Sync Nevobo competition data"
           git push
+      - name: Calculate deterministic analytics
+        run: python3 scripts/analyze.py
+      - name: Commit analytics
+        run: |
+          git add data/analytics
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update deterministic competition analytics"
+          git push
