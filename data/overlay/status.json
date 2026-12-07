@@ -1,14 +1,22 @@
 {
-  "attempted_at": "2026-12-07T09:45:40.499436+00:00",
-  "source": "https://heren14-overlay.smith3v.com/api/v1/",
-  "errors": {},
-  "logs": {
-    "16": true,
-    "15": true,
-    "14": true
-  },
-  "games_ok": true,
-  "latest_ok": true,
+  "archived_ids": [
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
   "listed_ids": [
     "16",
     "15",
@@ -26,5 +34,7 @@
     "3",
     "2",
     "1"
-  ]
+  ],
+  "missing_ids": [],
+  "source": "https://heren14-overlay.smith3v.com/api/v1/"
 }

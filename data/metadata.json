@@ -1,25 +1,25 @@
 {
-  "retrieved_at": "2026-12-07T09:45:40.499246+00:00",
   "feeds": {
-    "standings": {
-      "source": "https://api.nevobo.nl/export/poule/regio-west/competitie-seniorencompetitie-1/regio-west-h2c-12/stand.rss",
-      "item_count": 1
-    },
-    "results": {
-      "source": "https://api.nevobo.nl/export/poule/regio-west/competitie-seniorencompetitie-1/regio-west-h2c-12/resultaten.rss",
-      "item_count": 38
-    },
     "fixtures": {
-      "source": "https://api.nevobo.nl/export/poule/regio-west/competitie-seniorencompetitie-1/regio-west-h2c-12/programma.rss",
-      "item_count": 52
-    },
-    "hs11-results": {
-      "source": "https://api.nevobo.nl/export/team/CLK5C5A/heren/11/resultaten.rss",
-      "item_count": 10
+      "item_count": 52,
+      "source": "https://api.nevobo.nl/export/poule/regio-west/competitie-seniorencompetitie-1/regio-west-h2c-12/programma.rss"
     },
     "hs11-fixtures": {
-      "source": "https://api.nevobo.nl/export/team/CLK5C5A/heren/11/programma.rss",
-      "item_count": 11
+      "item_count": 11,
+      "source": "https://api.nevobo.nl/export/team/CLK5C5A/heren/11/programma.rss"
+    },
+    "hs11-results": {
+      "item_count": 10,
+      "source": "https://api.nevobo.nl/export/team/CLK5C5A/heren/11/resultaten.rss"
+    },
+    "results": {
+      "item_count": 38,
+      "source": "https://api.nevobo.nl/export/poule/regio-west/competitie-seniorencompetitie-1/regio-west-h2c-12/resultaten.rss"
+    },
+    "standings": {
+      "item_count": 1,
+      "source": "https://api.nevobo.nl/export/poule/regio-west/competitie-seniorencompetitie-1/regio-west-h2c-12/stand.rss"
     }
-  }
+  },
+  "last_changed_at": "2026-12-07T09:45:40.499246+00:00"
 }
