@@ -1,0 +1,43 @@
+name: Publish report archive
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'reports/**/metadata.json'
+      - 'reports/**/report.html'
+      - 'reports/**/report.md'
+      - 'reports/**/metrics.json'
+      - 'site/**'
+      - 'scripts/build_site.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build verified archive
+        run: python3 scripts/build_site.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    # Explicit repository-owner opt-in. Pages may be public even for private repos.
+    if: vars.PUBLISH_REPORTS == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy report archive
+        id: deployment
+        uses: actions/deploy-pages@v4
