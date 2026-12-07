@@ -39,3 +39,18 @@ weasyprint reports/2026-27/2026-W50/report.html /tmp/HS11-2026-W50.pdf
 Install DejaVu Sans and platform WeasyPrint dependencies; rendering environments may differ in pagination. See report metadata for the recorded engine and font. Preserve the exact historical HTML and metrics; do not regenerate AI analysis to recreate an old report.
 
 The approved Week 50 report is the quality benchmark. Experimental report composers and duplicate acceptance archives were retired through ordinary commits; Git history was not rewritten. PDFs delivered in chat are presentation artifacts, not repository source files.
+
+## Report archive website
+
+`scripts/build_site.py` builds a static archive homepage, newest report first and grouped by season. Only complete archives with verified SHA-256 hashes and matching source revisions are published. Original report HTML files are copied unchanged; raw data, metrics, metadata and Markdown are not published as separate files. The generated site is a workflow artifact, not committed to main.
+
+Preview locally from the repository root:
+
+```sh
+python3 scripts/build_site.py
+python3 -m http.server 8000 --directory _site
+```
+
+To enable deployment, open Settings → Pages, select GitHub Actions as the publishing source, and create the repository Actions variable `PUBLISH_REPORTS=true` under Settings → Secrets and variables → Actions → Variables. Run Publish report archive once manually. Subsequent report and website changes automatically rebuild and deploy. Without the variable, builds run but deployment is skipped.
+
+**Privacy:** GitHub Pages may be publicly accessible even though the source repository is private. The reports contain team tactical intelligence. Enable publishing only if public access is acceptable. The robots exclusion is not access control. The expected project URL is https://glamcoder.github.io/nevobo-data/; confirm the actual deployment URL in Actions.
