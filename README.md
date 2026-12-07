@@ -1,2 +1,41 @@
-# Nevobo data
-Official RSS snapshots for Spaarnestad HS11 and Regio West H2C. Run Sync Nevobo manually from Actions or wait for the six-hour schedule. No external credentials or Cloudflare dependency. Read data/*.json for lossless XML-tree representations and raw/*.xml for original feeds. metadata.json records last successful retrieval. Failed runs do not commit. The pool fixtures URL is provisional until the first successful fetch. JSON is structural, not a verified match-specific schema; do not infer missing scores. All times in metadata are UTC.
+# Nevobo championship intelligence
+
+Spaarnestad HS11 · Heren 2e Klasse C · Regio West · 2026/27.
+
+## Nightly data pipeline
+
+`Sync Nevobo` runs daily at 00:10 UTC (01:10 CET / 02:10 CEST), or manually from Actions. GitHub fetches and validates five official Nevobo RSS feeds and archives scoreboard logs; Python calculates deterministic league metrics. Unchanged data does not generate commits.
+
+- `raw/*.xml`: archived RSS source evidence.
+- `data/*.json`: lossless structural feed representations and normalized competition data.
+- `data/overlay/`: scoreboard catalogue, per-game logs, latest log and archive coverage.
+- `data/analytics/current.json`: current calculated metrics and fixture lists.
+- `data/analytics/history/2026-27/`: reconstructed weekly snapshots, Monday-exclusive cutoff in Europe/Amsterdam.
+- `scripts/sync.py`, `scripts/analyze.py` and their regression tests: active pipeline.
+
+`data/metadata.json` records last **content change**, not last successful fetch. Use the newest successful Sync Nevobo action logs (`NEVOBO_CHECK`, `OVERLAY_CHECK`, `ANALYTICS_CHECK`) to verify freshness and coverage. Historical rankings have provisional tie ordering; challenge index is heuristic, not a calibrated probability. Never infer point-level patterns from missing scoreboard events.
+
+## Weekly intelligence
+
+ChatGPT is the report author and analyst. It retrieves pinned deterministic metrics, checks freshness, produces complete championship analysis and tactical recommendations, and generates a visually inspected PDF for delivery in chat.
+
+The repository archives text sources only:
+
+```
+reports/2026-27/YYYY-Www/
+  metrics.json     # frozen weekly metrics, fixtures, source revision
+  report.html      # authoritative self-contained visual report
+  report.md        # full searchable analytical narrative
+  metadata.json    # week, source revision, hashes, rendering provenance
+```
+
+No PDF is committed. No report-rendering GitHub Actions workflow is needed. To recreate a PDF from an archived self-contained HTML file, use WeasyPrint locally:
+
+```sh
+python3 -m pip install weasyprint==68.0
+weasyprint reports/2026-27/2026-W50/report.html /tmp/HS11-2026-W50.pdf
+```
+
+Install DejaVu Sans and platform WeasyPrint dependencies; rendering environments may differ in pagination. See report metadata for the recorded engine and font. Preserve the exact historical HTML and metrics; do not regenerate AI analysis to recreate an old report.
+
+The approved Week 50 report is the quality benchmark. Experimental report composers and duplicate acceptance archives were retired through ordinary commits; Git history was not rewritten. PDFs delivered in chat are presentation artifacts, not repository source files.
