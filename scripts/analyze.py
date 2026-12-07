@@ -24,7 +24,7 @@ def perspective(m,t):
     won,lost = m[a+"_sets"],m[b+"_sets"]
     valid = len(scores)==won+lost and sum(x>y for x,y in scores)==won and sum(x<y for x,y in scores)==lost
     return dict(date=m["date"],url=m["url"],opponent=m[b],home=home,won=won,lost=lost,
-                points=won+int(won>lost),result="W" if won>lost else "L",
+                points=won+int(won>lost and won+lost==4),result="W" if won>lost else "L",
                 scores=scores if valid else None,
                 rally_for=sum(x for x,y in scores) if valid else None,
                 rally_against=sum(y for x,y in scores) if valid else None)
