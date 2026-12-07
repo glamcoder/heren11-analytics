@@ -14,6 +14,7 @@ def render(folder):
     metrics=json.loads((folder/"metrics.json").read_text())
     analysis=json.loads((folder/"analysis.json").read_text())
     validate(analysis,json.loads(Path("schemas/analysis.schema.json").read_text()))
+    if metrics.get("source_revision") != analysis["source_revision"]: raise ValueError("Source revision mismatch")
     if folder.name!=analysis["week"] or metrics.get("cutoff_exclusive") is None:
         raise ValueError("Report week or snapshot missing")
     import datetime as dt
@@ -45,8 +46,28 @@ def render(folder):
         html.append(f'<strong>{e(t)} · {v["score"]:.2f}/10</strong> <span class="muted">Δ {e(v.get("delta","—"))}</span><div class="bar"><div class="fill" style="width:{v["score"]*10}%"></div></div>')
         md.append(f"| {t} | {v['score']:.2f} | {v.get('delta','—')} |")
     html.append("</section>")
+    html.append('<section class="page"><h2>Competitive landscape</h2><p class="muted">Championship points per match · maximum 5</p>')
+    md+=["","## Competitive landscape","","| Team | PPM | Rally differential |","|---|---:|---:|"]
+    for t in sorted(teams,key=lambda t:-(teams[t]["season"]["points_per_match"] or 0)):
+        a=teams[t]["season"]; ppm=a["points_per_match"] or 0
+        html.append(f'<strong>{e(t)} · {ppm:.2f}</strong> <span class="muted">Rally Δ {a["rally_diff"]:+d}</span><div class="bar"><div class="fill" style="width:{ppm*20}%"></div></div>')
+        md.append(f"| {t} | {ppm:.2f} | {a['rally_diff']:+d} |")
+    html.append('</section><section class="page"><h2>HS11 match performance</h2>')
+    md+=["","## HS11 match performance","","| Date | Opponent | Sets | Rally points |","|---|---|---|---|"]
+    for m in teams[TEAM]["matches"]:
+        score=f"{m['won']}–{m['lost']}"; rally=f"{m['rally_for']}–{m['rally_against']}"
+        html.append(f'<div class="card"><span class="muted">{e(m["date"][:10])}</span> <strong>{e(m["opponent"])}</strong> · <strong class="{ "win" if m["result"]=="W" else "loss"}">{score}</strong> · {rally}<div class="muted">{e(" · ".join(f"{a}–{b}" for a,b in (m["scores"] or [])))}</div></div>')
+        md.append(f"| {m['date'][:10]} | {m['opponent']} | {score} | {rally} |")
+    html.append('</section><section class="page"><h2>Upcoming fixtures</h2>')
+    md+=["","## Upcoming fixtures",""]
+    for m in metrics.get("fixtures",[]):
+        label=f"{m['date'][:10]} {m['date'][11:16]} · {m.get('home','?')} – {m.get('away','?')}"
+        html.append(f'<div class="card"><strong>{e(label)}</strong><div class="muted">{e(m.get("venue","Venue unavailable"))}</div></div>')
+        md.append(f"- {label} — {m.get('venue','Venue unavailable')}")
+    if not metrics.get("fixtures"): html.append("<p>No fixtures supplied for this report week.</p>")
+    html.append("</section>")
     for section in analysis["sections"]:
-        html.append(f'<section class="page"><h2>{e(section["title"])}</h2>')
+        html.append(f'<section class="page"><div class="kicker">ANALYST INTELLIGENCE</div><h2>{e(section["title"])}</h2>')
         md+=["",f"## {section['title']}",""]
         for p in section["paragraphs"]:
             html.append(f'<div class="card"><p>{e(p)}</p></div>')
