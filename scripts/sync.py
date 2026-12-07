@@ -93,6 +93,46 @@ def normalize(results):
             warnings.append("Official standings totals differ: "+a+" vs "+b)
     return {"standings":standings,"results":played,"fixtures":matches("fixtures"),"hs11_results":matches("hs11-results"),"hs11_fixtures":matches("hs11-fixtures"),"warnings":warnings}
 
+OVERLAY = "https://heren14-overlay.smith3v.com/api/v1/"
+def sync_overlay():
+    from urllib.parse import quote
+    folder = pathlib.Path("data/overlay")
+    folder.mkdir(parents=True, exist_ok=True)
+    status = {"attempted_at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "source": OVERLAY, "errors": {}, "logs": {}}
+    def get(endpoint, filename):
+        try:
+            req = urllib.request.Request(OVERLAY + endpoint, headers={"Accept":"application/json","User-Agent":"NevoboCompetitionSync/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as response:
+                raw = response.read(10_000_001)
+            if len(raw)>10_000_000:
+                raise ValueError("Response too large")
+            data = json.loads(raw)
+            (folder / filename).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+            return data
+        except Exception as e:
+            status["errors"][endpoint] = str(e)
+            return None
+    games = get("games","games.json")
+    latest = get("games/latest/log","latest.json")
+    status["games_ok"] = games is not None
+    status["latest_ok"] = latest is not None
+    rows = games if isinstance(games,list) else next((games[k] for k in ("games","data","items","results") if isinstance(games,dict) and isinstance(games.get(k),list)),None)
+    if games is not None and rows is None:
+        status["errors"]["schema"] = "Unrecognized games list; inspect games.json"
+    ids = []
+    for row in rows or []:
+        if isinstance(row,dict):
+            value = row.get("id",row.get("game_id",row.get("gameId")))
+            if isinstance(value,(str,int)) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}",str(value)):
+                ids.append(str(value))
+    status["listed_ids"] = list(dict.fromkeys(ids))
+    # Refresh recent games; backfill older games without cached logs.
+    pending = [i for n,i in enumerate(status["listed_ids"]) if n<3 or not (folder / ("game-"+i+".json")).exists()][:12]
+    for i in pending:
+        status["logs"][i] = get("games/"+quote(i,safe="")+"/log","game-"+i+".json") is not None
+    (folder/"status.json").write_text(json.dumps(status,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("Overlay sync:",status,flush=True)
+
 def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         results = list(pool.map(fetch, FEEDS.items()))
@@ -110,3 +150,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    sync_overlay()
