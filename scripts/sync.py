@@ -2,6 +2,7 @@ import concurrent.futures
 import datetime
 import json
 import pathlib
+import os
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -15,6 +16,32 @@ FEEDS = {
     "hs11-results": TEAM + "resultaten.rss",
     "hs11-fixtures": TEAM + "programma.rss",
 }
+
+def write_json(path, value):
+    path = pathlib.Path(path)
+    if path.exists():
+        try:
+            if json.loads(path.read_text(encoding="utf-8")) == value:
+                return False
+        except (ValueError, OSError):
+            pass
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
+    return True
+
+def rss_semantic(raw):
+    root = ET.fromstring(raw)
+    channel = root.find("channel")
+    for child in list(channel):
+        if child.tag == "lastBuildDate":
+            channel.remove(child)
+    return ET.canonicalize(ET.tostring(root, encoding="unicode"), strip_text=True)
+
+def diagnostic(label, value):
+    line = label + " " + json.dumps(value, sort_keys=True)
+    print(line, flush=True)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+            out.write("\n```\n"+line+"\n```\n")
 
 def node(e):
     return {"tag": e.tag, "attributes": e.attrib, "text": e.text,
@@ -107,7 +134,7 @@ def sync_overlay():
             if len(raw)>10_000_000:
                 raise ValueError("Response too large")
             data = json.loads(raw)
-            (folder / filename).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+            write_json(folder / filename, data)
             return data
         except Exception as e:
             status["errors"][endpoint] = str(e)
@@ -130,8 +157,13 @@ def sync_overlay():
     pending = [i for n,i in enumerate(status["listed_ids"]) if n<3 or not (folder / ("game-"+i+".json")).exists()][:12]
     for i in pending:
         status["logs"][i] = get("games/"+quote(i,safe="")+"/log","game-"+i+".json") is not None
-    (folder/"status.json").write_text(json.dumps(status,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print("Overlay sync:",status,flush=True)
+    diagnostic("OVERLAY_CHECK", status)
+    # Persistent coverage is independent of which requests ran today.
+    cached = sorted(p.stem[5:] for p in folder.glob("game-*.json"))
+    catalogue = json.loads((folder/"games.json").read_text()) if (folder/"games.json").exists() else {}
+    rows = catalogue if isinstance(catalogue,list) else catalogue.get("games",[])
+    listed = [str(r["id"]) for r in rows if isinstance(r,dict) and "id" in r]
+    write_json(folder/"status.json", {"source":OVERLAY,"listed_ids":listed,"archived_ids":cached,"missing_ids":[i for i in listed if i not in cached]})
 
 def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
@@ -139,14 +171,23 @@ def main():
     normalized = normalize(results)
     for folder in ("raw", "data"):
         pathlib.Path(folder).mkdir(exist_ok=True)
+    changed = False
     for name, raw, parsed in results:
-        pathlib.Path(f"raw/{name}.xml").write_bytes(raw)
-        pathlib.Path(f"data/{name}.json").write_text(json.dumps(parsed, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    pathlib.Path("data/normalized.json").write_text(json.dumps(normalized, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    pathlib.Path("data/metadata.json").write_text(json.dumps({
-        "retrieved_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "feeds": {name: {"source": parsed["source"], "item_count": parsed["item_count"]} for name, _, parsed in results}
-    }, indent=2)+"\n", encoding="utf-8")
+        raw_path = pathlib.Path(f"raw/{name}.xml")
+        json_path = pathlib.Path(f"data/{name}.json")
+        if not raw_path.exists() or rss_semantic(raw_path.read_bytes()) != rss_semantic(raw):
+            raw_path.write_bytes(raw)
+            changed = True
+        # Keep parsed JSON consistent with the archived raw snapshot.
+        parsed["rss"] = node(ET.fromstring(raw_path.read_bytes()))
+        changed = write_json(json_path, parsed) or changed
+    changed = write_json("data/normalized.json", normalized) or changed
+    meta_path = pathlib.Path("data/metadata.json")
+    old = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    feeds = {name: {"source": parsed["source"], "item_count": parsed["item_count"]} for name, _, parsed in results}
+    write_json(meta_path, {"last_changed_at": now if changed or old.get("feeds") != feeds else old.get("last_changed_at",old.get("retrieved_at",now)), "feeds":feeds})
+    diagnostic("NEVOBO_CHECK", {"checked_at":now,"feeds":feeds,"changed":changed})
 
 if __name__ == "__main__":
     main()
