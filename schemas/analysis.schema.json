@@ -41,6 +41,112 @@
           }
         }
       }
+    },
+    "editorial_version": {
+      "const": 2
+    },
+    "executive_conclusions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "opponents": {
+      "type": "object",
+      "minProperties": 9,
+      "maxProperties": 9,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assessment",
+          "confidence",
+          "evidence"
+        ],
+        "properties": {
+          "assessment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "briefings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_url",
+          "opponent",
+          "assessment",
+          "priorities"
+        ],
+        "properties": {
+          "fixture_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "opponent": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assessment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priorities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "editorial_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "executive_conclusions",
+          "opponents",
+          "briefings",
+          "limitations"
+        ]
+      }
+    }
+  ]
 }
