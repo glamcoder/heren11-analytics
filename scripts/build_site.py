@@ -1,0 +1,84 @@
+"""Publish only completed, hash-verified HTML reports. Standard library only."""
+import argparse
+import datetime as dt
+import hashlib
+import html
+import json
+import re
+import shutil
+from pathlib import Path
+
+TEAM = "Spaarnestad HS 11"
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def collect(root):
+    reports=[]
+    for folder in sorted(root.glob("*/*")):
+        if not folder.is_dir() or not re.fullmatch(r"\d{4}-\d{2}",folder.parent.name) or not re.fullmatch(r"\d{4}-W\d{2}",folder.name):
+            continue
+        if not (folder/"metadata.json").is_file():
+            print("Skipping incomplete archive:",folder)
+            continue
+        meta=json.loads((folder/"metadata.json").read_text())
+        if meta["week"]!=folder.name:
+            raise ValueError(f"Week mismatch: {folder}")
+        for name in ("report.html","report.md","metrics.json"):
+            p=folder/name
+            if not p.is_file() or digest(p)!=meta["sha256"][name]:
+                raise ValueError(f"Missing or changed archived source: {p}")
+        metrics=json.loads((folder/"metrics.json").read_text())
+        if metrics["source_revision"]!=meta["source_revision"]:
+            raise ValueError(f"Source mismatch: {folder}")
+        y,w=map(int,folder.name.split("-W"))
+        monday=dt.date.fromisocalendar(y,w,1)
+        if metrics["cutoff_exclusive"]!=monday.isoformat():
+            raise ValueError(f"Cutoff mismatch: {folder}")
+        team=metrics["teams"][TEAM]
+        reports.append(dict(season=folder.parent.name,week=folder.name,monday=monday,
+            folder=folder,position=team["reconstructed_position"],points=team["season"]["points"],
+            ppm=team["season"]["points_per_match"]))
+    return sorted(reports,key=lambda r:r["monday"],reverse=True)
+
+def build(root,output,assets):
+    reports=collect(root)
+    if output.exists():
+        raise ValueError("Output directory must not already exist")
+    output.mkdir(parents=True)
+    shutil.copyfile(assets/"style.css",output/"style.css")
+    (output/".nojekyll").touch()
+    e=html.escape
+    def link(r):
+        return f"reports/{r['season']}/{r['week']}/report.html"
+    def date(r):
+        start=r["monday"]; end=start+dt.timedelta(days=6)
+        return f"{start:%d %b %Y} – {end:%d %b %Y}"
+    def metrics(r):
+        ppm=r["ppm"]
+        return f'<div class="metrics"><div><strong>{r["position"]}</strong><span>Position</span></div><div><strong>{r["points"]}</strong><span>Points</span></div><div><strong>{ppm:.2f}</strong><span>Points / match</span></div></div>' if ppm is not None else ""
+    for r in reports:
+        dest=output/link(r)
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(r["folder"]/"report.html",dest)
+    content=[]
+    if reports:
+        r=reports[0]
+        content.append(f'<section class="hero"><p class="eyebrow">LATEST INTELLIGENCE · {e(r["week"])}</p><h2>{e(date(r))}</h2>{metrics(r)}<a class="read" href="{link(r)}">Read latest report &rarr;</a></section>')
+    else:
+        content.append("<section class='empty'>No completed reports yet.</section>")
+    for season in sorted({r["season"] for r in reports},reverse=True):
+        content.append(f'<section><h2>Season {e(season.replace("-","/"))}</h2><div class="archive">')
+        for r in reports:
+            if r["season"]==season:
+                content.append(f'<a class="entry" href="{link(r)}"><div><strong>Week {e(r["week"].split("-W")[1])} · Championship intelligence</strong><span>{e(date(r))}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
+        content.append("</div></section>")
+    page='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HS11 Championship Intelligence</title><link rel="stylesheet" href="style.css"></head><body><main><header><div class="mark">S11</div><div><p class="eyebrow">SPAARNESTAD HS11 · REGIO WEST</p><h1>Championship intelligence</h1><p class="sub">Weekly scouting, performance analysis and match briefings.</p></div></header>'''+ "".join(content)+'''<footer>Weekly report archive · HTML editions · Positions reflect each archived snapshot.</footer></main></body></html>'''
+    (output/"index.html").write_text(page,encoding="utf-8")
+    (output/"robots.txt").write_text("User-agent: *\nDisallow: /\n",encoding="utf-8")
+    print(f"PAGES_BUILD: {len(reports)} verified reports")
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--reports",type=Path,default=Path("reports"))
+    p.add_argument("--output",type=Path,default=Path("_site"))
+    p.add_argument("--assets",type=Path,default=Path("site"))
+    a=p.parse_args();build(a.reports,a.output,a.assets)
