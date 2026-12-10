@@ -29,6 +29,28 @@
   "eligibility_source": "legacy_default",
   "expected_rallies": 170,
   "home": true,
+  "inputs": {
+    "official_set_scores": [
+      [
+        21,
+        25
+      ],
+      [
+        19,
+        25
+      ],
+      [
+        25,
+        21
+      ],
+      [
+        9,
+        25
+      ]
+    ],
+    "overlay_notes": [],
+    "overlay_sha256": "31e5c60c1ae1d62ded099e99d872ab2b6005de2a6c7efaaa42eb8f4843f2935d"
+  },
   "late": {
     "attempts": 40,
     "rate": 0.45,

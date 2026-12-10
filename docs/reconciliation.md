@@ -26,11 +26,15 @@ A published export is approved against the official set scores in its manifest (
 
 Reason codes for `pending_review`: `official_changed` (Nevobo set scores differ from the manifest), `official_missing` (match absent or malformed in the feed), `overlay_conflict` (overlay disagrees with Nevobo and the match is rate-eligible with no covering decision), `overlay_identity_mismatch` (teams or date disagree).
 
+Reason codes for `invalid`: `export_invalid` (the export fails validation, a decision entry is malformed, the manifest is withdrawn or the match ID is duplicated; the message is kept in `detail`) and `export_removed` (a previously published or quarantined match no longer has a manifest directory). Only `pending_review` states, and `invalid` states of matches that have a previous published output, are listed in `blocking`; a never-published invalid export is only listed under `rejected` in `coverage.json`.
+
 A disagreement never silently flips eligibility. Before v1 of this document, an overlay conflict forced `season_rate_aggregation=false` without review, and an official correction deleted the published file. Both are now explicit `pending_review` states.
 
 ## Overlay normalization
 
 The overlay may append unplayed sets as `[0,0]`. Trailing `[0,0]` sets beyond the official set count are ignored and recorded as `overlay_notes: ["placeholder_sets_ignored: N"]`. Any other difference is a conflict. No other normalization is applied.
+
+`validate_match` (and `--check`) never flips eligibility for an uncovered overlay conflict: it keeps the declared eligibility, adds a warning, and the build holds the match as `pending_review/overlay_conflict`.
 
 ## Approval transitions
 
@@ -49,6 +53,7 @@ The overlay may append unplayed sets as `[0,0]`. Trailing `[0,0]` sets beyond th
 
 - `matches/<id>.json`: verified matches only, unchanged format plus `inputs` (`official_set_scores`, `overlay_sha256`, `overlay_notes`).
 - `quarantine/<id>.json`: `{"state", "reasons", "current_inputs", "last_known_good": <previous verified match JSON, byte-for-byte content>, "last_known_good_sha256"}`. Never deleted by a run except when the match returns to `verified`. Agents must not quote it as current evidence; it is history.
+- `coverage.json`/`current.json` quarantine fields: `quarantined_match_ids` (sorted) and `quarantined_reasons` (id to reason codes).
 - `reconciliation.json`: per-match state, reason codes, approved and current official scores, overlay hash and notes; top-level `status` (`ok` | `attention`) and `blocking` reason list. Deterministic: no wall-clock timestamps, so reruns are byte-identical.
 - `current.json` and `coverage.json`: aggregates from verified matches only; list `quarantined_match_ids` with reasons.
 
