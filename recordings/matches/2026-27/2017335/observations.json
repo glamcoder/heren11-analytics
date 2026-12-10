@@ -1,0 +1,110 @@
+[
+  {
+    "id": "2017335-coverage",
+    "category": "data-coverage",
+    "confidence": "high",
+    "finding": "145 of 177 rallies are validated and exported. The other 32 lie between hand-updated scoreboard checkpoints with points for both teams, where the rally order could not be fixed even after a targeted check of the serving team; they are left out. The checkpoints show that HS11 won 11 and Zaanstad 21 of those 32 rallies, so the exported rallies over-represent HS11 points. No point ending was reviewed.",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 1
+      },
+      {
+        "set": 1,
+        "rally": 2
+      }
+    ],
+    "recommendation": "Use this match for score flow only. Do not quote side-out or break-point rates from it, for this match or in season comparisons."
+  },
+  {
+    "id": "2017335-set1-start",
+    "category": "score-flow",
+    "confidence": "high",
+    "finding": "In set 1, Zaanstad won 8 of the 9 points from 1-1 to 2-10 (board checkpoints 1-1, 2-4, 2-5, 2-10), including the last six in a row.",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 7
+      },
+      {
+        "set": 1,
+        "rally": 8
+      },
+      {
+        "set": 1,
+        "rally": 9
+      },
+      {
+        "set": 1,
+        "rally": 10
+      },
+      {
+        "set": 1,
+        "rally": 11
+      },
+      {
+        "set": 1,
+        "rally": 12
+      }
+    ],
+    "recommendation": "Treat the set start as a priority in match preparation and practise stopping a run on the first rally after it begins."
+  },
+  {
+    "id": "2017335-set3-lead-lost",
+    "category": "late-set",
+    "confidence": "high",
+    "finding": "In set 3, HS11 led 18-14 (board) and lost the set 20-25: Zaanstad won 11 of the last 13 points (board checkpoints 18-15, 19-20, 19-21, 20-22, 20-24, 20-25). How these points were lost was not reviewed.",
+    "evidence": [
+      {
+        "set": 3,
+        "rally": 33
+      },
+      {
+        "set": 3,
+        "rally": 40
+      },
+      {
+        "set": 3,
+        "rally": 43
+      },
+      {
+        "set": 3,
+        "rally": 44
+      },
+      {
+        "set": 3,
+        "rally": 45
+      }
+    ],
+    "recommendation": "Review the video of set 3 from 18-14 before drawing technical conclusions; until then, practise closing a set from a four-point lead with side-out as the target."
+  },
+  {
+    "id": "2017335-set4-finish",
+    "category": "late-set",
+    "confidence": "high",
+    "finding": "In set 4, HS11 won four straight points from 14-24 to 18-24 (board checkpoints 14-24, 15-24, 17-24, 18-24) before losing 18-25.",
+    "evidence": [
+      {
+        "set": 4,
+        "rally": 39
+      },
+      {
+        "set": 4,
+        "rally": 40
+      },
+      {
+        "set": 4,
+        "rally": 41
+      },
+      {
+        "set": 4,
+        "rally": 42
+      },
+      {
+        "set": 4,
+        "rally": 43
+      }
+    ],
+    "recommendation": "Use this sequence as a positive reference for playing under set-point pressure. One match is a baseline, not a trend."
+  }
+]
