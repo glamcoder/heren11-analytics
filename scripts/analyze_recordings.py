@@ -14,11 +14,17 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TEAM = "Spaarnestad HS 11"
-VERSION = "1.0"
+VERSION = "1.1"
+SUPPORTED_VERSIONS = {"1.0", "1.1"}
 FIELDS = ("set", "rally", "video_id", "t_serve", "t_end", "score_us_before",
           "score_them_before", "score_us_after", "score_them_after", "serving",
           "serving_source", "winner", "outcome", "actor", "score_confidence",
           "outcome_confidence", "timing_confidence", "visibility")
+FIELDS_V1 = FIELDS
+FIELDS_V11 = FIELDS_V1 + ("review_status", "t_score_change", "phase", "phase_confidence")
+# FIELDS retains the legacy header for callers; new writers use FIELDS_V11.
+REVIEW_STATES = {"reviewed", "not_reviewed", "unknown"}
+PHASES = {"serve", "reception", "first_attack", "transition", "unknown"}
 EARNED = {"ace", "kill", "block"}
 ERRORS = {"serve_error", "reception_error", "attack_error", "ball_handling",
           "net_fault", "line_fault", "rotation_fault", "other_error"}
@@ -68,7 +74,10 @@ def finite_time(s):
 
 def validate_match(folder, data, overlay_dir, public=False):
     meta = read_json(folder/"manifest.json")
-    require(meta["schema_version"] == VERSION, "Unsupported schema version")
+    source_version = meta["schema_version"]
+    require(source_version in SUPPORTED_VERSIONS, "Unsupported schema version")
+    review_notes = meta.get("review_notes", {})
+    require(isinstance(review_notes, dict), "Invalid review notes")
     mid = meta["nevobo_match_id"]
     require(isinstance(mid, str) and re.fullmatch(r"\d+", mid), "Invalid match ID")
     require(re.fullmatch(r"\d{4}-\d{2}", meta["season"]), "Invalid season")
@@ -120,7 +129,7 @@ def validate_match(folder, data, overlay_dir, public=False):
     rows = []
     with (folder/"rallies.csv").open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f, strict=True)
-        require(tuple(reader.fieldnames or []) == FIELDS, "Unexpected CSV header")
+        require(tuple(reader.fieldnames or []) == (FIELDS_V11 if source_version == "1.1" else FIELDS_V1), "Unexpected CSV header")
         seen = set()
         for r in reader:
             require(None not in r and all(v is not None for v in r.values()), f"Malformed CSV row {reader.line_num}")
@@ -152,9 +161,34 @@ def validate_match(folder, data, overlay_dir, public=False):
             a,b = finite_time(r["t_serve"]),finite_time(r["t_end"])
             require(all(x is None or x <= segments[r["video_id"]] for x in (a,b)), "Timestamp beyond video")
             require(a is None or b is None or a <= b, "Reversed timestamps")
-            rows.append(dict(r, set=s,rally=n,before=[u,t],after=[v,w],start=a,end=b))
+            if source_version == "1.1":
+                review = r["review_status"]
+                phase = r["phase"]
+                phase_conf = r["phase_confidence"]
+                score_change = finite_time(r["t_score_change"])
+                require(review in REVIEW_STATES, "Invalid review status")
+                require(phase in PHASES and phase_conf in CONF, "Invalid rally phase")
+                require((phase == "unknown") == (phase_conf == "unknown"), "Phase/confidence mismatch")
+                require(review == "reviewed" or (phase == "unknown" and outcome == "unknown"), "Unreviewed action cannot be classified")
+                require(r["visibility"] != "score_only" or phase == "unknown", "Unseen action cannot have a phase")
+                require(score_change is None or score_change <= segments[r["video_id"]], "Score-change timestamp beyond video")
+            else:
+                # The Croonenburg v1 manifest explicitly documents this convention.
+                # Without it, visibility alone cannot establish review scope.
+                convention = review_notes.get("visibility_convention", "")
+                explicit = isinstance(convention, str) and "not reviewed" in convention and "score_only" in convention and "full" in convention and "partial" in convention
+                review = ("not_reviewed" if r["visibility"] == "score_only" else "reviewed") if explicit else ("reviewed" if outcome != "unknown" else "unknown")
+                phase, phase_conf, score_change = "unknown", "unknown", None
+            rows.append(dict(r, set=s,rally=n,before=[u,t],after=[v,w],start=a,end=b,
+                             review_status=review,phase=phase,phase_confidence=phase_conf,score_change=score_change))
     require(rows, "No observed rallies")
     require([(r["set"],r["rally"]) for r in rows] == sorted(seen), "Rallies must be sorted")
+    review_counts = Counter(r["review_status"] for r in rows)
+    reviewed_classified = sum(r["review_status"] == "reviewed" and r["outcome"] != "unknown" for r in rows)
+    for key, actual in (("reviewed_rallies", review_counts["reviewed"]), ("not_reviewed", review_counts["not_reviewed"]),
+                        ("reviewed_classified", reviewed_classified), ("reviewed_unclassified", review_counts["reviewed"]-reviewed_classified)):
+        if key in review_notes:
+            require(type(review_notes[key]) is int and review_notes[key] == actual, "Review notes count mismatch: "+key)
     observations = read_json(folder/"observations.json")
     require(isinstance(observations,list), "Observations must be a list")
     by_key = {(r["set"],r["rally"]):r for r in rows}
@@ -174,7 +208,9 @@ def validate_match(folder, data, overlay_dir, public=False):
         rs=[r for r in rows if r["set"]==s]
         gap_ranges=[]; missing=0; last=0; prev=None; run=0; longest=Counter()
         so=Counter(); bp=Counter(); late=Counter(); close=Counter(); outcomes=Counter(); conf=Counter()
-        late_by_winner=Counter(); lead_changes=0; last_lead=0; stop_run=Counter(); durations=[]
+        lead_changes=0; last_lead=0; stop_run=Counter(); durations=[]
+        phases=Counter(); phase_confidence=Counter(); review_scope=Counter(); score_updates=0; last_updates={}
+        largest_lead=0; largest_deficit=0
         for r in rs:
             n=r["rally"]; contiguous=prev is not None and n==last+1
             if n>last+1:
@@ -209,6 +245,16 @@ def validate_match(folder, data, overlay_dir, public=False):
             conf[r["outcome_confidence"]]+=1
             if r["start"] is not None and r["end"] is not None and r["visibility"]=="full" and r["timing_confidence"] in {"high","medium"}:
                 durations.append(round(r["end"]-r["start"],3))
+            review_scope[r["review_status"]]+=1
+            phases[f'{r["winner"]}:{r["phase"]}']+=1
+            phase_confidence[r["phase_confidence"]]+=1
+            if r["score_change"] is not None:
+                vid=r["video_id"]
+                require(vid not in last_updates or r["score_change"] >= last_updates[vid], "Score-change timestamps reversed within set/video")
+                last_updates[vid]=r["score_change"]
+                score_updates+=1
+            largest_lead=max(largest_lead,r["before"][0]-r["before"][1],r["after"][0]-r["after"][1])
+            largest_deficit=max(largest_deficit,r["before"][1]-r["before"][0],r["after"][1]-r["after"][0])
             prev=r; last=n
         if last<sum(final): gap_ranges.append([last+1,sum(final)]); missing+=sum(final)-last
         require(missing+len(rs)==sum(final), "Coverage arithmetic mismatch")
@@ -218,15 +264,20 @@ def validate_match(folder, data, overlay_dir, public=False):
                      "gaps":gap_ranges,"sideout":counter_rate(so),"breakpoint":counter_rate(bp),
                      "late":counter_rate(late),"close_late":counter_rate(close),"next_sideout_after_lost_serve":counter_rate(stop_run),
                      "longest_observed_runs":{"us":longest["us"],"them":longest["them"]},
-                     "observed_lead_changes":lead_changes,"outcomes":dict(outcomes),"outcome_confidence":dict(conf),
+                     "observed_lead_changes":lead_changes,"largest_observed_lead":largest_lead,"largest_observed_deficit":largest_deficit,
+                     "review_scope":dict(review_scope),"score_update_timestamps":score_updates,
+                     "rally_phases":dict(phases),"phase_confidence":dict(phase_confidence),
+                     "outcomes":dict(outcomes),"outcome_confidence":dict(conf),
                      "duration_sample":{"count":len(durations),"sum_seconds":round(sum(durations),3)},
                      "score_timeline":[{"rally":r["rally"],"before":r["before"],"after":r["after"],
                                         "video_id":r["video_id"],"t_serve":r["start"],"t_end":r["end"],
                                         "serving":r["serving"],"serving_source":r["serving_source"],
                                         "winner":r["winner"],"outcome":r["outcome"],"actor":r["actor"],
                                         "score_confidence":r["score_confidence"],"outcome_confidence":r["outcome_confidence"],
-                                        "timing_confidence":r["timing_confidence"],"visibility":r["visibility"]} for r in rs]})
-    result={"schema_version":VERSION,"match_id":mid,"season":meta["season"],"match_date":meta["match_date"],
+                                        "timing_confidence":r["timing_confidence"],"visibility":r["visibility"],
+                                        "review_status":r["review_status"],"t_score_change":r["score_change"],
+                                        "phase":r["phase"],"phase_confidence":r["phase_confidence"]} for r in rs]})
+    result={"schema_version":VERSION,"source_schema_version":source_version,"match_id":mid,"season":meta["season"],"match_date":meta["match_date"],
             "available_at":meta["available_at"],"opponent":meta["opponent"],"home":home,
             "official_url":m["url"],"overlay_game_id":overlay_id,"overlay_status":overlay_status,
             "official_result":[sum(u>t for u,t in official),sum(u<t for u,t in official)],
@@ -236,6 +287,12 @@ def validate_match(folder, data, overlay_dir, public=False):
             "serving_known":rate(sum(r["serving"] in SIDES for r in rows),len(rows)),
             "serving_observed":rate(sum(r["serving_source"]=="observed" for r in rows),len(rows)),
             "partial_or_score_only":sum(r["visibility"]!="full" for r in rows),
+            "visibility_counts":dict(Counter(r["visibility"] for r in rows)),
+            "technical_review":{"reviewed":review_counts["reviewed"],"not_reviewed":review_counts["not_reviewed"],
+                                "unknown":review_counts["unknown"],"classified":reviewed_classified,
+                                "unclassified":review_counts["reviewed"]-reviewed_classified,"logged":len(rows)},
+            "phase_classified":rate(sum(r["phase"]!="unknown" for r in rows),len(rows)),
+            "score_timestamp_coverage":rate(sum(r["score_change"] is not None for r in rows),len(rows)),
             "sets":sets,"observations":observations,"warnings":warnings,
             "source_sha256":dict(meta["sha256"], **{"manifest.json":digest(folder/"manifest.json")})}
     result.update(summarize([result]))
@@ -246,10 +303,13 @@ def summarize(matches):
     out={}
     for k in ("sideout","breakpoint","late","close_late","next_sideout_after_lost_serve"):
         out[k]=rate(sum(s[k]["won"] for s in sets),sum(s[k]["attempts"] for s in sets))
-    counts=Counter(); confidence=Counter()
+    counts=Counter(); confidence=Counter(); phases=Counter(); phase_conf=Counter(); review=Counter()
     for s in sets:
         counts.update(s["outcomes"]); confidence.update(s["outcome_confidence"])
-    out.update(outcomes=dict(counts),outcome_confidence=dict(confidence))
+        phases.update(s["rally_phases"]); phase_conf.update(s["phase_confidence"]); review.update(s["review_scope"])
+    out.update(outcomes=dict(counts),outcome_confidence=dict(confidence),rally_phases=dict(phases),
+               phase_confidence=dict(phase_conf),review_scope=dict(review),
+               score_update_timestamps=sum(s["score_update_timestamps"] for s in sets))
     return out
 
 def write(path, data):
@@ -286,7 +346,7 @@ def build(root, out, data, overlay):
     coverage={"schema_version":VERSION,"reviewed_matches":len(valid),"official_matches":len(expected_matches),
               "matches":[dict(m,has_video_analytics=m["match_id"] in ids) for m in expected_matches],"rejected":rejected}
     write(out/"coverage.json",coverage)
-    index=[{k:m[k] for k in ("match_id","season","match_date","available_at","opponent","logged_rallies","expected_rallies","coverage","classified_outcomes","sideout","breakpoint","warnings")} for m in valid]
+    index=[{k:m[k] for k in ("match_id","season","match_date","available_at","opponent","logged_rallies","expected_rallies","coverage","classified_outcomes","technical_review","phase_classified","score_timestamp_coverage","sideout","breakpoint","warnings")} for m in valid]
     write(out/"current.json",{"schema_version":VERSION,"reviewed_matches":len(valid),
           "coverage":rate(sum(m["logged_rallies"] for m in valid),sum(m["expected_rallies"] for m in valid)),
           "matches":index,"season_metrics":{season:summarize([m for m in valid if m["season"]==season]) for season in sorted({m["season"] for m in valid})}})

@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from analyze_recordings import FIELDS, validate_match, build
+from analyze_recordings import FIELDS, FIELDS_V11, validate_match, build
 
 class RecordingTests(unittest.TestCase):
     def setUp(self):
@@ -74,5 +74,64 @@ class RecordingTests(unittest.TestCase):
         build(self.root/"matches",out,self.data,self.root/"overlay")
         self.assertFalse((out/"matches"/"2017651.json").exists())
         self.assertEqual(json.loads((out/"coverage.json").read_text())["reviewed_matches"],0)
+
+    def upgrade(self):
+        self.meta["schema_version"]="1.1"
+        for r in self.rows:
+            r.update(review_status="not_reviewed",t_score_change="",phase="unknown",phase_confidence="unknown")
+        self.save_v11()
+
+    def save_v11(self):
+        with (self.folder/"rallies.csv").open("w",newline="",encoding="utf-8") as f:
+            w=csv.DictWriter(f,fieldnames=FIELDS_V11);w.writeheader();w.writerows(self.rows)
+        self.rehash()
+
+    def test_v11_review_and_phase(self):
+        self.upgrade()
+        self.rows[0].update(review_status="reviewed",phase="transition",phase_confidence="medium",t_score_change="5")
+        self.rows[1].update(review_status="reviewed",phase="unknown",visibility="partial")
+        self.save_v11()
+        r=self.check()
+        self.assertEqual(r["source_schema_version"],"1.1")
+        self.assertEqual(r["technical_review"],{"reviewed":2,"not_reviewed":3,"unknown":0,"classified":0,"unclassified":2,"logged":5})
+        self.assertEqual(r["rally_phases"]["us:transition"],1)
+        self.assertEqual(r["score_timestamp_coverage"]["won"],1)
+        self.assertEqual(r["sets"][0]["score_timeline"][0]["t_score_change"],5)
+        self.assertEqual(r["sets"][0]["duration_sample"]["count"],1)
+
+    def test_v11_unreviewed_phase_rejected(self):
+        self.upgrade()
+        self.rows[0].update(phase="transition",phase_confidence="medium")
+        self.save_v11()
+        with self.assertRaisesRegex(ValueError,"Unreviewed"): self.check()
+
+    def test_v11_invalid_score_timestamp(self):
+        self.upgrade()
+        self.rows[0]["t_score_change"]="501"
+        self.save_v11()
+        with self.assertRaisesRegex(ValueError,"beyond video"): self.check()
+
+    def test_v11_score_timestamp_order(self):
+        self.upgrade()
+        self.rows[0]["t_score_change"]="20"
+        self.rows[1]["t_score_change"]="10"
+        self.save_v11()
+        with self.assertRaisesRegex(ValueError,"reversed"): self.check()
+
+    def test_v1_unknown_scope(self):
+        r=self.check()
+        self.assertEqual(r["source_schema_version"],"1.0")
+        self.assertEqual(r["technical_review"]["unknown"],5)
+        self.assertEqual(r["phase_classified"]["won"],0)
+
+    def test_v1_explicit_review_convention(self):
+        self.rows[0]["visibility"]="score_only"
+        self.meta["review_notes"]={"visibility_convention":"full or partial means reviewed; score_only means not reviewed",
+                                   "reviewed_rallies":4,"not_reviewed":1,"reviewed_classified":0,"reviewed_unclassified":4}
+        self.save()
+        self.assertEqual(self.check()["technical_review"]["reviewed"],4)
+        self.meta["review_notes"]["reviewed_rallies"]=3
+        self.save()
+        with self.assertRaisesRegex(ValueError,"Review notes count mismatch"): self.check()
 
 if __name__=="__main__": unittest.main()
