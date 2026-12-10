@@ -1,18 +1,22 @@
 {
   "match_id": "2017464",
-  "source_revision": "16ac4076c6fa8421f294b59c480ff435f7ed3900",
+  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "recording_sha256": {
     "manifest.json": "10dac9f3960540278d5c544d80e2fe0a63d76ac7cbeabc5e8a05458bd0891261",
     "observations.json": "b7e458132ad720eab01c6b07754a980ed46d8d799c65f04536518f1802bb74cf",
     "rallies.csv": "d6c567fb4ea3bd56b8efc1bcee0eb7dc4564ad9390d3f8290c952f2c7c96129f"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T18:38:59.933Z",
+  "generated_at": "2026-12-10T19:45:00Z",
+  "edition": "revised",
+  "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "16ac4076c6fa8421f294b59c480ff435f7ed3900",
+  "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
+  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
+  "editorial_reason": "Explicit editorial upgrade: set-1 score flow with reviewed endings, league-level set-distribution analysis and conflict-resolution actions within restricted eligibility.",
   "sha256": {
-    "report.html": "e00493090a226bb7e226a6cbd7da59a9921cd1cbb6f86aaece6d934d0aff5cdb",
-    "report.md": "288490f84a0d7116af5e3c829f39edabd09f139b0bd95049710c24de17f7f917",
-    "metrics.json": "755376d35806d83e5a0669665e40f619e5b5ae6e97f189841fff310d2aaa7c22"
+    "report.html": "94d5aded99d8577bb24aea58fdc96e12fcb66b0b529ab9b8cef2c67e8cdec22d",
+    "report.md": "00ec6a43b920b2c0d971f1af07acfc8ec71ed2e985abd9ecc04eee4d5b9233f4",
+    "metrics.json": "a012b6a6ae5717d71704fe5d330fe4e77910622b98df796dbcf780d40bd71cd1"
   }
 }

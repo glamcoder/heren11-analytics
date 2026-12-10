@@ -1,152 +1,271 @@
-# HS11 vs Croonenburg HS 2 — 1–3
+# HS11 1–3 Croonenburg HS 2
 
-2026-12-04 · Home
+_Post-match review · Home · Friday 4 December 2026 · Revised edition 10 December 2026_
 
-## The rematch starts with the second attack
+Official sets: 21–25 · 19–25 · 25–21 · 9–25
 
-The first three sets were competitive (65–71); the fourth alone accounted for 16 of the 22-point match deficit. The strongest evidence is not a general reception failure but the inability to finish receiving rallies once the first attack was defended during the fourth-set opening.
+Croonenburg did not out-attack HS11 so much as out-_side-out_ it: they converted 63.5% of their receiving rallies against 48.9% for HS11. Sets 1–3 were a 65–71 contest; a 0–9 start to set 4 turned a winnable match into a 74–96 scoreline.
 
-Observed-sample performance; no inference of missing technical contacts. Rates use known serving assignments, including inferred ones.
+> **Revised edition** This edition replaces the first review published earlier on 10 December 2026. The recording evidence is unchanged (same source hashes); the analysis is deeper and every figure was recomputed from all 170 validated rallies. Evidence cutoff: 10 December 2026, 19:00 CET. The original edition remains in Git history.
 
-Official set scores: 21–25 / 19–25 / 25–21 / 9–25.
+## What decided the match
 
-## Dashboard
+_Four findings, in order of impact. Rates count every rally on the stated serve, not only first-ball kills._
 
-- **Score coverage:** 170/170. 100.0% validated.
-- **Technical review:** 29/170. 9 classified endings · 25 classified phases.
-- **Serving known:** 168/170. 23 observed · 145 inferred.
-- **Score timestamps:** 170/170. Scoreboard update, not rally end.
-- **Side-out:** 48.9% (46/94). All receiving rallies, not first-ball kills.
-- **Break-point:** 36.5% (27/74). Points won on own serve.
-- **Immediate recovery:** 47.7% (21/44). Next receiving rally after losing serve.
-- **Late points:** 45.0% (18/40). Close late: 50.0% (1/2).
+- **HS11 side-out:** 48.9% — 46/94 rallies on Croonenburg serve
+- **Croonenburg side-out:** 63.5% — 47/74 rallies on HS11 serve
+- **HS11 break-point:** 36.5% — 27/74 points won on own serve
+- **Immediate recovery:** 47.7% — 21/44 next rally after losing serve
+- **Opponent runs ≥4:** 7 vs 1 — Croonenburg vs HS11 scoring runs of four or more
+- **Set 4 share of deficit:** 16 of 22 — Sets 1–3: 65–71 · set 4: 9–25
 
-## Set-by-set review
+**Finding 1 · The side-out gap was the match.** HS11 needed to win its receiving rallies at roughly Croonenburg's rate. It did so only in set 3 (71.4% against Croonenburg's 60.0%) — the one set it won. In the other three sets HS11 sided out 33.3–48.0% while Croonenburg sided out 57.1–88.9%.
 
-### Set 1: 21–25
+**Finding 2 · Leads were given back in bursts.** HS11 led set 1 at 7–4, 11–8 and 15–12 and still lost it; two of those leads vanished in four-point Croonenburg runs (7–4→7–8, 15–12→15–16) before the decisive 16–16→16–21. Croonenburg produced seven runs of four or more points across the match, HS11 one.
 
-A 16–16 tie became 16–21: one service error, two reception-phase losses and two first-attack losses in the reviewed sequence. The last two looked like blocks, but the attribution is uncertain.
+**Finding 3 · Set 4 broke in transition, not reception.** In the 0–9 opening, six of the eight reviewed points with an identified phase were lost after HS11 had already received and attacked. One was an ace, one a first attack straight back from the block.
 
-46/46 validated; gaps: none. Longest observed runs: HS11 4, opponent 5. Side-out 48.0% (12/25); break-point 42.9% (9/21); recovery 45.5% (5/11).
+**Finding 4 · Set 3 is the template.** HS11 won all six receiving rallies in the first 15 of set 3, three of them in transition, and ended 11 of 15 Croonenburg service turns immediately. Same opponent, same week: the solution already exists in this team.
 
-### Set 2: 19–25
+## Two teams, two side-out rates
 
-The score reached 3–10. Immediate side-out after losing serve was only 2/11; the set was not technically reviewed, so the cause is unknown.
+_Every rally is either a side-out chance or a break-point chance. The team that sides out more often wins the set unless its break-point game compensates._
 
-44/44 validated; gaps: none. Longest observed runs: HS11 3, opponent 4. Side-out 45.8% (11/24); break-point 36.8% (7/19); recovery 18.2% (2/11).
+**Side-out rate by set: HS11 vs Croonenburg** — Share of rallies won by the receiving team; blue HS11, amber Croonenburg
 
-### Set 3: 25–21
+- Set 1 · HS11: 12/25 · 48.0%
+- Set 1 · Croonenburg: 12/21 · 57.1%
+- Set 2 · HS11: 11/24 · 45.8%
+- Set 2 · Croonenburg: 12/19 · 63.2%
+- Set 3 · HS11: 15/21 · 71.4%
+- Set 3 · Croonenburg: 15/25 · 60.0%
+- Set 4 · HS11: 8/24 · 33.3%
+- Set 4 · Croonenburg: 8/9 · 88.9%
+- Match · HS11: 46/94 · 48.9%
+- Match · Croonenburg: 47/74 · 63.5%
 
-Never trailed; 9–6 after 15 rallies. All six receiving rallies in that opening were won, including three in transition. A 22–16 lead narrowed to 22–20 before closing 25–21.
+_Croonenburg's side-out rate is the complement of HS11's break-point rate (rallies HS11 served and lost). Serving side is observed for 23 rallies and inferred from winner-serves-next for 145; two rallies have an unknown server and are excluded._
 
-46/46 validated; gaps: none. Longest observed runs: HS11 3, opponent 4. Side-out 71.4% (15/21); break-point 40.0% (10/25); recovery 73.3% (11/15).
+**Why this framing matters.** HS11's break-point rate (36.5%) was lower than at Jonas two weeks earlier (50.0%), but its side-out (48.9%) meant Croonenburg could afford to give serve away and still win the exchange. In set 3 the relationship reversed: HS11 sided out 15 of 21 and Croonenburg 15 of 25. That 11-percentage-point side-out edge, with a similar break-point rate (40.0% vs 42.9% in set 1), was enough to win 25–21. The rematch objective is therefore specific: **win more receiving rallies than Croonenburg does**, not serve harder.
 
-### Set 4: 9–25
+| Set | Score | Rally Δ | HS11 SO | HS11 BP | Opp SO | Recovery | Longest runs | First 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Set 1 | 21–25 | -4 | 12/25 · 48.0% | 9/21 · 42.9% | 12/21 · 57.1% | 5/11 · 45.5% | HS11 4 · Croonenburg 5 | 6–4 |
+| Set 2 | 19–25 | -6 | 11/24 · 45.8% | 7/19 · 36.8% | 12/19 · 63.2% | 2/11 · 18.2% | HS11 3 · Croonenburg 4 | 3–7 |
+| Set 3 | 25–21 | +4 | 15/21 · 71.4% | 10/25 · 40.0% | 15/25 · 60.0% | 11/15 · 73.3% | HS11 3 · Croonenburg 4 | 6–4 |
+| Set 4 | 9–25 | -16 | 8/24 · 33.3% | 1/9 · 11.1% | 8/9 · 88.9% | 3/7 · 42.9% | HS11 2 · Croonenburg 9 | 1–9 |
+| Match | 74–96 | −22 | 46/94 · 48.9% | 27/74 · 36.5% | 47/74 · 63.5% | 21/44 · 47.7% | HS11 4 · Croonenburg 9 | 16–24 |
 
-The 0–9 opening decided the set. Six reviewed losses occurred after a first attack, one at reception, one at first attack and one remained unknown. The first server is unknown; do not describe all nine as receiving rallies.
+_SO side-out, BP break-point, Opp SO Croonenburg side-out, Recovery = next rally won after losing own serve. First 10 = points in the first ten rallies of the set. All 170 rallies validated._
 
-34/34 validated; gaps: none. Longest observed runs: HS11 2, opponent 9. Side-out 33.3% (8/24); break-point 11.1% (1/9); recovery 42.9% (3/7).
+## How each set unfolded
 
-## What went well
+_Point-differential charts: above the line HS11 leads. Shaded bands mark the decisive runs; dots under the axis mark rallies with a technical review. Drag the slider, use the arrow buttons or hover to step through every rally._
 
-- Set 3 provides a positive model: 15/21 side-outs and 11/15 immediate recoveries after losing serve. Use its opening as the reference rather than inventing a new system.
-- HS11 closed set 3 despite four consecutive conceded points late.
+### Set 1 · 21–25 · three leads surrendered
 
-## What went poorly
+_Set 1 score flow: 46 rallies, largest HS11 lead 3, largest deficit 5, lead changes 3. Side-out 12/25 · 48.0%; break-point 9/21 · 42.9%; recovery 5/11 · 45.5%. Key runs: 7–4→7–8; 15–12→15–16; 16–16→16–21._
 
-- Set 4 side-out fell to 8/24 and break-point to 1/9; the opening collapse involved transition rather than predominantly reception.
-- Croonenburg's longest runs were 5, 4, 4 and 9. Two reviewed first-attack losses late in set 1 suggest a formed block; no confirmed individual weakness.
+HS11 started well (6–4 after ten rallies) and led 7–4, 11–8 and 15–12, never by more than three. Two of those leads disappeared in four-point Croonenburg runs (7–4→7–8 and 15–12→15–16). The set was then decided by a five-point run from 16–16 to 16–21, a quick sequence with no long rallies: one HS11 serve error, two points lost on reception and two first attacks that came straight back (block likely, outcome confidence low). Side-out 12/25 (48.0%) against Croonenburg's 12/21 (57.1%).
 
-## Improvement priorities
+### Set 2 · 19–25 · two-for-one exchanges
 
-- **Receiving rally reset:** Train 10 scored receiving rallies in which the first attack is defended; target at least 6 wins. Cover the hitter and re-form for the second approach.
-- **Run intervention:** After two conceded points identify the failing phase; at three consider a timeout with a specific change. Aim for no opponent run longer than three.
-- **Rematch performance:** Target side-out ≥55%, break-point ≥40%, immediate recovery ≥60%; compare actual denominators afterwards. These are goals, not predictions.
+_Set 2 score flow: 44 rallies, largest HS11 lead 1, largest deficit 9, lead changes 1. Side-out 11/24 · 45.8%; break-point 7/19 · 36.8%; recovery 2/11 · 18.2%. Key runs: 1–0→1–4; 3–7→3–10._
 
-## Forward insights
+No single collapse, but a steady leak: Croonenburg reached 3–10 after 13 rallies. After losing its own serve, HS11 won the next rally only 2 of 11 times — the lowest recovery of the match. In six of Croonenburg's eleven service turns they scored exactly one extra point before HS11 sided out, so every HS11 service turn tended to cost two points. A 10–19 deficit was trimmed to 16–21 with two three-point runs, too late. This set was not technically reviewed: the cause of the leak is unknown.
 
-For the 11 December rematch, test serving seams and alternative shots against a formed block, but do not assume particular receivers are weak. Prioritize a stable second-ball plan and attack coverage. The set 3 versus set 4 contrast is a targeted sample, not a match-wide transition efficiency estimate.
+### Set 3 · 25–21 · the reference set
 
-## Player statistics
+_Set 3 score flow: 46 rallies, largest HS11 lead 6, largest deficit 0, lead changes 0. Side-out 15/21 · 71.4%; break-point 10/25 · 40.0%; recovery 11/15 · 73.3%. Key runs: opening reviewed: 6/6 SO; 22–16→22–20._
 
-No reliable player-level attribution or complete individual attempt counts are available in the approved recording export. Individual statistics are unavailable, not zero.
+HS11 never trailed. It won all six receiving rallies in the first 15 (three on the first attack, three later in transition) and ended 11 of 15 Croonenburg service turns at the first opportunity. The lead peaked at 22–16; Croonenburg then won four straight points, three on their own serve. HS11 sided out at 22–20 and closed 25–21, winning three of the last four rallies: evidence of composure under pressure in this very matchup.
 
-## Evidence and confidence
+### Set 4 · 9–25 · the 0–9 opening
 
-### side-out — medium confidence
+_Set 4 score flow: 34 rallies, largest HS11 lead 0, largest deficit 16, lead changes 0. Side-out 8/24 · 33.3%; break-point 1/9 · 11.1%; recovery 3/7 · 42.9%. Key runs: 0–0→0–9; 7–17→7–22._
 
-Side-out fell from 15 of 21 opposing serves in set 3 to 8 of 24 in set 4, and break-point from 10 of 25 to 1 of 9 (all rallies of both sets). In the first 15 rallies of each set, side-out was 6 of 6 in set 3 and 3 of 12 in set 4. Serving side is observed for a minority of rallies and inferred from winner-serves-next for the rest. Side-out counts every rally on the opponent's serve, however long; it is not a measure of first-attack success.
+Croonenburg served eight consecutive rallies (rallies 2–9; the first server of the set is unknown), so one Croonenburg server held serve throughout the run. Of the eight reviewed points with an identified phase, six were lost in transition, one to an ace and one to a block on the first attack. A team huddle at 0–5 did not stop the run. HS11's break-point collapsed to 1/9: it rarely got to serve, and when it did it rarely scored. Croonenburg sided out 8 of 9 times.
 
-Recommendation: Make side-out the main rematch priority and measure it in training as a side-out percentage that includes rallies continuing after the first attack, not only first-ball kills.
+## Three reviewed sequences, three different problems
 
-Evidence: S3 R1 (part1 69:35) · S3 R2 (part1 69:43) · S3 R3 (part1 70:07) · S3 R4 (part1 70:42) · S3 R5 (part1 71:19) · S3 R6 (part1 71:48) · S3 R7 (part1 72:00) · S3 R8 (part1 72:29) · S3 R9 (part1 72:44) · S3 R10 (part1 73:10) · S3 R11 (part1 73:27) · S3 R12 (part1 74:10) · S3 R13 (part1 74:38) · S3 R14 (part1 75:11) · S3 R15 (part1 75:31) · S3 R16 (part1 76:09) · S3 R17 (part1 76:38) · S3 R18 (part1 76:56) · S3 R19 (part1 77:33) · S3 R20 (part1 78:48) · S3 R21 (part1 79:18) · S3 R22 (part1 79:36) · S3 R23 (part1 80:37) · S3 R24 (part1 81:07) · S3 R25 (part1 81:30) · S3 R26 (part1 82:08) · S3 R27 (part1 82:22) · S3 R28 (part1 82:38) · S3 R29 (part1 83:08) · S3 R30 (part1 83:21) · S3 R31 (part1 83:37) · S3 R32 (part1 83:53) · S3 R33 (part1 84:46) · S3 R34 (part1 85:12) · S3 R35 (part1 85:42) · S3 R36 (part1 86:11) · S3 R37 (part1 86:46) · S3 R38 (part1 87:08) · S3 R39 (part1 87:35) · S3 R40 (part1 87:53) · S3 R41 (part1 88:13) · S3 R42 (part1 90:08) · S3 R43 (part1 90:26) · S3 R44 (part1 90:55) · S3 R45 (part1 91:07) · S3 R46 (part1 91:49) · S4 R1 (part1 94:18) · S4 R2 (part1 94:44) · S4 R3 (part1 95:04) · S4 R4 (part1 95:20) · S4 R5 (part1 95:51) · S4 R6 (part1 96:56) · S4 R7 (part1 97:20) · S4 R8 (part1 97:38) · S4 R9 (part1 98:00) · S4 R10 (part1 98:16) · S4 R11 (part1 98:49) · S4 R12 (part1 99:07) · S4 R13 (part1 99:23) · S4 R14 (part1 99:49) · S4 R15 (part1 100:14) · S4 R16 (part1 100:45) · S4 R17 (part1 101:07) · S4 R18 (part1 101:35) · S4 R19 (part1 101:59) · S4 R20 (part1 102:38) · S4 R21 (part1 103:12) · S4 R22 (part1 104:25) · S4 R23 (part1 104:54) · S4 R24 (part1 105:32) · S4 R25 (part1 105:54) · S4 R26 (part1 106:17) · S4 R27 (part1 106:32) · S4 R28 (part1 107:18) · S4 R29 (part1 107:44) · S4 R30 (part1 108:16) · S4 R31 (part1 108:36) · S4 R32 (part1 108:51) · S4 R33 (part1 109:07) · S4 R34 (part1 109:39).
+_29 of 170 rallies were technically reviewed. Phase tells you _when_ a rally was decided, not _why_._
 
-### rally-phase — medium confidence
+Phase key: serve, reception, first attack (HS11's first attack after reception), transition (after the first attack was defended), not identified.
 
-In the set 4 opening run (0-0 to 0-9), the phase in which the point was lost could be identified in 8 of 9 reviewed rallies (7 medium, 1 low phase confidence). 6 were lost in the transition phase, after HS11 had received and attacked at least once; 1 on the first attack (ball rebounded into the HS11 front court, a Croonenburg block likely); and 1 on reception (serve dropped between two receivers). Reception was therefore not the phase in which most of these points were lost. In 6 of the 8 rallies the final contact could not be identified, so the specific cause within transition is not established. A team huddle at 0-5 did not stop the run.
+**Points lost by HS11 by rally phase**
 
-Recommendation: Include long-rally scenarios on the opponent's serve in training, where the receiving team must still win after its first attack is defended. First review the video of these rallies to identify which transition action breaks down before targeting a specific technique.
+| Sequence | Serve | Reception | First attack | Transition | Not identified |
+|---|---|---|---|---|---|
+| Set 1 · 16–16 → 16–21 | 1 | 2 | 2 | 0 | 0 |
+| Set 4 · 0–0 → 0–9 | 0 | 1 | 1 | 6 | 1 |
 
-Evidence: S4 R1 (part1 94:18) · S4 R2 (part1 94:44) · S4 R3 (part1 95:04) · S4 R4 (part1 95:20) · S4 R5 (part1 95:51) · S4 R6 (part1 96:56) · S4 R7 (part1 97:20) · S4 R8 (part1 97:38) · S4 R9 (part1 98:00).
+_The two runs look alike on the scoreboard but have opposite profiles. Set 1 was lost on the first contacts; set 4 was lost after them._
 
-### rally-phase — medium confidence
+**Transition rallies won in the two reviewed set openings** — Rallies decided after HS11's first attack was defended (both serving sides)
 
-In set 3 rallies 1-15, HS11 won all 6 rallies on Croonenburg serve: 3 were decided on the first HS11 attack after reception (rally 9 at low confidence: the pass was seen but no attack is described) and 3 were won later, in the transition phase. In the set 4 run, HS11 lost all 6 rallies that reached the transition phase on Croonenburg serve (one at low phase confidence). This describes when points were won or lost, not a proven technical cause; the samples are small (one match).
+- Set 3 rallies 1–15: transition rallies won 5 of 8
+- Set 4 rallies 1–9: transition rallies won 0 of 6
 
-Recommendation: Use the set 3 side-out rallies, including the three won in transition, as the positive reference in video review. Train long-rally side-out scenarios in which the receiving team must win after its first attack has been dug.
+_Set 3: three transition wins on Croonenburg serve, two on HS11 serve; three losses, all on HS11 serve and at low phase confidence. Set 4: six losses, all on Croonenburg serve. Small samples from one match: a contrast, not an efficiency estimate._
 
-Evidence: S3 R3 (part1 70:07) · S3 R7 (part1 72:00) · S3 R9 (part1 72:44) · S3 R11 (part1 73:27) · S3 R13 (part1 74:38) · S3 R15 (part1 75:31) · S4 R2 (part1 94:44) · S4 R3 (part1 95:04) · S4 R5 (part1 95:51) · S4 R7 (part1 97:20) · S4 R8 (part1 97:38) · S4 R9 (part1 98:00).
+**What the contrast says.** In set 3 HS11 kept the ball alive and finished the second and third attacks; in set 4 it repeatedly reached the same situation — first attack defended — and lost every one of those six rallies. Because the final contact could not be identified in six of the eight set-4 rallies, the review cannot say whether the breakdown was the second attack itself, cover after a blocked ball, the block-defence on Croonenburg's counter or free-ball handling. That is exactly what the next video session should establish before a technical fix is chosen.
 
-### late-set — medium confidence
+### Run asymmetry
 
-The set 1 run from 16-16 to 16-21 had a different profile from set 4. Of the 5 points: 1 was an HS11 serve error (play stopped within about 2 s of the HS11 serve), 2 were lost on reception (one at low phase confidence; whether each was an ace or a reception error is low confidence) and 2 were lost on the first attack with the ball back on the HS11 court within about 1.5 s (a Croonenburg block is likely but not confirmed). None was lost in an extended rally.
+| Set | Run | Score | Rallies | On run-winner's serve |
+| --- | --- | --- | --- | --- |
+| Set 1 | Croonenburg 5 | 16–16 → 16–21 | R33–37 | 4/5 |
+| Set 1 | Croonenburg 4 | 7–4 → 7–8 | R12–15 | 3/4 |
+| Set 1 | HS11 4 | 7–8 → 11–8 | R16–19 | 3/4 |
+| Set 1 | Croonenburg 4 | 15–12 → 15–16 | R28–31 | 3/4 |
+| Set 2 | Croonenburg 4 | 1–0 → 1–4 | R2–5 | 3/4 |
+| Set 3 | Croonenburg 4 | 22–16 → 22–20 | R39–42 | 3/4 |
+| Set 4 | Croonenburg 9 | 0–0 → 0–9 | R1–9 | 8/8 |
+| Set 4 | Croonenburg 5 | 7–17 → 7–22 | R25–29 | 4/5 |
 
-Recommendation: Use end-of-set training from 16-16 with a safe-serve target, serve-receive under pressure, and first-attack options when the opponent's block is set (tip, roll shot, tooling the block).
+_All scoring runs of four or more consecutive points. A run is mostly served by the team scoring it: it is a failure of the opponent's side-out. Serving side partly inferred._
 
-Evidence: S1 R33 (part1 39:20) · S1 R34 (part1 39:35) · S1 R35 (part1 40:47) · S1 R36 (part1 41:03) · S1 R37 (part1 41:20).
+Croonenburg's seven runs of four or more produced 35 points; HS11's single four-point run came in set 1 (7–8 → 11–8). All seven Croonenburg runs were played mainly on their own serve, so each is in effect a sequence of consecutive HS11 side-out failures. This is where the first-ball and transition work pays off: **ending a run after two points instead of four** would have kept sets 1, 2 and 4 within reach.
 
-### late-set — high confidence
+## Slow starts were the most consistent weakness
 
-In set 1 the score went from 16-16 to 16-21 in five consecutive Croonenburg points. In set 3 a 22-16 lead became 22-20 with four consecutive Croonenburg points before HS11 closed 25-21.
+_First ten rallies of each set, and side-out/break-point by score phase (leading score 0–7, 8–15, 16+)._
 
-Recommendation: Add end-of-set scenario training starting at 16-16 and from a 22-16 lead, with side-out as the target outcome.
+**Points won in the first ten rallies of each set** — Dark marker = even (5–5)
 
-Evidence: S1 R33 (part1 39:20) · S1 R34 (part1 39:35) · S1 R35 (part1 40:47) · S1 R36 (part1 41:03) · S1 R37 (part1 41:20) · S3 R39 (part1 87:35) · S3 R40 (part1 87:53) · S3 R41 (part1 88:13) · S3 R42 (part1 90:08) · S3 R43 (part1 90:26) · S3 R44 (part1 90:55) · S3 R45 (part1 91:07) · S3 R46 (part1 91:49).
+- Set 1: 6–4 after ten rallies
+- Set 2: 3–7 after ten rallies
+- Set 3: 6–4 after ten rallies
+- Set 4: 1–9 after ten rallies
 
-### side-out — medium confidence
+_16–24 overall. HS11 won the opening of sets 1 and 3 by 6–4 and lost sets 2 and 4 by 3–7 and 1–9. Set 2 and set 4 were effectively decided before the 10th rally._
 
-After losing their own serve, HS11 won the next rally 21 of 44 times. This was 2 of 11 in set 2 and 11 of 15 in set 3.
+| Score phase | HS11 side-out | HS11 break-point |
+| --- | --- | --- |
+| Opening (0–7) | 12/27 · 44.4% | 5/18 · 27.8% |
+| Middle (8–15) | 15/30 · 50.0% | 11/26 · 42.3% |
+| Closing (16+) | 19/37 · 51.4% | 11/30 · 36.7% |
 
-Recommendation: Practise immediate side-out after an error: next-ball reset drills in which the receiving team must win the following rally.
+_Phase by the higher score before the rally. Whole match, all four sets._
 
-Evidence: S1 R3 (part1 25:29) · S1 R6 (part1 26:39) · S1 R8 (part1 28:20) · S1 R11 (part1 29:35) · S1 R13 (part1 31:00) · S1 R21 (part1 34:18) · S1 R24 (part1 35:52) · S1 R29 (part1 37:48) · S1 R34 (part1 39:35) · S1 R41 (part1 43:20) · S1 R44 (part1 45:04) · S2 R3 (part1 49:23) · S2 R8 (part1 51:04) · S2 R12 (part1 53:37) · S2 R17 (part1 55:24) · S2 R19 (part1 56:12) · S2 R22 (part1 57:27) · S2 R25 (part1 59:29) · S2 R29 (part1 60:42) · S2 R34 (part1 62:47) · S2 R39 (part1 65:09) · S2 R42 (part1 66:18) · S3 R3 (part1 70:07) · S3 R7 (part1 72:00) · S3 R9 (part1 72:44) · S3 R11 (part1 73:27) · S3 R13 (part1 74:38) · S3 R15 (part1 75:31) · S3 R18 (part1 76:56) · S3 R21 (part1 79:18) · S3 R26 (part1 82:08) · S3 R29 (part1 83:08) · S3 R33 (part1 84:46) · S3 R36 (part1 86:11) · S3 R38 (part1 87:08) · S3 R40 (part1 87:53) · S3 R46 (part1 91:49) · S4 R12 (part1 99:07) · S4 R15 (part1 100:14) · S4 R18 (part1 101:35) · S4 R20 (part1 102:38) · S4 R24 (part1 105:32) · S4 R26 (part1 106:17) · S4 R32 (part1 108:51).
+HS11 was at its weakest in the opening phase of sets: side-out 44.4% and break-point only 27.8% (5/18). It improved to 50–51% side-out in the middle and closing phases. Late in sets (either team on 20+) HS11 won 18 of 40 rallies (45.0%); the only close-late situations (margin ≤2 at 20+) were 1 of 2. The data do not support a 'cannot close' narrative — set 3 was closed under pressure — but they do support a **start-of-set problem**: two of the four sets were lost in the first ten rallies.
 
-### serve — low confidence
+## What went well, what went poorly, and what we cannot know
 
-2 of the 10 HS11 serves within the reviewed rallies ended as serve errors (set 1 at 16-16, directly after HS11 had won back the serve; set 3 at 4-1, on a second consecutive HS11 serve). 7 were put in play; 1 (set 3 rally 2) could not be identified. Serve errors across the whole match were not counted, and 4 of these 10 serving assignments are inferred.
+**Went well · Set 3 side-out and recovery.** 15/21 side-out and 11/15 immediate recoveries. Three of the six early receiving rallies were won in transition: HS11 can win long rallies against this opponent.
 
-Recommendation: Track serve errors over a larger reviewed sample before changing serve risk. In end-of-set scenario training, include a reliable target serve as an option.
+**Went well · Closing under pressure.** From 22–16 to 22–20 HS11 did not panic: it sided out at the first opportunity and closed 25–21. Use this as the reference clip for lead protection (S3 R43–46).
 
-Evidence: S1 R33 (part1 39:20) · S3 R1 (part1 69:35) · S3 R2 (part1 69:43) · S3 R4 (part1 70:42) · S3 R5 (part1 71:19) · S3 R6 (part1 71:48) · S3 R8 (part1 72:29) · S3 R10 (part1 73:10) · S3 R12 (part1 74:10) · S3 R14 (part1 75:11).
+**Went well · Competitive base.** Sets 1–3 were 65–71: within six points of a team now fourth. Set 1 was level at 16–16.
 
-### opponent — low confidence
+**Went poorly · Second-ball continuation in set 4.** 0 of 6 transition rallies won in the 0–9 run, all on Croonenburg serve. Cause within transition not identified.
 
-Croonenburg produced at least one run of four or more consecutive points in every set (longest 5, 4, 4 and 9 in sets 1 to 4), mostly on their own serve under winner-serves-next inference. Of the 17 reviewed Croonenburg points with an identified phase, 9 were won in the transition phase (4 at low phase confidence); in 8 of those 9 an HS11 attack was seen before the deciding exchange. 3 HS11 first attacks came straight back into the HS11 court, which suggests an effective block (1 medium, 2 low outcome confidence). Serve targets and server identity were not coded.
+**Went poorly · First-contact sequence at 16–16.** Serve error, two reception losses and two blocked first attacks in five consecutive points; no long rallies.
 
-Recommendation: Expect long rallies and an organised block; prepare attack options against a block. Before the rematch, scout their servers on video. One match is a baseline, not a trend.
+**Went poorly · Run control.** Seven Croonenburg runs of 4+; the 0–5 huddle in set 4 did not stop the run. Immediate recovery only 2/11 in set 2.
 
-Evidence: S1 R33 (part1 39:20) · S1 R34 (part1 39:35) · S1 R35 (part1 40:47) · S1 R36 (part1 41:03) · S1 R37 (part1 41:20) · S2 R2 (part1 48:51) · S2 R3 (part1 49:23) · S2 R4 (part1 49:32) · S2 R5 (part1 49:51) · S3 R2 (part1 69:43) · S3 R6 (part1 71:48) · S3 R8 (part1 72:29) · S3 R10 (part1 73:10) · S3 R12 (part1 74:10) · S3 R14 (part1 75:11) · S3 R39 (part1 87:35) · S3 R40 (part1 87:53) · S3 R41 (part1 88:13) · S3 R42 (part1 90:08) · S4 R1 (part1 94:18) · S4 R2 (part1 94:44) · S4 R3 (part1 95:04) · S4 R4 (part1 95:20) · S4 R5 (part1 95:51) · S4 R6 (part1 96:56) · S4 R7 (part1 97:20) · S4 R8 (part1 97:38) · S4 R9 (part1 98:00).
+> **Competing explanations — not resolved by this evidence** - **Fatigue or emotional drop after winning set 3.** Plausible, but set 4 began with a long-rally collapse, not short errors; fatigue cannot be measured from score data.
+- **A strong Croonenburg server.** One server held serve for eight rallies, but only one of those points was an ace; six were won by Croonenburg after HS11 had received and attacked.
+- **Rotation mismatch.** Lineups and rotations are not in the export. A specific rotation weakness may exist; it is untested.
+- **Croonenburg's block-defence.** Two set-1 and one set-4 first attacks came straight back; their counter-attack won the transition rallies. Consistent with an organised block, not proven.
 
-### data-coverage — high confidence
+## Coaching plan for 11 December
 
-The rally action was reviewed for 29 of 170 rallies (set 1 rallies 33-37, set 3 rallies 1-15, set 4 rallies 1-9). 9 reviewed endings were classified; 20 were reviewed but the final contact could not be identified and keep outcome unknown. A rally phase is classified for 25 of the 29 reviewed rallies (19 medium, 6 low confidence). The other 141 rallies were not reviewed; that marks the analysis scope, not missing footage. A scoreboard-update time is recorded for all 170 rallies; it lags the rally end and is not a rally duration.
+_Recommendations follow from the findings above. Targets are illustrative goals, not forecasts._
 
-Recommendation: Do not read outcome or phase counts as match totals. Score-flow, side-out and run metrics cover all 170 rallies; technical findings cover only the reviewed sample.
+**Serve · Pressure without gifts.** Serve in; aim deep seams rather than maximum power. Break-point was only 27.8% early in sets: the first serve of each HS11 rotation must be in court. The set-1 16–16 run began with a serve error.
 
-Evidence: S1 R33 (part1 39:20) · S1 R34 (part1 39:35) · S1 R35 (part1 40:47) · S1 R36 (part1 41:03) · S1 R37 (part1 41:20) · S3 R1 (part1 69:35) · S3 R2 (part1 69:43) · S3 R3 (part1 70:07) · S3 R4 (part1 70:42) · S3 R5 (part1 71:19) · S3 R6 (part1 71:48) · S3 R7 (part1 72:00) · S3 R8 (part1 72:29) · S3 R9 (part1 72:44) · S3 R10 (part1 73:10) · S3 R11 (part1 73:27) · S3 R12 (part1 74:10) · S3 R13 (part1 74:38) · S3 R14 (part1 75:11) · S3 R15 (part1 75:31) · S4 R1 (part1 94:18) · S4 R2 (part1 94:44) · S4 R3 (part1 95:04) · S4 R4 (part1 95:20) · S4 R5 (part1 95:51) · S4 R6 (part1 96:56) · S4 R7 (part1 97:20) · S4 R8 (part1 97:38) · S4 R9 (part1 98:00).
+**Reception · Simplify under a hot server.** If Croonenburg scores two in a row on one server, narrow the reception responsibilities and call the seam. Keep the pass high to the middle of the court rather than perfect to the net.
 
-Times refer to scoreboard updates, not rally ends. The author did not independently view footage. Public team-only review.
+**First attack · Have an answer to the block.** Two set-1 first attacks came straight back. Prepare tool-the-block, roll shot and high hands options, and use a back-court or quick option when the pass allows.
 
-Generated 2026-12-10T18:38:59.933Z. [Pinned recording analytics](https://github.com/glamcoder/heren11-analytics/blob/16ac4076c6fa8421f294b59c480ff435f7ed3900/data/analytics/video/matches/2017479.json) · [Official result](https://api.nevobo.nl/permalink/wedstrijd/2017479)
+**Transition · Win the second attack.** Cover every first attack; after a dig, set high and wide to the most reliable hitter rather than forcing a fast option. This is the set-4 lesson.
 
-Warnings: None.
+**Block-defence · Organise before the serve.** Croonenburg won nine reviewed points in transition. Agree block-defence responsibilities on every Croonenburg attack and keep the line/cross split stable.
+
+**Reset · Stop runs at two.** After two consecutive points lost, the captain names one change; at three, timeout with a single specific instruction. A huddle without a change did not work at 0–5.
+
+### Decision triggers on court
+
+1. **Set start (rallies 1–10):** treat it as the decisive phase — HS11 lost two sets there. If 2–5 down, use the first timeout early rather than saving it.
+2. **Two straight opponent points on one server:** simplify reception (shorter zones, call the seam) and choose the safest high ball to the best transition hitter.
+3. **Three straight:** timeout. One instruction only: reception shape or attack choice, depending on which phase lost the points.
+4. **After winning a set:** the first ten rallies of the next set are scored as a separate mini-target (at least 5). Set 4 followed a won set.
+5. **Leading late (20+ with ≥3 lead):** serve in, side out first. HS11 closed 25–21 this way in set 3.
+
+### Baseline → target
+
+**Measurable rematch objectives** — Grey bar = 4 December baseline; green line = target
+
+- Side-out: baseline 48.9% (46/94) → target 55%
+- Break-point: baseline 36.5% (27/74) → target 40%
+- Immediate recovery: baseline 47.7% (21/44) → target 60%
+- First-10 points per set: baseline 40.0% (16/40) → target 50%
+- Longest opponent run: baseline 9 → target ≤3
+
+_Targets are illustrative coaching goals, not calibrated forecasts. Measure them on the rematch recording with the same definitions (all receiving rallies, not first-ball kills)._
+
+### Training scenarios this week
+
+- **Second-attack game:** coach serves or tosses a free ball after a defended first attack; receiving team scores only if it wins the continuation. Target 6 of 10.
+- **Start-of-set race:** play to 10 from 0–0 with full serve; repeat starting from each rotation. Track the 10-rally score.
+- **16–16 pressure block:** start at 16–16 with the opponent serving; serve-in rule for HS11; first attack must use a block-avoidance option at least once.
+- **Run stopper:** start a game at 0–2 down on opponent serve; the receiving team must side out on the first opportunity to score.
+
+## What to look for in the rematch
+
+- **Croonenburg's serving order.** Server identity is not coded. Note which server starts each set and whether one server produces multi-point turns again.
+- **Their block on HS11's first attack.** Record whether blocked first attacks recur and from which attack lanes.
+- **Croonenburg away vs home.** League data: Croonenburg won 1 of 4 at home (9 points, rally 374–379) but 3 of 5 away. The rematch is at their home venue; their home record does not make them weaker, but there is no evidence of a home fortress.
+- **Long-rally outcomes.** If transition rallies are again lost, tag the final contact so the next review can name the breakdown.
+
+This review feeds the [Week 50 championship intelligence and rematch briefing](https://h11.glamcoder.org/reports/2026-27/2026-W50/report.html).
+
+## What the evidence covers
+
+- **Score coverage:** 170/170 — all rallies validated
+- **Technical review:** 29/170 — 9 endings classified · 25 phases
+- **Serving known:** 168/170 — 23 observed · 145 inferred
+- **Score times:** 170/170 — scoreboard updates, not rally ends
+
+Rate scope: observed sample, eligible for season aggregation (v1.2 legacy default for a v1.1 source). Overlay scoreboard and official set scores agree. Technical review covered set 1 rallies 33–37, set 3 rallies 1–15 and set 4 rallies 1–9; 141 rallies were not reviewed (scope, not missing footage). Phase confidence: 19 medium, 6 low. Outcome confidence: 4 medium, 5 low. No player-level statistics are available or published.
+
+**Clip references for video review (scoreboard-update times)**
+
+Set 1 run 16–16→16–21: S1 R33 (part1 39:20) · S1 R34 (part1 39:35) · S1 R35 (part1 40:47) · S1 R36 (part1 41:03) · S1 R37 (part1 41:20)
+
+Set 3 opening: S3 R1 (part1 69:35) · S3 R2 (part1 69:43) · S3 R3 (part1 70:07) · S3 R4 (part1 70:42) · S3 R5 (part1 71:19) · S3 R6 (part1 71:48) · S3 R7 (part1 72:00) · S3 R8 (part1 72:29) · S3 R9 (part1 72:44) · S3 R10 (part1 73:10) · S3 R11 (part1 73:27) · S3 R12 (part1 74:10) · S3 R13 (part1 74:38) · S3 R14 (part1 75:11) · S3 R15 (part1 75:31)
+
+Set 3 lead protection: S3 R39 (part1 87:35) · S3 R40 (part1 87:53) · S3 R41 (part1 88:13) · S3 R42 (part1 90:08) · S3 R43 (part1 90:26) · S3 R44 (part1 90:55) · S3 R45 (part1 91:07) · S3 R46 (part1 91:49)
+
+Set 4 opening run: S4 R1 (part1 94:18) · S4 R2 (part1 94:44) · S4 R3 (part1 95:04) · S4 R4 (part1 95:20) · S4 R5 (part1 95:51) · S4 R6 (part1 96:56) · S4 R7 (part1 97:20) · S4 R8 (part1 97:38) · S4 R9 (part1 98:00)
+
+**Sanitized source observations (as exported)**
+
+- **side-out · medium.** Side-out fell from 15 of 21 opposing serves in set 3 to 8 of 24 in set 4, and break-point from 10 of 25 to 1 of 9 (all rallies of both sets). In the first 15 rallies of each set, side-out was 6 of 6 in set 3 and 3 of 12 in set 4. Serving side is observed for a minority of rallies and inferred from winner-serves-next for the rest. Side-out counts every rally on the opponent's serve, however long; it is not a measure of first-attack success.
+
+- **rally-phase · medium.** In the set 4 opening run (0-0 to 0-9), the phase in which the point was lost could be identified in 8 of 9 reviewed rallies (7 medium, 1 low phase confidence). 6 were lost in the transition phase, after HS11 had received and attacked at least once; 1 on the first attack (ball rebounded into the HS11 front court, a Croonenburg block likely); and 1 on reception (serve dropped between two receivers). Reception was therefore not the phase in which most of these points were lost. In 6 of the 8 rallies the final contact could not be identified, so the specific cause within transition is not established. A team huddle at 0-5 did not stop the run.
+
+- **rally-phase · medium.** In set 3 rallies 1-15, HS11 won all 6 rallies on Croonenburg serve: 3 were decided on the first HS11 attack after reception (rally 9 at low confidence: the pass was seen but no attack is described) and 3 were won later, in the transition phase. In the set 4 run, HS11 lost all 6 rallies that reached the transition phase on Croonenburg serve (one at low phase confidence). This describes when points were won or lost, not a proven technical cause; the samples are small (one match).
+
+- **late-set · medium.** The set 1 run from 16-16 to 16-21 had a different profile from set 4. Of the 5 points: 1 was an HS11 serve error (play stopped within about 2 s of the HS11 serve), 2 were lost on reception (one at low phase confidence; whether each was an ace or a reception error is low confidence) and 2 were lost on the first attack with the ball back on the HS11 court within about 1.5 s (a Croonenburg block is likely but not confirmed). None was lost in an extended rally.
+
+- **late-set · high.** In set 1 the score went from 16-16 to 16-21 in five consecutive Croonenburg points. In set 3 a 22-16 lead became 22-20 with four consecutive Croonenburg points before HS11 closed 25-21.
+
+- **side-out · medium.** After losing their own serve, HS11 won the next rally 21 of 44 times. This was 2 of 11 in set 2 and 11 of 15 in set 3.
+
+- **serve · low.** 2 of the 10 HS11 serves within the reviewed rallies ended as serve errors (set 1 at 16-16, directly after HS11 had won back the serve; set 3 at 4-1, on a second consecutive HS11 serve). 7 were put in play; 1 (set 3 rally 2) could not be identified. Serve errors across the whole match were not counted, and 4 of these 10 serving assignments are inferred.
+
+- **opponent · low.** Croonenburg produced at least one run of four or more consecutive points in every set (longest 5, 4, 4 and 9 in sets 1 to 4), mostly on their own serve under winner-serves-next inference. Of the 17 reviewed Croonenburg points with an identified phase, 9 were won in the transition phase (4 at low phase confidence); in 8 of those 9 an HS11 attack was seen before the deciding exchange. 3 HS11 first attacks came straight back into the HS11 court, which suggests an effective block (1 medium, 2 low outcome confidence). Serve targets and server identity were not coded.
+
+- **data-coverage · high.** The rally action was reviewed for 29 of 170 rallies (set 1 rallies 33-37, set 3 rallies 1-15, set 4 rallies 1-9). 9 reviewed endings were classified; 20 were reviewed but the final contact could not be identified and keep outcome unknown. A rally phase is classified for 25 of the 29 reviewed rallies (19 medium, 6 low confidence). The other 141 rallies were not reviewed; that marks the analysis scope, not missing footage. A scoreboard-update time is recorded for all 170 rallies; it lags the rally end and is not a rally duration.
+
+---
+
+**Provenance.** Revised edition generated 10 December 2026 (19:45 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017479.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017479](https://api.nevobo.nl/permalink/wedstrijd/2017479). Previous edition preserved in Git history at [d830545](https://github.com/glamcoder/heren11-analytics/tree/d8305453d5054fce4c63c715fe1a3661c4865356/match-reviews/2026-27/2017479). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
+
+- `manifest.json` sha256 `9575758f788e1938066b8ece91db414e7797494ff93dfa466e8706f996635881`
+- `observations.json` sha256 `25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b`
+- `rallies.csv` sha256 `32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b`
+
+The author did not watch the footage; every claim is derived from the validated export and its sanitized observations. Scoreboard times are scoreboard-update times, not rally ends. Team-only public review: no player names, numbers or individual ratings. [Back to the archive](https://h11.glamcoder.org/).

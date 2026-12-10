@@ -1,18 +1,22 @@
 {
   "match_id": "2017335",
-  "source_revision": "16ac4076c6fa8421f294b59c480ff435f7ed3900",
+  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "recording_sha256": {
     "manifest.json": "da28a48e856c1deed25803004f2290d05d2b7a710640a512e07e50d31b459a04",
     "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb",
     "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T18:38:59.933Z",
+  "generated_at": "2026-12-10T19:45:00Z",
+  "edition": "revised",
+  "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "16ac4076c6fa8421f294b59c480ff435f7ed3900",
+  "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
+  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
+  "editorial_reason": "Explicit editorial upgrade: burst decomposition from validated checkpoints, gap-aware set charts and targeted follow-up review plan within restricted eligibility.",
   "sha256": {
-    "report.html": "fc63e578d9811387e0ffbbfef2f7b8eefa68abe456a1ce8aeb94e395a2a79a4b",
-    "report.md": "3aa8d6c43770c015d0fb78a117f73436ba793d59545882a98bdd29f39acdf48f",
-    "metrics.json": "3aad30583975f8c151ab80be49e5d987670ed001c72f984d881386fe8598ea3f"
+    "report.html": "554307e31558e53f5272bb8f5baaa455c48bd0d1a575d4f640caac3b71864542",
+    "report.md": "e67232df8775570568157a8fa09dedb13454d262fe4bd1152a46d6ff00829d72",
+    "metrics.json": "2a36abe854268f11824dc2684895d8807e495d57dfb711de95faf801c1c824df"
   }
 }

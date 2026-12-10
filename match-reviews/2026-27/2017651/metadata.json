@@ -1,18 +1,22 @@
 {
   "match_id": "2017651",
-  "source_revision": "16ac4076c6fa8421f294b59c480ff435f7ed3900",
+  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "recording_sha256": {
     "manifest.json": "061e7d1ae904a20abd5bc5c7427b8562d6cdf40f95cc267d5bc2baf1113af20c",
     "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a",
     "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T18:38:59.933Z",
+  "generated_at": "2026-12-10T19:45:00Z",
+  "edition": "revised",
+  "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "16ac4076c6fa8421f294b59c480ff435f7ed3900",
+  "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
+  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
+  "editorial_reason": "Explicit editorial upgrade to the analytical depth standard: side-out duel, finishes analysis, score-phase profile and cross-match comparison with gap-aware charts.",
   "sha256": {
-    "report.html": "b896d7302191c9bc8cdb547048ab52733c97df3679ef72d785f6f463f8b3a262",
-    "report.md": "68893bd0d802d15206e443d3094010087ffd343009e3b8ac915b9f3f50376c4c",
-    "metrics.json": "8b56f4d906dad0970c4a6f8b77881dc44e79a934c8e605c7f89bedff69886727"
+    "report.html": "21edd10c2a4bc791fd6bf8e6da3b4104a0d6c29a17398293aec777664061f6e0",
+    "report.md": "74ffc3b0a9e238b6f340221304381b5902d2db24a6a4b13d74fa237b736de1fc",
+    "metrics.json": "1e637300a79db61efc2e34b8494b69d7090bd4fa911dff7f366bcb8da3ba579e"
   }
 }

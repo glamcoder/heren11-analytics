@@ -1,18 +1,22 @@
 {
   "match_id": "2017479",
-  "source_revision": "16ac4076c6fa8421f294b59c480ff435f7ed3900",
+  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "recording_sha256": {
     "manifest.json": "9575758f788e1938066b8ece91db414e7797494ff93dfa466e8706f996635881",
     "observations.json": "25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b",
     "rallies.csv": "32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T18:38:59.933Z",
+  "generated_at": "2026-12-10T19:45:00Z",
+  "edition": "revised",
+  "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "16ac4076c6fa8421f294b59c480ff435f7ed3900",
+  "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
+  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
+  "editorial_reason": "Explicit editorial upgrade to the analytical depth standard: side-out duel, run asymmetry, phase contrasts, score-phase splits, rematch playbook with triggers and targets.",
   "sha256": {
-    "report.html": "37d111bb7e00e6f7fceacd55cc60d21c73bbc03ee46101fc46c0c69a449f06b4",
-    "report.md": "d7c18a5fbcdc50c81e6afa79d3cd3c15ed818eb492570ab6422d6ed01f6d8d92",
-    "metrics.json": "44b1b4c11be2bdcad2245da945e599ef135fadb28f612010ac25b8d3967e7789"
+    "report.html": "b84fe2dee0354e5047f9682e213a5fda1720622318a40e17849ae67a90c0068c",
+    "report.md": "e60531ea561466ea7369879e345a03e8503a1946a9138669a701e7ef1a183124",
+    "metrics.json": "5edc3d47b602bc148283f4d5c5d4c79a3c5cd80307a775ef1711058426e97bef"
   }
 }

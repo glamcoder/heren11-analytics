@@ -1,98 +1,76 @@
-# HS11 vs vc De Where HS 3 — 2–3
+# HS11 2–3 De Where HS 3
 
-2026-10-30 · Home
+_Post-match review · Home · Friday 30 October 2026 · Restricted evidence · Revised edition 10 December 2026_
 
-## A confirmed first-set run, a disputed match record
+Official sets: 18–25 · 25–15 · 23–25 · 25–14 · 8–15
 
-Nevobo records a 2–3 loss, 99–94 rally points. The recording scoreboard and overlay show a different 2–3 loss (88–107), with different winners in sets 3 and 4. Only set 1 reconciles across sources. The official scores govern the league; technical conclusions are restricted to the confirmed set.
+HS11 won more rallies (99–94) and still lost the match, finishing 8–15 in the fifth set. The recording can only speak reliably about set 1: the video scoreboard and the official result disagree about which sets HS11 won.
 
-Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict
+> **Restricted evidence — set 1 only** The recording's scoreboard and set cards show 18–25, 25–21, 25–21, 13–25, 7–15; Nevobo records 18–25, 25–15, 23–25, 25–14, 8–15. Both are a 2–3 defeat, but they disagree on which sets HS11 won. Only set 1, where all sources agree, is validated (41 of 43 rallies; two are excluded because their order is not confirmed). This match contributes **no rates** to season comparisons. League standings always use the official Nevobo result. Revised edition of 10 December 2026; evidence unchanged; cutoff 10 December 2026, 19:00 CET.
 
-Official set scores: 18–25 / 25–15 / 23–25 / 25–14 / 8–15.
+## A match lost on set distribution
 
-## Dashboard
+- **Official result:** 2–3 — 2 competition points
+- **Rally total:** 99–94 — HS11 won more rallies
+- **Fifth set:** 8–15 — the decider
+- **Set 1 validated:** 41/43 — only reconciled set
+- **Set 1 deficit:** −9 max — 9–18; never led
+- **Longest run:** 5 — De Where, 8–10 → 8–15
 
-- **Score coverage:** 41/193. 21.2% validated.
-- **Technical review:** 41/41. 9 classified endings · 6 classified phases.
-- **Serving known:** 41/41. 25 observed · 16 inferred.
-- **Score timestamps:** 29/41. Scoreboard update, not rally end.
+At league level the match says something important about HS11's season: in its two five-set matches HS11 won more rallies than it lost in both (+6 at De Where 4, +5 here) but collected 3 and 2 points. Points come from sets, not rallies. Sets 2 and 4 were heavy official wins (25–15, 25–14); the lost sets were 18–25, 23–25 and 8–15. Winning one close set — the 23–25 third set — would have changed the result.
 
-## Set-by-set review
+## Set 1 · 18–25 · chasing from the start
 
-### Set 1: 18–25
+_41 validated rallies; rallies 37–38 are not validated (14–22 → 15–23)._
 
-Lost 18–25. At 8–10, five straight conceded points extended the deficit to 8–15; four were on the opponent's serve. Rallies 37–38 are unresolved.
+_Set 1: 41/43 validated rallies; largest observed deficit 9; HS11 never led. Runs: 6–7→6–10; 8–10→8–15; 9–15→9–18._
 
-41/43 validated; gaps: 37–38. Longest observed runs: HS11 2, opponent 5.
+De Where scored first and HS11 never led. The set stayed close until 6–7, then three runs — 6–7 → 6–10, 8–10 → 8–15 and 9–15 → 9–18 — opened a nine-point gap. The decisive five-point run began with an HS11 serve error at 8–10 (medium confidence, S1 R19 (part1 19:43)); the next four points were on De Where serve. HS11 closed to 18–24 at the end without threatening the set.
 
-### Set 2: 25–15
+### Reviewed rally endings in set 1
 
-Official 25–15; video scoreboard 25–21. No validated rally sequence published.
+**How HS11 won and lost the classified set-1 points:** HS11 points with identified phase: first attack 4 (rallies 2, 5, 8, 10), transition 1 (rally 29). De Where points with identified phase: serve 1 (HS11 serve error at 8–10). Classified endings: HS11 kills 5, De Where kills 3, HS11 serve error 1; 32 unclassified.
 
-0/40 validated; gaps: 1–40.
+The four first-attack kills all came on De Where serve: when the reception held, HS11 could side out directly. The set was lost in the stretches between, where De Where strung points together on its own serve.
 
-### Set 3: 23–25
+## What to take forward
 
-Official 23–25; video scoreboard 25–21. Set winner differs; no validated sequence.
+**Went well · Direct side-out when the pass held.** Four first-attack kills on De Where serve in set 1 — the most efficient way to stop a run.
 
-0/48 validated; gaps: 1–48.
+**Went well · Two dominant official sets.** 25–15 and 25–14 show HS11 can control this opponent for whole sets; the recording cannot confirm the order of those points.
 
-### Set 4: 25–14
+**Went poorly · Close sets and the decider.** Lost 23–25 and 8–15. HS11 is 1–1 in fifth sets this season (15–11 win, 8–15 loss).
 
-Official 25–14; video scoreboard 13–25. Set winner differs; no validated sequence.
+**Went poorly · A serve error opened the decisive run.** 8–10 → 8–15 started with an HS11 serve error, then four points on De Where serve.
 
-0/39 validated; gaps: 1–39.
+### Actions
 
-### Set 5: 8–15
+1. **Resolve the score conflict.** Ask the club or Nevobo to verify the official set scores. If the official sheet is confirmed, sets 2–5 of the recording need re-validation before any use.
+2. **Serve-in rule at a two-point deficit.** The decisive run started with a missed serve at 8–10; trailing by two is the moment to serve for placement, not power.
+3. **Fifth-set rehearsal.** Play sets to 15 starting at 0–0 and at 4–7; target the first eight rallies.
+4. **Away rematch, 4 February 2027 (De Beuk).** De Where HS3 is a direct rival (17 points, 4–4). See the [Week 50 report](https://h11.glamcoder.org/reports/2026-27/2026-W50/report.html) for league context.
 
-Official 8–15; video scoreboard 7–15. No validated sequence.
+## What the evidence covers
 
-0/23 validated; gaps: 1–23.
+- **Validated rallies:** 41/193 — set 1 only
+- **Serving known:** 41/41 — 25 observed · 16 inferred
+- **Technical review:** 41/41 — 9 classified · 6 phases
+- **Rate eligibility:** Not eligible — restricted sample
 
-## What went well
+Eligibility (v1.2, manifest): score flow yes; season rate aggregation no; technical observations yes (set 1 only). Overlay scoreboard status: score conflict; official Nevobo scores retained. Score-update times exist for 29 of the 41 rallies. No player-level statistics are available or published.
 
-- The official result awarded HS11 two competition points. This confirms two set wins, but not the technical patterns behind them.
-- Five HS11 kills were classified in the reconciled first-set sample; the sample is too limited to establish attack efficiency.
+**Sanitized source observations (as exported)**
 
-## What went poorly
+- **data-coverage · high.** The recording's scoreboard, set cards and final card show set scores 18-25, 25-21, 25-21, 13-25, 7-15, while the official Nevobo result is 18-25, 25-15, 23-25, 25-14, 8-15. Both give a 2-3 defeat, but the sets HS11 won differ. Only set 1, where all sources agree, is included: 41 of its 43 rallies (2 are kept out because the point order is not confirmed).
 
-- The five-point run at 8–10 is a confirmed tactical checkpoint. Its technical cause was not established.
-- Sets 2–5 cannot support coaching conclusions until the official match sheet is reconciled.
+- **score-flow · high.** In set 1, De Where won five straight points from 8-10 to 8-15 (board checkpoints 8-10, 8-11, 8-12, 8-14, 8-15). Four of the five were on their own serve. The deficit grew from 2 to 7 points.
 
-## Improvement priorities
+---
 
-- **Stop runs:** Use an 8–10 receiving scenario; after two losses change one element of positioning or communication. Aim to regain serve before a five-point run develops.
-- **Reconcile the match record:** Ask the club competition secretary or Nevobo to verify the original official scoresheet. Preserve both records; never rewrite observed rallies to force a match.
-- **Next recording:** Ensure each set card and final match card are checked against the official result before publication.
+**Provenance.** Revised edition generated 10 December 2026 (19:45 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017464.json) (schema 1.2, source schema 1.2; available 2026-12-10T18:14:58+01:00). Official result: [Nevobo match 2017464](https://api.nevobo.nl/permalink/wedstrijd/2017464). Previous edition preserved in Git history at [d830545](https://github.com/glamcoder/heren11-analytics/tree/d8305453d5054fce4c63c715fe1a3661c4865356/match-reviews/2026-27/2017464). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
 
-## Forward insights
+- `manifest.json` sha256 `10dac9f3960540278d5c544d80e2fe0a63d76ac7cbeabc5e8a05458bd0891261`
+- `observations.json` sha256 `b7e458132ad720eab01c6b07754a980ed46d8d799c65f04536518f1802bb74cf`
+- `rallies.csv` sha256 `d6c567fb4ea3bd56b8efc1bcee0eb7dc4564ad9390d3f8290c952f2c7c96129f`
 
-For the February meeting, use only set 1 for video-derived scouting and the official league record for championship context. Do not infer serve targets, rotation weaknesses or individual performance. A future corrected result can unlock a revised review.
-
-## Player statistics
-
-No reliable player-level attribution or complete individual attempt counts are available in the approved recording export. Individual statistics are unavailable, not zero.
-
-## Evidence and confidence
-
-### data-coverage — high confidence
-
-The recording's scoreboard, set cards and final card show set scores 18-25, 25-21, 25-21, 13-25, 7-15, while the official Nevobo result is 18-25, 25-15, 23-25, 25-14, 8-15. Both give a 2-3 defeat, but the sets HS11 won differ. Only set 1, where all sources agree, is included: 41 of its 43 rallies (2 are kept out because the point order is not confirmed).
-
-Recommendation: Ask the club or Nevobo to check the official set scores. Do not combine this match's set 2-5 recording data with official results until the conflict is resolved.
-
-Evidence: S1 R1 (part1 10:40) · S1 R43.
-
-### score-flow — high confidence
-
-In set 1, De Where won five straight points from 8-10 to 8-15 (board checkpoints 8-10, 8-11, 8-12, 8-14, 8-15). Four of the five were on their own serve. The deficit grew from 2 to 7 points.
-
-Recommendation: Practise stopping runs: the first rally after losing a point is a scored side-out scenario.
-
-Evidence: S1 R19 (part1 19:43) · S1 R20 (part1 20:21) · S1 R21 · S1 R22 (part1 21:07) · S1 R23 (part1 21:38).
-
-Times refer to scoreboard updates, not rally ends. The author did not independently view footage. Public team-only review.
-
-Generated 2026-12-10T18:38:59.933Z. [Pinned recording analytics](https://github.com/glamcoder/heren11-analytics/blob/16ac4076c6fa8421f294b59c480ff435f7ed3900/data/analytics/video/matches/2017464.json) · [Official result](https://api.nevobo.nl/permalink/wedstrijd/2017464)
-
-Warnings: Overlay set scores disagree; official Nevobo scores retained.
+The author did not watch the footage; every claim is derived from the validated export and its sanitized observations. Scoreboard times are scoreboard-update times, not rally ends. Team-only public review: no player names, numbers or individual ratings. [Back to the archive](https://h11.glamcoder.org/).
