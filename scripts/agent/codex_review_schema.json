@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "findings", "checks_performed", "limitations"],
+  "properties": {
+    "verdict": {"type": "string", "enum": ["approve", "request_changes", "comment"]},
+    "summary": {"type": "string"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "category", "file", "line", "title", "rationale", "reproduction"],
+        "properties": {
+          "severity": {"type": "string", "enum": ["high", "medium", "low", "nit"]},
+          "category": {"type": "string"},
+          "file": {"type": "string"},
+          "line": {"type": ["integer", "null"]},
+          "title": {"type": "string"},
+          "rationale": {"type": "string"},
+          "reproduction": {"type": "string"}
+        }
+      }
+    },
+    "checks_performed": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}
