@@ -1,0 +1,57 @@
+{
+  "blocking": [
+    "fetch_time_unknown",
+    "snapshot_stale"
+  ],
+  "checked_at": "2026-12-10T21:47:49.907953+00:00",
+  "data_last_changed_at": "2026-12-07T09:45:40.499246+00:00",
+  "fetch_age_hours": null,
+  "fresh_until": null,
+  "freshness_target_hours": 30.0,
+  "last_successful_fetch_at": null,
+  "league": {
+    "completed_matches": 38,
+    "warnings": []
+  },
+  "now_local": "2026-12-10T22:47:49.907953+01:00",
+  "ready": false,
+  "recording": {
+    "blocking": [],
+    "status": "ok"
+  },
+  "report_week": "2026-W50",
+  "required_artifacts": [
+    {
+      "exists": true,
+      "path": "data/normalized.json"
+    },
+    {
+      "exists": true,
+      "path": "data/analytics/current.json"
+    },
+    {
+      "exists": true,
+      "path": "data/analytics/video/current.json"
+    },
+    {
+      "exists": true,
+      "path": "data/analytics/history/2026-27/2026-W50.json"
+    }
+  ],
+  "run": {
+    "attempt": "1",
+    "event": "push",
+    "id": "48655315143",
+    "workflow": "Analyze recordings"
+  },
+  "schema_version": "1.0",
+  "snapshot": {
+    "cutoff_exclusive": "2026-12-07",
+    "exists": true,
+    "path": "data/analytics/history/2026-27/2026-W50.json"
+  },
+  "source_revision": "38b0d49167cf302b134b6e9afcfb35d1da68142e",
+  "warnings": [
+    "overlay_status_stale"
+  ]
+}
