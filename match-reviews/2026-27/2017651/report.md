@@ -25,7 +25,7 @@ Both narrow sets were decided in the closing rallies. HS11 saved two set points 
 
 **Finding 2 · Set 2 was the one clear side-out set.** 13 of 17 receiving rallies won (76.5%) and 10 of 13 Jonas service turns ended at the first opportunity. Two runs of five and four points turned 8–9 into 17–11. One set is a small sample.
 
-**Finding 3 · Serve errors gave Jonas points.** Seven HS11 serve errors in the classified sample against one by Jonas; four came on the first serve after HS11 had just won back the serve, one at 23–22 in set 4. Counts are minimums: many endings were not readable, and the data do not show whether these errors changed any set.
+**Finding 3 · Serve errors gave Jonas points.** Seven HS11 serve errors in the classified sample against one by Jonas; four came on the first serve after HS11 had just won back the serve, one at 23–22 in set 4. Counts are of classified outcomes only, not match totals: many endings were not classified, and five of the seven HS11 serve errors and the one Jonas serve error are low confidence. The data do not show whether these errors changed any set.
 
 **Finding 4 · Jonas runs began on HS11 serve.** All four Jonas runs of three or more in set 1 started with a rally lost on HS11's own serve. The six-point run in set 4 (19–16 → 19–22) was played mostly on Jonas serve.
 
@@ -143,7 +143,7 @@ Return match: HS11 vs Jonas HS 4 at home on 20 March 2027. Test deep back-court 
 - **Serving known:** 149/150 — 41 observed · 108 inferred
 - **Outcome confidence:** 27 / 28 — medium / low of 55 classified
 
-All logged rallies were reviewed in the original legacy analysis, but most endings (95) could not be classified; outcome counts are minimums, not match totals. Phase identified for 21 rallies. Rate scope: observed sample, eligible for season aggregation (legacy default). Overlay scoreboard and official scores agree. The set-4 recording is a separate video part. No player-level statistics are available or published.
+All logged rallies were reviewed in the original legacy analysis, but most endings (95) could not be classified; outcome counts cover classified endings only and are not match totals. Phase identified for 21 rallies. Rate scope: observed sample, eligible for season aggregation (legacy default). Overlay scoreboard and official scores agree. The set-4 recording is a separate video part. No player-level statistics are available or published.
 
 **Sanitized source observations (as exported)**
 
@@ -163,7 +163,7 @@ All logged rallies were reviewed in the original legacy analysis, but most endin
 
 ---
 
-**Provenance.** Corrected revised edition generated 10 December 2026 (20:56 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017651.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017651](https://api.nevobo.nl/permalink/wedstrijd/2017651). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017651). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
+**Provenance.** Corrected revised edition generated 10 December 2026 (21:08 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017651.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017651](https://api.nevobo.nl/permalink/wedstrijd/2017651). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017651). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
 
 - `manifest.json` sha256 `061e7d1ae904a20abd5bc5c7427b8562d6cdf40f95cc267d5bc2baf1113af20c`
 - `observations.json` sha256 `be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a`

@@ -164,7 +164,7 @@ _Observed samples: Jonas 150/181 rallies (two gaps), Croonenburg 170/170. Two ma
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 30 Oct · De Where HS3 | L 2–3 | 41/193 | Restricted (score conflict) | — | — | Lost 2–3 although the official set scores sum to 99–94 for HS11 (the recording scoreboard conflicts, 88–107: on-court differential disputed); the set-1 run from 8–10 began with a classified serve error | [review](https://h11.glamcoder.org/matches/2026-27/2017464/report.html) |
 | 06 Nov · Zaanstad HS6 | L 0–4 | 145/177 | Restricted (biased sample) | — | — | Retrospectively selected split: four stretches 37–4, 73–63 elsewhere (a description, not a mechanism) | [review](https://h11.glamcoder.org/matches/2026-27/2017335/report.html) |
-| 20 Nov · Jonas HS4 | W 3–1 | 150/181 | Eligible (observed sample) | 40/73 · 54.8% | 38/76 · 50.0% | 19/29 late rallies won; seven classified serve errors against one (minimums), four on the first serve after regaining it | [review](https://h11.glamcoder.org/matches/2026-27/2017651/report.html) |
+| 20 Nov · Jonas HS4 | W 3–1 | 150/181 | Eligible (observed sample) | 40/73 · 54.8% | 38/76 · 50.0% | 19/29 late rallies won; seven classified serve errors against one (classified outcomes, mostly low confidence), four on the first serve after regaining it | [review](https://h11.glamcoder.org/matches/2026-27/2017651/report.html) |
 | 04 Dec · Croonenburg HS2 | L 1–3 | 170/170 | Eligible (full coverage) | 46/94 · 48.9% | 27/74 · 36.5% | Side-out 48.9% vs 63.5%; 6 of 8 identified points in the 0–9 set-4 start were decided in transition | [review](https://h11.glamcoder.org/matches/2026-27/2017479/report.html) |
 
 _Restricted matches never contribute rates. Links open the detailed post-match reviews._
@@ -294,7 +294,7 @@ _League data at the Week 50 cutoff. Form oldest to newest._
 | Opponent run | Two straight points | Captain names one change; safest high ball on the next receiving rally |
 | Opponent run | Three straight points | Timeout; if the same server, change reception responsibilities |
 | After winning a set | First ten rallies of the next set | Mini-target 5 of 10; set 4 last week started 0–9 after a won set |
-| Leading late | 20+ with a lead of 3+ | Serve in, side out first (set 3 last week closed 25–21 this way) |
+| Leading late | 20+ with a lead of 3+ | Serve in, side out first (set 3 last week: HS11 sided out at 22–20 after three Croonenburg points on serve, and closed 25–21) |
 | Tactic not working | Side-out below 4 of 8 after 15 rallies | Switch from first-ball tempo to high-ball attack + cover; change serve target zone |
 
 _Suggested triggers, not observed opponent tendencies. Observed: one-server runs, blocked first attacks, transition strength. Hypotheses to test: rotation-specific weaknesses, server targets._
@@ -373,4 +373,4 @@ _Other clubs also collect points; no projected ranking is implied._
 
 ---
 
-**Edition.** Revised edition generated 10 December 2026 (19:45 UTC); corrected edition (issue #5) generated 10 December 2026 (20:56 UTC). League cutoff: Monday 7 December 2026 00:00 Europe/Amsterdam (unchanged). Evidence cutoff for recordings: 10 December 2026, 19:00 CET. Original edition (7 December) preserved in Git history at [b4c489b](https://github.com/glamcoder/heren11-analytics/tree/b4c489bcdf64e2551f7c8adfafeebe6cb3e1b472/reports/2026-27/2026-W50); previous revised edition at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/reports/2026-27/2026-W50). Authoring skills: `.claude/skills/weekly-championship-intelligence/SKILL.md` and `.claude/skills/pre-game-briefing/SKILL.md`. Public team-only report: no player names, numbers or individual ratings. [Report archive](https://h11.glamcoder.org/).
+**Edition.** Revised edition generated 10 December 2026 (19:45 UTC); corrected edition (issue #5) generated 10 December 2026 (21:08 UTC). League cutoff: Monday 7 December 2026 00:00 Europe/Amsterdam (unchanged). Evidence cutoff for recordings: 10 December 2026, 19:00 CET. Original edition (7 December) preserved in Git history at [b4c489b](https://github.com/glamcoder/heren11-analytics/tree/b4c489bcdf64e2551f7c8adfafeebe6cb3e1b472/reports/2026-27/2026-W50); previous revised edition at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/reports/2026-27/2026-W50). Authoring skills: `.claude/skills/weekly-championship-intelligence/SKILL.md` and `.claude/skills/pre-game-briefing/SKILL.md`. Public team-only report: no player names, numbers or individual ratings. [Report archive](https://h11.glamcoder.org/).

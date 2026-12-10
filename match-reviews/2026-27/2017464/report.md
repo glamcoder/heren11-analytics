@@ -22,7 +22,7 @@ The official set scores sum to 99–94 in rallies for HS11 and the match was sti
 - **Set 1 deficit:** −9 max — 9–18; never led
 - **Longest run:** 5 — De Where, 8–10 → 8–15
 
-At league level, on the official scores, HS11 had a positive rally margin in both of its five-set matches (+6 at De Where 4, +5 here, the latter from the official 99–94 sum, not the conflicting recording scoreboard) but collected 3 and 2 competition points. Points come from sets, not rallies. Sets 2 and 4 were heavy official wins (25–15, 25–14); the lost sets were 18–25, 23–25 and 8–15. Had the 23–25 third set gone the other way the official result would have been 3–2; this is arithmetic, not a prediction of how the match would have developed.
+At league level, on the official scores, HS11 had a positive rally margin in both of its five-set matches (+6 at De Where 4, +5 here, the latter from the official 99–94 sum, not the conflicting recording scoreboard) but collected 3 and 2 competition points. Points come from sets, not rallies. Sets 2 and 4 were heavy official wins (25–15, 25–14); the lost sets were 18–25, 23–25 and 8–15. Had the 23–25 third set gone the other way the official result would have been 3–1 (HS11 would have won three of the first four sets); this is arithmetic, not a prediction of how the match would have developed.
 
 ## Set 1 · 18–25 · chasing from the start
 
@@ -72,7 +72,7 @@ Eligibility (v1.2, manifest): score flow yes; season rate aggregation no; techni
 
 ---
 
-**Provenance.** Corrected revised edition generated 10 December 2026 (20:56 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017464.json) (schema 1.2, source schema 1.2; available 2026-12-10T18:14:58+01:00). Official result: [Nevobo match 2017464](https://api.nevobo.nl/permalink/wedstrijd/2017464). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017464). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
+**Provenance.** Corrected revised edition generated 10 December 2026 (21:08 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017464.json) (schema 1.2, source schema 1.2; available 2026-12-10T18:14:58+01:00). Official result: [Nevobo match 2017464](https://api.nevobo.nl/permalink/wedstrijd/2017464). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017464). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
 
 - `manifest.json` sha256 `10dac9f3960540278d5c544d80e2fe0a63d76ac7cbeabc5e8a05458bd0891261`
 - `observations.json` sha256 `b7e458132ad720eab01c6b07754a980ed46d8d799c65f04536518f1802bb74cf`

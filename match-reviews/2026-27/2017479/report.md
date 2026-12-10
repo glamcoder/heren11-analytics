@@ -159,7 +159,7 @@ HS11 was lowest in the opening phase of sets: side-out 44.4% and break-point onl
 
 **Went well · Set 3 side-out and recovery.** 15/21 side-out and 11/15 immediate recoveries. Three of the six early receiving rallies were won in transition: a single-set sample, but evidence that this pattern is not absent from the team.
 
-**Went well · Closing under pressure.** From 22–16 to 22–20 HS11 sided out at the first opportunity and closed 25–21. Use this as the reference clip for lead protection (S3 R43–46).
+**Went well · Closing under pressure.** From 22–16 to 22–20 HS11 sided out at 22–20 (after three Croonenburg points on their own serve) and closed 25–21. Use this as the reference clip for lead protection (S3 R43–46).
 
 **Went well · Competitive base.** Sets 1–3 were 65–71: within six points of a team now fourth. Set 1 was level at 16–16.
 
@@ -169,7 +169,7 @@ HS11 was lowest in the opening phase of sets: side-out 44.4% and break-point onl
 
 **Went poorly · Run control.** Seven Croonenburg runs of 4+; the 0–5 huddle in set 4 did not stop the run. Immediate recovery only 2/11 in set 2.
 
-> **Competing explanations — not resolved by this evidence** - **Fatigue or emotional drop after winning set 3.** Plausible, but set 4 began with a long-rally collapse, not short errors; fatigue cannot be measured from score data.
+> **Competing explanations — not resolved by this evidence** - **Fatigue or emotional drop after winning set 3.** Plausible, but most reviewed set-4 opening points were decided in the transition phase (phase, not rally duration, which is not measured here); fatigue cannot be measured from score data.
 - **A strong Croonenburg server.** One server held serve for eight rallies, but only one of those points was an ace; six were decided in transition, after HS11's first attack was defended.
 - **Rotation mismatch.** Lineups and rotations are not in the export. A specific rotation weakness may exist; it is untested.
 - **Croonenburg's block-defence.** Two set-1 and one set-4 first attacks came straight back; their counter-attack won the transition rallies. Consistent with an organised block, not proven.
@@ -196,7 +196,7 @@ _Recommendations follow from the findings above. Targets are illustrative goals,
 2. **Two straight opponent points on one server:** simplify reception (shorter zones, call the seam) and choose the safest high ball to the best transition hitter.
 3. **Three straight:** timeout. One instruction only: reception shape or attack choice, depending on which phase lost the points.
 4. **After winning a set:** the first ten rallies of the next set are scored as a separate mini-target (at least 5). Set 4 followed a won set.
-5. **Leading late (20+ with ≥3 lead):** serve in, side out first. HS11 closed 25–21 this way in set 3.
+5. **Leading late (20+ with ≥3 lead):** serve in, side out first. In set 3 HS11 sided out at 22–20, after three Croonenburg points on their own serve, and closed 25–21.
 
 ### Baseline → target
 
@@ -267,7 +267,7 @@ Set 4 opening run: S4 R1 (part1 94:18) · S4 R2 (part1 94:44) · S4 R3 (part1 95
 
 ---
 
-**Provenance.** Corrected revised edition generated 10 December 2026 (20:56 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017479.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017479](https://api.nevobo.nl/permalink/wedstrijd/2017479). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017479). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
+**Provenance.** Corrected revised edition generated 10 December 2026 (21:08 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017479.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017479](https://api.nevobo.nl/permalink/wedstrijd/2017479). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017479). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
 
 - `manifest.json` sha256 `9575758f788e1938066b8ece91db414e7797494ff93dfa466e8706f996635881`
 - `observations.json` sha256 `25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b`
