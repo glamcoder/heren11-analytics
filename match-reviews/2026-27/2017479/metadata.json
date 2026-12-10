@@ -7,16 +7,23 @@
     "rallies.csv": "32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T19:45:00Z",
+  "generated_at": "2026-12-10T21:14:00Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
   "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
-  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
-  "editorial_reason": "Explicit editorial upgrade to the analytical depth standard: side-out duel, run asymmetry, phase contrasts, score-phase splits, rematch playbook with triggers and targets.",
+  "previous_report_revision": "4fb5134d090c2e3724cff7888bc7afbd338422da",
+  "editorial_reason": "Explicitly requested correction edition (issue #5): qualifies causal and small-sample language and the start-of-set claim; recording evidence, eligibility and evidence cutoff unchanged.",
+  "corrections": [
+    "Opening-phase side-out 44.4% includes a 0/7 start in set 4 (other sets 12/20); slow-start headline softened and Jonas contrast added",
+    "Rewrote causal claims (side-out gap 'was the match', set 4 'not reception', 'out-attack', set 3 'template', shorter runs 'would have kept sets within reach') as observation plus labelled interpretation",
+    "Transition label no longer presented as 'first attack defended' (it means play continued beyond the first attack or a clear exchange, on either serve); set-4 block described as rebound, block likely (medium)",
+    "Corrected set-3 closing: HS11 sided out on its fourth receiving opportunity of that Croonenburg service turn (22-20), not the first; 'long-rally' wording replaced by transition phase (duration is not measured)",
+    "'Blocked first attacks' now 'came straight back (block likely, not confirmed)'; removed unsupported 'long rallies' and 'did not panic' interpretations"
+  ],
   "sha256": {
-    "report.html": "408336f5599e0392457930ae20c2c028e8ad05dacf318aa50bde69272d2f559a",
-    "report.md": "e60531ea561466ea7369879e345a03e8503a1946a9138669a701e7ef1a183124",
+    "report.html": "0264b4f6852e649df2dfb2cfe7e8cba7dd4c65a5b949903da00b652dbe99f49f",
+    "report.md": "064e51d4e9574f51de5c54de8bfb159adc7c08d8d3d176a2441d8eac953664ed",
     "metrics.json": "5edc3d47b602bc148283f4d5c5d4c79a3c5cd80307a775ef1711058426e97bef"
   }
 }
