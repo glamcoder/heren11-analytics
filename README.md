@@ -17,28 +17,21 @@ Spaarnestad HS11 · Heren 2e Klasse C · Regio West · 2026/27.
 
 ## Weekly intelligence
 
-ChatGPT is the report author and analyst. It retrieves pinned deterministic metrics, checks freshness, produces complete championship analysis and tactical recommendations, and generates a visually inspected PDF for delivery in chat.
+ChatGPT is the report author and analyst. It retrieves pinned deterministic metrics, checks freshness, produces complete championship analysis and tactical recommendations, and publishes responsive HTML reports, with direct links and a Telegram-ready caption delivered in chat.
 
 The repository archives text sources only:
 
 ```
 reports/2026-27/YYYY-Www/
   metrics.json     # frozen weekly metrics, fixtures, source revision
-  report.html      # authoritative self-contained visual report
+  report.html      # authoritative self-contained interactive web report
   report.md        # full searchable analytical narrative
-  metadata.json    # week, source revision, hashes, rendering provenance
+  metadata.json    # week, source revision, hashes, QA provenance
 ```
 
-No PDF is committed. No report-rendering GitHub Actions workflow is needed. To recreate a PDF from an archived self-contained HTML file, use WeasyPrint locally:
+PDF generation is discontinued. No PDF renderer, PDF-specific pagination or report-rendering workflow is required. Preserve exact historical HTML, metrics and metadata; new reports are designed and inspected as responsive web pages.
 
-```sh
-python3 -m pip install weasyprint==68.0
-weasyprint reports/2026-27/2026-W50/report.html /tmp/HS11-2026-W50.pdf
-```
-
-Install DejaVu Sans and platform WeasyPrint dependencies; rendering environments may differ in pagination. See report metadata for the recorded engine and font. Preserve the exact historical HTML and metrics; do not regenerate AI analysis to recreate an old report.
-
-The approved Week 50 report is the quality benchmark. Experimental report composers and duplicate acceptance archives were retired through ordinary commits; Git history was not rewritten. PDFs delivered in chat are presentation artifacts, not repository source files.
+The approved Week 50 report is the quality benchmark. Experimental report composers and duplicate acceptance archives were retired through ordinary commits; Git history was not rewritten. Historical PDF metadata is retained for provenance only; new delivery is web-only.
 
 ## Report archive website
 

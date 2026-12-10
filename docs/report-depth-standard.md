@@ -16,3 +16,6 @@ Include the preceding-match diagnosis at comparable depth when prior recording e
 
 ## Quality gates
 Read the full validated source, recompute derived figures, ensure claims agree with deterministic counts, distinguish evidence cutoff from generation date, verify public privacy scope and HTML/Markdown analytical parity. Do not silently overwrite historical weekly reports. Explicitly dated supplements may use newly available evidence. Authoring skills version the standards; editorial revisions of match reviews may be explicitly requested independently of source changes.
+
+## Web-only delivery
+The website is the authoritative report and distribution medium. Do not constrain layout to printed pages, generate PDFs, or require PDF rendering. Verify responsive browser presentation and interactive functionality where possible, and disclose any QA limitations.
