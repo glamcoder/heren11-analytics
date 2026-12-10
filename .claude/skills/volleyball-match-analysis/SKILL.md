@@ -3,7 +3,7 @@ name: volleyball-match-analysis
 description: Analyse volleyball match video from local file(s) or YouTube; produce a private evidence-backed coaching report and validated team-level recording analytics export.
 ---
 
-# Volleyball match analysis — v1.1 pilot
+# Volleyball match analysis — v1.2 pilot
 
 Act as a constructive volleyball coach. Separate observations, hypotheses and recommendations. Never invent a score, player, action, rotation or technical cause. Use actual timestamps and scores for findings. Read the repository's docs/recording-data-contract.md first; it is authoritative for the export.
 
@@ -47,7 +47,9 @@ Use Python csv.DictWriter with the exact FIELDS_V11 from scripts/analyze_recordi
 
 ## 4. Validate and report
 
-Write recordings/work/<id>/export/{manifest.json,rallies.csv,observations.json} exactly per docs/recording-data-contract.md. Use schema_version 1.1 and optional review_notes with actual validated review counts. Manifest records actual available_at with timezone, final official scores, video IDs/durations and SHA-256 of exact file bytes; status finalized, approved_for_publication false until human approval. Observations must reference real logged rally IDs, contain anonymized team-level findings, confidence and recommendations. Empty observations are acceptable.
+Write recordings/work/<id>/export/{manifest.json,rallies.csv,observations.json} exactly per docs/recording-data-contract.md. Use schema_version 1.2, required analytical_eligibility and optional review_notes with actual validated review counts. Manifest records actual available_at with timezone, final official scores, video IDs/durations and SHA-256 of exact file bytes; status finalized, approved_for_publication false until human approval. Observations must reference real logged rally IDs, contain anonymized team-level findings, confidence and recommendations. Empty observations are acceptable.
+
+Assess missingness and statistical eligibility independently of validation. Where score updates skip points, use observed serve sequence and checkpoint counts to resolve only uniquely supported rally orders; leave unresolved points out. If missingness systematically favors one team or the official scores conflict with the recording, declare season_rate_aggregation=false. Do not quote diagnostic subset rates as full-match performance. Preserve useful reconciled score-flow evidence and disclose why technical observations or aggregate rates are restricted. Record the final accepted scoreboard update after corrections; retain intermediate presses privately.
 
 Run from repository root:
     python3 scripts/analyze_recordings.py --check recordings/work/<id>/export > recordings/work/<id>/stats.json

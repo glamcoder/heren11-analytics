@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from analyze_recordings import FIELDS, FIELDS_V11, validate_match, build
+from analyze_recordings import FIELDS, FIELDS_V11, validate_match, build, season_summary
 
 class RecordingTests(unittest.TestCase):
     def setUp(self):
@@ -133,5 +133,67 @@ class RecordingTests(unittest.TestCase):
         self.meta["review_notes"]["reviewed_rallies"]=3
         self.save()
         with self.assertRaisesRegex(ValueError,"Review notes count mismatch"): self.check()
+
+    def restrict(self):
+        self.upgrade()
+        self.meta["schema_version"]="1.2"
+        self.meta["analytical_eligibility"]={"score_flow":True,"season_rate_aggregation":False,
+                                            "technical_observations":False,"reason":"Non-representative sample"}
+        self.save_v11()
+
+    def test_v12_requires_eligibility(self):
+        self.upgrade()
+        self.meta["schema_version"]="1.2"
+        self.save_v11()
+        with self.assertRaisesRegex(ValueError,"requires analytical eligibility"): self.check()
+
+    def test_v12_restricted_rates_not_aggregated(self):
+        eligible=self.check()
+        self.restrict()
+        restricted=self.check()
+        self.assertEqual(restricted["rate_scope"],"restricted_sample")
+        self.assertIsNone(restricted["sideout"])
+        self.assertEqual(restricted["observed_subset_rates"]["sideout"]["attempts"],2)
+        self.assertNotIn("sideout",restricted["sets"][0])
+        self.assertEqual(restricted["sets"][0]["observed_subset_rates"]["sideout"]["attempts"],1)
+        result=season_summary([eligible,restricted])
+        self.assertEqual(result["sideout"],eligible["sideout"])
+        self.assertEqual(season_summary([restricted])["sideout"]["attempts"],0)
+        self.assertEqual(result["excluded_match_ids"],["2017651"])
+
+    def test_v12_build_retains_restricted_evidence(self):
+        self.restrict()
+        out=self.root/"out"
+        build(self.root/"matches",out,self.data,self.root/"overlay")
+        current=json.loads((out/"current.json").read_text())
+        self.assertEqual(current["reviewed_matches"],1)
+        self.assertEqual(current["rate_eligible_matches"],0)
+        self.assertEqual(current["coverage"]["won"],5)
+        self.assertIsNone(current["matches"][0]["sideout"])
+        self.assertEqual(current["season_metrics"]["2026-27"]["sideout"]["attempts"],0)
+        self.assertTrue((out/"matches"/"2017651.json").exists())
+        opponents=json.loads((out/"opponents.json").read_text())["opponents"]
+        self.assertFalse(opponents["vv Jonas HS 4"][0]["analytical_eligibility"]["season_rate_aggregation"])
+
+    def test_v12_conflicting_overlay_overrides_eligibility(self):
+        self.restrict()
+        self.meta["overlay_game_id"]=15
+        self.meta["analytical_eligibility"]["season_rate_aggregation"]=True
+        self.save_v11()
+        overlay=self.root/"overlay"
+        overlay.mkdir()
+        (overlay/"game-15.json").write_text(json.dumps({"id":15,"home":{"name":"vv Jonas HS 4"},
+            "guest":{"name":"Spaarnestad HS 11"},"start":"2026-11-20T20:00:00Z",
+            "sets":[{"score":s} for s in [[24,26],[18,25],[25,17],[23,25]]]}))
+        r=self.check()
+        self.assertEqual(r["overlay_status"],"score_conflict")
+        self.assertFalse(r["analytical_eligibility"]["season_rate_aggregation"])
+        self.assertIsNone(r["breakpoint"])
+
+    def test_v12_flags_are_strict(self):
+        self.restrict()
+        self.meta["analytical_eligibility"]["season_rate_aggregation"]="false"
+        self.save_v11()
+        with self.assertRaisesRegex(ValueError,"must be booleans"): self.check()
 
 if __name__=="__main__": unittest.main()

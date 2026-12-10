@@ -14,8 +14,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TEAM = "Spaarnestad HS 11"
-VERSION = "1.1"
-SUPPORTED_VERSIONS = {"1.0", "1.1"}
+VERSION = "1.2"
+SUPPORTED_VERSIONS = {"1.0", "1.1", "1.2"}
+RATE_KEYS = ("sideout","breakpoint","late","close_late","next_sideout_after_lost_serve")
 FIELDS = ("set", "rally", "video_id", "t_serve", "t_end", "score_us_before",
           "score_them_before", "score_us_after", "score_them_after", "serving",
           "serving_source", "winner", "outcome", "actor", "score_confidence",
@@ -129,7 +130,7 @@ def validate_match(folder, data, overlay_dir, public=False):
     rows = []
     with (folder/"rallies.csv").open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f, strict=True)
-        require(tuple(reader.fieldnames or []) == (FIELDS_V11 if source_version == "1.1" else FIELDS_V1), "Unexpected CSV header")
+        require(tuple(reader.fieldnames or []) == (FIELDS_V1 if source_version == "1.0" else FIELDS_V11), "Unexpected CSV header")
         seen = set()
         for r in reader:
             require(None not in r and all(v is not None for v in r.values()), f"Malformed CSV row {reader.line_num}")
@@ -161,7 +162,7 @@ def validate_match(folder, data, overlay_dir, public=False):
             a,b = finite_time(r["t_serve"]),finite_time(r["t_end"])
             require(all(x is None or x <= segments[r["video_id"]] for x in (a,b)), "Timestamp beyond video")
             require(a is None or b is None or a <= b, "Reversed timestamps")
-            if source_version == "1.1":
+            if source_version != "1.0":
                 review = r["review_status"]
                 phase = r["phase"]
                 phase_conf = r["phase_confidence"]
@@ -189,6 +190,28 @@ def validate_match(folder, data, overlay_dir, public=False):
                         ("reviewed_classified", reviewed_classified), ("reviewed_unclassified", review_counts["reviewed"]-reviewed_classified)):
         if key in review_notes:
             require(type(review_notes[key]) is int and review_notes[key] == actual, "Review notes count mismatch: "+key)
+    declaration = meta.get("analytical_eligibility")
+    if declaration is None:
+        require(source_version != "1.2", "v1.2 requires analytical eligibility")
+        eligibility = {"score_flow":True,"season_rate_aggregation":True,
+                       "technical_observations":bool(review_counts["reviewed"]),
+                       "reason":"Legacy contract; observed rates only, subject to coverage limitations"}
+        eligibility_source = "legacy_default"
+    else:
+        require(isinstance(declaration, dict) and set(declaration)=={"score_flow","season_rate_aggregation","technical_observations","reason"}, "Invalid analytical eligibility fields")
+        require(all(type(declaration[k]) is bool for k in ("score_flow","season_rate_aggregation","technical_observations")), "Eligibility flags must be booleans")
+        require(declaration["score_flow"], "Accepted dataset must contain usable score-flow evidence")
+        require(isinstance(declaration["reason"], str) and 0 < len(declaration["reason"].strip()) <= 500, "Eligibility requires a concise reason")
+        require(not declaration["technical_observations"] or review_counts["reviewed"] > 0, "Technical eligibility requires reviewed rallies")
+        eligibility = dict(declaration)
+        eligibility_source = "manifest"
+    if overlay_status == "score_conflict":
+        if eligibility["season_rate_aggregation"]:
+            warnings.append("Score conflict overrides rate eligibility; match rates restricted")
+        eligibility["season_rate_aggregation"] = False
+        eligibility["reason"] += "; unresolved overlay/official set-score conflict"
+    rate_scope = ("restricted_sample" if not eligibility["season_rate_aggregation"] else
+                  "full_match" if len(rows)==expected and all(r["serving"] in SIDES for r in rows) else "observed_sample")
     observations = read_json(folder/"observations.json")
     require(isinstance(observations,list), "Observations must be a list")
     by_key = {(r["set"],r["rally"]):r for r in rows}
@@ -277,7 +300,8 @@ def validate_match(folder, data, overlay_dir, public=False):
                                         "timing_confidence":r["timing_confidence"],"visibility":r["visibility"],
                                         "review_status":r["review_status"],"t_score_change":r["score_change"],
                                         "phase":r["phase"],"phase_confidence":r["phase_confidence"]} for r in rs]})
-    result={"schema_version":VERSION,"source_schema_version":source_version,"match_id":mid,"season":meta["season"],"match_date":meta["match_date"],
+    result={"schema_version":VERSION,"source_schema_version":source_version,"match_id":mid,
+            "analytical_eligibility":eligibility,"eligibility_source":eligibility_source,"rate_scope":rate_scope,"season":meta["season"],"match_date":meta["match_date"],
             "available_at":meta["available_at"],"opponent":meta["opponent"],"home":home,
             "official_url":m["url"],"overlay_game_id":overlay_id,"overlay_status":overlay_status,
             "official_result":[sum(u>t for u,t in official),sum(u<t for u,t in official)],
@@ -295,13 +319,26 @@ def validate_match(folder, data, overlay_dir, public=False):
             "score_timestamp_coverage":rate(sum(r["score_change"] is not None for r in rows),len(rows)),
             "sets":sets,"observations":observations,"warnings":warnings,
             "source_sha256":dict(meta["sha256"], **{"manifest.json":digest(folder/"manifest.json")})}
-    result.update(summarize([result]))
+    summary = summarize([result])
+    result.update(summary)
+    if not eligibility["season_rate_aggregation"]:
+        result["observed_subset_rates"] = {k:summary[k] for k in RATE_KEYS}
+        for k in RATE_KEYS:
+            result[k] = None
+        for set_result in sets:
+            set_result["observed_subset_rates"] = {k:set_result.pop(k) for k in RATE_KEYS}
+            set_result["rate_scope"] = "restricted_sample"
+    else:
+        for set_result in sets:
+            set_result["rate_scope"] = ("full_set" if not set_result["missing_rallies"] and
+                                         sum(set_result[k]["attempts"] for k in ("sideout","breakpoint"))==set_result["logged_rallies"]
+                                         else "observed_sample")
     return result
 
 def summarize(matches):
     sets=[s for m in matches for s in m["sets"]]
     out={}
-    for k in ("sideout","breakpoint","late","close_late","next_sideout_after_lost_serve"):
+    for k in RATE_KEYS:
         out[k]=rate(sum(s[k]["won"] for s in sets),sum(s[k]["attempts"] for s in sets))
     counts=Counter(); confidence=Counter(); phases=Counter(); phase_conf=Counter(); review=Counter()
     for s in sets:
@@ -311,6 +348,15 @@ def summarize(matches):
                phase_confidence=dict(phase_conf),review_scope=dict(review),
                score_update_timestamps=sum(s["score_update_timestamps"] for s in sets))
     return out
+
+def season_summary(matches):
+    eligible = [m for m in matches if m["analytical_eligibility"]["season_rate_aggregation"]]
+    result = summarize(eligible)
+    result["contributing_match_ids"] = [m["match_id"] for m in eligible]
+    result["excluded_match_ids"] = [m["match_id"] for m in matches if not m["analytical_eligibility"]["season_rate_aggregation"]]
+    result["contributing_coverage"] = rate(sum(m["logged_rallies"] for m in eligible),
+                                           sum(m["expected_rallies"] for m in eligible))
+    return result
 
 def write(path, data):
     raw=json.dumps(data,ensure_ascii=False,sort_keys=True,indent=2)+"\n"
@@ -343,13 +389,17 @@ def build(root, out, data, overlay):
                       for m in data["results"] if TEAM in (m["home"],m["away"])]
     ids={m["match_id"] for m in valid}
     expected_matches.sort(key=lambda m:(m["date"],m["match_id"]))
+    eligible_ids={m["match_id"] for m in valid if m["analytical_eligibility"]["season_rate_aggregation"]}
     coverage={"schema_version":VERSION,"reviewed_matches":len(valid),"official_matches":len(expected_matches),
-              "matches":[dict(m,has_video_analytics=m["match_id"] in ids) for m in expected_matches],"rejected":rejected}
+              "rate_eligible_matches":len(eligible_ids),
+              "matches":[dict(m,has_video_analytics=m["match_id"] in ids,
+                              season_rate_eligible=m["match_id"] in eligible_ids) for m in expected_matches],"rejected":rejected}
     write(out/"coverage.json",coverage)
-    index=[{k:m[k] for k in ("match_id","season","match_date","available_at","opponent","logged_rallies","expected_rallies","coverage","classified_outcomes","technical_review","phase_classified","score_timestamp_coverage","sideout","breakpoint","warnings")} for m in valid]
+    index=[{k:m[k] for k in ("match_id","season","match_date","available_at","opponent","logged_rallies","expected_rallies","coverage","classified_outcomes","technical_review","phase_classified","score_timestamp_coverage","sideout","breakpoint","analytical_eligibility","rate_scope","warnings")} for m in valid]
     write(out/"current.json",{"schema_version":VERSION,"reviewed_matches":len(valid),
           "coverage":rate(sum(m["logged_rallies"] for m in valid),sum(m["expected_rallies"] for m in valid)),
-          "matches":index,"season_metrics":{season:summarize([m for m in valid if m["season"]==season]) for season in sorted({m["season"] for m in valid})}})
+          "rate_eligible_matches":len(eligible_ids),
+          "matches":index,"season_metrics":{season:season_summary([m for m in valid if m["season"]==season]) for season in sorted({m["season"] for m in valid})}})
     dest=out/"matches"
     for m in valid: write(dest/(m["match_id"]+".json"),m)
     for p in dest.glob("*.json"):
@@ -357,7 +407,7 @@ def build(root, out, data, overlay):
     opponents={}
     for m in valid:
         opponents.setdefault(m["opponent"],[]).append({"match_id":m["match_id"],"season":m["season"],"match_date":m["match_date"],
-                        "available_at":m["available_at"],"coverage":m["coverage"],"observations":m["observations"]})
+                        "available_at":m["available_at"],"coverage":m["coverage"],"analytical_eligibility":m["analytical_eligibility"],"rate_scope":m["rate_scope"],"observations":m["observations"]})
     write(out/"opponents.json",{"schema_version":VERSION,"opponents":opponents})
     print("VIDEO_ANALYTICS_CHECK",json.dumps({"accepted":len(valid),"rejected":len(rejected)},sort_keys=True))
 

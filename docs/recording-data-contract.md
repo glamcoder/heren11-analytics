@@ -1,6 +1,6 @@
-# Recording analytics v1.1 — team-level pilot
+# Recording analytics v1.2 — team-level pilot
 
-New exports use schema 1.1. Existing schema 1.0 exports remain supported unchanged; the output analytics schema is 1.1. The original source schema is recorded separately. Do not silently upgrade existing published observations or fabricate additional fields.
+New exports use schema 1.2. Existing schema 1.0 and 1.1 exports remain supported unchanged; the output analytics schema is 1.2. The original source schema is recorded separately. Do not silently upgrade existing published observations or fabricate additional fields.
 
 This is a deliberately small, versioned contract. The local video agent observes; Python validates and calculates; the weekly agent interprets. No video processing on CI. Do not mix the legacy recordings/analysis CSV format with this one.
 
@@ -15,7 +15,7 @@ The public export contains exactly manifest.json, rallies.csv and observations.j
 The following is a template, NOT a completed dataset; replace placeholders after inspecting actual footage. The official match is 2017479, overlay game 16, 1–3 (21–25, 19–25, 25–21, 9–25), 170 expected rallies. Overlay has no point events.
 
     {
-      "schema_version": "1.1",
+      "schema_version": "1.2",
       "season": "2026-27",
       "nevobo_match_id": "2017479",
       "overlay_game_id": 16,
@@ -26,6 +26,7 @@ The following is a template, NOT a completed dataset; replace placeholders after
       "available_at": "<actual ISO-8601 timestamp with timezone when finalized>",
       "status": "finalized",
       "approved_for_publication": false,
+      "analytical_eligibility": {"score_flow":true,"season_rate_aggregation":true,"technical_observations":true,"reason":"Complete reconciled score timeline; targeted technical sample"},
       "videos": [{"video_id":"part1","duration_seconds":0}],
       "sha256": {"rallies.csv":"<actual SHA-256>","observations.json":"<actual SHA-256>"}
     }
@@ -34,7 +35,7 @@ Each video ID is a non-identifying token, each duration positive from ffprobe. U
 
 ## rallies.csv
 
-Exact header for new schema 1.1 exports (`FIELDS_V11`):
+Exact header for schema 1.1 and 1.2 exports (`FIELDS_V11`):
 
     set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_after,score_them_after,serving,serving_source,winner,outcome,actor,score_confidence,outcome_confidence,timing_confidence,visibility,review_status,t_score_change,phase,phase_confidence
 
@@ -47,11 +48,28 @@ serving: us/them/unknown. serving_source: observed/inferred/unknown. Winner-serv
 ## Review status, phase and scoreboard time (v1.1)
 
 - review_status: reviewed / not_reviewed / unknown. Reviewed means the action footage was actually examined, even if the ending is unknown. Not reviewed means only score flow was reconstructed. Unknown is for migration where scope cannot be established. Visibility is separate: full / partial / score_only describes the available evidence, not the effort expended. A reviewed score_only row is possible when a clip was inspected but reveals only score. Do not classify outcomes or phases for unreviewed/unknown review status or score_only visibility.
-- t_score_change: optional video-relative seconds when the scoreboard displays the accepted post-rally score. It may lag the actual rally ending; do not substitute it for t_end or use it to calculate duration. Leave blank where not observed. If a correction is needed, use the accepted corrected state and retain raw transitions privately. Times must be within the identified clip and nondecreasing within a set/video. A timestamp locates evidence, not a confirmed contact.
+- t_score_change: optional video-relative seconds when the scoreboard displays the final accepted post-rally score after any correction or replay. It may lag the actual rally ending; do not substitute it for t_end or use it to calculate duration. Leave blank where not observed. If a correction is needed, use the accepted corrected state and retain raw transitions privately. Times must be within the identified clip and nondecreasing within a set/video. A timestamp locates evidence, not a confirmed contact.
 - phase: serve / reception / first_attack / transition / unknown. Describe the phase of the rally in which the deciding point occurred, from the serving/receiving team's observable sequence; transition means play continued beyond the receiving team's first attack (or a clear subsequent exchange), not a proven technical cause. A serve error is serve; a direct serve point/reception failure is reception; a point decided on the receiving team's first attack is first_attack. Do not infer phase solely from score or duration. If the point phase cannot be established, use unknown. Phase is independent of outcome; an unknown outcome can have a known phase.
 - phase_confidence: high / medium / low / unknown; unknown iff phase unknown. Low/medium findings must remain qualified. Report counts for the reviewed sample only, not an estimate of the full match. Do not extrapolate selected scoring runs.
 - Optional manifest review_notes object records the review scope and method; if reviewed_rallies, reviewed_classified, reviewed_unclassified or not_reviewed are supplied, they must match validated row counts. Avoid personal details. Legacy v1.0 rows default to unknown review scope except classified outcomes and a documented explicit visibility convention (as in Croonenburg); do not infer missing phase or scoreboard timestamps from narrative.
 - For new writers import FIELDS_V11, not FIELDS. Retain the three-file export and hash exact bytes.
+
+## Analytical eligibility (v1.2)
+
+New manifests must declare exactly:
+
+    "analytical_eligibility": {
+      "score_flow": true,
+      "season_rate_aggregation": false,
+      "technical_observations": false,
+      "reason": "Ambiguous rally order leaves a non-representative validated subset"
+    }
+
+All three flags are JSON booleans and reason is a nonempty anonymized explanation of at most 500 characters. Accepted exports must contain usable reconciled score-flow evidence, so score_flow must be true. Technical observations require reviewed rallies; false means use only factual score-flow observations, not technical hypotheses. The flag is a human-reviewed scope declaration, not a semantic verification of observation prose. Validity does not imply statistical representativeness.
+
+Use season_rate_aggregation=false when score-source conflict or systematically missing rally order makes observed rate denominators misleading. A missing recording interval may still support qualified observed-sample rates when explicitly justified; no universal coverage threshold. An unresolved overlay/official set-score conflict always forces effective season_rate_aggregation=false. Only export reconciled rows; do not fabricate or reshape conflicting scores. Older v1.0/v1.1 sources without a declaration retain legacy observed-sample eligibility for backward compatibility unless the overlay conflicts.
+
+For restricted datasets, the match-level sideout, breakpoint, late, close_late and next_sideout_after_lost_serve are null; raw validated-subset diagnostics remain under observed_subset_rates, at match and set level, NOT full-match metrics. Set-level raw rates are moved into that diagnostic object. Never use these for public performance comparisons. Unrestricted incomplete datasets are marked observed_sample, not full_match. All valid datasets contribute to coverage and remain available for opponent observations; season_metrics includes only rate-eligible matches and lists contributing/excluded IDs and contributing coverage. Explicitly apply these eligibility flags when reaggregating a historical cutoff. A bounds estimate from incomplete score order needs reproducible evidence, assumptions about starting/ending serves, and verified enumeration; v1.2 does not compute or certify such bounds.
 
 ## observations.json
 
