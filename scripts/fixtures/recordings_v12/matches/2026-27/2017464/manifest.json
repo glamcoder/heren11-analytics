@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.2",
+  "nevobo_match_id": "2017464",
+  "team": "Spaarnestad HS 11",
+  "season": "2026-27",
+  "overlay_game_id": 13,
+  "match_date": "2026-10-30",
+  "opponent": "vc De Where HS 3",
+  "official_set_scores": [
+    [
+      18,
+      25
+    ],
+    [
+      25,
+      15
+    ],
+    [
+      23,
+      25
+    ],
+    [
+      25,
+      14
+    ],
+    [
+      8,
+      15
+    ]
+  ],
+  "available_at": "2026-12-10T18:14:58+01:00",
+  "status": "finalized",
+  "approved_for_publication": true,
+  "analytical_eligibility": {
+    "score_flow": true,
+    "season_rate_aggregation": false,
+    "technical_observations": true,
+    "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled."
+  },
+  "videos": [
+    {
+      "video_id": "part1",
+      "duration_seconds": 7480.086
+    }
+  ],
+  "sha256": {
+    "rallies.csv": "d6c567fb4ea3bd56b8efc1bcee0eb7dc4564ad9390d3f8290c952f2c7c96129f",
+    "observations.json": "b7e458132ad720eab01c6b07754a980ed46d8d799c65f04536518f1802bb74cf"
+  },
+  "review_notes": {
+    "official_conflict": "Nevobo records 18-25, 25-15, 23-25, 25-14, 8-15 (99-94 points). The burned-in overlay, its set cards, the match-finished card at about 2:04:30 and overlay game 13 all show 18-25, 25-21, 25-21, 13-25, 7-15 (88-107). The set winners differ in sets 3 and 4. The observed scores are not altered. Sets 2-5 cannot be represented inside the official set scores, so they are kept privately (130 rows) until the official record is clarified.",
+    "coverage": "Set 1 only: 41 of its 43 rallies are exported. Rallies 37-38 lie in a 14-22 -> 15-23 board gap whose order is not pinned by an observed serve.",
+    "score_confidence": "high = before and after fixed by a board checkpoint or a single-team gap; medium = order in a mixed gap pinned by observed serving; low rows not exported.",
+    "serving": "observed where the per-rally note describes our serve or our reception; otherwise winner-serves-next within contiguous exported rallies.",
+    "confidence_mapping": "legacy med -> medium, low -> low; outcome confidence unknown when outcome unknown; nothing mapped to high.",
+    "visibility": "full = classified ending with no note of an unreadable ending; partial otherwise.",
+    "timestamps": "t_serve/t_end from the legacy log. t_score_change is the score_changes.py onset of the board checkpoint that first displayed the row's after-state; blank where the board skipped the state or showed it only on the set card (set 1 final, after wrong presses 20-24 and 19-24).",
+    "phase_coding": "Phase only where the note states the sequence, or the outcome defines it; otherwise unknown.",
+    "attribution": "No individual attribution; legacy player tags and shirt numbers are not exported.",
+    "migration": "Source: legacy recordings/analysis CSV (not a schema 1.0 export); 14 rows with unescaped commas in notes repaired. Board checkpoints transcribed from existing board sheets; one end-card frame checked; no new rally review.",
+    "original_analysis_available_at": "2026-11-05T14:26:00+01:00",
+    "review_scope": "Set 1: every rally reviewed individually in the legacy analysis (per-rally sheets and zooms). Sets 2-5 are not exported because the recorded scores conflict with the official Nevobo set scores.",
+    "reviewed_rallies": 41,
+    "reviewed_classified": 9,
+    "reviewed_unclassified": 32,
+    "not_reviewed": 0
+  }
+}

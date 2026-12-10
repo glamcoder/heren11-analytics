@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.2",
+  "nevobo_match_id": "2017335",
+  "team": "Spaarnestad HS 11",
+  "season": "2026-27",
+  "overlay_game_id": 14,
+  "match_date": "2026-11-06",
+  "opponent": "Zaanstad HS 6",
+  "official_set_scores": [
+    [
+      18,
+      25
+    ],
+    [
+      21,
+      25
+    ],
+    [
+      20,
+      25
+    ],
+    [
+      18,
+      25
+    ]
+  ],
+  "available_at": "2026-12-10T18:14:58+01:00",
+  "status": "finalized",
+  "approved_for_publication": true,
+  "analytical_eligibility": {
+    "score_flow": true,
+    "season_rate_aggregation": false,
+    "technical_observations": false,
+    "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated."
+  },
+  "videos": [
+    {
+      "video_id": "part1",
+      "duration_seconds": 6440.008
+    }
+  ],
+  "sha256": {
+    "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0",
+    "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb"
+  },
+  "review_notes": {
+    "coverage": "All 177 rallies are on video. 145 are exported. 32 are kept privately in 8 scoreboard gaps with points for both teams whose order could not be fixed (set 1 rallies 38-42; set 2 rallies 22-24 and 28-31; set 3 rallies 11-13, 29-32, 34-39 and 41-42; set 4 rallies 32-36). Missing rallies are not reconstructed.",
+    "sample_bias": "The 32 excluded rallies were won 11 by HS11 and 21 by Zaanstad (fixed by the scoreboard checkpoints; exported: 66 and 79), so the validated subset over-represents HS11 points. Rates computed from this export are diagnostic only and are not full-match performance. No full-match bounds are certified: an independent enumeration (first servers of sets 3 and 4 not observed) did not reproduce an earlier private estimate.",
+    "score_confidence": "high = before and after states fixed by a board checkpoint or a single-team gap; medium = state fixed by the recovery pass (observed serving order); low rows are not exported.",
+    "serving": "observed where the recovery pass clearly saw the serving team, or a legacy medium-confidence row names the serve; otherwise winner-serves-next within contiguous exported rallies; unknown after an excluded rally.",
+    "timestamps": "t_serve/t_end from the legacy log (approximately +-10 s, many interpolated): timing_confidence low. t_score_change is the score_changes.py onset of the board checkpoint that first displayed the row's after-state; blank when the board skipped that state. The board showed 22-25 at the end of set 2 (scorer error; set card and Nevobo 21-25), which is not used. Rows whose order was recovered keep the legacy (approximate) rally times.",
+    "visibility": "partial: the near court is visible, but contacts were not readable at the sampling used.",
+    "phase_coding": "No phases: point endings were not reviewed.",
+    "attribution": "No individual attribution.",
+    "migration": "Source: legacy recordings/analysis CSV (not a schema 1.0 export). Board checkpoints transcribed from the existing board sheets; targeted serve-order pass on existing footage; no point endings reviewed.",
+    "original_analysis_available_at": "2026-11-07T13:34:00+01:00",
+    "recovery_pass": "A targeted score-sequence pass (10 Dec 2026) reviewed the serving team in the 28 ambiguous intervals using 2-s contact sheets of HS11's or Zaanstad's near half plus 1-1.5 s detail sheets. A rally order was accepted only when observed serves (HS11 server at its end line, or receive formation; consecutive serves by the same player) fixed it uniquely together with the checkpoint counts. 56 rallies were recovered in 20 intervals; for 16 of them the legacy log's estimated order was wrong. Checkpoint scores were not changed.",
+    "review_scope": "Score flow only: the legacy analysis sampled the whole court every 2.5 s to reconstruct winners and serving; point endings were not reviewed (outcome unknown for every rally).",
+    "reviewed_rallies": 0,
+    "reviewed_classified": 0,
+    "reviewed_unclassified": 0,
+    "not_reviewed": 145
+  }
+}

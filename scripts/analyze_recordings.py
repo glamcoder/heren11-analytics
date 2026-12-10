@@ -6,9 +6,11 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import io
 import json
 import math
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -33,9 +35,38 @@ SIDES = {"us", "them"}
 CONF = {"high", "medium", "low", "unknown"}
 TZ = ZoneInfo("Europe/Amsterdam")
 
+DECISION_KEYS = {"kind", "overlay_sha256", "rallies_sha256", "official_set_scores", "decision", "reason"}
+DECISIONS = {"restrict_rates", "retain_eligibility"}
+HEX64 = re.compile(r"[0-9a-f]{64}")
+
+class ExportError(ValueError):
+    """Validation failure whose message is a fixed string of ours, safe to publish."""
+
 def require(ok, message):
     if not ok:
-        raise ValueError(message)
+        raise ExportError(message)
+
+def valid_scores(x):
+    return (isinstance(x, list) and 0 < len(x) <= 5 and
+            all(isinstance(s, list) and len(s) == 2 and all(type(v) is int and 0 <= v <= 99 for v in s) for s in x))
+
+def valid_hex(x):
+    return isinstance(x, str) and HEX64.fullmatch(x) is not None
+
+def official_id(m):
+    try:
+        return m["url"].rstrip("/").split("/")[-1]
+    except (KeyError, TypeError, AttributeError):
+        return None
+
+def record_sha(m):
+    return hashlib.sha256(json.dumps(m, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+class ReconcileError(ValueError):
+    """Export is internally valid but current sources no longer match the approved baseline."""
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -52,7 +83,7 @@ def rate(n, d):
     return {"won": n, "attempts": d, "rate": round(n/d, 4) if d else None}
 
 def official_match(data, match_id):
-    hits = [m for m in data["results"] if m["url"].rstrip("/").split("/")[-1] == match_id]
+    hits = [m for m in data["results"] if official_id(m) == match_id]
     require(len(hits) == 1, "Expected exactly one official completed match")
     m = hits[0]
     require(TEAM in (m["home"], m["away"]), "Not an HS11 match")
@@ -66,6 +97,44 @@ def official_match(data, match_id):
     require(sum(u > t for u,t in scores) == m["home_sets" if home else "away_sets"], "Official winner count inconsistent")
     return m, home, scores
 
+def normalize_overlay(game, home, official):
+    """Overlay set scores in team-first order; drop trailing [0,0] sets beyond the official count."""
+    raw = game["sets"]
+    require(isinstance(raw, list) and len(raw) <= 10, "Overlay malformed")
+    for x in raw:
+        sc = x["score"]
+        require(isinstance(sc, list) and len(sc) == 2 and all(type(v) is int and 0 <= v <= 99 for v in sc), "Overlay malformed")
+    sets = [list(x["score"] if home else x["score"][::-1]) for x in raw]
+    dropped = 0
+    while len(sets) > len(official) and sets[-1] == [0, 0]:
+        sets.pop()
+        dropped += 1
+    return sets, ([f"placeholder_sets_ignored: {dropped}"] if dropped else [])
+
+def restrict_rates_view(result):
+    """Move rate fields into observed_subset_rates, as for restricted matches."""
+    result["observed_subset_rates"] = {k: result[k] for k in RATE_KEYS}
+    for k in RATE_KEYS:
+        result[k] = None
+    for set_result in result["sets"]:
+        set_result["observed_subset_rates"] = {k: set_result.pop(k) for k in RATE_KEYS}
+        set_result["rate_scope"] = "restricted_sample"
+
+def validate_decisions(meta):
+    decisions = meta.get("reconciliation_decisions", [])
+    require(isinstance(decisions, list), "Invalid reconciliation decisions")
+    seen = set()
+    for d in decisions:
+        require(isinstance(d, dict) and set(d) == DECISION_KEYS, "Invalid reconciliation decision fields")
+        require(d["kind"] == "overlay_conflict", "Unknown reconciliation decision kind")
+        require(d["decision"] in DECISIONS, "Unknown reconciliation decision")
+        require(valid_hex(d["overlay_sha256"]) and valid_hex(d["rallies_sha256"]), "Invalid decision hash")
+        require(valid_scores(d["official_set_scores"]), "Invalid decision official scores")
+        require(isinstance(d["reason"], str) and 0 < len(d["reason"].strip()) <= 500, "Decision requires a concise reason")
+        require(d["overlay_sha256"] not in seen, "Duplicate reconciliation decision")
+        seen.add(d["overlay_sha256"])
+    return decisions
+
 def finite_time(s):
     if s == "":
         return None
@@ -74,7 +143,12 @@ def finite_time(s):
     return v
 
 def validate_match(folder, data, overlay_dir, public=False):
-    meta = read_json(folder/"manifest.json")
+    return _validate(folder, data, overlay_dir, public)[0]
+
+def _validate(folder, data, overlay_dir, public=False):
+    """Return (result, reasons, decision_applied). Raises ReconcileError for source drift."""
+    manifest_bytes = (folder/"manifest.json").read_bytes()
+    meta = json.loads(manifest_bytes.decode("utf-8"))
     source_version = meta["schema_version"]
     require(source_version in SUPPORTED_VERSIONS, "Unsupported schema version")
     review_notes = meta.get("review_notes", {})
@@ -87,18 +161,27 @@ def validate_match(folder, data, overlay_dir, public=False):
     require(not public or meta["approved_for_publication"], "Not approved for public aggregation")
     if public:
         require(folder.name == mid and folder.parent.name == meta["season"], "Folder identity mismatch")
-    m, home, official = official_match(data, mid)
+    decisions = validate_decisions(meta)
+    try:
+        m, home, official = official_match(data, mid)
+        require(valid_scores(official), "Official scores malformed")
+        require(all(isinstance(m.get(k), str) for k in ("date", "home", "away", "url")), "Official record malformed")
+        timestamp(m["date"])
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+        raise ReconcileError("official_missing", "Official match missing or malformed")
     local_date = timestamp(m["date"]).astimezone(TZ).date()
     require(meta["match_date"] == local_date.isoformat(), "Match date mismatch")
     season_start = local_date.year if local_date.month >= 7 else local_date.year - 1
     require(meta["season"] == f"{season_start}-{(season_start+1)%100:02d}", "Season mismatch")
     require(timestamp(meta["available_at"]) >= timestamp(m["date"]), "Availability predates match")
     require(meta["team"] == TEAM and meta["opponent"] == m["away" if home else "home"], "Team identity mismatch")
-    require(meta["official_set_scores"] == official, "Manifest scores differ from Nevobo")
+    if meta["official_set_scores"] != official:
+        raise ReconcileError("official_changed", "Manifest scores differ from Nevobo")
     expected = sum(sum(s) for s in official)
     require(set(meta["sha256"]) == {"rallies.csv", "observations.json"}, "Required source hashes missing")
+    blobs = {name: (folder/name).read_bytes() for name in meta["sha256"]}
     for name, sha in meta["sha256"].items():
-        require(digest(folder/name) == sha, f"Source hash mismatch: {name}")
+        require(hashlib.sha256(blobs[name]).hexdigest() == sha, f"Source hash mismatch: {name}")
     segments = {}
     for seg in meta["videos"]:
         vid = seg["video_id"]
@@ -110,25 +193,31 @@ def validate_match(folder, data, overlay_dir, public=False):
     warnings = []
     overlay_id = meta.get("overlay_game_id")
     overlay_status = "not_linked"
+    overlay_hash = None; overlay_notes = []; conflict = False
     if overlay_id is not None:
         require(type(overlay_id) is int and overlay_id > 0, "Invalid overlay ID")
         path = overlay_dir/f"game-{overlay_id}.json"
-        if path.exists():
-            g = read_json(path)
-            ghome, gguest = g["home"]["name"], g["guest"]["name"]
-            require(g["id"] == overlay_id and (ghome, gguest) == (m["home"], m["away"]) and
-                    timestamp(g["start"]).astimezone(TZ).date() == local_date, "Overlay identity mismatch")
-            gs = [list(s["score"] if home else s["score"][::-1]) for s in g["sets"]]
-            overlay_status = "scores_agree" if gs == official else "score_conflict"
-            if gs != official:
-                warnings.append("Overlay set scores disagree; official Nevobo scores retained")
-            if any(s.get("events") for s in g["sets"]):
-                warnings.append("Overlay events exist; v1 does not merge them into video timelines")
-        else:
-            overlay_status = "not_available"
-            warnings.append("Linked overlay log missing")
+        if not path.exists():
+            raise ReconcileError("overlay_missing", "Linked overlay log missing")
+        overlay_bytes = path.read_bytes()
+        overlay_hash = hashlib.sha256(overlay_bytes).hexdigest()
+        g = json.loads(overlay_bytes.decode("utf-8"))
+        ghome, gguest = g["home"]["name"], g["guest"]["name"]
+        if not (g["id"] == overlay_id and (ghome, gguest) == (m["home"], m["away"]) and
+                timestamp(g["start"]).astimezone(TZ).date() == local_date):
+            raise ReconcileError("overlay_identity_mismatch", "Overlay identity mismatch")
+        try:
+            gs, overlay_notes = normalize_overlay(g, home, official)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise ReconcileError("overlay_malformed", "Overlay malformed")
+        conflict = gs != official
+        overlay_status = "score_conflict" if conflict else "scores_agree"
+        if conflict:
+            warnings.append("Overlay set scores disagree; official Nevobo scores retained")
+        if any(s.get("events") for s in g["sets"]):
+            warnings.append("Overlay events exist; v1 does not merge them into video timelines")
     rows = []
-    with (folder/"rallies.csv").open(newline="", encoding="utf-8") as f:
+    with io.StringIO(blobs["rallies.csv"].decode("utf-8"), newline="") as f:
         reader = csv.DictReader(f, strict=True)
         require(tuple(reader.fieldnames or []) == (FIELDS_V1 if source_version == "1.0" else FIELDS_V11), "Unexpected CSV header")
         seen = set()
@@ -205,14 +294,34 @@ def validate_match(folder, data, overlay_dir, public=False):
         require(not declaration["technical_observations"] or review_counts["reviewed"] > 0, "Technical eligibility requires reviewed rallies")
         eligibility = dict(declaration)
         eligibility_source = "manifest"
-    if overlay_status == "score_conflict":
-        if eligibility["season_rate_aggregation"]:
-            warnings.append("Score conflict overrides rate eligibility; match rates restricted")
-        eligibility["season_rate_aggregation"] = False
-        eligibility["reason"] += "; unresolved overlay/official set-score conflict"
+    reasons = []; decision_applied = None
+    if any(d["overlay_sha256"] != overlay_hash for d in decisions):
+        # The overlay changed since a decision was reviewed: a human must update or remove it.
+        reasons.append("decision_stale")
+        warnings.append("Reconciliation decision refers to an overlay snapshot that has changed; pending review")
+    if conflict:
+        if not eligibility["season_rate_aggregation"]:
+            # The manifest already restricts rates, so the conflict is covered.
+            eligibility["reason"] += "; unresolved overlay/official set-score conflict"
+        else:
+            hit = next((d for d in decisions if d["overlay_sha256"] == overlay_hash and
+                        d["rallies_sha256"] == meta["sha256"]["rallies.csv"] and d["official_set_scores"] == official), None)
+            if hit is None:
+                warnings.append("Uncovered overlay/official set-score conflict; pending review")
+                reasons.append("overlay_conflict")
+            else:
+                # The reviewer's reason stays in the manifest; outputs carry only its hash.
+                decision_applied = {"decision": hit["decision"], "overlay_sha256": hit["overlay_sha256"],
+                                    "reason_sha256": hashlib.sha256(hit["reason"].strip().encode("utf-8")).hexdigest()}
+                if hit["decision"] == "restrict_rates":
+                    eligibility["season_rate_aggregation"] = False
+                    eligibility["reason"] += "; overlay conflict restricted by review decision"
+                    warnings.append("Overlay conflict: rates restricted by review decision")
+                else:
+                    warnings.append("Overlay conflict: eligibility retained by review decision")
     rate_scope = ("restricted_sample" if not eligibility["season_rate_aggregation"] else
                   "full_match" if len(rows)==expected and all(r["serving"] in SIDES for r in rows) else "observed_sample")
-    observations = read_json(folder/"observations.json")
+    observations = json.loads(blobs["observations.json"].decode("utf-8"))
     require(isinstance(observations,list), "Observations must be a list")
     by_key = {(r["set"],r["rally"]):r for r in rows}
     obs_ids = set()
@@ -318,22 +427,18 @@ def validate_match(folder, data, overlay_dir, public=False):
             "phase_classified":rate(sum(r["phase"]!="unknown" for r in rows),len(rows)),
             "score_timestamp_coverage":rate(sum(r["score_change"] is not None for r in rows),len(rows)),
             "sets":sets,"observations":observations,"warnings":warnings,
-            "source_sha256":dict(meta["sha256"], **{"manifest.json":digest(folder/"manifest.json")})}
+            "inputs":{"official_set_scores":official,"official_record_sha256":record_sha(m),"overlay_sha256":overlay_hash,"overlay_notes":overlay_notes},
+            "source_sha256":dict(meta["sha256"], **{"manifest.json":hashlib.sha256(manifest_bytes).hexdigest()})}
     summary = summarize([result])
     result.update(summary)
     if not eligibility["season_rate_aggregation"]:
-        result["observed_subset_rates"] = {k:summary[k] for k in RATE_KEYS}
-        for k in RATE_KEYS:
-            result[k] = None
-        for set_result in sets:
-            set_result["observed_subset_rates"] = {k:set_result.pop(k) for k in RATE_KEYS}
-            set_result["rate_scope"] = "restricted_sample"
+        restrict_rates_view(result)
     else:
         for set_result in sets:
             set_result["rate_scope"] = ("full_set" if not set_result["missing_rallies"] and
                                          sum(set_result[k]["attempts"] for k in ("sideout","breakpoint"))==set_result["logged_rallies"]
                                          else "observed_sample")
-    return result
+    return result, reasons, decision_applied
 
 def summarize(matches):
     sets=[s for m in matches for s in m["sets"]]
@@ -366,50 +471,210 @@ def write(path, data):
     tmp.write_text(raw,encoding="utf-8")
     tmp.replace(path)
 
+def describe_inputs(meta, data, overlay_dir):
+    """Best-effort, shape-validated view of current sources for a match; never raises.
+
+    Only values that pass strict validation are emitted; anything else becomes null plus a fixed flag.
+    """
+    info = {"approved_official_set_scores": None, "current_official_set_scores": None, "official_record_sha256": None,
+            "overlay_game_id": None, "overlay_sha256": None, "overlay_set_scores_normalized": None,
+            "overlay_notes": [], "input_flags": []}
+    flags = set()
+    meta = meta if isinstance(meta, dict) else {}
+    approved = meta.get("official_set_scores")
+    if valid_scores(approved): info["approved_official_set_scores"] = approved
+    else: flags.add("approved_scores_malformed")
+    gid = meta.get("overlay_game_id")
+    if type(gid) is int and 0 < gid < 10**9: info["overlay_game_id"] = gid
+    elif gid is not None: flags.add("overlay_id_malformed")
+    official = home = None
+    try:
+        row, home, official = official_match(data, meta.get("nevobo_match_id"))
+        require(valid_scores(official), "Official scores malformed")
+        info["current_official_set_scores"] = official
+        info["official_record_sha256"] = record_sha(row)
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+        official = None; flags.add("official_unavailable")
+    if info["overlay_game_id"] is not None:
+        path = overlay_dir/f"game-{info['overlay_game_id']}.json"
+        try:
+            if path.exists():
+                raw = path.read_bytes()
+                info["overlay_sha256"] = hashlib.sha256(raw).hexdigest()
+                if official is not None:
+                    sets, notes = normalize_overlay(json.loads(raw.decode("utf-8")), home, official)
+                    if valid_scores(sets):
+                        info["overlay_set_scores_normalized"] = sets
+                        info["overlay_notes"] = notes
+                    else:
+                        flags.add("overlay_malformed")
+        except (ValueError, KeyError, TypeError, OSError, AttributeError, IndexError):
+            flags.add("overlay_malformed")
+    info["input_flags"] = sorted(flags)
+    return info
+
+def official_rows(data):
+    """HS11 rows of the feed that can be listed, plus a count of rows that could not be read."""
+    rows = []; bad = 0
+    results = data.get("results") if isinstance(data, dict) else None
+    if not isinstance(results, list):
+        return rows, 1
+    for m in results:
+        try:
+            if TEAM not in (m["home"], m["away"]): continue
+            mid = official_id(m)
+            require(isinstance(mid, str) and mid and isinstance(m["date"], str), "malformed")
+            timestamp(m["date"])
+            opponent = m["away"] if m["home"] == TEAM else m["home"]
+            require(isinstance(opponent, str) and valid_scores(m["set_scores"]), "malformed")
+            rows.append({"match_id": mid, "date": m["date"], "opponent": opponent})
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+            bad += 1
+    return rows, bad
+
 def build(root, out, data, overlay):
-    valid=[]; rejected=[]
+    dest=out/"matches"; qdest=out/"quarantine"
+    # Read all previous outputs before writing anything: they are the last-known-good evidence.
+    prev_bytes={p.stem:p.read_bytes() for p in dest.glob("*.json")} if dest.exists() else {}
+    prev_quarantine={}
+    blocked=set()
+    for p in (sorted(qdest.glob("*.json")) if qdest.exists() else []):
+        if p.name.endswith(".unreadable.json"): continue
+        try:
+            q=read_json(p)
+            require(isinstance(q,dict) and "last_known_good" in q and "last_known_good_sha256" in q,"Bad quarantine file")
+            prev_quarantine[p.stem]=q
+        except (ValueError, OSError):
+            # Keep the unreadable bytes aside; if that is impossible, nothing may be deleted for this match.
+            aside=qdest/(p.stem+".unreadable.json")
+            if aside.exists(): blocked.add(p.stem)
+            else: p.rename(aside)
+    rejected=[]; records={}
     for f in sorted(root.glob("*/*/manifest.json")):
+        rel=str(f.parent.relative_to(root))
+        mid=f.parent.name
+        try:
+            meta=read_json(f)
+            if not isinstance(meta,dict): meta={}
+        except (ValueError, OSError):
+            meta={}
+        if isinstance(meta.get("nevobo_match_id"),str) and re.fullmatch(r"\d{1,12}",meta["nevobo_match_id"]): mid=meta["nevobo_match_id"]
+        rec=dict(describe_inputs(meta,data,overlay),match_id=mid,state="verified",reasons=[],decision_applied=None)
         try:
             # Drafts are deliberately ignored, not published.
-            meta=read_json(f)
             if meta.get("status")!="finalized" or meta.get("approved_for_publication") is not True:
-                rejected.append({"path":str(f.parent.relative_to(root)),"reason":"Not finalized or publication not approved"})
+                rejected.append({"path":rel,"reason":"Not finalized or publication not approved"})
+                if (mid in prev_bytes or mid in prev_quarantine) and mid not in records:
+                    rec.update(state="invalid",reasons=["export_invalid"],detail="Not finalized or publication not approved")
+                    records[mid]=rec
                 continue
-            valid.append(validate_match(f.parent,data,overlay,public=True))
-        except (ValueError, KeyError, TypeError, OSError, csv.Error, AttributeError) as ex:
-            # Never include arbitrary observation contents in public error messages.
-            rejected.append({"path":str(f.parent.relative_to(root)),"reason":str(ex)[:250]})
+            result,reasons,decision=_validate(f.parent,data,overlay,public=True)
+            rec.update(reasons=reasons,decision_applied=decision,state="pending_review" if reasons else "verified")
+            rec["result"]=result
+            if not reasons:
+                # Report the inputs the verified output was actually computed from.
+                rec["overlay_sha256"]=result["inputs"]["overlay_sha256"]
+                rec["official_record_sha256"]=result["inputs"]["official_record_sha256"]
+        except ReconcileError as ex:
+            rec.update(state="pending_review",reasons=[ex.code])
+        except ExportError as ex:
+            rec.update(state="invalid",reasons=["export_invalid"],detail=str(ex)[:250])
+        except (ValueError, KeyError, TypeError, OSError, csv.Error, AttributeError, IndexError) as ex:
+            # Never copy exception text: it can embed manifest, CSV or overlay content.
+            rec.update(state="invalid",reasons=["export_invalid"],detail=f"Malformed export ({type(ex).__name__})")
+        if rec["state"]!="verified":
+            rejected.append({"path":rel,"reason":(rec.get("detail") or ",".join(rec["reasons"]))[:250]})
+        if mid in records:
+            # The same official match must never contribute twice.
+            rejected.append({"path":mid,"reason":"Duplicate match ID"})
+            records[mid].pop("result",None)
+            records[mid].update(state="invalid",reasons=["export_invalid"],detail="Duplicate match ID")
+        else:
+            records[mid]=rec
+    # Unreadable quarantine history (set aside, or impossible to set aside) holds the match until a human resolves it.
+    aside={p.name[:-len(".unreadable.json")] for p in qdest.glob("*.unreadable.json")} if qdest.exists() else set()
+    held=aside|blocked
+    # Published or quarantined matches whose manifest vanished keep their history.
+    for mid in sorted((set(prev_bytes)|set(prev_quarantine)|held)-set(records)):
+        gone=mid in prev_bytes or mid in prev_quarantine
+        records[mid]=dict(describe_inputs({"nevobo_match_id":mid},data,overlay),match_id=mid,state="invalid",
+                          reasons=["export_removed"] if gone else [],decision_applied=None)
+        if gone: rejected.append({"path":mid,"reason":"export_removed"})
+    for mid in held:
+        rec=records[mid]
+        rec.pop("result",None)
+        if rec["state"]=="verified": rec["state"]="invalid"
+        rec["reasons"]=sorted(set(rec["reasons"])|{"quarantine_unreadable"})
+        rec["decision_applied"]=None
+        rejected.append({"path":mid,"reason":"quarantine_unreadable"})
+    valid=[r["result"] for r in records.values() if r["state"]=="verified"]
     valid.sort(key=lambda m:(m["match_date"],m["match_id"]))
-    # The same official match must never contribute twice.
-    counts=Counter(m["match_id"] for m in valid)
-    for m in valid:
-        if counts[m["match_id"]]>1: rejected.append({"path":m["match_id"],"reason":"Duplicate match ID"})
-    valid=[m for m in valid if counts[m["match_id"]]==1]
-    expected_matches=[{"match_id":m["url"].rstrip("/").split("/")[-1],"date":m["date"],"opponent":m["away"] if m["home"]==TEAM else m["home"]}
-                      for m in data["results"] if TEAM in (m["home"],m["away"])]
+    expected_matches,bad_rows=official_rows(data)
     ids={m["match_id"] for m in valid}
     expected_matches.sort(key=lambda m:(m["date"],m["match_id"]))
     eligible_ids={m["match_id"] for m in valid if m["analytical_eligibility"]["season_rate_aggregation"]}
+    # Quarantine: keep last-known-good, never replace it with unverified output.
+    quarantined={}
+    for mid,rec in sorted(records.items()):
+        if rec["state"]=="verified" or mid in blocked: continue
+        if mid in prev_bytes:
+            raw=prev_bytes[mid]; lkg=json.loads(raw.decode("utf-8")); lkg_sha=hashlib.sha256(raw).hexdigest()
+        elif mid in prev_quarantine:
+            lkg=prev_quarantine[mid]["last_known_good"]; lkg_sha=prev_quarantine[mid]["last_known_good_sha256"]
+        else:
+            continue
+        quarantined[mid]=rec["reasons"]
+        current={k:rec[k] for k in ("current_official_set_scores","official_record_sha256","overlay_sha256","overlay_set_scores_normalized","overlay_notes","input_flags")}
+        if rec.get("detail"): current["detail"]=rec["detail"]
+        write(qdest/(mid+".json"),{"state":rec["state"],"reasons":rec["reasons"],"current_inputs":current,
+                                    "last_known_good":lkg,"last_known_good_sha256":lkg_sha})
+    blocking=set()
+    for mid,rec in records.items():
+        if mid in held: blocking.add(f"{mid}:quarantine_unreadable")
+        if rec["state"]=="verified": continue
+        if rec["state"]=="pending_review" or mid in quarantined or mid in blocked:
+            blocking.update(f"{mid}:{c}" for c in rec["reasons"])
+    feed_ok=isinstance(data,dict) and isinstance(data.get("results"),list)
+    if not feed_ok: blocking.add("feed_unreadable")
+    blocking=sorted(blocking)
+    status="ok" if not blocking else "attention"
+    clean=[{k:v for k,v in sorted(r.items()) if k!="result"} for _,r in sorted(records.items())]
+    notes=[f"official_rows_malformed: {bad_rows}"] if bad_rows else []
+    write(out/"reconciliation.json",{"schema_version":VERSION,"status":status,"blocking":blocking,"warnings":notes,"matches":clean})
+    quarantine_fields={"quarantined_match_ids":sorted(quarantined),"quarantined_reasons":{k:quarantined[k] for k in sorted(quarantined)}}
     coverage={"schema_version":VERSION,"reviewed_matches":len(valid),"official_matches":len(expected_matches),
               "rate_eligible_matches":len(eligible_ids),
               "matches":[dict(m,has_video_analytics=m["match_id"] in ids,
                               season_rate_eligible=m["match_id"] in eligible_ids) for m in expected_matches],"rejected":rejected}
+    coverage.update(quarantine_fields)
     write(out/"coverage.json",coverage)
     index=[{k:m[k] for k in ("match_id","season","match_date","available_at","opponent","logged_rallies","expected_rallies","coverage","classified_outcomes","technical_review","phase_classified","score_timestamp_coverage","sideout","breakpoint","analytical_eligibility","rate_scope","warnings")} for m in valid]
-    write(out/"current.json",{"schema_version":VERSION,"reviewed_matches":len(valid),
+    current={"schema_version":VERSION,"reviewed_matches":len(valid),
           "coverage":rate(sum(m["logged_rallies"] for m in valid),sum(m["expected_rallies"] for m in valid)),
           "rate_eligible_matches":len(eligible_ids),
-          "matches":index,"season_metrics":{season:season_summary([m for m in valid if m["season"]==season]) for season in sorted({m["season"] for m in valid})}})
-    dest=out/"matches"
-    for m in valid: write(dest/(m["match_id"]+".json"),m)
-    for p in dest.glob("*.json"):
-        if p.stem not in ids: p.unlink()
+          "matches":index,"season_metrics":{season:season_summary([m for m in valid if m["season"]==season]) for season in sorted({m["season"] for m in valid})}}
+    current.update(quarantine_fields)
+    write(out/"current.json",current)
+    for m in valid:
+        write(dest/(m["match_id"]+".json"),m)
+        qfile=qdest/(m["match_id"]+".json")
+        if qfile.exists() and m["match_id"] not in blocked: qfile.unlink()
+    # Superseded current files are removed only once their bytes are held in a readable quarantine file.
+    if dest.exists():
+        for p in dest.glob("*.json"):
+            if p.stem not in ids and p.stem not in blocked:
+                require(p.stem in quarantined or p.stem not in prev_bytes,"Refusing to drop unquarantined output")
+                p.unlink()
     opponents={}
     for m in valid:
         opponents.setdefault(m["opponent"],[]).append({"match_id":m["match_id"],"season":m["season"],"match_date":m["match_date"],
                         "available_at":m["available_at"],"coverage":m["coverage"],"analytical_eligibility":m["analytical_eligibility"],"rate_scope":m["rate_scope"],"observations":m["observations"]})
     write(out/"opponents.json",{"schema_version":VERSION,"opponents":opponents})
     print("VIDEO_ANALYTICS_CHECK",json.dumps({"accepted":len(valid),"rejected":len(rejected)},sort_keys=True))
+    counts=Counter(r["state"] for r in records.values())
+    print("RECONCILIATION_CHECK",json.dumps({"status":status,"verified":counts["verified"],"pending_review":counts["pending_review"],
+          "invalid":counts["invalid"],"quarantined":len(quarantined),"blocking":blocking},sort_keys=True))
+    return {"status":status,"blocking":blocking,"feed_ok":feed_ok}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -418,10 +683,31 @@ def main():
     p.add_argument("--data",type=Path,default=Path("data/normalized.json"))
     p.add_argument("--overlay",type=Path,default=Path("data/overlay"))
     p.add_argument("--check",type=Path,help="Validate one local directory, print JSON only")
+    p.add_argument("--strict",action="store_true",help="Exit 3 when reconciliation status is not ok")
     a=p.parse_args()
-    data=read_json(a.data)
-    if a.check: print(json.dumps(validate_match(a.check,data,a.overlay),ensure_ascii=False,indent=2,sort_keys=True))
-    else: build(a.root,a.out,data,a.overlay)
+    try:
+        data=read_json(a.data)
+    except (ValueError, OSError):
+        data=None
+    if a.check:
+        require(data is not None, "Official feed unreadable")
+        try:
+            result,reasons,_=_validate(a.check,data,a.overlay)
+        except ReconcileError as ex:
+            print(json.dumps({"reconciliation":{"state":"pending_review","reasons":[ex.code]}},indent=2,sort_keys=True))
+            sys.exit(3)
+        result["reconciliation"]={"state":"pending_review" if reasons else "verified","reasons":reasons}
+        if reasons:
+            # Never let a held match look publishable: no eligible rates in this view.
+            if result["analytical_eligibility"]["season_rate_aggregation"]: restrict_rates_view(result)
+            result["rate_scope"]="restricted_sample"
+            result["effective_rate_eligibility"]=False
+        print(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True))
+        if reasons: sys.exit(3)
+    else:
+        summary=build(a.root,a.out,data,a.overlay)
+        if not summary["feed_ok"]: sys.exit(1)
+        if a.strict and summary["status"]!="ok": sys.exit(3)
 
 if __name__=="__main__":
     main()
