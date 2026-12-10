@@ -9,7 +9,7 @@ Act as a constructive volleyball coach. Separate observations, hypotheses and re
 
 ## 0. Match identity and privacy
 
-Work from repository root. Read team-profile.md (or local private profile if supplied), data/normalized.json and the matching data/overlay/game-*.json. Confirm the exact Nevobo match ID, local date, team orientation and official set scores; never join solely by opponent. Use the actual roster for that match; a libero shirt number may represent different people. Check official and overlay identity and discrepancies. Official result is Nevobo, not a tally of partial footage.
+Work from repository root. Read team-profile.local.md if present (private, gitignored), otherwise team-profile.md (public; numbers and roles only, see docs/public-data-policy.md), data/normalized.json and the matching data/overlay/game-*.json. Confirm the exact Nevobo match ID, local date, team orientation and official set scores; never join solely by opponent. Use the actual roster for that match; a libero shirt number may represent different people. Check official and overlay identity and discrepancies. Official result is Nevobo, not a tally of partial footage.
 
 The repository is public. Work in recordings/work/<nevobo-id>/, use recordings/video/ for source files, keep images, detailed player data, original filenames, video URLs and the coach report local. Only a human-approved anonymized export may enter recordings/matches/<season>/<nevobo-id>/. Do not commit or push without explicit user review.
 
