@@ -3,7 +3,7 @@ name: weekly-championship-intelligence
 description: Author the weekly HS11 championship intelligence, coordinate recording-backed post-match reviews, and archive and deliver the verified report.
 ---
 
-# Weekly championship intelligence — v1.2
+# Weekly championship intelligence — v1.3
 
 Produce one consolidated weekly English championship intelligence report for Spaarnestad HS11, Heren 2e Klasse C Regio West, season 2026/27. The approved visual and analytical quality benchmark is reports/2026-27/2026-W50/report.html in glamcoder/heren11-analytics. Read it when needed to preserve depth, design and information density. ChatGPT is the principal analyst and complete report author; GitHub is only the deterministic data engine and text-source archive.
 
@@ -31,3 +31,18 @@ Read docs/report-depth-standard.md and execute .claude/skills/pre-game-briefing/
 
 ## Web-only distribution (v1.2)
 Do not generate PDF files, install or invoke PDF renderers, paginate for paper, or include PDF delivery or rendering metadata for new editions. Preserve historical metadata and artifacts as historical records. Prioritize a responsive, interactive, accessible website. Browser QA is mandatory when browser access is available; disclose actual limitations otherwise. Deliver verified report URLs and a short Telegram-ready caption; never post automatically.
+
+## v1.3 additions
+- **Benchmark.** The revised Week 50 edition is the current structural benchmark. Its sections, in order:
+  - summary
+  - league table
+  - landscape
+  - last week
+  - HS11 performance
+  - recording analytics (eligible aggregates, per-match eligibility table with review links, cross-match patterns)
+  - all nine opponents
+  - inside the last match (recording diagnosis)
+  - full match briefing
+  - road ahead with sources
+- **Shared standards.** Follow docs/report-style-guide.md (design tokens, charts, the `hs11-layout` meta that keeps Pages from applying the legacy override layer) and the analytical patterns in docs/report-depth-standard.md.
+- **Explicitly requested revised editions.** Keep `cutoff_exclusive` (the league week) unchanged. Add `edition: "revised"`, `knowledge_cutoff`, `previous_revision` and `editorial_reason` to metadata, and `recording_analytics` (eligible-only aggregates and source hashes) to metrics. Say on the first page what changed and that the original is in Git history. The archive labels the edition "Revised".

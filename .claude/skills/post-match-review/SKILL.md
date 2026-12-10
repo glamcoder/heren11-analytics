@@ -3,7 +3,7 @@ name: post-match-review
 description: Author a standalone recording-backed HS11 match review with tactical analysis, evidence and forward coaching priorities.
 ---
 
-# Post-match review — v1.2
+# Post-match review — v1.3
 
 Read docs/match-review-contract.md, docs/briefing-agent-contract.md and docs/recording-data-contract.md at the same verified repository revision. For manual backfill use current knowledge; for scheduled runs obey weekly cutoff. Inspect current.json, the complete match JSON and source manifest, official result and relevant league context. Check existing archive and source hashes before authoring. Use the existing weekly visual benchmark and the detailed Croonenburg analytical benchmark in docs/report-depth-standard.md. Do not treat the first-generation historical match pages as a depth benchmark.
 
@@ -20,3 +20,17 @@ Return the published URL, result, key lessons, scope limitations and status. Reu
 
 ## Mandatory analytical depth gate
 Read docs/report-depth-standard.md. Place the substantive analysis in the main reading flow, not only in expandable source observations. Include comparative per-set KPI charts, decisive-run phase breakdowns, positive/negative contrasts, exact evidence counts, tactical playbook, decision triggers and baseline-to-target measurements whenever supported. Derive and verify these from the full validated timeline. Evidence limitations constrain claims, not the effort spent explaining them. For explicit editorial upgrades, retain old edition in Git history, update metadata with previous revision and editorial reason; same recording hashes do not prohibit an explicitly requested quality revision.
+
+
+## v1.3 additions: derivation, presentation, revisions
+- **Derive before writing.** Run `python3 scripts/score_flow_insights.py data/analytics/video/matches/<id>.json` at the pinned revision (or reproduce its logic exactly). It gives:
+  - runs with before → after scores and the run-winner's serving count;
+  - first-ten-rally scores and segments around gaps;
+  - for eligible matches only: score-phase side-out and break-point, opponent service turns and implied opponent side-out.
+
+  Assert the figures you quote against its output.
+- **Lead with the side-out duel** (HS11 vs opponent side-out per set), runs of 4+ and set starts, then the reviewed phase sequences. A review that only restates the exported observations fails the depth standard.
+- **Restricted matches.** Use burst decomposition from validated checkpoints, which is order-independent. Never use rates or `observed_subset_rates`. Where `technical_observations` is false, never use phase or outcome counts.
+- **Presentation.** Follow docs/report-style-guide.md: the `hs11-layout` responsive meta, gap-aware score-flow SVG with scrubber, paired HTML bar rows, phase stacks, and scrollable charts and tables on phones. Verify at 360 and 430 CSS px, with no element overflowing outside a scroll region.
+- **Orientation.** Title the review with the official orientation: home team first, scores as on the Nevobo result.
+- **Revised editions.** Add `edition`, `evidence_cutoff`, `previous_report_revision` and `editorial_reason` to metadata. Show a visible "Revised edition" callout naming the evidence cutoff.

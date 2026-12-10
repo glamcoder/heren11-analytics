@@ -3,7 +3,7 @@ name: pre-game-briefing
 description: Produce a complete evidence-backed HS11 tactical match preview for each upcoming fixture.
 ---
 
-# Pre-game briefing — v1.1
+# Pre-game briefing — v1.2
 
 Read docs/report-depth-standard.md, docs/briefing-agent-contract.md and relevant match review contract at the pinned revision. For weekly use inherit Monday–Sunday fixture window and knowledge cutoff; for a manual update use actual current knowledge time and label it a supplement. Verify schedule, venue, league snapshot freshness, opponent challenge and model limits.
 
@@ -15,3 +15,17 @@ Read docs/report-depth-standard.md, docs/briefing-agent-contract.md and relevant
 
 
 Web-only: publish the briefing within the weekly HTML report. Do not generate PDFs or install PDF renderers.
+
+## v1.2 additions
+- **Briefing structure:**
+  1. fixture facts with the Nevobo match id;
+  2. a two-column team comparison table (points per match, set and rally share, last five, venue record, heavy set losses, matches played);
+  3. "why winnable / why difficult" cards;
+  4. the previous-meeting diagnosis with the side-out duel and decisive-run phase stacks;
+  5. a tactical plan by phase (serve, reception, attack, block-defence, transition, mindset);
+  6. a decision-trigger table (situation → trigger → response, including "tactic not working");
+  7. a baseline → target bullet dashboard;
+  8. a championship-point scenario table using the league points system (4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2) with both teams' totals;
+  9. a five-line courtside card.
+- Label observed opponent tendencies (for example one-server runs, blocked first attacks, transition strength) separately from hypotheses to test (rotation weaknesses, server targets).
+- Follow docs/report-style-guide.md for charts and the web layout.

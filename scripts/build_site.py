@@ -69,11 +69,19 @@ def collect_matches(root):
             expected=metrics["expected_rallies"],restricted=not metrics["analytical_eligibility"]["season_rate_aggregation"]))
     return sorted(reviews,key=lambda r:(r["date"],r["match_id"]),reverse=True)
 
+def native_layout(raw):
+    """Reports declaring <meta name="hs11-layout" content="responsive"> opt out of the legacy override layer."""
+    return bool(re.search(r'<meta\b[^>]*name=["\']hs11-layout["\'][^>]*content=["\']responsive["\']',raw,re.I))
+
 def web_edition(source, dest, nav):
     # Archive bytes are verified before this presentation-only transformation.
     raw=source.read_text(encoding="utf-8")
     viewport='<meta name="viewport" content="width=device-width, initial-scale=1">'
-    extra='<link rel="stylesheet" href="../../../report-screen.css" media="screen"><script src="../../../report-screen.js" defer></script>'
+    if native_layout(raw):
+        # Responsive-native reports keep their own layout; only the site navigation is styled.
+        extra='<link rel="stylesheet" href="../../../report-nav.css" media="screen">'
+    else:
+        extra='<link rel="stylesheet" href="../../../report-screen.css" media="screen"><script src="../../../report-screen.js" defer></script>'
     if not re.search(r'<meta\b[^>]*name=["\']viewport["\']',raw,re.I):
         extra=viewport+extra
     if re.search(r'</head\s*>',raw,re.I):
@@ -92,7 +100,7 @@ def build(root,output,assets,match_root=Path("match-reviews")):
     shutil.copyfile(assets/"style.css",output/"style.css")
     if (assets/"archive.js").is_file():
         shutil.copyfile(assets/"archive.js",output/"archive.js")
-    for name in ("report-screen.css","report-screen.js"):
+    for name in ("report-screen.css","report-screen.js","report-nav.css"):
         if (assets/name).is_file(): shutil.copyfile(assets/name,output/name)
     (output/".nojekyll").touch()
     e=html.escape
@@ -102,10 +110,14 @@ def build(root,output,assets,match_root=Path("match-reviews")):
         start=r["monday"]; end=start+dt.timedelta(days=6)
         return f"{start:%d %b %Y} – {end:%d %b %Y}"
     def edition(r):
-        return "Reconstructed" if r["edition"]=="reconstructed" else "Original"
+        return {"reconstructed":"Reconstructed","revised":"Revised"}.get(r["edition"],"Original")
     def metrics(r):
         ppm=r["ppm"]
         return f'<div class="metrics"><div><strong>{r["position"]}</strong><span>Position</span></div><div><strong>{r["points"]}</strong><span>Points</span></div><div><strong>{ppm:.2f}</strong><span>Points / match</span></div></div>' if ppm is not None else ""
+    def fixture(r):
+        # Home team first, as on the official result; HS11's sets are r["score"][0].
+        a,b=r["score"]
+        return f'HS11 {a}–{b} {e(r["opponent"])}' if r["home"] else f'{e(r["opponent"])} {b}–{a} HS11'
     latest_match = f'../../../matches/{reviews[0]["season"]}/{reviews[0]["match_id"]}/report.html' if reviews else None
     nav='<nav class="hs11-web-nav" aria-label="Report navigation"><a href="../../../index.html">← Archive</a><a href="../../../index.html#match-reviews">Match reviews</a><a href="../../../index.html#weekly-reports">Weekly reports</a></nav>'
     for r in reports:
@@ -123,7 +135,7 @@ def build(root,output,assets,match_root=Path("match-reviews")):
     content=[]
     if reviews:
         r=reviews[0]
-        content.append(f'<section class="hero latest-match"><p class="eyebrow">LATEST MATCH REVIEW · {r["date"]:%d %b %Y}</p><h2>{e(r["opponent"])} · {r["score"][0]}–{r["score"][1]}</h2><p>{r["logged"]}/{r["expected"]} validated rallies · {"Restricted evidence" if r["restricted"] else "Observed performance"}</p><a class="read" href="{match_link(r)}">Read match analysis &rarr;</a></section>')
+        content.append(f'<section class="hero latest-match"><p class="eyebrow">LATEST MATCH REVIEW · {r["date"]:%d %b %Y}</p><h2>{fixture(r)}</h2><p>{r["logged"]}/{r["expected"]} validated rallies · {"Restricted evidence" if r["restricted"] else "Observed performance"}</p><a class="read" href="{match_link(r)}">Read match analysis &rarr;</a></section>')
     if reports:
         r=reports[0]
         content.append(f'<section class="hero"><p class="eyebrow">LATEST INTELLIGENCE · {e(r["week"])} · {edition(r)}</p><h2>{e(date(r))}</h2>{metrics(r)}<a class="read" href="{link(r)}">Read latest report &rarr;</a></section>')
@@ -133,10 +145,9 @@ def build(root,output,assets,match_root=Path("match-reviews")):
     if not reviews:
         content.append('<p class="empty">No completed recording reviews yet.</p>')
     for r in reviews:
-        score=f'{r["score"][0]}–{r["score"][1]}'
         venue="Home" if r["home"] else "Away"
         status="Restricted evidence" if r["restricted"] else "Observed performance"
-        content.append(f'<a class="entry" data-kind="match" data-season="{e(r["season"])}" data-result="{"win" if r["score"][0]>r["score"][1] else "loss"}" data-scope="{"restricted" if r["restricted"] else "eligible"}" href="{match_link(r)}"><div><strong>{e(r["opponent"])} · {score}</strong><span>{r["date"]:%d %b %Y} · {venue} · {r["logged"]}/{r["expected"]} rallies · {status}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
+        content.append(f'<a class="entry" data-kind="match" data-season="{e(r["season"])}" data-result="{"win" if r["score"][0]>r["score"][1] else "loss"}" data-scope="{"restricted" if r["restricted"] else "eligible"}" href="{match_link(r)}"><div><strong>{fixture(r)}</strong><span>{r["date"]:%d %b %Y} · {venue} · {r["logged"]}/{r["expected"]} rallies · {status}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
     content.append("</div></section>")
     content.append('<div id="weekly-reports"></div>')
     for season in sorted({r["season"] for r in reports},reverse=True):

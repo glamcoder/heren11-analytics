@@ -51,7 +51,7 @@ To enable deployment, open Settings → Pages, select GitHub Actions as the publ
 
 ## Post-match reviews
 
-The Monday intelligence agent also authors recording-backed match reviews when validated data is available. See `docs/match-review-contract.md`. Canonical sources live in `match-reviews/<season>/<Nevobo match ID>/` with `report.html`, `report.md`, `metrics.json` and `metadata.json`. Pages indexes and publishes only hash-verified HTML at `/matches/<season>/<id>/report.html`. Restricted evidence remains clearly labelled; public reviews are team-only until a separate player-data policy and contract are approved.
+The Monday intelligence agent also authors recording-backed match reviews when validated data is available. See `docs/match-review-contract.md`. Canonical sources live in `match-reviews/<season>/<Nevobo match ID>/` with `report.html`, `report.md`, `metrics.json` and `metadata.json`. Pages indexes and publishes only hash-verified HTML at `/matches/<season>/<id>/report.html`. Restricted evidence remains clearly labelled; public reviews are team-only until a separate player-data policy and contract are approved. New reports follow `docs/report-style-guide.md` and declare `<meta name="hs11-layout" content="responsive">`, so Pages adds only navigation (`site/report-nav.css`) instead of the legacy override layer. `scripts/score_flow_insights.py` derives runs, set starts, score-phase splits and service turns from a published match file, never bridging gaps and emitting rates only for eligible matches.
 
 ## Versioned authoring skills
 

@@ -54,6 +54,22 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertIn('name="viewport"',dest.read_text())
         self.assertIn("report-screen.css",dest.read_text())
         self.assertIn("<body><nav>Archive</nav>",dest.read_text())
+    def test_native_layout_skips_override_layer(self):
+        src=self.root/"native.html"; dest=self.root/"native-out.html"
+        src.write_text('<html><head><meta name="hs11-layout" content="responsive"><title>R</title></head><body><main>R</main></body></html>')
+        web_edition(src,dest,"<nav>Archive</nav>")
+        out=dest.read_text()
+        self.assertIn("report-nav.css",out)
+        self.assertNotIn("report-screen.css",out)
+        self.assertNotIn("report-screen.js",out)
+    def test_fixture_orientation(self):
+        output=self.root/"out2"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        self.assertIn("HS11 1–3 Test &amp; opponent",(output/"index.html").read_text())
+        self.metrics["home"]=False; self.save()
+        output=self.root/"out3"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        self.assertIn("Test &amp; opponent 3–1 HS11",(output/"index.html").read_text())
     def test_hash_rejected(self):
         (self.folder/"report.html").write_text("changed")
         with self.assertRaisesRegex(ValueError,"changed archived"): collect_matches(self.reviews)

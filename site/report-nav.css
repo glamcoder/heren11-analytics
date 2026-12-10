@@ -1,0 +1,8 @@
+/* Navigation only, for reports with their own responsive layout (meta hs11-layout=responsive). */
+@media screen{
+.hs11-web-nav{display:flex;flex-wrap:wrap;gap:8px;max-width:1040px;margin:0 auto;padding:10px clamp(14px,3.2vw,34px) 0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;align-items:center}
+.hs11-web-nav span{color:#56677c;font-weight:650}
+.hs11-web-nav a{display:inline-flex;align-items:center;min-height:44px;background:#fff;border:1px solid #dfe6ee;color:#17304d;border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:650}
+.hs11-web-nav a:focus-visible{outline:3px solid #2f6fb5;outline-offset:3px}
+}
+@media print{.hs11-web-nav{display:none!important}}

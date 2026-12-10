@@ -19,3 +19,20 @@ Read the full validated source, recompute derived figures, ensure claims agree w
 
 ## Web-only delivery
 The website is the authoritative report and distribution medium. Do not constrain layout to printed pages, generate PDFs, or require PDF rendering. Verify responsive browser presentation and interactive functionality where possible, and disclose any QA limitations.
+
+## Analytical patterns that proved decisive (added 10 December 2026)
+- **Side-out duel.** Opponent side-out = HS11 break-point attempts minus wins, over attempts. Show HS11 and opponent side-out per set side by side; it explains set outcomes better than either team's rates alone (Croonenburg: HS11 48.9% vs Croonenburg 63.5%; HS11 out-sided them only in the set it won).
+- **Runs and service turns.** List every run of four or more with before → after scores and how many rallies the run-winner served. Count opponent service turns by points scored before HS11 sided out. "Seven runs of 4+ against one" is a coaching fact; "HS11 lost the momentum" is not.
+- **Set starts and score phases.** Report points in the first ten rallies of each set, and side-out/break-point in score phases 0–7, 8–15 and 16+.
+- **Restricted burst decomposition.** For restricted matches, split the official margin into bursts bounded by validated checkpoints and "everything else". Totals are order-independent, so they are allowed even where rally order is not. Example: Zaanstad 37–4 inside four bursts, 73–63 elsewhere.
+- **Points system.** Each of the first four sets is one competition point; the fifth-set winner gets one extra (4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2). Scenario tables must use this system and show both teams' totals.
+- Compute all of these with `scripts/score_flow_insights.py`. It never bridges gaps and emits rates only for eligible matches. Presentation rules are in `docs/report-style-guide.md`.
+
+## Explicitly requested revised editions
+A revision may replace an archived weekly report or match review only when the user explicitly asks. The new edition must:
+- state that it is a revised edition, on the page and in metadata (`edition: "revised"`);
+- state the revised evidence cutoff (`knowledge_cutoff`), separately from the unchanged league cutoff;
+- name the previous edition's Git revision (`previous_revision` or `previous_report_revision`) and give an `editorial_reason`;
+- leave the league data and challenge scores unchanged unless they actually changed.
+
+The previous bytes remain in Git history.
