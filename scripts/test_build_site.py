@@ -16,6 +16,7 @@ class MatchArchiveTests(unittest.TestCase):
         self.assets=self.root/"assets"
         self.assets.mkdir()
         (self.assets/"style.css").write_text("body{}")
+        (self.assets/"archive.js").write_text("// filters")
         self.metrics={"match_id":"123","season":"2026-27","match_date":"2026-12-04",
             "source_revision":"a"*40,"recording_sha256":{"manifest.json":"b"*64},
             "opponent":"Test & opponent","official_result":[1,3],"home":True,
@@ -38,6 +39,9 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertFalse((dest.parent/"metrics.json").exists())
         self.assertIn("Test &amp; opponent",(output/"index.html").read_text())
         self.assertIn("Restricted evidence",(output/"index.html").read_text())
+        self.assertIn('data-scope="restricted"',(output/"index.html").read_text())
+        self.assertIn('id="archive-search"',(output/"index.html").read_text())
+        self.assertTrue((output/"archive.js").exists())
     def test_hash_rejected(self):
         (self.folder/"report.html").write_text("changed")
         with self.assertRaisesRegex(ValueError,"changed archived"): collect_matches(self.reviews)

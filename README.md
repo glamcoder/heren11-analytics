@@ -59,3 +59,7 @@ To enable deployment, open Settings → Pages, select GitHub Actions as the publ
 ## Post-match reviews
 
 The Monday intelligence agent also authors recording-backed match reviews when validated data is available. See `docs/match-review-contract.md`. Canonical sources live in `match-reviews/<season>/<Nevobo match ID>/` with `report.html`, `report.md`, `metrics.json` and `metadata.json`. Pages indexes and publishes only hash-verified HTML at `/matches/<season>/<id>/report.html`. Restricted evidence remains clearly labelled; public reviews are team-only until a separate player-data policy and contract are approved.
+
+## Versioned authoring skills
+
+The scheduled ChatGPT task reads `.claude/skills/weekly-championship-intelligence/SKILL.md` and `.claude/skills/post-match-review/SKILL.md` at a pinned main revision. These are repository instructions, not executable GitHub Actions. Update them by normal reviewed commits; the scheduled task remains a small dispatcher. The archive homepage provides search and type/result/evidence filters without external services. Existing frozen report HTML is preserved.

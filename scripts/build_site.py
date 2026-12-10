@@ -76,6 +76,8 @@ def build(root,output,assets,match_root=Path("match-reviews")):
         raise ValueError("Output directory must not already exist")
     output.mkdir(parents=True)
     shutil.copyfile(assets/"style.css",output/"style.css")
+    if (assets/"archive.js").is_file():
+        shutil.copyfile(assets/"archive.js",output/"archive.js")
     (output/".nojekyll").touch()
     e=html.escape
     def link(r):
@@ -104,22 +106,24 @@ def build(root,output,assets,match_root=Path("match-reviews")):
         content.append(f'<section class="hero"><p class="eyebrow">LATEST INTELLIGENCE · {e(r["week"])} · {edition(r)}</p><h2>{e(date(r))}</h2>{metrics(r)}<a class="read" href="{link(r)}">Read latest report &rarr;</a></section>')
     else:
         content.append("<section class='empty'>No completed reports yet.</section>")
-    content.append('<section id="match-reviews"><h2>Post-match analysis</h2><p class="sub">Recording-backed reviews, tactical findings and improvement priorities.</p><div class="archive">')
+    content.append('<section id="match-reviews" class="archive-section"><h2>Post-match analysis</h2><p class="sub">Recording-backed reviews, tactical findings and improvement priorities.</p><div class="archive">')
     if not reviews:
         content.append('<p class="empty">No completed recording reviews yet.</p>')
     for r in reviews:
         score=f'{r["score"][0]}–{r["score"][1]}'
         venue="Home" if r["home"] else "Away"
         status="Restricted evidence" if r["restricted"] else "Observed performance"
-        content.append(f'<a class="entry" href="{match_link(r)}"><div><strong>{e(r["opponent"])} · {score}</strong><span>{r["date"]:%d %b %Y} · {venue} · {r["logged"]}/{r["expected"]} rallies · {status}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
+        content.append(f'<a class="entry" data-kind="match" data-season="{e(r["season"])}" data-result="{"win" if r["score"][0]>r["score"][1] else "loss"}" data-scope="{"restricted" if r["restricted"] else "eligible"}" href="{match_link(r)}"><div><strong>{e(r["opponent"])} · {score}</strong><span>{r["date"]:%d %b %Y} · {venue} · {r["logged"]}/{r["expected"]} rallies · {status}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
     content.append("</div></section>")
+    content.append('<div id="weekly-reports"></div>')
     for season in sorted({r["season"] for r in reports},reverse=True):
-        content.append(f'<section><h2>Season {e(season.replace("-","/"))}</h2><div class="archive">')
+        content.append(f'<section class="archive-section" id="weekly-{e(season)}"><h2>Weekly reports · Season {e(season.replace("-","/"))}</h2><div class="archive">')
         for r in reports:
             if r["season"]==season:
-                content.append(f'<a class="entry" href="{link(r)}"><div><strong>Week {e(r["week"].split("-W")[1])} · Championship intelligence</strong><span>{e(date(r))} · {edition(r)}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
+                content.append(f'<a class="entry" data-kind="weekly" data-season="{e(r["season"])}" href="{link(r)}"><div><strong>Week {e(r["week"].split("-W")[1])} · Championship intelligence</strong><span>{e(date(r))} · {edition(r)}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
         content.append("</div></section>")
-    page='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HS11 Championship Intelligence</title><link rel="stylesheet" href="style.css"></head><body><main><header><div class="mark">S11</div><div><p class="eyebrow">SPAARNESTAD HS11 · REGIO WEST</p><h1>Championship intelligence</h1><p class="sub">Weekly intelligence, post-match analysis and match briefings.</p></div></header>'''+ "".join(content)+'''<footer>Weekly report archive · HTML editions · Positions reflect each archived snapshot.</footer></main></body></html>'''
+    filters='''<nav class="jump" aria-label="Archive sections"><a href="#match-reviews">Match reviews</a><a href="#weekly-reports">Weekly reports</a></nav><section id="filters" class="filter-panel" hidden><label for="archive-search">Search reports</label><input id="archive-search" type="search" placeholder="Opponent, date or week"><div class="filter-grid"><label>Type<select id="archive-kind"><option value="">All reports</option><option value="match">Match reviews</option><option value="weekly">Weekly reports</option></select></label><label>Match result<select id="archive-result"><option value="">Any result</option><option value="win">Wins</option><option value="loss">Losses</option></select></label><label>Evidence<select id="archive-scope"><option value="">All evidence</option><option value="eligible">Performance eligible</option><option value="restricted">Restricted</option></select></label></div><div class="filter-bottom"><output id="archive-count" aria-live="polite"></output><button type="button" id="archive-reset">Clear filters</button></div></section>'''
+    page='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HS11 Championship Intelligence</title><link rel="stylesheet" href="style.css"><script src="archive.js" defer></script></head><body><main><header><div class="mark">S11</div><div><p class="eyebrow">SPAARNESTAD HS11 · REGIO WEST</p><h1>Championship intelligence</h1><p class="sub">Weekly intelligence, post-match analysis and match briefings.</p></div></header>'''+filters+"".join(content)+'''<footer>Weekly report archive · HTML editions · Positions reflect each archived snapshot.</footer></main></body></html>'''
     (output/"index.html").write_text(page,encoding="utf-8")
     (output/"robots.txt").write_text("User-agent: *\nDisallow: /\n",encoding="utf-8")
     print(f"PAGES_BUILD: {len(reports)} verified weekly reports, {len(reviews)} verified match reviews")
