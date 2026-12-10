@@ -1,12 +1,60 @@
 {
   "coverage": {
-    "attempts": 170,
-    "rate": 1.0,
-    "won": 170
+    "attempts": 351,
+    "rate": 0.9117,
+    "won": 320
   },
   "matches": [
     {
-      "available_at": "2026-12-10T16:42:14+01:00",
+      "available_at": "2026-12-10T17:38:52+01:00",
+      "breakpoint": {
+        "attempts": 76,
+        "rate": 0.5,
+        "won": 38
+      },
+      "classified_outcomes": {
+        "attempts": 150,
+        "rate": 0.3667,
+        "won": 55
+      },
+      "coverage": {
+        "attempts": 181,
+        "rate": 0.8287,
+        "won": 150
+      },
+      "expected_rallies": 181,
+      "logged_rallies": 150,
+      "match_date": "2026-11-20",
+      "match_id": "2017651",
+      "opponent": "vv Jonas HS 4",
+      "phase_classified": {
+        "attempts": 150,
+        "rate": 0.14,
+        "won": 21
+      },
+      "score_timestamp_coverage": {
+        "attempts": 150,
+        "rate": 1.0,
+        "won": 150
+      },
+      "season": "2026-27",
+      "sideout": {
+        "attempts": 73,
+        "rate": 0.5479,
+        "won": 40
+      },
+      "technical_review": {
+        "classified": 55,
+        "logged": 150,
+        "not_reviewed": 0,
+        "reviewed": 150,
+        "unclassified": 95,
+        "unknown": 0
+      },
+      "warnings": []
+    },
+    {
+      "available_at": "2026-12-10T17:38:52+01:00",
       "breakpoint": {
         "attempts": 74,
         "rate": 0.3649,
@@ -29,13 +77,13 @@
       "opponent": "Croonenburg HS 2",
       "phase_classified": {
         "attempts": 170,
-        "rate": 0.0,
-        "won": 0
+        "rate": 0.1471,
+        "won": 25
       },
       "score_timestamp_coverage": {
         "attempts": 170,
-        "rate": 0.0,
-        "won": 0
+        "rate": 1.0,
+        "won": 170
       },
       "season": "2026-27",
       "sideout": {
@@ -54,60 +102,76 @@
       "warnings": []
     }
   ],
-  "reviewed_matches": 1,
+  "reviewed_matches": 2,
   "schema_version": "1.1",
   "season_metrics": {
     "2026-27": {
       "breakpoint": {
-        "attempts": 74,
-        "rate": 0.3649,
-        "won": 27
+        "attempts": 150,
+        "rate": 0.4333,
+        "won": 65
       },
       "close_late": {
-        "attempts": 2,
-        "rate": 0.5,
-        "won": 1
+        "attempts": 21,
+        "rate": 0.619,
+        "won": 13
       },
       "late": {
-        "attempts": 40,
-        "rate": 0.45,
-        "won": 18
+        "attempts": 69,
+        "rate": 0.5362,
+        "won": 37
       },
       "next_sideout_after_lost_serve": {
-        "attempts": 44,
-        "rate": 0.4773,
-        "won": 21
+        "attempts": 82,
+        "rate": 0.4878,
+        "won": 40
       },
       "outcome_confidence": {
-        "low": 5,
-        "medium": 4,
-        "unknown": 161
+        "low": 33,
+        "medium": 31,
+        "unknown": 256
       },
       "outcomes": {
-        "them:ace": 2,
-        "them:block": 3,
+        "them:ace": 4,
+        "them:attack_error": 1,
+        "them:block": 9,
+        "them:kill": 10,
         "them:reception_error": 1,
-        "them:serve_error": 2,
-        "them:unknown": 88,
-        "us:kill": 1,
-        "us:unknown": 73
+        "them:serve_error": 9,
+        "them:unknown": 134,
+        "us:ace": 2,
+        "us:attack_error": 1,
+        "us:block": 4,
+        "us:kill": 22,
+        "us:serve_error": 1,
+        "us:unknown": 122
       },
       "phase_confidence": {
-        "unknown": 170
+        "low": 20,
+        "medium": 26,
+        "unknown": 274
       },
       "rally_phases": {
-        "them:unknown": 96,
-        "us:unknown": 74
+        "them:first_attack": 6,
+        "them:reception": 6,
+        "them:serve": 9,
+        "them:transition": 10,
+        "them:unknown": 137,
+        "us:first_attack": 6,
+        "us:reception": 2,
+        "us:serve": 1,
+        "us:transition": 6,
+        "us:unknown": 137
       },
       "review_scope": {
         "not_reviewed": 141,
-        "reviewed": 29
+        "reviewed": 179
       },
-      "score_update_timestamps": 0,
+      "score_update_timestamps": 320,
       "sideout": {
-        "attempts": 94,
-        "rate": 0.4894,
-        "won": 46
+        "attempts": 167,
+        "rate": 0.515,
+        "won": 86
       }
     }
   }
