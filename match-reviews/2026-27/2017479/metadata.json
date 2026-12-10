@@ -7,16 +7,21 @@
     "rallies.csv": "32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T19:45:00Z",
+  "generated_at": "2026-12-10T20:56:00Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
   "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
-  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
-  "editorial_reason": "Explicit editorial upgrade to the analytical depth standard: side-out duel, run asymmetry, phase contrasts, score-phase splits, rematch playbook with triggers and targets.",
+  "previous_report_revision": "4fb5134d090c2e3724cff7888bc7afbd338422da",
+  "editorial_reason": "Explicitly requested correction edition (issue #5): qualifies causal and small-sample language and the start-of-set claim; recording evidence, eligibility and evidence cutoff unchanged.",
+  "corrections": [
+    "Opening-phase side-out 44.4% includes a 0/7 start in set 4 (other sets 12/20); slow-start headline softened and Jonas contrast added",
+    "Rewrote causal claims (side-out gap 'was the match', set 4 'not reception', 'out-attack', set 3 'template', shorter runs 'would have kept sets within reach') as observation plus labelled interpretation",
+    "'Blocked first attacks' now 'came straight back (block likely, not confirmed)'; removed unsupported 'long rallies' and 'did not panic' interpretations"
+  ],
   "sha256": {
-    "report.html": "408336f5599e0392457930ae20c2c028e8ad05dacf318aa50bde69272d2f559a",
-    "report.md": "e60531ea561466ea7369879e345a03e8503a1946a9138669a701e7ef1a183124",
+    "report.html": "20fe451c13a54021869bf16a4a85016c378412a081d7f273161304a55a7b851f",
+    "report.md": "7e96624aeede482106b99a9cfb8ca23e00df2af41caaf1b92d909fbab952a81c",
     "metrics.json": "5edc3d47b602bc148283f4d5c5d4c79a3c5cd80307a775ef1711058426e97bef"
   }
 }

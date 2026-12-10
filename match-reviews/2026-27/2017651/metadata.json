@@ -7,16 +7,21 @@
     "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T19:45:00Z",
+  "generated_at": "2026-12-10T20:56:00Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
   "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
-  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
-  "editorial_reason": "Explicit editorial upgrade to the analytical depth standard: side-out duel, finishes analysis, score-phase profile and cross-match comparison with gap-aware charts.",
+  "previous_report_revision": "4fb5134d090c2e3724cff7888bc7afbd338422da",
+  "editorial_reason": "Explicitly requested correction edition (issue #5): corrects the score-phase claim and qualifies causal and small-sample language; recording evidence, eligibility and evidence cutoff unchanged.",
+  "corrections": [
+    "Score-phase profile: opening side-out 52.2% is not the lowest (middle 50.0%); only break-point was lowest in the opening (42.9%)",
+    "Removed claims that HS11 improved steadily and that slow starts are a recurring pattern; Croonenburg comparison qualified",
+    "Qualified causal wording (finishes, set 2, serve errors, blocks); break-point comparison framed as two-match comparison; season-wide superlative removed"
+  ],
   "sha256": {
-    "report.html": "6008ae36c96f1470d8d5820f8b4c2790c8244eb1f78842b0bf5f0eaf9c1dd1df",
-    "report.md": "74ffc3b0a9e238b6f340221304381b5902d2db24a6a4b13d74fa237b736de1fc",
+    "report.html": "c227b94f3178385e24105811641e6e1a767f0041b07da691d4a7cef14b66ba9a",
+    "report.md": "da65f047933a1b499c2a63123261e06b9d24a60893d62a311986ab06295c5bb1",
     "metrics.json": "1e637300a79db61efc2e34b8494b69d7090bd4fa911dff7f366bcb8da3ba579e"
   }
 }

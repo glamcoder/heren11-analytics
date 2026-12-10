@@ -4,30 +4,27 @@
   "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "knowledge_cutoff": "2026-12-10T19:00:00+01:00",
   "checked_at": "2026-12-10T14:24:05.160945+00:00",
-  "generated_at": "2026-12-10T19:45:00Z",
-  "previous_revision": "b4c489bcdf64e2551f7c8adfafeebe6cb3e1b472",
+  "generated_at": "2026-12-10T20:56:00Z",
+  "previous_revision": "4fb5134d090c2e3724cff7888bc7afbd338422da",
   "approved_source_commit": "846f1b9fd1328af5434ba1571ecb4a3d37b125c5",
-  "editorial_reason": "Explicitly requested revision: incorporate all recording analytics available by 10 Dec 2026 19:00 CET and a comprehensive Croonenburg rematch briefing; league data unchanged.",
+  "editorial_reason": "Explicitly requested correction edition (issue #5): corrects published inaccuracies and qualifies causal and small-sample language in the revised Week 50 report; league data, recording evidence, eligibility and knowledge cutoff unchanged.",
+  "original_revision": "b4c489bcdf64e2551f7c8adfafeebe6cb3e1b472",
+  "corrections": [
+    "Scenario table: 3-1 win gives 20 vs 22 (gap two); scoring rule stated as 4-0=5/0, 3-1=4/1, 3-2=3/2",
+    "Slow-start pattern restated: lowest in 0-7 on both rates at Croonenburg, only on break-point at Jonas; Croonenburg opening side-out includes a 0/7 start in set 4",
+    "De Where HS3: official set scores sum to 99-94, conflicting recording scoreboard 88-107; on-court differential disputed",
+    "Causal and small-sample language qualified; Zaanstad burst split labelled retrospectively selected",
+    "Seven days between the Croonenburg matches; De Where HS3 points per match 2.12 in text"
+  ],
   "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
   "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
   "sha256": {
-    "report.html": "0348927532fa7502c0a05e52b33a8d134d2f5ce3ec754d3c19ccbb3f347af11a",
-    "report.md": "2558af0fe326a51d2b1b2f859ec73242ecdb8c49758220b0ef63f6a0940051b9",
+    "report.html": "70e187fff9d3c819663b582bc39177955e58caaf59e01d9bd908388365360bbd",
+    "report.md": "6b95b3fbebec1571df7ad878d7ab00dca6125373db1dd4b9a17b13065ab28921",
     "metrics.json": "a9032d42fee6fd19c94abe4168816b0f78a57bfbf4ffbb80ae406ec08b6cc3fb"
   },
   "qa": {
-    "browser": "Chrome via Claude in Chrome",
-    "viewports_css_px": [
-      360,
-      430,
-      1400
-    ],
-    "checked": [
-      "no horizontal overflow outside scroll regions",
-      "no text below 12px",
-      "rally scrubber and keyboard focus",
-      "section navigation and links"
-    ],
+    "browser": "not repeated for this text-only correction edition (layout and scripts unchanged from the previous revised edition)",
     "delivery": "web-only (PDF generation retired in 33d2ce2)"
   }
 }

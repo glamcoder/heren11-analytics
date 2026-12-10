@@ -7,16 +7,21 @@
     "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T19:45:00Z",
+  "generated_at": "2026-12-10T20:56:00Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
   "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
-  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
-  "editorial_reason": "Explicit editorial upgrade: burst decomposition from validated checkpoints, gap-aware set charts and targeted follow-up review plan within restricted eligibility.",
+  "previous_report_revision": "4fb5134d090c2e3724cff7888bc7afbd338422da",
+  "editorial_reason": "Explicitly requested correction edition (issue #5): labels the burst decomposition as retrospectively selected and qualifies causal language; recording evidence, eligibility and evidence cutoff unchanged.",
+  "corrections": [
+    "Burst decomposition (4-37 inside four stretches, 73-63 elsewhere) labelled retrospectively selected and descriptive, not a mechanism",
+    "Rewrote causal and general claims ('bursts, not a steady gap', runs 'decided' sets, 'single biggest lever') as observations with labelled interpretation",
+    "Totals recomputed and unchanged"
+  ],
   "sha256": {
-    "report.html": "78823a7bbf75f99137cdf2700971e498efecee7407c1720858afc2357a1797bf",
-    "report.md": "e67232df8775570568157a8fa09dedb13454d262fe4bd1152a46d6ff00829d72",
+    "report.html": "7322b02d103e857c84a135f419be72a5791ce3572cec8a8a2320b5e278e07dcd",
+    "report.md": "7b14e9e2326674e2845adf005af57122b6d5e0ef8fb973eec17eb772d1ce1748",
     "metrics.json": "2a36abe854268f11824dc2684895d8807e495d57dfb711de95faf801c1c824df"
   }
 }

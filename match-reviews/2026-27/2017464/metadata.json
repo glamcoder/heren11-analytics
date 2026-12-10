@@ -7,16 +7,21 @@
     "rallies.csv": "d6c567fb4ea3bd56b8efc1bcee0eb7dc4564ad9390d3f8290c952f2c7c96129f"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T19:45:00Z",
+  "generated_at": "2026-12-10T20:56:00Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-10T19:00:00+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
   "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
-  "previous_report_revision": "d8305453d5054fce4c63c715fe1a3661c4865356",
-  "editorial_reason": "Explicit editorial upgrade: set-1 score flow with reviewed endings, league-level set-distribution analysis and conflict-resolution actions within restricted eligibility.",
+  "previous_report_revision": "4fb5134d090c2e3724cff7888bc7afbd338422da",
+  "editorial_reason": "Explicitly requested correction edition (issue #5): corrects the rally-differential statement under the score conflict and qualifies causal language; recording evidence, eligibility and evidence cutoff unchanged.",
+  "corrections": [
+    "Rally total 99-94 attributed to official Nevobo set scores; recording scoreboard conflicts (88-107) so on-court differential is disputed; 'HS11 won more rallies' no longer stated as fact",
+    "Serve error at 8-10 described as the first rally of the run, causation not shown; related action marked as hypothesis",
+    "Qualified 'most efficient', 'dominant' and 'decisive' wording"
+  ],
   "sha256": {
-    "report.html": "a0e1830ba72eedf27c2d06b77bac6dc71e045144ef6ca54e1522c9565a286a9f",
-    "report.md": "00ec6a43b920b2c0d971f1af07acfc8ec71ed2e985abd9ecc04eee4d5b9233f4",
+    "report.html": "6f7e7ad97ecbb4a432a35c89a17fb3b01390f41bcc3827b7b76778e7bafeda2b",
+    "report.md": "425fe94adfc2379e86fd0aa9b2242ad85ecc12acf18d3ec6154f077b004dd4da",
     "metrics.json": "a012b6a6ae5717d71704fe5d330fe4e77910622b98df796dbcf780d40bd71cd1"
   }
 }
