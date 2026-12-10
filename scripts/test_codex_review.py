@@ -30,8 +30,12 @@ cfg = json.load(open(os.environ["FAKE_CFG"]))
 argv = sys.argv[1:]
 if argv[:2] == ["login", "status"]:
     m = cfg.get("auth", "chatgpt")
-    if m == "chatgpt":
+    if m == "chatgpt":  # real codex-cli 0.175.0 behaviour: status on stderr, stdout empty
+        sys.stderr.write("Logged in using ChatGPT\n"); sys.exit(0)
+    if m == "chatgpt_stdout":
         print("Logged in using ChatGPT"); sys.exit(0)
+    if m == "mixed":
+        sys.stderr.write("Logged in using ChatGPT\n"); print("Logged in using an API key - sk-...abcd"); sys.exit(0)
     if m == "ambiguous":
         print("Logged in using ChatGPT or an API key"); sys.exit(0)
     if m == "notlogged":
@@ -440,6 +444,16 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(self.run_review(auth="ambiguous"), 2)
         self.assertEqual(self.run_review(auth="notlogged", extra=["--allow-api-key"]), 2)
         self.assertFalse(self.record.exists())
+
+    def test_auth_status_on_stderr_or_stdout_is_chatgpt(self):
+        # codex-cli 0.175.0 writes "Logged in using ChatGPT" to stderr (found in a live run).
+        self.assertEqual(self.run_review(auth="chatgpt"), 0)
+        self.assertEqual(self.review_json()["auth_mode"], "chatgpt")
+        self.assertEqual(self.run_review(auth="chatgpt_stdout"), 0)
+        self.assertEqual(self.review_json()["auth_mode"], "chatgpt")
+
+    def test_auth_mixed_streams_refused(self):
+        self.assertEqual(self.run_review(auth="mixed"), 2)
 
     def test_model_used_from_stderr_header(self):
         self.assertEqual(self.run_review(cfg_extra={"reported_model": "gpt-actual"}), 0)

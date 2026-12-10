@@ -374,7 +374,11 @@ def reported(stderr, key):
 def auth_mode(codex_bin, allow_api_key):
     rc, out, err = probe(codex_bin, "login", "status")
     low = (out + "\n" + err).lower()
-    if rc == 0 and any(l.strip() == "Logged in using ChatGPT" for l in out.splitlines()):
+    # codex-cli 0.175.0 prints its login status on stderr; accept the exact line on either
+    # stream, but only when no line on either stream mentions an API key (ambiguity refuses).
+    lines = [l.strip() for l in (out + "\n" + err).splitlines()]
+    if (rc == 0 and "Logged in using ChatGPT" in lines
+            and not any("api key" in l.lower() for l in lines)):
         return "chatgpt"
     if rc != 0 or "logged in" not in low or "not logged in" in low:
         raise Refused("could not verify codex login; run `codex login` and check `codex login status`")
