@@ -1,6 +1,6 @@
 # Minimal agent collaboration protocol
 
-Status: v0.1, initial protocol for epic #1. Validate and refine through issues #2–#5. No automated trigger or dispatcher is configured by this document.
+Status: v0.1, initial protocol for epic #1, with the v0.2 proposals below pending owner decision in #2. Validate and refine through issues #2–#5. No automated trigger or dispatcher is configured by this document.
 
 ## Roles
 - Project owner: priorities, material policy decisions, permissions, sensitive data and spend.
@@ -33,3 +33,15 @@ Use a short issue comment:
 #2 protocol/decisions → #3 local independent review → #4 and #5 bounded changes (may prepare in parallel if disjoint). Sanitization need not wait for tooling investigation. Then #6 reconciliation and #7 readiness, coordinating the shared contract. #8 waits for real scoreboard evidence; #9 waits for #4/#6/#8 and analytical review.
 
 The local Opus session may initiate workers and review through installed CLIs after validating boundaries. No assumption that the ChatGPT conversation can be invoked locally or that GitHub comments automatically start an agent. Initially the owner starts the local lead once; subsequent handoffs should occur in GitHub. ChatGPT reads issue/PR status when invoked, or via a separately authorized scheduled automation. A persistent dispatcher or cloud agent triggers are later decisions, not prerequisites for this pilot.
+
+## v0.2 proposals (pending owner decision in #2)
+These take effect only when an owner decision accepting them is recorded on #2 as described under *Identifying the owner*. Until then step 7 applies as written: every merge needs owner authorization.
+
+**Identifying the owner.** Agents act through the owner's GitHub credentials, so nothing on GitHub (account, comment text, merge event) proves that the owner acted. A comment convention is not evidence. Until agents have a separate identity, owner decisions reach agents through a channel only the owner uses: the owner's own instruction in a local agent session or the ChatGPT conversation. The receiving agent records it on the issue as `Recorded owner decision (received in <channel>, <date>): …` and must not record decisions it did not receive directly. The durable fix is a separate agent identity (a machine user or GitHub App with its own token), so owner actions become distinguishable; that is an owner decision on #2 because it involves credentials. Other agents treat such a recorded comment as authoritative. With shared credentials this rests on agents never fabricating a record; that residual risk remains until agents have a separate identity.
+
+**Delegated merge policy.** Two classes of PR:
+- *Class A, lead may merge:* changes limited to non-executable agent instructions and collaboration documents (Markdown under `docs/` other than contracts, standards and policies, plus `AGENTS.md`, `CLAUDE.md` and README sections about agents). Any executable file, including tests and scripts (tests run inside write-enabled workflows), is class B. No change to data, reports, contracts, skills, workflows, privacy policy or published output, and no change to this protocol's review and merge rules. Conditions: green full test suite on the head commit, an independent Codex review with no unresolved high- or medium-severity finding, and a handoff comment recording both. The lead posts the merge on the issue.
+- *Class B, owner merges:* everything else, including any change to safeguards, contracts, skills' analytical rules, analytics code, workflows, report corrections, privacy changes and published content. The lead leaves the PR ready for merge with the evidence above.
+When unsure, treat a PR as class B.
+
+**Review bounds.** The concrete invocation, timeout and budget for Codex review are defined in `docs/codex-review.md`, pending in PR #13 (issue #3).

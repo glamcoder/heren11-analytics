@@ -2,6 +2,10 @@
 
 Spaarnestad HS11 · Heren 2e Klasse C · Regio West · 2026/27.
 
+## For agents and contributors
+
+Start with [`AGENTS.md`](AGENTS.md). Accepted decisions live in [`docs/decisions/`](docs/decisions/) ([ADR 0001](docs/decisions/0001-analytical-harness.md) controls where older instructions conflict); the collaboration protocol is [`docs/agent-collaboration.md`](docs/agent-collaboration.md). Work is tracked in GitHub issues under epic [#1](https://github.com/glamcoder/heren11-analytics/issues/1).
+
 ## Nightly data pipeline
 
 `Sync Nevobo` runs daily at 00:10 UTC (01:10 CET / 02:10 CEST), or manually from Actions. GitHub fetches and validates five official Nevobo RSS feeds and archives scoreboard logs; Python calculates deterministic league metrics. Unchanged data does not generate commits.
