@@ -349,14 +349,18 @@ def run_codex(a, wt, out_file):
         raise
 
 
+PROBE_TIMEOUT = 30
+
+
 def probe(codex_bin, *args):
+    """Return (returncode, stdout, stderr); returncode is None when the probe timed out."""
     try:
-        r = subprocess.run([codex_bin, *args], capture_output=True, text=True, timeout=30,
+        r = subprocess.run([codex_bin, *args], capture_output=True, text=True, timeout=PROBE_TIMEOUT,
                            stdin=subprocess.DEVNULL, errors="replace")
     except OSError:
         raise CodexError("codex executable not found or not runnable")
     except subprocess.SubprocessError:
-        return None, ""
+        return None, "", ""
     return r.returncode, r.stdout, r.stderr
 
 

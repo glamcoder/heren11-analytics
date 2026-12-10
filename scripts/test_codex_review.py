@@ -28,6 +28,8 @@ FAKE = r'''#!/usr/bin/env python3
 import json, os, sys, time
 cfg = json.load(open(os.environ["FAKE_CFG"]))
 argv = sys.argv[1:]
+if cfg.get("probe_hang") and (argv[:1] == ["--version"] if cfg["probe_hang"] == "version" else argv[:2] == ["login", "status"]):
+    time.sleep(30)
 if argv[:2] == ["login", "status"]:
     m = cfg.get("auth", "chatgpt")
     if m == "chatgpt":  # real codex-cli 0.175.0 behaviour: status on stderr, stdout empty
@@ -451,6 +453,22 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(self.review_json()["auth_mode"], "chatgpt")
         self.assertEqual(self.run_review(auth="chatgpt_stdout"), 0)
         self.assertEqual(self.review_json()["auth_mode"], "chatgpt")
+
+    def test_probe_timeouts_are_structured_not_crashes(self):
+        old = cr.PROBE_TIMEOUT
+        cr.PROBE_TIMEOUT = 1
+        self.addCleanup(setattr, cr, "PROBE_TIMEOUT", old)
+        # --version hangs: version recorded as unknown, review still runs.
+        self.assertEqual(self.run_review(cfg_extra={"probe_hang": "version"}), 0)
+        self.assertEqual(self.review_json()["codex_version"], "unknown")
+        # login status hangs: structured refusal, artifacts written, codex exec never invoked.
+        if self.record.exists():
+            self.record.unlink()
+        self.assertEqual(self.run_review(cfg_extra={"probe_hang": "login"}), 2)
+        j = self.review_json()
+        self.assertEqual(j["status"], "refused")
+        self.assertTrue((self.out / "review.md").exists())
+        self.assertFalse(self.record.exists())
 
     def test_auth_mixed_streams_refused(self):
         self.assertEqual(self.run_review(auth="mixed"), 2)
