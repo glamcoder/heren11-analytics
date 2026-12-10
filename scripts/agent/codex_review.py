@@ -18,9 +18,13 @@ from pathlib import Path
 SCHEMA_PATH = Path(__file__).with_name("codex_review_schema.json")
 EXIT = {"ok": 0, "refused": 2, "timeout": 3, "codex_error": 4, "invalid_output": 4}
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "nit": 3}
-PRIVATE_PREFIXES = ("recordings/video/", "recordings/work/", ".private/")
+PRIVATE_DIRS = ("recordings/video", "recordings/work", "recordings/analysis", "recordings/reports",
+                ".private")
 PRIVATE_NAMES = ("team-profile.local.md",)
-PRIVATE_MEDIA = (".mp4", ".mov", ".jpg", ".png")
+PRIVATE_MEDIA = (".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".jpg", ".jpeg", ".png", ".gif",
+                 ".heic", ".mp3", ".wav", ".m4a")
+ABS_PATH_RE = re.compile(
+    r"(?:~/|/(?:Users|home|private|var|tmp|opt|etc|root|mnt|Volumes|usr)/|[A-Za-z]:\\)[^\s`'\"|)>\]]*")
 STDERR_TAIL = 2000
 
 PROMPT = (
@@ -39,7 +43,15 @@ PROMPT = (
 
 
 class Refused(Exception):
-    pass
+    """Refusal with a fixed, path-free message; `detail` (raw git stderr) goes to diagnostics only."""
+
+    def __init__(self, msg, detail=""):
+        super().__init__(msg)
+        self.detail = detail
+
+
+class CodexError(Exception):
+    """Codex executable missing or not runnable."""
 
 
 class OutRefused(Refused):
@@ -58,15 +70,28 @@ def git(repo, *args, check=True):
     r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
                        stdin=subprocess.DEVNULL)
     if check and r.returncode != 0:
-        raise Refused(f"git {' '.join(args[:2])} failed: {r.stderr.strip()[:200]}")
+        raise Refused(f"git {args[0]} failed", r.stderr.strip()[:500])
     return r
 
 
 def is_private(path):
-    p = path.replace("\\", "/")
-    if p.startswith(PRIVATE_PREFIXES) or p.rsplit("/", 1)[-1] in PRIVATE_NAMES:
+    parts = [x for x in path.replace("\\", "/").lower().split("/") if x not in ("", ".")]
+    if not parts:
+        return False
+    if parts[-1] in PRIVATE_NAMES:
         return True
-    return p.startswith("recordings/") and p.lower().endswith(PRIVATE_MEDIA)
+    norm = "/".join(parts)
+    for d in PRIVATE_DIRS:
+        if norm == d or norm.startswith(d + "/"):
+            return True
+    return parts[0] == "recordings" and norm.endswith(PRIVATE_MEDIA)
+
+
+def redact(text, extra=()):
+    """Remove local absolute paths (and any given concrete paths) from text bound for GitHub."""
+    for e in sorted({str(x) for x in extra if x and len(str(x)) > 1}, key=len, reverse=True):
+        text = text.replace(e, "<path>")
+    return ABS_PATH_RE.sub("<path>", text)
 
 
 def validate_review(data):
@@ -88,7 +113,8 @@ def validate_review(data):
 
     if not obj(data, ["verdict", "summary", "findings", "checks_performed", "limitations"], "root"):
         return errs
-    if data["verdict"] not in ("approve", "request_changes", "comment"):
+    if not isinstance(data["verdict"], str) or data["verdict"] not in (
+            "approve", "request_changes", "comment"):
         errs.append("verdict: invalid")
     if not isinstance(data["summary"], str):
         errs.append("summary: not a string")
@@ -102,7 +128,7 @@ def validate_review(data):
         w = f"findings[{i}]"
         if not obj(f, fkeys, w):
             continue
-        if f["severity"] not in SEVERITY_ORDER:
+        if not isinstance(f["severity"], str) or f["severity"] not in SEVERITY_ORDER:
             errs.append(f"{w}.severity: invalid")
         for k in ("category", "file", "title", "rationale", "reproduction"):
             if not isinstance(f[k], str):
@@ -116,10 +142,15 @@ def md_cell(s):
     return re.sub(r"\s+", " ", str(s)).replace("|", "\\|").strip()
 
 
-def render_md(meta, review):
+def render_md(meta, review, extra_paths=()):
+    return redact(_render_md(meta, review), extra_paths)
+
+
+def _render_md(meta, review):
     L = ["# Independent Codex review", "",
          f"- Model: `{meta['model']}` (effort `{meta['effort']}`)",
          f"- Codex CLI: `{meta['codex_version']}`",
+         f"- Auth mode: `{meta.get('auth_mode', 'unknown')}`",
          f"- Base: `{meta['base']}`", f"- Head: `{meta['head']}`",
          f"- Round: {meta['round']} of 2",
          *( [f"- Left out of the diff packet: {', '.join('`'+g+'`' for g in meta['excluded_paths'])}"]
@@ -127,6 +158,8 @@ def render_md(meta, review):
          f"- Duration: {meta['duration_s']}s", f"- Status: {meta['status']}", ""]
     if review is None:
         L += [f"No review produced: {meta.get('reason', meta['status'])}", ""]
+        if meta.get("hint"):
+            L += [meta["hint"], ""]
     else:
         L += [f"**Verdict: {review['verdict']}**", "", review["summary"], "", "## Findings", ""]
         fs = sorted(review["findings"],
@@ -159,6 +192,8 @@ def parse_args(argv):
     ap.add_argument("--out", required=True)
     ap.add_argument("--codex-bin", default=os.environ.get("CODEX_BIN", "codex"))
     ap.add_argument("--repo", default=os.getcwd())
+    ap.add_argument("--allow-api-key", action="store_true",
+                    help="allow a non-ChatGPT (e.g. API key) codex login; off by default")
     ap.add_argument("--exclude-path", action="append", default=[], metavar="GLOB",
                     help="git pathspec glob to leave out of diff.patch (repeatable); the reviewer "
                          "can still read the head version in the worktree")
@@ -166,15 +201,19 @@ def parse_args(argv):
 
 
 def check_inputs(a):
-    if a.effort not in ("low", "medium", "high", "xhigh", "max"):
-        raise Refused(f"effort '{a.effort}' not allowed (ultra delegates to sub-agents)")
-    if not 1 <= a.timeout <= 1800:
-        raise Refused("timeout must be between 1 and 1800 seconds")
-    top = git(Path(a.repo), "rev-parse", "--show-toplevel").stdout.strip()
+    # --out containment comes first: any refusal before it writes nothing.
+    try:
+        top = git(Path(a.repo), "rev-parse", "--show-toplevel").stdout.strip()
+    except Refused as e:
+        raise OutRefused("not a git repository", e.detail)
     repo = Path(top).resolve()
     out = Path(a.out).resolve()
     if out == repo or repo in out.parents:
         raise OutRefused("--out must be outside the repository")
+    if a.effort not in ("low", "medium", "high", "xhigh", "max"):
+        raise Refused(f"effort '{a.effort}' not allowed (ultra delegates to sub-agents)")
+    if not 1 <= a.timeout <= 1800:
+        raise Refused("timeout must be between 1 and 1800 seconds")
     brief = Path(a.brief)
     if not brief.is_file():
         raise Refused("--brief file not found")
@@ -183,12 +222,33 @@ def check_inputs(a):
     mb = git(repo, "merge-base", base, head).stdout.strip()
     if git(repo, "merge-base", "--is-ancestor", mb, head, check=False).returncode != 0:
         raise Refused("head is not a descendant of the merge-base")
-    names = git(repo, "diff", "--name-only", "-z", f"{base}...{head}").stdout.split("\0")
-    bad = [n for n in names if n and is_private(n)]
-    if bad:
-        raise Refused(f"diff touches private paths ({len(bad)} file(s)); first: {bad[0]}")
-    spec = ["--", "."] + [f":(exclude,glob){g}" for g in a.exclude_path]
-    diff = git(repo, "diff", "--binary", f"{base}...{head}", *spec).stdout
+    # --no-renames: a rename shows as delete + add, so both the old and new path are gated.
+    rng = f"{base}...{head}"
+    names = git(repo, "diff", "--no-renames", "--name-only", "-z", rng).stdout.split("\0")
+    if any(n and is_private(n) for n in names):
+        raise Refused("diff touches private paths")
+    tracked = git(repo, "ls-tree", "-r", "--name-only", "-z", head).stdout.split("\0")
+    if any(n and is_private(n) for n in tracked):
+        raise Refused("repository tracks private paths at head; refusing (repo is misconfigured)")
+    excluded = set()
+    if a.exclude_path:
+        globs = [f":(glob){g}" for g in a.exclude_path]
+        excluded = {n for n in git(repo, "diff", "--no-renames", "--name-only", "-z", rng,
+                                   "--", *globs).stdout.split("\0") if n}
+        # A rename pair is excluded as a unit: if either side matches, the other side goes too,
+        # so the source of an excluded destination is not left behind as a full-content deletion.
+        ns = git(repo, "diff", "-M", "--name-status", "-z", rng).stdout.split("\0")
+        k = 0
+        while k < len(ns) and ns[k]:
+            if ns[k].startswith(("R", "C")) and k + 2 < len(ns):
+                old, new = ns[k + 1], ns[k + 2]
+                if old in excluded or new in excluded:
+                    excluded.update((old, new))
+                k += 3
+            else:
+                k += 2
+    spec = ["--", "."] + [f":(exclude,literal){n}" for n in sorted(excluded)]
+    diff = git(repo, "diff", "--no-renames", "--binary", rng, *spec).stdout
     if len(diff.encode()) > a.max_diff_bytes:
         raise Refused(f"diff larger than --max-diff-bytes ({a.max_diff_bytes})")
     if not diff.strip():
@@ -196,47 +256,85 @@ def check_inputs(a):
     return repo, out, brief, base, head, diff
 
 
+def kill_group(p):
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    try:
+        p.wait(timeout=10)
+    except Exception:
+        pass
+
+
 def run_codex(a, wt, out_file):
     cmd = [a.codex_bin, "exec", "--model", a.model, "-c", f"model_reasoning_effort={a.effort}",
            "--sandbox", "read-only", "--ephemeral", "--ignore-user-config", "--color", "never",
            "--cd", str(wt), "--output-schema", str(SCHEMA_PATH), "-o", str(out_file), PROMPT]
-    p = subprocess.Popen(cmd, cwd=wt, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                         stderr=subprocess.PIPE, text=True, errors="replace",
-                         start_new_session=True)
+    try:
+        p = subprocess.Popen(cmd, cwd=wt, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True, errors="replace",
+                             start_new_session=True)
+    except OSError:
+        raise CodexError("codex executable not found or not runnable")
     try:
         _, err = p.communicate(timeout=a.timeout)
         return p.returncode, err or "", False
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        kill_group(p)
         _, err = p.communicate()
         return None, err or "", True
+    except BaseException:  # e.g. KeyboardInterrupt: never leave the reviewer running
+        kill_group(p)
+        for f in (p.stdout, p.stderr):
+            if f:
+                f.close()
+        raise
+
+
+def probe(codex_bin, *args):
+    try:
+        r = subprocess.run([codex_bin, *args], capture_output=True, text=True, timeout=30,
+                           stdin=subprocess.DEVNULL, errors="replace")
+    except OSError:
+        raise CodexError("codex executable not found or not runnable")
+    except subprocess.SubprocessError:
+        return None, ""
+    return r.returncode, (r.stdout.strip() + "\n" + r.stderr.strip()).strip()
 
 
 def codex_version(codex_bin):
-    try:
-        r = subprocess.run([codex_bin, "--version"], capture_output=True, text=True, timeout=30,
-                           stdin=subprocess.DEVNULL)
-        return (r.stdout.strip() or r.stderr.strip())[:200] or "unknown"
-    except (OSError, subprocess.SubprocessError):
-        return "unknown"
+    rc, text = probe(codex_bin, "--version")
+    return (text.splitlines() or ["unknown"])[0][:200] if rc == 0 else "unknown"
+
+
+def auth_mode(codex_bin, allow_api_key):
+    rc, text = probe(codex_bin, "login", "status")
+    low = text.lower()
+    if rc != 0 or "logged in" not in low or "not logged in" in low:
+        raise Refused("could not verify codex login; run `codex login` and check `codex login status`")
+    mode = "chatgpt" if "chatgpt" in low else ("api_key" if "api" in low else "unknown")
+    if mode != "chatgpt" and not allow_api_key:
+        raise Refused("codex is not logged in with ChatGPT (subscription); "
+                      "use --allow-api-key only if intended")
+    return mode
 
 
 def main(argv=None):
     a = parse_args(argv)
     started = now()
     meta = {"model": a.model, "effort": a.effort, "round": a.round, "base": a.base, "head": a.head,
-            "codex_version": "unknown", "started_at": iso(started), "status": "refused",
-            "excluded_paths": list(a.exclude_path)}
+            "codex_version": "unknown", "auth_mode": "unknown", "started_at": iso(started),
+            "status": "refused", "excluded_paths": list(a.exclude_path)}
     out = Path(a.out).resolve()
     review, diagnostics, rc, wt, repo, write_out = None, "", None, None, None, True
     tmp = None
     try:
         try:
             repo, out, brief, base, head, diff = check_inputs(a)
-            meta.update(base=base, head=head, codex_version=codex_version(a.codex_bin))
+            meta.update(base=base, head=head)
+            meta["codex_version"] = codex_version(a.codex_bin)
+            meta["auth_mode"] = auth_mode(a.codex_bin, a.allow_api_key)
             tmp = Path(tempfile.mkdtemp(prefix="codex-review-")).resolve()
             wt = tmp / "wt"
             git(repo, "worktree", "add", "--detach", str(wt), head)
@@ -267,7 +365,10 @@ def main(argv=None):
         except OutRefused as e:
             meta["status"], meta["reason"], write_out = "refused", str(e), False
         except Refused as e:
-            meta["status"], meta["reason"] = "refused", str(e)
+            meta["status"], meta["reason"], diagnostics = "refused", str(e), e.detail
+        except CodexError as e:
+            meta["status"], meta["reason"] = "codex_error", str(e)
+            meta["hint"] = "Setup check: run `codex --version`, then `codex login` and `codex login status`."
     finally:
         if wt is not None and repo is not None:
             git(repo, "worktree", "remove", "--force", str(wt), check=False)
@@ -277,16 +378,19 @@ def main(argv=None):
     finished = now()
     meta.update(finished_at=iso(finished), duration_s=round((finished - started).total_seconds(), 1),
                 exit_status=rc)
+    code = EXIT[meta["status"]]
     if write_out:
         try:
             out.mkdir(parents=True, exist_ok=True)
             doc = dict(meta, review=review, diagnostics=diagnostics)
             (out / "review.json").write_text(json.dumps(doc, indent=2) + "\n")
-            (out / "review.md").write_text(render_md(meta, review))
-        except OSError as e:
-            print(f"could not write output: {e}", file=sys.stderr)
+            (out / "review.md").write_text(
+                render_md(meta, review, [repo, tmp, wt, out, Path.home()]))
+        except OSError:
+            print("output_write_failed: could not write review.json/review.md", file=sys.stderr)
+            code = 4
     print(f"status={meta['status']}" + (f" ({meta['reason']})" if meta.get("reason") else ""))
-    return EXIT[meta["status"]]
+    return code
 
 
 if __name__ == "__main__":

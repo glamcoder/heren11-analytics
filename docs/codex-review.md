@@ -23,16 +23,18 @@ python3 scripts/agent/codex_review.py \
   --round 1
 ```
 
-Options: `--model`, `--effort`, `--timeout` (default 900, max 1800 s), `--max-diff-bytes` (default 300000), `--codex-bin` (or env `CODEX_BIN`), `--repo`, `--exclude-path GLOB` (repeatable). Exit codes: 0 ok, 2 refused, 3 timeout, 4 codex error or invalid output. Outputs: `review.json` (findings plus run metadata, truncated stderr tail under `diagnostics`) and `review.md` (sanitized, for the PR).
+Options: `--model`, `--effort`, `--timeout` (default 900, max 1800 s), `--max-diff-bytes` (default 300000), `--codex-bin` (or env `CODEX_BIN`), `--repo`, `--exclude-path GLOB` (repeatable), `--allow-api-key`. Exit codes: 0 ok, 2 refused, 3 timeout, 4 codex error or invalid output. Outputs: `review.json` (findings plus run metadata, truncated stderr tail under `diagnostics`) and `review.md` (sanitized, for the PR).
 
 ## Safety defaults
 
 - Codex runs with `--sandbox read-only --ephemeral --ignore-user-config`, stdin closed, in its own process group (killed on timeout).
 - It sees a detached `git worktree` of the head commit: tracked content only, no ignored private files. The worktree is always removed.
 - The review packet (`.codex-review/brief.md`, `diff.patch`, `meta.json`) lives only in that temporary worktree.
-- Gates: refuses diffs that touch `recordings/video/`, `recordings/work/`, `team-profile.local.md`, `.private/` or media under `recordings/`; refuses oversized or empty diffs; refuses `--out` inside the repository; head must descend from the merge-base (three-dot diff).
+- Gates (checked in this order, `--out` containment first so nothing is written inside the repo on any refusal): `--out` must be outside the repository; refuses diffs that touch `recordings/video|work|analysis|reports/`, `.private/`, `team-profile.local.md`, or any audio/video/image media (mp4, mov, m4v, mkv, avi, webm, jpg, jpeg, png, gif, heic, mp3, wav, m4a; case-insensitive) under `recordings/`. Renames are split (`--no-renames`) so both old and new paths are gated. Refuses if the head tree itself tracks any private path (misconfigured repo). Refuses oversized or empty diffs; head must descend from the merge-base (three-dot diff).
+- Auth check: `codex login status` must report a ChatGPT login, otherwise the run is refused (`--allow-api-key` overrides explicitly); `auth_mode` is recorded in `review.json` and `review.md`. A missing or unrunnable codex binary gives status `codex_error` (exit 4). Interrupting the script kills the reviewer's process group.
+- `review.md` is redacted: absolute local paths (`/Users/`, `/home/`, `/private/`, `/var/`, `/tmp/`, `C:\`, `~/`, and the repo, worktree and out paths) are replaced by `<path>` in all text, refusal reasons are fixed messages, and raw git or codex stderr appears only in `review.json` `diagnostics`. If `review.json` or `review.md` cannot be written the exit code is 4 (`output_write_failed` on stderr).
 - Raw codex stderr and session logs never enter `review.md`.
-- `--exclude-path` keeps a file's diff out of the packet while its head version stays readable. Use it when a deletion diff contains material that must not be sent to the reviewer (for example removed personal data), or to keep large generated HTML under the size gate. The reviewer is told not to read earlier versions of excluded paths; this is an instruction, not an enforced control.
+- `--exclude-path` keeps a file's diff out of the packet while its head version stays readable. Globs match old and new paths (diffs use `--no-renames`), and a rename pair is excluded as a unit so an excluded destination never leaves its source behind as a deletion. Use it when a deletion diff contains material that must not be sent to the reviewer (for example removed personal data), or to keep large generated HTML under the size gate. The reviewer is told not to read earlier versions of excluded paths; this is an instruction, not an enforced control.
 
 ## Bounded loop
 
