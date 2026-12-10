@@ -13,13 +13,15 @@ Status: v1, issue #7. All times ISO 8601; "local" means Europe/Amsterdam.
 - `snapshot`: `{path, exists, cutoff_exclusive}` (read from the file; must equal that Monday).
 - `last_successful_fetch_at`: time the workflow finished a successful source fetch (`sync.py`) in that run. The recordings workflow carries the previous value over. Absent locally: blocking `fetch_time_unknown`.
 - `fetch_age_hours`, `freshness_target_hours`: age at `checked_at` against 6 h on Mondays, 30 h otherwise (`--monday-hours`, `--default-hours`).
+- `fresh_until`: `last_successful_fetch_at` + target. Readers compare their own verification time with it.
 - `data_last_changed_at`: copy of `metadata.last_changed_at` (content change, not freshness).
 - `source_revision`: git revision the inputs were read from (the parent of the commit that stores this file). Pin reads to the commit that contains the file, then check this value is its parent.
 - `run`: `{id, event, attempt, workflow}` from `GITHUB_*` (null locally).
 - `league`: `{warnings, completed_matches}` from `data/analytics/current.json`.
-- `recording`: `{status, blocking}` from `data/analytics/video/reconciliation.json`; `unavailable` until that file exists.
+- `recording`: `{status, blocking}` from `data/analytics/video/reconciliation.json`; `unavailable` (blocking) when that file is absent.
 - `required_artifacts`: existence of the normalized data, current analytics, recording analytics and snapshot.
-- `ready`: true iff `blocking` is empty. `blocking` codes: `stale_fetch`, `fetch_time_unknown`, `snapshot_missing`, `snapshot_invalid`, `snapshot_cutoff_mismatch`, `artifact_missing:<path>`, `artifact_invalid:<path>`, `recording_reconciliation_attention`. `warnings` codes (never blocking): `league_warnings_present`, `recording_reconciliation_unavailable`, `overlay_errors_present`.
+- `ready`: true iff `blocking` is empty. `blocking` codes: `stale_fetch`, `fetch_time_unknown`, `snapshot_missing`, `snapshot_invalid`, `snapshot_cutoff_mismatch`, `artifact_missing:<path>`, `artifact_invalid:<path>`, `artifact_stale:<path>` (`current.json` `source_sha256` differs from `normalized.json`, or a recording match output's declared source hashes differ from `recordings/`), `recording_reconciliation_attention`, `recording_reconciliation_unavailable`. `warnings` codes (never blocking): `league_warnings_present`, `overlay_refresh_errors` (this run's overlay requests failed, from `data/overlay/status.json` `errors`), `overlay_status_stale` (`attempted_at` absent or older than the fetch), `overlay_coverage_incomplete` (`missing_ids`).
+- Exit codes of `readiness.py`: 0 ready, 10 not ready (file written), anything else is a crash and nothing is written.
 
 Weekly snapshots (`data/analytics/history/2026-27/YYYY-Www.json`)
 - `cutoff_exclusive`: Monday (local); only results dated before it count. Week number is the ISO week of that Monday.
@@ -28,7 +30,7 @@ Weekly snapshots (`data/analytics/history/2026-27/YYYY-Www.json`)
 
 ## Publication model
 
-One workflow run is one transaction: tests, fetch and validate, league analytics, recording analytics, readiness, then a single commit of raw data, analytics and `data/readiness.json` (even when nothing else changed, so each run leaves a verifiable heartbeat). A failure in any earlier step commits nothing; fetched `raw/` and `data/overlay/` are kept as the artifact `sync-inputs-<run_id>` (30 days). If the push is rejected, `scripts/publish_sync.sh` resets onto the new `main`, restores the fetched inputs, recomputes all outputs and retries, at most 3 pushes, never forcing. Not ready is a status, not a failure: the commit is still published. Outcomes appear once per run in the job summary; there are no notifications.
+One workflow run is one transaction: tests, fetch and validate, league analytics, recording analytics, readiness, then a single commit of raw data, analytics and `data/readiness.json` (even when nothing else changed, so each run leaves a verifiable heartbeat). A failure in any earlier step commits nothing; fetched `raw/` and `data/overlay/` are kept as the artifact `sync-inputs-<run_id>` (30 days). Workflows always build on `main`, and `scripts/publish_sync.sh` pushes only a single commit directly on the freshly fetched tip, so a dispatch from another branch cannot publish branch commits. If the tip moved or the push is rejected, it resets onto the new `main`, restores only the files this run fetched (`SYNC_FETCHED_MANIFEST`; a file changed by both sides fails the run with nothing published), recomputes all outputs and retries, at most 3 pushes (`PUBLISH_MAX_ATTEMPTS`, 1-10), never forcing. Not ready is a status, not a failure: the commit is still published. Outcomes appear once per run in the job summary; there are no notifications.
 
 ## Schedule reality
 
@@ -36,6 +38,6 @@ Cron is not punctual: in December 2026 scheduled runs started 10-14 hours late, 
 
 ## Monday procedure for the weekly author
 
-1. Read `data/readiness.json` at a pinned revision. Accept only `ready=true` with `report_week` equal to the report week and `checked_at` within the freshness target.
+1. Read `data/readiness.json` at a pinned revision. Accept only `ready=true` with `report_week` equal to the report week and verification time (now) not later than `fresh_until`. `checked_at` is when the file was computed, not proof that it is still fresh.
 2. If not ready: request a dispatch of `sync.yml` (`gh workflow run sync.yml`, by the owner or any agent that can). Do not assume the ChatGPT connector can dispatch. Then re-read `data/readiness.json` at the new main revision.
 3. If still not ready: produce the report anyway with an explicit freshness limitation quoting `blocking`, `fetch_age_hours` and `checked_at`. Never present stale data as current.

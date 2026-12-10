@@ -30,8 +30,9 @@ class PublishSyncTests(unittest.TestCase):
         self.runner = self.clone("runner")
         self.other = self.clone("other")
 
-    def git(self, cwd, *args):
-        return subprocess.run(["git", *args], cwd=cwd, env=self.env, check=True, capture_output=True, text=True).stdout
+    def git(self, cwd, *args, check=True):
+        run = subprocess.run(["git", *args], cwd=cwd, env=self.env, check=check, capture_output=True, text=True)
+        return run.stdout if check else str(run.returncode)
 
     def clone(self, name):
         path = self.tmp / name
@@ -49,9 +50,11 @@ class PublishSyncTests(unittest.TestCase):
         env = dict(self.env, STUB_NOW=now or self.env["STUB_NOW"])
         subprocess.run(["bash", "-c", RECOMPUTE], cwd=root, env=env, check=True)
 
-    def publish(self, root, recompute=RECOMPUTE, **extra):
-        env = dict(self.env, PUBLISH_MESSAGE="Sync", PUBLISH_ADD_PATHS="raw data",
-                   PUBLISH_INPUT_PATHS="raw", PUBLISH_RECOMPUTE_CMD=recompute, **extra)
+    def publish(self, root, recompute=RECOMPUTE, fetched=("raw/a.txt",), **extra):
+        manifest = self.tmp / "fetched-files.txt"
+        manifest.write_text("".join(p + "\n" for p in fetched))
+        env = dict(self.env, PUBLISH_MESSAGE="Sync", PUBLISH_ADD_PATHS="raw data other",
+                   PUBLISH_INPUT_MANIFEST=str(manifest), PUBLISH_RECOMPUTE_CMD=recompute, **extra)
         return subprocess.run(["bash", str(SCRIPT)], cwd=root, env=env, capture_output=True, text=True)
 
     def origin_show(self, rel):
@@ -114,6 +117,60 @@ class PublishSyncTests(unittest.TestCase):
         # Output is consistent with the merged inputs, not a rebase of the stale generated file.
         self.assertEqual(self.origin_show("data/out.txt"), "a2\no1\nx1\n")
         self.assertEqual(self.git(self.origin, "rev-list", "--count", f"{other_head}..main").strip(), "1")
+
+    def push_other(self, rel, text):
+        self.write(self.other, rel, text)
+        self.git(self.other, "add", "-A")
+        self.git(self.other, "commit", "-q", "-m", "other writer")
+        self.git(self.other, "push", "-q", "origin", "HEAD:main")
+
+    def test_unrefreshed_cached_file_does_not_overwrite_concurrent_newer_evidence(self):
+        self.stage_run()  # other/o.txt is in the manifest but this run left it unchanged (failed refresh)
+        self.push_other("other/o.txt", "o2-newer\n")
+        result = self.publish(self.runner, fetched=("raw/a.txt", "other/o.txt"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.origin_show("other/o.txt"), "o2-newer\n")
+        self.assertEqual(self.origin_show("data/out.txt"), "a2\no2-newer\n")
+
+    def test_file_changed_by_both_sides_is_a_conflict_and_publishes_nothing(self):
+        self.stage_run()
+        self.write(self.runner, "other/o.txt", "o-ours\n")
+        self.push_other("other/o.txt", "o-theirs\n")
+        other_head = self.origin_head()
+        result = self.publish(self.runner, fetched=("raw/a.txt", "other/o.txt"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("conflict", result.stderr)
+        self.assertEqual(self.origin_head(), other_head)
+
+    def test_files_outside_the_manifest_are_not_restored(self):
+        self.stage_run()
+        self.write(self.runner, "other/o.txt", "o-ours\n")  # changed but not declared as fetched
+        self.push_other("other/x.txt", "x1\n")
+        result = self.publish(self.runner)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.origin_show("other/o.txt"), "o1\n")
+
+    def test_commit_from_another_branch_is_never_pushed_to_main(self):
+        self.git(self.runner, "checkout", "-q", "-b", "feature")
+        self.write(self.runner, "feature.txt", "unreviewed\n")
+        self.git(self.runner, "add", "-A")
+        self.git(self.runner, "commit", "-q", "-m", "feature work")
+        feature_sha = self.git(self.runner, "rev-parse", "HEAD").strip()
+        self.stage_run()
+        result = self.publish(self.runner)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(self.git(self.origin, "merge-base", "--is-ancestor", feature_sha, "main", check=False), "")
+        self.assertEqual(self.git(self.origin, "ls-tree", "-r", "--name-only", "main").count("feature.txt"), 0)
+        self.assertEqual(self.origin_show("raw/a.txt"), "a2\n")
+
+    def test_invalid_attempt_limits_are_rejected(self):
+        before = self.origin_head()
+        self.stage_run()
+        for bad in ("abc", "0", "-1", "11", "", "3; true"):
+            with self.subTest(limit=bad):
+                result = self.publish(self.runner, PUBLISH_MAX_ATTEMPTS=bad)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(self.origin_head(), before)
 
     def test_retries_are_bounded(self):
         hook = self.origin / "hooks" / "pre-receive"

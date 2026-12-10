@@ -17,6 +17,18 @@ FEEDS = {
     "hs11-fixtures": TEAM + "programma.rss",
 }
 
+FETCHED = []  # files whose content came from this run's fetches; listed in SYNC_FETCHED_MANIFEST
+
+def record(path):
+    path = pathlib.PurePath(path).as_posix()
+    if path not in FETCHED:
+        FETCHED.append(path)
+
+def write_manifest():
+    target = os.environ.get("SYNC_FETCHED_MANIFEST")
+    if target:
+        pathlib.Path(target).write_text("".join(p+"\n" for p in sorted(FETCHED)), encoding="utf-8")
+
 def write_json(path, value):
     path = pathlib.Path(path)
     if path.exists():
@@ -135,6 +147,7 @@ def sync_overlay():
                 raise ValueError("Response too large")
             data = json.loads(raw)
             write_json(folder / filename, data)
+            record(folder / filename)
             return data
         except Exception as e:
             status["errors"][endpoint] = str(e)
@@ -163,7 +176,8 @@ def sync_overlay():
     catalogue = json.loads((folder/"games.json").read_text()) if (folder/"games.json").exists() else {}
     rows = catalogue if isinstance(catalogue,list) else catalogue.get("games",[])
     listed = [str(r["id"]) for r in rows if isinstance(r,dict) and "id" in r]
-    write_json(folder/"status.json", {"source":OVERLAY,"listed_ids":listed,"archived_ids":cached,"missing_ids":[i for i in listed if i not in cached]})
+    record(folder/"status.json")
+    write_json(folder/"status.json", {"attempted_at":status["attempted_at"],"errors":status["errors"],"source":OVERLAY,"listed_ids":listed,"archived_ids":cached,"missing_ids":[i for i in listed if i not in cached]})
 
 def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
@@ -175,6 +189,8 @@ def main():
     for name, raw, parsed in results:
         raw_path = pathlib.Path(f"raw/{name}.xml")
         json_path = pathlib.Path(f"data/{name}.json")
+        record(raw_path)
+        record(json_path)
         if not raw_path.exists() or rss_semantic(raw_path.read_bytes()) != rss_semantic(raw):
             raw_path.write_bytes(raw)
             changed = True
@@ -182,6 +198,8 @@ def main():
         parsed["rss"] = node(ET.fromstring(raw_path.read_bytes()))
         changed = write_json(json_path, parsed) or changed
     changed = write_json("data/normalized.json", normalized) or changed
+    record("data/normalized.json")
+    record("data/metadata.json")
     meta_path = pathlib.Path("data/metadata.json")
     old = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -192,3 +210,4 @@ def main():
 if __name__ == "__main__":
     main()
     sync_overlay()
+    write_manifest()

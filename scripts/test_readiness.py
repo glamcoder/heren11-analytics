@@ -1,5 +1,6 @@
 import contextlib
 import datetime as dt
+import hashlib
 import io
 import json
 import tempfile
@@ -26,7 +27,8 @@ def make_root(root, week="2026-W50", cutoff="2026-12-07", reconciliation="ok", w
               skip=(), overlay=None):
     files = {
         "data/normalized.json": {},
-        "data/analytics/current.json": {"warnings": list(warnings), "completed_matches": 38},
+        "data/analytics/current.json": {"warnings": list(warnings), "completed_matches": 38,
+                                        "source_sha256": hashlib.sha256(b"{}").hexdigest()},
         "data/analytics/video/current.json": {},
         "data/metadata.json": {"last_changed_at": "2026-12-07T09:45:40+00:00"},
     }
@@ -168,9 +170,9 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(r["warnings"], [])
         (self.root / "data/analytics/video/reconciliation.json").unlink()
         r = self.run_compute()
-        self.assertTrue(r["ready"])
+        self.assertFalse(r["ready"])
         self.assertEqual(r["recording"]["status"], "unavailable")
-        self.assertEqual(r["warnings"], ["recording_reconciliation_unavailable"])
+        self.assertEqual(r["blocking"], ["recording_reconciliation_unavailable"])
 
     def test_missing_artifacts_are_blocking_codes(self):
         make_root(self.root, skip=("data/normalized.json", "data/analytics/video/current.json"))
@@ -185,7 +187,8 @@ class ReadinessTests(unittest.TestCase):
     def test_invalid_json_artifact_is_blocking(self):
         make_root(self.root)
         (self.root / "data/normalized.json").write_text("{not json", encoding="utf-8")
-        self.assertEqual(self.run_compute()["blocking"], ["artifact_invalid:data/normalized.json"])
+        blocking = self.run_compute()["blocking"]
+        self.assertIn("artifact_invalid:data/normalized.json", blocking)
 
     def test_league_warnings_warn_but_do_not_block(self):
         make_root(self.root, warnings=["X: result coverage differs from standings"])
@@ -195,13 +198,45 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(r["league"]["warnings"], ["X: result coverage differs from standings"])
         self.assertEqual(r["league"]["completed_matches"], 38)
 
-    def test_overlay_errors_warn(self):
-        make_root(self.root, overlay={"missing_ids": [], "archived_ids": ["1"]})
+    def test_overlay_refresh_errors_and_staleness_warn(self):
+        attempted = (self.fresh - dt.timedelta(minutes=1)).isoformat()
+        make_root(self.root, overlay={"missing_ids": [], "attempted_at": attempted, "errors": {}})
         self.assertEqual(self.run_compute()["warnings"], [])
-        make_root(self.root, overlay={"missing_ids": ["7"]})
+        make_root(self.root, overlay={"missing_ids": [], "attempted_at": attempted, "errors": {"games": "timeout"}})
         r = self.run_compute()
         self.assertTrue(r["ready"])
-        self.assertEqual(r["warnings"], ["overlay_errors_present"])
+        self.assertEqual(r["warnings"], ["overlay_refresh_errors"])
+        make_root(self.root, overlay={"missing_ids": ["7"], "attempted_at": attempted, "errors": {}})
+        self.assertEqual(self.run_compute()["warnings"], ["overlay_coverage_incomplete"])
+        old = (self.fresh - dt.timedelta(hours=5)).isoformat()
+        make_root(self.root, overlay={"missing_ids": [], "attempted_at": old, "errors": {}})
+        r = self.run_compute()
+        self.assertTrue(r["ready"])
+        self.assertEqual(r["warnings"], ["overlay_status_stale"])
+        make_root(self.root, overlay={"missing_ids": []})  # legacy file without attempted_at
+        self.assertEqual(self.run_compute()["warnings"], ["overlay_status_stale"])
+
+    def test_stale_league_analytics_block(self):
+        make_root(self.root)
+        put(self.root, "data/normalized.json", {"changed": True})
+        self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/current.json"])
+
+    def test_stale_recording_output_blocks(self):
+        make_root(self.root)
+        folder = self.root / "recordings/matches/2026-27/m1"
+        folder.mkdir(parents=True)
+        (folder / "manifest.json").write_text("v1")
+        declared = {"manifest.json": hashlib.sha256(b"v1").hexdigest()}
+        put(self.root, "data/analytics/video/matches/m1.json", {"season": "2026-27", "source_sha256": declared})
+        self.assertTrue(self.run_compute()["ready"])
+        (folder / "manifest.json").write_text("v2")
+        self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/matches/m1.json"])
+
+    def test_fresh_until_is_fetch_plus_target(self):
+        make_root(self.root)
+        r = self.run_compute()
+        self.assertEqual(r["fresh_until"], (self.fresh + dt.timedelta(hours=6)).isoformat())
+        self.assertIsNone(compute(self.root, self.now, None, env={})["fresh_until"])
 
     def test_codes_are_sorted_and_output_is_deterministic(self):
         make_root(self.root, snapshot=False, reconciliation="attention", skip=("data/normalized.json",))
@@ -231,14 +266,14 @@ class ReadinessTests(unittest.TestCase):
         code, _ = self.run_main(*base, "--fetched-at", "2026-12-07T08:00:00Z")
         self.assertEqual(path.read_bytes(), first)  # deterministic
         code, out = self.run_main(*base, "--fetched-at", "2026-12-06T08:00:00Z")
-        self.assertEqual(code, 1)  # not ready, but file still written
+        self.assertEqual(code, 10)  # not ready, but file still written
         self.assertFalse(json.loads(path.read_text())["ready"])
         self.assertIn("stale_fetch", out)
 
     def test_cli_no_write_and_missing_fetch_time(self):
         make_root(self.root)
         code, out = self.run_main("--now", "2026-12-07T09:00:00+00:00", "--no-write")
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 10)
         self.assertIn("fetch_time_unknown", out)
         self.assertFalse((self.root / "data/readiness.json").exists())
 
@@ -251,6 +286,18 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(data["last_successful_fetch_at"], "2026-12-07T08:00:00+00:00")
         self.assertEqual(data["fetch_age_hours"], 2.0)
+
+    def test_crash_exits_2_and_writes_nothing(self):
+        make_root(self.root)
+        original = readiness.compute
+        readiness.compute = lambda *a, **k: 1 / 0
+        self.addCleanup(setattr, readiness, "compute", original)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code, _ = self.run_main("--now", "2026-12-07T09:00:00+00:00", "--fetched-at", "2026-12-07T08:00:00Z")
+        self.assertEqual(code, 2)
+        self.assertIn("READINESS_CRASH", err.getvalue())
+        self.assertFalse((self.root / "data/readiness.json").exists())
 
     def test_naive_timestamp_rejected(self):
         with self.assertRaises(ValueError):

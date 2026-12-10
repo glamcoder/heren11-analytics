@@ -1,17 +1,22 @@
 """Deterministic Monday-readiness status. Stdlib only; no network.
 
-Writes data/readiness.json. Exit 0 when ready, 1 when not ready (file is still written).
+Writes data/readiness.json. Exit codes: 0 ready, 10 not ready (file still written),
+2 or anything else = crash/usage error (nothing written).
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Amsterdam")
 VERSION = "1.0"
+EXIT_READY, EXIT_NOT_READY, EXIT_CRASH = 0, 10, 2
+OVERLAY_SKEW = dt.timedelta(minutes=15)  # overlay refresh runs seconds before the fetch time is recorded
 SEASON = "2026-27"
 REQUIRED = ("data/normalized.json", "data/analytics/current.json", "data/analytics/video/current.json")
 
@@ -83,6 +88,21 @@ def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, 
             blocking.add("artifact_invalid:" + rel)
     artifacts.append({"path": snap_rel, "exists": snapshot["exists"]})
 
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    cur_state, cur = load(root / "data/analytics/current.json")
+    norm = root / "data/normalized.json"
+    if cur_state == "ok" and norm.is_file() and isinstance(cur, dict) and cur.get("source_sha256") != sha(norm):
+        blocking.add("artifact_stale:data/analytics/current.json")
+    for match_file in sorted((root / "data/analytics/video/matches").glob("*.json")):
+        st, m = load(match_file)
+        declared = m.get("source_sha256") if isinstance(m, dict) else None
+        if st != "ok" or not isinstance(declared, dict) or not declared:
+            continue
+        folder = root / "recordings/matches" / str(m.get("season")) / match_file.stem
+        ok = all((folder / name).is_file() and sha(folder / name) == digest for name, digest in declared.items())
+        if not ok:
+            blocking.add("artifact_stale:" + match_file.relative_to(root).as_posix())
+
     _, meta = load(root / "data/metadata.json")
     _, current = load(root / "data/analytics/current.json")
     league_warnings = list(current.get("warnings", [])) if isinstance(current, dict) else []
@@ -98,11 +118,20 @@ def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, 
     if rec_status == "attention":
         blocking.add("recording_reconciliation_attention")
     elif rec_status != "ok":
-        warnings.add("recording_reconciliation_unavailable")
+        blocking.add("recording_reconciliation_unavailable")
 
     _, overlay = load(root / "data/overlay/status.json")
-    if isinstance(overlay, dict) and (overlay.get("errors") or overlay.get("missing_ids")):
-        warnings.add("overlay_errors_present")
+    if isinstance(overlay, dict):
+        if overlay.get("errors"):
+            warnings.add("overlay_refresh_errors")
+        if overlay.get("missing_ids"):
+            warnings.add("overlay_coverage_incomplete")
+        try:
+            attempted = parse_time(overlay["attempted_at"])
+        except (KeyError, ValueError, TypeError):
+            attempted = None
+        if attempted is None or (fetched_at is not None and attempted < fetched_at - OVERLAY_SKEW):
+            warnings.add("overlay_status_stale")
 
     return {
         "schema_version": VERSION,
@@ -112,6 +141,7 @@ def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, 
         "snapshot": snapshot,
         "last_successful_fetch_at": fetched_at.isoformat() if fetched_at else None,
         "fetch_age_hours": age,
+        "fresh_until": (fetched_at + dt.timedelta(hours=target)).isoformat() if fetched_at else None,
         "freshness_target_hours": target,
         "data_last_changed_at": meta.get("last_changed_at") if isinstance(meta, dict) else None,
         "source_revision": source_revision or git_revision(root),
@@ -127,7 +157,7 @@ def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, 
     }
 
 
-def main(argv=None):
+def run(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("."))
     p.add_argument("--now", type=parse_time, default=None, help="ISO time with offset (tests)")
@@ -152,7 +182,17 @@ def main(argv=None):
         out.write_text(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     summary = {k: result[k] for k in ("ready", "report_week", "blocking", "warnings", "fetch_age_hours", "freshness_target_hours")}
     print("READINESS_CHECK", json.dumps(summary, sort_keys=True), flush=True)
-    return 0 if result["ready"] else 1
+    return EXIT_READY if result["ready"] else EXIT_NOT_READY
+
+
+def main(argv=None):
+    try:
+        return run(argv)
+    except SystemExit:
+        raise
+    except Exception as exc:  # crash: distinct from "not ready", nothing written
+        print(f"READINESS_CRASH {type(exc).__name__}: {exc}", file=sys.stderr)
+        return EXIT_CRASH
 
 
 if __name__ == "__main__":
