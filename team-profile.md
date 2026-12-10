@@ -22,7 +22,7 @@ file, or put your own `team-profile.md` in the project's working directory (that
 | # | Name | Position | Notes |
 |---|---|---|---|
 | 36 | Slava | mid blocker | |
-| 45 | Nikita | diagonal | |
+| 54 | Nikita | diagonal | |
 | 63 | Evgeniy | mid blocker | can also play as 200/libero |
 | 112 | Vlad | outside hitter | |
 | 117 | Diego | outside hitter | |
@@ -34,10 +34,3 @@ file, or put your own `team-profile.md` in the project's working directory (that
 | 262 | Georgiy | diagonal | team captain |
 | 273 | Vitalik | outside hitter | |
 | 277 | Oleg | mid blocker | |
-
-## Coaching focus (optional)
-Things the coach is working on at the moment. The analysis should comment on them every game.
-- 
-
-## Where to save reports
-`./reports/` in the working directory.
