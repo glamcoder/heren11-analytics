@@ -163,6 +163,36 @@ class PublishSyncTests(unittest.TestCase):
         self.assertEqual(self.git(self.origin, "ls-tree", "-r", "--name-only", "main").count("feature.txt"), 0)
         self.assertEqual(self.origin_show("raw/a.txt"), "a2\n")
 
+    def push_other_delete(self, rel, keep="other/x.txt"):
+        (self.other / rel).unlink()
+        self.write(self.other, keep, "x1\n")
+        self.git(self.other, "add", "-A")
+        self.git(self.other, "commit", "-q", "-m", "other writer deletes")
+        self.git(self.other, "push", "-q", "origin", "HEAD:main")
+
+    def test_concurrent_deletion_of_unchanged_file_is_kept(self):
+        self.stage_run()
+        self.push_other_delete("other/o.txt")
+        result = self.publish(self.runner, fetched=("raw/a.txt", "other/o.txt"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("other/o.txt", self.git(self.origin, "ls-tree", "-r", "--name-only", "main"))
+        self.assertEqual(self.origin_show("data/out.txt"), "a2\nx1\n")
+
+    def test_concurrent_deletion_of_file_we_modified_is_a_conflict(self):
+        self.stage_run()
+        self.write(self.runner, "other/o.txt", "o-ours\n")
+        self.push_other_delete("other/o.txt")
+        other_head = self.origin_head()
+        result = self.publish(self.runner, fetched=("raw/a.txt", "other/o.txt"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("conflict", result.stderr)
+        self.assertEqual(self.origin_head(), other_head)
+
+    def test_huge_digit_attempt_limit_is_rejected(self):
+        self.stage_run()
+        result = self.publish(self.runner, PUBLISH_MAX_ATTEMPTS="9" * 30)
+        self.assertEqual(result.returncode, 2, result.stderr)
+
     def test_invalid_attempt_limits_are_rejected(self):
         before = self.origin_head()
         self.stage_run()

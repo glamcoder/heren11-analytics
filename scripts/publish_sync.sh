@@ -31,7 +31,7 @@ max_attempts="${PUBLISH_MAX_ATTEMPTS-3}"
 remote="${PUBLISH_REMOTE:-origin}"
 branch="${PUBLISH_BRANCH:-main}"
 
-if ! [[ "$max_attempts" =~ ^[1-9][0-9]*$ ]] || [ "$max_attempts" -gt 10 ]; then
+if ! [[ "$max_attempts" =~ ^[1-9][0-9]?$ ]] || [ "$max_attempts" -gt 10 ]; then
   echo "PUBLISH invalid PUBLISH_MAX_ATTEMPTS='$max_attempts' (need integer 1..10)" >&2
   exit 2
 fi
@@ -53,7 +53,8 @@ for p in "${paths[@]+"${paths[@]}"}"; do
   fi
 done
 
-# Restore this run's fetched files onto the new base; fail on a true three-way conflict.
+# Restore this run's fetched files onto the new base. Existence is part of a file's version:
+# a file deleted on the new base counts as changed there. Fail on a true three-way conflict.
 restore_inputs() {
   local p ours="$aside/ours" tmp="$aside/blob"
   for p in "${paths[@]+"${paths[@]}"}"; do
@@ -61,11 +62,11 @@ restore_inputs() {
     if [ -f "$p" ] && cmp -s "$p" "$ours/$p"; then continue; fi        # new base already has our bytes
     if git cat-file -e "$base:$p" 2>/dev/null; then
       git show "$base:$p" > "$tmp"
-      if cmp -s "$tmp" "$ours/$p"; then continue; fi                    # we did not change it: keep theirs
-      if [ ! -f "$p" ] || cmp -s "$tmp" "$p"; then                      # they did not change it: ours wins
-        mkdir -p "$(dirname "$p")"; cp "$ours/$p" "$p"; continue
+      if cmp -s "$tmp" "$ours/$p"; then continue; fi                    # we did not change it: keep theirs (even a deletion)
+      if [ -f "$p" ] && cmp -s "$tmp" "$p"; then                        # they did not change it: ours wins
+        cp "$ours/$p" "$p"; continue
       fi
-    elif [ ! -f "$p" ]; then                                            # new file on our side only
+    elif [ ! -f "$p" ]; then                                            # added by us only
       mkdir -p "$(dirname "$p")"; cp "$ours/$p" "$p"; continue
     fi
     echo "PUBLISH conflict: $p changed both by this run and on $remote/$branch; nothing published" >&2

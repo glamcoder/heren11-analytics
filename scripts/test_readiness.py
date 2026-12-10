@@ -3,6 +3,8 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,7 +35,8 @@ def make_root(root, week="2026-W50", cutoff="2026-12-07", reconciliation="ok", w
         "data/metadata.json": {"last_changed_at": "2026-12-07T09:45:40+00:00"},
     }
     if snapshot:
-        files[f"data/analytics/history/2026-27/{week}.json"] = {"cutoff_exclusive": cutoff}
+        files[f"data/analytics/history/2026-27/{week}.json"] = {
+            "cutoff_exclusive": cutoff, "source_sha256": hashlib.sha256(b"{}").hexdigest()}
     if reconciliation:
         files["data/analytics/video/reconciliation.json"] = {
             "status": reconciliation, "blocking": ["m1:official_changed"] if reconciliation == "attention" else []}
@@ -109,7 +112,8 @@ class ReadinessTests(unittest.TestCase):
         # An older week's file does not satisfy the required week.
         put(self.root, "data/analytics/history/2026-27/2026-W49.json", {"cutoff_exclusive": "2026-11-30"})
         self.assertEqual(self.run_compute()["blocking"], ["snapshot_missing"])
-        put(self.root, "data/analytics/history/2026-27/2026-W50.json", {"cutoff_exclusive": "2026-12-07"})
+        put(self.root, "data/analytics/history/2026-27/2026-W50.json", {
+            "cutoff_exclusive": "2026-12-07", "source_sha256": hashlib.sha256(b"{}").hexdigest()})
         self.assertTrue(self.run_compute()["ready"])
 
     def test_snapshot_cutoff_must_match_the_monday(self):
@@ -219,7 +223,7 @@ class ReadinessTests(unittest.TestCase):
     def test_stale_league_analytics_block(self):
         make_root(self.root)
         put(self.root, "data/normalized.json", {"changed": True})
-        self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/current.json"])
+        self.assertIn("artifact_stale:data/analytics/current.json", self.run_compute()["blocking"])
 
     def test_stale_recording_output_blocks(self):
         make_root(self.root)
@@ -231,6 +235,58 @@ class ReadinessTests(unittest.TestCase):
         self.assertTrue(self.run_compute()["ready"])
         (folder / "manifest.json").write_text("v2")
         self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/matches/m1.json"])
+
+    def test_snapshot_must_match_current_inputs(self):
+        make_root(self.root)
+        put(self.root, "data/normalized.json", {"changed": True})
+        put(self.root, "data/analytics/current.json", {"warnings": [], "completed_matches": 1,
+                                                       "source_sha256": hashlib.sha256(json.dumps({"changed": True}).encode()).hexdigest()})
+        self.assertEqual(self.run_compute()["blocking"], ["snapshot_stale"])
+        snap = self.root / "data/analytics/history/2026-27/2026-W50.json"
+        snap.write_text(json.dumps({"cutoff_exclusive": "2026-12-07"}))  # legacy snapshot without hash
+        self.assertEqual(self.run_compute()["blocking"], ["snapshot_stale"])
+
+    def test_corrected_pre_cutoff_result_makes_real_snapshot_stale(self):
+        import analyze
+        standings = [{"team": t, "position": i, "played": 1, "points": 3 if i == 1 else 0, "sets_won": 3 if i == 1 else 1,
+                      "sets_lost": 1 if i == 1 else 3, "rally_for": 90, "rally_against": 80, "set_diff": 0, "rally_diff": 0}
+                     for i, t in enumerate([analyze.TEAM, "Opp"], 1)]
+        match = {"title": "m", "url": "u1", "date": "2026-11-20T20:00:00+01:00", "home": analyze.TEAM, "away": "Opp",
+                 "home_sets": 3, "away_sets": 1, "set_scores": [[25, 20], [25, 20], [20, 25], [25, 20]]}
+        normalized = {"standings": standings, "results": [match], "fixtures": [], "hs11_fixtures": [], "warnings": []}
+        put(self.root, "data/normalized.json", normalized)
+        put(self.root, "data/metadata.json", {"last_changed_at": "2026-12-07T00:00:00+00:00"})
+        put(self.root, "data/analytics/video/current.json", {})
+        put(self.root, "data/analytics/video/reconciliation.json", {"status": "ok", "blocking": []})
+        cwd = os.getcwd()
+        os.chdir(self.root)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                argv, sys.argv = sys.argv, ["analyze.py", "--date", "2026-12-07"]
+                try:
+                    analyze.main()
+                finally:
+                    sys.argv = argv
+        finally:
+            os.chdir(cwd)
+        self.assertTrue(self.run_compute()["ready"], self.run_compute()["blocking"])
+        match["away_sets"] = 0  # official correction of a pre-cutoff result
+        put(self.root, "data/normalized.json", normalized)
+        blocking = self.run_compute()["blocking"]
+        self.assertIn("snapshot_stale", blocking)
+        self.assertIn("artifact_stale:data/analytics/current.json", blocking)
+
+    def test_exact_freshness_boundary_and_future_fetch(self):
+        make_root(self.root)
+        edge = self.now - dt.timedelta(hours=6)
+        self.assertTrue(self.run_compute(fetched=edge)["ready"])  # exactly at fresh_until
+        r = self.run_compute(fetched=edge - dt.timedelta(seconds=1))
+        self.assertEqual(r["blocking"], ["stale_fetch"])
+        self.assertEqual(r["fetch_age_hours"], 6.0)  # rounded display never decides staleness
+        r = self.run_compute(fetched=self.now + dt.timedelta(minutes=5))
+        self.assertTrue(r["ready"])
+        r = self.run_compute(fetched=self.now + dt.timedelta(minutes=5, seconds=1))
+        self.assertEqual(r["blocking"], ["fetch_time_in_future"])
 
     def test_fresh_until_is_fetch_plus_target(self):
         make_root(self.root)
@@ -302,6 +358,31 @@ class ReadinessTests(unittest.TestCase):
     def test_naive_timestamp_rejected(self):
         with self.assertRaises(ValueError):
             readiness.parse_time("2026-12-07T08:00:00")
+
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+class PipelineIntegrationTests(unittest.TestCase):
+    """Runs the real analysis scripts on a copy of the committed data, then readiness."""
+
+    def test_real_pipeline_output_is_ready_when_reconciliation_exists(self):
+        import shutil
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in ("data", "recordings", "raw"):
+                shutil.copytree(REPO / rel, root / rel, ignore=shutil.ignore_patterns("readiness.json"))
+            for cmd in (["analyze.py", "--date", "2026-12-07"], ["analyze_recordings.py"]):
+                subprocess.run([sys.executable, str(REPO / "scripts" / cmd[0]), *cmd[1:]], cwd=root,
+                               check=True, capture_output=True)
+            if not (root / "data/analytics/video/reconciliation.json").exists():
+                self.skipTest("analyze_recordings.py does not produce reconciliation.json yet (issue #6 not merged)")
+            result = compute(root, dt.datetime(2026, 12, 7, 9, tzinfo=UTC), dt.datetime(2026, 12, 7, 8, tzinfo=UTC),
+                             source_revision="x", env={})
+            self.assertTrue(result["ready"], result["blocking"])
+            self.assertEqual(result["recording"]["status"], "ok")
+            self.assertEqual(result["report_week"], "2026-W50")
 
 
 if __name__ == "__main__":

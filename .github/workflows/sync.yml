@@ -30,6 +30,7 @@ jobs:
       - name: Fetch and validate sources
         env:
           SYNC_FETCHED_MANIFEST: ${{ runner.temp }}/fetched-files.txt
+          SYNC_STAGING_DIR: ${{ runner.temp }}/sync-staging
         run: |
           python3 scripts/sync.py
           echo "FETCHED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
@@ -47,11 +48,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sync-inputs-${{ github.run_id }}
+          name: sync-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          overwrite: false
           path: |
             raw
             data/overlay
             ${{ runner.temp }}/fetched-files.txt
+            ${{ runner.temp }}/sync-staging
           retention-days: 30
           if-no-files-found: ignore
       - name: Publish one atomic commit
@@ -60,6 +63,7 @@ jobs:
           PUBLISH_ADD_PATHS: raw data
           PUBLISH_INPUT_MANIFEST: ${{ runner.temp }}/fetched-files.txt
           PUBLISH_RECOMPUTE_CMD: >-
+            python3 scripts/sync.py --overlay-coverage-only --status-from "$RUNNER_TEMP/sync-staging/overlay-status.json" &&
             python3 scripts/analyze.py && python3 scripts/analyze_recordings.py &&
             { python3 scripts/readiness.py --fetched-at "$FETCHED_AT" || [ $? -eq 10 ]; }
         run: |
@@ -75,6 +79,6 @@ jobs:
               echo "Published commit: $(git rev-parse HEAD)"
               echo '```'; python3 scripts/readiness_summary.py; echo '```'
             else
-              echo "Nothing was committed to main. Fetched inputs are in artifact sync-inputs-${{ github.run_id }}."
+              echo "Nothing was committed to main. Fetched inputs are in artifact sync-inputs-${{ github.run_id }}-${{ github.run_attempt }}."
             fi
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,5 +1,6 @@
 import concurrent.futures
 import datetime
+import hashlib
 import json
 import pathlib
 import os
@@ -28,6 +29,23 @@ def write_manifest():
     target = os.environ.get("SYNC_FETCHED_MANIFEST")
     if target:
         pathlib.Path(target).write_text("".join(p+"\n" for p in sorted(FETCHED)), encoding="utf-8")
+
+def staging_dir():
+    target = os.environ.get("SYNC_STAGING_DIR")
+    if not target and os.environ.get("RUNNER_TEMP"):
+        target = os.path.join(os.environ["RUNNER_TEMP"], "sync-staging")
+    return pathlib.Path(target) if target else None
+
+def stage(name, raw, url):
+    """Keep every successfully fetched response outside the repo tree, before any validation."""
+    folder = staging_dir()
+    if folder is None:
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{name}.xml").write_bytes(raw)
+    meta = {"name": name, "source": url, "sha256": hashlib.sha256(raw).hexdigest(),
+            "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    (folder / f"{name}.meta.json").write_text(json.dumps(meta, indent=2, sort_keys=True)+"\n", encoding="utf-8")
 
 def write_json(path, value):
     path = pathlib.Path(path)
@@ -67,6 +85,7 @@ def fetch(pair):
         raw = r.read(10_000_001)
     if len(raw) > 10_000_000:
         raise ValueError(f"{name}: response too large")
+    stage(name, raw, url)
     root = ET.fromstring(raw)
     channel = root.find("channel")
     if root.tag != "rss" or channel is None:
@@ -171,13 +190,26 @@ def sync_overlay():
     for i in pending:
         status["logs"][i] = get("games/"+quote(i,safe="")+"/log","game-"+i+".json") is not None
     diagnostic("OVERLAY_CHECK", status)
-    # Persistent coverage is independent of which requests ran today.
+    write_overlay_status(folder, status["attempted_at"], status["errors"])
+    keep = staging_dir()
+    if keep is not None:
+        keep.mkdir(parents=True, exist_ok=True)
+        (keep / "overlay-status.json").write_text(json.dumps({"attempted_at": status["attempted_at"], "errors": status["errors"]}, sort_keys=True)+"\n", encoding="utf-8")
+
+def write_overlay_status(folder, attempted_at, errors):
+    """Coverage is generated from the files present in the tree, so it is recomputed, never restored."""
+    folder = pathlib.Path(folder)
     cached = sorted(p.stem[5:] for p in folder.glob("game-*.json"))
     catalogue = json.loads((folder/"games.json").read_text()) if (folder/"games.json").exists() else {}
     rows = catalogue if isinstance(catalogue,list) else catalogue.get("games",[])
     listed = [str(r["id"]) for r in rows if isinstance(r,dict) and "id" in r]
-    record(folder/"status.json")
-    write_json(folder/"status.json", {"attempted_at":status["attempted_at"],"errors":status["errors"],"source":OVERLAY,"listed_ids":listed,"archived_ids":cached,"missing_ids":[i for i in listed if i not in cached]})
+    write_json(folder/"status.json", {"attempted_at":attempted_at,"errors":errors,"source":OVERLAY,"listed_ids":listed,"archived_ids":cached,"missing_ids":[i for i in listed if i not in cached]})
+
+def overlay_coverage_only(folder="data/overlay", status_from=None):
+    folder = pathlib.Path(folder)
+    source = pathlib.Path(status_from) if status_from else folder/"status.json"
+    saved = json.loads(source.read_text()) if source.exists() else {}
+    write_overlay_status(folder, saved.get("attempted_at"), saved.get("errors", {}))
 
 def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
@@ -208,6 +240,15 @@ def main():
     diagnostic("NEVOBO_CHECK", {"checked_at":now,"feeds":feeds,"changed":changed})
 
 if __name__ == "__main__":
-    main()
-    sync_overlay()
-    write_manifest()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--overlay-coverage-only", action="store_true",
+                        help="recompute data/overlay/status.json coverage from the tree (no network)")
+    parser.add_argument("--status-from", help="JSON with this run's attempted_at and errors to preserve")
+    args = parser.parse_args()
+    if args.overlay_coverage_only:
+        overlay_coverage_only(status_from=args.status_from)
+    else:
+        main()
+        sync_overlay()
+        write_manifest()

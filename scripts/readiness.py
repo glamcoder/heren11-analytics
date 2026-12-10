@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Amsterdam")
 VERSION = "1.0"
 EXIT_READY, EXIT_NOT_READY, EXIT_CRASH = 0, 10, 2
+FUTURE_SKEW = dt.timedelta(minutes=5)
 OVERLAY_SKEW = dt.timedelta(minutes=15)  # overlay refresh runs seconds before the fetch time is recorded
 SEASON = "2026-27"
 REQUIRED = ("data/normalized.json", "data/analytics/current.json", "data/analytics/video/current.json")
@@ -68,6 +69,11 @@ def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, 
                 "cutoff_exclusive": snap.get("cutoff_exclusive") if isinstance(snap, dict) else None}
     if state == "ok" and snapshot["cutoff_exclusive"] != monday.isoformat():
         blocking.add("snapshot_cutoff_mismatch")
+    normalized = root / "data/normalized.json"
+    if state == "ok" and normalized.is_file() and (
+            not isinstance(snap, dict)
+            or snap.get("source_sha256") != hashlib.sha256(normalized.read_bytes()).hexdigest()):
+        blocking.add("snapshot_stale")
 
     age = None
     if fetched_at is None:
@@ -75,8 +81,11 @@ def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, 
     else:
         age = round((now - fetched_at).total_seconds() / 3600, 2)
     target = monday_hours if now_local.weekday() == 0 else default_hours
-    if age is not None and age > target:
-        blocking.add("stale_fetch")
+    if fetched_at is not None:
+        if fetched_at > now + FUTURE_SKEW:
+            blocking.add("fetch_time_in_future")
+        elif now > fetched_at + dt.timedelta(hours=target):  # exact, not the rounded age
+            blocking.add("stale_fetch")
 
     artifacts = []
     for rel in REQUIRED:
