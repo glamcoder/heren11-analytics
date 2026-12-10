@@ -17,6 +17,9 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Match reviews, briefings | `docs/match-review-contract.md`, `.claude/skills/post-match-review/`, `.claude/skills/pre-game-briefing/` |
 | Report quality and layout | `docs/report-depth-standard.md`, `docs/report-style-guide.md` |
 | Website | `scripts/build_site.py`, `site/` |
+| Reconciliation, readiness | `docs/reconciliation.md`, `docs/data-freshness.md` |
+| Privacy | `docs/public-data-policy.md`, `scripts/check_public_privacy.py` |
+| Independent review | `docs/codex-review.md`, `scripts/agent/codex_review.py` |
 
 ## Non-negotiable boundaries
 
@@ -27,6 +30,8 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 - **Delivery is web-only.** No PDF generation.
 
 ## Commands
+
+Requires Python 3.11 or newer (CI uses the `ubuntu-latest` Python 3); some reconciliation tests fail on 3.9.
 
 ```sh
 python3 -m unittest discover -s scripts -p 'test_*.py'   # full regression suite
