@@ -30,7 +30,7 @@ Read docs/report-depth-standard.md. Place the substantive analysis in the main r
 
   Assert the figures you quote against its output.
 - **Lead with the side-out duel** (HS11 vs opponent side-out per set), runs of 4+ and set starts, then the reviewed phase sequences. A review that only restates the exported observations fails the depth standard.
-- **Restricted matches.** Use burst decomposition from validated checkpoints, which is order-independent. Never use rates or `observed_subset_rates`. Where `technical_observations` is false, never use phase or outcome counts.
+- **Restricted matches.** Use burst decomposition from validated checkpoints, which is order-independent; label it as retrospectively selected and descriptive, not a cause. Never use rates or `observed_subset_rates`. Where `technical_observations` is false, never use phase or outcome counts.
 - **Presentation.** Follow docs/report-style-guide.md: the `hs11-layout` responsive meta, gap-aware score-flow SVG with scrubber, paired HTML bar rows, phase stacks, and scrollable charts and tables on phones. Verify at 360 and 430 CSS px, with no element overflowing outside a scroll region.
 - **Orientation.** Title the review with the official orientation: home team first, scores as on the Nevobo result.
 - **Revised editions.** Add `edition`, `evidence_cutoff`, `previous_report_revision` and `editorial_reason` to metadata. Show a visible "Revised edition" callout naming the evidence cutoff.
