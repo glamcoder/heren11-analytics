@@ -13,24 +13,31 @@ file, or put your own `team-profile.md` in the project's working directory (that
 - **Libero:** **#200**, in a different-colour shirt (green in recent games). This is the most
   reliable marker: the team the #200 libero plays for is us.
 - **Setter:** **#243**.
-- Our shirt numbers are listed in the roster below. Most have three digits, a few have two
-  (#36, #45, #63). Use the roster to tell us apart from an opponent who also wears dark shirts.
+- Our shirt numbers are listed in the table below. Most have three digits, a few have two
+  (#36, #45, #63). Use the table to tell us apart from an opponent who also wears dark shirts.
 - Careful: club supporters and substitutes on the sideline often wear the same red/blue club
   kit. Only count the six players (plus libero) on court.
 
-## Roster (optional: add names and positions as you learn them)
-| # | Name | Position | Notes |
-|---|---|---|---|
-| 36 | Slava | mid blocker | |
-| 54 | Nikita | diagonal | |
-| 63 | Evgeniy | mid blocker | can also play as 200/libero |
-| 112 | Vlad | outside hitter | |
-| 117 | Diego | outside hitter | |
-| 121 | Kirill | mid blocker | |
-| 200 | - | Libero | Can be either David or Evgeniy, depends on the game roster |
-| 212 | Denis | diagonal | injured and doen't play this season yet |
-| 241 | David | outside hitter | can also play as 200/libero |
-| 243 | Andrey | Setter | |
-| 262 | Georgiy | diagonal | team captain |
-| 273 | Vitalik | outside hitter | |
-| 277 | Oleg | mid blocker | |
+## Shirt numbers and positions
+Shirt numbers are pseudonymous identifiers, not anonymous. Positions and roles are allowed; names,
+number-to-name mappings and health or availability notes are not. See docs/public-data-policy.md.
+
+| # | Position / role |
+|---|---|
+| 36 | mid blocker |
+| 54 | diagonal |
+| 63 | mid blocker; may also wear the libero shirt |
+| 112 | outside hitter |
+| 117 | outside hitter |
+| 121 | mid blocker |
+| 200 | libero shirt number (worn by whichever eligible player is the libero in a given game) |
+| 212 | diagonal |
+| 241 | outside hitter; may also wear the libero shirt |
+| 243 | setter |
+| 262 | diagonal; team captain |
+| 273 | outside hitter |
+| 277 | mid blocker |
+
+## Private profile
+A richer private profile may exist at `team-profile.local.md` (gitignored, never committed). This
+public file must never contain names or health notes.

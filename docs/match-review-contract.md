@@ -10,7 +10,7 @@ Idempotency: inspect existing match archive; same recording_sha256 means reuse e
 
 ## Player statistics
 
-The repository and site are public. Existing recording exports are team-only and lack reliable player identities and player-level attempt denominators. Do not infer named, numbered or pseudonymous player statistics from team-level data or private legacy notes. Show a short availability statement instead. Future individual statistics require a separately designed structured player evidence contract, explicit approval for public disclosure by the relevant people, and verified identity, attribution, sample coverage and denominators. Keep detailed individual coaching feedback local/private until that policy exists. A private team report can use verified player data where available, but must not be uploaded to this public archive. No MVP or rankings without reliable evidence.
+The repository and site are public; see docs/public-data-policy.md. Existing recording exports are team-only and lack reliable player identities and player-level attempt denominators. Do not infer named, numbered or pseudonymous player statistics from team-level data or private legacy notes. Show a short availability statement instead. Future individual statistics require a separately designed structured player evidence contract, explicit approval for public disclosure by the relevant people, and verified identity, attribution, sample coverage and denominators. Keep detailed individual coaching feedback local/private until that policy exists. A private team report can use verified player data where available, but must not be uploaded to this public archive. No MVP or rankings without reliable evidence.
 
 ## Visual standard
 

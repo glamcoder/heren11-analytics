@@ -46,7 +46,7 @@ python3 -m http.server 8000 --directory _site
 
 To enable deployment, open Settings → Pages, select GitHub Actions as the publishing source, and create the repository Actions variable `PUBLISH_REPORTS=true` under Settings → Secrets and variables → Actions → Variables. Run Publish report archive once manually. Subsequent report and website changes automatically rebuild and deploy. Without the variable, builds run but deployment is skipped.
 
-**Privacy:** The source repository is public. GitHub Pages reports and committed source artifacts are publicly accessible; robots exclusion is not access control. Do not commit raw footage, identifiable images, private player assessments or local working files. The published report site is https://h11.glamcoder.org/; confirm deployments in Actions.
+**Privacy:** The source repository is public. GitHub Pages reports and committed source artifacts are publicly accessible; robots exclusion is not access control. Do not commit raw footage, identifiable images, private player assessments or local working files; see docs/public-data-policy.md for what may and may not be public. The published report site is https://h11.glamcoder.org/; confirm deployments in Actions.
 
 
 ## Post-match reviews
