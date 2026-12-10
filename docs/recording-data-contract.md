@@ -2,11 +2,11 @@
 
 New exports use schema 1.2. Existing schema 1.0 and 1.1 exports remain supported unchanged; the output analytics schema is 1.2. The original source schema is recorded separately. Do not silently upgrade existing published observations or fabricate additional fields.
 
-This is a deliberately small, versioned contract. The local video agent observes; Python validates and calculates; the weekly agent interprets. No video processing on CI. Do not mix the legacy recordings/analysis CSV format with this one.
+This is a deliberately small, versioned contract. The local video agent observes; Python validates and calculates; the weekly agent interprets. No video processing on CI. Do not mix the legacy rally-log CSV format (local-only legacy analyses) with this one.
 
 ## Locations and publication
 
-Use recordings/video/ for video and recordings/work/<match-id>/ for private working data, images, detailed player notes and provisional CSVs. Both are ignored. Only an explicitly human-approved, anonymized export goes in recordings/matches/<season>/<Nevobo match ID>/. The repository is public; do not commit player names/numbers, identifiable images, video links, local filenames, roster information, or personal assessments in the v1 export. The team-facing detailed report stays local unless separately approved. Existing legacy recordings remain untouched pending a reversible local migration and privacy review. Ignoring files does not remove previously tracked files or history.
+Use recordings/video/ for video and recordings/work/<match-id>/ for private working data, images, detailed player notes and provisional CSVs. Both are ignored. Only an explicitly human-approved, anonymized export goes in recordings/matches/<season>/<Nevobo match ID>/. The repository is public; do not commit player names/numbers, identifiable images, video links, local filenames, roster information, or personal assessments in the v1 export. The team-facing detailed report stays local unless separately approved. The legacy analyses (recordings/analysis/) and coaching reports (recordings/reports/) were migrated to recordings/matches/ and are no longer tracked; both paths are ignored and kept only locally, with a checksummed archive in recordings/work/legacy/. Untracking does not remove them from Git history.
 
 The public export contains exactly manifest.json, rallies.csv and observations.json. Optional sanitized report.md may be retained after explicit approval but is not consumed by CI or Pages. A finalized manifest is the commit marker: publish the files together in one commit, after human review.
 
