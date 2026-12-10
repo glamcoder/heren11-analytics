@@ -1,0 +1,1 @@
+(()=>{"use strict";for(const table of document.querySelectorAll("table")){if(table.closest(".hs11-table-scroll,.table-scroll,.table-wrap"))continue;const div=document.createElement("div");div.className="hs11-table-scroll";div.tabIndex=0;div.setAttribute("role","region");div.setAttribute("aria-label","Scrollable data table");table.before(div);div.append(table)}})();

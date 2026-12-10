@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from build_site import build, collect_matches
+from build_site import build, collect_matches, web_edition
 
 class MatchArchiveTests(unittest.TestCase):
     def setUp(self):
@@ -35,13 +35,25 @@ class MatchArchiveTests(unittest.TestCase):
         output=self.root/"out"
         build(self.root/"weekly",output,self.assets,self.reviews)
         dest=output/"matches"/"2026-27"/"123"/"report.html"
-        self.assertEqual(dest.read_bytes(),(self.folder/"report.html").read_bytes())
+        self.assertIn("Review",dest.read_text())
+        self.assertEqual((self.folder/"report.html").read_text(),"<html>Review</html>")
         self.assertFalse((dest.parent/"metrics.json").exists())
         self.assertIn("Test &amp; opponent",(output/"index.html").read_text())
         self.assertIn("Restricted evidence",(output/"index.html").read_text())
+        self.assertIn("LATEST MATCH REVIEW",(output/"index.html").read_text())
+        self.assertIn("Read match analysis",(output/"index.html").read_text())
         self.assertIn('data-scope="restricted"',(output/"index.html").read_text())
         self.assertIn('id="archive-search"',(output/"index.html").read_text())
         self.assertTrue((output/"archive.js").exists())
+    def test_web_edition_preserves_source_and_adds_viewport(self):
+        src=self.root/"source.html"; dest=self.root/"page.html"
+        original="<html><meta charset=\"utf-8\"><title>Weekly</title><body><table><tr><td>Data</td></tr></table></body></html>"
+        src.write_text(original)
+        web_edition(src,dest,"<nav>Archive</nav>")
+        self.assertEqual(src.read_text(),original)
+        self.assertIn('name="viewport"',dest.read_text())
+        self.assertIn("report-screen.css",dest.read_text())
+        self.assertIn("<body><nav>Archive</nav>",dest.read_text())
     def test_hash_rejected(self):
         (self.folder/"report.html").write_text("changed")
         with self.assertRaisesRegex(ValueError,"changed archived"): collect_matches(self.reviews)

@@ -42,7 +42,7 @@ The approved Week 50 report is the quality benchmark. Experimental report compos
 
 ## Report archive website
 
-`scripts/build_site.py` builds a static archive homepage, newest report first and grouped by season. Only complete archives with verified SHA-256 hashes and matching source revisions are published. Original report HTML files are copied unchanged; raw data, metrics, metadata and Markdown are not published as separate files. The generated site is a workflow artifact, not committed to main.
+`scripts/build_site.py` builds a static archive homepage, newest report first and grouped by season. Only complete archives with verified SHA-256 hashes and matching source revisions are published. Original report HTML files are preserved unchanged in Git; the deployed copies receive responsive screen styling and navigation; raw data, metrics, metadata and Markdown are not published as separate files. The generated site is a workflow artifact, not committed to main.
 
 Preview locally from the repository root:
 
@@ -62,4 +62,4 @@ The Monday intelligence agent also authors recording-backed match reviews when v
 
 ## Versioned authoring skills
 
-The scheduled ChatGPT task reads `.claude/skills/weekly-championship-intelligence/SKILL.md` and `.claude/skills/post-match-review/SKILL.md` at a pinned main revision. These are repository instructions, not executable GitHub Actions. Update them by normal reviewed commits; the scheduled task remains a small dispatcher. The archive homepage provides search and type/result/evidence filters without external services. Existing frozen report HTML is preserved.
+The scheduled ChatGPT task reads `.claude/skills/weekly-championship-intelligence/SKILL.md` and `.claude/skills/post-match-review/SKILL.md` at a pinned main revision. These are repository instructions, not executable GitHub Actions. Update them by normal reviewed commits; the scheduled task remains a small dispatcher. The archive homepage provides search and type/result/evidence filters without external services. Existing frozen report HTML is preserved; deployed copies have a mobile-friendly presentation layer.
