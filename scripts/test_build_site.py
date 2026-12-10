@@ -1,0 +1,56 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from build_site import build, collect_matches
+
+class MatchArchiveTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        self.reviews=self.root/"match-reviews"
+        self.folder=self.reviews/"2026-27"/"123"
+        self.folder.mkdir(parents=True)
+        self.assets=self.root/"assets"
+        self.assets.mkdir()
+        (self.assets/"style.css").write_text("body{}")
+        self.metrics={"match_id":"123","season":"2026-27","match_date":"2026-12-04",
+            "source_revision":"a"*40,"recording_sha256":{"manifest.json":"b"*64},
+            "opponent":"Test & opponent","official_result":[1,3],"home":True,
+            "logged_rallies":41,"expected_rallies":170,
+            "analytical_eligibility":{"season_rate_aggregation":False}}
+        self.meta={"match_id":"123","source_revision":"a"*40,
+                   "recording_sha256":self.metrics["recording_sha256"],"publication_scope":"team_only"}
+        self.save()
+    def save(self):
+        (self.folder/"metrics.json").write_text(json.dumps(self.metrics))
+        (self.folder/"report.html").write_text("<html>Review</html>")
+        (self.folder/"report.md").write_text("Review")
+        self.meta["sha256"]={n:hashlib.sha256((self.folder/n).read_bytes()).hexdigest() for n in ("metrics.json","report.html","report.md")}
+        (self.folder/"metadata.json").write_text(json.dumps(self.meta))
+    def test_publishes_only_html_and_index(self):
+        output=self.root/"out"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        dest=output/"matches"/"2026-27"/"123"/"report.html"
+        self.assertEqual(dest.read_bytes(),(self.folder/"report.html").read_bytes())
+        self.assertFalse((dest.parent/"metrics.json").exists())
+        self.assertIn("Test &amp; opponent",(output/"index.html").read_text())
+        self.assertIn("Restricted evidence",(output/"index.html").read_text())
+    def test_hash_rejected(self):
+        (self.folder/"report.html").write_text("changed")
+        with self.assertRaisesRegex(ValueError,"changed archived"): collect_matches(self.reviews)
+    def test_private_scope_rejected(self):
+        self.meta["publication_scope"]="private"
+        self.save()
+        with self.assertRaisesRegex(ValueError,"publication scope"): collect_matches(self.reviews)
+    def test_identity_rejected(self):
+        self.metrics["match_id"]="456"
+        self.save()
+        with self.assertRaisesRegex(ValueError,"identity"): collect_matches(self.reviews)
+    def test_incomplete_ignored(self):
+        (self.folder/"metadata.json").unlink()
+        self.assertEqual(collect_matches(self.reviews),[])
+
+if __name__=="__main__": unittest.main()

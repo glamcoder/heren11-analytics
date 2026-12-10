@@ -54,3 +54,8 @@ python3 -m http.server 8000 --directory _site
 To enable deployment, open Settings → Pages, select GitHub Actions as the publishing source, and create the repository Actions variable `PUBLISH_REPORTS=true` under Settings → Secrets and variables → Actions → Variables. Run Publish report archive once manually. Subsequent report and website changes automatically rebuild and deploy. Without the variable, builds run but deployment is skipped.
 
 **Privacy:** The source repository is public. GitHub Pages reports and committed source artifacts are publicly accessible; robots exclusion is not access control. Do not commit raw footage, identifiable images, private player assessments or local working files. The published report site is https://h11.glamcoder.org/; confirm deployments in Actions.
+
+
+## Post-match reviews
+
+The Monday intelligence agent also authors recording-backed match reviews when validated data is available. See `docs/match-review-contract.md`. Canonical sources live in `match-reviews/<season>/<Nevobo match ID>/` with `report.html`, `report.md`, `metrics.json` and `metadata.json`. Pages indexes and publishes only hash-verified HTML at `/matches/<season>/<id>/report.html`. Restricted evidence remains clearly labelled; public reviews are team-only until a separate player-data policy and contract are approved.

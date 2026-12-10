@@ -40,8 +40,38 @@ def collect(root):
             ppm=team["season"]["points_per_match"]))
     return sorted(reports,key=lambda r:r["monday"],reverse=True)
 
-def build(root,output,assets):
+def collect_matches(root):
+    reviews=[]
+    for folder in sorted(root.glob("*/*")):
+        if not folder.is_dir() or not re.fullmatch(r"\d{4}-\d{2}",folder.parent.name) or not re.fullmatch(r"\d+",folder.name):
+            continue
+        if not (folder/"metadata.json").is_file():
+            print("Skipping incomplete match review:",folder)
+            continue
+        meta=json.loads((folder/"metadata.json").read_text())
+        metrics=json.loads((folder/"metrics.json").read_text())
+        if meta["match_id"]!=folder.name or metrics["match_id"]!=folder.name or metrics["season"]!=folder.parent.name:
+            raise ValueError(f"Match identity mismatch: {folder}")
+        if metrics["source_revision"]!=meta["source_revision"] or metrics["recording_sha256"]!=meta["recording_sha256"]:
+            raise ValueError(f"Match source mismatch: {folder}")
+        if meta.get("publication_scope")!="team_only":
+            raise ValueError(f"Unsupported publication scope: {folder}")
+        for name in ("report.html","report.md","metrics.json"):
+            path=folder/name
+            if not path.is_file() or digest(path)!=meta["sha256"][name]:
+                raise ValueError(f"Missing or changed archived match source: {path}")
+        date=dt.date.fromisoformat(metrics["match_date"])
+        score=metrics["official_result"]
+        if not isinstance(score,list) or len(score)!=2 or any(type(x) is not int or x<0 for x in score):
+            raise ValueError(f"Invalid match score: {folder}")
+        reviews.append(dict(folder=folder,season=folder.parent.name,match_id=folder.name,date=date,
+            opponent=metrics["opponent"],score=score,home=metrics["home"],logged=metrics["logged_rallies"],
+            expected=metrics["expected_rallies"],restricted=not metrics["analytical_eligibility"]["season_rate_aggregation"]))
+    return sorted(reviews,key=lambda r:(r["date"],r["match_id"]),reverse=True)
+
+def build(root,output,assets,match_root=Path("match-reviews")):
     reports=collect(root)
+    reviews=collect_matches(match_root)
     if output.exists():
         raise ValueError("Output directory must not already exist")
     output.mkdir(parents=True)
@@ -62,25 +92,41 @@ def build(root,output,assets):
         dest=output/link(r)
         dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(r["folder"]/"report.html",dest)
+    def match_link(r):
+        return f"matches/{r['season']}/{r['match_id']}/report.html"
+    for r in reviews:
+        dest=output/match_link(r)
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(r["folder"]/"report.html",dest)
     content=[]
     if reports:
         r=reports[0]
         content.append(f'<section class="hero"><p class="eyebrow">LATEST INTELLIGENCE · {e(r["week"])} · {edition(r)}</p><h2>{e(date(r))}</h2>{metrics(r)}<a class="read" href="{link(r)}">Read latest report &rarr;</a></section>')
     else:
         content.append("<section class='empty'>No completed reports yet.</section>")
+    content.append('<section id="match-reviews"><h2>Post-match analysis</h2><p class="sub">Recording-backed reviews, tactical findings and improvement priorities.</p><div class="archive">')
+    if not reviews:
+        content.append('<p class="empty">No completed recording reviews yet.</p>')
+    for r in reviews:
+        score=f'{r["score"][0]}–{r["score"][1]}'
+        venue="Home" if r["home"] else "Away"
+        status="Restricted evidence" if r["restricted"] else "Observed performance"
+        content.append(f'<a class="entry" href="{match_link(r)}"><div><strong>{e(r["opponent"])} · {score}</strong><span>{r["date"]:%d %b %Y} · {venue} · {r["logged"]}/{r["expected"]} rallies · {status}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
+    content.append("</div></section>")
     for season in sorted({r["season"] for r in reports},reverse=True):
         content.append(f'<section><h2>Season {e(season.replace("-","/"))}</h2><div class="archive">')
         for r in reports:
             if r["season"]==season:
                 content.append(f'<a class="entry" href="{link(r)}"><div><strong>Week {e(r["week"].split("-W")[1])} · Championship intelligence</strong><span>{e(date(r))} · {edition(r)}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
         content.append("</div></section>")
-    page='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HS11 Championship Intelligence</title><link rel="stylesheet" href="style.css"></head><body><main><header><div class="mark">S11</div><div><p class="eyebrow">SPAARNESTAD HS11 · REGIO WEST</p><h1>Championship intelligence</h1><p class="sub">Weekly scouting, performance analysis and match briefings.</p></div></header>'''+ "".join(content)+'''<footer>Weekly report archive · HTML editions · Positions reflect each archived snapshot.</footer></main></body></html>'''
+    page='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HS11 Championship Intelligence</title><link rel="stylesheet" href="style.css"></head><body><main><header><div class="mark">S11</div><div><p class="eyebrow">SPAARNESTAD HS11 · REGIO WEST</p><h1>Championship intelligence</h1><p class="sub">Weekly intelligence, post-match analysis and match briefings.</p></div></header>'''+ "".join(content)+'''<footer>Weekly report archive · HTML editions · Positions reflect each archived snapshot.</footer></main></body></html>'''
     (output/"index.html").write_text(page,encoding="utf-8")
     (output/"robots.txt").write_text("User-agent: *\nDisallow: /\n",encoding="utf-8")
-    print(f"PAGES_BUILD: {len(reports)} verified reports")
+    print(f"PAGES_BUILD: {len(reports)} verified weekly reports, {len(reviews)} verified match reviews")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--reports",type=Path,default=Path("reports"))
     p.add_argument("--output",type=Path,default=Path("_site"))
     p.add_argument("--assets",type=Path,default=Path("site"))
-    a=p.parse_args();build(a.reports,a.output,a.assets)
+    p.add_argument("--match-reviews",type=Path,default=Path("match-reviews"))
+    a=p.parse_args();build(a.reports,a.output,a.assets,a.match_reviews)

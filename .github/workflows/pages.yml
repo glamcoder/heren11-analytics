@@ -7,7 +7,9 @@ on:
       - 'reports/**/report.html'
       - 'reports/**/report.md'
       - 'reports/**/metrics.json'
+      - 'match-reviews/**'
       - 'site/**'
+      - 'scripts/test_build_site.py'
       - 'scripts/build_site.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -23,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test archive builder
+        run: python3 -m unittest discover -s scripts -p test_build_site.py
       - name: Build verified archive
         run: python3 scripts/build_site.py
       - uses: actions/upload-pages-artifact@v3
