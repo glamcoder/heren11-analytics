@@ -24,7 +24,7 @@ A published export is approved against the official set scores in its manifest (
 | `pending_review` | Inputs changed since approval and no approval covers the change. | Not in current aggregates. Last-known-good kept in `quarantine/<id>.json`. Run status `attention`. |
 | `invalid` | The export itself fails validation (hash mismatch, malformed rows). | As `pending_review` if previously published; otherwise rejected as today. |
 
-Reason codes for `pending_review`: `official_changed` (Nevobo set scores differ from the manifest), `official_missing` (match absent or malformed in the feed), `overlay_conflict` (overlay disagrees with Nevobo and the match is rate-eligible with no covering decision), `overlay_identity_mismatch` (teams or date disagree).
+Reason codes for `pending_review`: `official_changed` (Nevobo set scores differ from the manifest), `official_missing` (match absent or malformed in the feed, including a missing `set_scores` or `url`), `overlay_conflict` (overlay disagrees with Nevobo and the match is rate-eligible with no covering decision), `overlay_identity_mismatch` (teams or date disagree), `overlay_missing` (the manifest links an overlay game but the file is absent; absence never clears a conflict or lifts a restriction).
 
 Reason codes for `invalid`: `export_invalid` (the export fails validation, a decision entry is malformed, the manifest is withdrawn or the match ID is duplicated; the message is kept in `detail`) and `export_removed` (a previously published or quarantined match no longer has a manifest directory). Only `pending_review` states, and `invalid` states of matches that have a previous published output, are listed in `blocking`; a never-published invalid export is only listed under `rejected` in `coverage.json`.
 
@@ -43,17 +43,22 @@ The overlay may append unplayed sets as `[0,0]`. Trailing `[0,0]` sets beyond th
   ```json
   "reconciliation_decisions": [
     {"kind": "overlay_conflict", "overlay_sha256": "<hash of game-<id>.json>",
+     "rallies_sha256": "<manifest sha256 of rallies.csv>",
+     "official_set_scores": [[25, 20], [25, 18]],
      "decision": "restrict_rates", "reason": "<why>"}
   ]
   ```
-  `decision` is `restrict_rates` (eligibility forced off, as before) or `retain_eligibility`. `retain_eligibility` must justify why the recording, not the overlay, is reliable for the disputed sets (ADR 0001: disputed metrics need explicit justification). A decision applies only while the overlay hash matches; new overlay content requires a new review.
+  `decision` is `restrict_rates` (eligibility forced off, as before) or `retain_eligibility`. `retain_eligibility` must justify why the recording, not the overlay, is reliable for the disputed sets (ADR 0001: disputed metrics need explicit justification). A decision applies only while all three bindings match the current inputs: the overlay file hash, the manifest's `sha256["rallies.csv"]` and the current official set scores. A change to any of them leaves the conflict uncovered (`pending_review/overlay_conflict`) and requires a new review. A decision entry must have exactly the keys shown; anything else makes the export `invalid`.
 - Manifests that already declare `season_rate_aggregation=false` cover overlay conflicts (existing restricted matches stay `verified`).
 
 ## Outputs (`data/analytics/video/`)
 
-- `matches/<id>.json`: verified matches only, unchanged format plus `inputs` (`official_set_scores`, `overlay_sha256`, `overlay_notes`).
+- `matches/<id>.json`: verified matches only, unchanged format plus `inputs` (`official_set_scores`, `official_record_sha256`, `overlay_sha256`, `overlay_notes`). `official_record_sha256` is the SHA-256 of the canonical JSON (sorted keys, separators `,` and `:`, UTF-8) of the Nevobo match row in `data/normalized.json`. Retrieval times are not recorded here; they are owned by the readiness checks (issue #7).
 - `quarantine/<id>.json`: `{"state", "reasons", "current_inputs", "last_known_good": <previous verified match JSON, byte-for-byte content>, "last_known_good_sha256"}`. Never deleted by a run except when the match returns to `verified`. Agents must not quote it as current evidence; it is history.
 - `coverage.json`/`current.json` quarantine fields: `quarantined_match_ids` (sorted) and `quarantined_reasons` (id to reason codes).
+- Published values are shape-validated: scores must be lists of integer pairs, hashes 64 hex characters, overlay IDs positive integers. Anything else is emitted as `null` with a fixed code in `input_flags` (`approved_scores_malformed`, `overlay_id_malformed`, `official_unavailable`, `overlay_malformed`). `detail` is only ever one of this pipeline's own fixed messages or `Malformed export (<ExceptionType>)`; manifest, CSV and overlay content is never copied into it.
+- A feed row that cannot be read is skipped in `coverage.json`, counted in `reconciliation.json` `warnings` (`official_rows_malformed: N`) and never stops the build; every `official_missing` is still reported per match.
+- Unreadable quarantine files are renamed to `quarantine/<id>.unreadable.json` (kept as history). If that name is already taken, the run keeps the current `matches/<id>.json`, writes nothing for the match and lists `<id>:quarantine_unreadable` in `blocking`.
 - `reconciliation.json`: per-match state, reason codes, approved and current official scores, overlay hash and notes; top-level `status` (`ok` | `attention`) and `blocking` reason list. Deterministic: no wall-clock timestamps, so reruns are byte-identical.
 - `current.json` and `coverage.json`: aggregates from verified matches only; list `quarantined_match_ids` with reasons.
 
@@ -68,3 +73,24 @@ The overlay may append unplayed sets as `[0,0]`. Trailing `[0,0]` sets beyond th
 5. Consistent updated data and unaffected matches: byte-identical outputs.
 6. Idempotent rerun: byte-identical outputs.
 7. Existing restricted matches (Zaanstad, De Where): unchanged.
+
+## Migration
+
+The first run on this version adds the `inputs` block to each published match and the new top-level fields (`reconciliation.json`, `quarantined_match_ids`, `quarantined_reasons`). No evidence, rate or eligibility value changes. Verify with `python3 scripts/analyze_recordings.py --strict` (exit 0, `RECONCILIATION_CHECK` status `ok`) and by diffing `data/analytics/video` against the previous commit: only additions are expected.
+
+## Rollback
+
+Revert the commit that introduced this behaviour. `quarantine/*.json` files are history: keep them committed (they hold the last verified bytes) or move them out by hand. The old script ignores them. Verify by re-running the old script and confirming `matches/<id>.json` exists for every approved export; restore any missing file from `last_known_good` in its quarantine file (its `last_known_good_sha256` is the hash of the bytes to restore).
+
+## Operator procedure per code
+
+| Code | Check | Resolve |
+|---|---|---|
+| `official_changed` | Compare `approved_official_set_scores` and `current_official_set_scores` in `reconciliation.json` against the recording. | Update the manifest scores, hashes and rallies if needed and re-approve; or restrict eligibility in the manifest with a reason. |
+| `official_missing` | Is the match in `data/normalized.json` and well formed? Run the sync. | Wait for or fix the feed; the match returns to `verified` on its own once the feed row matches the manifest again. |
+| `overlay_conflict` | Compare `overlay_set_scores_normalized` with the official scores. | Add a `restrict_rates` or `retain_eligibility` decision bound to the current hashes and scores, or restrict eligibility in the manifest. |
+| `overlay_identity_mismatch` | Is the right overlay game linked? | Correct `overlay_game_id` or restore the overlay file. |
+| `overlay_missing` | Is `data/overlay/game-<id>.json` present? | Restore the file, or unlink the overlay with a reviewed manifest change. |
+| `export_invalid` | Read `detail` and run `--check <dir>`. | Fix the export and hashes, then re-approve. |
+| `export_removed` | Was the export deleted on purpose? | Restore the export directory; otherwise keep the quarantine file as history. |
+| `quarantine_unreadable` | Inspect `quarantine/<id>.json` and `quarantine/<id>.unreadable.json`. | Move one aside by hand; the next run then proceeds. |

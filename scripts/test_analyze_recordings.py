@@ -208,7 +208,10 @@ class RecordingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"must be booleans"): self.check()
 
 
+TEAM_NAME = "Spaarnestad HS 11"
 REPO = Path(__file__).resolve().parent.parent
+# Frozen copies (as of commit 7c61d74) so live Nevobo/overlay/recording updates never break these tests.
+FIXTURE = Path(__file__).resolve().parent/"fixtures"/"recordings_v12"
 
 class ReconciliationTests(unittest.TestCase):
     """Run the real pipeline on a temp copy of the repository's evidence and inject source faults."""
@@ -216,9 +219,9 @@ class ReconciliationTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
-        shutil.copytree(REPO/"recordings"/"matches", self.dir/"matches")
-        shutil.copytree(REPO/"data"/"overlay", self.dir/"overlay")
-        self.data = json.loads((REPO/"data"/"normalized.json").read_text(encoding="utf-8"))
+        shutil.copytree(FIXTURE/"matches", self.dir/"matches")
+        shutil.copytree(FIXTURE/"overlay", self.dir/"overlay")
+        self.data = json.loads((FIXTURE/"normalized.json").read_text(encoding="utf-8"))
         self.out = self.dir/"out"
         self.run_build()
         self.base = self.snapshot()
@@ -367,10 +370,15 @@ class ReconciliationTests(unittest.TestCase):
         self.assertNotIn("2017479", [m["match_id"] for m in cur["matches"]])
         self.assertOthersIdentical({"2017479"})
 
-    def decide(self, decision, sha=None):
+    def decision_body(self, decision):
+        m = json.loads(self.manifest("2017479").read_text(encoding="utf-8"))
+        return {"kind": "overlay_conflict", "overlay_sha256": self.overlay_sha(16),
+                "rallies_sha256": m["sha256"]["rallies.csv"], "official_set_scores": m["official_set_scores"],
+                "decision": decision, "reason": "Reviewed against recording"}
+
+    def decide(self, decision, sha=None, **extra):
         self.edit_manifest("2017479", lambda m: m.update(reconciliation_decisions=[
-            {"kind": "overlay_conflict", "overlay_sha256": sha or self.overlay_sha(16),
-             "decision": decision, "reason": "Reviewed against recording"}]))
+            dict(self.decision_body(decision), overlay_sha256=sha or self.overlay_sha(16), **extra)]))
 
     def test_decision_restrict_rates(self):
         self.conflict_2017479(); self.decide("restrict_rates")
@@ -404,9 +412,10 @@ class ReconciliationTests(unittest.TestCase):
         self.assertTrue((self.out/"quarantine"/"2017479.json").exists())
 
     def test_invalid_decisions_are_rejected(self):
-        good = {"kind": "overlay_conflict", "overlay_sha256": "a"*64, "decision": "restrict_rates", "reason": "ok"}
+        good = dict(self.decision_body("restrict_rates"), overlay_sha256="a"*64, reason="ok")
         for bad in (dict(good, kind="other"), dict(good, decision="ignore"), dict(good, extra=1),
-                    dict(good, reason=" "), dict(good, reason="x"*501), dict(good, overlay_sha256="zz")):
+                    dict(good, reason=" "), dict(good, reason="x"*501), dict(good, overlay_sha256="zz"),
+                    dict(good, rallies_sha256="zz"), dict(good, official_set_scores=[[25, "x"]])):
             with self.subTest(bad=bad):
                 self.edit_manifest("2017479", lambda m: m.update(reconciliation_decisions=[bad]))
                 self.run_build()
@@ -452,6 +461,116 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(self.load("quarantine/2017651.json")["last_known_good"], json.loads(self.base["matches/2017651.json"]))
         self.assertFalse((self.out/"matches"/"2017651.json").exists())
         self.assertEqual(res["status"], "attention")
+
+    def test_decision_does_not_survive_rally_or_official_change(self):
+        self.conflict_2017479()
+        self.decide("retain_eligibility", rallies_sha256="1"*64)
+        self.run_build()
+        self.assertEqual(self.rec("2017479")["reasons"], ["overlay_conflict"])
+        self.decide("retain_eligibility", official_set_scores=[[25, 1]])
+        self.run_build()
+        self.assertEqual(self.rec("2017479")["state"], "pending_review")
+        self.decide("retain_eligibility")
+        self.run_build()
+        self.assertEqual(self.rec("2017479")["state"], "verified")
+
+    def test_overlay_file_missing_is_pending_not_verified(self):
+        self.conflict_2017479(); self.decide("restrict_rates")
+        self.run_build()
+        self.assertFalse(self.load("matches/2017479.json")["analytical_eligibility"]["season_rate_aggregation"])
+        self.overlay_file(16).unlink()
+        res = self.run_build()
+        r = self.rec("2017479")
+        self.assertEqual((r["state"], r["reasons"], r["overlay_sha256"]), ("pending_review", ["overlay_missing"], None))
+        self.assertTrue((self.out/"quarantine"/"2017479.json").exists())
+        self.assertFalse((self.out/"matches"/"2017479.json").exists())
+        self.assertEqual(res["status"], "attention")
+
+    def test_other_overlay_missing_also_pending(self):
+        self.overlay_file(15).unlink()
+        self.run_build()
+        self.assertEqual(self.rec("2017651")["reasons"], ["overlay_missing"])
+
+    def test_malformed_manifest_values_are_not_copied_into_outputs(self):
+        marker = "SECRET-MARKER-XYZ"
+        def f(m):
+            m["official_set_scores"] = {"note": marker}
+            m["overlay_game_id"] = marker
+        self.edit_manifest("2017479", f)
+        self.run_build()
+        r = self.rec("2017479")
+        self.assertEqual(r["state"], "pending_review")
+        self.assertIsNone(r["approved_official_set_scores"])
+        self.assertIsNone(r["overlay_game_id"])
+        self.assertIn("approved_scores_malformed", r["input_flags"])
+        for rel, raw in self.snapshot().items():
+            if rel != "matches/2017651.json": self.assertNotIn(marker.encode(), raw, rel)
+
+    def test_detail_never_embeds_csv_or_manifest_content(self):
+        marker = "LEAK-MARKER-ABC"
+        csv_path = next((self.dir/"matches").glob("*/2017651/rallies.csv"))
+        lines = csv_path.read_text(encoding="utf-8").split("\n")
+        cells = lines[1].split(","); cells[0] = marker; lines[1] = ",".join(cells)
+        csv_path.write_text("\n".join(lines), encoding="utf-8")
+        self.edit_manifest("2017651", lambda m: m["sha256"].update({"rallies.csv": hashlib.sha256(csv_path.read_bytes()).hexdigest()}))
+        self.run_build()
+        r = self.rec("2017651")
+        self.assertEqual(r["state"], "invalid")
+        self.assertEqual(r["detail"], "Malformed export (ValueError)")
+        for raw in self.snapshot().values(): self.assertNotIn(marker.encode(), raw)
+
+    def test_unreadable_quarantine_is_set_aside_not_lost(self):
+        self.correct_official("2017464")
+        self.run_build()
+        q = self.out/"quarantine"/"2017464.json"
+        q.write_text("{not json", encoding="utf-8")
+        prev = (self.out/"matches"/"2017651.json").read_bytes()
+        self.data = json.loads((FIXTURE/"normalized.json").read_text(encoding="utf-8"))
+        # Fresh fault on a match that has a current output but a corrupt quarantine file.
+        (self.out/"matches"/"2017464.json").write_bytes(self.base["matches/2017464.json"])
+        self.correct_official("2017464")
+        self.run_build()
+        self.assertEqual((self.out/"quarantine"/"2017464.unreadable.json").read_text(encoding="utf-8"), "{not json")
+        qq = self.load("quarantine/2017464.json")
+        self.assertEqual(qq["last_known_good_sha256"], hashlib.sha256(self.base["matches/2017464.json"]).hexdigest())
+        self.assertFalse((self.out/"matches"/"2017464.json").exists())
+        self.assertEqual((self.out/"matches"/"2017651.json").read_bytes(), prev)
+
+    def test_unreadable_quarantine_blocks_when_aside_taken(self):
+        self.correct_official("2017464")
+        (self.out/"quarantine").mkdir()
+        (self.out/"quarantine"/"2017464.json").write_text("{bad", encoding="utf-8")
+        (self.out/"quarantine"/"2017464.unreadable.json").write_text("older", encoding="utf-8")
+        res = self.run_build()
+        self.assertTrue((self.out/"matches"/"2017464.json").exists())
+        self.assertEqual((self.out/"quarantine"/"2017464.json").read_text(encoding="utf-8"), "{bad")
+        self.assertIn("2017464:quarantine_unreadable", res["blocking"])
+        self.assertEqual(res["status"], "attention")
+
+    def test_malformed_official_rows_do_not_crash_build(self):
+        self.data["results"].append({"url": "https://api.nevobo.nl/permalink/wedstrijd/999", "home": TEAM_NAME})
+        self.data["results"].append({"home": TEAM_NAME, "away": "x"})
+        self.data["results"].append("garbage")
+        for m in self.data["results"]:
+            if isinstance(m, dict) and m.get("url", "").endswith("2017479"): del m["set_scores"]
+        res = self.run_build()
+        self.assertEqual(self.rec("2017479")["reasons"], ["official_missing"])
+        self.assertEqual(res["status"], "attention")
+        self.assertTrue(self.load("reconciliation.json")["warnings"])
+        self.assertEqual(self.rec("2017651")["state"], "verified")
+
+    def test_official_results_missing_entirely(self):
+        self.data = {}
+        res = self.run_build()
+        self.assertEqual(res["status"], "attention")
+        self.assertEqual({r["reasons"][0] for r in self.load("reconciliation.json")["matches"]}, {"official_missing"})
+        self.assertEqual(len(list((self.out/"quarantine").glob("*.json"))), 4)
+
+    def test_official_record_hash_recorded(self):
+        row = self.official("2017479")
+        want = hashlib.sha256(json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+        self.assertEqual(self.rec("2017479")["official_record_sha256"], want)
+        self.assertEqual(self.load("matches/2017479.json")["inputs"]["official_record_sha256"], want)
 
     def test_unaffected_matches_and_restricted_states_stay_identical(self):
         self.conflict_2017479()
