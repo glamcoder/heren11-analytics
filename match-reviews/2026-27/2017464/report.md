@@ -72,7 +72,7 @@ Eligibility (v1.2, manifest): score flow yes; season rate aggregation no; techni
 
 ---
 
-**Provenance.** Corrected revised edition generated 10 December 2026 (21:08 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017464.json) (schema 1.2, source schema 1.2; available 2026-12-10T18:14:58+01:00). Official result: [Nevobo match 2017464](https://api.nevobo.nl/permalink/wedstrijd/2017464). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017464). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
+**Provenance.** Corrected revised edition generated 10 December 2026 (21:14 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017464.json) (schema 1.2, source schema 1.2; available 2026-12-10T18:14:58+01:00). Official result: [Nevobo match 2017464](https://api.nevobo.nl/permalink/wedstrijd/2017464). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017464). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
 
 - `manifest.json` sha256 `10dac9f3960540278d5c544d80e2fe0a63d76ac7cbeabc5e8a05458bd0891261`
 - `observations.json` sha256 `b7e458132ad720eab01c6b07754a980ed46d8d799c65f04536518f1802bb74cf`

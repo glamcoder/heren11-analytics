@@ -28,7 +28,7 @@ _Four findings, in order of impact. Rates count every rally on the stated serve,
 
 **Finding 2 · Leads were given back in runs.** HS11 led set 1 at 7–4, 11–8 and 15–12 and still lost it; two of those leads vanished in four-point Croonenburg runs (7–4→7–8, 15–12→15–16) before the 16–16→16–21 run that preceded the 21–25 loss. Croonenburg produced seven runs of four or more points across the match, HS11 one.
 
-**Finding 3 · Most reviewed set-4 opening points were decided in transition.** In the 0–9 opening, six of the eight reviewed points with an identified phase were decided in transition (after HS11's first attack was defended). One was an ace, one a first attack that came straight back (block likely). In six of the eight the final contact could not be identified, so the cause within transition is unknown.
+**Finding 3 · Most reviewed set-4 opening points were decided in transition.** In the 0–9 opening, six of the eight reviewed points with an identified phase carry the transition label (play continued beyond the first attack or a clear subsequent exchange). One was an ace, one a first attack that came straight back (block likely). In six of the eight the final contact could not be identified, so the cause within transition is unknown.
 
 **Finding 4 · Set 3 is a reference set.** HS11 won all six receiving rallies in the first 15 of set 3, three of them in transition, and ended 11 of 15 Croonenburg service turns immediately. Same opponent, same match: a single-set reference, not a proven solution.
 
@@ -89,13 +89,13 @@ HS11 never trailed. It won all six receiving rallies in the first 15 (three on t
 
 _Set 4 score flow: 34 rallies, largest HS11 lead 0, largest deficit 16, lead changes 0. Side-out 8/24 · 33.3%; break-point 1/9 · 11.1%; recovery 3/7 · 42.9%. Key runs: 0–0→0–9; 7–17→7–22._
 
-Croonenburg served eight consecutive rallies (rallies 2–9; the first server of the set is unknown), so one Croonenburg server held serve throughout the run. Of the eight reviewed points with an identified phase, six were lost in transition, one to an ace and one to a block on the first attack. A team huddle at 0–5 did not stop the run. HS11's break-point collapsed to 1/9: it rarely got to serve, and when it did it rarely scored. Croonenburg sided out 8 of 9 times.
+Croonenburg served eight consecutive rallies (rallies 2–9; the first server of the set is unknown), so one Croonenburg server held serve throughout the run. Of the eight reviewed points with an identified phase, six were labelled transition, one was an ace and one a first attack that came back (rebound, block likely, medium confidence). A team huddle at 0–5 did not stop the run. HS11's break-point collapsed to 1/9: it rarely got to serve, and when it did it rarely scored. Croonenburg sided out 8 of 9 times.
 
 ## Three reviewed sequences, three different problems
 
 _29 of 170 rallies were technically reviewed. Phase tells you _when_ a rally was decided, not _why_._
 
-Phase key: serve, reception, first attack (HS11's first attack after reception), transition (after the first attack was defended), not identified.
+Phase key: serve, reception, first attack (HS11's first attack after reception), transition (play continued beyond the first attack or a clear subsequent exchange; it does not say which action decided the rally), not identified.
 
 **Points lost by HS11 by rally phase**
 
@@ -106,14 +106,14 @@ Phase key: serve, reception, first attack (HS11's first attack after reception),
 
 _The two runs look alike on the scoreboard but have opposite profiles. Set 1 was lost on the first contacts; set 4 was lost after them._
 
-**Transition rallies won in the two reviewed set openings** — Rallies decided after HS11's first attack was defended (both serving sides)
+**Transition rallies won in the two reviewed set openings** — Rallies labelled transition: play continued beyond the first attack or a clear subsequent exchange (both serving sides)
 
 - Set 3 rallies 1–15: transition rallies won 5 of 8
 - Set 4 rallies 1–9: transition rallies won 0 of 6
 
 _Set 3: three transition wins on Croonenburg serve, two on HS11 serve; three losses, all on HS11 serve and at low phase confidence. Set 4: six losses, all on Croonenburg serve. Small samples from one match: a contrast, not an efficiency estimate._
 
-**What the contrast says.** HS11 won 5 of 8 transition-phase rallies in the set 3 opening and 0 of 6 in the set 4 opening: in set 4 it repeatedly reached the same situation — first attack defended — and lost every one of those six rallies. Because the final contact could not be identified in six of the eight set-4 rallies, the review cannot say whether the breakdown was the second attack itself, cover after a blocked ball, the block-defence on Croonenburg's counter or free-ball handling. That is exactly what the next video session should establish before a technical fix is chosen.
+**What the contrast says.** HS11 won 5 of 8 transition-phase rallies in the set 3 opening and 0 of 6 in the set 4 opening: in set 4 all six transition-labelled rallies were lost, all on Croonenburg serve, while the set 3 ones came on both serves, so the two openings are not like-for-like. Because the final contact could not be identified in six of the eight set-4 rallies, the review cannot say whether the breakdown was the second attack itself, cover after a blocked ball, the block-defence on Croonenburg's counter or free-ball handling. That is exactly what the next video session should establish before a technical fix is chosen.
 
 ### Run asymmetry
 
@@ -170,7 +170,7 @@ HS11 was lowest in the opening phase of sets: side-out 44.4% and break-point onl
 **Went poorly · Run control.** Seven Croonenburg runs of 4+; the 0–5 huddle in set 4 did not stop the run. Immediate recovery only 2/11 in set 2.
 
 > **Competing explanations — not resolved by this evidence** - **Fatigue or emotional drop after winning set 3.** Plausible, but most reviewed set-4 opening points were decided in the transition phase (phase, not rally duration, which is not measured here); fatigue cannot be measured from score data.
-- **A strong Croonenburg server.** One server held serve for eight rallies, but only one of those points was an ace; six were decided in transition, after HS11's first attack was defended.
+- **A strong Croonenburg server.** One server held serve for eight rallies, but only one of those points was an ace; six carry the transition label.
 - **Rotation mismatch.** Lineups and rotations are not in the export. A specific rotation weakness may exist; it is untested.
 - **Croonenburg's block-defence.** Two set-1 and one set-4 first attacks came straight back; their counter-attack won the transition rallies. Consistent with an organised block, not proven.
 
@@ -267,7 +267,7 @@ Set 4 opening run: S4 R1 (part1 94:18) · S4 R2 (part1 94:44) · S4 R3 (part1 95
 
 ---
 
-**Provenance.** Corrected revised edition generated 10 December 2026 (21:08 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017479.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017479](https://api.nevobo.nl/permalink/wedstrijd/2017479). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017479). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
+**Provenance.** Corrected revised edition generated 10 December 2026 (21:14 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017479.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017479](https://api.nevobo.nl/permalink/wedstrijd/2017479). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017479). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
 
 - `manifest.json` sha256 `9575758f788e1938066b8ece91db414e7797494ff93dfa466e8706f996635881`
 - `observations.json` sha256 `25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b`

@@ -32,7 +32,7 @@ HS11 sits eighth on 16 points, but the table is compressed and the evidence from
 
 ### Three priorities for Friday
 
-1. **Win the receiving rally, not only the first ball.** Target side-out ≥55% (baseline 48.9%). In the 0–9 start of set 4, six of the eight points with an identified phase were decided in transition (after HS11's first attack was defended); the cause within transition is not identified.
+1. **Win the receiving rally, not only the first ball.** Target side-out ≥55% (baseline 48.9%). In the 0–9 start of set 4, six of the eight points with an identified phase carry the transition label (play continued beyond the first attack or a clear exchange); the cause within transition is not identified.
 2. **Win the first ten rallies of every set.** Two of the four sets on 4 December started 3–7 and 1–9 after ten rallies, and both were lost.
 3. **Stop runs at two.** Croonenburg produced seven runs of four or more points; HS11 one. A name-the-change rule after two straight points and a timeout at three.
 
@@ -373,4 +373,4 @@ _Other clubs also collect points; no projected ranking is implied._
 
 ---
 
-**Edition.** Revised edition generated 10 December 2026 (19:45 UTC); corrected edition (issue #5) generated 10 December 2026 (21:08 UTC). League cutoff: Monday 7 December 2026 00:00 Europe/Amsterdam (unchanged). Evidence cutoff for recordings: 10 December 2026, 19:00 CET. Original edition (7 December) preserved in Git history at [b4c489b](https://github.com/glamcoder/heren11-analytics/tree/b4c489bcdf64e2551f7c8adfafeebe6cb3e1b472/reports/2026-27/2026-W50); previous revised edition at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/reports/2026-27/2026-W50). Authoring skills: `.claude/skills/weekly-championship-intelligence/SKILL.md` and `.claude/skills/pre-game-briefing/SKILL.md`. Public team-only report: no player names, numbers or individual ratings. [Report archive](https://h11.glamcoder.org/).
+**Edition.** Revised edition generated 10 December 2026 (19:45 UTC); corrected edition (issue #5) generated 10 December 2026 (21:14 UTC). League cutoff: Monday 7 December 2026 00:00 Europe/Amsterdam (unchanged). Evidence cutoff for recordings: 10 December 2026, 19:00 CET. Original edition (7 December) preserved in Git history at [b4c489b](https://github.com/glamcoder/heren11-analytics/tree/b4c489bcdf64e2551f7c8adfafeebe6cb3e1b472/reports/2026-27/2026-W50); previous revised edition at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/reports/2026-27/2026-W50). Authoring skills: `.claude/skills/weekly-championship-intelligence/SKILL.md` and `.claude/skills/pre-game-briefing/SKILL.md`. Public team-only report: no player names, numbers or individual ratings. [Report archive](https://h11.glamcoder.org/).

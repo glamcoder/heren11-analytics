@@ -163,7 +163,7 @@ All logged rallies were reviewed in the original legacy analysis, but most endin
 
 ---
 
-**Provenance.** Corrected revised edition generated 10 December 2026 (21:08 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017651.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017651](https://api.nevobo.nl/permalink/wedstrijd/2017651). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017651). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
+**Provenance.** Corrected revised edition generated 10 December 2026 (21:14 UTC) from the validated recording export at pinned revision [33d2ce2](https://github.com/glamcoder/heren11-analytics/blob/33d2ce2f777dad2d4a4bda0e205a66def321066d/data/analytics/video/matches/2017651.json) (schema 1.2, source schema 1.1; available 2026-12-10T17:38:52+01:00). Official result: [Nevobo match 2017651](https://api.nevobo.nl/permalink/wedstrijd/2017651). Previous edition preserved in Git history at [4fb5134](https://github.com/glamcoder/heren11-analytics/tree/4fb5134d090c2e3724cff7888bc7afbd338422da/match-reviews/2026-27/2017651). Authoring skill `.claude/skills/post-match-review/SKILL.md` at 4eea9ba.
 
 - `manifest.json` sha256 `061e7d1ae904a20abd5bc5c7427b8562d6cdf40f95cc267d5bc2baf1113af20c`
 - `observations.json` sha256 `be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a`
