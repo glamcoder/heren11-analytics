@@ -1,6 +1,6 @@
 # Minimal agent collaboration protocol
 
-Status: v0.1, initial protocol for epic #1. Validate and refine through issues #2–#5. No automated trigger or dispatcher is configured by this document.
+Status: v0.1, initial protocol for epic #1, with the v0.2 proposals below pending owner decision in #2. Validate and refine through issues #2–#5. No automated trigger or dispatcher is configured by this document.
 
 ## Roles
 - Project owner: priorities, material policy decisions, permissions, sensitive data and spend.
@@ -33,3 +33,15 @@ Use a short issue comment:
 #2 protocol/decisions → #3 local independent review → #4 and #5 bounded changes (may prepare in parallel if disjoint). Sanitization need not wait for tooling investigation. Then #6 reconciliation and #7 readiness, coordinating the shared contract. #8 waits for real scoreboard evidence; #9 waits for #4/#6/#8 and analytical review.
 
 The local Opus session may initiate workers and review through installed CLIs after validating boundaries. No assumption that the ChatGPT conversation can be invoked locally or that GitHub comments automatically start an agent. Initially the owner starts the local lead once; subsequent handoffs should occur in GitHub. ChatGPT reads issue/PR status when invoked, or via a separately authorized scheduled automation. A persistent dispatcher or cloud agent triggers are later decisions, not prerequisites for this pilot.
+
+## v0.2 proposals (pending owner decision in #2)
+These take effect only when the owner records the decision on #2. Until then step 7 applies as written: every merge needs owner authorization.
+
+**Identifying the owner.** Agents act through the owner's GitHub credentials, so the account name proves nothing. Every agent comment starts with its `Status:` line and names its agent/model. The owner records decisions in a comment that begins `Owner decision:`, or by merging the PR. Agents never write that phrase and never treat agent-written text as owner authority.
+
+**Delegated merge policy.** Two classes of PR:
+- *Class A, lead may merge:* changes limited to agent instructions, collaboration docs, developer tooling, and tests, with no change to data, reports, contracts, skills' analytical rules, workflows, privacy policy or published output. Conditions: green full test suite on the head commit, an independent Codex review with no unresolved high- or medium-severity finding, and a handoff comment recording both. The lead posts the merge on the issue.
+- *Class B, owner merges:* everything else, including contracts, skills' analytical rules, analytics code, workflows, report corrections, privacy changes and any published content. The lead leaves the PR ready for merge with the evidence above.
+When unsure, treat a PR as class B.
+
+**Review bounds.** The concrete invocation, timeout and budget for Codex review are defined by issue #3 in `docs/codex-review.md` once that lands.
