@@ -4,6 +4,7 @@
 Stdlib only. Exit codes: 0 ok, 2 refused, 3 timeout, 4 codex_error/invalid_output.
 """
 import argparse
+import fnmatch
 import json
 import os
 import re
@@ -16,15 +17,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA_PATH = Path(__file__).with_name("codex_review_schema.json")
-EXIT = {"ok": 0, "refused": 2, "timeout": 3, "codex_error": 4, "invalid_output": 4}
+EXIT = {"ok": 0, "refused": 2, "timeout": 3, "codex_error": 4, "invalid_output": 4,
+        "cleanup_failed": 4}
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "nit": 3}
-PRIVATE_DIRS = ("recordings/video", "recordings/work", "recordings/analysis", "recordings/reports",
-                ".private")
+PRIVATE_DIRS = (".private",)
 PRIVATE_NAMES = ("team-profile.local.md",)
-PRIVATE_MEDIA = (".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".jpg", ".jpeg", ".png", ".gif",
-                 ".heic", ".mp3", ".wav", ".m4a")
+# Allowlist: under recordings/ only the approved anonymized export files are reviewable.
+RECORDINGS_ALLOWED = re.compile(
+    r"^recordings/matches/[^/]+/[^/]+/(manifest\.json|rallies\.csv|observations\.json|report\.md)$")
+# Over-redacts on purpose: a path runs to the end of the line or a closing quote/bracket.
 ABS_PATH_RE = re.compile(
-    r"(?:~/|/(?:Users|home|private|var|tmp|opt|etc|root|mnt|Volumes|usr)/|[A-Za-z]:\\)[^\s`'\"|)>\]]*")
+    r"(?:~/|/(?:Users|home|private|var|tmp|opt|etc|root|mnt|Volumes|usr)/|[A-Za-z]:\\)[^\n`'\"|)>\]]*")
+GIT_SAFE = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
+            "-c", "protocol.file.allow=never"]
+KILL_DRAIN_TIMEOUT = 10
 STDERR_TAIL = 2000
 
 PROMPT = (
@@ -67,7 +73,7 @@ def iso(t):
 
 
 def git(repo, *args, check=True):
-    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
+    r = subprocess.run(["git", *GIT_SAFE, "-C", str(repo), *args], capture_output=True, text=True,
                        stdin=subprocess.DEVNULL)
     if check and r.returncode != 0:
         raise Refused(f"git {args[0]} failed", r.stderr.strip()[:500])
@@ -80,11 +86,13 @@ def is_private(path):
         return False
     if parts[-1] in PRIVATE_NAMES:
         return True
+    if ".." in parts:
+        return True
     norm = "/".join(parts)
     for d in PRIVATE_DIRS:
         if norm == d or norm.startswith(d + "/"):
             return True
-    return parts[0] == "recordings" and norm.endswith(PRIVATE_MEDIA)
+    return parts[0] == "recordings" and not RECORDINGS_ALLOWED.match(norm)
 
 
 def redact(text, extra=()):
@@ -148,7 +156,10 @@ def render_md(meta, review, extra_paths=()):
 
 def _render_md(meta, review):
     L = ["# Independent Codex review", "",
-         f"- Model: `{meta['model']}` (effort `{meta['effort']}`)",
+         f"- Model used: `{meta.get('model_used') or 'not reported by codex'}` "
+         f"(requested `{meta['requested_model']}`)",
+         f"- Effort used: `{meta.get('effort_used') or 'not reported by codex'}` "
+         f"(requested `{meta['requested_effort']}`)",
          f"- Codex CLI: `{meta['codex_version']}`",
          f"- Auth mode: `{meta.get('auth_mode', 'unknown')}`",
          f"- Base: `{meta['base']}`", f"- Head: `{meta['head']}`",
@@ -189,6 +200,9 @@ def parse_args(argv):
     ap.add_argument("--effort", default="high")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--max-diff-bytes", type=int, default=300000)
+    ap.add_argument("--max-brief-bytes", type=int, default=65536)
+    ap.add_argument("--allow-binary", action="append", default=[], metavar="GLOB",
+                    help="fnmatch glob of repo paths allowed to be binary (default: none)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--codex-bin", default=os.environ.get("CODEX_BIN", "codex"))
     ap.add_argument("--repo", default=os.getcwd())
@@ -217,6 +231,11 @@ def check_inputs(a):
     brief = Path(a.brief)
     if not brief.is_file():
         raise Refused("--brief file not found")
+    if brief.stat().st_size > a.max_brief_bytes:
+        raise Refused(f"brief larger than --max-brief-bytes ({a.max_brief_bytes})")
+    for f in (Path(a.out), Path(a.out) / "review.json", Path(a.out) / "review.md"):
+        if os.path.islink(f):
+            raise OutRefused("--out or its review files must not be symlinks")
     base = git(repo, "rev-parse", "--verify", a.base + "^{commit}").stdout.strip()
     head = git(repo, "rev-parse", "--verify", a.head + "^{commit}").stdout.strip()
     mb = git(repo, "merge-base", base, head).stdout.strip()
@@ -227,9 +246,27 @@ def check_inputs(a):
     names = git(repo, "diff", "--no-renames", "--name-only", "-z", rng).stdout.split("\0")
     if any(n and is_private(n) for n in names):
         raise Refused("diff touches private paths")
-    tracked = git(repo, "ls-tree", "-r", "--name-only", "-z", head).stdout.split("\0")
-    if any(n and is_private(n) for n in tracked):
+    tree = git(repo, "ls-tree", "-r", "-l", "-z", head).stdout.split("\0")
+    tracked = {}
+    for ent in tree:
+        if ent and "\t" in ent:
+            meta_, path = ent.split("\t", 1)
+            tracked[path] = meta_.split()[3] if len(meta_.split()) > 3 else "-"
+    if any(is_private(n) for n in tracked):
         raise Refused("repository tracks private paths at head; refusing (repo is misconfigured)")
+    # Binary files (NUL bytes) are refused in the diff and the head tree unless explicitly allowed.
+    def binary_ok(path):
+        return any(fnmatch.fnmatchcase(path, g) for g in a.allow_binary)
+    num = git(repo, "diff", "--no-renames", "--numstat", "-z", rng).stdout.split("\0")
+    bin_diff = [e.split("\t", 2)[2] for e in num if e.startswith("-\t-\t") and e.count("\t") >= 2]
+    textual = {n for n in git(repo, "grep", "-I", "--name-only", "-z", "-e", "", head, "--"
+                              ).stdout.split("\0") if n}
+    pref = head + ":"
+    textual = {n[len(pref):] if n.startswith(pref) else n for n in textual}
+    bin_tree = [n for n, size in tracked.items()
+                if size not in ("0", "-") and n not in textual]
+    if [n for n in bin_diff + bin_tree if not binary_ok(n)]:
+        raise Refused("diff or head tree contains binary files; use --allow-binary GLOB only if intended")
     excluded = set()
     if a.exclude_path:
         globs = [f":(glob){g}" for g in a.exclude_path]
@@ -247,6 +284,14 @@ def check_inputs(a):
                 k += 3
             else:
                 k += 2
+    if excluded:
+        st = git(repo, "diff", "--no-renames", "--name-status", "-z", rng).stdout.split("\0")
+        added = {st[k + 1] for k in range(0, len(st) - 1, 2) if st[k] == "A"}
+        deleted = {st[k + 1] for k in range(0, len(st) - 1, 2) if st[k] == "D"}
+        if excluded & added and deleted - excluded:
+            raise Refused(f"an excluded path was added while {len(deleted - excluded)} deleted "
+                          "path(s) are not excluded (possible rewritten rename); add the deleted "
+                          "paths to --exclude-path")
     spec = ["--", "."] + [f":(exclude,literal){n}" for n in sorted(excluded)]
     diff = git(repo, "diff", "--no-renames", "--binary", rng, *spec).stdout
     if len(diff.encode()) > a.max_diff_bytes:
@@ -254,6 +299,12 @@ def check_inputs(a):
     if not diff.strip():
         raise Refused("diff is empty")
     return repo, out, brief, base, head, diff
+
+
+def write_nofollow(path, text):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
 
 
 def kill_group(p):
@@ -282,7 +333,13 @@ def run_codex(a, wt, out_file):
         return p.returncode, err or "", False
     except subprocess.TimeoutExpired:
         kill_group(p)
-        _, err = p.communicate()
+        try:
+            _, err = p.communicate(timeout=KILL_DRAIN_TIMEOUT)
+        except subprocess.TimeoutExpired:  # a surviving grandchild holds the pipes: never hang
+            err = ""
+            for f in (p.stdout, p.stderr):
+                if f:
+                    f.close()
         return None, err or "", True
     except BaseException:  # e.g. KeyboardInterrupt: never leave the reviewer running
         kill_group(p)
@@ -300,30 +357,38 @@ def probe(codex_bin, *args):
         raise CodexError("codex executable not found or not runnable")
     except subprocess.SubprocessError:
         return None, ""
-    return r.returncode, (r.stdout.strip() + "\n" + r.stderr.strip()).strip()
+    return r.returncode, r.stdout, r.stderr
 
 
 def codex_version(codex_bin):
-    rc, text = probe(codex_bin, "--version")
-    return (text.splitlines() or ["unknown"])[0][:200] if rc == 0 else "unknown"
+    rc, out, err = probe(codex_bin, "--version")
+    text = (out.strip() or err.strip()).splitlines()
+    return text[0][:200] if rc == 0 and text else "unknown"
+
+
+def reported(stderr, key):
+    m = re.search(rf"^\s*{key}:\s*(\S+)", stderr or "", re.MULTILINE | re.IGNORECASE)
+    return m.group(1)[:100] if m else None
 
 
 def auth_mode(codex_bin, allow_api_key):
-    rc, text = probe(codex_bin, "login", "status")
-    low = text.lower()
+    rc, out, err = probe(codex_bin, "login", "status")
+    low = (out + "\n" + err).lower()
+    if rc == 0 and any(l.strip() == "Logged in using ChatGPT" for l in out.splitlines()):
+        return "chatgpt"
     if rc != 0 or "logged in" not in low or "not logged in" in low:
         raise Refused("could not verify codex login; run `codex login` and check `codex login status`")
-    mode = "chatgpt" if "chatgpt" in low else ("api_key" if "api" in low else "unknown")
-    if mode != "chatgpt" and not allow_api_key:
-        raise Refused("codex is not logged in with ChatGPT (subscription); "
+    if not allow_api_key:
+        raise Refused("codex is not verifiably logged in with ChatGPT (subscription); "
                       "use --allow-api-key only if intended")
-    return mode
+    return "api_key" if "api" in low else "unknown"
 
 
 def main(argv=None):
     a = parse_args(argv)
     started = now()
-    meta = {"model": a.model, "effort": a.effort, "round": a.round, "base": a.base, "head": a.head,
+    meta = {"requested_model": a.model, "requested_effort": a.effort, "model_used": None,
+            "effort_used": None, "round": a.round, "base": a.base, "head": a.head,
             "codex_version": "unknown", "auth_mode": "unknown", "started_at": iso(started),
             "status": "refused", "excluded_paths": list(a.exclude_path)}
     out = Path(a.out).resolve()
@@ -348,6 +413,7 @@ def main(argv=None):
             last = tmp / "last_message.json"
             rc, err, timed_out = run_codex(a, wt, last)
             diagnostics = err[-STDERR_TAIL:]
+            meta["model_used"], meta["effort_used"] = reported(err, "model"), reported(err, "reasoning effort")
             if timed_out:
                 meta["status"], meta["reason"] = "timeout", f"codex exceeded {a.timeout}s and was killed"
             elif rc != 0:
@@ -370,11 +436,25 @@ def main(argv=None):
             meta["status"], meta["reason"] = "codex_error", str(e)
             meta["hint"] = "Setup check: run `codex --version`, then `codex login` and `codex login status`."
     finally:
+        cleanup_ok = True
         if wt is not None and repo is not None:
-            git(repo, "worktree", "remove", "--force", str(wt), check=False)
-            git(repo, "worktree", "prune", check=False)
+            r = git(repo, "worktree", "remove", "--force", str(wt), check=False)
+            if r.returncode != 0:
+                shutil.rmtree(wt, ignore_errors=True)
+                git(repo, "worktree", "prune", check=False)
+            listed = git(repo, "worktree", "list", "--porcelain", check=False).stdout
+            registered = {str(Path(l[9:]).resolve()) for l in listed.splitlines()
+                          if l.startswith("worktree ")}
+            cleanup_ok = str(wt.resolve()) not in registered
         if tmp is not None:
             shutil.rmtree(tmp, ignore_errors=True)
+    if not cleanup_ok:
+        meta["status"], meta["reason"] = "cleanup_failed", "temporary worktree could not be removed"
+        print("cleanup_failed: temporary git worktree still registered; run `git worktree prune`",
+              file=sys.stderr)
+        render_review = None
+    else:
+        render_review = review
     finished = now()
     meta.update(finished_at=iso(finished), duration_s=round((finished - started).total_seconds(), 1),
                 exit_status=rc)
@@ -383,9 +463,9 @@ def main(argv=None):
         try:
             out.mkdir(parents=True, exist_ok=True)
             doc = dict(meta, review=review, diagnostics=diagnostics)
-            (out / "review.json").write_text(json.dumps(doc, indent=2) + "\n")
-            (out / "review.md").write_text(
-                render_md(meta, review, [repo, tmp, wt, out, Path.home()]))
+            write_nofollow(out / "review.json", json.dumps(doc, indent=2) + "\n")
+            write_nofollow(out / "review.md",
+                           render_md(meta, render_review, [repo, tmp, wt, out, Path.home()]))
         except OSError:
             print("output_write_failed: could not write review.json/review.md", file=sys.stderr)
             code = 4

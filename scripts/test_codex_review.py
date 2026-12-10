@@ -32,6 +32,10 @@ if argv[:2] == ["login", "status"]:
     m = cfg.get("auth", "chatgpt")
     if m == "chatgpt":
         print("Logged in using ChatGPT"); sys.exit(0)
+    if m == "ambiguous":
+        print("Logged in using ChatGPT or an API key"); sys.exit(0)
+    if m == "notlogged":
+        print("Not logged in (previously: Logged in using ChatGPT)"); sys.exit(0)
     if m == "apikey":
         print("Logged in using an API key - sk-...abcd"); sys.exit(0)
     sys.stderr.write("Not logged in"); sys.exit(1)
@@ -43,10 +47,15 @@ if os.path.isdir(_pk):
 if "--version" in argv:
     print("codex-cli 0.0.0-fake"); sys.exit(0)
 rec["pid"] = os.getpid()
+sys.stderr.write("model: %s\nreasoning effort: high\n" % cfg.get("reported_model", argv[argv.index("--model") + 1]))
 json.dump(rec, open(cfg["record"], "w"))
 mode = cfg["mode"]
 out = argv[argv.index("-o") + 1]
-if mode == "sleep":
+if mode == "orphan":
+    import subprocess
+    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"], start_new_session=True)
+    time.sleep(60)
+elif mode == "sleep":
     time.sleep(60)
 elif mode == "fail":
     sys.stderr.write("boom"); sys.exit(1)
@@ -89,10 +98,11 @@ class ReviewTests(unittest.TestCase):
                               capture_output=True, text=True).stdout.strip()
 
     def run_review(self, mode="ok", payload=None, extra=(), head=None, out=None, auth="chatgpt",
-                   base=None, codex_bin=None):
+                   base=None, codex_bin=None, cfg_extra=None):
         cfg = self.work / "cfg.json"
         cfg.write_text(json.dumps({"mode": mode, "payload": payload or GOOD,
-                                   "record": str(self.record), "auth": auth}))
+                                   "record": str(self.record), "auth": auth,
+                                   **(cfg_extra or {})}))
         os.environ["FAKE_CFG"] = str(cfg)
         self.addCleanup(os.environ.pop, "FAKE_CFG", None)
         args = ["--base", base or self.base, "--head", head or self.head, "--brief", str(self.brief),
@@ -111,7 +121,9 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(self.run_review(), 0)
         j = self.review_json()
         self.assertEqual(j["status"], "ok")
-        self.assertEqual(j["model"], "gpt-6.2-sol")
+        self.assertEqual(j["requested_model"], "gpt-6.2-sol")
+        self.assertEqual(j["model_used"], "gpt-6.2-sol")
+        self.assertEqual(j["effort_used"], "high")
         self.assertEqual(j["codex_version"], "codex-cli 0.0.0-fake")
         self.assertEqual(j["head"], self.head)
         self.assertEqual(cr.validate_review(j["review"]), [])
@@ -196,7 +208,15 @@ class ReviewTests(unittest.TestCase):
                   "recordings/a/b.WebM", "recordings/c.heic", "recordings/c.m4a", "recordings/c.gif",
                   "recordings/c.mkv", "recordings/Video/z.txt", ".private/k", "recordings/work"):
             self.assertTrue(cr.is_private(p), p)
-        for p in ("docs/x.png", "recordings/data.json", "scripts/a.py"):
+        for p in ("recordings/a.webp", "recordings/matches/s/1/extra.json", "recordings/x/y.txt",
+                  "recordings/matches/s/1/2/manifest.json", "a/../recordings/b"):
+            self.assertTrue(cr.is_private(p), p)
+        for p in ("recordings/matches/2026-27/123/manifest.json",
+                  "recordings/matches/2026-27/123/rallies.csv",
+                  "recordings/matches/2026-27/123/observations.json",
+                  "recordings/matches/2026-27/123/report.md"):
+            self.assertFalse(cr.is_private(p), p)
+        for p in ("docs/x.png", "scripts/a.py"):
             self.assertFalse(cr.is_private(p), p)
 
     def test_redaction_in_md(self):
@@ -319,6 +339,138 @@ class ReviewTests(unittest.TestCase):
     def test_output_write_failure_exit_4(self):
         (self.work / "blocker").write_text("file")
         self.assertEqual(self.run_review(out=self.work / "blocker" / "sub"), 4)
+
+    def test_allowlist_blocks_webp_and_other_recordings_files(self):
+        h = self.commit_files({"recordings/matches/2026-27/1/extra.webp": "x"})
+        self.assertEqual(self.run_review(base=self.head, head=h), 2)
+        h = self.commit_files({"recordings/notes.txt": "x"})
+        self.assertEqual(self.run_review(base=self.head, head=h), 2)
+        self.assertFalse(self.record.exists())
+
+    def test_binary_in_diff_refused_unless_allowed(self):
+        (self.repo / "img.bin").write_bytes(b"\x00\x01\x02data")
+        self.git("add", ".")
+        self.git("commit", "-qm", "bin")
+        h = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.run_review(base=self.head, head=h), 2)
+        self.assertFalse(self.record.exists())
+        h2 = self.commit_files({"later.txt": "text\n"})  # binary now only in head tree
+        self.assertEqual(self.run_review(base=h, head=h2), 2)
+        self.assertEqual(self.run_review(base=h, head=h2, extra=["--allow-binary", "*.bin"]), 0)
+        # empty text file is not binary
+        h3 = self.commit_files({"empty.txt": ""})
+        self.assertEqual(self.run_review(base=h2, head=h3, extra=["--allow-binary", "*.bin"]), 0)
+
+    def test_rewritten_rename_requires_deleted_excluded(self):
+        old = "".join(f"private line {i}\n" for i in range(40))
+        h0 = self.commit_files({"old_doc.md": old})
+        self.git("rm", "-q", "old_doc.md")
+        h1 = self.commit_files({"new_doc.md": "completely different sanitized text\n" * 5})
+        self.assertEqual(self.run_review(base=h0, head=h1, extra=["--exclude-path", "new_doc.md"]), 2)
+        self.assertNotIn(str(self.repo), json.dumps(self.review_json()["reason"]))
+        self.assertFalse(self.record.exists())
+        self.assertEqual(self.run_review(base=h0, head=h1, extra=[
+            "--exclude-path", "new_doc.md", "--exclude-path", "old_doc.md"]), 2)  # diff now empty
+        h2 = self.commit_files({"other.txt": "o\n"})
+        self.assertEqual(self.run_review(base=h0, head=h2, extra=[
+            "--exclude-path", "new_doc.md", "--exclude-path", "old_doc.md"]), 0)
+        diff = json.loads(self.record.read_text())["diff"]
+        self.assertNotIn("private line", diff)
+
+    def test_git_hooks_do_not_run(self):
+        marker = self.work / "hook-ran"
+        hooks = self.repo / "hooks"
+        hooks.mkdir()
+        hook = hooks / "post-checkout"
+        hook.write_text(f"#!/bin/sh\ntouch {marker}\n")
+        hook.chmod(0o755)
+        self.git("add", ".")
+        self.git("commit", "-qm", "hooks")
+        self.git("config", "core.hooksPath", str(hooks))
+        control = self.work / "control-wt"
+        self.git("worktree", "add", "--detach", str(control), "HEAD")
+        self.assertTrue(marker.exists(), "control: hook should run with plain git")
+        self.git("worktree", "remove", "--force", str(control))
+        marker.unlink()
+        h = self.commit_files({"z.txt": "z\n"})
+        self.assertEqual(self.run_review(base=self.head, head=h), 0)
+        self.assertFalse(marker.exists())
+
+    def test_symlink_out_refused(self):
+        target = self.work / "real_out"
+        target.mkdir()
+        link = self.work / "link_out"
+        link.symlink_to(target)
+        self.assertEqual(self.run_review(out=link), 2)
+        self.assertEqual(list(target.iterdir()), [])
+
+    def test_symlink_review_file_refused(self):
+        self.out.mkdir()
+        victim = self.work / "victim.txt"
+        victim.write_text("keep")
+        (self.out / "review.md").symlink_to(victim)
+        self.assertEqual(self.run_review(), 2)
+        self.assertEqual(victim.read_text(), "keep")
+        # write-time race: nofollow helper fails closed
+        with self.assertRaises(OSError):
+            cr.write_nofollow(self.out / "review.md", "x")
+        self.assertEqual(victim.read_text(), "keep")
+
+    def test_redaction_with_spaces(self):
+        r = cr.redact("see /Users/Jane Doe/My Projects/x.py for details, `ok`", [])
+        self.assertNotIn("Jane", r)
+        self.assertNotIn("My Projects", r)
+        r = cr.redact("home /Users/A B/c d and (/tmp/x y/z) end", [])
+        self.assertNotIn("A B", r)
+        self.assertNotIn("x y", r)
+        r = cr.redact("in /opt/my dir/sub", ["/opt/my dir"])
+        self.assertNotIn("my dir", r)
+
+    def test_orphan_holding_pipes_does_not_hang(self):
+        import time
+        old = cr.KILL_DRAIN_TIMEOUT
+        cr.KILL_DRAIN_TIMEOUT = 1
+        self.addCleanup(setattr, cr, "KILL_DRAIN_TIMEOUT", old)
+        t = time.time()
+        self.assertEqual(self.run_review("orphan", extra=["--timeout", "1"]), 3)
+        self.assertLess(time.time() - t, 7)
+        self.assertEqual(self.review_json()["status"], "timeout")
+
+    def test_auth_ambiguous_not_chatgpt(self):
+        self.assertEqual(self.run_review(auth="ambiguous"), 2)
+        self.assertEqual(self.run_review(auth="notlogged", extra=["--allow-api-key"]), 2)
+        self.assertFalse(self.record.exists())
+
+    def test_model_used_from_stderr_header(self):
+        self.assertEqual(self.run_review(cfg_extra={"reported_model": "gpt-actual"}), 0)
+        j = self.review_json()
+        self.assertEqual(j["requested_model"], "gpt-6.2-sol")
+        self.assertEqual(j["model_used"], "gpt-actual")
+        self.assertIn("Model used: `gpt-actual` (requested `gpt-6.2-sol`)",
+                      (self.out / "review.md").read_text())
+        self.assertEqual(self.run_review(base="nope"), 2)
+        self.assertIsNone(self.review_json()["model_used"])
+
+    def test_brief_too_large(self):
+        self.brief.write_text("x" * 100)
+        self.assertEqual(self.run_review(extra=["--max-brief-bytes", "10"]), 2)
+        self.assertFalse(self.record.exists())
+
+    def test_cleanup_failure_status(self):
+        real = cr.git
+
+        def fake_git(repo, *args, check=True):
+            if args[:2] in (("worktree", "remove"), ("worktree", "prune")):
+                return subprocess.CompletedProcess(args, 1, "", "nope")
+            return real(repo, *args, check=check)
+
+        cr.git = fake_git
+        try:
+            self.assertEqual(self.run_review(), 4)
+        finally:
+            cr.git = real
+        self.assertEqual(self.review_json()["status"], "cleanup_failed")
+        self.git("worktree", "prune")
 
     def test_diff_too_large(self):
         self.assertEqual(self.run_review(extra=["--max-diff-bytes", "10"]), 2)
