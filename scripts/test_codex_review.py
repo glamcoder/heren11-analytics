@@ -29,6 +29,10 @@ import json, os, sys, time
 cfg = json.load(open(os.environ["FAKE_CFG"]))
 argv = sys.argv[1:]
 rec = {"argv": argv, "cwd": os.getcwd(), "stdin": sys.stdin.read()}
+_pk = os.path.join(os.getcwd(), ".codex-review")
+if os.path.isdir(_pk):
+    rec["diff"] = open(os.path.join(_pk, "diff.patch")).read()
+    rec["meta"] = json.load(open(os.path.join(_pk, "meta.json")))
 if "--version" in argv:
     print("codex-cli 0.0.0-fake"); sys.exit(0)
 json.dump(rec, open(cfg["record"], "w"))
@@ -152,6 +156,20 @@ class ReviewTests(unittest.TestCase):
     def test_extra_key_rejected(self):
         bad = dict(GOOD, extra=1)
         self.assertNotEqual(cr.validate_review(bad), [])
+
+    def test_exclude_path_leaves_file_out_of_packet(self):
+        (self.repo / "secret.md").write_text("removed-content\n")
+        (self.repo / "keep.txt").write_text("kept\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "two files")
+        head = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.run_review(head=head, extra=["--exclude-path", "secret.md"]), 0)
+        rec = json.loads(self.record.read_text())
+        self.assertNotIn("secret.md", rec["diff"])
+        self.assertNotIn("removed-content", rec["diff"])
+        self.assertIn("keep.txt", rec["diff"])
+        self.assertEqual(rec["meta"]["excluded_from_diff"], ["secret.md"])
+        self.assertIn("secret.md", (self.out / "review.md").read_text())
 
     def test_diff_too_large(self):
         self.assertEqual(self.run_review(extra=["--max-diff-bytes", "10"]), 2)

@@ -31,7 +31,10 @@ PROMPT = (
     "read-only sandbox - if so, say so under limitations instead of guessing. Do not edit files. "
     "Report concrete findings with severity (high = correctness/security/privacy/data-loss defect; "
     "medium = likely bug or contract violation; low = minor; nit = style), file, line, rationale "
-    "and reproduction. Do not repeat private data. Return only JSON matching the provided schema."
+    "and reproduction. Do not repeat private data. Paths listed in .codex-review/meta.json "
+    "excluded_from_diff were left out of the patch on purpose: review their current versions only "
+    "and do not inspect their earlier versions in Git history. Read only inside the working "
+    "directory. Return only JSON matching the provided schema."
 )
 
 
@@ -119,6 +122,8 @@ def render_md(meta, review):
          f"- Codex CLI: `{meta['codex_version']}`",
          f"- Base: `{meta['base']}`", f"- Head: `{meta['head']}`",
          f"- Round: {meta['round']} of 2",
+         *( [f"- Left out of the diff packet: {', '.join('`'+g+'`' for g in meta['excluded_paths'])}"]
+            if meta.get('excluded_paths') else []),
          f"- Duration: {meta['duration_s']}s", f"- Status: {meta['status']}", ""]
     if review is None:
         L += [f"No review produced: {meta.get('reason', meta['status'])}", ""]
@@ -154,6 +159,9 @@ def parse_args(argv):
     ap.add_argument("--out", required=True)
     ap.add_argument("--codex-bin", default=os.environ.get("CODEX_BIN", "codex"))
     ap.add_argument("--repo", default=os.getcwd())
+    ap.add_argument("--exclude-path", action="append", default=[], metavar="GLOB",
+                    help="git pathspec glob to leave out of diff.patch (repeatable); the reviewer "
+                         "can still read the head version in the worktree")
     return ap.parse_args(argv)
 
 
@@ -179,7 +187,8 @@ def check_inputs(a):
     bad = [n for n in names if n and is_private(n)]
     if bad:
         raise Refused(f"diff touches private paths ({len(bad)} file(s)); first: {bad[0]}")
-    diff = git(repo, "diff", "--binary", f"{base}...{head}").stdout
+    spec = ["--", "."] + [f":(exclude,glob){g}" for g in a.exclude_path]
+    diff = git(repo, "diff", "--binary", f"{base}...{head}", *spec).stdout
     if len(diff.encode()) > a.max_diff_bytes:
         raise Refused(f"diff larger than --max-diff-bytes ({a.max_diff_bytes})")
     if not diff.strip():
@@ -219,7 +228,8 @@ def main(argv=None):
     a = parse_args(argv)
     started = now()
     meta = {"model": a.model, "effort": a.effort, "round": a.round, "base": a.base, "head": a.head,
-            "codex_version": "unknown", "started_at": iso(started), "status": "refused"}
+            "codex_version": "unknown", "started_at": iso(started), "status": "refused",
+            "excluded_paths": list(a.exclude_path)}
     out = Path(a.out).resolve()
     review, diagnostics, rc, wt, repo, write_out = None, "", None, None, None, True
     tmp = None
@@ -235,7 +245,8 @@ def main(argv=None):
             shutil.copyfile(brief, pk / "brief.md")
             (pk / "diff.patch").write_text(diff)
             (pk / "meta.json").write_text(
-                json.dumps({"base": base, "head": head, "round": a.round}, indent=2))
+                json.dumps({"base": base, "head": head, "round": a.round,
+                            "excluded_from_diff": list(a.exclude_path)}, indent=2))
             last = tmp / "last_message.json"
             rc, err, timed_out = run_codex(a, wt, last)
             diagnostics = err[-STDERR_TAIL:]

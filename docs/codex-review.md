@@ -23,7 +23,7 @@ python3 scripts/agent/codex_review.py \
   --round 1
 ```
 
-Options: `--model`, `--effort`, `--timeout` (default 900, max 1800 s), `--max-diff-bytes` (default 300000), `--codex-bin` (or env `CODEX_BIN`), `--repo`. Exit codes: 0 ok, 2 refused, 3 timeout, 4 codex error or invalid output. Outputs: `review.json` (findings plus run metadata, truncated stderr tail under `diagnostics`) and `review.md` (sanitized, for the PR).
+Options: `--model`, `--effort`, `--timeout` (default 900, max 1800 s), `--max-diff-bytes` (default 300000), `--codex-bin` (or env `CODEX_BIN`), `--repo`, `--exclude-path GLOB` (repeatable). Exit codes: 0 ok, 2 refused, 3 timeout, 4 codex error or invalid output. Outputs: `review.json` (findings plus run metadata, truncated stderr tail under `diagnostics`) and `review.md` (sanitized, for the PR).
 
 ## Safety defaults
 
@@ -32,6 +32,7 @@ Options: `--model`, `--effort`, `--timeout` (default 900, max 1800 s), `--max-di
 - The review packet (`.codex-review/brief.md`, `diff.patch`, `meta.json`) lives only in that temporary worktree.
 - Gates: refuses diffs that touch `recordings/video/`, `recordings/work/`, `team-profile.local.md`, `.private/` or media under `recordings/`; refuses oversized or empty diffs; refuses `--out` inside the repository; head must descend from the merge-base (three-dot diff).
 - Raw codex stderr and session logs never enter `review.md`.
+- `--exclude-path` keeps a file's diff out of the packet while its head version stays readable. Use it when a deletion diff contains material that must not be sent to the reviewer (for example removed personal data), or to keep large generated HTML under the size gate. The reviewer is told not to read earlier versions of excluded paths; this is an instruction, not an enforced control.
 
 ## Bounded loop
 
@@ -50,3 +51,4 @@ gh pr comment N --body-file /path/outside/repo/review-r1/review.md
 - ChatGPT subscription rate limits may cause errors or delays.
 - The read-only sandbox may stop the reviewer running tests; it must say so under limitations.
 - The reviewer sees only the diff and tracked files, and can miss or invent defects. Treat each finding as a claim to verify.
+- **Reads are not sandboxed.** The read-only sandbox blocks writes, not reads: Codex could read files elsewhere on the machine by absolute path, including gitignored private material in the main checkout, and whatever it reads is sent to OpenAI. The detached worktree keeps private files out of the packet; it does not make them unreachable. The prompt confines it to the working directory. Do not run reviews on a machine where that residual risk is unacceptable without a stronger sandbox, such as a separate user account or container.
