@@ -24,7 +24,17 @@
     "metrics.json": "a9032d42fee6fd19c94abe4168816b0f78a57bfbf4ffbb80ae406ec08b6cc3fb"
   },
   "qa": {
-    "browser": "not repeated for this text-only correction edition (layout and scripts unchanged from the previous revised edition)",
+    "browser": "Chrome via Claude in Chrome (lead QA, 10 Dec 2026), built site served locally from this commit's archives",
+    "viewports_css_px": [
+      360,
+      430,
+      1400
+    ],
+    "checked": [
+      "no horizontal page overflow at all three widths",
+      "corrected-edition notice present",
+      "only sub-12px text is SVG chart labels in viewBox units, unchanged from the previous edition"
+    ],
     "delivery": "web-only (PDF generation retired in 33d2ce2)"
   }
 }
