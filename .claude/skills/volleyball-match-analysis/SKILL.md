@@ -19,6 +19,16 @@ Use existing local video parts if supplied. For a requested YouTube download, us
 
 Use ffprobe for each part's duration, resolution and video ID. Generate overview sheets with python3 -I "$SKILL_DIR/scripts/frames.py" VIDEO --every 30 --cols 4 --rows 4 --width 480 --out <work>/overview/<video-id>. Survey all parts, identify set boundaries, missing footage, score overlay changes, camera sides and crop boxes. Confirm HS11 orientation each set; do not assume overlay left/right. Save layout.md privately. Sample about five rallies per camera configuration; determine whether scores, serving team, contact outcome and player identity are separately visible.
 
+### Camera configurations and team-relative orientation
+
+Explicitly distinguish a fixed camera from a **team-following camera**. In the latter configuration, the operator moves to the other end when HS11 changes ends, so HS11 remains the near team and the opponent the far team (as in the Croonenburg recording of 4 December 2026). Confirm this visually from the kit, court and players at each relocation, including a possible deciding-set change of ends; never assume it applies to other recordings. Recheck after interruptions, zooms or significant pans.
+
+For each stable camera segment, record in private layout.md: video_id, time range, set(s), camera configuration, near/far team, confirmed scoreboard left/right mapping, crop boxes, and visibility limits. Track physical court orientation and scoreboard orientation independently: the scoreboard may swap sides even when HS11 remains nearest to the camera. Recalibrate geometry and crops after relocation rather than reuse pixel coordinates blindly.
+
+Use team-relative court zones when describing actions: orient each team's court as viewed by that team facing the net (zones 4/3/2 front left/centre/right; 5/6/1 back left/centre/right). For a view from behind HS11 facing the net, the near team's left/right generally matches image left/right; the far team's left/right is reversed. Verify perspective and landmarks before assigning zones, especially with oblique views. Do not equate image coordinates with court zones or assume rotation/player identity from camera placement. If geometry, contact or identity is unclear, record uncertainty. A team-following view can improve observation of HS11's first contact, defensive positioning and attack approach, but does not establish that individual actions are visible.
+
+Use this mapping consistently when comparing sets and selecting targeted rally windows. Preserve the existing v1 public export schema; the additional calibration and evidence notes stay in the local workspace.
+
 ## 2. Establish score timeline
 
 If a complete scoreboard event history exists, verify match, orientation, resets, corrections, sequence and final scores. Align the events to actual video parts using visible score states. In v1, the export represents only points covered by video, not the entire external event stream. Never insert an unrecorded rally merely to fill a gap. If events are absent (e.g. Croonenburg 4 December 2026), read the video scoreboard instead.
