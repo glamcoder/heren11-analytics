@@ -1,4 +1,10 @@
 {
+  "analytical_eligibility": {
+    "reason": "Legacy contract; observed rates only, subject to coverage limitations",
+    "score_flow": true,
+    "season_rate_aggregation": true,
+    "technical_observations": true
+  },
   "available_at": "2026-12-10T17:38:52+01:00",
   "breakpoint": {
     "attempts": 74,
@@ -20,6 +26,7 @@
     "rate": 1.0,
     "won": 170
   },
+  "eligibility_source": "legacy_default",
   "expected_rallies": 170,
   "home": true,
   "late": {
@@ -1100,11 +1107,12 @@
     "us:transition": 5,
     "us:unknown": 66
   },
+  "rate_scope": "observed_sample",
   "review_scope": {
     "not_reviewed": 141,
     "reviewed": 29
   },
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "score_timestamp_coverage": {
     "attempts": 170,
     "rate": 1.0,
@@ -1187,6 +1195,7 @@
         "them:unknown": 20,
         "us:unknown": 21
       },
+      "rate_scope": "full_set",
       "review_scope": {
         "not_reviewed": 41,
         "reviewed": 5
@@ -2496,6 +2505,7 @@
         "them:unknown": 25,
         "us:unknown": 19
       },
+      "rate_scope": "observed_sample",
       "review_scope": {
         "not_reviewed": 44
       },
@@ -3760,6 +3770,7 @@
         "us:transition": 5,
         "us:unknown": 17
       },
+      "rate_scope": "full_set",
       "review_scope": {
         "not_reviewed": 31,
         "reviewed": 15
@@ -5077,6 +5088,7 @@
         "them:unknown": 17,
         "us:unknown": 9
       },
+      "rate_scope": "observed_sample",
       "review_scope": {
         "not_reviewed": 25,
         "reviewed": 9

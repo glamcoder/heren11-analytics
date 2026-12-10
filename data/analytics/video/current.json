@@ -6,6 +6,12 @@
   },
   "matches": [
     {
+      "analytical_eligibility": {
+        "reason": "Legacy contract; observed rates only, subject to coverage limitations",
+        "score_flow": true,
+        "season_rate_aggregation": true,
+        "technical_observations": true
+      },
       "available_at": "2026-12-10T17:38:52+01:00",
       "breakpoint": {
         "attempts": 76,
@@ -32,6 +38,7 @@
         "rate": 0.14,
         "won": 21
       },
+      "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
         "attempts": 150,
         "rate": 1.0,
@@ -54,6 +61,12 @@
       "warnings": []
     },
     {
+      "analytical_eligibility": {
+        "reason": "Legacy contract; observed rates only, subject to coverage limitations",
+        "score_flow": true,
+        "season_rate_aggregation": true,
+        "technical_observations": true
+      },
       "available_at": "2026-12-10T17:38:52+01:00",
       "breakpoint": {
         "attempts": 74,
@@ -80,6 +93,7 @@
         "rate": 0.1471,
         "won": 25
       },
+      "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
         "attempts": 170,
         "rate": 1.0,
@@ -102,8 +116,9 @@
       "warnings": []
     }
   ],
+  "rate_eligible_matches": 2,
   "reviewed_matches": 2,
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "season_metrics": {
     "2026-27": {
       "breakpoint": {
@@ -116,6 +131,16 @@
         "rate": 0.619,
         "won": 13
       },
+      "contributing_coverage": {
+        "attempts": 351,
+        "rate": 0.9117,
+        "won": 320
+      },
+      "contributing_match_ids": [
+        "2017651",
+        "2017479"
+      ],
+      "excluded_match_ids": [],
       "late": {
         "attempts": 69,
         "rate": 0.5362,

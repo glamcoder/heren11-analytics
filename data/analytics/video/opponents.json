@@ -2,6 +2,12 @@
   "opponents": {
     "Croonenburg HS 2": [
       {
+        "analytical_eligibility": {
+          "reason": "Legacy contract; observed rates only, subject to coverage limitations",
+          "score_flow": true,
+          "season_rate_aggregation": true,
+          "technical_observations": true
+        },
         "available_at": "2026-12-10T17:38:52+01:00",
         "coverage": {
           "attempts": 170,
@@ -1013,11 +1019,18 @@
             "recommendation": "Do not read outcome or phase counts as match totals. Score-flow, side-out and run metrics cover all 170 rallies; technical findings cover only the reviewed sample."
           }
         ],
+        "rate_scope": "observed_sample",
         "season": "2026-27"
       }
     ],
     "vv Jonas HS 4": [
       {
+        "analytical_eligibility": {
+          "reason": "Legacy contract; observed rates only, subject to coverage limitations",
+          "score_flow": true,
+          "season_rate_aggregation": true,
+          "technical_observations": true
+        },
         "available_at": "2026-12-10T17:38:52+01:00",
         "coverage": {
           "attempts": 181,
@@ -1335,9 +1348,10 @@
             "recommendation": "In the rematch, test attacks deep into the opponent's back court and check the result on better footage. This is a scouting hypothesis, not a confirmed weakness."
           }
         ],
+        "rate_scope": "observed_sample",
         "season": "2026-27"
       }
     ]
   },
-  "schema_version": "1.1"
+  "schema_version": "1.2"
 }
