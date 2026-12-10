@@ -14,7 +14,7 @@ file, or put your own `team-profile.md` in the project's working directory (that
   reliable marker: the team the #200 libero plays for is us.
 - **Setter:** **#243**.
 - Our shirt numbers are listed in the table below. Most have three digits, a few have two
-  (#36, #45, #63). Use the table to tell us apart from an opponent who also wears dark shirts.
+  (#36, #63). Use the table to tell us apart from an opponent who also wears dark shirts.
 - Careful: club supporters and substitutes on the sideline often wear the same red/blue club
   kit. Only count the six players (plus libero) on court.
 

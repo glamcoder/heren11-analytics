@@ -54,7 +54,7 @@ class PrivacyCheckTests(unittest.TestCase):
         with d:
             code, out = run(root)
         self.assertEqual(code, 0)
-        self.assertIn("WARNING a.md:2 category=health-keyword", out)
+        self.assertIn("WARNING a.md:2 source=index category=health-keyword", out)
         self.assertNotIn("eblesseerd", out)
 
     def test_binary_and_large_files_skipped(self):
@@ -72,6 +72,56 @@ class PrivacyCheckTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("a.md:2", out)
         self.assertNotIn("a.md:1", out)
+
+    def test_path_hit_detected_and_redacted(self):
+        d, root = make_repo({"Alpha/notes.md": "clean\n", "Alpha_x.md": "clean\n"}, "Alpha\n")
+        with d:
+            code, out = run(root)
+        self.assertEqual(code, 1)
+        self.assertIn("denylist-path", out)
+        self.assertIn("<redacted>/notes.md", out)
+        self.assertNotIn("Alpha", out)
+
+    def test_underscore_and_unicode_normalization(self):
+        import unicodedata
+        nfd = unicodedata.normalize("NFD", "Zo\u00eb")
+        d, root = make_repo({"a.md": "_Alpha_ here\n", "b.md": f"hi {nfd}\n"}, "Alpha\nZo\u00eb\n")
+        with d:
+            code, out = run(root)
+        self.assertEqual(code, 1)
+        self.assertIn("a.md:1", out)
+        self.assertIn("b.md:1", out)
+
+    def test_staged_term_detected_when_worktree_cleaned(self):
+        d, root = make_repo({"a.md": "Alpha\n"}, "Alpha\n")
+        with d:
+            (root / "a.md").write_text("clean\n")
+            code, out = run(root)
+        self.assertEqual(code, 1)
+        self.assertIn("source=index", out)
+        self.assertNotIn("Alpha", out)
+
+    def test_rev_scans_commit(self):
+        d, root = make_repo({"a.md": "Alpha\n"}, "Alpha\n")
+        with d:
+            env = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+            subprocess.run(["git", *env, "commit", "-qm", "x"], cwd=root, check=True)
+            (root / "a.md").write_text("clean\n")
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = cpp.main(["--root", str(root), "--rev", "HEAD"])
+        self.assertEqual(code, 1)
+        self.assertIn("source=HEAD", buf.getvalue())
+
+    def test_large_file_notice_and_count(self):
+        big = b"x " * (cpp.MAX_BYTES // 2 + 10)
+        d, root = make_repo({"big.txt": big}, "Alpha\n")
+        with d:
+            code, out = run(root)
+        self.assertEqual(code, 0)
+        self.assertIn("NOTICE: big.txt", out)
+        self.assertIn("skipped_large=2", out)
 
 
 if __name__ == "__main__":
