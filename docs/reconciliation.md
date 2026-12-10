@@ -24,9 +24,9 @@ A published export is approved against the official set scores in its manifest (
 | `pending_review` | Inputs changed since approval and no approval covers the change. | Not in current aggregates. Last-known-good kept in `quarantine/<id>.json`. Run status `attention`. |
 | `invalid` | The export itself fails validation (hash mismatch, malformed rows). | As `pending_review` if previously published; otherwise rejected as today. |
 
-Reason codes for `pending_review`: `official_changed` (Nevobo set scores differ from the manifest), `official_missing` (match absent or malformed in the feed, including a missing `set_scores` or `url`), `overlay_conflict` (overlay disagrees with Nevobo and the match is rate-eligible with no covering decision), `overlay_identity_mismatch` (teams or date disagree), `overlay_missing` (the manifest links an overlay game but the file is absent; absence never clears a conflict or lifts a restriction).
+Reason codes for `pending_review`: `official_changed` (Nevobo set scores differ from the manifest), `official_missing` (match absent or malformed in the feed, including a missing `set_scores` or `url`), `overlay_conflict` (overlay disagrees with Nevobo and the match is rate-eligible with no covering decision), `overlay_identity_mismatch` (teams or date disagree), `overlay_malformed` (overlay set scores are not integer pairs in 0..99, so no comparison is made), `decision_stale` (the manifest carries a decision whose `overlay_sha256` differs from the current overlay file, even if the overlay now agrees; a human must update or remove the decision), `overlay_missing` (the manifest links an overlay game but the file is absent; absence never clears a conflict or lifts a restriction).
 
-Reason codes for `invalid`: `export_invalid` (the export fails validation, a decision entry is malformed, the manifest is withdrawn or the match ID is duplicated; the message is kept in `detail`) and `export_removed` (a previously published or quarantined match no longer has a manifest directory). Only `pending_review` states, and `invalid` states of matches that have a previous published output, are listed in `blocking`; a never-published invalid export is only listed under `rejected` in `coverage.json`.
+Reason codes for `invalid`: `quarantine_unreadable` (a quarantine file for the match was unreadable; see Outputs), `export_invalid` (the export fails validation, a decision entry is malformed, the manifest is withdrawn or the match ID is duplicated; the message is kept in `detail`) and `export_removed` (a previously published or quarantined match no longer has a manifest directory). Only `pending_review` states, and `invalid` states of matches that have a previous published output, are listed in `blocking`; a never-published invalid export is only listed under `rejected` in `coverage.json`.
 
 A disagreement never silently flips eligibility. Before v1 of this document, an overlay conflict forced `season_rate_aggregation=false` without review, and an official correction deleted the published file. Both are now explicit `pending_review` states.
 
@@ -48,7 +48,7 @@ The overlay may append unplayed sets as `[0,0]`. Trailing `[0,0]` sets beyond th
      "decision": "restrict_rates", "reason": "<why>"}
   ]
   ```
-  `decision` is `restrict_rates` (eligibility forced off, as before) or `retain_eligibility`. `retain_eligibility` must justify why the recording, not the overlay, is reliable for the disputed sets (ADR 0001: disputed metrics need explicit justification). A decision applies only while all three bindings match the current inputs: the overlay file hash, the manifest's `sha256["rallies.csv"]` and the current official set scores. A change to any of them leaves the conflict uncovered (`pending_review/overlay_conflict`) and requires a new review. A decision entry must have exactly the keys shown; anything else makes the export `invalid`.
+  `decision` is `restrict_rates` (eligibility forced off, as before) or `retain_eligibility`. `retain_eligibility` must justify why the recording, not the overlay, is reliable for the disputed sets (ADR 0001: disputed metrics need explicit justification). A decision applies only while all three bindings match the current inputs: the overlay file hash, the manifest's `sha256["rallies.csv"]` and the current official set scores. A change to any of them leaves the conflict uncovered (`pending_review/overlay_conflict`) and requires a new review. A decision entry must have exactly the keys shown; anything else makes the export `invalid`. The `reason` is human-written, lives only in the manifest and must be public-scope with no personal data. Outputs never copy it: `decision_applied` is `{decision, overlay_sha256, reason_sha256}` and the eligibility reason and warnings use fixed strings.
 - Manifests that already declare `season_rate_aggregation=false` cover overlay conflicts (existing restricted matches stay `verified`).
 
 ## Outputs (`data/analytics/video/`)
@@ -58,7 +58,10 @@ The overlay may append unplayed sets as `[0,0]`. Trailing `[0,0]` sets beyond th
 - `coverage.json`/`current.json` quarantine fields: `quarantined_match_ids` (sorted) and `quarantined_reasons` (id to reason codes).
 - Published values are shape-validated: scores must be lists of integer pairs, hashes 64 hex characters, overlay IDs positive integers. Anything else is emitted as `null` with a fixed code in `input_flags` (`approved_scores_malformed`, `overlay_id_malformed`, `official_unavailable`, `overlay_malformed`). `detail` is only ever one of this pipeline's own fixed messages or `Malformed export (<ExceptionType>)`; manifest, CSV and overlay content is never copied into it.
 - A feed row that cannot be read is skipped in `coverage.json`, counted in `reconciliation.json` `warnings` (`official_rows_malformed: N`) and never stops the build; every `official_missing` is still reported per match.
-- Unreadable quarantine files are renamed to `quarantine/<id>.unreadable.json` (kept as history). If that name is already taken, the run keeps the current `matches/<id>.json`, writes nothing for the match and lists `<id>:quarantine_unreadable` in `blocking`.
+- Unreadable quarantine files are renamed to `quarantine/<id>.unreadable.json` (kept as history), the match is quarantined normally from its current `matches/<id>.json`, and from then on the match is held as `invalid/quarantine_unreadable` (excluded from aggregates, listed in `blocking`) for as long as an `.unreadable.json` file exists for it. A human resolves it by inspecting and removing that file. If the aside name is already taken, the run keeps the current `matches/<id>.json` untouched, writes nothing for the match, excludes it from all aggregates and blocks the same way.
+- Each input (manifest, `rallies.csv`, `observations.json`, overlay file) is read once per run; hashes and parsed content come from the same bytes.
+- `--check <dir>` prints the validated export with a `reconciliation` block (`state`, `reasons`). If the state is not `verified` it also sets `effective_rate_eligibility: false`, moves rates to `observed_subset_rates` as for restricted matches and exits 3, so a held match is never mistaken for a verified one. An unreadable feed makes `--check` fail.
+- If `data/normalized.json` is missing or unreadable, or has no `results` list, every match becomes `official_missing`, `reconciliation.json` is still written with status `attention` and the blocking code `feed_unreadable`, `RECONCILIATION_CHECK` is printed, and the process exits 1 (also without `--strict`) so a workflow fails before committing anything while the status stays visible in the log. Feed rows without valid `set_scores` are skipped from `coverage.json` and counted in `official_rows_malformed`.
 - `reconciliation.json`: per-match state, reason codes, approved and current official scores, overlay hash and notes; top-level `status` (`ok` | `attention`) and `blocking` reason list. Deterministic: no wall-clock timestamps, so reruns are byte-identical.
 - `current.json` and `coverage.json`: aggregates from verified matches only; list `quarantined_match_ids` with reasons.
 
@@ -94,3 +97,13 @@ Revert the commit that introduced this behaviour. `quarantine/*.json` files are 
 | `export_invalid` | Read `detail` and run `--check <dir>`. | Fix the export and hashes, then re-approve. |
 | `export_removed` | Was the export deleted on purpose? | Restore the export directory; otherwise keep the quarantine file as history. |
 | `quarantine_unreadable` | Inspect `quarantine/<id>.json` and `quarantine/<id>.unreadable.json`. | Move one aside by hand; the next run then proceeds. |
+
+## Source snapshot availability
+
+No input snapshots are stored by this pipeline. The time at which a committed input became available is the commit time of the input file at the analytics revision:
+
+```
+git log -1 --format=%cI <analytics-rev> -- <input-path>
+```
+
+for `data/normalized.json`, `data/overlay/game-<id>.json` and `recordings/matches/<season>/<id>/*`. The sync commits changed inputs atomically with the outputs computed from them (issue #7), so the inputs at a revision are exactly those the outputs at that revision were computed from. `official_record_sha256` and `overlay_sha256` identify them. Feed and overlay fetch times are carried by the readiness checks (issue #7), not by these outputs.

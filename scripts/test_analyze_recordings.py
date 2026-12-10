@@ -407,7 +407,7 @@ class ReconciliationTests(unittest.TestCase):
     def test_decision_with_stale_hash_stays_pending(self):
         self.conflict_2017479(); self.decide("retain_eligibility", sha="0"*64)
         self.run_build()
-        self.assertEqual(self.rec("2017479")["reasons"], ["overlay_conflict"])
+        self.assertEqual(self.rec("2017479")["reasons"], ["decision_stale", "overlay_conflict"])
         self.assertEqual(self.rec("2017479")["state"], "pending_review")
         self.assertTrue((self.out/"quarantine"/"2017479.json").exists())
 
@@ -571,6 +571,135 @@ class ReconciliationTests(unittest.TestCase):
         want = hashlib.sha256(json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
         self.assertEqual(self.rec("2017479")["official_record_sha256"], want)
         self.assertEqual(self.load("matches/2017479.json")["inputs"]["official_record_sha256"], want)
+
+    def test_overlay_only_update_cannot_lift_a_prior_decision(self):
+        original = self.overlay_file(16).read_bytes()
+        self.conflict_2017479(); self.decide("restrict_rates")
+        self.run_build()
+        restricted = (self.out/"matches"/"2017479.json").read_bytes()
+        self.assertEqual(self.rec("2017479")["state"], "verified")
+        self.overlay_file(16).write_bytes(original)  # overlay now agrees again
+        res = self.run_build()
+        r = self.rec("2017479")
+        self.assertEqual((r["state"], r["reasons"]), ("pending_review", ["decision_stale"]))
+        self.assertEqual(res["blocking"], ["2017479:decision_stale"])
+        q = self.load("quarantine/2017479.json")
+        self.assertEqual(q["last_known_good_sha256"], hashlib.sha256(restricted).hexdigest())
+        self.assertFalse((self.out/"matches"/"2017479.json").exists())
+
+    def test_malformed_overlay_scores_are_pending(self):
+        for bad in ([[25.0, 20.0]], [[False, False]], [["25", "20"]], [[25, 20, 1]]):
+            with self.subTest(bad=bad):
+                def f(g): g["sets"][0]["score"] = bad[0]
+                self.edit_overlay(16, f)
+                self.run_build()
+                self.assertEqual(self.rec("2017479")["state"], "pending_review")
+                self.assertEqual(self.rec("2017479")["reasons"], ["overlay_malformed"])
+                self.overlay_file(16).write_bytes((FIXTURE/"overlay"/"game-16.json").read_bytes())
+                self.run_build()
+                self.assertEqual(self.snapshot(), self.base)
+
+    def run_cli(self, *extra, data=None):
+        if data is None:
+            data = self.dir/"data.json"
+            data.write_text(json.dumps(self.data))
+        cmd = [sys.executable, str(REPO/"scripts"/"analyze_recordings.py"), "--data", str(data),
+               "--overlay", str(self.dir/"overlay")] + list(extra)
+        return subprocess.run(cmd, capture_output=True, text=True)
+
+    def test_check_mode_never_presents_pending_match_as_verified(self):
+        folder = next((self.dir/"matches").glob("*/2017479"))
+        ok = self.run_cli("--check", str(folder))
+        self.assertEqual(ok.returncode, 0)
+        self.assertEqual(json.loads(ok.stdout)["reconciliation"], {"reasons": [], "state": "verified"})
+        self.conflict_2017479()
+        bad = self.run_cli("--check", str(folder))
+        self.assertEqual(bad.returncode, 3)
+        out = json.loads(bad.stdout)
+        self.assertEqual(out["reconciliation"], {"reasons": ["overlay_conflict"], "state": "pending_review"})
+        self.assertIs(out["effective_rate_eligibility"], False)
+        self.assertIsNone(out["sideout"])
+        self.assertIn("sideout", out["observed_subset_rates"])
+        self.assertEqual(out["rate_scope"], "restricted_sample")
+        self.overlay_file(16).unlink()
+        gone = self.run_cli("--check", str(folder))
+        self.assertEqual(gone.returncode, 3)
+        self.assertEqual(json.loads(gone.stdout)["reconciliation"]["reasons"], ["overlay_missing"])
+
+    def test_decision_reason_text_stays_out_of_outputs(self):
+        marker = "REASON-TEXT-MARKER"
+        self.conflict_2017479(); self.decide("restrict_rates", reason=marker)
+        self.run_build()
+        applied = self.rec("2017479")["decision_applied"]
+        self.assertEqual(set(applied), {"decision", "overlay_sha256", "reason_sha256"})
+        self.assertEqual(applied["reason_sha256"], hashlib.sha256(marker.encode()).hexdigest())
+        for rel, raw in self.snapshot().items(): self.assertNotIn(marker.encode(), raw, rel)
+
+    def test_unreadable_quarantine_keeps_match_held_until_resolved(self):
+        self.correct_official("2017464")
+        self.run_build()
+        (self.out/"quarantine"/"2017464.json").write_text("{bad", encoding="utf-8")
+        res = self.run_build()
+        self.assertTrue((self.out/"quarantine"/"2017464.unreadable.json").exists())
+        self.assertIn("2017464:quarantine_unreadable", res["blocking"])
+        # Even after the official data is corrected back, the match stays held while the aside file exists.
+        self.data = json.loads((FIXTURE/"normalized.json").read_text(encoding="utf-8"))
+        res = self.run_build()
+        r = self.rec("2017464")
+        self.assertEqual((r["state"], r["reasons"]), ("invalid", ["quarantine_unreadable"]))
+        self.assertEqual(res["status"], "attention")
+        self.assertNotIn("2017464", [m["match_id"] for m in self.load("current.json")["matches"]])
+        # A human removes the aside file: the match verifies again.
+        (self.out/"quarantine"/"2017464.unreadable.json").unlink()
+        self.run_build()
+        self.assertEqual(self.rec("2017464")["state"], "verified")
+
+    def test_aside_name_taken_excludes_match_from_outputs(self):
+        (self.out/"quarantine").mkdir()
+        (self.out/"quarantine"/"2017464.json").write_text("{bad", encoding="utf-8")
+        (self.out/"quarantine"/"2017464.unreadable.json").write_text("older", encoding="utf-8")
+        res = self.run_build()
+        r = self.rec("2017464")
+        self.assertEqual((r["state"], r["reasons"]), ("invalid", ["quarantine_unreadable"]))
+        self.assertNotIn("2017464", [m["match_id"] for m in self.load("current.json")["matches"]])
+        self.assertNotIn("2017464", self.load("current.json")["season_metrics"]["2026-27"]["excluded_match_ids"])
+        self.assertEqual((self.out/"quarantine"/"2017464.json").read_text(encoding="utf-8"), "{bad")
+        self.assertEqual((self.out/"matches"/"2017464.json").read_bytes(), self.base["matches/2017464.json"])
+        self.assertEqual(res["status"], "attention")
+
+    def test_unreadable_feed_still_publishes_status(self):
+        for content in (None, "{not json", "[]"):
+            with self.subTest(content=content):
+                data = self.dir/"bad.json"
+                if content is None:
+                    data.unlink(missing_ok=True)
+                else:
+                    data.write_text(content)
+                res = self.run_cli("--root", str(self.dir/"matches"), "--out", str(self.out), data=data)
+                self.assertEqual(res.returncode, 1)
+                self.assertIn("RECONCILIATION_CHECK", res.stdout)
+                rec = self.load("reconciliation.json")
+                self.assertEqual(rec["status"], "attention")
+                self.assertIn("feed_unreadable", rec["blocking"])
+                self.assertEqual({m["reasons"][0] for m in rec["matches"]}, {"official_missing"})
+                self.assertEqual(len(list((self.out/"quarantine").glob("*.json"))), 4)
+                # Restore for the next sub-case.
+                (self.dir/"data.json").write_text(json.dumps(self.data))
+                good = self.run_cli("--root", str(self.dir/"matches"), "--out", str(self.out))
+                self.assertEqual(good.returncode, 0)
+                self.assertEqual(self.snapshot(), self.base)
+
+    def test_scoreless_feed_rows_are_skipped_and_counted(self):
+        for m in self.data["results"]:
+            if m["url"].endswith("2017651"): m["set_scores"] = []
+        self.data["results"].append({"url": "https://api.nevobo.nl/permalink/wedstrijd/42", "home": TEAM_NAME,
+                                     "away": "x", "date": "2026-12-01T20:00:00+01:00"})
+        self.run_build()
+        listed = [m["match_id"] for m in self.load("coverage.json")["matches"]]
+        self.assertNotIn("2017651", listed)
+        self.assertNotIn("42", listed)
+        self.assertEqual(self.load("reconciliation.json")["warnings"], ["official_rows_malformed: 2"])
+        self.assertEqual(self.rec("2017651")["reasons"], ["official_missing"])
 
     def test_unaffected_matches_and_restricted_states_stay_identical(self):
         self.conflict_2017479()
