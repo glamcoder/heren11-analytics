@@ -2,7 +2,11 @@ name: Sync Nevobo
 on:
   workflow_dispatch:
   schedule:
+    # Scheduled runs are routinely delayed by hours; extra Monday slots give the weekly report several chances.
     - cron: '10 0 * * *'
+    - cron: '17 3 * * 1'
+    - cron: '17 5 * * 1'
+    - cron: '17 7 * * 1'
 permissions:
   contents: write
 concurrency:
@@ -11,34 +15,59 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Test synchronization invariants
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - name: Fetch and validate RSS
-        run: python3 scripts/sync.py
-      - name: Commit snapshot
+      - name: Fetch and validate sources
+        run: |
+          python3 scripts/sync.py
+          echo "FETCHED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
+      - name: Calculate league analytics
+        run: python3 scripts/analyze.py
+      - name: Reconcile recording analytics
+        run: python3 scripts/analyze_recordings.py
+      - name: Check Monday readiness
+        run: |
+          # Readiness is a status, not a publication gate: exit 1 (not ready) is published; crashes fail the job.
+          rc=0
+          python3 scripts/readiness.py --fetched-at "$FETCHED_AT" | tee "$RUNNER_TEMP/readiness.txt" || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+      - name: Keep fetched inputs as run artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-inputs-${{ github.run_id }}
+          path: |
+            raw
+            data/overlay
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Publish one atomic commit
+        env:
+          PUBLISH_MESSAGE: Sync Nevobo data and analytics
+          PUBLISH_ADD_PATHS: raw data
+          PUBLISH_INPUT_PATHS: >-
+            raw data/overlay data/metadata.json data/normalized.json data/standings.json
+            data/results.json data/fixtures.json data/hs11-results.json data/hs11-fixtures.json
+          PUBLISH_RECOMPUTE_CMD: >-
+            python3 scripts/analyze.py && python3 scripts/analyze_recordings.py &&
+            { python3 scripts/readiness.py --fetched-at "$FETCHED_AT" || [ $? -eq 1 ]; }
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add raw data
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Sync Nevobo competition data"
-          git push
-      - name: Calculate deterministic analytics
-        run: python3 scripts/analyze.py
-      - name: Commit analytics
+          bash scripts/publish_sync.sh
+      - name: Summarize readiness
+        if: always()
         run: |
-          git add data/analytics
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Update deterministic competition analytics"
-          git push
-      - name: Reconcile recording analytics after official sync
-        run: python3 scripts/analyze_recordings.py
-      - name: Commit recording analytics
-        run: |
-          git add data/analytics/video
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Reconcile recording analytics"
-          git push
+          {
+            echo "### Sync result: ${{ job.status }}"
+            if [ -f "$RUNNER_TEMP/readiness.txt" ]; then
+              echo '```'; cat "$RUNNER_TEMP/readiness.txt"; echo '```'
+            else
+              echo "Readiness was not computed (an earlier step failed; nothing was committed)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
