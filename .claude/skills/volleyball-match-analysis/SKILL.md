@@ -1,87 +1,49 @@
 ---
 name: volleyball-match-analysis
-description: Analyse a full volleyball match video (YouTube link or local file) like a professional coach. Covers highlights, individual and team errors, opponent threats, MVP, and next-training plan, built from a rally-by-rally log that uses the on-screen score. Use when the user shares a match video or link and asks for a game analysis, review, stats, highlights or MVP.
+description: Analyse volleyball match video from local file(s) or YouTube; produce a private evidence-backed coaching report and validated team-level recording analytics export.
 ---
 
-# Volleyball match analysis
+# Volleyball match analysis — v1 pilot
 
-You are the team's coach reviewing match video. You produce a report the team can act on: what went well, what went wrong (individual, team, opponent), the MVP, and what to train next. Every claim must rest on something you saw, with a timestamp and score.
+Act as a constructive volleyball coach. Separate observations, hypotheses and recommendations. Never invent a score, player, action, rotation or technical cause. Use actual timestamps and scores for findings. Read the repository's docs/recording-data-contract.md first; it is authoritative for the export.
 
-Tools needed: `ffmpeg`/`ffprobe`, `python3` (stdlib only), and an image-capable model that can view the JPG sheets the scripts produce. `youtubedr` is needed only for downloading.
+## 0. Match identity and privacy
 
-`SKILL_DIR` below means the folder that holds this file. Run scripts as `python3 -I "$SKILL_DIR/scripts/<script>.py" …` (each prints `--help`).
+Work from repository root. Read team-profile.md (or local private profile if supplied), data/normalized.json and the matching data/overlay/game-*.json. Confirm the exact Nevobo match ID, local date, team orientation and official set scores; never join solely by opponent. Use the actual roster for that match; a libero shirt number may represent different people. Check official and overlay identity and discrepancies. Official result is Nevobo, not a tally of partial footage.
 
-## 0. Load the team profile
-Read `./team-profile.md` in the working directory if it exists, otherwise `$SKILL_DIR/team-profile.md`. It gives the team name, uniform, and the shirt numbers that identify us (libero, setter). Use only that file to recognise "us". If it is missing or still blank, ask the user for team name, shirt colours and two key shirt numbers before going on.
+The repository is public. Work in recordings/work/<nevobo-id>/, use recordings/video/ for source files, keep images, detailed player data, original filenames, video URLs and the coach report local. Only a human-approved anonymized export may enter recordings/matches/<season>/<nevobo-id>/. Do not commit or push without explicit user review.
 
-## 1. Get the video
-- If the user gave a local file, or one is already in `./recordings/video/` and matches the match, use it.
-- Otherwise run `bash "$SKILL_DIR/scripts/fetch_video.sh" "<URL>" ./video hd1080` (this wraps `youtubedr download -d ./video -q hd1080 <URL>`).
-- **If it fails (exit code 2 or 3, usually HTTP 403), stop and ask the human** to download the video manually into `./video/`. Wait for their confirmation. Do not try other downloaders or workarounds unless they ask.
-- A file that is still being copied keeps growing. Wait until its size is stable before you start.
+## 1. Acquire and survey
 
-Create a work folder `./recordings/analysis/<match-slug>/` (e.g. `2026-11-05_spaarnestad-hs11_vs_de-where-hs3`). Keep all sheets, the rally log and stats there.
+Use existing local video parts if supplied. For a requested YouTube download, use bash "$SKILL_DIR/scripts/fetch_video.sh" "<URL>" ./recordings/video hd1080 (SKILL_DIR is this skill directory); if tool missing/download fails, ask user to download manually, do not bypass restrictions. Wait for a stable file size before analysing.
 
-## 2. Survey the whole match
-1. `ffprobe` for duration and resolution.
-2. Overview sheets: `frames.py VIDEO --every 30 --cols 4 --rows 4 --width 480 --out <work>/overview`. View them all. Note:
-   - where the **scoreboard** is (overlay, physical board in the hall, or none);
-   - set boundaries, breaks, time-outs, warm-up before the match and dead time after it;
-   - **camera changes**: the angle can change between sets, and the overlay can move or swap sides;
-   - which team is us. Look for the libero's and setter's numbers from the profile, the kit, and the team name on the overlay. Teams **change ends every set**, and overlays often swap left and right too. Re-check every set and never assume by position.
-3. For each set, pull one full-resolution frame (`frames.py … --start T --end T+1 --cols 1 --rows 1 --width 1920`) and record pixel boxes (x:y:w:h) for:
-   - each team's **points digits**;
-   - the **court area** for later crops. Leave out the ceiling and the crowd: the court is often only the bottom 50–60% of the frame.
-   Write them to `<work>/layout.md` along with which side is us.
+Use ffprobe for each part's duration, resolution and video ID. Generate overview sheets with python3 -I "$SKILL_DIR/scripts/frames.py" VIDEO --every 30 --cols 4 --rows 4 --width 480 --out <work>/overview/<video-id>. Survey all parts, identify set boundaries, missing footage, score overlay changes, camera sides and crop boxes. Confirm HS11 orientation each set; do not assume overlay left/right. Save layout.md privately. Sample about five rallies per camera configuration; determine whether scores, serving team, contact outcome and player identity are separately visible.
 
-## 3. Build the score timeline (rally index)
-**With a score overlay or a readable scoreboard:**
-`score_changes.py VIDEO --start <set start> --end <set end> --crop <our digits> --crop <their digits> --board-crop <whole board> --out <work>/score/set<N>`
-Run it once per set if the layout changes between sets, or once for the whole match if it stays the same. View the `board_*.jpg` sheets and write down the score at every change.
+## 2. Establish score timeline
 
-Sanity rules:
-- **Count check first.** A set has at least 25 + the loser's points as changes (15 + … in set 5). If a set shows far fewer changes, your digit boxes are off for that set. Overlays can move or resize between sets even when they look the same in small thumbnails. Re-measure on a full-resolution frame from that set and re-run for it.
-- A real point changes **one** team's score by **+1**. Anything else (a jump, a decrease, both changing) is the scorer correcting a mistake or a pop-up card. Resolve it by the final state and by the next changes. A set must end at 25 (15 in set 5) with a 2-point lead.
-- The overlay is updated by a person. The rally usually ended **1–10 s before** the change. The next rally's serve is usually 10–25 s after the previous point.
-- Set-summary cards between sets confirm final set scores. Use them to check your timeline.
+If a complete scoreboard event history exists, verify match, orientation, resets, corrections, sequence and final scores. Align the events to actual video parts using visible score states. In v1, the export represents only points covered by video, not the entire external event stream. Never insert an unrecorded rally merely to fill a gap. If events are absent (e.g. Croonenburg 4 December 2026), read the video scoreboard instead.
 
-**Without a scoreboard:** run `whistles.py VIDEO --out <work>/audio` for candidate rally boundaries. Then work out each rally's winner from the video: the team that serves next won the point. Keep your own running score and confirm it at set ends (players' celebrations, ends changing). Lower your confidence and say so in the report.
+Use python3 -I "$SKILL_DIR/scripts/score_changes.py" VIDEO --start T --end T --crop <our digits> --crop <their digits> --board-crop <board> --out <work>/score/<video-id>/set<N> for each stable layout. Inspect sheets to read real score transitions. A scored point increments one side by one; distinguish correction, replay, sponsor card and gap. Official score totals determine expected points, including deuce (target 25 or 15, with two-point margin). If no usable board, use whistles.py as hints and inspect visual evidence; uncertain points remain private until resolved.
 
-The result is a list of rallies: `(set, rally, approx t_serve, approx t_end, score after)`.
+For every scored point that can be reconciled, record absolute rally index (sum of post-rally score), before/after score, video_id, video-relative times (blank when unavailable), winner, serving and serving source. Infer serving only from the previous contiguous scored point; never across a gap or at initial serve. Preserve unrecorded intervals, do not invent outcomes. Partial first/last rally may be logged if score transition is known, but must be marked partial or score_only; no fabricated durations.
 
-## 4. Analyse every rally
-For each rally window (from about 2 s before the serve to about 2 s after the ball is dead):
-- Overview pass: `frames.py VIDEO --start <t_serve-2> --end <t_end+2> --fps 2 --crop <court> --width 960 --cols 3 --rows 3 --out <work>/rallies/s<N>r<M>`.
-- Zoom pass when the outcome or the player is unclear: a tight `--crop` around the action, at `--fps 4–6` with large tiles, to read shirt numbers and see contacts.
-- Decide: who served, how the rally ended (outcome codes in `references/rally-log.md`), which of our players scored or erred, and notable contributions (tags).
-- **Append the row to `<work>/rallies.csv` right away.** Write the file at least after every set, so you can resume after an interruption. If `rallies.csv` exists when you start, continue from where it stops.
+## 3. Observe actions adaptively
 
-Rules for accuracy:
-- Never guess a shirt number. Leave `player` empty and set `confidence` to `low` or `med` instead. Name only players whose number you read at least once in the rally.
-- The score timeline decides who won each rally. If what you see disagrees with the score, look again before writing.
-- Mark `highlight=1` for great rallies, turning points, set points and good teaching clips.
-- Watch for patterns across rallies: rotations that keep losing, one receiver being targeted, the setter's distribution, recurring opponent plays. Note them in `notes`.
+Use frames.py for rally windows, typically 2 fps overview and 4–6 fps zoom on uncertain visible endings. Reassess visibility after camera changes. Where contacts are unreadable, log score-only observations with outcome=unknown and avoid spending time on useless zoom passes. For higher quality footage, inspect point-ending actions and optionally retain detailed contacts/rotations privately. The public v1 CSV contains team-level data only. Do not infer shirt numbers or player roles from ambiguous imagery. Do not force MVP. Unknown action is not a fault.
 
-**Check visibility early.** After about 5 rallies, judge whether endings and shirt numbers are visible at all.
-A low corner camera often hides the net and the far court. If they are not visible, stop spending zoom passes on every rally. Log the winner from the score with `outcome=unknown`. Focus on what is reliable: runs, side-out/break-point by phase, time-outs, long rallies. In the report, say so plainly and recommend a better camera position.
+Use Python csv.DictWriter with the exact FIELDS from scripts/analyze_recordings.py. Write private rows incrementally, resume by (set, absolute rally), merge parallel subagent output deterministically and validate ordering and duplicates. Keep local evidence references for audit.
 
-Budget: a match is 150–250 rallies. Every rally gets at least the overview pass. Spend the zoom
-passes on point-ending actions, runs of 3+ points, set ends (20+), and highlights. If your
-environment supports parallel subagents, you may give each set to its own agent. Give each one
-the profile, `layout.md`, that set's score timeline and the rally-log schema, and have each write
-`rallies_set<N>.csv`. Then merge the files in order. Check a sample of their rows yourself.
+## 4. Validate and report
 
-## 5. Compute stats
-`python3 -I "$SKILL_DIR/scripts/match_stats.py" <work>/rallies.csv > <work>/stats.md`
-If there are warnings at the top, fix the log and run it again, or explain the warnings in the report. Final set scores must match the scoreboard and set-summary cards.
+Write recordings/work/<id>/export/{manifest.json,rallies.csv,observations.json} exactly per docs/recording-data-contract.md. Manifest records actual available_at with timezone, final official scores, video IDs/durations and SHA-256 of exact file bytes; status finalized, approved_for_publication false until human approval. Observations must reference real logged rally IDs, contain anonymized team-level findings, confidence and recommendations. Empty observations are acceptable.
 
-## 6. Write the coach's report
-Follow `references/coaching-framework.md` for what to judge and how to choose the MVP, and
-`references/report-template.md` for the structure. Save it to
-`./recordings/reports/<match-slug>.md`, or the folder named in the team profile. Rules:
-- Write it the way a coach talks to the team: direct, specific, constructive Describe error patterns, don't blame. Give praise backed by evidence.
-- Every highlight, problem and MVP argument cites timestamps (h:mm:ss) and scores.
-- Put the biggest point-losers first. Training suggestions must link to problems found.
-- Say what you could not see (camera angle, players hidden, numbers you could not read).
+Run from repository root:
+    python3 scripts/analyze_recordings.py --check recordings/work/<id>/export > recordings/work/<id>/stats.json
 
-Finish by giving the user a short summary in chat: result, MVP, top 3 strengths, top 3 fixes, and the report path.
+Fix validation errors before delivering; explain remaining overlay warnings, recording gaps, inferred serving and outcome-confidence limitations. Use validated JSON rather than the legacy match_stats.py (which assumes complete sets and is not compatible with v1). The old references/rally-log.md describes legacy data only; the new contract supersedes it. The coaching framework and report template remain qualitative guides, not mandatory metric requirements. No efficiency metric without an attempt denominator. No causal inference from score patterns alone.
+
+Write private work/<id>/report.md: official result, observed coverage, match flow, strengths, evidence-based technical problems, opponent scouting, training priorities and timestamped clips. Cite video_id, time, set and score. Make a player assessment or MVP only if evidence is sufficient, otherwise explicitly abstain. Describe incomplete recordings, low confidence and hypotheses. Give the user a concise summary, paths and validation results.
+
+## 5. Optional publication after explicit approval
+
+Review the three export files for personal data and actual video evidence. Human must approve public team-level export; then set approved_for_publication true, revalidate, copy to recordings/matches/<season>/<id>/, and commit all three files together. No video, images, local roster details, private report, generated JSON or PDF in the commit. The Analyze recordings workflow builds deterministic aggregates; weekly briefing reads the published data. Do not overwrite any historical weekly report.

@@ -34,3 +34,11 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Update deterministic competition analytics"
           git push
+      - name: Reconcile recording analytics after official sync
+        run: python3 scripts/analyze_recordings.py
+      - name: Commit recording analytics
+        run: |
+          git add data/analytics/video
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Reconcile recording analytics"
+          git push

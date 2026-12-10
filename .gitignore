@@ -5,3 +5,8 @@
 
 # raw videos
 recordings/video/
+
+# local video-analysis workspace and generated cache
+recordings/work/
+__pycache__/
+*.py[cod]
