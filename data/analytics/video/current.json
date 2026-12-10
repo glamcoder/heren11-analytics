@@ -1,11 +1,84 @@
 {
   "coverage": {
-    "attempts": 0,
-    "rate": null,
-    "won": 0
+    "attempts": 170,
+    "rate": 1.0,
+    "won": 170
   },
-  "matches": [],
-  "reviewed_matches": 0,
+  "matches": [
+    {
+      "available_at": "2026-12-10T16:42:14+01:00",
+      "breakpoint": {
+        "attempts": 74,
+        "rate": 0.3649,
+        "won": 27
+      },
+      "classified_outcomes": {
+        "attempts": 170,
+        "rate": 0.0529,
+        "won": 9
+      },
+      "coverage": {
+        "attempts": 170,
+        "rate": 1.0,
+        "won": 170
+      },
+      "expected_rallies": 170,
+      "logged_rallies": 170,
+      "match_date": "2026-12-04",
+      "match_id": "2017479",
+      "opponent": "Croonenburg HS 2",
+      "season": "2026-27",
+      "sideout": {
+        "attempts": 94,
+        "rate": 0.4894,
+        "won": 46
+      },
+      "warnings": []
+    }
+  ],
+  "reviewed_matches": 1,
   "schema_version": "1.0",
-  "season_metrics": {}
+  "season_metrics": {
+    "2026-27": {
+      "breakpoint": {
+        "attempts": 74,
+        "rate": 0.3649,
+        "won": 27
+      },
+      "close_late": {
+        "attempts": 2,
+        "rate": 0.5,
+        "won": 1
+      },
+      "late": {
+        "attempts": 40,
+        "rate": 0.45,
+        "won": 18
+      },
+      "next_sideout_after_lost_serve": {
+        "attempts": 44,
+        "rate": 0.4773,
+        "won": 21
+      },
+      "outcome_confidence": {
+        "low": 5,
+        "medium": 4,
+        "unknown": 161
+      },
+      "outcomes": {
+        "them:ace": 2,
+        "them:block": 3,
+        "them:reception_error": 1,
+        "them:serve_error": 2,
+        "them:unknown": 88,
+        "us:kill": 1,
+        "us:unknown": 73
+      },
+      "sideout": {
+        "attempts": 94,
+        "rate": 0.4894,
+        "won": 46
+      }
+    }
+  }
 }
