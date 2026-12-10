@@ -27,17 +27,35 @@
       "match_date": "2026-12-04",
       "match_id": "2017479",
       "opponent": "Croonenburg HS 2",
+      "phase_classified": {
+        "attempts": 170,
+        "rate": 0.0,
+        "won": 0
+      },
+      "score_timestamp_coverage": {
+        "attempts": 170,
+        "rate": 0.0,
+        "won": 0
+      },
       "season": "2026-27",
       "sideout": {
         "attempts": 94,
         "rate": 0.4894,
         "won": 46
       },
+      "technical_review": {
+        "classified": 9,
+        "logged": 170,
+        "not_reviewed": 141,
+        "reviewed": 29,
+        "unclassified": 20,
+        "unknown": 0
+      },
       "warnings": []
     }
   ],
   "reviewed_matches": 1,
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "season_metrics": {
     "2026-27": {
       "breakpoint": {
@@ -74,6 +92,18 @@
         "us:kill": 1,
         "us:unknown": 73
       },
+      "phase_confidence": {
+        "unknown": 170
+      },
+      "rally_phases": {
+        "them:unknown": 96,
+        "us:unknown": 74
+      },
+      "review_scope": {
+        "not_reviewed": 141,
+        "reviewed": 29
+      },
+      "score_update_timestamps": 0,
       "sideout": {
         "attempts": 94,
         "rate": 0.4894,
