@@ -1,10 +1,106 @@
 {
   "coverage": {
-    "attempts": 351,
-    "rate": 0.9117,
-    "won": 320
+    "attempts": 721,
+    "rate": 0.7018,
+    "won": 506
   },
   "matches": [
+    {
+      "analytical_eligibility": {
+        "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict",
+        "score_flow": true,
+        "season_rate_aggregation": false,
+        "technical_observations": true
+      },
+      "available_at": "2026-12-10T18:14:58+01:00",
+      "breakpoint": null,
+      "classified_outcomes": {
+        "attempts": 41,
+        "rate": 0.2195,
+        "won": 9
+      },
+      "coverage": {
+        "attempts": 193,
+        "rate": 0.2124,
+        "won": 41
+      },
+      "expected_rallies": 193,
+      "logged_rallies": 41,
+      "match_date": "2026-10-30",
+      "match_id": "2017464",
+      "opponent": "vc De Where HS 3",
+      "phase_classified": {
+        "attempts": 41,
+        "rate": 0.1463,
+        "won": 6
+      },
+      "rate_scope": "restricted_sample",
+      "score_timestamp_coverage": {
+        "attempts": 41,
+        "rate": 0.7073,
+        "won": 29
+      },
+      "season": "2026-27",
+      "sideout": null,
+      "technical_review": {
+        "classified": 9,
+        "logged": 41,
+        "not_reviewed": 0,
+        "reviewed": 41,
+        "unclassified": 32,
+        "unknown": 0
+      },
+      "warnings": [
+        "Overlay set scores disagree; official Nevobo scores retained"
+      ]
+    },
+    {
+      "analytical_eligibility": {
+        "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated.",
+        "score_flow": true,
+        "season_rate_aggregation": false,
+        "technical_observations": false
+      },
+      "available_at": "2026-12-10T18:14:58+01:00",
+      "breakpoint": null,
+      "classified_outcomes": {
+        "attempts": 145,
+        "rate": 0.0,
+        "won": 0
+      },
+      "coverage": {
+        "attempts": 177,
+        "rate": 0.8192,
+        "won": 145
+      },
+      "expected_rallies": 177,
+      "logged_rallies": 145,
+      "match_date": "2026-11-06",
+      "match_id": "2017335",
+      "opponent": "Zaanstad HS 6",
+      "phase_classified": {
+        "attempts": 145,
+        "rate": 0.0,
+        "won": 0
+      },
+      "rate_scope": "restricted_sample",
+      "score_timestamp_coverage": {
+        "attempts": 145,
+        "rate": 0.5586,
+        "won": 81
+      },
+      "season": "2026-27",
+      "sideout": null,
+      "technical_review": {
+        "classified": 0,
+        "logged": 145,
+        "not_reviewed": 145,
+        "reviewed": 0,
+        "unclassified": 0,
+        "unknown": 0
+      },
+      "warnings": []
+    },
     {
       "analytical_eligibility": {
         "reason": "Legacy contract; observed rates only, subject to coverage limitations",
@@ -117,7 +213,7 @@
     }
   ],
   "rate_eligible_matches": 2,
-  "reviewed_matches": 2,
+  "reviewed_matches": 4,
   "schema_version": "1.2",
   "season_metrics": {
     "2026-27": {
@@ -140,7 +236,10 @@
         "2017651",
         "2017479"
       ],
-      "excluded_match_ids": [],
+      "excluded_match_ids": [
+        "2017464",
+        "2017335"
+      ],
       "late": {
         "attempts": 69,
         "rate": 0.5362,

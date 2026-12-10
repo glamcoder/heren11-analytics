@@ -1023,6 +1023,204 @@
         "season": "2026-27"
       }
     ],
+    "Zaanstad HS 6": [
+      {
+        "analytical_eligibility": {
+          "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated.",
+          "score_flow": true,
+          "season_rate_aggregation": false,
+          "technical_observations": false
+        },
+        "available_at": "2026-12-10T18:14:58+01:00",
+        "coverage": {
+          "attempts": 177,
+          "rate": 0.8192,
+          "won": 145
+        },
+        "match_date": "2026-11-06",
+        "match_id": "2017335",
+        "observations": [
+          {
+            "category": "data-coverage",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 1,
+                "set": 1
+              },
+              {
+                "rally": 2,
+                "set": 1
+              }
+            ],
+            "finding": "145 of 177 rallies are validated and exported. The other 32 lie between hand-updated scoreboard checkpoints with points for both teams, where the rally order could not be fixed even after a targeted check of the serving team; they are left out. The checkpoints show that HS11 won 11 and Zaanstad 21 of those 32 rallies, so the exported rallies over-represent HS11 points. No point ending was reviewed.",
+            "id": "2017335-coverage",
+            "recommendation": "Use this match for score flow only. Do not quote side-out or break-point rates from it, for this match or in season comparisons."
+          },
+          {
+            "category": "score-flow",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 7,
+                "set": 1
+              },
+              {
+                "rally": 8,
+                "set": 1
+              },
+              {
+                "rally": 9,
+                "set": 1
+              },
+              {
+                "rally": 10,
+                "set": 1
+              },
+              {
+                "rally": 11,
+                "set": 1
+              },
+              {
+                "rally": 12,
+                "set": 1
+              }
+            ],
+            "finding": "In set 1, Zaanstad won 8 of the 9 points from 1-1 to 2-10 (board checkpoints 1-1, 2-4, 2-5, 2-10), including the last six in a row.",
+            "id": "2017335-set1-start",
+            "recommendation": "Treat the set start as a priority in match preparation and practise stopping a run on the first rally after it begins."
+          },
+          {
+            "category": "late-set",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 33,
+                "set": 3
+              },
+              {
+                "rally": 40,
+                "set": 3
+              },
+              {
+                "rally": 43,
+                "set": 3
+              },
+              {
+                "rally": 44,
+                "set": 3
+              },
+              {
+                "rally": 45,
+                "set": 3
+              }
+            ],
+            "finding": "In set 3, HS11 led 18-14 (board) and lost the set 20-25: Zaanstad won 11 of the last 13 points (board checkpoints 18-15, 19-20, 19-21, 20-22, 20-24, 20-25). How these points were lost was not reviewed.",
+            "id": "2017335-set3-lead-lost",
+            "recommendation": "Review the video of set 3 from 18-14 before drawing technical conclusions; until then, practise closing a set from a four-point lead with side-out as the target."
+          },
+          {
+            "category": "late-set",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 39,
+                "set": 4
+              },
+              {
+                "rally": 40,
+                "set": 4
+              },
+              {
+                "rally": 41,
+                "set": 4
+              },
+              {
+                "rally": 42,
+                "set": 4
+              },
+              {
+                "rally": 43,
+                "set": 4
+              }
+            ],
+            "finding": "In set 4, HS11 won four straight points from 14-24 to 18-24 (board checkpoints 14-24, 15-24, 17-24, 18-24) before losing 18-25.",
+            "id": "2017335-set4-finish",
+            "recommendation": "Use this sequence as a positive reference for playing under set-point pressure. One match is a baseline, not a trend."
+          }
+        ],
+        "rate_scope": "restricted_sample",
+        "season": "2026-27"
+      }
+    ],
+    "vc De Where HS 3": [
+      {
+        "analytical_eligibility": {
+          "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict",
+          "score_flow": true,
+          "season_rate_aggregation": false,
+          "technical_observations": true
+        },
+        "available_at": "2026-12-10T18:14:58+01:00",
+        "coverage": {
+          "attempts": 193,
+          "rate": 0.2124,
+          "won": 41
+        },
+        "match_date": "2026-10-30",
+        "match_id": "2017464",
+        "observations": [
+          {
+            "category": "data-coverage",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 1,
+                "set": 1
+              },
+              {
+                "rally": 43,
+                "set": 1
+              }
+            ],
+            "finding": "The recording's scoreboard, set cards and final card show set scores 18-25, 25-21, 25-21, 13-25, 7-15, while the official Nevobo result is 18-25, 25-15, 23-25, 25-14, 8-15. Both give a 2-3 defeat, but the sets HS11 won differ. Only set 1, where all sources agree, is included: 41 of its 43 rallies (2 are kept out because the point order is not confirmed).",
+            "id": "2017464-official-conflict",
+            "recommendation": "Ask the club or Nevobo to check the official set scores. Do not combine this match's set 2-5 recording data with official results until the conflict is resolved."
+          },
+          {
+            "category": "score-flow",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 19,
+                "set": 1
+              },
+              {
+                "rally": 20,
+                "set": 1
+              },
+              {
+                "rally": 21,
+                "set": 1
+              },
+              {
+                "rally": 22,
+                "set": 1
+              },
+              {
+                "rally": 23,
+                "set": 1
+              }
+            ],
+            "finding": "In set 1, De Where won five straight points from 8-10 to 8-15 (board checkpoints 8-10, 8-11, 8-12, 8-14, 8-15). Four of the five were on their own serve. The deficit grew from 2 to 7 points.",
+            "id": "2017464-set1-run",
+            "recommendation": "Practise stopping runs: the first rally after losing a point is a scored side-out scenario."
+          }
+        ],
+        "rate_scope": "restricted_sample",
+        "season": "2026-27"
+      }
+    ],
     "vv Jonas HS 4": [
       {
         "analytical_eligibility": {
