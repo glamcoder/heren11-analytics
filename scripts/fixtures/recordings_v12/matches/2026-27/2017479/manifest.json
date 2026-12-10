@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.1",
+  "season": "2026-27",
+  "nevobo_match_id": "2017479",
+  "overlay_game_id": 16,
+  "match_date": "2026-12-04",
+  "team": "Spaarnestad HS 11",
+  "opponent": "Croonenburg HS 2",
+  "official_set_scores": [
+    [
+      21,
+      25
+    ],
+    [
+      19,
+      25
+    ],
+    [
+      25,
+      21
+    ],
+    [
+      9,
+      25
+    ]
+  ],
+  "available_at": "2026-12-10T17:38:52+01:00",
+  "status": "finalized",
+  "approved_for_publication": true,
+  "videos": [
+    {
+      "video_id": "part1",
+      "duration_seconds": 6673.847
+    }
+  ],
+  "sha256": {
+    "rallies.csv": "32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b",
+    "observations.json": "25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b"
+  },
+  "review_notes": {
+    "review_scope": "Score flow and serving were reconstructed for all logged rallies. The point-ending action was reviewed only for set 1 rallies 33-37, set 3 rallies 1-15 and set 4 rallies 1-9 (29 rallies).",
+    "reviewed_rallies": 29,
+    "reviewed_classified": 9,
+    "reviewed_unclassified": 20,
+    "not_reviewed": 141,
+    "timestamps": "t_serve is blank throughout. t_end is given only where the ending was seen in reviewed frames. t_score_change is the recorded onset of the accepted scoreboard state for every rally (2 fps overlay reading; after an operator correction, the final accepted award); it lags the rally end and is not a rally duration.",
+    "phase_coding": "Phases of the 29 reviewed rallies were mapped from the second-pass review notes: first-ball attack -> first_attack; defence -> unknown. Confidence is medium where the rally start and deciding sequence were seen, otherwise low. Not-reviewed rallies have phase unknown.",
+    "migration": "Upgraded from source schema 1.0 without new video review; all v1.0 values retained.",
+    "original_available_at": "2026-12-10T16:42:14+01:00"
+  }
+}

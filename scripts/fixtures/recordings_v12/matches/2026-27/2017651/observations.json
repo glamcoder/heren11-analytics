@@ -1,0 +1,309 @@
+[
+  {
+    "id": "2017651-coverage",
+    "category": "data-coverage",
+    "confidence": "high",
+    "finding": "150 of the 181 official rallies are on video. Set 3 is recorded only to 8-12 (rallies 21-42 missing) and set 4 only from 6-3 (rallies 1-9 missing, separate video part). All logged rallies were reviewed in the original analysis; 55 endings are classified (27 medium, 28 low confidence) and the rally phase is identified for 21. Serving is observed for 41 rallies and inferred for 108; it is unknown for the first logged point after the set 4 gap.",
+    "evidence": [
+      {
+        "set": 3,
+        "rally": 20
+      },
+      {
+        "set": 4,
+        "rally": 10
+      }
+    ],
+    "recommendation": "Treat outcome counts as minimums for the logged sample, not match totals, and treat runs and lead changes in sets 3 and 4 as observed lower bounds."
+  },
+  {
+    "id": "2017651-late-set",
+    "category": "late-set",
+    "confidence": "high",
+    "finding": "With either team on 20 or more before the rally, HS11 won 19 of 29 logged rallies (12 of 19 when the margin was two points or less). In set 1, HS11 won the last four rallies from 22-24, saving two set points. In set 4, HS11 won 6 of the last 7 rallies from 19-22.",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 47
+      },
+      {
+        "set": 1,
+        "rally": 48
+      },
+      {
+        "set": 1,
+        "rally": 49
+      },
+      {
+        "set": 1,
+        "rally": 50
+      },
+      {
+        "set": 4,
+        "rally": 42
+      },
+      {
+        "set": 4,
+        "rally": 43
+      },
+      {
+        "set": 4,
+        "rally": 44
+      },
+      {
+        "set": 4,
+        "rally": 45
+      },
+      {
+        "set": 4,
+        "rally": 46
+      },
+      {
+        "set": 4,
+        "rally": 47
+      },
+      {
+        "set": 4,
+        "rally": 48
+      }
+    ],
+    "recommendation": "Use the set 1 and set 4 finishes as positive reference clips for end-of-set scenario training. One match is a baseline, not a trend."
+  },
+  {
+    "id": "2017651-sideout-by-set",
+    "category": "side-out",
+    "confidence": "medium",
+    "finding": "Side-out was 40 of 73 logged rallies on the opponent's serve: 13 of 17 in set 2, 12 of 24 in set 1, 6 of 12 in the recorded part of set 3 and 9 of 20 in the recorded part of set 4. Break-point was 38 of 76. Serving is observed for a minority of rallies and inferred from winner-serves-next for the rest.",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 1
+      },
+      {
+        "set": 2,
+        "rally": 1
+      },
+      {
+        "set": 3,
+        "rally": 1
+      },
+      {
+        "set": 4,
+        "rally": 11
+      }
+    ],
+    "recommendation": "Make side-out stability outside set 2 a training priority and measure it as a side-out percentage that includes rallies continuing after the first attack."
+  },
+  {
+    "id": "2017651-runs-after-lost-serve",
+    "category": "side-out",
+    "confidence": "medium",
+    "finding": "All four opponent runs of three or more points in set 1 began with a rally lost on HS11's serve (rallies 9, 14, 25 and 34). Across the logged contiguous rallies, HS11 won the next rally after losing its own serve 19 of 38 times. The longest observed opponent run was six points in set 4 (19-16 to 19-22).",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 9
+      },
+      {
+        "set": 1,
+        "rally": 10
+      },
+      {
+        "set": 1,
+        "rally": 11
+      },
+      {
+        "set": 1,
+        "rally": 14
+      },
+      {
+        "set": 1,
+        "rally": 15
+      },
+      {
+        "set": 1,
+        "rally": 16
+      },
+      {
+        "set": 1,
+        "rally": 25
+      },
+      {
+        "set": 1,
+        "rally": 26
+      },
+      {
+        "set": 1,
+        "rally": 27
+      },
+      {
+        "set": 1,
+        "rally": 28
+      },
+      {
+        "set": 1,
+        "rally": 34
+      },
+      {
+        "set": 1,
+        "rally": 35
+      },
+      {
+        "set": 1,
+        "rally": 36
+      },
+      {
+        "set": 4,
+        "rally": 36
+      },
+      {
+        "set": 4,
+        "rally": 37
+      },
+      {
+        "set": 4,
+        "rally": 38
+      },
+      {
+        "set": 4,
+        "rally": 39
+      },
+      {
+        "set": 4,
+        "rally": 40
+      },
+      {
+        "set": 4,
+        "rally": 41
+      }
+    ],
+    "recommendation": "Practise the first rally after losing serve as a scored scenario: the receiving team must win the side-out to stop the run."
+  },
+  {
+    "id": "2017651-serve-errors",
+    "category": "serve",
+    "confidence": "low",
+    "finding": "7 HS11 serve errors were classified in the logged rallies (2 medium, 5 low confidence), against 2 HS11 aces (both medium). 4 of the 7 came on the first HS11 serve after winning back the serve, and one came at 23-22 in set 4. Many endings, especially in set 1, could not be read, so these are not match totals.",
+    "evidence": [
+      {
+        "set": 2,
+        "rally": 5
+      },
+      {
+        "set": 2,
+        "rally": 14
+      },
+      {
+        "set": 2,
+        "rally": 29
+      },
+      {
+        "set": 4,
+        "rally": 13
+      },
+      {
+        "set": 4,
+        "rally": 15
+      },
+      {
+        "set": 4,
+        "rally": 32
+      },
+      {
+        "set": 4,
+        "rally": 46
+      },
+      {
+        "set": 4,
+        "rally": 22
+      },
+      {
+        "set": 4,
+        "rally": 23
+      }
+    ],
+    "recommendation": "Include target serving at key scores (such as 23-22) in training and keep counting serve errors and aces on reviewed footage before changing the serving strategy."
+  },
+  {
+    "id": "2017651-opponent-block",
+    "category": "opponent",
+    "confidence": "medium",
+    "finding": "6 opponent block points were classified (5 medium, 1 low confidence): 3 in the recorded part of set 3 and 3 in set 4, including two consecutive points at 8-8 and 8-9 in set 4. HS11 scored 4 block points (set 4).",
+    "evidence": [
+      {
+        "set": 3,
+        "rally": 1
+      },
+      {
+        "set": 3,
+        "rally": 7
+      },
+      {
+        "set": 3,
+        "rally": 11
+      },
+      {
+        "set": 4,
+        "rally": 16
+      },
+      {
+        "set": 4,
+        "rally": 17
+      },
+      {
+        "set": 4,
+        "rally": 20
+      },
+      {
+        "set": 4,
+        "rally": 24
+      },
+      {
+        "set": 4,
+        "rally": 29
+      },
+      {
+        "set": 4,
+        "rally": 43
+      },
+      {
+        "set": 4,
+        "rally": 48
+      }
+    ],
+    "recommendation": "Train attack options against a formed double block (using the block, roll shots, tips, and hitter cover). Before the rematch, check on better footage which attack situations led to the block points."
+  },
+  {
+    "id": "2017651-opponent-back-court",
+    "category": "opponent",
+    "confidence": "low",
+    "finding": "In 6 HS11 points classified as kills (4 low, 2 medium confidence), the note records an opponent defender diving or colliding and missing as the ball landed in their court (4 in set 2, 2 in set 3). The camera angle in sets 1 to 3 limits what can be seen.",
+    "evidence": [
+      {
+        "set": 2,
+        "rally": 15
+      },
+      {
+        "set": 2,
+        "rally": 20
+      },
+      {
+        "set": 2,
+        "rally": 33
+      },
+      {
+        "set": 2,
+        "rally": 35
+      },
+      {
+        "set": 3,
+        "rally": 10
+      },
+      {
+        "set": 3,
+        "rally": 17
+      }
+    ],
+    "recommendation": "In the rematch, test attacks deep into the opponent's back court and check the result on better footage. This is a scouting hypothesis, not a confirmed weakness."
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.1",
+  "season": "2026-27",
+  "nevobo_match_id": "2017651",
+  "overlay_game_id": 15,
+  "match_date": "2026-11-20",
+  "team": "Spaarnestad HS 11",
+  "opponent": "vv Jonas HS 4",
+  "official_set_scores": [
+    [
+      26,
+      24
+    ],
+    [
+      25,
+      16
+    ],
+    [
+      17,
+      25
+    ],
+    [
+      25,
+      23
+    ]
+  ],
+  "available_at": "2026-12-10T17:38:52+01:00",
+  "status": "finalized",
+  "approved_for_publication": true,
+  "videos": [
+    {
+      "video_id": "part1",
+      "duration_seconds": 4430.035
+    },
+    {
+      "video_id": "part2",
+      "duration_seconds": 1615.395
+    }
+  ],
+  "sha256": {
+    "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286",
+    "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a"
+  },
+  "review_notes": {
+    "review_scope": "Migrated from a legacy analysis that produced per-rally contact sheets and notes for every logged rally; all 150 logged rallies are treated as reviewed. No new video review was done for the migration.",
+    "coverage": "Set 3 recording ends at 8-12 (rallies 21-42 missing); set 4 recording (separate video part2, own clock) starts at 6-3 (rallies 1-9 missing). Missing points are not reconstructed.",
+    "serving": "observed only where the original note describes the serve or reception; otherwise winner-serves-next within contiguous rallies; unknown for the first logged point after a gap.",
+    "confidence_mapping": "legacy med -> medium, low -> low; outcome confidence unknown when outcome unknown. No legacy value is mapped to high.",
+    "visibility": "full = classified ending with no note of an unreadable ending; partial = reviewed but ending or start not fully readable; score_only = only the score change visible.",
+    "timestamps": "t_serve/t_end from the legacy log (some serve times estimated: timing_confidence low). t_score_change is the score_changes.py onset of the accepted board state (2 fps), not the legacy sheet time; it lags the rally end and is not a duration.",
+    "phase_coding": "The legacy log has no phase column. Phase is set only where the note states the sequence, or the outcome defines it (serve_error -> serve, ace -> reception); otherwise unknown.",
+    "attribution": "No reliable individual point-ending attribution exists; the export is team-level only.",
+    "migration": "Source: legacy recordings/analysis CSV (not a schema 1.0 export). Set 4 legacy rally numbers converted to absolute indices; four rows with unescaped commas in notes repaired.",
+    "original_analysis_available_at": "2026-12-10T12:33:00+01:00",
+    "reviewed_rallies": 150,
+    "reviewed_classified": 55,
+    "reviewed_unclassified": 95,
+    "not_reviewed": 0
+  }
+}

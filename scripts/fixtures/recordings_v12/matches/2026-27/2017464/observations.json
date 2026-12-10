@@ -1,0 +1,48 @@
+[
+  {
+    "id": "2017464-official-conflict",
+    "category": "data-coverage",
+    "confidence": "high",
+    "finding": "The recording's scoreboard, set cards and final card show set scores 18-25, 25-21, 25-21, 13-25, 7-15, while the official Nevobo result is 18-25, 25-15, 23-25, 25-14, 8-15. Both give a 2-3 defeat, but the sets HS11 won differ. Only set 1, where all sources agree, is included: 41 of its 43 rallies (2 are kept out because the point order is not confirmed).",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 1
+      },
+      {
+        "set": 1,
+        "rally": 43
+      }
+    ],
+    "recommendation": "Ask the club or Nevobo to check the official set scores. Do not combine this match's set 2-5 recording data with official results until the conflict is resolved."
+  },
+  {
+    "id": "2017464-set1-run",
+    "category": "score-flow",
+    "confidence": "high",
+    "finding": "In set 1, De Where won five straight points from 8-10 to 8-15 (board checkpoints 8-10, 8-11, 8-12, 8-14, 8-15). Four of the five were on their own serve. The deficit grew from 2 to 7 points.",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 19
+      },
+      {
+        "set": 1,
+        "rally": 20
+      },
+      {
+        "set": 1,
+        "rally": 21
+      },
+      {
+        "set": 1,
+        "rally": 22
+      },
+      {
+        "set": 1,
+        "rally": 23
+      }
+    ],
+    "recommendation": "Practise stopping runs: the first rally after losing a point is a scored side-out scenario."
+  }
+]
