@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "season": "2026-27",
   "nevobo_match_id": "2017479",
   "overlay_game_id": 16,
@@ -24,7 +24,7 @@
       25
     ]
   ],
-  "available_at": "2026-12-10T16:42:14+01:00",
+  "available_at": "2026-12-10T17:38:52+01:00",
   "status": "finalized",
   "approved_for_publication": true,
   "videos": [
@@ -34,17 +34,18 @@
     }
   ],
   "sha256": {
-    "rallies.csv": "b66b48f9b6849512674bf1f6497d71e988bc9d8de25bff083c855e03e2275992",
-    "observations.json": "c3c845ad7c7ba9af6846af963c4503d8bbf7c56f12e56fc7d1ea763874135d1f"
+    "rallies.csv": "32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b",
+    "observations.json": "25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b"
   },
   "review_notes": {
     "review_scope": "Score flow and serving were reconstructed for all logged rallies. The point-ending action was reviewed only for set 1 rallies 33-37, set 3 rallies 1-15 and set 4 rallies 1-9 (29 rallies).",
-    "visibility_convention": "In rallies.csv, visibility 'full' or 'partial' means the action was reviewed. A reviewed rally that could not be classified keeps outcome 'unknown'. visibility 'score_only' means the action was not reviewed in this analysis; it does not mean the footage lacks it.",
     "reviewed_rallies": 29,
     "reviewed_classified": 9,
     "reviewed_unclassified": 20,
     "not_reviewed": 141,
-    "timestamps": "t_serve is blank throughout. t_end is given only where the ending was seen in reviewed frames.",
-    "phase_coding": "Rally phase (serve, reception, first-ball attack, transition, defence) was coded in the private working notes only and summarised in observations.json; it is not a v1 column."
+    "timestamps": "t_serve is blank throughout. t_end is given only where the ending was seen in reviewed frames. t_score_change is the recorded onset of the accepted scoreboard state for every rally (2 fps overlay reading; after an operator correction, the final accepted award); it lags the rally end and is not a rally duration.",
+    "phase_coding": "Phases of the 29 reviewed rallies were mapped from the second-pass review notes: first-ball attack -> first_attack; defence -> unknown. Confidence is medium where the rally start and deciding sequence were seen, otherwise low. Not-reviewed rallies have phase unknown.",
+    "migration": "Upgraded from source schema 1.0 without new video review; all v1.0 values retained.",
+    "original_available_at": "2026-12-10T16:42:14+01:00"
   }
 }
