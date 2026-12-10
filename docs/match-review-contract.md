@@ -15,3 +15,5 @@ The repository and site are public. Existing recording exports are team-only and
 ## Visual standard
 
 Use the approved weekly report's navy/blue/cream visual system, dense readable dashboard, score charts, evidence-backed narrative and clear action plan. Each review is a standalone page, not a raw JSON dump or a template-only summary. No automated video analysis or PDF rendering in GitHub Actions.
+
+Explicit user-requested editorial upgrades may replace a match review despite unchanged recording hashes; record previous report revision, editorial reason and new skill revision in metadata, preserving prior bytes in Git history. Follow docs/report-depth-standard.md. Historical weekly editions remain immutable.

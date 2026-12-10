@@ -3,9 +3,9 @@ name: post-match-review
 description: Author a standalone recording-backed HS11 match review with tactical analysis, evidence and forward coaching priorities.
 ---
 
-# Post-match review — v1.0
+# Post-match review — v1.1
 
-Read docs/match-review-contract.md, docs/briefing-agent-contract.md and docs/recording-data-contract.md at the same verified repository revision. For manual backfill use current knowledge; for scheduled runs obey weekly cutoff. Inspect current.json, the complete match JSON and source manifest, official result and relevant league context. Check existing archive and source hashes before authoring. Use the existing weekly visual benchmark and the latest post-match review as a design reference, not a content template.
+Read docs/match-review-contract.md, docs/briefing-agent-contract.md and docs/recording-data-contract.md at the same verified repository revision. For manual backfill use current knowledge; for scheduled runs obey weekly cutoff. Inspect current.json, the complete match JSON and source manifest, official result and relevant league context. Check existing archive and source hashes before authoring. Use the existing weekly visual benchmark and the detailed Croonenburg analytical benchmark in docs/report-depth-standard.md. Do not treat the first-generation historical match pages as a depth benchmark.
 
 ## Analysis workflow
 1. Verify match identity, result, score coverage, eligibility and warnings. Separate recorded observations from inferences. Use the official result even when overlay conflicts; analyse only reconciled sets. Never quote restricted subset rates or unverified bounds. Use exact counts, denominators, and confidence.
@@ -16,3 +16,7 @@ Read docs/match-review-contract.md, docs/briefing-agent-contract.md and docs/rec
 
 ## Output
 Return the published URL, result, key lessons, scope limitations and status. Reuse an existing review for unchanged source hashes. New reports may use knowledge available today, but identify the match date and review date separately. Do not pretend to have watched original footage.
+
+
+## Mandatory analytical depth gate
+Read docs/report-depth-standard.md. Place the substantive analysis in the main reading flow, not only in expandable source observations. Include comparative per-set KPI charts, decisive-run phase breakdowns, positive/negative contrasts, exact evidence counts, tactical playbook, decision triggers and baseline-to-target measurements whenever supported. Derive and verify these from the full validated timeline. Evidence limitations constrain claims, not the effort spent explaining them. For explicit editorial upgrades, retain old edition in Git history, update metadata with previous revision and editorial reason; same recording hashes do not prohibit an explicitly requested quality revision.
