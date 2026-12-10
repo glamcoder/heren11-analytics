@@ -16,19 +16,45 @@ concurrency:
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - name: Test recording analytics
         run: python3 -m unittest discover -s scripts -p 'test_analyze_recordings.py'
       - name: Validate and aggregate
         run: python3 scripts/analyze_recordings.py
-      - name: Commit changed team-level analytics
+      - name: Refresh readiness (fetch time carried over from the last sync)
+        run: |
+          # Exit 0 ready, 10 not ready (still published), anything else is a crash.
+          rc=0
+          python3 scripts/readiness.py --carry-fetched-at || rc=$?
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then exit "$rc"; fi
+      - name: Publish one atomic commit
+        env:
+          PUBLISH_MESSAGE: Update recording analytics and readiness
+          PUBLISH_ADD_PATHS: data/analytics/video data/readiness.json
+          PUBLISH_RECOMPUTE_CMD: >-
+            python3 scripts/analyze_recordings.py &&
+            { python3 scripts/readiness.py --carry-fetched-at || [ $? -eq 10 ]; }
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/analytics/video
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Update deterministic recording analytics"
-          git push
+          bash scripts/publish_sync.sh
+      - name: Summarize published readiness
+        if: always()
+        run: |
+          {
+            echo "### Recording analytics result: ${{ job.status }}"
+            if [ "${{ job.status }}" = "success" ]; then
+              echo "Published commit: $(git rev-parse HEAD)"
+              echo '```'; python3 scripts/readiness_summary.py; echo '```'
+            else
+              echo "Nothing was committed to main."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -109,7 +109,7 @@ def main():
     previous=None
     while cutoff<=monday:
         snapshot=calculate(data,cutoff)
-        snapshot.update(schema_version=VERSION,cutoff_exclusive=cutoff.isoformat(),provenance="reconstructed from current result archive; tie order provisional")
+        snapshot.update(schema_version=VERSION,source_sha256=current["source_sha256"],cutoff_exclusive=cutoff.isoformat(),provenance="reconstructed from current result archive; tie order provisional")
         if previous:
             snapshot["weekly_changes"]={t:{"position_delta":previous["teams"][t]["reconstructed_position"]-v["reconstructed_position"],
                 "points_delta":v["season"]["points"]-previous["teams"][t]["season"]["points"],

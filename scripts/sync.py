@@ -1,5 +1,6 @@
 import concurrent.futures
 import datetime
+import hashlib
 import json
 import pathlib
 import os
@@ -16,6 +17,35 @@ FEEDS = {
     "hs11-results": TEAM + "resultaten.rss",
     "hs11-fixtures": TEAM + "programma.rss",
 }
+
+FETCHED = []  # files whose content came from this run's fetches; listed in SYNC_FETCHED_MANIFEST
+
+def record(path):
+    path = pathlib.PurePath(path).as_posix()
+    if path not in FETCHED:
+        FETCHED.append(path)
+
+def write_manifest():
+    target = os.environ.get("SYNC_FETCHED_MANIFEST")
+    if target:
+        pathlib.Path(target).write_text("".join(p+"\n" for p in sorted(FETCHED)), encoding="utf-8")
+
+def staging_dir():
+    target = os.environ.get("SYNC_STAGING_DIR")
+    if not target and os.environ.get("RUNNER_TEMP"):
+        target = os.path.join(os.environ["RUNNER_TEMP"], "sync-staging")
+    return pathlib.Path(target) if target else None
+
+def stage(name, raw, url):
+    """Keep every successfully fetched response outside the repo tree, before any validation."""
+    folder = staging_dir()
+    if folder is None:
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{name}.xml").write_bytes(raw)
+    meta = {"name": name, "source": url, "sha256": hashlib.sha256(raw).hexdigest(),
+            "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    (folder / f"{name}.meta.json").write_text(json.dumps(meta, indent=2, sort_keys=True)+"\n", encoding="utf-8")
 
 def write_json(path, value):
     path = pathlib.Path(path)
@@ -55,6 +85,7 @@ def fetch(pair):
         raw = r.read(10_000_001)
     if len(raw) > 10_000_000:
         raise ValueError(f"{name}: response too large")
+    stage(name, raw, url)
     root = ET.fromstring(raw)
     channel = root.find("channel")
     if root.tag != "rss" or channel is None:
@@ -135,6 +166,7 @@ def sync_overlay():
                 raise ValueError("Response too large")
             data = json.loads(raw)
             write_json(folder / filename, data)
+            record(folder / filename)
             return data
         except Exception as e:
             status["errors"][endpoint] = str(e)
@@ -158,12 +190,26 @@ def sync_overlay():
     for i in pending:
         status["logs"][i] = get("games/"+quote(i,safe="")+"/log","game-"+i+".json") is not None
     diagnostic("OVERLAY_CHECK", status)
-    # Persistent coverage is independent of which requests ran today.
+    write_overlay_status(folder, status["attempted_at"], status["errors"])
+    keep = staging_dir()
+    if keep is not None:
+        keep.mkdir(parents=True, exist_ok=True)
+        (keep / "overlay-status.json").write_text(json.dumps({"attempted_at": status["attempted_at"], "errors": status["errors"]}, sort_keys=True)+"\n", encoding="utf-8")
+
+def write_overlay_status(folder, attempted_at, errors):
+    """Coverage is generated from the files present in the tree, so it is recomputed, never restored."""
+    folder = pathlib.Path(folder)
     cached = sorted(p.stem[5:] for p in folder.glob("game-*.json"))
     catalogue = json.loads((folder/"games.json").read_text()) if (folder/"games.json").exists() else {}
     rows = catalogue if isinstance(catalogue,list) else catalogue.get("games",[])
     listed = [str(r["id"]) for r in rows if isinstance(r,dict) and "id" in r]
-    write_json(folder/"status.json", {"source":OVERLAY,"listed_ids":listed,"archived_ids":cached,"missing_ids":[i for i in listed if i not in cached]})
+    write_json(folder/"status.json", {"attempted_at":attempted_at,"errors":errors,"source":OVERLAY,"listed_ids":listed,"archived_ids":cached,"missing_ids":[i for i in listed if i not in cached]})
+
+def overlay_coverage_only(folder="data/overlay", status_from=None):
+    folder = pathlib.Path(folder)
+    source = pathlib.Path(status_from) if status_from else folder/"status.json"
+    saved = json.loads(source.read_text()) if source.exists() else {}
+    write_overlay_status(folder, saved.get("attempted_at"), saved.get("errors", {}))
 
 def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
@@ -175,6 +221,8 @@ def main():
     for name, raw, parsed in results:
         raw_path = pathlib.Path(f"raw/{name}.xml")
         json_path = pathlib.Path(f"data/{name}.json")
+        record(raw_path)
+        record(json_path)
         if not raw_path.exists() or rss_semantic(raw_path.read_bytes()) != rss_semantic(raw):
             raw_path.write_bytes(raw)
             changed = True
@@ -182,6 +230,8 @@ def main():
         parsed["rss"] = node(ET.fromstring(raw_path.read_bytes()))
         changed = write_json(json_path, parsed) or changed
     changed = write_json("data/normalized.json", normalized) or changed
+    record("data/normalized.json")
+    record("data/metadata.json")
     meta_path = pathlib.Path("data/metadata.json")
     old = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -190,5 +240,15 @@ def main():
     diagnostic("NEVOBO_CHECK", {"checked_at":now,"feeds":feeds,"changed":changed})
 
 if __name__ == "__main__":
-    main()
-    sync_overlay()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--overlay-coverage-only", action="store_true",
+                        help="recompute data/overlay/status.json coverage from the tree (no network)")
+    parser.add_argument("--status-from", help="JSON with this run's attempted_at and errors to preserve")
+    args = parser.parse_args()
+    if args.overlay_coverage_only:
+        overlay_coverage_only(status_from=args.status_from)
+    else:
+        main()
+        sync_overlay()
+        write_manifest()

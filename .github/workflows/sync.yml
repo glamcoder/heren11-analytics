@@ -2,7 +2,11 @@ name: Sync Nevobo
 on:
   workflow_dispatch:
   schedule:
+    # Scheduled runs are routinely delayed by hours; extra Monday slots give the weekly report several chances.
     - cron: '10 0 * * *'
+    - cron: '17 3 * * 1'
+    - cron: '17 5 * * 1'
+    - cron: '17 7 * * 1'
 permissions:
   contents: write
 concurrency:
@@ -11,34 +15,70 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Always build on main, even when dispatched from another branch.
+          ref: main
+          fetch-depth: 0
       - name: Test synchronization invariants
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - name: Fetch and validate RSS
-        run: python3 scripts/sync.py
-      - name: Commit snapshot
+      - name: Fetch and validate sources
+        env:
+          SYNC_FETCHED_MANIFEST: ${{ runner.temp }}/fetched-files.txt
+          SYNC_STAGING_DIR: ${{ runner.temp }}/sync-staging
+        run: |
+          python3 scripts/sync.py
+          echo "FETCHED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
+      - name: Calculate league analytics
+        run: python3 scripts/analyze.py
+      - name: Reconcile recording analytics
+        run: python3 scripts/analyze_recordings.py
+      - name: Check Monday readiness
+        run: |
+          # Exit 0 ready, 10 not ready (still published: a status, not a gate), anything else is a crash.
+          rc=0
+          python3 scripts/readiness.py --fetched-at "$FETCHED_AT" || rc=$?
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then exit "$rc"; fi
+      - name: Keep fetched inputs as run artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          overwrite: false
+          path: |
+            raw
+            data/overlay
+            ${{ runner.temp }}/fetched-files.txt
+            ${{ runner.temp }}/sync-staging
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Publish one atomic commit
+        env:
+          PUBLISH_MESSAGE: Sync Nevobo data and analytics
+          PUBLISH_ADD_PATHS: raw data
+          PUBLISH_INPUT_MANIFEST: ${{ runner.temp }}/fetched-files.txt
+          PUBLISH_RECOMPUTE_CMD: >-
+            python3 scripts/sync.py --overlay-coverage-only --status-from "$RUNNER_TEMP/sync-staging/overlay-status.json" &&
+            python3 scripts/analyze.py && python3 scripts/analyze_recordings.py &&
+            { python3 scripts/readiness.py --fetched-at "$FETCHED_AT" || [ $? -eq 10 ]; }
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add raw data
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Sync Nevobo competition data"
-          git push
-      - name: Calculate deterministic analytics
-        run: python3 scripts/analyze.py
-      - name: Commit analytics
+          bash scripts/publish_sync.sh
+      - name: Summarize published readiness
+        if: always()
         run: |
-          git add data/analytics
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Update deterministic competition analytics"
-          git push
-      - name: Reconcile recording analytics after official sync
-        run: python3 scripts/analyze_recordings.py
-      - name: Commit recording analytics
-        run: |
-          git add data/analytics/video
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Reconcile recording analytics"
-          git push
+          {
+            echo "### Sync result: ${{ job.status }}"
+            if [ "${{ job.status }}" = "success" ]; then
+              echo "Published commit: $(git rev-parse HEAD)"
+              echo '```'; python3 scripts/readiness_summary.py; echo '```'
+            else
+              echo "Nothing was committed to main. Fetched inputs are in artifact sync-inputs-${{ github.run_id }}-${{ github.run_attempt }}."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

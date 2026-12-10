@@ -8,16 +8,17 @@ Start with [`AGENTS.md`](AGENTS.md). Accepted decisions live in [`docs/decisions
 
 ## Nightly data pipeline
 
-`Sync Nevobo` runs daily at 00:10 UTC (01:10 CET / 02:10 CEST), or manually from Actions. GitHub fetches and validates five official Nevobo RSS feeds and archives scoreboard logs; Python calculates deterministic league metrics. Unchanged data does not generate commits.
+`Sync Nevobo` is scheduled daily at 00:10 UTC plus extra Monday slots, but GitHub often starts runs hours late; dispatch it manually from Actions when needed. GitHub fetches and validates five official Nevobo RSS feeds and archives scoreboard logs; Python calculates deterministic league metrics. Each run publishes one atomic commit of inputs, analytics and `data/readiness.json`; a failed run commits nothing.
 
 - `raw/*.xml`: archived RSS source evidence.
 - `data/*.json`: lossless structural feed representations and normalized competition data.
 - `data/overlay/`: scoreboard catalogue, per-game logs, latest log and archive coverage.
 - `data/analytics/current.json`: current calculated metrics and fixture lists.
 - `data/analytics/history/2026-27/`: reconstructed weekly snapshots, Monday-exclusive cutoff in Europe/Amsterdam.
-- `scripts/sync.py`, `scripts/analyze.py` and their regression tests: active pipeline.
+- `data/readiness.json`: machine-readable freshness and readiness status (`scripts/readiness.py`).
+- `scripts/sync.py`, `scripts/analyze.py`, `scripts/readiness.py`, `scripts/publish_sync.sh` and their regression tests: active pipeline.
 
-`data/metadata.json` records last **content change**, not last successful fetch. Use the newest successful Sync Nevobo action logs (`NEVOBO_CHECK`, `OVERLAY_CHECK`, `ANALYTICS_CHECK`) to verify freshness and coverage. Historical rankings have provisional tie ordering; challenge index is heuristic, not a calibrated probability. Never infer point-level patterns from missing scoreboard events.
+`data/metadata.json` records last **content change**, not last successful fetch. Verify freshness from `data/readiness.json` (`ready`, `report_week`, `blocking`), not from Action logs; field semantics, publication model and the Monday procedure are in `docs/data-freshness.md`. Historical rankings have provisional tie ordering; challenge index is heuristic, not a calibrated probability. Never infer point-level patterns from missing scoreboard events.
 
 ## Weekly intelligence
 
