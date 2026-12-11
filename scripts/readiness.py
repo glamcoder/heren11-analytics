@@ -78,16 +78,16 @@ def recording_stale_codes(root):
     if rec_state == "ok" and isinstance(rec_index, dict) and isinstance(rec_index.get("matches"), list):
         _, cov = load(root / "data/analytics/video/coverage.json")
         prefix = "recordings/matches/"
-        seen_rejected = {str(r.get("path")).removeprefix(prefix) for r in (cov.get("rejected") or []) if isinstance(r, dict)} \
+        seen_rejected = {str(r.get("path")).replace("\\", "/").removeprefix(prefix) for r in (cov.get("rejected") or []) if isinstance(r, dict)} \
             if isinstance(cov, dict) and isinstance(cov.get("rejected"), list) else set()
         for manifest in sorted((root / "recordings/matches").glob("*/*/manifest.json")):
             folder = manifest.parent
             if folder.relative_to(root / "recordings/matches").as_posix() in seen_rejected:
                 continue
-            _, mf = load(manifest)
-            mid = mf.get("nevobo_match_id") if isinstance(mf, dict) else None
+            # Published exports live at recordings/matches/<season>/<match_id>/ and analytics at matches/<match_id>.json,
+            # so only the file named after this directory can vouch for it: a copied export under another name is new.
             known = False
-            for stem in {folder.name, mid if isinstance(mid, str) else folder.name}:
+            for stem in (folder.name,):
                 st, m = load(root / "data/analytics/video/matches" / f"{stem}.json")
                 declared = m.get("source_sha256") if isinstance(m, dict) else None
                 if st == "ok" and isinstance(declared, dict) and declared.get("manifest.json") == sha(manifest) \

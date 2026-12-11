@@ -83,7 +83,12 @@ def check(root, rev="HEAD"):
     paths = [READINESS]
     ready = git(root, "show", f"{rev}:{READINESS}", check=False)
     if want is None and ready.returncode != 0:
-        return True, details  # nothing was ever published here (no recordings, no readiness)
+        outputs = [x for x in git(root, "ls-tree", "-r", "--name-only", rev, "--", "data/authoring",
+                                   "data/analytics/video").stdout.splitlines() if not x.endswith("README.md")]
+        if not outputs:
+            return True, details  # nothing was ever published here (no recordings, no readiness, no outputs)
+        details["outputs"][READINESS] = {"commit": None, "contains_recordings_tree": False}
+        return False, details  # outputs remain without readiness: a deletion that was not regenerated
     bundle = bundle_rel_from_readiness(ready.stdout) if ready.returncode == 0 else None
     if bundle:
         paths.append(bundle)

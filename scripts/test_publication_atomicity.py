@@ -120,6 +120,11 @@ class CheckerTests(Base):
         commit(self.work, {READY: ready(1), VIDEO: "a1", BUNDLE: "b1"}, "regenerate")
         self.assertTrue(checker.check(self.work)[0])
 
+    def test_deleting_export_and_readiness_with_bundle_left_is_non_atomic(self):
+        git(self.work, "rm", "-q", "-r", "recordings", READY)
+        git(self.work, "commit", "-q", "-m", "delete exports and readiness")
+        self.assertFalse(checker.check(self.work)[0])
+
     def test_merge_taking_second_parents_artifacts_is_non_atomic(self):
         other = "recordings/matches/2026-27/m2/rallies.csv"
         git(self.work, "checkout", "-q", "-b", "branch2")
