@@ -1,3 +1,4 @@
+import csv
 import hashlib
 import io
 import json
@@ -63,6 +64,88 @@ class Base(unittest.TestCase):
 
     def meta(self, folder):
         return json.loads((folder / "metadata.json").read_text())
+
+
+class PlayerArchiveTests(Base):
+    """Use the existing synthetic player fixture in a tiny versioned publication."""
+    def setUp(self):
+        super().setUp()
+        fixture = REPO / "scripts/fixtures/player_pilot"
+        self.mid = "999999999"
+        self.folder = self.root / "match-reviews/2099-00" / self.mid
+        self.video = self.root / "data/analytics/video"
+        src = self.video / "matches" / (self.mid + ".json")
+        self.directory = "recordings/pilots/2099-00/" + self.mid + "/review"
+        evidence = self.root / self.directory
+        export = self.root / "recordings/matches/2099-00" / self.mid
+        for directory in (self.folder, src.parent, evidence, export):
+            directory.mkdir(parents=True)
+        from analyze_recordings import FIELDS_V11
+        with (export / "rallies.csv").open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, FIELDS_V11)
+            writer.writeheader()
+            us = them = 0
+            for row in csv.DictReader((fixture / "rallies.csv").read_text().splitlines()):
+                row.update(score_us_before=us, score_them_before=them)
+                us += row["winner"] == "us"
+                them += row["winner"] == "them"
+                writer.writerow(dict(row, score_us_after=us, score_them_after=them))
+        manifest = json.loads((fixture / "manifest.json").read_bytes())
+        manifest["sha256"]["rallies.csv"] = fa.digest(export / "rallies.csv")
+        (export / "manifest.json").write_text(json.dumps(manifest))
+        match = json.loads((fixture / "match.json").read_bytes())
+        match.update(official_result=[3, 0], available_at="2099-09-01T10:00:00Z", match_date="2099-09-01")
+        match["source_sha256"] = {name: fa.digest(export / name) for name in ("manifest.json", "rallies.csv")}
+        src.write_text(json.dumps(match))
+        actions = json.loads((fixture / "actions.json").read_bytes())
+        actions["source_sha256"] = {**match["source_sha256"], "match.json": fa.digest(src)}
+        self.actions = evidence / "player-actions.json"
+        self.actions.write_text(json.dumps(actions))
+        anchors = {"schema_version": "pilot-0.2", "match_id": self.mid, "sets": {},
+                   "source_sha256": {"match.json": fa.digest(src), "rallies.csv": fa.digest(export / "rallies.csv")}}
+        (evidence / "anchors.json").write_text(json.dumps(anchors))
+        (self.video / "reconciliation.json").write_text(json.dumps({"matches": [{"match_id": self.mid, "state": "verified"}]}))
+        (self.video / "current.json").write_text('{"quarantined_match_ids":[]}')
+        self.rev = self.commit()
+        self.metrics = {**match, "recording_sha256": match["source_sha256"], "source_revision": self.rev}
+        self.put(self.folder, self.metrics, "synthetic")
+
+    def get_extension(self):
+        return fa.player_analysis(self.folder, self.metrics, self.directory, self.rev)
+
+    def test_scoped_revision_preserves_team_evidence_and_rejects_forged_counts(self):
+        fa.finalize(self.folder, self.fields())
+        previous = self.commit()
+        self.metrics["player_analysis"] = self.get_extension()
+        self.put(self.folder, self.metrics, "revised")
+        fields = self.fields(evidence_cutoff="2099-09-02T10:00:00Z", previous_report_revision=previous,
+                             editorial_reason="Reviewed individual evidence")
+        fa.finalize(self.folder, fields, "revised")
+        self.assertEqual(self.meta(self.folder)["publication_scope"], "team_and_hs11_players")
+        self.assertEqual(fa.check(self.folder), "match")
+        self.metrics["player_analysis"]["players"]["players"][0]["skills"]["serve"]["eligible_attempts"] = 999
+        self.put(self.folder, self.metrics, "altered")
+        with self.assertRaisesRegex(fa.FinalizeError, "differs from the deterministic"):
+            fa.finalize(self.folder, fields, "revised")
+        # A recomputed archive hash cannot bless altered figures on Pages or --check.
+        meta = self.meta(self.folder)
+        meta["sha256"] = fa.hashes(self.folder)
+        (self.folder / "metadata.json").write_text(json.dumps(meta))
+        with self.assertRaisesRegex(fa.FinalizeError, "differs from the deterministic"):
+            fa.check(self.folder)
+        self.metrics["player_analysis"] = {**self.get_extension(), "unsupported": "extra"}
+        self.put(self.folder, self.metrics, "altered")
+        with self.assertRaisesRegex(fa.FinalizeError, "differs from the deterministic"):
+            fa.verify_match(self.folder, meta)
+
+    def test_stale_evidence_or_quarantine_blocks_preparation(self):
+        with self.actions.open("a") as out:
+            out.write(" ")
+        with self.assertRaisesRegex(fa.FinalizeError, "differ from the pinned"):
+            self.get_extension()
+        (self.video / "current.json").write_text(json.dumps({"quarantined_match_ids": [self.mid]}))
+        with self.assertRaisesRegex(fa.FinalizeError, "quarantine"):
+            self.get_extension()
 
 
 class FinalizeTests(Base):

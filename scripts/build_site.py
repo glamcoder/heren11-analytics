@@ -40,7 +40,14 @@ def verify_match(folder,meta):
         raise ValueError(f"Match identity mismatch: {folder}")
     if metrics["source_revision"]!=meta["source_revision"] or metrics["recording_sha256"]!=meta["recording_sha256"]:
         raise ValueError(f"Match source mismatch: {folder}")
-    if meta.get("publication_scope")!="team_only":
+    scope = "team_only"
+    if "player_analysis" in metrics:
+        scope = "team_and_hs11_players"
+        # Pages has a shallow checkout. Recompute from the tracked evidence without
+        # needing the earlier git object; the finalizer separately verifies that pin.
+        from finalize_archive import validate_player_analysis
+        validate_player_analysis(folder, metrics, meta.get("evidence_cutoff"), pinned=False)
+    if meta.get("publication_scope") != scope:
         raise ValueError(f"Unsupported publication scope: {folder}")
     verify_hashes(folder,meta,"match ")
     dt.date.fromisoformat(metrics["match_date"])

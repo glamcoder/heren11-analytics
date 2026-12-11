@@ -309,13 +309,20 @@ def check_match(metrics, raw, match_id, fields, repo, main_sha, line, err):
     try:
         analytics = fa._exact_json(raw_analytics) if raw_analytics is not None else None
         exact = fa._exact_json(raw)
-        got = {k: v for k, v in exact.items() if k not in ("source_revision", "recording_sha256")}
+        got = {k: v for k, v in exact.items() if k not in ("source_revision", "recording_sha256", "player_analysis")}
     except ValueError:
         analytics = got = exact = None
     if not isinstance(analytics, dict) or not fa._same(got, analytics):
         err("metrics.json does not match data/analytics/video/matches/<id>.json at source_revision")
     elif not fa._same(exact.get("recording_sha256"), analytics.get("source_sha256")):
         err("metrics.json recording_sha256 does not equal the analytics source_sha256")
+    if "player_analysis" in metrics:
+        extension = metrics["player_analysis"]
+        evidence_rev = extension.get("evidence_revision") if isinstance(extension, dict) else None
+        if not isinstance(evidence_rev, str) or evidence_rev not in line:
+            err("Player evidence revision must be on the main branch history")
+        if not isinstance(extension, dict) or extension.get("evidence_directory") != f"recordings/matches/{metrics.get('season')}/{match_id}":
+            err("Remote player publication requires production evidence in the approved recording directory")
     if isinstance(analytics, dict):
         avail, cut = analytics.get("available_at"), fields.get("evidence_cutoff")
         if not (aware(avail) and aware(cut) and dt.datetime.fromisoformat(avail) <= dt.datetime.fromisoformat(cut)):

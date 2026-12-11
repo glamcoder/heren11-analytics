@@ -315,6 +315,14 @@ class RejectTests(Env):
                 res = self.validate(self.candidate(self.week_files(), self.request(archive)))
                 self.assertRejected(res, "archive must be")
 
+    def test_match_player_evidence_must_be_on_main(self):
+        files = self.match_files(player_analysis={"evidence_revision": "f" * 40})
+        self.check(files, self.request(f"match-reviews/2026-27/{MATCH}"), "Player evidence revision")
+
+    def test_remote_player_archive_rejects_unpromoted_pilot_inputs(self):
+        files = self.match_files(player_analysis={"evidence_revision": self.base, "evidence_directory": "recordings/pilots/example"})
+        self.check(files, self.request(f"match-reviews/2026-27/{MATCH}"), "requires production evidence")
+
     def test_match_metrics_mismatch_with_analytics(self):
         files = self.match_files(opponent="Someone Else")
         self.check(files, self.request(f"match-reviews/2026-27/{MATCH}"), "does not match data/analytics")
