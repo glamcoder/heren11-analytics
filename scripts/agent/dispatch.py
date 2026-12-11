@@ -780,6 +780,9 @@ class Dispatcher:
                         log(f"watchdog error ({e.__class__.__name__}); stopping worker")
                         reason = "error"
         finally:
+            # Whether the worker ended by itself (reaped before we stop its group); decided before kill_group.
+            box["self_exited"] = (proc is not None and reason is None
+                                  and (exited.is_set() or proc.poll() is not None))
             try:
                 if proc is not None:
                     self.kill_group(proc)  # always, so orphaned grandchildren cannot outlive the lock
@@ -804,7 +807,9 @@ class Dispatcher:
         duration = int(end - t0)
         if reason == "timeout" and exit_at and exit_at[0] - t0 <= c["max_runtime_s"]:
             reason = None  # it exited within the cap; never a runtime-cap failure
-        if reason is None and end - t0 > c["max_runtime_s"]:
+        if reason is None and end - t0 > c["max_runtime_s"] and not (box.get("self_exited") and not exit_at):
+            # A worker that ended by itself before its exit time was recorded (observer race) is classified
+            # by its exit code: cleanup time is not its exit time. The cap itself is enforced while it runs.
             reason = "timeout"
         quota = False
         if reason is None and code != 0:
