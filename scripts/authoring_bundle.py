@@ -34,12 +34,14 @@ READINESS = "data/readiness.json"
 CURRENT = "data/analytics/current.json"
 TOOLS = ("scripts/authoring_bundle.py", "scripts/recording_aggregate.py",
          "scripts/score_flow_insights.py", "scripts/analyze_recordings.py")
+BOOL_FLAGS = ("score_flow", "season_rate_aggregation", "technical_observations")
+GUARDED = ("recordings", "scripts", "reports", "match-reviews", ".github")
 SEASON_RE = re.compile(r"^\d{4}-\d{2}$")
 WEEK_RE = re.compile(r"^\d{4}-W\d{2}$")
 SNAPSHOT_RE = re.compile(r"^data/analytics/history/(\d{4}-\d{2})/(\d{4}-W\d{2})\.json$")
 RECORDING_CODES = ("recording_reconciliation_attention", "recording_reconciliation_unavailable")
 NOTES = [
-    "A report with a later knowledge cutoff may reuse this bundle only while every input hash is unchanged at the pinned revision and latest_published_available_at is at or before knowledge_cutoff; otherwise regenerate or fall back.",
+    "Use this bundle for a report only if the report cutoff is at or after knowledge_cutoff, latest_published_available_at is at or before knowledge_cutoff (every published recording was then knowable) and no input or tool path changed after the commit that last touched the bundle; otherwise request an on-demand bundle at the report cutoff or use the league-only fallback.",
     "Restricted matches (rate_eligible false) are score-flow only and are never pooled into rates.",
     "When recording.status is blocked there is no aggregate or match_insights: write league-only content.",
     "Every match obeys its own available_at: a backlog match published after its match week is included only for cutoffs at or after that time.",
@@ -247,7 +249,7 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
                 try:
                     if isinstance(match.get("analytical_eligibility"), dict):
                         # Strict booleans, so per-match rate_eligible equals the pooled decision (insights() uses truthiness).
-                        match = {**match, "analytical_eligibility": {k: v is True for k, v in match["analytical_eligibility"].items()}}
+                        match = {**match, "analytical_eligibility": {k: (v is True if k in BOOL_FLAGS else v) for k, v in match["analytical_eligibility"].items()}}
                     derived = insights(match)
                 except (KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError):
                     reasons.append("match_file_malformed")
@@ -278,6 +280,11 @@ def write_atomic(root, out, text):
     """Atomic replace through an exclusive no-follow temp file; refuses symlinked output or parents below `root`."""
     path = Path(os.path.abspath(out))
     root = Path(os.path.abspath(root))
+    real_root, real = root.resolve(), path.parent.resolve() / path.name
+    if real_root in real.parents:
+        rel = real.relative_to(real_root).parts
+        if rel[0] in GUARDED or (rel[0] == "data" and rel[1:2] != ("authoring",)):
+            raise BundleError(f"output must not be inside {rel[0]}/ (evidence, tools and archives): {'/'.join(rel)}")
     if os.path.islink(path):
         raise BundleError("output must not be a symlink")
     below = [q for q in path.parents if root in q.parents or q == root]

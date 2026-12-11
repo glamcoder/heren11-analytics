@@ -76,8 +76,7 @@ refuse_ignored_outside_selection() {
 # index, then unstage. Sets $staged to the staged path list.
 stage_and_check() {
   local p bad=0 d out
-  git add -A -- "${dirs[@]}" data/analytics/video data/readiness.json
-  if [ -e data/authoring ] || git ls-files --error-unmatch data/authoring >/dev/null 2>&1; then git add -A -- data/authoring; fi
+  git add -A -- "${dirs[@]}" data/analytics/video data/readiness.json data/authoring
   while IFS= read -r p; do
     if in_selection "$p" && [[ "$p" =~ $allowed_re ]]; then continue; fi
     if [[ "$p" =~ $out_re ]]; then continue; fi
@@ -192,8 +191,7 @@ regenerate_and_verify "${dirs[@]}"
 
 # 3. Stage exactly the selection plus what regeneration wrote or removed (and nothing else), then
 #    validate the staged blobs and run the privacy scan against the index.
-add_paths="${dirs[*]} data/analytics/video data/readiness.json"
-if [ -e data/authoring ] || git ls-files --error-unmatch data/authoring >/dev/null 2>&1; then add_paths="$add_paths data/authoring"; fi
+add_paths="${dirs[*]} data/analytics/video data/readiness.json data/authoring"
 stage_and_check
 
 if [ "$dry_run" -eq 1 ]; then

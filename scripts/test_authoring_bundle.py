@@ -255,6 +255,32 @@ class BundleTests(unittest.TestCase):
         self.assertFalse(b["match_insights"]["2"]["analytical_eligibility"]["season_rate_aggregation"])
         self.assertNotIn("by_score_phase", b["match_insights"]["2"]["insights"])
 
+    def test_output_path_guard(self):
+        root = self.repo([make_match("1")])
+        for rel in ("data/readiness.json", "data/analytics/video/matches/1.json", "data/analytics/video/reconciliation.json",
+                    "data/analytics/current.json", "data/other.json", "scripts/x.json", "recordings/x.json",
+                    "reports/x.json", "match-reviews/x.json", ".github/x.json", "scripts/../data/readiness.json"):
+            before = (root / "data/readiness.json").read_bytes()
+            rc, _, err = run("--root", str(root), "--from-readiness", "--out", str(root / rel))
+            self.assertEqual(rc, 2, rel)
+            self.assertEqual((root / "data/readiness.json").read_bytes(), before)
+        self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(root / "data/authoring/x/y.json"))[0], 0)
+
+    def test_only_boolean_flags_are_normalised(self):
+        m = make_match("1")
+        m["analytical_eligibility"]["reason"] = "kept text"
+        root = self.repo([m])
+        elig = generate(root)["match_insights"]["1"]["analytical_eligibility"]
+        self.assertEqual(elig["reason"], "kept text")
+
+    def test_readme_in_authoring_dir_is_ignored(self):
+        root = self.repo([make_match("1")])
+        (root / "data/authoring").mkdir()
+        (root / "data/authoring/README.md").write_text("pointer\n")
+        self.assertEqual(run("--root", str(root), "--from-readiness")[0], 0)
+        self.assertEqual(run("--root", str(root), "--check-latest")[0], 0)
+        self.assertEqual((root / "data/authoring/README.md").read_text(), "pointer\n")
+
     def test_check_latest_rejects_bundle_with_other_parameters(self):
         root = self.repo([make_match("1")])
         generate(root, cutoff="2026-12-10T00:00:00+01:00")  # explicit bundle at the canonical path

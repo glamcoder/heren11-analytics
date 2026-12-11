@@ -55,6 +55,7 @@ class PublishRecordingTests(unittest.TestCase):
         self.git(self.tmp, "init", "-q", "--bare", "-b", "main", str(self.origin))
         seed = self.clone("seed")
         self.export(seed, "2017000", rallies="old\n")
+        self.write(seed, "data/authoring/README.md", "tracked so the data/authoring pathspec always matches\n")
         self.git(seed, "add", "-A")
         self.git(seed, "commit", "-q", "-m", "seed")
         self.git(seed, "push", "-q", "origin", "HEAD:main")
@@ -121,7 +122,7 @@ class PublishRecordingTests(unittest.TestCase):
         self.assertIn("validation failed", result.stderr)
         self.assertEqual(self.origin_head(), before)
         self.assertEqual(self.git(self.runner, "rev-parse", "HEAD"), local_before)
-        self.assertFalse((self.runner / "data").exists())  # nothing regenerated either
+        self.assertEqual(sorted(q.name for q in (self.runner / "data").iterdir()), ["authoring"])  # nothing regenerated either
 
     def test_regeneration_failure_publishes_nothing(self):
         before = self.origin_head()
@@ -365,6 +366,14 @@ class PublishRecordingTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.origin_files("main"), self.FILES | self.OUTPUTS | {"data/authoring/2026-27/2026-W50.json"})
 
+    def test_bundle_first_generated_on_a_conflict_retry_is_committed(self):
+        self.stage_export()
+        regen = REGEN + "; if grep -q late data/analytics/video/all.txt; then echo bundle > data/authoring/b.json; fi"
+        result = self.run_tool(EXPORT, PUBLISH_RECORDING_REGEN_CMD=self.late_writer(self.late_export(), regen=regen))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("recomputing", result.stderr)
+        self.assertIn("data/authoring/b.json", self.origin_files("main"))
+
     def test_dry_run_lists_exactly_selection_and_outputs(self):
         self.stage_export()
         result = self.run_tool("--dry-run", EXPORT)
@@ -381,7 +390,7 @@ class PublishRecordingTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("ignored file outside the selected", result.stderr)
         self.assertEqual(self.origin_head(), before)
-        self.assertFalse((self.runner / "data").exists())
+        self.assertEqual(sorted(q.name for q in (self.runner / "data").iterdir()), ["authoring"])
 
     def test_staged_bytes_must_match_manifest_hashes(self):
         # CRLF rallies.csv hashes fine on disk, but autocrlf normalizes the staged blob to LF.
