@@ -5,6 +5,8 @@ description: Produce a complete evidence-backed HS11 tactical match preview for 
 
 # Pre-game briefing — v1.2
 
+Read docs/report-language-policy.md and docs/hs11-rotation-reference.md at the pinned revision. Use the team's rotation numbering and deliver equivalent English and Russian practical coaching advice.
+
 Read docs/report-depth-standard.md, docs/briefing-agent-contract.md and relevant match review contract at the pinned revision. For weekly use inherit Monday–Sunday fixture window and knowledge cutoff; for a manual update use actual current knowledge time and label it a supplement. Verify schedule, venue, league snapshot freshness, opponent challenge and model limits.
 
 1. Compare both teams by PPM, win/set/rally share, last five, venue-specific record, games in hand and relevant head-to-head evidence. Explain why the match is winnable or difficult; challenge is not a probability.

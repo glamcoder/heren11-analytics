@@ -6,6 +6,8 @@ Ownership: contracts own data and archive rules; `docs/report-depth-standard.md`
 
 | Rule | Single source | Linking places |
 |---|---|---|
+| Team rotation numbering, starting lineups, visual formation reference | `docs/hs11-rotation-reference.md` | recording contract, weekly/post-match/pre-game skills, AGENTS.md |
+| Plain language, equivalent English and Russian reports | `docs/report-language-policy.md` | style guide, match-review contract, weekly/post-match/pre-game skills, AGENTS.md |
 | Evidence language: facts versus hypotheses and recommendations, "phase" not "cause", evidence citation form | `docs/report-depth-standard.md` § Evidence language | `docs/report-style-guide.md` § Editorial rules, weekly skill (INTELLIGENCE) |
 | Meaning of rally phase and scoreboard-update time | `docs/briefing-agent-contract.md` § v1.1 additions | `docs/report-depth-standard.md` § Evidence language |
 | Cutoff filtering, reaggregation of numerators and denominators, analytical eligibility, restricted matches and subset rates | `docs/briefing-agent-contract.md` § v1.2 analytical eligibility — mandatory (and the cutoff filter paragraph under the page title, "Weekly intelligence input") | weekly skill (RECORDING ANALYTICS keeps the filter sentence and states the conditional reaggregation rule in matching wording; post-match archive), post-match skill, `docs/report-style-guide.md` § Editorial rules (references controlling eligibility rule) |

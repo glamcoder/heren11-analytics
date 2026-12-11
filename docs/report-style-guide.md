@@ -2,6 +2,8 @@
 
 Applies to weekly intelligence, pre-game briefings and post-match reviews. Reference implementations: `reports/2026-27/2026-W50/report.html` (revised edition) and `match-reviews/2026-27/2017479/report.html`. Reuse their CSS and chart patterns. Do not reinvent the design system for each report.
 
+Read and apply [report language policy](report-language-policy.md): plain language for an amateur team and equivalent English/Russian content, including chart descriptions and mobile/keyboard QA in both languages.
+
 ## Page architecture
 - Use one self-contained HTML file with inline CSS, SVG and an optional small inline script. It must make no external requests.
 - Put `<meta name="hs11-layout" content="responsive">` in the `<head>` of every new report. With this marker, Pages injects only the site navigation (`site/report-nav.css`). Without it, the legacy `report-screen.css` override layer is applied, which restyles headings, cards and grids with `!important`.

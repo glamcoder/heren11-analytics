@@ -2,6 +2,8 @@
 
 New exports use schema 1.2. Existing schema 1.0 and 1.1 exports remain supported unchanged; the output analytics schema is 1.2. The original source schema is recorded separately. Do not silently upgrade existing published observations or fabricate additional fields.
 
+For team-specific formation recognition and future rotation annotation, read `docs/hs11-rotation-reference.md`. The reference does not add fields to v1.x or authorize individual attribution.
+
 This is a deliberately small, versioned contract. The local video agent observes; Python validates and calculates; the weekly agent interprets. No video processing on CI. Do not mix the legacy rally-log CSV format (local-only legacy analyses) with this one.
 
 ## Locations and publication

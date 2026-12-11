@@ -16,6 +16,8 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Precomputed authoring bundle (recording evidence for a report week) | `docs/authoring-bundle.md`, `scripts/authoring_bundle.py` |
 | Weekly intelligence | `.claude/skills/weekly-championship-intelligence/SKILL.md`, `docs/briefing-agent-contract.md` |
 | Match reviews, briefings | `docs/match-review-contract.md`, `.claude/skills/post-match-review/`, `.claude/skills/pre-game-briefing/` |
+| HS11 rotations and playing conventions | `docs/hs11-rotation-reference.md` |
+| Report language and amateur audience | `docs/report-language-policy.md` |
 | Report quality and layout | `docs/authoring-rule-map.md`, `docs/report-depth-standard.md`, `docs/report-style-guide.md`, `docs/report-kit.md` |
 | Website | `scripts/build_site.py`, `site/` |
 | Reconciliation, readiness | `docs/reconciliation.md`, `docs/data-freshness.md` |
