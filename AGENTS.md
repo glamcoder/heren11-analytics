@@ -12,7 +12,7 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Area | Read |
 |---|---|
 | Nevobo sync, league analytics | `README.md`, `scripts/sync.py`, `scripts/analyze.py` |
-| Recording exports and analytics | `docs/recording-data-contract.md`, `scripts/analyze_recordings.py` |
+| Recording exports and analytics | `.claude/skills/volleyball-match-analysis/SKILL.md`, `docs/recording-data-contract.md`, `docs/player-analytics-standard.md`, `scripts/analyze_recordings.py` |
 | Precomputed authoring bundle (recording evidence for a report week) | `docs/authoring-bundle.md`, `scripts/authoring_bundle.py` |
 | Weekly intelligence | `.claude/skills/weekly-championship-intelligence/SKILL.md`, `docs/briefing-agent-contract.md` |
 | Match reviews, briefings | `docs/match-review-contract.md`, `.claude/skills/post-match-review/`, `.claude/skills/pre-game-briefing/` |
