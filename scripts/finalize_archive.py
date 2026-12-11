@@ -51,7 +51,7 @@ def kind_of(folder):
 def verify(folder, meta, kind):
     try:
         (verify_week if kind == "week" else verify_match)(folder, meta)
-    except (ValueError, KeyError) as exc:
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise FinalizeError(f"{type(exc).__name__}: {exc}") from exc
 
 
@@ -82,6 +82,34 @@ def commit_file(info, rev, name):
     return r.stdout if r.returncode == 0 else None
 
 
+def is_commit(top, rev):
+    """True only when rev is a full hash naming an existing object whose type is commit."""
+    return (bool(SHA1.fullmatch(str(rev or "")))
+            and git(["cat-file", "-t", rev], top) == "commit"
+            and git(["rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"], top) == rev)
+
+
+def hex64_map(value):
+    return isinstance(value, dict) and bool(value) and all(
+        isinstance(k, str) and isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for k, v in value.items())
+
+
+def recording_fully_changed(old, new):
+    """True only when both maps are well formed, hold exactly the same keys, and at least one hash differs."""
+    return hex64_map(old) and hex64_map(new) and old.keys() == new.keys() and old != new
+
+
+def check_metrics_shape(metrics, kind):
+    """Validate metrics.json shape before anything is written."""
+    if not isinstance(metrics, dict):
+        raise FinalizeError("metrics.json must contain a JSON object")
+    if kind == "match":
+        if not isinstance(metrics.get("recording_sha256"), dict):
+            raise FinalizeError("match metrics.json needs a recording_sha256 object")
+        if not isinstance(metrics.get("official_result"), list):
+            raise FinalizeError("match metrics.json needs an official_result list")
+
+
 def check_commit(rev, label):
     if not SHA1.fullmatch(str(rev or "")):
         raise FinalizeError(f"{label} must be a full 40-character git commit hash")
@@ -90,7 +118,7 @@ def check_commit(rev, label):
 def check_archive_commit(info, rev, label):
     """The commit must exist and contain this archive's metadata.json; return the parsed metadata."""
     check_commit(rev, label)
-    if not info or git(["rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"], info[0]) != rev:
+    if not info or not is_commit(info[0], rev):
         raise FinalizeError(f"{label} {rev} is not a commit in this repository")
     raw = commit_file(info, rev, "metadata.json")
     if raw is None:
@@ -122,7 +150,7 @@ def verify_recording_evidence(info, metrics, folder):
     """A changed recording must be pinned: export hashes and analytics at source_revision must match metrics.json."""
     top = info[0]
     rev = metrics.get("source_revision")
-    if not SHA1.fullmatch(str(rev)) or git(["rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"], top) != rev:
+    if not is_commit(top, rev):
         raise FinalizeError("Changed recording evidence needs a source_revision that is a commit in this repository")
     season, match_id = folder.parent.name, folder.name
     pinned = metrics.get("recording_sha256")
@@ -154,10 +182,11 @@ def serialize(meta):
 
 
 def write_atomic(path, text):
+    data = text if isinstance(text, bytes) else text.encode("utf-8")
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".metadata-", suffix=".tmp")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(text)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
             fh.flush()
             os.fsync(fh.fileno())
         os.replace(tmp, path)
@@ -191,6 +220,7 @@ def finalize(folder, fields, edition="original", repo=REPO):
             fields = {(name if k == alias else k): v for k, v in fields.items()}
     computed = hashes(folder)
     metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
+    check_metrics_shape(metrics, kind)
     path = folder / "metadata.json"
     info = repo_info(folder)
     existing = None
@@ -255,7 +285,7 @@ def finalize(folder, fields, edition="original", repo=REPO):
             check_archive_commit(info, meta["original_revision"], "original_revision")
         # Frozen evidence: metrics.json stays byte-identical unless the documented recording-evidence path applies.
         frozen = commit_file(info, meta[prev], "metrics.json")
-        recording_changed = kind == "match" and prev_meta.get("recording_sha256") != metrics.get("recording_sha256")
+        recording_changed = kind == "match" and recording_fully_changed(prev_meta.get("recording_sha256"), metrics.get("recording_sha256"))
         if frozen != (folder / "metrics.json").read_bytes():
             if not recording_changed:
                 raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition")
@@ -266,7 +296,7 @@ def finalize(folder, fields, edition="original", repo=REPO):
 
     if hashes(folder) != computed:
         raise FinalizeError("Archive files changed while finalizing; nothing written")
-    prior = path.read_text(encoding="utf-8") if path.is_file() else None
+    prior = path.read_bytes() if path.is_file() else None
     write_atomic(path, serialize(meta))
     # Read-back: re-parse what is on disk and re-verify every hash and invariant; restore the prior metadata on failure.
     try:
@@ -274,7 +304,7 @@ def finalize(folder, fields, edition="original", repo=REPO):
         if back != meta:
             raise FinalizeError("Read-back metadata differs from what was written")
         verify(folder, back, kind)
-    except (ValueError, OSError, FinalizeError) as exc:
+    except Exception as exc:
         if prior is None:
             path.unlink(missing_ok=True)
         else:

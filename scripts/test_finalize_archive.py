@@ -236,7 +236,7 @@ class FinalizeTests(Base):
         # forged: changed result and an unverifiable recording hash
         forged = {**self.mmetrics, "official_result": [99, 0], "recording_sha256": {}}
         self.put(self.match, forged, "v2")
-        with self.assertRaisesRegex(fa.FinalizeError, "recording_sha256|source_revision"):
+        with self.assertRaisesRegex(fa.FinalizeError, "byte-identical"):
             fa.finalize(self.match, self.revise_fields(prev), "revised")
         rev, genuine = self.pin_recording("Other", "manifest-v2")
         forged = {**genuine, "recording_sha256": {"manifest.json": "f" * 64}}
@@ -257,6 +257,90 @@ class FinalizeTests(Base):
         self.put(self.week, self.wmetrics, "v2")
         with self.assertRaisesRegex(fa.FinalizeError, "not a commit"):
             fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=tree), "revised")
+
+    def test_partial_or_malformed_recording_hashes_do_not_unlock_metrics_change(self):
+        self.mmetrics["recording_sha256"] = {"manifest.json": "d" * 64, "other.json": "e" * 64}
+        self.put(self.match, self.mmetrics, "v1")
+        fa.finalize(self.match, self.fields())
+        prev = self.commit()
+        rev, genuine = self.pin_recording("Other", "manifest-v2")
+        digest = genuine["recording_sha256"]["manifest.json"]
+        cases = {
+            "partial": {"manifest.json": digest},
+            "missing key": {"other.json": "f" * 64},
+            "extra key": {"manifest.json": digest, "other.json": "e" * 64, "extra.json": "f" * 64},
+            "malformed hex": {"manifest.json": "ZZ" + digest[2:], "other.json": "e" * 64},
+            "missing map": None,
+            "not a map": "abc",
+        }
+        for name, rec in cases.items():
+            with self.subTest(name):
+                forged = {k: v for k, v in genuine.items() if k != "recording_sha256"}
+                if name != "missing map":
+                    forged["recording_sha256"] = rec
+                self.put(self.match, forged, "v2")
+                with self.assertRaises(fa.FinalizeError):
+                    fa.finalize(self.match, self.revise_fields(prev), "revised")
+        self.assertEqual(self.meta(self.match)["edition"] if "edition" in self.meta(self.match) else "original", "original")
+
+    def test_tree_and_blob_are_not_previous_revisions(self):
+        fa.finalize(self.week, self.fields())
+        self.commit()
+        blob = self.git("rev-parse", "HEAD:reports/2026-27/2026-W50/report.md")
+        tree = self.git("rev-parse", "HEAD^{tree}")
+        self.put(self.week, self.wmetrics, "v2")
+        for obj in (tree, blob):
+            with self.assertRaisesRegex(fa.FinalizeError, "not a commit"):
+                fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=obj), "revised")
+
+    def snapshot(self, folder):
+        return {p.name: p.read_bytes() for p in sorted(folder.iterdir())}
+
+    def test_wrong_shaped_match_metrics_leave_archive_byte_identical(self):
+        fa.finalize(self.match, self.fields())
+        prev = self.commit()
+        for bad in ([1, 2], {**self.mmetrics, "recording_sha256": "x"}, {**self.mmetrics, "official_result": 5}):
+            self.put(self.match, bad, "v2")
+            before = self.snapshot(self.match)
+            with self.assertRaises(fa.FinalizeError):
+                fa.finalize(self.match, self.revise_fields(prev), "revised")
+            self.assertEqual(self.snapshot(self.match), before)
+
+    def test_unexpected_readback_error_restores_prior_metadata(self):
+        fa.finalize(self.match, self.fields())
+        prev = self.commit()
+        prior = (self.match / "metadata.json").read_bytes()
+        self.put(self.match, self.mmetrics, "v2")
+        calls = []
+
+        def boom(folder, meta):
+            calls.append(1)
+            if len(calls) >= 2:
+                raise TypeError("wrong shape")
+        with mock.patch.object(fa, "verify_match", boom):
+            with self.assertRaisesRegex(fa.FinalizeError, "prior metadata restored"):
+                fa.finalize(self.match, self.revise_fields(prev), "revised")
+        self.assertEqual((self.match / "metadata.json").read_bytes(), prior)
+
+    def test_rollback_restores_crlf_metadata_bytes(self):
+        fa.finalize(self.week, self.fields())
+        path = self.week / "metadata.json"
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        prev = self.commit()
+        prior = path.read_bytes()
+        self.assertIn(b"\r\n", prior)
+        self.put(self.week, self.wmetrics, "v2")
+        real, calls = fa.write_atomic, []
+
+        def tamper_once(p, text):
+            real(p, text)
+            if not calls:
+                calls.append(1)
+                (p.parent / "report.md").write_text("tampered")
+        with mock.patch.object(fa, "write_atomic", tamper_once):
+            with self.assertRaisesRegex(fa.FinalizeError, "prior metadata restored"):
+                fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev), "revised")
+        self.assertEqual(path.read_bytes(), prior)
 
     def test_absent_match_edition_is_original(self):
         fa.finalize(self.match, self.fields())
