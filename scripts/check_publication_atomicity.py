@@ -3,10 +3,10 @@
 
 For REV (default HEAD): the recording tree is `recordings/matches` at REV. Each regenerated artifact
 (data/readiness.json, and the one authoring bundle data/authoring/<season>/<report_week>.json that
-readiness points at, when readiness has a usable league snapshot) must have been last changed on a
-commit whose own recording tree equals the tree at REV. So any recording change after the artifact
-(a direct push, or a merge that brings in other sources) is reported as mixed evidence, judged along
-first parents so a merge cannot hide it.
+readiness points at, when the bundle generator would write one) must come from a commit whose own
+recording tree equals the tree at REV (an absent tree counts as a value). The commit is found by walking
+back while a parent holds the identical artifact blob, so a direct push, a deleted export or a merge that
+takes one side's artifact is reported as mixed evidence.
 
 Exit 0 atomic, 1 non_atomic_recording_publication, 2 usage or git error (a shallow clone is refused:
 its boundary commit would hide history).
@@ -30,29 +30,47 @@ def git(root, *args, check=True):
 
 
 def bundle_rel_from_readiness(text):
-    """data/authoring/<season>/<week>.json when readiness has a usable snapshot (the generator would write
-    a bundle), else None (the generator skips). Mirrors authoring_bundle.params_from_readiness."""
+    """data/authoring/<season>/<week>.json when the bundle generator would write one for this readiness
+    (its own parsing and skip logic: authoring_bundle.params_from_ready), else None. Unusable checked_at
+    makes the generator fail, so a bundle is then required."""
+    import authoring_bundle
     try:
         ready = json.loads(text)
     except (ValueError, TypeError):
         return None
-    snap = ready.get("snapshot") if isinstance(ready, dict) else None
-    if not isinstance(snap, dict) or snap.get("exists") is not True:
+    if not isinstance(ready, dict):
         return None
-    m = SNAPSHOT_RE.match(snap.get("path") or "")
-    week = ready.get("report_week")
-    if not m or not isinstance(week, str) or week != m.group(2):
-        return None
-    return f"data/authoring/{m.group(1)}/{week}.json"
+    try:
+        params, _ = authoring_bundle.params_from_ready(ready)
+    except authoring_bundle.BundleError:
+        snap = ready.get("snapshot") if isinstance(ready.get("snapshot"), dict) else {}
+        m = SNAPSHOT_RE.match(snap.get("path") or "")
+        return authoring_bundle.bundle_path(m.group(1), ready.get("report_week")) if m else None
+    return authoring_bundle.bundle_path(params["season"], params["report_week"]) if params else None
 
 
 def tree(root, rev, path=SOURCES):
+    """Tree id of path at rev; None when absent (an absent tree is a value to compare, not an exemption)."""
     r = git(root, "rev-parse", "--verify", "--quiet", f"{rev}:{path}", check=False)
     return r.stdout.strip() or None
 
 
-def last_change(root, rev, path):
-    return git(root, "log", "--first-parent", "-1", "--format=%H", rev, "--", path).stdout.strip() or None
+def parents(root, commit):
+    return git(root, "rev-list", "--parents", "-n", "1", commit).stdout.split()[1:]
+
+
+def artifact_commit(root, rev, path, limit=5000):
+    """The commit that last generated `path` as it is at rev: walk back while a parent holds the identical
+    blob (at a merge, the parent whose blob it equals, first parent preferred), so a merge that merely takes
+    one side's artifact is attributed to that side's commit."""
+    blob = tree(root, rev, path)
+    c = rev
+    for _ in range(limit):
+        same = [p for p in parents(root, c) if tree(root, p, path) == blob]
+        if not same:
+            return c
+        c = same[0]
+    raise RuntimeError(f"history of {path} deeper than {limit} commits")
 
 
 def check(root, rev="HEAD"):
@@ -62,18 +80,21 @@ def check(root, rev="HEAD"):
     git(root, "rev-parse", "--verify", "--quiet", rev + "^{commit}")
     want = tree(root, rev)
     details = {"rev": rev, "recordings_tree": want, "outputs": {}}
-    if want is None:
-        return True, details
     paths = [READINESS]
     ready = git(root, "show", f"{rev}:{READINESS}", check=False)
+    if want is None and ready.returncode != 0:
+        return True, details  # nothing was ever published here (no recordings, no readiness)
     bundle = bundle_rel_from_readiness(ready.stdout) if ready.returncode == 0 else None
     if bundle:
         paths.append(bundle)
     ok = True
     for path in paths:
-        exists = git(root, "cat-file", "-e", f"{rev}:{path}", check=False).returncode == 0
-        commit = last_change(root, rev, path) if exists else None
-        fresh = commit is not None and tree(root, commit) == want
+        if tree(root, rev, path) is None:
+            details["outputs"][path] = {"commit": None, "contains_recordings_tree": False}
+            ok = False
+            continue
+        commit = artifact_commit(root, rev, path)
+        fresh = tree(root, commit) == want
         details["outputs"][path] = {"commit": commit, "contains_recordings_tree": fresh}
         ok = ok and fresh
     return ok, details

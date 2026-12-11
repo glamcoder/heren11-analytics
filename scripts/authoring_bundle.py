@@ -123,6 +123,11 @@ def load_readiness(root):
 def params_from_readiness(root, season_arg=None):
     """(params, None) or (None, reason) when readiness has no usable snapshot (pipeline skip, not a failure)."""
     _, ready = load_readiness(root)
+    return params_from_ready(ready, season_arg)
+
+
+def params_from_ready(ready, season_arg=None):
+    """Same as params_from_readiness for an already parsed readiness dict (also used by the publication guards)."""
     snap = ready.get("snapshot")
     if not isinstance(snap, dict) or snap.get("exists") is not True:
         return None, "readiness has no existing league snapshot"

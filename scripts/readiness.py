@@ -70,25 +70,30 @@ def recording_stale_codes(root):
         if not ok:
             blocking.add("artifact_stale:" + match_file.relative_to(root).as_posix())
 
-    # Added export: a published export directory that data/analytics/video/reconciliation.json does not
-    # list was pushed without regeneration (the per-match check above cannot see it: no match file yet).
+    # Added export: an export directory the analyzer has not processed was pushed without regeneration (the
+    # per-match check above cannot see it: no match file yet). A directory is known when the analyzer recorded
+    # it in coverage.json `rejected` (paths relative to recordings/matches; drafts and unverified exports) or a
+    # published match file declares this very manifest. Judged by directory, so a duplicate match ID is not hidden.
     rec_state, rec_index = load(root / "data/analytics/video/reconciliation.json")
     if rec_state == "ok" and isinstance(rec_index, dict) and isinstance(rec_index.get("matches"), list):
-        listed = {str(r.get("match_id")) for r in rec_index["matches"] if isinstance(r, dict)}
         _, cov = load(root / "data/analytics/video/coverage.json")
-        seen_rejected = {str(r.get("path")) for r in (cov.get("rejected") or []) if isinstance(r, dict)} \
+        prefix = "recordings/matches/"
+        seen_rejected = {str(r.get("path")).removeprefix(prefix) for r in (cov.get("rejected") or []) if isinstance(r, dict)} \
             if isinstance(cov, dict) and isinstance(cov.get("rejected"), list) else set()
         for manifest in sorted((root / "recordings/matches").glob("*/*/manifest.json")):
-            _, mf = load(manifest)
-            mf = mf if isinstance(mf, dict) else {}
-            mid = mf.get("nevobo_match_id")
-            if not (isinstance(mid, str) and mid.isdigit() and len(mid) <= 12):
-                mid = manifest.parent.name
-            if mid in listed:
+            folder = manifest.parent
+            if folder.relative_to(root / "recordings/matches").as_posix() in seen_rejected:
                 continue
-            approved = mf.get("status") == "finalized" and mf.get("approved_for_publication") is True
-            # An unapproved draft is deliberately omitted from reconciliation but recorded in coverage.rejected.
-            if approved or manifest.parent.relative_to(root).as_posix() not in seen_rejected:
+            _, mf = load(manifest)
+            mid = mf.get("nevobo_match_id") if isinstance(mf, dict) else None
+            known = False
+            for stem in {folder.name, mid if isinstance(mid, str) else folder.name}:
+                st, m = load(root / "data/analytics/video/matches" / f"{stem}.json")
+                declared = m.get("source_sha256") if isinstance(m, dict) else None
+                if st == "ok" and isinstance(declared, dict) and declared.get("manifest.json") == sha(manifest) \
+                        and str(m.get("season")) == folder.parent.name:
+                    known = True
+            if not known:
                 blocking.add("artifact_stale:data/analytics/video/reconciliation.json")
                 break
 

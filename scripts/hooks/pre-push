@@ -27,10 +27,9 @@ def git(*args):
 def new_commits(remote_name, local, remote):
     if remote != ZERO and git("cat-file", "-e", remote + "^{commit}")[0] == 0:
         return git("rev-list", "--reverse", f"{remote}..{local}")[1].split()
-    # Remote main absent or unknown: exclude only what the remote's main already has, never other branches.
+    # Server reports no main: nothing is known to be on it, so ignore the local tracking ref (it may be stale)
+    # and check the whole pushed history, bounded.
     spec = [local]
-    if git("rev-parse", "--verify", "--quiet", f"refs/remotes/{remote_name}/main")[0] == 0:
-        spec += ["--not", f"refs/remotes/{remote_name}/main"]
     commits = git("rev-list", f"--max-count={CAP + 1}", *spec)[1].split()
     if len(commits) > CAP:
         print(f"pre-push: no remote main to compare with; checking only the newest {CAP} commits", file=sys.stderr)

@@ -21,10 +21,10 @@ READY, VIDEO, BUNDLE = "data/readiness.json", "data/analytics/video/matches/m1.j
 README = "data/authoring/README.md"
 
 
-def ready(n, usable=True):
+def ready(n, usable=True, cutoff="2026-12-07"):
     """readiness.json text; revision n makes distinct bytes. usable=False: no league snapshot (bundle generator skips)."""
-    snap = {"exists": usable, "path": "data/analytics/history/2026-27/2026-W50.json", "cutoff_exclusive": "2026-12-07"}
-    return json.dumps({"report_week": "2026-W50", "snapshot": snap, "n": n})
+    snap = {"exists": usable, "path": "data/analytics/history/2026-27/2026-W50.json", "cutoff_exclusive": cutoff}
+    return json.dumps({"report_week": "2026-W50", "snapshot": snap, "n": n, "checked_at": "2026-12-10T22:50:21+01:00"})
 
 
 def git(cwd, *args, env=None, check=True):
@@ -108,6 +108,31 @@ class CheckerTests(Base):
         ok, _ = checker.check(self.work)
         self.assertFalse(ok)
 
+    def test_snapshot_with_wrong_cutoff_means_generator_skips(self):
+        commit(self.work, {SRC: "v1", READY: ready(1, cutoff="2026-12-08")})  # Tuesday: generator skips
+        self.assertTrue(checker.check(self.work)[0])
+
+    def test_deleting_the_final_export_is_non_atomic(self):
+        git(self.work, "rm", "-q", "-r", "recordings")
+        git(self.work, "commit", "-q", "-m", "delete exports")
+        self.assertFalse(checker.check(self.work)[0])
+        git(self.work, "rm", "-q", "-r", "recordings", check=False)
+        commit(self.work, {READY: ready(1), VIDEO: "a1", BUNDLE: "b1"}, "regenerate")
+        self.assertTrue(checker.check(self.work)[0])
+
+    def test_merge_taking_second_parents_artifacts_is_non_atomic(self):
+        other = "recordings/matches/2026-27/m2/rallies.csv"
+        git(self.work, "checkout", "-q", "-b", "branch2")
+        commit(self.work, {other: "x", READY: ready(2), BUNDLE: "b2"}, "atomic on branch2")
+        git(self.work, "checkout", "-q", "main")
+        commit(self.work, {SRC: "v1", READY: ready(1), BUNDLE: "b1"}, "atomic on main")
+        git(self.work, "merge", "-q", "--no-ff", "--no-commit", "branch2", check=False)
+        git(self.work, "checkout", "-q", "branch2", "--", READY, BUNDLE)  # take branch2's artifacts
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-q", "-m", "merge")
+        ok, _ = checker.check(self.work)
+        self.assertFalse(ok)
+
     def test_shallow_clone_is_refused(self):
         commit(self.work, {SRC: "v1"})
         git(self.work, "push", "-q", "--no-verify", "origin", "main")
@@ -161,6 +186,13 @@ class HookTests(Base):
         git(self.work, "fetch", "-q", "origin")
         git(self.work, "push", "-q", "origin", "--delete", "main", check=False)  # remote main absent
         git(self.work, "update-ref", "-d", "refs/remotes/origin/main", check=False)
+        self.assertNotEqual(self.push("main").returncode, 0)
+
+    def test_stale_tracking_ref_does_not_exempt_a_recreated_main(self):
+        bad = commit(self.work, {SRC: "v1"})
+        git(self.work, "push", "-q", "--no-verify", "origin", "main")
+        git(self.origin, "update-ref", "-d", "refs/heads/main")  # main deleted on the server
+        git(self.work, "update-ref", "refs/remotes/origin/main", bad)  # tracking ref left stale
         self.assertNotEqual(self.push("main").returncode, 0)
 
     def test_non_atomic_refused_and_origin_unchanged(self):
