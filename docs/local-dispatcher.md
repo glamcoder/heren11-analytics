@@ -97,3 +97,10 @@ scripts/agent/dispatch_install.sh uninstall
 - A closed or changed issue found at claim readback releases the claim without re-queuing (`released`). Exceptions in worktree setup or the final guard restore the queue labels and record `refused`.
 - The watchdog and the final guard reload `enabled` and `active_until` from disk and require the task's approval to still be in the config.
 - Known tiny race: a signal landing in the instant between `fork` and the assignment of the process handle in `Popen` cannot be cleaned up by the dispatcher.
+
+## Round-4 hardening (issue #33)
+- The final guard and the watchdog require the reloaded approval entry (scope text and body hash) to equal the one the run started under; replacing or narrowing it stops the run.
+- The signal handler never raises. It records the stop request and sends SIGTERM to the worker group (SIGKILL after the grace period); supervision notices the flag, and cleanup always runs to completion before the lock is released.
+- Unexpected labels at claim readback with an unchanged open issue restore the queue (`refused`); only a closed or edited issue is `released`.
+- Once the worker's exit is observed, a watchdog error or timeout cannot override the outcome, which follows the exit code and exit time.
+- Queue label updates happen before the result comment, each in its own try, so a comment failure never skips them.

@@ -923,6 +923,93 @@ class TestReview3(Base):
         self.assertEqual(self.ran(), [])
 
 
+class TestReview4(Base):
+    def edit_config(self, **kw):
+        p = self.t / "config.json"
+        c = json.loads(p.read_text())
+        c.update(kw)
+        p.write_text(json.dumps(c))
+
+    def gh_with(self, hook, views_at):
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: hook(g, i) if g.views == views_at else None
+        return gh
+
+    def new_scope(self):
+        self.edit_config(tasks={"33": {"scope": "NARROWER-SCOPE",
+                                       "issue_body_sha256": dp.body_hash("BODY-SECRET-TEXT")}})
+
+    def test_replaced_approval_blocks_final_guard(self):
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: self.new_scope() if g.views == 4 else None
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(self.ran(), [])
+
+    def test_replaced_approval_stops_running_worker(self):
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: self.new_scope() if g.views == 5 else None
+        d = self.dispatcher(gh)
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "stopped")
+
+    def test_signal_just_before_cleanup_still_kills_worker_and_keeps_lock_until_done(self):
+        import signal
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh)
+        procs = []
+        real_popen = subprocess.Popen
+
+        def popen(*a, **k):
+            p = real_popen(*a, **k)
+            if k.get("start_new_session"):
+                procs.append(p)
+            return p
+
+        def stop_reason(n, t0):
+            signal.raise_signal(signal.SIGTERM)  # lands as supervision hands over to cleanup
+            return "cancelled"
+        d.stop_reason = stop_reason
+        with mock.patch.object(subprocess, "Popen", popen):
+            self.quiet(d.run_once)  # must not raise StopRequested out of launch
+        self.assertEqual(len(procs), 1)
+        self.assertIsNotNone(procs[0].poll())
+        self.assertFalse(d.lock_held_elsewhere())
+
+    def test_unexpected_labels_restore_queue_not_release(self):
+        gh = self.gh_with(lambda g, i: i["labels"].discard("agent:claimed"), 3)
+        d = self.dispatcher(gh)
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "refused")
+        self.assertIn("agent:ready", gh.issues[33]["labels"])
+        self.assertNotIn("agent:claimed", gh.issues[33]["labels"])
+        self.assertEqual(self.ran(), [])
+
+    def test_watchdog_error_after_exit_does_not_override_outcome(self):
+        self.mode = "exit1"
+        gh = FakeGh([issue(33)])
+
+        def on_view(g, i):
+            if g.views == 5:
+                time.sleep(1.6)  # worker exits (code 0) while this lookup is pending
+                raise subprocess.TimeoutExpired("gh", 1)
+        gh.on_view = on_view
+        d = self.dispatcher(gh, max_runtime_s=10, poll_s=0.3)
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "done")
+
+    def test_labels_updated_even_if_result_comment_fails(self):
+        def hook(g, i):
+            i["state"] = "CLOSED"
+            g.raise_on_comment = subprocess.TimeoutExpired("gh", 1)
+        gh = self.gh_with(hook, 3)
+        d = self.dispatcher(gh)
+        self.quiet(d.run_once)
+        self.assertNotIn("agent:claimed", gh.issues[33]["labels"])
+        self.assertEqual(d.read_task(33)["status"], "released")
+
+
 class TestCli(Base):
     def test_cancel_and_status(self):
         self.config()

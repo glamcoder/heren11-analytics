@@ -47,8 +47,11 @@ class Expired(Exception):
     pass
 
 
-class StopRequested(BaseException):
-    pass
+def _killpg_quiet(pgid):
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except OSError:
+        pass
 
 
 def utcnow():
@@ -372,14 +375,14 @@ class Dispatcher:
             return "cancelled", "cancel label present"
         if str(v.get("state", "OPEN")).upper() != "OPEN":
             return "changed", "issue is not open"
-        if claimed:
-            if c["claimed_label"] not in labels or c["ready_label"] in labels:
-                return "changed", "claim labels are not as expected"
-        elif c["ready_label"] not in labels:
-            return "changed", "ready label is gone"
         t = c["tasks"].get(n)
         if not t or body_hash(v.get("body")) != t["issue_body_sha256"]:
             return "changed", "issue body differs from the approved hash"
+        if claimed:
+            if c["claimed_label"] not in labels or c["ready_label"] in labels:
+                return "labels", "claim labels are not as expected"
+        elif c["ready_label"] not in labels:
+            return "changed", "ready label is gone"
         return None
 
     # ---- selection ---------------------------------------------------
@@ -544,8 +547,8 @@ class Dispatcher:
             return "block", "config unreadable"
         if not fresh["enabled"]:
             return "block", "enabled is false in the config on disk"
-        if n not in fresh["tasks"]:
-            return "block", "approval no longer present in the config on disk"
+        if fresh["tasks"].get(n) != self.c["tasks"].get(n):
+            return "block", "approval changed or removed in the config on disk"
         until = fresh["active_until_dt"]
         self.c["active_until_dt"] = until
         if until is None or until <= self.now():
@@ -633,8 +636,8 @@ class Dispatcher:
             fresh = load_config(c["config_path"])
         except ConfigError:
             return "stopped"
-        if not fresh["enabled"] or n not in fresh["tasks"]:
-            return "stopped"
+        if not fresh["enabled"] or fresh["tasks"].get(n) != c["tasks"].get(n):
+            return "stopped"  # disabled, or the approved scope/body hash is no longer the one we run under
         c["active_until_dt"] = fresh["active_until_dt"]  # the window on disk is authoritative
         if self.expired():
             return "expired"
@@ -686,7 +689,8 @@ class Dispatcher:
 
     def launch(self, n, rec, wt):
         c = self.c
-        shield = threading.Event()  # set once a stop is under way: further signals are ignored
+        stop = threading.Event()  # set by the signal handler; the handler itself never raises
+        box = {"proc": None}
         old = {}
         proc = pump = keep_awake = lf = None
         reason = None
@@ -698,10 +702,19 @@ class Dispatcher:
         try:
             if threading.current_thread() is threading.main_thread():
                 def on_signal(signum, frame):
-                    if shield.is_set():
+                    if stop.is_set():
                         return
-                    shield.set()
-                    raise StopRequested(signum)
+                    stop.set()
+                    p = box["proc"]
+                    if p is not None:  # stop the worker right away; supervision notices the flag
+                        try:
+                            os.killpg(p.pid, signal.SIGTERM)
+                        except OSError:
+                            pass
+                        t = threading.Timer(c["kill_grace_s"], lambda: _killpg_quiet(p.pid))
+                        t.daemon = True
+                        t.start()
+                        box["timer"] = t
                 for sig in (signal.SIGTERM, signal.SIGINT):
                     old[sig] = signal.signal(sig, on_signal)
             try:
@@ -719,11 +732,12 @@ class Dispatcher:
                 proc = subprocess.Popen(cmd, cwd=wt, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, env=worker_env(),
                                         start_new_session=True)
-            except StopRequested:
-                reason = "signal"
             except Exception as e:  # noqa: BLE001
                 log(f"could not start claude: {e.__class__.__name__}")
                 reason = "start_failed"
+            box["proc"] = proc
+            if stop.is_set():
+                reason = "signal"
             if proc is not None and reason is None:
                 try:
                     pump = threading.Thread(target=pump_redacted, args=(proc.stdout, lf, secrets),
@@ -741,23 +755,32 @@ class Dispatcher:
                         keep_awake = subprocess.Popen(["caffeinate", "-i", "-w", str(proc.pid)],
                                                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                                       stderr=subprocess.DEVNULL)
+                    deadline = time.monotonic()
                     while not exited.is_set():
+                        if stop.is_set():
+                            log("dispatcher received a stop signal; stopping worker")
+                            reason = "signal"
+                            break
                         until_rem = self.remaining()
-                        wait = min(c["poll_s"], c["max_runtime_s"] - (time.monotonic() - t0),
+                        poll = min(c["poll_s"], c["max_runtime_s"] - (time.monotonic() - t0),
                                    until_rem if until_rem is not None else c["poll_s"])
-                        if not exited.wait(timeout=max(wait, 0.01)):
+                        if exited.wait(timeout=max(min(poll, 0.2), 0.01)):
+                            break
+                        if time.monotonic() - deadline >= poll:
+                            deadline = time.monotonic()
                             reason = self.stop_reason(n, t0)
                             if reason:
                                 log(f"stopping #{n}: {reason}")
                                 break
-                except StopRequested:
-                    log("dispatcher received a stop signal; stopping worker")
-                    reason = "signal"
+                    if reason is None and stop.is_set():
+                        reason = "signal"
                 except Exception as e:  # noqa: BLE001 - never leave the worker unsupervised
-                    log(f"watchdog error ({e.__class__.__name__}); stopping worker")
-                    reason = "error"
+                    if exited.is_set():  # the outcome is decided by the exit code and exit time
+                        log(f"watchdog error ({e.__class__.__name__}) after worker exit; ignored")
+                    else:
+                        log(f"watchdog error ({e.__class__.__name__}); stopping worker")
+                        reason = "error"
         finally:
-            shield.set()
             try:
                 if proc is not None:
                     self.kill_group(proc)  # always, so orphaned grandchildren cannot outlive the lock
@@ -768,6 +791,8 @@ class Dispatcher:
                 if lf:
                     lf.close()
             finally:
+                if box.get("timer"):
+                    box["timer"].cancel()
                 for sig, h in old.items():
                     signal.signal(sig, h)
         if proc is None:
@@ -810,16 +835,21 @@ class Dispatcher:
             self.set_backoff(c["quota_backoff_s"])
         rec["status"] = status
         shown = "failed (runtime cap)" if reason == "timeout" else status
-        try:
-            ok = self.comment(n, [f"Status: {shown}", AGENT_LINE, f"Run: {rec['run_id']}",
-                                  f"Exit code: {code}", f"Branch: {rec['branch']}",
-                                  f"Duration: {duration}s"], bounded=False)
+        ok = True
+        try:  # queue labels first: a failed comment must never leave the claim in place
             if restore:
                 ok = self.restore_ready(n, rec) and ok
             elif status in ("cancelled", "released"):
                 ok = self.edit_labels(n, remove=c["claimed_label"], bounded=False) and ok
         except Exception as e:  # noqa: BLE001
-            log(f"warning: GitHub update for #{n} failed ({e.__class__.__name__})")
+            log(f"warning: label update for #{n} failed ({e.__class__.__name__})")
+            ok = False
+        try:
+            ok = self.comment(n, [f"Status: {shown}", AGENT_LINE, f"Run: {rec['run_id']}",
+                                  f"Exit code: {code}", f"Branch: {rec['branch']}",
+                                  f"Duration: {duration}s"], bounded=False) and ok
+        except Exception as e:  # noqa: BLE001
+            log(f"warning: result comment for #{n} failed ({e.__class__.__name__})")
             ok = False
         if not ok:
             log(f"warning: could not fully update GitHub for #{n}")
