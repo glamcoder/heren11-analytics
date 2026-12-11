@@ -9,6 +9,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 CONFIG="${HS11_DISPATCH_CONFIG:-$HOME/.config/hs11-dispatch/config.json}"
+case "$CONFIG" in /*) ;; *) CONFIG="$(pwd)/$CONFIG" ;; esac
 STATE_DIR="${HS11_DISPATCH_STATE_DIR:-$HOME/.local/state/hs11-dispatch}"
 DOMAIN="gui/$(id -u)"
 
@@ -32,7 +33,7 @@ json.dump(cfg, open(path, "w"), indent=2)
 print("active_until set to", until)
 PY
     mkdir -p "$STATE_DIR" "$(dirname "$PLIST")"
-    sed -e "s|{{REPO}}|$REPO|g" -e "s|{{HOME}}|$HOME|g" -e "s|{{STATE_DIR}}|$STATE_DIR|g" \
+    sed -e "s|{{REPO}}|$REPO|g" -e "s|{{HOME}}|$HOME|g" -e "s|{{STATE_DIR}}|$STATE_DIR|g" -e "s|{{CONFIG}}|$CONFIG|g" \
       "$HERE/launchd/$LABEL.plist.template" >"$PLIST"
     launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
     launchctl bootstrap "$DOMAIN" "$PLIST"
@@ -46,7 +47,7 @@ PY
   status)
     [ -f "$PLIST" ] && echo "plist present: $PLIST" || echo "plist absent"
     launchctl print "$DOMAIN/$LABEL" 2>/dev/null | head -20 || echo "not loaded"
-    python3 "$HERE/dispatch.py" status || true
+    python3 "$HERE/dispatch.py" status --config "$CONFIG" || true
     ;;
   *)
     echo "usage: $0 install --i-approve-until <ISO> | uninstall | status" >&2; exit 2 ;;

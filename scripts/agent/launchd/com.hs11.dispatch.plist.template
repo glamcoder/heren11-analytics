@@ -10,6 +10,8 @@
     <string>python3</string>
     <string>{{REPO}}/scripts/agent/dispatch.py</string>
     <string>run-once</string>
+    <string>--config</string>
+    <string>{{CONFIG}}</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
