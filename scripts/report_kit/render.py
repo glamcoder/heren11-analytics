@@ -1,0 +1,301 @@
+"""Generic rendering primitives: escaping, formatting, bars, document builder.
+
+Composable building blocks, not a template. Report scripts decide the structure
+and the wording; nothing here knows about a specific team, opponent or match.
+Output is self-contained (inline CSS/JS/SVG, no external fetches).
+
+Methods taking HTML strings (``Doc.p``, ``Doc.table`` cells, ...) trust their
+input: pass untrusted text through ``esc()`` first.
+"""
+import html as H
+import json
+import re
+
+# Validated colour pair for the two sides of a chart, plus an ordinal ramp for rally phases.
+HOME_COLOR, AWAY_COLOR = "#2a64a8", "#c8692c"
+PHASE_COLORS = {"serve": ("#dbe7f5", "#17283d"), "reception": ("#a9c6e8", "#17283d"),
+                "first_attack": ("#5f8fca", "#ffffff"), "transition": ("#1f4f8a", "#ffffff"),
+                "unknown": ("#d9dde3", "#17283d")}
+PHASE_LABEL = {"serve": "Serve", "reception": "Reception", "first_attack": "First attack",
+               "transition": "Transition", "unknown": "Not identified"}
+
+CSS = r"""
+:root{--navy:#17304d;--ink:#17283d;--muted:#56677c;--blue:#2a64a8;--blue-2:#5f8fca;--sky:#e9f1fb;--cream:#faf6ee;--sand:#f1e8d8;--line:#dfe6ee;--amber:#c8692c;--amber-bg:#fbefe4;--green:#187653;--green-bg:#e2f2ea;--red:#b43e48;--red-bg:#f9e3e5}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"DejaVu Sans",sans-serif;overflow-wrap:break-word}
+.wrap{max-width:1040px;margin:0 auto;padding:20px clamp(14px,3.2vw,34px) 48px}
+a{color:#1f5797;text-underline-offset:2px}
+h1{font-size:clamp(30px,5.6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px}
+h2{font-size:clamp(24px,3.6vw,32px);line-height:1.18;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px}
+.eyebrow{font-size:13px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#35649a;margin:0}
+.kicker{color:var(--muted);margin:0 0 18px;font-size:16px}
+.hero{background:var(--navy);color:#fff;border-radius:20px;padding:clamp(20px,4vw,36px);margin:8px 0 18px;position:relative;overflow:hidden}
+.hero .eyebrow{color:#b9d3ee}.hero p{color:#e3edf7}.hero a{color:#fff}
+.hero .result{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:6px 0 6px}
+.hero .big{font-size:clamp(44px,10vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.hero .sets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.hero .sets span{background:rgba(255,255,255,.12);border-radius:8px;padding:3px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.hero .sets span.w{background:#2f6fb5}
+.hero .lede{font-size:clamp(18px,2.4vw,21px);line-height:1.5;max-width:60ch;color:#fff}
+.edition{display:inline-block;background:var(--sand);color:#5b4527;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin:0 0 6px}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 8px;scrollbar-width:thin}
+.toc a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--navy);font-weight:650;font-size:15px}
+section.part{padding:30px 0 8px;border-top:1px solid var(--line);margin-top:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0 18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.kpi .label{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.kpi .value{font-size:clamp(28px,4.4vw,36px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--navy)}
+.kpi .note{font-size:14px;color:var(--muted);line-height:1.45}
+.kpi.accent{background:var(--sky);border-color:#c7dbf2}
+.kpi.warn{background:var(--amber-bg);border-color:#f0d2b8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:12px 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.card h3{color:var(--navy)}
+.card .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#35649a;margin-bottom:4px}
+.card.good{border-top:4px solid var(--green)}.card.bad{border-top:4px solid var(--red)}.card.plan{border-top:4px solid var(--blue)}.card.open{border-top:4px solid #9aa7b6}
+.callout{border-left:5px solid var(--blue);background:#fff;border-radius:0 14px 14px 0;padding:14px 18px;margin:14px 0 18px}
+.callout.warn{border-left-color:var(--amber);background:var(--amber-bg)}
+.callout.key{border-left-color:var(--navy);background:var(--sky)}
+.callout h3{margin-bottom:4px}
+figure{margin:14px 0 20px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;min-width:0}
+figcaption{font-size:14.5px;color:var(--muted);line-height:1.45;margin-top:6px}
+figure .ftitle{font-weight:750;font-size:16px;color:var(--navy);margin:0 0 2px}
+figure .fsub{font-size:14px;color:var(--muted);margin:0 0 8px}
+svg{display:block;width:100%;height:auto;max-width:100%}
+.flow-svg text{font-family:inherit}.chartscroll{overflow-x:auto;overscroll-behavior-inline:contain}@media (max-width:640px){.chartscroll .flow-svg{min-width:600px}.chartscroll{margin:0 -6px;padding-bottom:6px}}
+.scrub{display:flex;align-items:center;gap:10px;margin-top:6px}
+.scrub input{flex:1;min-width:0;min-height:44px;accent-color:var(--blue)}
+.scrub button{min-width:44px;min-height:44px;border:1px solid #b7c5d4;border-radius:10px;background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
+.readout{font-size:15px;background:var(--sky);border-radius:10px;padding:8px 12px;margin-top:6px;font-variant-numeric:tabular-nums;min-height:44px}
+.no-js .scrub,.no-js .readout{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin:4px 0 6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;gap:8px;margin:6px 0}
+.brow{display:grid;grid-template-columns:minmax(92px,150px) 1fr minmax(92px,auto);gap:10px;align-items:center;font-size:15px}
+.brow .bl{font-weight:650;color:var(--ink);line-height:1.25}
+.brow .bt{display:block;height:14px;background:#edf1f5;border-radius:7px;position:relative;overflow:hidden}
+.brow .bf{display:block;position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#2a64a8}
+.brow .bf.them{background:#c8692c}.brow .bf.muted{background:#9fb2c6}
+.brow .bv{font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;white-space:nowrap;font-size:14.5px}
+.brow .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy)}
+.brow.gap{margin-top:8px}.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:860px){.cards.c3,.cards.c2{grid-template-columns:1fr}.kpis.k3,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bgroup{margin:4px 0 14px}.bgroup h4{margin:10px 0 4px;font-size:15px;color:var(--navy)}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px;background:#fff}
+.stack span{display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:750;min-width:26px}
+.srow{margin:10px 0 12px}.srow .sl{font-size:15px;font-weight:650;margin-bottom:4px}.srow .sn{font-size:13.5px;color:var(--muted);margin-top:3px}
+.bullet{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:10px;align-items:center;margin:10px 0}
+.bullet .track{position:relative;height:26px;background:#edf1f5;border-radius:6px}
+.bullet .base{position:absolute;top:6px;height:14px;left:0;background:#9fb2c6;border-radius:4px}
+.bullet .tgt{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--green)}
+.bullet .lbl{font-size:13.5px;color:var(--muted);margin-top:2px}
+.tscroll{overflow-x:auto;margin:10px 0 18px;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tscroll table{min-width:560px}.tscroll.fit table{min-width:0}
+caption{caption-side:bottom;text-align:left;font-size:13.5px;color:var(--muted);padding:8px 12px}
+th{text-align:left;font-size:13px;letter-spacing:.03em;color:var(--muted);font-weight:750;padding:10px 12px;border-bottom:1px solid #cdd7e2;background:#f7f9fb}
+td{padding:9px 12px;border-bottom:1px solid #edf1f5;vertical-align:top}
+tr.ours td{background:var(--sky);font-weight:700}
+.pill{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;font-size:12.5px;font-weight:800;margin:1px}
+.pill.w{background:var(--green-bg);color:var(--green)}.pill.l{background:var(--red-bg);color:var(--red)}
+.up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}
+ol.plan,ul.plain{padding-left:22px;margin:6px 0 14px}ol.plan li,ul.plain li{margin-bottom:8px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:10px 0;color:var(--navy)}
+details[open]{padding-bottom:12px}
+.small{font-size:14px;color:var(--muted)}
+.evid{font-size:14px;color:var(--muted)}
+.prov{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+.prov a{overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,.tscroll:focus-visible{outline:3px solid #2f6fb5;outline-offset:3px}
+@media (max-width:640px){body{font-size:17px}.wrap{padding:12px 14px 40px}.hero{border-radius:16px}.brow{grid-template-columns:minmax(78px,108px) 1fr auto;gap:8px}.bullet{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px}.kpi .value{font-size:26px}section.part{padding-top:24px}}
+@media (max-width:360px){.kpis{grid-template-columns:1fr}}
+@media print{.toc,.scrub,.readout,.noprint{display:none!important}body{background:#fff}}
+"""
+
+JS = r"""
+(()=>{document.documentElement.classList.remove('no-js');
+for(const fig of document.querySelectorAll('figure[data-flow]')){
+ const d=JSON.parse(fig.querySelector('script[type="application/json"]').textContent);
+ const svg=fig.querySelector('svg'),dot=svg.querySelector('.cursor'),vline=svg.querySelector('.vline'),out=fig.querySelector('.readout'),inp=fig.querySelector('input[type=range]');
+ const btns=fig.querySelectorAll('.scrub button');
+ const show=i=>{const r=d.r[i];if(!r)return;inp.value=i;dot.setAttribute('cx',r.x);dot.setAttribute('cy',r.y);vline.setAttribute('x1',r.x);vline.setAttribute('x2',r.x);dot.style.display=vline.style.display='';
+  out.textContent=`Rally ${r.n} · ${r.b} → ${r.a} · point ${r.w} · ${r.s}${r.t?' · '+r.t:''}`;};
+ inp.max=d.r.length-1;inp.addEventListener('input',()=>show(+inp.value));
+ btns[0].addEventListener('click',()=>show(Math.max(0,+inp.value-1)));btns[1].addEventListener('click',()=>show(Math.min(d.r.length-1,+inp.value+1)));
+ svg.addEventListener('pointermove',e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());let best=0,bd=1e9;d.r.forEach((r,i)=>{const dd=Math.abs(r.x-q.x);if(dd<bd){bd=dd;best=i}});show(best)});
+ show(d.r.length-1);}})();
+"""
+
+
+def esc(s):
+    """HTML-escape any value (quotes included)."""
+    return H.escape(str(s), quote=True)
+
+
+def md_inline(s):
+    """Convert the small inline-HTML subset used by Doc (a, b/strong, i/em, br) to Markdown text."""
+    s = re.sub(r'<a href="([^"]+)">(.*?)</a>', r'[\2](\1)', s)
+    s = re.sub(r'</?(b|strong)>', '**', s)
+    s = re.sub(r'</?(i|em)>', '_', s)
+    s = re.sub(r'<br\s*/?>', ' ', s)
+    s = re.sub(r'<[^>]+>', '', s)
+    return H.unescape(s)
+
+
+def md_from_html(s):
+    s = re.sub(r"<li>", "\n- ", s)
+    s = re.sub(r"</p>\s*<p>", "\n\n", s)
+    return md_inline(s).strip()
+
+
+def pct(won, att, digits=1):
+    """Percentage text; an em dash when there were no attempts."""
+    return "—" if not att else f"{100 * won / att:.{digits}f}%"
+
+
+def frac(won, att):
+    """'won/att' plus the percentage when att is non-zero."""
+    return f"{won}/{att}" + (f" · {pct(won, att)}" if att else "")
+
+
+def ratio_txt(d):
+    """frac() for a dict with 'won' and 'attempts'."""
+    return frac(d["won"], d["attempts"])
+
+
+def rate(d):
+    """won/attempts as a float, or None when there were no attempts."""
+    return d["won"] / d["attempts"] if d["attempts"] else None
+
+
+
+def bar_rows(rows, maxv=1.0, ref=None):
+    """rows: (label, value 0..1 or None, text, cls)."""
+    out = ['<div class="bars">']
+    for label, val, text, cls in rows:
+        w = 0 if val is None else max(0, min(1, val / maxv)) * 100
+        r = f'<span class="ref" style="left:{100*ref/maxv:.1f}%" title="reference"></span>' if ref is not None else ""
+        out.append(f'<div class="brow{" gap" if "gap" in cls else ""}"><span class="bl">{label}</span><span class="bt"><span class="bf {cls}" style="width:{w:.1f}%"></span>{r}</span><span class="bv">{text}</span></div>')
+    out.append("</div>")
+    return "".join(out)
+
+
+def stack_row(label, parts, note=""):
+    tot = sum(n for _, n in parts) or 1
+    segs = []
+    for key, n in parts:
+        if not n: continue
+        bg, fg = PHASE_COLORS[key]
+        segs.append(f'<span style="flex:{n} 1 0;background:{bg};color:{fg}" title="{PHASE_LABEL[key]}: {n}">{n}</span>')
+    return f'<div class="srow"><div class="sl">{label}</div><div class="stack" role="img" aria-label="{esc(label)}: ' + ", ".join(f"{PHASE_LABEL[k]} {n}" for k, n in parts if n) + f'">{"".join(segs)}</div>' + (f'<div class="sn">{note}</div>' if note else "") + "</div>"
+
+
+def phase_legend(keys):
+    return '<div class="legend">' + "".join(f'<span><i style="background:{PHASE_COLORS[k][0]};border:1px solid #b9c6d4"></i>{PHASE_LABEL[k]}</span>' for k in keys) + "</div>"
+
+
+
+# ---------------------------------------------------------------- document
+class Doc:
+    def __init__(self, title):
+        self.title = title
+        self.h, self.m, self.toc = [], [], []
+
+    def add(self, html_part, md_part=None):
+        self.h.append(html_part)
+        if md_part is not None:
+            self.m.append(md_part)
+
+    def hero(self, eyebrow, title, lede, extra_html="", extra_md=""):
+        self.add(f'<header class="hero"><p class="eyebrow">{eyebrow}</p><h1>{title}</h1>{extra_html}<p class="lede">{lede}</p></header>',
+                 f"# {md_inline(title)}\n\n_{md_inline(eyebrow)}_\n\n{extra_md}{md_inline(lede)}\n")
+
+    def section(self, sid, eyebrow, title, kicker="", flow=False, keep=False):
+        self.toc.append((sid, eyebrow.split("·", 1)[-1].strip() if "·" in eyebrow else title))
+        self.add(f'</section><section class="part{" flow" if flow else ""}{" keep" if keep else ""}" id="{sid}" aria-labelledby="{sid}-h"><p class="eyebrow">{eyebrow}</p><h2 id="{sid}-h">{title}</h2>' + (f'<p class="kicker">{kicker}</p>' if kicker else ""),
+                 f"\n## {md_inline(title)}\n\n" + (f"_{md_inline(kicker)}_\n" if kicker else ""))
+
+    def p(self, text, cls=None):
+        self.add(f'<p{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>{text}</p>', md_inline(text) + "\n")
+
+    def h3(self, text):
+        self.add(f"<h3>{text}</h3>", f"\n### {md_inline(text)}\n")
+
+    def kpis(self, items):
+        hs = [f'<div class="kpis {"k3" if len(items)%3==0 and len(items)>4 else "k4" if len(items)%4==0 else ""}">']
+        ms = []
+        for it in items:
+            label, value, note = it[:3]
+            cls = it[3] if len(it) > 3 else ""
+            hs.append(f'<div class="kpi {cls}"><div class="label">{label}</div><div class="value">{value}</div><div class="note">{note}</div></div>')
+            ms.append(f"- **{md_inline(label)}:** {md_inline(value)} — {md_inline(note)}")
+        hs.append("</div>")
+        self.add("".join(hs), "\n".join(ms) + "\n")
+
+    def cards(self, items):
+        n = len(items)
+        hs = [f'<div class="cards {"c3" if n%3==0 else "c2" if n%2==0 else ""}">']
+        ms = []
+        for it in items:
+            tag, title, body = it[:3]
+            cls = it[3] if len(it) > 3 else ""
+            hs.append(f'<div class="card {cls}">' + (f'<span class="tag">{tag}</span>' if tag else "") + f"<h3>{title}</h3>{body if body.startswith('<') else '<p>'+body+'</p>'}</div>")
+            ms.append(f"**{(md_inline(tag) + ' · ') if tag else ''}{md_inline(title)}.** {md_from_html(body)}")
+        hs.append("</div>")
+        self.add("".join(hs), "\n\n".join(ms) + "\n")
+
+    def callout(self, title, body, kind=""):
+        self.add(f'<div class="callout {kind}"><h3>{title}</h3>{body if body.startswith("<") else "<p>"+body+"</p>"}</div>',
+                 f"> **{md_inline(title)}** {md_from_html(body)}\n")
+
+    def table(self, headers, rows, caption="", row_cls=None, md_rows=None):
+        hs = [f'<div class="tscroll{" fit" if len(headers) <= 3 else ""}" tabindex="0" role="region" aria-label="{esc(md_inline(caption) or "Data table")}"><table>']
+        if caption: hs.append(f"<caption>{caption}</caption>")
+        hs.append("<thead><tr>" + "".join(f'<th scope="col">{h}</th>' for h in headers) + "</tr></thead><tbody>")
+        for i, r in enumerate(rows):
+            c = (row_cls or {}).get(i, "")
+            hs.append(f'<tr class="{c}">' + "".join(f"<td>{x}</td>" for x in r) + "</tr>")
+        hs.append("</tbody></table></div>")
+        mrows = md_rows or rows
+        ms = "| " + " | ".join(md_inline(h) for h in headers) + " |\n| " + " | ".join("---" for _ in headers) + " |\n"
+        ms += "\n".join("| " + " | ".join(md_inline(str(x)).replace("|", "/") for x in r) + " |" for r in mrows)
+        if caption: ms += f"\n\n_{md_inline(caption)}_"
+        self.add("".join(hs), ms + "\n")
+
+    def figure(self, inner_html, md, title="", sub="", caption=""):
+        self.add(f'<figure>' + (f'<p class="ftitle">{title}</p>' if title else "") + (f'<p class="fsub">{sub}</p>' if sub else "") + inner_html + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>",
+                 (f"**{md_inline(title)}**" + (f" — {md_inline(sub)}" if sub else "") + "\n\n" if title else "") + md + ("\n\n_" + md_inline(caption) + "_" if caption else "") + "\n")
+
+    def ol(self, items, cls="plan"):
+        self.add(f'<ol class="{cls}">' + "".join(f"<li>{i}</li>" for i in items) + "</ol>", "\n".join(f"{n}. {md_inline(i)}" for n, i in enumerate(items, 1)) + "\n")
+
+    def ul(self, items):
+        self.add('<ul class="plain">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>", "\n".join(f"- {md_inline(i)}" for i in items) + "\n")
+
+    def details(self, summary, inner_html, md):
+        self.add(f"<details><summary>{summary}</summary>{inner_html}</details>", f"\n**{md_inline(summary)}**\n\n{md}\n")
+
+    def render(self, meta_lines_html=""):
+        """Full self-contained HTML page. meta_lines_html (trusted HTML) goes after the body, e.g. a footer."""
+        toc = '<nav class="toc noprint" aria-label="Sections">' + "".join(f'<a href="#{i}">{esc(md_inline(t))}</a>' for i, t in self.toc) + "</nav>"
+        body = "".join(self.h)
+        i = body.find("<section")
+        if i < 0:
+            body = toc + body
+        else:
+            # section() opens with a closing tag for the previous section; drop the leading one
+            head = body[:i].replace("</section>", "", 1)
+            body = head + toc + body[i:] + "</section>"
+        return ('<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+                '<meta name="robots" content="noindex,nofollow"><meta name="hs11-layout" content="responsive">'
+                f"<title>{esc(self.title)}</title><style>{CSS}</style></head>"
+                f'<body><main class="wrap">{body}{meta_lines_html}</main><script>{JS}</script></body></html>')
+
+    def markdown(self):
+        """Markdown equivalent of everything added so far."""
+        return re.sub(r"\n{3,}", "\n\n", "\n".join(self.m)).strip() + "\n"
+
