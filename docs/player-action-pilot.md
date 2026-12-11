@@ -37,13 +37,16 @@ Each rally record:
   observation ("observed"/"inferred"); confidence ("high"/"medium"/"low"/"unknown").
   Never enter a number for inferred attribution. Confidence covers the weakest
   of action/identity/outcome; downgrade or use null if uncertain. Times locate
-  the action, not scoreboard updates. Optional typed fields: attack_phase ("first"/"transition"/null) on attack;
+  the action, not scoreboard updates. High/medium source timing bounds are
+  enforced; low/unknown estimates are not exact bounds. Optional typed fields: attack_phase ("first"/"transition"/null) on attack;
   target_zone (official destination zone 1–6/null) on serve or attack;
   set_destination (observed shirt number/null) on set. Do not infer a target
   or destination; keep richer notes in private log.
 - on_court: null or {"players":[six distinct HS11 numbers], "video_id": "part1",
   "time": 12.3, "observation":"observed", "confidence":"high"}. Full verified
-  lineup at pre-rally only, including libero. Do not infer lineup from rotation.
+  lineup at pre-rally only, including libero. Time must be at/before reliable
+  source serve time or a directly observed reliable serve timestamp, after prior
+  known point evidence, and outside replay windows. Otherwise use null. Do not infer lineup from rotation.
   If an action's observed number contradicts lineup, resolve or omit lineup.
 - replayed serves are excluded (not attempts in this scored-point pilot).
 
@@ -66,7 +69,8 @@ Outcome rubric (all skills allow null; classify only when visible):
 Terminal complementary pairs allowed: ace/reception error, blocked_terminal/
 block point, opposite sides only. A terminal event must agree with approved CSV
 winner; a team serve must agree with known serving side. No actions after a
-terminal event except its complementary paired observation (same rally).
+terminal event except its complementary paired observation (same rally); low-confidence complementary
+evidence is retained but excluded from performance calculations.
 An incomplete rally is fine; no requirement to have a terminal observation.
 
 ## Calculations and scope

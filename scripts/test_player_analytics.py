@@ -133,6 +133,31 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(r["skills"]["serve"]["low_or_inferred"],1)
         self.assertEqual(self.player(r,91)["skills"]["serve"]["eligible_attempts"],3)
 
+    def test_uncertain_complementary_terminal(self):
+        self.rec(1,1)["confidence"]="low"
+        r=self.run_calc()
+        self.assertEqual(self.player(r,91)["skills"]["serve"]["outcomes"]["ace"],1)
+
+    def test_lineup_late_or_replay(self):
+        self.doc["rallies"][0]["on_court"]["time"]=90.5
+        self.fail("pre-rally")
+        self.doc["rallies"][0]["on_court"]["time"]=10
+        self.doc["replay_windows"]=[dict(video_id="synthetic",start=9,end=10)]
+        self.fail("lineup replay")
+
+    def test_low_confidence_source_time_not_exact_bound(self):
+        self.csv=self.csv.replace(b",10,18,high,",b",12,18,low,",1)
+        m=json.loads(self.manifest); m["sha256"]["rallies.csv"]=sha(self.csv)
+        self.manifest=enc(m)
+        stats=json.loads(self.match)
+        stats["source_sha256"]["rallies.csv"]=sha(self.csv)
+        stats["source_sha256"]["manifest.json"]=sha(self.manifest)
+        self.match=enc(stats)
+        self.doc["source_sha256"]={"rallies.csv":sha(self.csv),"manifest.json":sha(self.manifest),"match.json":sha(self.match)}
+        r=self.run_calc()
+        self.assertEqual(self.player(r,91)["skills"]["serve"]["outcomes"]["ace"],1)
+        self.assertEqual(r["coverage"]["verified_lineups"],5)
+
     def test_wrong_terminal_winner(self):
         self.rec(1)["outcome"]="error"
         self.fail("terminal winner")

@@ -149,6 +149,7 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
     last_key = (0, 0)
     last_times = {}
     verified_lineups = 0
+    prior_ends = {}
     sets = {i: Counter() for i in range(1, len(scores)+1)}
     require(isinstance(doc["rallies"], list), "rallies")
     for i, r in enumerate(doc["rallies"]):
@@ -171,6 +172,15 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
         require(isinstance(r["actions"], list), label + ": actions")
         on = r["on_court"]
         players = None
+        timing_reliable = source.get("timing_confidence") in GOOD
+        # Explicit video evidence can refine low-confidence scoreboard timings;
+        # on-court counts still need a defensible before-serve boundary.
+        observed_serve_times = [a["time"] for a in r["actions"] if isinstance(a, dict)
+             and a.get("skill") == "serve" and a.get("observation") == "observed"
+             and a.get("confidence") in GOOD and a.get("video_id") == source["video_id"]
+             and number(a.get("time"), 0, videos.get(source["video_id"], 0))]
+        serve_bound = (float(source["t_serve"]) if timing_reliable and source.get("t_serve")
+                       else min(observed_serve_times) if observed_serve_times else None)
         if on is not None:
             exact(on, "players video_id time observation confidence", label + ": lineup")
             timestamp(on["video_id"], on["time"], label)
@@ -180,6 +190,11 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
                     and all(integer(p, 0, 99) and p in people for p in on["players"])
                     and len(set(on["players"])) == 6, label + ": lineup")
             require(on["video_id"] == source["video_id"], label + ": lineup video")
+            require(serve_bound is not None and on["time"] <= serve_bound
+                    and on["time"] >= prior_ends.get(on["video_id"], 0),
+                    label + ": lineup not established pre-rally")
+            require(not any(lo <= on["time"] <= hi for lo, hi in replay_by_video.get(on["video_id"], [])),
+                    label + ": lineup replay")
             players = set(on["players"])
             verified_lineups += 1
             sets[key[0]]["verified_lineups"] += 1
@@ -190,6 +205,7 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
                 lineup[p][phase] += 1
                 lineup[p][phase + ("_won" if source["winner"] == "us" else "_lost")] += 1
         terminals = []
+        reliable_end = None
         served = False
         by_skill = {s: [] for s in OUTCOMES}
         for j, a in enumerate(r["actions"], 1):
@@ -224,25 +240,36 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
             last_times[a["video_id"]] = a["time"]
             require(not any(lo <= a["time"] <= hi for lo, hi in replay_by_video.get(a["video_id"], [])), al + ": replay")
             for field, op in (("t_serve", lambda x,y: x >= y), ("t_end", lambda x,y: x <= y)):
-                if source.get(field):
+                if timing_reliable and source.get(field):
                     require(op(a["time"], float(source[field])), al + ": outside recorded rally")
             if s == "serve":
                 require(j == 1 and not served and source["serving"] in ("unknown", a["side"]), al + ": serve contradiction")
                 served = True
             outcome = a["outcome"]
             term = TERMINAL.get((s, outcome), False if outcome == "error" else None)
-            if reliable(a) and term is not None:
-                require((a["side"] == source["winner"]) == term, al + ": terminal winner contradiction")
-                if terminals:
-                    prev = terminals[-1]
-                    require(len(terminals) == 1 and prev["side"] != a["side"]
-                            and frozenset(((prev["skill"], prev["outcome"]), (s, outcome))) in PAIRS,
-                            al + ": incompatible terminal events")
+            # A complementary observation is permitted even at low confidence.
+            # Only reliable terminals constrain the official winner; a low/
+            # inferred unpaired hypothesis still cannot establish an ending.
+            if terminals:
+                prev = terminals[-1]
+                require(term is not None and len(terminals) == 1
+                        and prev["side"] != a["side"]
+                        and frozenset(((prev["skill"], prev["outcome"]), (s, outcome))) in PAIRS,
+                        al + ": incompatible terminal events" if term is not None else al + ": action after terminal")
+                if reliable(a):
+                    require((a["side"] == source["winner"]) == term, al + ": terminal winner contradiction")
                 terminals.append(a)
-            elif terminals:
-                raise Invalid(al + ": action after terminal")
+            elif reliable(a) and term is not None:
+                require((a["side"] == source["winner"]) == term, al + ": terminal winner contradiction")
+                terminals.append(a)
+            if reliable(a):
+                reliable_end = a["time"]
             if a["side"] == "us":
                 by_skill[s].append(a)
+        if timing_reliable and source.get("t_end"):
+            prior_ends[source["video_id"]] = float(source["t_end"])
+        elif reliable_end is not None:
+            prior_ends[source["video_id"]] = reliable_end
         for s, acts in by_skill.items():
             status = r["coverage"][s]
             coverage[s][status] += 1

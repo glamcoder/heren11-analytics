@@ -25,9 +25,9 @@ def fixture():
     p = ROOT / "rallies.csv"
     with p.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["set", "rally", "video_id", "t_serve", "t_end", "serving", "winner"])
+        w.writerow(["set", "rally", "video_id", "t_serve", "t_end", "timing_confidence", "serving", "winner"])
         for i in range(1, 8):
-            w.writerow([1, i, "synthetic", i*10, i*10+8, "them" if i in (3,6) else "us", "them" if i in (2,5) else "us"])
+            w.writerow([1, i, "synthetic", i*10, i*10+8, "high", "them" if i in (3,6) else "us", "them" if i in (2,5) else "us"])
     rsha = hashlib.sha256(p.read_bytes()).hexdigest()
     m = dict(season="2099-00", nevobo_match_id="999999999", team="Spaarnestad HS 11",
              status="finalized", approved_for_publication=True, official_set_scores=scores,
