@@ -13,13 +13,17 @@ opponent rotation. See docs/rotation-pilot.md. Standard library only.
 import argparse
 import csv
 import hashlib
+import io
+import math
+import os
+import tempfile
 import json
 import re
 from pathlib import Path
 
 from analyze_recordings import FIELDS_V11
 
-SCHEMA_VERSION = "pilot-0.1"
+SCHEMA_VERSION = "pilot-0.2"
 LABELS = tuple(f"R{i}" for i in range(1, 7))
 MIN_ATTEMPTS = 5
 PLAYER_REF = re.compile(r"#\s*\d")
@@ -41,16 +45,12 @@ def require(cond, msg):
         fail(msg)
 
 
-def sha256_file(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
 # ---------------------------------------------------------------- inputs
 
-def read_rallies(path):
+def read_rallies(raw_bytes):
     """Return {set: [row, ...]} sorted by rally; rows carry ints and strings."""
     sets = {}
-    with open(path, newline="", encoding="utf-8") as fh:
+    with io.StringIO(raw_bytes.decode("utf-8"), newline="") as fh:
         reader = csv.DictReader(fh)
         require(tuple(reader.fieldnames or []) == FIELDS_V11, "rallies.csv must be a v1.1 export")
         for raw in reader:
@@ -60,8 +60,14 @@ def read_rallies(path):
                 "before": (int(raw["score_us_before"]), int(raw["score_them_before"])),
                 "after": (int(raw["score_us_after"]), int(raw["score_them_after"])),
                 "winner": raw["winner"], "csv_serving": raw["serving"],
+                "video_id": raw["video_id"], "review_status": raw["review_status"],
+                "outcome": raw["outcome"], "actor": raw["actor"],
+                "outcome_confidence": raw["outcome_confidence"],
             }
-            require(row["winner"] in SIDES, "Invalid winner")
+            require(row["winner"] in SIDES and row["csv_serving"] in SIDES + ("unknown",), "Invalid winner/serving")
+            require(row["set"] > 0 and row["rally"] > 0 and
+                    sum(row["after"]) == row["rally"] and min(*row["before"], *row["after"]) >= 0,
+                    "Invalid rally index/score")
             delta = (row["after"][0] - row["before"][0], row["after"][1] - row["before"][1])
             require(delta == ((1, 0) if row["winner"] == "us" else (0, 1)), "Winner does not match score change")
             sets.setdefault(row["set"], []).append(row)
@@ -80,49 +86,61 @@ def check_keys(obj, allowed, required, where):
     require(not missing, f"Missing keys in {where}: {sorted(missing)}")
 
 
-def check_evidence(value, where):
-    require(isinstance(value, str), f"{where} evidence must be text")
-    require(not PLAYER_REF.search(value), f"{where} evidence must not contain player numbers")
+def check_evidence(value, where, row, source):
+    # Typed locators and enumerated bases, never free-text/player attribution.
+    if source == "unknown":
+        require(value is None, f"{where} unknown evidence must be null")
+        return
+    check_keys(value, {"video_id", "time", "basis", "confidence"},
+               {"video_id", "time", "basis", "confidence"}, where)
+    require(row is not None and isinstance(value["video_id"], str)
+            and value["video_id"] == row["video_id"] and not PLAYER_REF.search(value["video_id"]),
+            f"{where} invalid video")
+    t = value["time"]
+    require(type(t) in (int, float) and math.isfinite(t) and t >= 0, f"{where} invalid time")
+    require(value["confidence"] in ("high", "medium"), f"{where} insufficient confidence")
+    basis = ("visible_first_serve", "visible_formation", "visible_zone_one") if source == "observed" else ("verified_service_order", "verified_lineup")
+    require(value["basis"] in basis, f"{where} invalid evidence basis")
 
 
 def check_label(value, where):
     require(value in LABELS or value == "unknown", f"{where} has invalid rotation label")
 
 
-def load_anchors(path, rallies_by_set):
+def load_anchors(doc, rallies_by_set):
     """Validate the anchors file; return {set: normalized anchor dict}."""
-    doc = json.loads(Path(path).read_text(encoding="utf-8"))
-    check_keys(doc, {"schema_version", "match_id", "sets"}, {"schema_version", "match_id", "sets"}, "anchors")
+    check_keys(doc, {"schema_version", "match_id", "source_sha256", "sets"}, {"schema_version", "match_id", "source_sha256", "sets"}, "anchors")
     require(doc["schema_version"] == SCHEMA_VERSION, "Unsupported anchors schema_version")
     require(isinstance(doc["match_id"], str) and doc["match_id"], "anchors match_id must be text")
     require(not PLAYER_REF.search(doc["match_id"]), "match_id must not contain player numbers")
     require(isinstance(doc["sets"], dict), "anchors sets must be an object")
     out = {}
     for key, entry in doc["sets"].items():
-        require(key.isdigit() and int(key) in rallies_by_set, f"Anchor set {key} not in rallies.csv")
+        require(key.isdigit() and str(int(key)) == key and int(key) in rallies_by_set, f"Anchor set {key} not in rallies.csv")
         s = int(key)
         where = f"set {s}"
         check_keys(entry, SET_KEYS, set(), where)
-        numbers = {r["rally"] for r in rallies_by_set[s]}
-        norm = {"first_server": "unknown", "start_rotation": "unknown", "checkpoints": {}}
+        numbers = {r["rally"]: r for r in rallies_by_set[s]}
+        norm = {"first_server": "unknown", "start_rotation": "unknown", "start_source": "unknown", "checkpoints": {}}
         fs = entry.get("first_server")
         if fs is not None:
             check_keys(fs, FIRST_SERVER_KEYS, FIRST_SERVER_KEYS, f"{where} first_server")
-            check_evidence(fs["evidence"], f"{where} first_server")
-            require(fs["source"] in ("observed", "unknown"), f"{where} first_server source invalid")
+            check_evidence(fs["evidence"], f"{where} first_server", numbers.get(1), fs["source"])
+            require(fs["source"] in ("observed", "derived", "unknown"), f"{where} first_server source invalid")
             require(fs["team"] in SIDES + ("unknown",), f"{where} first_server team invalid")
-            require((fs["source"] == "observed") == (fs["team"] != "unknown"),
+            require((fs["source"] != "unknown") == (fs["team"] != "unknown"),
                     f"{where} first_server team and source disagree")
             norm["first_server"] = fs["team"]
         sr = entry.get("start_rotation")
         if sr is not None:
             check_keys(sr, START_KEYS, START_KEYS, f"{where} start_rotation")
-            check_evidence(sr["evidence"], f"{where} start_rotation")
+            check_evidence(sr["evidence"], f"{where} start_rotation", numbers.get(1), sr["source"])
             check_label(sr["label"], f"{where} start_rotation")
-            require(sr["source"] in ("observed", "unknown"), f"{where} start_rotation source invalid")
-            require((sr["source"] == "observed") == (sr["label"] != "unknown"),
+            require(sr["source"] in ("observed", "derived", "unknown"), f"{where} start_rotation source invalid")
+            require((sr["source"] != "unknown") == (sr["label"] != "unknown"),
                     f"{where} start_rotation label and source disagree")
             norm["start_rotation"] = sr["label"]
+            norm["start_source"] = sr["source"]
         cps = entry.get("checkpoints", [])
         require(isinstance(cps, list), f"{where} checkpoints must be a list")
         for cp in cps:
@@ -131,11 +149,11 @@ def load_anchors(path, rallies_by_set):
             require(cp["rally"] in numbers, f"{where} checkpoint rally {cp['rally']} not in rallies.csv")
             require(cp["rally"] not in norm["checkpoints"], f"{where} duplicate checkpoint rally {cp['rally']}")
             require(cp["label"] in LABELS, f"{where} checkpoint has invalid rotation label")
-            require(cp["source"] == "observed", f"{where} checkpoint source must be observed")
-            check_evidence(cp["evidence"], f"{where} checkpoint")
+            require(cp["source"] in ("observed", "derived"), f"{where} checkpoint source must be observed or derived")
+            check_evidence(cp["evidence"], f"{where} checkpoint", numbers[cp["rally"]], cp["source"])
             serving = cp.get("serving")
             require(serving is None or serving in SIDES, f"{where} checkpoint serving must be us or them")
-            norm["checkpoints"][cp["rally"]] = (cp["label"], serving)
+            norm["checkpoints"][cp["rally"]] = (cp["label"], serving, cp["source"])
         out[s] = norm
     return out
 
@@ -167,7 +185,7 @@ def unstep(label, advance):
 
 def derive_set(rows, anchor):
     """Serving and HS11 rotation (with status) for each row of one set."""
-    anchor = anchor or {"first_server": "unknown", "start_rotation": "unknown", "checkpoints": {}}
+    anchor = anchor or {"first_server": "unknown", "start_rotation": "unknown", "start_source": "unknown", "checkpoints": {}}
     cps = anchor["checkpoints"]
     conflicts, discontinuities = [], []
     serving, rotation, status = {}, {}, {}
@@ -184,13 +202,15 @@ def derive_set(rows, anchor):
         for i in range(1, n):
             srv[i] = seg[i - 1]["winner"]
         anchors = {}
+        anchor_sources = {}
         if at_start and anchor["start_rotation"] != "unknown":
             anchors[0] = anchor["start_rotation"]
+            anchor_sources[0] = anchor["start_source"]
             start_used = True
         for i, r in enumerate(seg):
             if r["rally"] not in cps:
                 continue
-            label, cp_srv = cps[r["rally"]]
+            label, cp_srv, cp_source = cps[r["rally"]]
             if cp_srv is not None:
                 if srv[i] is None:
                     srv[i] = cp_srv
@@ -199,6 +219,8 @@ def derive_set(rows, anchor):
             if i in anchors and anchors[i] != label:
                 conflicts.append({"kind": "rotation", "rally": r["rally"], "expected": anchors[i], "observed": label})
             anchors[i] = label if i not in anchors else anchors[i]
+            if i not in anchor_sources or cp_source == "observed":
+                anchor_sources[i] = cp_source
         rot, st = [None] * n, ["unknown"] * n
         if anchors:
             fa = min(anchors)
@@ -211,79 +233,113 @@ def derive_set(rows, anchor):
             if i in anchors:
                 if rot[i] is not None and rot[i] != anchors[i]:
                     conflicts.append({"kind": "rotation", "rally": seg[i]["rally"], "expected": rot[i], "observed": anchors[i]})
-                rot[i], st[i] = anchors[i], "observed"
+                rot[i], st[i] = anchors[i], "observed" if anchor_sources[i] == "observed" else "inferred"
             if i + 1 < n and rot[i] is not None and srv[i] is not None:
                 rot[i + 1] = step(rot[i], srv[i] == "them" and seg[i]["winner"] == "us")
                 st[i + 1] = "inferred"
         for i, r in enumerate(seg):
             serving[r["rally"]], rotation[r["rally"]], status[r["rally"]] = srv[i], rot[i], st[i]
+    # Compare before invalidation so contradictions remain visible.
+    mismatches = [{"rally": r["rally"], "derived": serving[r["rally"]], "csv": r["csv_serving"]}
+                  for r in rows if serving[r["rally"]] is not None and r["csv_serving"] in SIDES
+                  and serving[r["rally"]] != r["csv_serving"]]
+    compared = sum(serving[r["rally"]] is not None and r["csv_serving"] in SIDES for r in rows)
+    conflicts.extend({"kind": "csv_serving", **m} for m in mismatches)
     if conflicts:
         serving = {k: None for k in serving}
         rotation = {k: None for k in rotation}
         status = {k: "unknown" for k in status}
     return {"serving": serving, "rotation": rotation, "status": status, "conflicts": conflicts,
-            "discontinuities": discontinuities, "start_used": start_used}
+            "discontinuities": discontinuities, "start_used": start_used,
+            "mismatches": mismatches, "compared": compared}
 
 
-def set_report(rows, anchor, derived):
+def set_report(rows, anchor, derived, official, rates_allowed):
     status = derived["status"]
     out_rows = [[r["rally"], derived["serving"][r["rally"]] or "unknown",
                  derived["rotation"][r["rally"]] or "unknown", status[r["rally"]]] for r in rows]
-    mismatches, compared = [], 0
-    for r in rows:
-        d = derived["serving"][r["rally"]]
-        if d is not None and r["csv_serving"] in SIDES:
-            compared += 1
-            if d != r["csv_serving"]:
-                mismatches.append({"rally": r["rally"], "derived": d, "csv": r["csv_serving"]})
     observed = sum(1 for s in status.values() if s == "observed")
     inferred = sum(1 for s in status.values() if s == "inferred")
     return {
         "checkpoints": len((anchor or {}).get("checkpoints", {})),
         "conflicts": derived["conflicts"],
-        "coverage": {"rallies": len(rows), "known": observed + inferred, "observed": observed,
+        "coverage": {"rallies": len(rows), "official_rallies": official, "known": observed + inferred,
+                     "eligible": sum(status[r["rally"]] != "unknown" and derived["serving"][r["rally"]] is not None for r in rows) if rates_allowed else None, "observed": observed,
                      "inferred": inferred, "unknown": len(rows) - observed - inferred,
                      "discontinuities": derived["discontinuities"]},
         "first_server": (anchor or {}).get("first_server", "unknown"),
         "rows": out_rows,
-        "serving_diagnostics": {"compared": compared, "csv_mismatches": mismatches},
+        "serving_diagnostics": {"compared": derived["compared"], "csv_mismatches": derived["mismatches"]},
         "start_rotation_used": derived["start_used"],
     }
 
 
 def empty_counts():
-    return {"receive_attempts": 0, "receive_won": 0, "serve_attempts": 0, "serve_won": 0}
+    return {"receive_attempts": 0, "receive_won": 0, "serve_attempts": 0, "serve_won": 0,
+            "serve_reviewed": 0, "serve_outcome_classified": 0, "serve_aces": 0, "serve_errors": 0,
+            "serve_classified_high": 0, "serve_classified_medium": 0}
 
 
-def add_counts(counts, r, serving, rotation, status):
+def add_counts(counts, r, serving, rotation, status, technical):
     if status == "unknown" or rotation is None or serving is None:
         return
     key = "receive" if serving == "them" else "serve"
     counts[rotation][f"{key}_attempts"] += 1
     counts[rotation][f"{key}_won"] += r["winner"] == "us"
+    if technical and serving == "us" and r["review_status"] == "reviewed":
+        c = counts[rotation]
+        c["serve_reviewed"] += 1
+        # Non-serving terminal outcomes establish an in-play serve; an ambiguous
+        # reception error is not treated as an ace or a known non-ace.
+        direct = (r["outcome"], r["actor"]) in (("ace", "us"), ("serve_error", "us"))
+        in_play = r["outcome"] in ("kill", "block", "attack_error")
+        if r["outcome_confidence"] in ("high", "medium") and (direct or in_play):
+            c["serve_outcome_classified"] += 1
+            c["serve_classified_" + r["outcome_confidence"]] += 1
+            c["serve_aces"] += r["outcome"] == "ace"
+            c["serve_errors"] += r["outcome"] == "serve_error"
 
 
-def build(rallies_path, anchors_path, match_path, rallies_by_set=None):
-    rallies_by_set = rallies_by_set or read_rallies(rallies_path)
-    anchors = load_anchors(anchors_path, rallies_by_set)
-    match = json.loads(Path(match_path).read_text(encoding="utf-8"))
+def build(rallies_path, anchors_path, match_path):
+    # Single read: validation, parsing and output refer to the same exact bytes.
+    rb, ab, mb = (Path(p).read_bytes() for p in (rallies_path, anchors_path, match_path))
+    rh, ah, mh = (hashlib.sha256(b).hexdigest() for b in (rb, ab, mb))
+    match, anchor_doc = json.loads(mb), json.loads(ab)
+    require(match.get("source_sha256", {}).get("rallies.csv") == rh, "match CSV source hash mismatch")
+    require(anchor_doc.get("source_sha256") == {"rallies.csv": rh, "match.json": mh}, "anchor source hash mismatch")
+    rallies_by_set = read_rallies(rb)
+    anchors = load_anchors(anchor_doc, rallies_by_set)
     elig = match.get("analytical_eligibility")
-    require(isinstance(elig, dict) and "season_rate_aggregation" in elig, "match JSON lacks analytical_eligibility")
-    anchor_doc = json.loads(Path(anchors_path).read_text(encoding="utf-8"))
+    require(isinstance(elig, dict) and all(type(elig.get(k)) is bool for k in
+            ("score_flow", "season_rate_aggregation", "technical_observations")), "invalid analytical_eligibility")
+    require(elig["score_flow"], "score flow not eligible")
     require(str(match.get("match_id")) == anchor_doc["match_id"], "anchors match_id does not match the match JSON")
-    rates_allowed = elig["season_rate_aggregation"] is True
+    official_scores = match.get("inputs", {}).get("official_set_scores")
+    require(isinstance(official_scores, list) and official_scores and
+            all(isinstance(x, list) and len(x) == 2 and all(type(n) is int and n >= 0 for n in x)
+                for x in official_scores), "official scores missing")
+    official_total = sum(map(sum, official_scores))
+    require(official_total == match.get("expected_rallies") and
+            sum(map(len, rallies_by_set.values())) == match.get("logged_rallies"), "source rally counts mismatch")
+    for s, rows in rallies_by_set.items():
+        require(1 <= s <= len(official_scores) and all(
+                r["after"][0] <= official_scores[s-1][0] and r["after"][1] <= official_scores[s-1][1]
+                for r in rows), "rally outside official score")
+    rates_allowed = elig["season_rate_aggregation"]
+    technical = rates_allowed and elig["technical_observations"]
 
     sets_out, per_set = {}, {}
     totals = {lab: empty_counts() for lab in LABELS}
-    for s in sorted(rallies_by_set):
-        rows = rallies_by_set[s]
+    for s in range(1, len(official_scores)+1):
+        rows = rallies_by_set.get(s, [])
         derived = derive_set(rows, anchors.get(s))
-        sets_out[str(s)] = set_report(rows, anchors.get(s), derived)
+        sets_out[str(s)] = set_report(rows, anchors.get(s), derived, sum(official_scores[s-1]), rates_allowed)
         counts = {lab: empty_counts() for lab in LABELS}
-        for r in rows:
-            n = r["rally"]
-            add_counts(counts, r, derived["serving"][n], derived["rotation"][n], derived["status"][n])
-        per_set[str(s)] = counts
+        if rates_allowed:
+            for r in rows:
+                n = r["rally"]
+                add_counts(counts, r, derived["serving"][n], derived["rotation"][n], derived["status"][n], technical)
+        per_set[str(s)] = {lab: {k: v if technical or not k.startswith(("serve_reviewed","serve_outcome","serve_aces","serve_errors","serve_classified")) else None for k,v in c.items()} for lab,c in counts.items()} if rates_allowed and not derived["conflicts"] else None
         for lab in LABELS:
             for k, v in counts[lab].items():
                 totals[lab][k] += v
@@ -296,11 +352,18 @@ def build(rallies_path, anchors_path, match_path, rallies_by_set=None):
             entry[f"{phase}_attempts"], entry[f"{phase}_won"] = att, won
             entry[f"{phase}_small_sample"] = att < MIN_ATTEMPTS
             entry[f"{phase}_rate"] = round(won / att, 4) if rates_allowed and att >= MIN_ATTEMPTS else None
-        per_rotation[lab] = entry
+        for k in ("serve_reviewed", "serve_outcome_classified", "serve_aces", "serve_errors",
+                  "serve_classified_high", "serve_classified_medium"):
+            entry[k] = c[k] if technical else None
+        per_rotation[lab] = entry if rates_allowed else None
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "status": "pilot, pending analytical approval",
+        "status": "conditional pilot, independent verification required",
+        "anchor_provenance": anchor_doc["sets"],
+        "coverage": {"official_rallies": official_total, "logged_rallies": sum(map(len, rallies_by_set.values())),
+                     "known_rotation": sum(x["coverage"]["known"] for x in sets_out.values()),
+                     "eligible_rallies": sum(x["coverage"]["eligible"] for x in sets_out.values()) if rates_allowed else None},
         "match_id": anchor_doc["match_id"],
         "eligibility": {
             "score_flow": elig.get("score_flow"),
@@ -311,8 +374,7 @@ def build(rallies_path, anchors_path, match_path, rallies_by_set=None):
         "sets": sets_out,
         "per_rotation": per_rotation,
         "per_set_per_rotation": per_set,
-        "inputs": {"anchors_sha256": sha256_file(anchors_path), "match_json_sha256": sha256_file(match_path),
-                   "rallies_sha256": sha256_file(rallies_path)},
+        "inputs": {"anchors_sha256": ah, "match_json_sha256": mh, "rallies_sha256": rh},
     }
 
 
@@ -324,7 +386,17 @@ def main(argv=None):
     ap.add_argument("--out", required=True, type=Path)
     args = ap.parse_args(argv)
     result = build(args.rallies, args.anchors, args.match_json)
-    args.out.write_text(json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    require(not args.out.is_symlink() and all(
+            args.out.resolve() != p.resolve() and not (args.out.exists() and args.out.samefile(p))
+            for p in (args.rallies, args.anchors, args.match_json)), "output aliases input")
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.out.parent, delete=False) as f:
+        tmp = Path(f.name)
+        try:
+            f.write(json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False) + "\n")
+            f.close()
+            os.replace(tmp, args.out)
+        finally:
+            tmp.unlink(missing_ok=True)
     return 0
 
 

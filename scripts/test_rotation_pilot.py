@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import tempfile
 import unittest
@@ -18,7 +19,7 @@ def make_rows(winners, first="us", drop=(), s=1, csv_serving=None):
             row = dict.fromkeys(FIELDS_V11, "unknown")
             row.update({"set": s, "rally": n, "score_us_before": us, "score_them_before": them,
                         "score_us_after": nu, "score_them_after": nt,
-                        "serving": csv_serving.get(n, server) if csv_serving else server, "winner": win})
+                        "serving": csv_serving.get(n, server) if csv_serving else server, "winner": win, "video_id": "synthetic"})
             rows.append(row)
         us, them, server = nu, nt, win
     return rows
@@ -37,25 +38,33 @@ class Base(unittest.TestCase):
             w.writeheader()
             w.writerows(rows)
         anchors = self.dir / "anchors.json"
-        anchors.write_text(json.dumps({"schema_version": "pilot-0.1", "match_id": "M1", "sets": sets or {}}))
         match = self.dir / "match.json"
-        match.write_text(json.dumps({"match_id": "M1", "analytical_eligibility": {
+        rh = hashlib.sha256(rp_csv.read_bytes()).hexdigest()
+        scores = [[max((r["score_us_after"] for r in rows if r["set"] == s), default=0),
+                   max((r["score_them_after"] for r in rows if r["set"] == s), default=0)]
+                  for s in range(1, max(r["set"] for r in rows)+1)]
+        match.write_text(json.dumps({"match_id": "M1", "source_sha256":{"rallies.csv":rh},
+                  "inputs":{"official_set_scores":scores}, "expected_rallies":sum(map(sum,scores)),
+                  "logged_rallies":len(rows), "analytical_eligibility": {
             "score_flow": True, "season_rate_aggregation": rate_ok, "technical_observations": rate_ok}}))
+        mh = hashlib.sha256(match.read_bytes()).hexdigest()
+        anchors.write_text(json.dumps({"schema_version": "pilot-0.2", "match_id": "M1",
+                        "source_sha256":{"rallies.csv":rh,"match.json":mh}, "sets": sets or {}}))
         out = self.dir / f"{name}.json"
         rp.main(["--rallies", str(rp_csv), "--anchors", str(anchors), "--match-json", str(match), "--out", str(out)])
         return json.loads(out.read_text()), out
 
     @staticmethod
     def fs(team="us"):
-        return {"team": team, "source": "observed" if team != "unknown" else "unknown", "evidence": "opening footage"}
+        return {"team": team, "source": "observed" if team != "unknown" else "unknown", "evidence": {"video_id":"synthetic","time":1,"basis":"visible_first_serve","confidence":"high"} if team != "unknown" else None}
 
     @staticmethod
     def start(label="R1"):
-        return {"label": label, "source": "observed" if label != "unknown" else "unknown", "evidence": "lineup"}
+        return {"label": label, "source": "observed" if label != "unknown" else "unknown", "evidence": {"video_id":"synthetic","time":1,"basis":"visible_formation","confidence":"high"} if label != "unknown" else None}
 
     @staticmethod
     def cp(rally, label, **kw):
-        return dict({"rally": rally, "label": label, "source": "observed", "evidence": "server at zone 1"}, **kw)
+        return dict({"rally": rally, "label": label, "source": "observed", "evidence": {"video_id":"synthetic","time":1,"basis":"visible_zone_one","confidence":"high"}}, **kw)
 
     @staticmethod
     def seq(report, s="1"):
@@ -100,7 +109,7 @@ class Derivation(Base):
         self.assertEqual([r[2] for r in rep["sets"]["1"]["rows"]], ["unknown", "R2", "R3"])
 
     def test_gap_resets_state(self):
-        rows = make_rows("uuuuuu", drop=(4,))
+        rows = make_rows("uuuuuu", first="them", drop=(4,))
         rep, _ = self.run_pilot(rows, {"1": {"first_server": self.fs("them"), "start_rotation": self.start("R1")}})
         cov = rep["sets"]["1"]["coverage"]
         self.assertEqual(cov["discontinuities"], [5])
@@ -125,7 +134,7 @@ class Derivation(Base):
         # evidence mentioning a substitution has no effect on the derived state
         base = {"first_server": self.fs("us"), "start_rotation": self.start("R1")}
         a, _ = self.run_pilot(make_rows("uttuu"), {"1": base})
-        sub = dict(base, checkpoints=[dict(self.cp(3, "R1"), evidence="same rotation after a substitution")])
+        sub = dict(base, checkpoints=[self.cp(3, "R1")])
         b, _ = self.run_pilot(make_rows("uttuu"), {"1": sub}, name="b")
         self.assertEqual([r[2] for r in a["sets"]["1"]["rows"]], [r[2] for r in b["sets"]["1"]["rows"]])
 
@@ -137,12 +146,13 @@ class Derivation(Base):
         for r in rep["sets"]["1"]["rows"]:
             self.assertEqual(len(r), 4)
 
-    def test_csv_serving_mismatch_is_diagnostic_only(self):
+    def test_csv_serving_mismatch_voids_set(self):
         rows = make_rows("uuu", first="us", csv_serving={2: "them"})
         rep, _ = self.run_pilot(rows, {"1": {"first_server": self.fs("us"), "start_rotation": self.start("R1")}})
         diag = rep["sets"]["1"]["serving_diagnostics"]
         self.assertEqual(diag["csv_mismatches"], [{"rally": 2, "derived": "us", "csv": "them"}])
-        self.assertEqual(rep["sets"]["1"]["rows"][1][1], "us")
+        self.assertEqual(rep["sets"]["1"]["rows"][1][1], "unknown")
+        self.assertEqual(rep["coverage"]["eligible_rallies"], 0)
 
 
 class Metrics(Base):
@@ -167,13 +177,13 @@ class Metrics(Base):
         self.assertFalse(r1["receive_small_sample"])
         self.assertEqual(r1["receive_rate"], round(1 / 6, 4))
 
-    def test_restricted_match_null_rates_counts_present(self):
+    def test_restricted_match_suppresses_performance(self):
         rows = make_rows("tttttu", first="them")
         rep, _ = self.run_pilot(rows, self.anchors(), rate_ok=False)
         self.assertFalse(rep["eligibility"]["rates_allowed"])
         r1 = rep["per_rotation"]["R1"]
-        self.assertEqual(r1["receive_attempts"], 6)
-        self.assertIsNone(r1["receive_rate"])
+        self.assertIsNone(r1)
+        self.assertIsNone(rep["per_set_per_rotation"]["1"])
 
     def test_determinism(self):
         sets = self.anchors()
@@ -184,6 +194,36 @@ class Metrics(Base):
 
 
 class Validation(Base):
+    def test_serve_classified_scope(self):
+        rows = make_rows("uuut", first="us")
+        for r, outcome, actor, conf in zip(rows, ("ace","kill","ace","serve_error"), ("us","us","us","us"), ("high","medium","low","high")):
+            r.update(review_status="reviewed",outcome=outcome,actor=actor,outcome_confidence=conf)
+        rep,_=self.run_pilot(rows, {"1":{"first_server":self.fs(),"start_rotation":self.start()}})
+        r=rep["per_rotation"]["R1"]
+        self.assertEqual((r["serve_reviewed"],r["serve_outcome_classified"],r["serve_aces"],r["serve_errors"]),(4,3,1,1))
+        self.assertEqual((r["serve_classified_high"],r["serve_classified_medium"]),(2,1))
+
+    def test_derived_checkpoint_not_observed(self):
+        e=self.cp(1,"R1",source="derived",evidence={"video_id":"synthetic","time":1,"basis":"verified_service_order","confidence":"medium"})
+        rep,_=self.run_pilot(make_rows("uuu"),{"1":{"first_server":self.fs(),"checkpoints":[e]}})
+        self.assertEqual(rep["sets"]["1"]["coverage"]["observed"],0)
+        self.assertEqual(rep["sets"]["1"]["coverage"]["inferred"],3)
+
+    def test_csv_and_anchor_hashes(self):
+        self.run_pilot(make_rows("uuu"),{"1":{"first_server":self.fs(),"start_rotation":self.start()}})
+        r,a,m=(self.dir/f for f in ("rallies.csv","anchors.json","match.json"))
+        original=r.read_bytes()
+        r.write_bytes(original+b"\n")
+        with self.assertRaisesRegex(ValueError,"match CSV source hash"):
+            rp.build(r,a,m)
+        r.write_bytes(original)
+        d=json.loads(a.read_text())
+        d["source_sha256"]["match.json"]="0"*64
+        a.write_text(json.dumps(d))
+        with self.assertRaisesRegex(ValueError,"anchor source hash"):
+            rp.build(r,a,m)
+
+
     def reject(self, sets, rows=None):
         with self.assertRaises(ValueError):
             self.run_pilot(rows or make_rows("uuu"), sets)

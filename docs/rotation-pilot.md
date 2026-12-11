@@ -1,36 +1,74 @@
 # HS11 rotation pilot
 
-Status: **pilot, pending analytical approval** (issue #44; metric approval and production schema belong to #9). The output is a candidate artefact for authoring only. It changes no v1.x export and models no substitutions and no opponent rotation. Rotation figures may be quoted only from this tool's output together with its eligibility diagnostics, never computed by hand. Conventions: [`hs11-rotation-reference.md`](hs11-rotation-reference.md).
+Status: conditional team-only single-match pilot approved under #44/#9; independent
+review and approved source evidence required before reporting. No production schema,
+substitution model or opponent rotations. Conventions: hs11-rotation-reference.md.
 
 ## Definitions
 
-1. **Serving before each rally.** Recomputed per set from `first_server` plus winner-serves-next, using the CSV winners in rally order. Rows must be contiguous (rally numbers consecutive, and each `score_before` equals the previous `score_after`). A discontinuity starts a new segment whose first rally has unknown serving unless an anchor says otherwise. The CSV `serving` column is compared and reported as a diagnostic, never used as an override.
-2. **Rotation before each rally (R1..R6).** Propagated from `start_rotation`, or forward from any checkpoint. R(k) advances to R(k+1) (R6 to R1) only when HS11 wins a rally in which the opponent served. Substitutions change the player in a slot, not the rotation.
-   - `observed`: start row or checkpoint row.
-   - `inferred`: propagated between consistent anchors, or backward-filled before the first anchor of a segment when serving is known for every intervening rally.
-   - `unknown`: otherwise. A propagated label that disagrees with a later checkpoint (or a serving anchor that disagrees with derived serving) makes the whole set `unknown` and is listed under `conflicts` (rally, expected, observed).
-3. **Counts per rotation** over rows with known rotation and serving: `receive_attempts`/`receive_won` (opponent served, side-out) and `serve_attempts`/`serve_won` (HS11 served, break-point). Per set and totalled across sets in the match.
-4. **Eligibility.** Rates (4 decimals) are emitted only when `analytical_eligibility.season_rate_aggregation` is true and the cell has at least 5 attempts; otherwise `null` and `*_small_sample` is true when attempts < 5. Restricted matches get counts only. No cross-match pooling.
-5. The opponent's rotation is not modelled.
+- Serving follows first-server evidence and winner-serves-next within contiguous
+  score rows. Gaps reset; no automatic alternation prior. Compare against known
+  CSV serving before invalidating. Any unresolved serving/rotation contradiction
+  voids the entire set; diagnostics remain, performance cells are absent.
+- Advance R1→R2→…→R6→R1 only on HS11 side-out. Directly visible formation/zone
+  checkpoints are observed. Verified service-order-derived anchors and propagated
+  state are inferred. No role labels or player attribution. Backward fill only
+  across contiguous rows with known serving.
+- Coverage gives official rally count, logged count, observed/inferred/unknown
+  rotation and eligible count (known rotation AND known serving, no conflicts).
+  Official totals derive from the matched analytics file, including missing sets.
+- For eligible matches aggregate receive attempts/wins and serve attempts/wins
+  within the match. Cells below five attempts retain counts only; this is a display
+  threshold, not a reliability threshold. Restricted matches suppress the
+  performance numerator/denominator breakdowns entirely.
+- For technical-observations-eligible AND rate-eligible matches optionally count
+  reviewed HS11 serves per rotation, classified (medium/high) outcomes, aces,
+  serve errors and classification confidence. A classified non-serve ending
+  (kill/block/attack error) indicates in-play serve; ambiguous reception errors,
+  unknown and low-confidence endings are not classified serve outcomes.
+  These are scoped counts from the approved CSV, not exhaustive serve quality
+  or newly annotated unapproved contacts. Report classified and reviewed
+  denominators, not team serve attempts as ace/error rate denominator.
 
-## Anchors file
+## Sanitized anchor interchange (pilot-0.2)
 
-Sanitized JSON, rotation labels and evidence references only. No player names or numbers: evidence containing `#` followed by digits is refused. Unknown keys, labels other than `R1`..`R6` and checkpoint rallies absent from the CSV are rejected.
+Bind to exact approved rally export AND exact match analytics bytes with SHA-256.
+The calculator reads each source once, checks the match's own CSV source hash,
+and refuses mismatched anchors. A revised source requires regenerated anchors
+and validation, not copying a stale hash onto old rally indices.
 
+Example (synthetic; replace hashes with actual SHA-256):
 ```json
-{"schema_version": "pilot-0.1", "match_id": "<id>", "sets": {"1": {
-  "first_server": {"team": "us|them|unknown", "source": "observed|unknown", "evidence": "free text ref"},
-  "start_rotation": {"label": "R1..R6|unknown", "source": "observed|unknown", "evidence": "..."},
-  "checkpoints": [{"rally": 12, "label": "R3", "source": "observed", "evidence": "...", "serving": "us"}]}}}
+{
+  "schema_version":"pilot-0.2",
+  "match_id":"999999999",
+  "source_sha256":{"rallies.csv":"<sha256>","match.json":"<sha256>"},
+  "sets":{"1":{
+    "first_server":{"team":"them","source":"observed",
+      "evidence":{"video_id":"synthetic","time":1.0,"basis":"visible_first_serve","confidence":"high"}},
+    "start_rotation":{"label":"R6","source":"observed",
+      "evidence":{"video_id":"synthetic","time":1.0,"basis":"visible_formation","confidence":"high"}},
+    "checkpoints":[{"rally":12,"label":"R3","source":"derived","serving":"us",
+      "evidence":{"video_id":"synthetic","time":62.0,"basis":"verified_service_order","confidence":"medium"}}]
+  }}
+}
 ```
 
-`serving` on a checkpoint is optional. Rotation and serving anchors are kept separate: a checkpoint implies serving only when it states it. `match_id` must equal the match JSON's.
-
-## CLI
+Unknown first server/rotation: source unknown, team/label unknown, evidence null.
+Observed basis: visible_first_serve, visible_formation or visible_zone_one.
+Derived basis: verified_service_order or verified_lineup. Evidence confidence
+medium/high only; lower-confidence hypotheses stay private. Set opening anchors
+require logged rally 1; checkpoint references must exist and video_id match
+the row. Time is video-relative, a locator (duration not in match JSON).
+No free text or player identifiers. Optional checkpoint serving is independent
+of rotation label. The output retains the anchor provenance and all input hashes.
 
 ```sh
 python3 scripts/rotation_pilot.py --rallies recordings/matches/2026-27/<id>/rallies.csv \
-  --anchors <anchors.json> --match-json data/analytics/video/matches/<id>.json --out <out.json>
+  --anchors recordings/work/<id>/pilot/anchors.json \
+  --match-json data/analytics/video/matches/<id>.json \
+  --out recordings/work/<id>/pilot/rotation-statistics.json
 ```
 
-Output (sorted keys, deterministic): `eligibility` flags and `rates_allowed`; per set `coverage`, `checkpoints`, `conflicts`, `first_server`, `serving_diagnostics`, `rows` as `[rally, serving, rotation, status]`; `per_rotation`; `per_set_per_rotation` (counts only); sha256 of each input.
+Output remains a candidate. Reconciliation and approval belong to the existing
+source workflow; do not use an unapproved candidate or overwrite source files.
