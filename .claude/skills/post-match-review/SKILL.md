@@ -29,8 +29,8 @@ Read docs/report-depth-standard.md. Place the substantive analysis in the main r
   - for eligible matches only: score-phase side-out and break-point, opponent service turns and implied opponent side-out.
 
   Assert the figures you quote against its output.
-- **Lead with the side-out duel** (HS11 vs opponent side-out per set; rate-eligible matches only, see Restricted matches below), runs of 4+ and set starts, then the reviewed phase sequences. A review that only restates the exported observations fails the depth standard.
-- **Restricted matches.** Use burst decomposition from validated checkpoints (docs/report-depth-standard.md § Analytical patterns that proved decisive (added 10 December 2026), Restricted burst decomposition). Never use rates or `observed_subset_rates`. Where `technical_observations` is false, never use phase or outcome counts.
+- **Lead with the side-out duel** (HS11 vs opponent side-out per set; rate-eligible matches only, see Restricted matches below), runs of 4+ and set starts, then the reviewed phase sequences (only where `technical_observations` is true; see docs/briefing-agent-contract.md). A review that only restates the exported observations fails the depth standard.
+- **Restricted matches.** Use burst decomposition from validated checkpoints (docs/report-depth-standard.md § Analytical patterns that proved decisive (added 10 December 2026), Restricted burst decomposition). Never use rates or `observed_subset_rates`. For any match (restricted or not) where `technical_observations` is false, never use phase or outcome counts.
 - **Presentation.** Follow docs/report-style-guide.md (page architecture including the `hs11-layout` meta, charts, scroll regions on phones). Verify at 360 and 430 CSS px, with no element overflowing outside a scroll region.
 - **Orientation.** Title the review with the official orientation: home team first, scores as on the Nevobo result.
 - **Revised editions.** Add `edition`, `evidence_cutoff`, `previous_report_revision` and `editorial_reason` to metadata. Show a visible "Revised edition" callout naming the evidence cutoff.
