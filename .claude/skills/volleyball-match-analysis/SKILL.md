@@ -3,7 +3,7 @@ name: volleyball-match-analysis
 description: Analyse volleyball match video from local file(s) or YouTube; produce full-match and mandatory per-player evidence-backed analytics, opponent scouting and validated recording exports.
 ---
 
-# Volleyball match analysis — v1.3 (mandatory player assessment)
+# Volleyball match analysis — v1.4 (mandatory player assessment)
 
 Act as a constructive volleyball coach. Separate observations, hypotheses and recommendations. Never invent a score, player, action, rotation or technical cause. Use actual timestamps and scores for findings. Read docs/recording-data-contract.md (authoritative for v1 export), docs/player-analytics-standard.md, docs/hs11-rotation-reference.md, docs/public-data-policy.md and ADR 0002 first. Every recording assessment must deliver full-match AND per-player analytics; not optional.
 
@@ -18,6 +18,12 @@ The repository is public. Work in recordings/work/<nevobo-id>/, use recordings/v
 Use existing local video parts if supplied. For a requested YouTube download, use bash "$SKILL_DIR/scripts/fetch_video.sh" "<URL>" ./recordings/video hd1080 (SKILL_DIR is this skill directory); if tool missing/download fails, ask user to download manually, do not bypass restrictions. Wait for a stable file size before analysing.
 
 Use ffprobe for each part's duration, resolution and video ID. Generate overview sheets with python3 -I "$SKILL_DIR/scripts/frames.py" VIDEO --every 30 --cols 4 --rows 4 --width 480 --out <work>/overview/<video-id>. Survey all parts, identify set boundaries, missing footage, score overlay changes, camera sides and crop boxes. Confirm HS11 orientation each set; do not assume overlay left/right. Save layout.md privately. Sample about five rallies per camera configuration; determine whether scores, serving team, contact outcome and player identity are separately visible.
+
+### Competitive-play boundaries and exclusions (mandatory)
+
+Before deriving any scored rally, survey the run-up to and end of each set and record the actual competitive start/end and their confidence in private layout/evidence notes. Warm-ups may include serves, attacks, blocking and receptions, even with an overlay showing 0–0 or LIVE. Do not count practice contacts. Confirm the transition to play from a combination of the match court (not adjacent courts), referee authorization or start signal when visible, six-player serve/receive formations, a competitive single-ball sequence, referee/players' reactions and later service continuity. Establish first serving team visually for each set; do not assume a 0–0 overlay, first ball, alternating starting serve or previous set's rotation proves it. If direct service contact is obscured, distinguish indirect visual evidence from direct observation and disclose confidence.
+
+Mark warm-up, between-set practice, official play, timeouts/dead-ball periods, video replays, cancelled/replayed points and uncertain boundaries separately. Exclude all non-scored play from scored-rally player/rotation statistics; retain uncertain footage in a private pending log, with video ID, time interval, evidence basis and reason. Verify actual set endings (last competitive point, referee/teams' reaction, subsequent break or side change), not merely summary-card or overlay timestamps. Recheck continuous service order across interruptions and camera moves. Keep raw overlay press/correction timestamps separate from actual serve/end times and final accepted score changes; a reversed or delayed board update is not itself a rally or proof of a cancelled point. If the visual sequence and scoreboard disagree, preserve both, suspend disputed absolute rally mapping and reconcile against official scores before generating scored metrics. Never bridge an unresolved gap.
 
 ### Camera configurations and team-relative orientation
 
