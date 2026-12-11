@@ -43,10 +43,9 @@ Applies to weekly intelligence, pre-game briefings and post-match reviews. Refer
   - no text under 12 px;
   - scrubber, keyboard focus and links working.
 
-  Record what was checked in `metadata.qa`.
+  Record what was checked in `metadata.qa`. Disclose any QA limitations.
 
 ## Editorial rules
-- Separate observed facts, derived figures, hypotheses and recommendations. Write "phase" when that is what the data shows, never "cause".
-- Cite evidence as video id, set and absolute rally, using "scoreboard-update time" labels.
-- For restricted matches, use only score flow and checkpoint totals, which are order-independent. Never use rates or subset rates.
-- Derive run, start, score-phase and serve-turn figures with `scripts/score_flow_insights.py`, then assert key numbers in the authoring code before publishing.
+- Evidence language (facts versus hypotheses, "phase" versus "cause", evidence citations) follows `docs/report-depth-standard.md` § Evidence language.
+- For restricted matches, use only score flow and checkpoint totals, which are order-independent. Never use rates or subset rates (`docs/briefing-agent-contract.md` § v1.2 analytical eligibility).
+- Derive run, start, score-phase and serve-turn figures with `scripts/score_flow_insights.py` (see `docs/report-depth-standard.md` § Analytical patterns), then assert key numbers in the authoring code before publishing.

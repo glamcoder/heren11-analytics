@@ -8,7 +8,7 @@ The 10 December 2026 Croonenburg rematch briefing is the benchmark for analytica
 - Decisive sequences: concrete before/after scores, absolute rally references; phase breakdown as counts and visual bars. Contrast a successful sample with an unsuccessful one; separate phase from cause. For Croonenburg: S1 16–16→16–21 (serve 1/reception 2/first attack 2); S4 0–9 (transition 6/first attack 1/reception 1/unknown 1); S3 early receiving transition 3/3 vs S4 0/6. Do not present targeted samples as overall efficiency. The exact classifications may have uncertainty.
 - Explain the findings in visible narrative. Include what went well, what went poorly, plausible competing explanations, opponent implications and targeted follow-up review.
 - Tactical plan by phase (serve, reception, attack, block-defense, transition, reset), courtside decision triggers, measurable goals with previous values where justified and practical training scenarios. Not every category has evidence; distinguish coaching suggestions.
-- Evidence: technical review scope, known/observed serving, outcome/phase confidence, match date, actual availability and source hashes. Selected useful clip ranges in main text; full source detail may be expandable. No player statistics without reliable attribution and approved disclosure.
+- Evidence: technical review scope, known/observed serving, outcome/phase confidence, match date, actual availability and source hashes. Selected useful clip ranges in main text; full source detail may be expandable. Player statistics: `docs/match-review-contract.md` § Player statistics.
 - Restricted evidence: no diagnostic subset rate comparison or invented order. Explain source conflicts and coverage; use score-flow lessons and propose targeted next observations.
 
 ## Pre-game minimum
@@ -17,8 +17,12 @@ Include the preceding-match diagnosis at comparable depth when prior recording e
 ## Quality gates
 Read the full validated source, recompute derived figures, ensure claims agree with deterministic counts, distinguish evidence cutoff from generation date, verify public privacy scope and HTML/Markdown analytical parity. Do not silently overwrite historical weekly reports. Explicitly dated supplements may use newly available evidence. Authoring skills version the standards; editorial revisions of match reviews may be explicitly requested independently of source changes.
 
+## Evidence language
+- Separate observed facts, derived figures, hypotheses and recommendations. Write "phase" when that is what the data shows, never "cause".
+- Cite evidence as video id, set and absolute rally, using "scoreboard-update time" labels (see `docs/briefing-agent-contract.md`, v1.1 additions).
+
 ## Web-only delivery
-The website is the authoritative report and distribution medium. Do not constrain layout to printed pages, generate PDFs, or require PDF rendering. Verify responsive browser presentation and interactive functionality where possible, and disclose any QA limitations.
+Follow `docs/report-style-guide.md` § Web-only delivery, which owns web-only delivery and browser QA.
 
 ## Analytical patterns that proved decisive (added 10 December 2026)
 - **Side-out duel.** Opponent side-out = HS11 break-point attempts minus wins, over attempts. Show HS11 and opponent side-out per set side by side; it explains set outcomes better than either team's rates alone (Croonenburg: HS11 48.9% vs Croonenburg 63.5%; HS11 out-sided them only in the set it won).
