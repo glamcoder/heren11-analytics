@@ -5,7 +5,7 @@
     "season_rate_aggregation": true,
     "technical_observations": true
   },
-  "available_at": "2026-12-10T17:38:52+01:00",
+  "available_at": "2026-12-11T17:45:24+01:00",
   "breakpoint": {
     "attempts": 74,
     "rate": 0.3649,
@@ -29,6 +29,29 @@
   "eligibility_source": "legacy_default",
   "expected_rallies": 170,
   "home": true,
+  "inputs": {
+    "official_record_sha256": "8c8da6b11e5a013e0446ca8685e4521676c83ef28c9bc45c42b89b90551fb92c",
+    "official_set_scores": [
+      [
+        21,
+        25
+      ],
+      [
+        19,
+        25
+      ],
+      [
+        25,
+        21
+      ],
+      [
+        9,
+        25
+      ]
+    ],
+    "overlay_notes": [],
+    "overlay_sha256": "31e5c60c1ae1d62ded099e99d872ab2b6005de2a6c7efaaa42eb8f4843f2935d"
+  },
   "late": {
     "attempts": 40,
     "rate": 0.45,
@@ -44,335 +67,6 @@
     "won": 21
   },
   "observations": [
-    {
-      "category": "side-out",
-      "confidence": "medium",
-      "evidence": [
-        {
-          "rally": 1,
-          "set": 3
-        },
-        {
-          "rally": 2,
-          "set": 3
-        },
-        {
-          "rally": 3,
-          "set": 3
-        },
-        {
-          "rally": 4,
-          "set": 3
-        },
-        {
-          "rally": 5,
-          "set": 3
-        },
-        {
-          "rally": 6,
-          "set": 3
-        },
-        {
-          "rally": 7,
-          "set": 3
-        },
-        {
-          "rally": 8,
-          "set": 3
-        },
-        {
-          "rally": 9,
-          "set": 3
-        },
-        {
-          "rally": 10,
-          "set": 3
-        },
-        {
-          "rally": 11,
-          "set": 3
-        },
-        {
-          "rally": 12,
-          "set": 3
-        },
-        {
-          "rally": 13,
-          "set": 3
-        },
-        {
-          "rally": 14,
-          "set": 3
-        },
-        {
-          "rally": 15,
-          "set": 3
-        },
-        {
-          "rally": 16,
-          "set": 3
-        },
-        {
-          "rally": 17,
-          "set": 3
-        },
-        {
-          "rally": 18,
-          "set": 3
-        },
-        {
-          "rally": 19,
-          "set": 3
-        },
-        {
-          "rally": 20,
-          "set": 3
-        },
-        {
-          "rally": 21,
-          "set": 3
-        },
-        {
-          "rally": 22,
-          "set": 3
-        },
-        {
-          "rally": 23,
-          "set": 3
-        },
-        {
-          "rally": 24,
-          "set": 3
-        },
-        {
-          "rally": 25,
-          "set": 3
-        },
-        {
-          "rally": 26,
-          "set": 3
-        },
-        {
-          "rally": 27,
-          "set": 3
-        },
-        {
-          "rally": 28,
-          "set": 3
-        },
-        {
-          "rally": 29,
-          "set": 3
-        },
-        {
-          "rally": 30,
-          "set": 3
-        },
-        {
-          "rally": 31,
-          "set": 3
-        },
-        {
-          "rally": 32,
-          "set": 3
-        },
-        {
-          "rally": 33,
-          "set": 3
-        },
-        {
-          "rally": 34,
-          "set": 3
-        },
-        {
-          "rally": 35,
-          "set": 3
-        },
-        {
-          "rally": 36,
-          "set": 3
-        },
-        {
-          "rally": 37,
-          "set": 3
-        },
-        {
-          "rally": 38,
-          "set": 3
-        },
-        {
-          "rally": 39,
-          "set": 3
-        },
-        {
-          "rally": 40,
-          "set": 3
-        },
-        {
-          "rally": 41,
-          "set": 3
-        },
-        {
-          "rally": 42,
-          "set": 3
-        },
-        {
-          "rally": 43,
-          "set": 3
-        },
-        {
-          "rally": 44,
-          "set": 3
-        },
-        {
-          "rally": 45,
-          "set": 3
-        },
-        {
-          "rally": 46,
-          "set": 3
-        },
-        {
-          "rally": 1,
-          "set": 4
-        },
-        {
-          "rally": 2,
-          "set": 4
-        },
-        {
-          "rally": 3,
-          "set": 4
-        },
-        {
-          "rally": 4,
-          "set": 4
-        },
-        {
-          "rally": 5,
-          "set": 4
-        },
-        {
-          "rally": 6,
-          "set": 4
-        },
-        {
-          "rally": 7,
-          "set": 4
-        },
-        {
-          "rally": 8,
-          "set": 4
-        },
-        {
-          "rally": 9,
-          "set": 4
-        },
-        {
-          "rally": 10,
-          "set": 4
-        },
-        {
-          "rally": 11,
-          "set": 4
-        },
-        {
-          "rally": 12,
-          "set": 4
-        },
-        {
-          "rally": 13,
-          "set": 4
-        },
-        {
-          "rally": 14,
-          "set": 4
-        },
-        {
-          "rally": 15,
-          "set": 4
-        },
-        {
-          "rally": 16,
-          "set": 4
-        },
-        {
-          "rally": 17,
-          "set": 4
-        },
-        {
-          "rally": 18,
-          "set": 4
-        },
-        {
-          "rally": 19,
-          "set": 4
-        },
-        {
-          "rally": 20,
-          "set": 4
-        },
-        {
-          "rally": 21,
-          "set": 4
-        },
-        {
-          "rally": 22,
-          "set": 4
-        },
-        {
-          "rally": 23,
-          "set": 4
-        },
-        {
-          "rally": 24,
-          "set": 4
-        },
-        {
-          "rally": 25,
-          "set": 4
-        },
-        {
-          "rally": 26,
-          "set": 4
-        },
-        {
-          "rally": 27,
-          "set": 4
-        },
-        {
-          "rally": 28,
-          "set": 4
-        },
-        {
-          "rally": 29,
-          "set": 4
-        },
-        {
-          "rally": 30,
-          "set": 4
-        },
-        {
-          "rally": 31,
-          "set": 4
-        },
-        {
-          "rally": 32,
-          "set": 4
-        },
-        {
-          "rally": 33,
-          "set": 4
-        },
-        {
-          "rally": 34,
-          "set": 4
-        }
-      ],
-      "finding": "Side-out fell from 15 of 21 opposing serves in set 3 to 8 of 24 in set 4, and break-point from 10 of 25 to 1 of 9 (all rallies of both sets). In the first 15 rallies of each set, side-out was 6 of 6 in set 3 and 3 of 12 in set 4. Serving side is observed for a minority of rallies and inferred from winner-serves-next for the rest. Side-out counts every rally on the opponent's serve, however long; it is not a measure of first-attack success.",
-      "id": "2017479-sideout-set3-vs-set4",
-      "recommendation": "Make side-out the main rematch priority and measure it in training as a side-out percentage that includes rallies continuing after the first attack, not only first-ball kills."
-    },
     {
       "category": "rally-phase",
       "confidence": "medium",
@@ -417,63 +111,6 @@
       "finding": "In the set 4 opening run (0-0 to 0-9), the phase in which the point was lost could be identified in 8 of 9 reviewed rallies (7 medium, 1 low phase confidence). 6 were lost in the transition phase, after HS11 had received and attacked at least once; 1 on the first attack (ball rebounded into the HS11 front court, a Croonenburg block likely); and 1 on reception (serve dropped between two receivers). Reception was therefore not the phase in which most of these points were lost. In 6 of the 8 rallies the final contact could not be identified, so the specific cause within transition is not established. A team huddle at 0-5 did not stop the run.",
       "id": "2017479-set4-run-phases",
       "recommendation": "Include long-rally scenarios on the opponent's serve in training, where the receiving team must still win after its first attack is defended. First review the video of these rallies to identify which transition action breaks down before targeting a specific technique."
-    },
-    {
-      "category": "rally-phase",
-      "confidence": "medium",
-      "evidence": [
-        {
-          "rally": 3,
-          "set": 3
-        },
-        {
-          "rally": 7,
-          "set": 3
-        },
-        {
-          "rally": 9,
-          "set": 3
-        },
-        {
-          "rally": 11,
-          "set": 3
-        },
-        {
-          "rally": 13,
-          "set": 3
-        },
-        {
-          "rally": 15,
-          "set": 3
-        },
-        {
-          "rally": 2,
-          "set": 4
-        },
-        {
-          "rally": 3,
-          "set": 4
-        },
-        {
-          "rally": 5,
-          "set": 4
-        },
-        {
-          "rally": 7,
-          "set": 4
-        },
-        {
-          "rally": 8,
-          "set": 4
-        },
-        {
-          "rally": 9,
-          "set": 4
-        }
-      ],
-      "finding": "In set 3 rallies 1-15, HS11 won all 6 rallies on Croonenburg serve: 3 were decided on the first HS11 attack after reception (rally 9 at low confidence: the pass was seen but no attack is described) and 3 were won later, in the transition phase. In the set 4 run, HS11 lost all 6 rallies that reached the transition phase on Croonenburg serve (one at low phase confidence). This describes when points were won or lost, not a proven technical cause; the samples are small (one match).",
-      "id": "2017479-set3-transition-contrast",
-      "recommendation": "Use the set 3 side-out rallies, including the three won in transition, as the positive reference in video review. Train long-rally side-out scenarios in which the receiving team must win after its first attack has been dug."
     },
     {
       "category": "late-set",
@@ -564,486 +201,6 @@
       "finding": "In set 1 the score went from 16-16 to 16-21 in five consecutive Croonenburg points. In set 3 a 22-16 lead became 22-20 with four consecutive Croonenburg points before HS11 closed 25-21.",
       "id": "2017479-closing-sets",
       "recommendation": "Add end-of-set scenario training starting at 16-16 and from a 22-16 lead, with side-out as the target outcome."
-    },
-    {
-      "category": "side-out",
-      "confidence": "medium",
-      "evidence": [
-        {
-          "rally": 3,
-          "set": 1
-        },
-        {
-          "rally": 6,
-          "set": 1
-        },
-        {
-          "rally": 8,
-          "set": 1
-        },
-        {
-          "rally": 11,
-          "set": 1
-        },
-        {
-          "rally": 13,
-          "set": 1
-        },
-        {
-          "rally": 21,
-          "set": 1
-        },
-        {
-          "rally": 24,
-          "set": 1
-        },
-        {
-          "rally": 29,
-          "set": 1
-        },
-        {
-          "rally": 34,
-          "set": 1
-        },
-        {
-          "rally": 41,
-          "set": 1
-        },
-        {
-          "rally": 44,
-          "set": 1
-        },
-        {
-          "rally": 3,
-          "set": 2
-        },
-        {
-          "rally": 8,
-          "set": 2
-        },
-        {
-          "rally": 12,
-          "set": 2
-        },
-        {
-          "rally": 17,
-          "set": 2
-        },
-        {
-          "rally": 19,
-          "set": 2
-        },
-        {
-          "rally": 22,
-          "set": 2
-        },
-        {
-          "rally": 25,
-          "set": 2
-        },
-        {
-          "rally": 29,
-          "set": 2
-        },
-        {
-          "rally": 34,
-          "set": 2
-        },
-        {
-          "rally": 39,
-          "set": 2
-        },
-        {
-          "rally": 42,
-          "set": 2
-        },
-        {
-          "rally": 3,
-          "set": 3
-        },
-        {
-          "rally": 7,
-          "set": 3
-        },
-        {
-          "rally": 9,
-          "set": 3
-        },
-        {
-          "rally": 11,
-          "set": 3
-        },
-        {
-          "rally": 13,
-          "set": 3
-        },
-        {
-          "rally": 15,
-          "set": 3
-        },
-        {
-          "rally": 18,
-          "set": 3
-        },
-        {
-          "rally": 21,
-          "set": 3
-        },
-        {
-          "rally": 26,
-          "set": 3
-        },
-        {
-          "rally": 29,
-          "set": 3
-        },
-        {
-          "rally": 33,
-          "set": 3
-        },
-        {
-          "rally": 36,
-          "set": 3
-        },
-        {
-          "rally": 38,
-          "set": 3
-        },
-        {
-          "rally": 40,
-          "set": 3
-        },
-        {
-          "rally": 46,
-          "set": 3
-        },
-        {
-          "rally": 12,
-          "set": 4
-        },
-        {
-          "rally": 15,
-          "set": 4
-        },
-        {
-          "rally": 18,
-          "set": 4
-        },
-        {
-          "rally": 20,
-          "set": 4
-        },
-        {
-          "rally": 24,
-          "set": 4
-        },
-        {
-          "rally": 26,
-          "set": 4
-        },
-        {
-          "rally": 32,
-          "set": 4
-        }
-      ],
-      "finding": "After losing their own serve, HS11 won the next rally 21 of 44 times. This was 2 of 11 in set 2 and 11 of 15 in set 3.",
-      "id": "2017479-after-lost-serve",
-      "recommendation": "Practise immediate side-out after an error: next-ball reset drills in which the receiving team must win the following rally."
-    },
-    {
-      "category": "serve",
-      "confidence": "low",
-      "evidence": [
-        {
-          "rally": 33,
-          "set": 1
-        },
-        {
-          "rally": 1,
-          "set": 3
-        },
-        {
-          "rally": 2,
-          "set": 3
-        },
-        {
-          "rally": 4,
-          "set": 3
-        },
-        {
-          "rally": 5,
-          "set": 3
-        },
-        {
-          "rally": 6,
-          "set": 3
-        },
-        {
-          "rally": 8,
-          "set": 3
-        },
-        {
-          "rally": 10,
-          "set": 3
-        },
-        {
-          "rally": 12,
-          "set": 3
-        },
-        {
-          "rally": 14,
-          "set": 3
-        }
-      ],
-      "finding": "2 of the 10 HS11 serves within the reviewed rallies ended as serve errors (set 1 at 16-16, directly after HS11 had won back the serve; set 3 at 4-1, on a second consecutive HS11 serve). 7 were put in play; 1 (set 3 rally 2) could not be identified. Serve errors across the whole match were not counted, and 4 of these 10 serving assignments are inferred.",
-      "id": "2017479-serve-errors-reviewed",
-      "recommendation": "Track serve errors over a larger reviewed sample before changing serve risk. In end-of-set scenario training, include a reliable target serve as an option."
-    },
-    {
-      "category": "opponent",
-      "confidence": "low",
-      "evidence": [
-        {
-          "rally": 33,
-          "set": 1
-        },
-        {
-          "rally": 34,
-          "set": 1
-        },
-        {
-          "rally": 35,
-          "set": 1
-        },
-        {
-          "rally": 36,
-          "set": 1
-        },
-        {
-          "rally": 37,
-          "set": 1
-        },
-        {
-          "rally": 2,
-          "set": 2
-        },
-        {
-          "rally": 3,
-          "set": 2
-        },
-        {
-          "rally": 4,
-          "set": 2
-        },
-        {
-          "rally": 5,
-          "set": 2
-        },
-        {
-          "rally": 2,
-          "set": 3
-        },
-        {
-          "rally": 6,
-          "set": 3
-        },
-        {
-          "rally": 8,
-          "set": 3
-        },
-        {
-          "rally": 10,
-          "set": 3
-        },
-        {
-          "rally": 12,
-          "set": 3
-        },
-        {
-          "rally": 14,
-          "set": 3
-        },
-        {
-          "rally": 39,
-          "set": 3
-        },
-        {
-          "rally": 40,
-          "set": 3
-        },
-        {
-          "rally": 41,
-          "set": 3
-        },
-        {
-          "rally": 42,
-          "set": 3
-        },
-        {
-          "rally": 1,
-          "set": 4
-        },
-        {
-          "rally": 2,
-          "set": 4
-        },
-        {
-          "rally": 3,
-          "set": 4
-        },
-        {
-          "rally": 4,
-          "set": 4
-        },
-        {
-          "rally": 5,
-          "set": 4
-        },
-        {
-          "rally": 6,
-          "set": 4
-        },
-        {
-          "rally": 7,
-          "set": 4
-        },
-        {
-          "rally": 8,
-          "set": 4
-        },
-        {
-          "rally": 9,
-          "set": 4
-        }
-      ],
-      "finding": "Croonenburg produced at least one run of four or more consecutive points in every set (longest 5, 4, 4 and 9 in sets 1 to 4), mostly on their own serve under winner-serves-next inference. Of the 17 reviewed Croonenburg points with an identified phase, 9 were won in the transition phase (4 at low phase confidence); in 8 of those 9 an HS11 attack was seen before the deciding exchange. 3 HS11 first attacks came straight back into the HS11 court, which suggests an effective block (1 medium, 2 low outcome confidence). Serve targets and server identity were not coded.",
-      "id": "2017479-opponent-profile",
-      "recommendation": "Expect long rallies and an organised block; prepare attack options against a block. Before the rematch, scout their servers on video. One match is a baseline, not a trend."
-    },
-    {
-      "category": "data-coverage",
-      "confidence": "high",
-      "evidence": [
-        {
-          "rally": 33,
-          "set": 1
-        },
-        {
-          "rally": 34,
-          "set": 1
-        },
-        {
-          "rally": 35,
-          "set": 1
-        },
-        {
-          "rally": 36,
-          "set": 1
-        },
-        {
-          "rally": 37,
-          "set": 1
-        },
-        {
-          "rally": 1,
-          "set": 3
-        },
-        {
-          "rally": 2,
-          "set": 3
-        },
-        {
-          "rally": 3,
-          "set": 3
-        },
-        {
-          "rally": 4,
-          "set": 3
-        },
-        {
-          "rally": 5,
-          "set": 3
-        },
-        {
-          "rally": 6,
-          "set": 3
-        },
-        {
-          "rally": 7,
-          "set": 3
-        },
-        {
-          "rally": 8,
-          "set": 3
-        },
-        {
-          "rally": 9,
-          "set": 3
-        },
-        {
-          "rally": 10,
-          "set": 3
-        },
-        {
-          "rally": 11,
-          "set": 3
-        },
-        {
-          "rally": 12,
-          "set": 3
-        },
-        {
-          "rally": 13,
-          "set": 3
-        },
-        {
-          "rally": 14,
-          "set": 3
-        },
-        {
-          "rally": 15,
-          "set": 3
-        },
-        {
-          "rally": 1,
-          "set": 4
-        },
-        {
-          "rally": 2,
-          "set": 4
-        },
-        {
-          "rally": 3,
-          "set": 4
-        },
-        {
-          "rally": 4,
-          "set": 4
-        },
-        {
-          "rally": 5,
-          "set": 4
-        },
-        {
-          "rally": 6,
-          "set": 4
-        },
-        {
-          "rally": 7,
-          "set": 4
-        },
-        {
-          "rally": 8,
-          "set": 4
-        },
-        {
-          "rally": 9,
-          "set": 4
-        }
-      ],
-      "finding": "The rally action was reviewed for 29 of 170 rallies (set 1 rallies 33-37, set 3 rallies 1-15, set 4 rallies 1-9). 9 reviewed endings were classified; 20 were reviewed but the final contact could not be identified and keep outcome unknown. A rally phase is classified for 25 of the 29 reviewed rallies (19 medium, 6 low confidence). The other 141 rallies were not reviewed; that marks the analysis scope, not missing footage. A scoreboard-update time is recorded for all 170 rallies; it lags the rally end and is not a rally duration.",
-      "id": "2017479-review-scope",
-      "recommendation": "Do not read outcome or phase counts as match totals. Score-flow, side-out and run metrics cover all 170 rallies; technical findings cover only the reviewed sample."
     }
   ],
   "official_result": [
@@ -1107,12 +264,7 @@
     "us:transition": 5,
     "us:unknown": 66
   },
-  "rate_scope": "observed_sample",
-  "recording_sha256": {
-    "manifest.json": "9575758f788e1938066b8ece91db414e7797494ff93dfa466e8706f996635881",
-    "observations.json": "25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b",
-    "rallies.csv": "32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b"
-  },
+  "rate_scope": "full_match",
   "review_scope": {
     "not_reviewed": 141,
     "reviewed": 29
@@ -1120,27 +272,27 @@
   "schema_version": "1.2",
   "score_timestamp_coverage": {
     "attempts": 170,
-    "rate": 1.0,
-    "won": 170
-  },
-  "score_update_timestamps": 170,
-  "season": "2026-27",
-  "serving_known": {
-    "attempts": 170,
     "rate": 0.9882,
     "won": 168
   },
+  "score_update_timestamps": 168,
+  "season": "2026-27",
+  "serving_known": {
+    "attempts": 170,
+    "rate": 1.0,
+    "won": 170
+  },
   "serving_observed": {
     "attempts": 170,
-    "rate": 0.1353,
-    "won": 23
+    "rate": 0.1706,
+    "won": 29
   },
   "sets": [
     {
       "breakpoint": {
         "attempts": 21,
-        "rate": 0.4286,
-        "won": 9
+        "rate": 0.4762,
+        "won": 10
       },
       "close_late": {
         "attempts": 1,
@@ -1166,11 +318,11 @@
       },
       "missing_rallies": 0,
       "next_sideout_after_lost_serve": {
-        "attempts": 11,
-        "rate": 0.4545,
-        "won": 5
+        "attempts": 10,
+        "rate": 0.4,
+        "won": 4
       },
-      "observed_lead_changes": 3,
+      "observed_lead_changes": 4,
       "official_score": [
         21,
         25
@@ -1209,8 +361,8 @@
         {
           "actor": "unknown",
           "after": [
-            1,
-            0
+            0,
+            1
           ],
           "before": [
             0,
@@ -1226,12 +378,12 @@
           "serving": "them",
           "serving_source": "observed",
           "t_end": null,
-          "t_score_change": 1495.5,
+          "t_score_change": null,
           "t_serve": null,
           "timing_confidence": "unknown",
           "video_id": "part1",
           "visibility": "score_only",
-          "winner": "us"
+          "winner": "them"
         },
         {
           "actor": "unknown",
@@ -1240,8 +392,8 @@
             1
           ],
           "before": [
-            1,
-            0
+            0,
+            1
           ],
           "outcome": "unknown",
           "outcome_confidence": "unknown",
@@ -1250,15 +402,15 @@
           "rally": 2,
           "review_status": "not_reviewed",
           "score_confidence": "high",
-          "serving": "us",
-          "serving_source": "inferred",
+          "serving": "them",
+          "serving_source": "observed",
           "t_end": null,
           "t_score_change": 1500.0,
           "t_serve": null,
           "timing_confidence": "unknown",
           "video_id": "part1",
           "visibility": "score_only",
-          "winner": "them"
+          "winner": "us"
         },
         {
           "actor": "unknown",
@@ -1277,8 +429,8 @@
           "rally": 3,
           "review_status": "not_reviewed",
           "score_confidence": "high",
-          "serving": "them",
-          "serving_source": "inferred",
+          "serving": "us",
+          "serving_source": "observed",
           "t_end": null,
           "t_score_change": 1529.5,
           "t_serve": null,
@@ -2449,18 +1601,18 @@
           "winner": "them"
         }
       ],
-      "score_update_timestamps": 46,
+      "score_update_timestamps": 45,
       "set": 1,
       "sideout": {
         "attempts": 25,
-        "rate": 0.48,
-        "won": 12
+        "rate": 0.44,
+        "won": 11
       }
     },
     {
       "breakpoint": {
-        "attempts": 19,
-        "rate": 0.3684,
+        "attempts": 20,
+        "rate": 0.35,
         "won": 7
       },
       "close_late": {
@@ -2474,7 +1626,7 @@
       },
       "gaps": [],
       "largest_observed_deficit": 9,
-      "largest_observed_lead": 1,
+      "largest_observed_lead": 0,
       "late": {
         "attempts": 11,
         "rate": 0.5455,
@@ -2482,16 +1634,16 @@
       },
       "logged_rallies": 44,
       "longest_observed_runs": {
-        "them": 4,
+        "them": 3,
         "us": 3
       },
       "missing_rallies": 0,
       "next_sideout_after_lost_serve": {
-        "attempts": 11,
-        "rate": 0.1818,
-        "won": 2
+        "attempts": 12,
+        "rate": 0.25,
+        "won": 3
       },
-      "observed_lead_changes": 1,
+      "observed_lead_changes": 0,
       "official_score": [
         19,
         25
@@ -2510,7 +1662,7 @@
         "them:unknown": 25,
         "us:unknown": 19
       },
-      "rate_scope": "observed_sample",
+      "rate_scope": "full_set",
       "review_scope": {
         "not_reviewed": 44
       },
@@ -2518,8 +1670,8 @@
         {
           "actor": "unknown",
           "after": [
-            1,
-            0
+            0,
+            1
           ],
           "before": [
             0,
@@ -2531,16 +1683,16 @@
           "phase_confidence": "unknown",
           "rally": 1,
           "review_status": "not_reviewed",
-          "score_confidence": "high",
-          "serving": "unknown",
-          "serving_source": "unknown",
+          "score_confidence": "medium",
+          "serving": "us",
+          "serving_source": "observed",
           "t_end": null,
-          "t_score_change": 2912.5,
+          "t_score_change": null,
           "t_serve": null,
           "timing_confidence": "unknown",
           "video_id": "part1",
           "visibility": "score_only",
-          "winner": "us"
+          "winner": "them"
         },
         {
           "actor": "unknown",
@@ -2549,8 +1701,8 @@
             1
           ],
           "before": [
-            1,
-            0
+            0,
+            1
           ],
           "outcome": "unknown",
           "outcome_confidence": "unknown",
@@ -2559,15 +1711,15 @@
           "rally": 2,
           "review_status": "not_reviewed",
           "score_confidence": "high",
-          "serving": "us",
-          "serving_source": "inferred",
+          "serving": "them",
+          "serving_source": "observed",
           "t_end": null,
           "t_score_change": 2931.0,
           "t_serve": null,
           "timing_confidence": "unknown",
           "video_id": "part1",
           "visibility": "score_only",
-          "winner": "them"
+          "winner": "us"
         },
         {
           "actor": "unknown",
@@ -2586,8 +1738,8 @@
           "rally": 3,
           "review_status": "not_reviewed",
           "score_confidence": "medium",
-          "serving": "them",
-          "serving_source": "inferred",
+          "serving": "us",
+          "serving_source": "observed",
           "t_end": null,
           "t_score_change": 2963.5,
           "t_serve": null,
@@ -3704,19 +2856,19 @@
           "winner": "them"
         }
       ],
-      "score_update_timestamps": 44,
+      "score_update_timestamps": 43,
       "set": 2,
       "sideout": {
         "attempts": 24,
-        "rate": 0.4583,
-        "won": 11
+        "rate": 0.5,
+        "won": 12
       }
     },
     {
       "breakpoint": {
-        "attempts": 25,
-        "rate": 0.4,
-        "won": 10
+        "attempts": 24,
+        "rate": 0.375,
+        "won": 9
       },
       "close_late": {
         "attempts": 1,
@@ -3798,7 +2950,7 @@
           "rally": 1,
           "review_status": "reviewed",
           "score_confidence": "high",
-          "serving": "us",
+          "serving": "them",
           "serving_source": "observed",
           "t_end": null,
           "t_score_change": 4175.0,
@@ -5027,9 +4179,9 @@
       "score_update_timestamps": 46,
       "set": 3,
       "sideout": {
-        "attempts": 21,
-        "rate": 0.7143,
-        "won": 15
+        "attempts": 22,
+        "rate": 0.7273,
+        "won": 16
       }
     },
     {
@@ -5093,7 +4245,7 @@
         "them:unknown": 17,
         "us:unknown": 9
       },
-      "rate_scope": "observed_sample",
+      "rate_scope": "full_set",
       "review_scope": {
         "not_reviewed": 25,
         "reviewed": 9
@@ -5116,8 +4268,8 @@
           "rally": 1,
           "review_status": "reviewed",
           "score_confidence": "high",
-          "serving": "unknown",
-          "serving_source": "unknown",
+          "serving": "them",
+          "serving_source": "observed",
           "t_end": null,
           "t_score_change": 5658.0,
           "t_serve": null,
@@ -6021,23 +5173,22 @@
       "score_update_timestamps": 34,
       "set": 4,
       "sideout": {
-        "attempts": 24,
-        "rate": 0.3333,
+        "attempts": 25,
+        "rate": 0.32,
         "won": 8
       }
     }
   ],
   "sideout": {
-    "attempts": 94,
-    "rate": 0.4894,
-    "won": 46
+    "attempts": 96,
+    "rate": 0.4896,
+    "won": 47
   },
-  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "source_schema_version": "1.1",
   "source_sha256": {
-    "manifest.json": "9575758f788e1938066b8ece91db414e7797494ff93dfa466e8706f996635881",
-    "observations.json": "25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b",
-    "rallies.csv": "32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b"
+    "manifest.json": "0f04188601ab96b15b4d0256c5e1538ca97b38fb7d4485862aa7a85d2a15c0a5",
+    "observations.json": "4dc3c81ce7962743ebfa83bbca45d8af0bab8f480f940eb7b08ebed5613d28c4",
+    "rallies.csv": "237f3f9d3cd7c50ddcb27efb1b8106e5fdde56ce60d6012d4a10caa49c8ac376"
   },
   "technical_review": {
     "classified": 9,
@@ -6052,5 +5203,11 @@
     "partial": 3,
     "score_only": 141
   },
-  "warnings": []
+  "warnings": [],
+  "source_revision": "0449aacc42513b6cf2d659b6b1ad308974a09e96",
+  "recording_sha256": {
+    "manifest.json": "0f04188601ab96b15b4d0256c5e1538ca97b38fb7d4485862aa7a85d2a15c0a5",
+    "observations.json": "4dc3c81ce7962743ebfa83bbca45d8af0bab8f480f940eb7b08ebed5613d28c4",
+    "rallies.csv": "237f3f9d3cd7c50ddcb27efb1b8106e5fdde56ce60d6012d4a10caa49c8ac376"
+  }
 }
