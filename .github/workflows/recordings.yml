@@ -6,6 +6,9 @@ on:
     paths:
       - 'recordings/matches/**'
       - 'scripts/analyze_recordings.py'
+      - 'scripts/recording_aggregate.py'
+      - 'scripts/score_flow_insights.py'
+      - 'scripts/authoring_bundle.py'
       - 'scripts/test_analyze_recordings.py'
       - '.github/workflows/recordings.yml'
 permissions:
@@ -35,13 +38,17 @@ jobs:
           rc=0
           python3 scripts/readiness.py --carry-fetched-at || rc=$?
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then exit "$rc"; fi
+      - name: Build authoring bundle
+        # Skips (exit 0) when readiness has no usable snapshot; any other failure stops the run before publishing.
+        run: python3 scripts/authoring_bundle.py --from-readiness && python3 scripts/authoring_bundle.py --check-latest
       - name: Publish one atomic commit
         env:
           PUBLISH_MESSAGE: Update recording analytics and readiness
-          PUBLISH_ADD_PATHS: data/analytics/video data/readiness.json
+          PUBLISH_ADD_PATHS: data/analytics/video data/readiness.json data/authoring
           PUBLISH_RECOMPUTE_CMD: >-
             python3 scripts/analyze_recordings.py &&
-            { python3 scripts/readiness.py --carry-fetched-at || [ $? -eq 10 ]; }
+            { python3 scripts/readiness.py --carry-fetched-at || [ $? -eq 10 ]; } &&
+            python3 scripts/authoring_bundle.py --from-readiness
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
