@@ -20,6 +20,7 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Reconciliation, readiness | `docs/reconciliation.md`, `docs/data-freshness.md` |
 | Privacy | `docs/public-data-policy.md`, `scripts/check_public_privacy.py` |
 | Independent review | `docs/codex-review.md`, `scripts/agent/codex_review.py` |
+| Local task dispatcher | `docs/local-dispatcher.md`, `scripts/agent/dispatch.py` |
 
 ## Non-negotiable boundaries
 
