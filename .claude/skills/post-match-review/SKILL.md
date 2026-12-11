@@ -23,7 +23,7 @@ Read docs/report-depth-standard.md. Place the substantive analysis in the main r
 
 
 ## v1.3 additions: derivation, presentation, revisions
-- **Derive before writing.** Run `python3 scripts/score_flow_insights.py data/analytics/video/matches/<id>.json` at the pinned revision (or reproduce its logic exactly). It gives:
+- **Derive before writing.** Run `python3 scripts/score_flow_insights.py --cutoff <knowledge cutoff> data/analytics/video/matches/<id>.json` at the pinned revision; `--cutoff` enforces availability, reconciliation and quarantine at that cutoff. Never derive runs, service turns or side-out figures by hand; if you cannot run it, request an agent with repository access to run it. It gives:
   - runs with before → after scores and the run-winner's serving count;
   - first-ten-rally scores and segments around gaps;
   - for eligible matches only: score-phase side-out and break-point, opponent service turns and implied opponent side-out.
@@ -34,3 +34,10 @@ Read docs/report-depth-standard.md. Place the substantive analysis in the main r
 - **Presentation.** Follow docs/report-style-guide.md (page architecture including the `hs11-layout` meta, charts, scroll regions on phones). Verify at 360 and 430 CSS px, with no element overflowing outside a scroll region.
 - **Orientation.** Title the review with the official orientation: home team first, scores as on the Nevobo result.
 - **Revised editions.** Add `edition`, `evidence_cutoff`, `previous_report_revision` and `editorial_reason` to metadata. Show a visible "Revised edition" callout naming the evidence cutoff.
+
+## Deterministic tools (v1.5)
+Use these instead of hand calculation (ADR 0001 decision 3). If your environment cannot run repository scripts (for example a read-only connector), say so and ask an agent with repository access to run them at the pinned revision. Never hand-compute hashes or reaggregated rates.
+- **Recording rates at a cutoff:** `python3 scripts/recording_aggregate.py --season <season> --match-date-before <report week cutoff date, YYYY-MM-DD> --cutoff <knowledge cutoff> --revision <pinned revision>` gives eligible numerators and denominators, contributing and excluded match IDs with reasons, and score-phase splits. It respects reconciliation state at that revision. Quote its output; see `docs/recording-data-contract.md`.
+- **Score flow, runs, set starts, service turns:** `scripts/score_flow_insights.py`.
+- **Archive finalization:** `python3 scripts/finalize_archive.py <archive folder> [edition fields]` writes `metadata.json` (source revision, cutoffs, edition fields, SHA-256 of the exact bytes), verifies read-back and refuses inconsistent overwrites. Run `--check <folder>` before announcing a URL.
+- **Charts and page shell (optional):** `scripts/report_kit/` (`docs/report-kit.md`). These are reusable components, not a template: composition stays yours.

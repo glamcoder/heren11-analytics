@@ -201,16 +201,62 @@ class FinalizeTests(Base):
     def test_revised_requires_frozen_metrics_and_cutoff(self):
         fa.finalize(self.week, self.fields())
         prev = self.commit()
-        self.wmetrics["difficulty"] = {}
+        self.wmetrics["teams"][TEAM]["season"]["points"] = 99
         self.put(self.week, self.wmetrics, "v2")
         with self.assertRaisesRegex(fa.FinalizeError, "byte-identical"):
             fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev), "revised")
         self.assertEqual(self.meta(self.week)["edition"], "original")
-        del self.wmetrics["difficulty"]
+        self.wmetrics["teams"][TEAM]["season"]["points"] = 10
         self.put(self.week, self.wmetrics, "v2")
         with self.assertRaisesRegex(fa.FinalizeError, "knowledge_cutoff disagrees"):
             fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev,
                                                knowledge_cutoff="2030-01-01T00:00:00Z"), "revised")
+
+    def additive_setup(self):
+        fa.finalize(self.week, self.fields())
+        prev = self.commit()
+        return prev
+
+    def test_weekly_additive_metrics_allowed_with_revised_edition(self):
+        prev = self.additive_setup()
+        self.wmetrics["recording_analytics"] = {"eligible_matches": 3}
+        self.put(self.week, self.wmetrics, "v2")
+        fa.finalize(self.week, self.fields(editorial_reason="requested", previous_revision=prev), "revised")
+        self.assertEqual(self.meta(self.week)["edition"], "revised")
+        fa.check(self.week)
+
+    def test_additive_check_is_exact_and_type_strict(self):
+        import finalize_archive as fa
+        old = b'{"a":{"ppm":2.0},"n":1,"b":true}'
+        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0000000000000001},"n":1,"b":true,"x":1}'))
+        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1.0,"b":true,"x":1}'))
+        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1,"b":1,"x":1}'))
+        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1}'))
+        self.assertTrue(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1,"b":true,"x":{"y":[1]}}'))
+
+    def test_weekly_additive_metrics_refused_without_revised_edition(self):
+        self.additive_setup()
+        self.wmetrics["recording_analytics"] = {"eligible_matches": 3}
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaises(fa.FinalizeError):
+            fa.finalize(self.week, self.fields())
+        self.assertEqual(self.meta(self.week)["edition"], "original")
+
+    def test_weekly_modified_existing_key_refused_even_with_additions(self):
+        prev = self.additive_setup()
+        self.wmetrics["recording_analytics"] = {}
+        self.wmetrics["cutoff_exclusive"] = "2026-12-14"
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "byte-identical"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev), "revised")
+
+    def test_weekly_removed_key_refused(self):
+        prev = self.additive_setup()
+        del self.wmetrics["teams"]
+        self.wmetrics["recording_analytics"] = {}
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "byte-identical"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev), "revised")
 
     def pin_recording(self, opponent, manifest):
         """Commit a recording export and analytics for match 123; return (commit, metrics.json content)."""

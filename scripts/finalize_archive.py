@@ -129,6 +129,34 @@ def check_archive_commit(info, rev, label):
         raise FinalizeError(f"{label} {rev} holds unreadable metadata.json") from exc
 
 
+def _exact_json(raw):
+    """Parse JSON without precision loss: decimals as Decimal, integers as int."""
+    from decimal import Decimal
+    return json.loads(raw, parse_float=Decimal, parse_int=int, parse_constant=lambda c: ("const", c))
+
+
+def _same(a, b):
+    """Strict structural equality: types must match (no 1 == 1.0 == True), numbers compared exactly."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def strictly_additive(old_bytes, new_bytes):
+    """True when every top-level key of the prior metrics.json is present and exactly equal in the new one
+    (new top-level keys allowed). Both sides are parsed exactly, so numeric changes cannot hide behind float rounding."""
+    try:
+        old = _exact_json(old_bytes)
+        new = _exact_json(new_bytes)
+    except ValueError:
+        return False
+    return isinstance(old, dict) and isinstance(new, dict) and all(k in new and _same(old[k], new[k]) for k in old)
+
+
 def require_edition_fields(meta, kind, metrics=None):
     """Edition-specific fields, revision formats and cutoff consistency. An absent edition means original."""
     edition = meta.get("edition", "original")
@@ -283,13 +311,15 @@ def finalize(folder, fields, edition="original", repo=REPO):
             meta["original_revision"] = old_original
         elif meta.get("original_revision"):
             check_archive_commit(info, meta["original_revision"], "original_revision")
-        # Frozen evidence: metrics.json stays byte-identical unless the documented recording-evidence path applies.
+        # Frozen evidence: metrics.json stays byte-identical unless a weekly revision only adds top-level keys
+        # or the documented match recording-evidence path applies.
         frozen = commit_file(info, meta[prev], "metrics.json")
         recording_changed = kind == "match" and recording_fully_changed(prev_meta.get("recording_sha256"), metrics.get("recording_sha256"))
         if frozen != (folder / "metrics.json").read_bytes():
-            if not recording_changed:
-                raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition")
-            verify_recording_evidence(info, metrics, folder)
+            if not (kind == "week" and strictly_additive(frozen, (folder / "metrics.json").read_bytes())):
+                if not recording_changed:
+                    raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition (a weekly one may only add new top-level keys)")
+                verify_recording_evidence(info, metrics, folder)
     meta["sha256"] = computed
     meta = order(meta, kind)
     verify(folder, meta, kind)
