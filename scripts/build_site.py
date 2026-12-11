@@ -43,6 +43,7 @@ def verify_match(folder,meta):
     if meta.get("publication_scope")!="team_only":
         raise ValueError(f"Unsupported publication scope: {folder}")
     verify_hashes(folder,meta,"match ")
+    dt.date.fromisoformat(metrics["match_date"])
     score=metrics["official_result"]
     if not isinstance(score,list) or len(score)!=2 or any(type(x) is not int or x<0 for x in score):
         raise ValueError(f"Invalid match score: {folder}")

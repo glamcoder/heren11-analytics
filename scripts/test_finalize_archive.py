@@ -1,5 +1,6 @@
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -41,6 +42,23 @@ class Base(unittest.TestCase):
 
     def fields(self, **kw):
         return {"authoring_skill_revision": SKILL_REV, "generated_at": "2026-12-11T10:00:00Z", **kw}
+
+    def git(self, *args):
+        r = subprocess.run(["git", "-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                           cwd=self.root, capture_output=True, text=True, check=True)
+        return r.stdout.strip()
+
+    def commit(self):
+        if not (self.root / ".git").exists():
+            self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "c")
+        return self.git("rev-parse", "HEAD")
+
+    def empty_commit(self):
+        self.git("init", "-q")
+        self.git("commit", "--allow-empty", "-q", "-m", "e")
+        return self.git("rev-parse", "HEAD")
 
     def meta(self, folder):
         return json.loads((folder / "metadata.json").read_text())
@@ -101,40 +119,161 @@ class FinalizeTests(Base):
         self.assertEqual((self.week / "metadata.json").read_bytes(), old)
         self.assertEqual((self.week / "report.md").read_text(), "edited")
 
+    def revise_fields(self, prev, **kw):
+        return self.fields(editorial_reason="requested", previous_revision=prev,
+                           evidence_cutoff="2026-12-10T19:00:00+01:00", **kw)
+
     def test_revised_edition_records_previous_revision(self):
         fa.finalize(self.match, self.fields())
+        prev = self.commit()
         self.put(self.match, self.mmetrics, "v2")
         with self.assertRaisesRegex(fa.FinalizeError, "requires"):
             fa.finalize(self.match, self.fields(), "revised")
-        fa.finalize(self.match, self.fields(editorial_reason="requested", previous_report_revision=PREV,
-                                            evidence_cutoff="2026-12-10T19:00:00+01:00", corrections=["fix"]), "revised")
+        fa.finalize(self.match, self.revise_fields(prev, corrections=["fix"]), "revised")
         m = self.meta(self.match)
-        self.assertEqual((m["edition"], m["previous_report_revision"], m["editorial_reason"]), ("revised", PREV, "requested"))
+        self.assertEqual((m["edition"], m["previous_report_revision"], m["editorial_reason"]), ("revised", prev, "requested"))
         self.assertEqual(m["corrections"], ["fix"])
         collect_matches(self.root / "match-reviews")
 
     def test_revised_week_carries_original_revision_and_cli(self):
         fa.finalize(self.week, self.fields())
+        orig = self.commit()
         self.put(self.week, self.wmetrics, "v2")
-        args = [str(self.week), "--edition", "revised", "--editorial-reason", "why", "--previous-revision", PREV,
-                "--original-revision", PREV, "--authoring-skill-revision", SKILL_REV, "--correction", "one"]
+        args = [str(self.week), "--edition", "revised", "--editorial-reason", "why", "--previous-revision", orig,
+                "--original-revision", orig, "--authoring-skill-revision", SKILL_REV, "--correction", "one"]
         with redirect_stdout(io.StringIO()):
             self.assertEqual(fa.main(args), 0)
         m = self.meta(self.week)
-        self.assertEqual((m["edition"], m["previous_revision"], m["original_revision"]), ("revised", PREV, PREV))
+        self.assertEqual((m["edition"], m["previous_revision"], m["original_revision"]), ("revised", orig, orig))
         self.assertEqual(m["knowledge_cutoff"], "2026-12-10T19:00:00+01:00")
         self.assertEqual(list(m)[-2:], ["authoring_skill_revision", "sha256"])
+        second = self.commit()
         self.put(self.week, self.wmetrics, "v3")
-        fa.finalize(self.week, self.fields(editorial_reason="again", previous_revision="e" * 40), "revised")
-        self.assertEqual(self.meta(self.week)["original_revision"], PREV)
+        fa.finalize(self.week, self.fields(editorial_reason="again", previous_revision=second), "revised")
+        self.assertEqual(self.meta(self.week)["original_revision"], orig)
+        # an existing original_revision can never be replaced or cleared
+        third = self.commit()
+        self.put(self.week, self.wmetrics, "v4")
+        for bad in (second, None):
+            with self.assertRaisesRegex(fa.FinalizeError, "original_revision cannot|cannot be replaced"):
+                fa.finalize(self.week, self.fields(editorial_reason="x", previous_revision=third, original_revision=bad), "revised")
 
-    def test_revised_requires_existing_archive_and_real_commit_format(self):
+    def test_revised_requires_existing_archive_and_git(self):
         with self.assertRaisesRegex(fa.FinalizeError, "no metadata.json"):
             fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=PREV), "revised")
         fa.finalize(self.week, self.fields())
         self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "inside the git repository"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=PREV), "revised")
+        self.commit()
         with self.assertRaisesRegex(fa.FinalizeError, "40-character"):
             fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision="abc"), "revised")
+
+    def test_previous_revision_must_contain_the_archive(self):
+        early = self.empty_commit()
+        fa.finalize(self.week, self.fields())
+        self.commit()
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "tree contains"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=early), "revised")
+        with self.assertRaisesRegex(fa.FinalizeError, "tree contains"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=PREV), "revised")
+
+    def test_previous_revision_must_match_on_disk_prior_edition(self):
+        fa.finalize(self.week, self.fields())
+        first = self.commit()
+        self.put(self.week, self.wmetrics, "v2")
+        fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=first), "revised")
+        self.commit()
+        self.put(self.week, self.wmetrics, "v3")
+        with self.assertRaisesRegex(fa.FinalizeError, "does not hold the current on-disk prior edition"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=first), "revised")
+
+    def test_original_revision_supplied_must_contain_archive(self):
+        early = self.empty_commit()
+        fa.finalize(self.week, self.fields())
+        prev = self.commit()
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "original_revision"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev, original_revision=early), "revised")
+
+    def test_revised_requires_frozen_metrics_and_cutoff(self):
+        fa.finalize(self.week, self.fields())
+        prev = self.commit()
+        self.wmetrics["difficulty"] = {}
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "byte-identical"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev), "revised")
+        self.assertEqual(self.meta(self.week)["edition"], "original")
+        del self.wmetrics["difficulty"]
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "knowledge_cutoff disagrees"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev,
+                                               knowledge_cutoff="2030-01-01T00:00:00Z"), "revised")
+
+    def test_match_metrics_may_change_only_with_new_recording(self):
+        fa.finalize(self.match, self.fields())
+        prev = self.commit()
+        self.mmetrics["opponent"] = "Other"
+        self.put(self.match, self.mmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "byte-identical"):
+            fa.finalize(self.match, self.revise_fields(prev), "revised")
+        self.mmetrics["recording_sha256"] = {"manifest.json": "f" * 64}
+        self.put(self.match, self.mmetrics, "v2")
+        fa.finalize(self.match, self.revise_fields(prev), "revised")
+
+    def test_missing_metadata_of_tracked_archive_refused(self):
+        fa.finalize(self.week, self.fields())
+        self.commit()
+        (self.week / "metadata.json").unlink()
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "tracked at HEAD"):
+            fa.finalize(self.week, self.fields())
+        self.assertFalse((self.week / "metadata.json").exists())
+
+    def test_reconstructed_is_verify_only(self):
+        for kw in ({"edition": "reconstructed"}, {}):
+            with self.assertRaisesRegex(fa.FinalizeError, "only original and revised"):
+                fa.finalize(self.week, self.fields(**({"edition": "reconstructed"} if not kw else {})), "reconstructed" if kw else "original")
+
+    def test_idempotent_path_still_validates_fields(self):
+        fa.finalize(self.week, self.fields())
+        with self.assertRaisesRegex(fa.FinalizeError, "source_revision disagrees"):
+            fa.finalize(self.week, self.fields(source_revision="9" * 40))
+        with self.assertRaisesRegex(fa.FinalizeError, "knowledge_cutoff disagrees"):
+            fa.finalize(self.week, self.fields(knowledge_cutoff="2030-01-01T00:00:00Z"))
+
+    def test_check_requires_edition_fields(self):
+        fa.finalize(self.week, self.fields())
+        m = self.meta(self.week)
+        m["edition"] = "revised"
+        (self.week / "metadata.json").write_text(json.dumps(m))
+        with self.assertRaisesRegex(fa.FinalizeError, "Revised edition requires"):
+            fa.check(self.week)
+        with self.assertRaisesRegex(fa.FinalizeError, "Revised edition requires"):
+            fa.finalize(self.week, self.fields())
+
+    def test_check_all_reports_missing_metadata(self):
+        fa.finalize(self.week, self.fields())
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            self.assertEqual(fa.main(["--check", "--all", "--root", str(self.root)]), 1)
+        self.assertIn("No metadata.json", err.getvalue())
+        self.assertIn("123", err.getvalue())
+
+    def test_invalid_match_date_and_error_precedence_match_base(self):
+        fa.finalize(self.match, self.fields())
+        self.mmetrics["match_date"] = "invalid"
+        self.mmetrics["official_result"] = [1, -3]
+        self.put(self.match, self.mmetrics, "v1")
+        meta = self.meta(self.match)
+        meta["sha256"] = fa.hashes(self.match)
+        (self.match / "metadata.json").write_text(json.dumps(meta))
+        for call in (lambda: collect_matches(self.root / "match-reviews"), lambda: fa.check(self.match)):
+            with self.assertRaises((ValueError, fa.FinalizeError)) as cm:
+                call()
+            self.assertIn("isoformat", str(cm.exception).lower())
+            self.assertNotIn("Invalid match score", str(cm.exception))
 
     def test_week_and_cutoff_mismatch_refused(self):
         self.wmetrics["cutoff_exclusive"] = "2026-12-08"
