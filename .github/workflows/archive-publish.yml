@@ -90,6 +90,7 @@ jobs:
             echo "archive=$(jq -r .archive out/result.json)" >> "$GITHUB_OUTPUT"
             echo "kind=$(jq -r .kind out/result.json)" >> "$GITHUB_OUTPUT"
             echo "already=$(jq -r '.already_published // false' out/result.json)" >> "$GITHUB_OUTPUT"
+            echo "main_commit=$(jq -r '.main_commit // ""' out/result.json)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           {
@@ -98,6 +99,16 @@ jobs:
           } > comment.md
           gh pr comment "$PR" --body-file comment.md
           exit 1
+      - name: Report an archive that is already published
+        if: steps.pr.outputs.stale != 'true' && steps.validate.outputs.already == 'true' && (steps.validate.outputs.mode != 'publish' || env.ARCHIVE_PUBLISH != 'true')
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          ARCHIVE: ${{ steps.validate.outputs.archive }}
+          MAIN_COMMIT: ${{ steps.validate.outputs.main_commit }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$MAIN_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "Invalid commit"; exit 1; fi
+          gh pr comment "$PR" --body "\`${ARCHIVE}\` is already published at main commit \`${MAIN_COMMIT}\`. Nothing else was done."
       - name: Dry run, commit the computed metadata to the candidate branch
         if: steps.pr.outputs.stale != 'true' && steps.validate.outputs.already != 'true' && (steps.validate.outputs.mode != 'publish' || env.ARCHIVE_PUBLISH != 'true')
         env:

@@ -432,11 +432,6 @@ def validate(repo, candidate_sha, main_ref, commit_fn=None, require_denylist=Fal
         return res
     archive, base, fields = req["archive"], req["base_revision"], req["fields"]
     res.update(archive=archive, kind=kind, base_revision=base)
-    done = existing_publication(repo, candidate_sha, main_sha)
-    if done:  # recovery after a partial publication: main already holds exactly this archive
-        res.update(done[1])
-        res.update(already_published=True, main_commit=done[0])
-        return res
     line = mainline(repo, main_sha)
     if base not in line:
         err("base_revision is not on the main branch history")
@@ -446,6 +441,14 @@ def validate(repo, candidate_sha, main_ref, commit_fn=None, require_denylist=Fal
     if rev not in line:
         err("authoring_skill_revision is not a commit on the main branch")
     if res["errors"]:
+        return res
+    done = existing_publication(repo, candidate_sha, main_sha)
+    if done:  # recovery after a partial publication: main already holds exactly this archive
+        check_diff(repo, base, candidate_sha, archive, err)  # extra paths are still rejected
+        if res["errors"]:
+            return res
+        res.update(done[1])
+        res.update(already_published=True, main_commit=done[0])
         return res
     for where, label in ((main_sha, "the main branch"), (base, "base_revision")):
         if tree_entry(repo, where, archive) is not None:
@@ -605,9 +608,11 @@ def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message
                     raise Internal("committed bytes differ from the candidate")
             if pr_check is not None and not pr_check(candidate_sha, candidate_branch):
                 res["errors"].append("Stale candidate: the pull request is closed, retargeted or no longer at the validated commit")
+                res["metadata"], res["sha256"] = None, {}
                 return
             if branch_head(repo, remote, candidate_branch) != candidate_sha:
                 res["errors"].append("Stale candidate: the candidate branch no longer points at the validated commit")
+                res["metadata"], res["sha256"] = None, {}
                 return
             if sh(wt, "push", "--quiet", remote, f"HEAD:refs/heads/{branch}").returncode == 0:
                 pushed["commit"] = head

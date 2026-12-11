@@ -601,7 +601,7 @@ class PublishTests(Env):
         self.git(self.repo, "push", "-q", "origin", f"{sha}:refs/heads/archive/test")
         seen = []
         real = ac.temp_worktree
-        
+
         def spy(repo, rev):
             seen.append(rev)
             return real(repo, rev)
@@ -663,6 +663,38 @@ class PublishTests(Env):
         head, res3 = ac.dry_run_commit(str(self.repo), sha, "origin/main", "origin", "archive/test", "m")
         self.assertIsNone(head)
         self.assertTrue(res3["already_published"])
+
+    def test_already_published_candidate_with_extra_paths_is_rejected(self):
+        sha = self.week_pub()
+        ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
+        self.git(self.repo, "fetch", "-q", "origin")
+        evil = self.candidate(self.week_files(), self.request("reports/2026-27/2026-W50", mode="publish"),
+                              branch="archive/evil", extra={"scripts/x.py": "x"})
+        res = self.validate(evil)
+        self.assertRejected(res, "Unexpected change outside the archive folder")
+        self.assertNotIn("already_published", res)
+
+    def test_rejected_publication_never_carries_metadata(self):
+        sha = self.week_pub()
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test", lambda a, b: False)
+        self.assertIsNone(commit)
+        self.assertIsNone(res["metadata"])
+        self.assertEqual(res["sha256"], {})
+        self.git(self.repo, "push", "-q", "-f", "origin", f"{self.base}:refs/heads/archive/test")
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
+        self.assertIsNone(commit)
+        self.assertRejected(res, "candidate branch no longer points")
+        self.assertIsNone(res["metadata"])
+        self.assertEqual(res["sha256"], {})
+
+    def test_workflow_reports_already_published_and_skips_the_rest(self):
+        text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "archive-publish.yml").read_text()
+        step = text.split("- name: Report an archive that is already published")[1].split("- name:")[0]
+        self.assertIn("steps.validate.outputs.already == 'true'", step)
+        self.assertIn("steps.validate.outputs.mode != 'publish' || env.ARCHIVE_PUBLISH != 'true'", step)
+        self.assertIn("already published at main commit", step)
+        dry = text.split("- name: Dry run, commit")[1].split("- name:")[0]
+        self.assertIn("steps.validate.outputs.already != 'true'", dry)
 
     def test_different_existing_folder_is_not_reported_as_published(self):
         sha = self.week_pub()
