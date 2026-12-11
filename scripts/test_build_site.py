@@ -31,6 +31,23 @@ class MatchArchiveTests(unittest.TestCase):
         (self.folder/"report.md").write_text("Review")
         self.meta["sha256"]={n:hashlib.sha256((self.folder/n).read_bytes()).hexdigest() for n in ("metrics.json","report.html","report.md")}
         (self.folder/"metadata.json").write_text(json.dumps(self.meta))
+    def test_weekly_homepage_values_are_escaped(self):
+        weekly=self.root/"weekly"/"2026-27"/"2026-W50"
+        weekly.mkdir(parents=True)
+        metrics={"source_revision":"a"*40,"cutoff_exclusive":"2026-12-07",
+            "teams":{"Spaarnestad HS 11":{"reconstructed_position":"<b>1</b>","season":{"points":"<i>x</i>","points_per_match":2.0}}}}
+        (weekly/"metrics.json").write_text(json.dumps(metrics))
+        (weekly/"report.html").write_text("<html>W</html>")
+        (weekly/"report.md").write_text("W")
+        meta={"week":"2026-W50","source_revision":"a"*40,
+              "sha256":{n:hashlib.sha256((weekly/n).read_bytes()).hexdigest() for n in ("metrics.json","report.html","report.md")}}
+        (weekly/"metadata.json").write_text(json.dumps(meta))
+        output=self.root/"out"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        page=(output/"index.html").read_text()
+        self.assertNotIn("<b>1</b>",page)
+        self.assertNotIn("<i>x</i>",page)
+        self.assertIn("&lt;b&gt;1&lt;/b&gt;",page)
     def test_publishes_only_html_and_index(self):
         output=self.root/"out"
         build(self.root/"weekly",output,self.assets,self.reviews)
