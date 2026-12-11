@@ -1,0 +1,31 @@
+{
+  "analytical_eligibility": {
+    "score_flow": true,
+    "season_rate_aggregation": true,
+    "technical_observations": true
+  },
+  "expected_rallies": 77,
+  "inputs": {
+    "official_set_scores": [
+      [
+        25,
+        2
+      ],
+      [
+        25,
+        0
+      ],
+      [
+        25,
+        0
+      ]
+    ]
+  },
+  "logged_rallies": 7,
+  "match_id": "999999999",
+  "season": "2099-00",
+  "source_sha256": {
+    "manifest.json": "e1f4367217719a2060c80584e53d07eaa271fbb7bcf6444d85a7e36b267c8f2b",
+    "rallies.csv": "5315fca8ac1c11a29b0bef3d9e982f2e35e3156bb2d64c790ba5a32c41c84be4"
+  }
+}

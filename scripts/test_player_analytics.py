@@ -1,0 +1,209 @@
+"""Synthetic adversarial tests for the video-first private pilot."""
+import copy
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+from player_analytics import calculate, Invalid, OUTCOMES
+
+ROOT = Path(__file__).parent / "fixtures/player_pilot"
+
+
+def enc(x):
+    return (json.dumps(x, sort_keys=True) + "\n").encode()
+
+
+def sha(x):
+    return hashlib.sha256(x).hexdigest()
+
+
+class PilotTests(unittest.TestCase):
+    def setUp(self):
+        self.doc = json.loads((ROOT/"actions.json").read_bytes())
+        self.csv = (ROOT/"rallies.csv").read_bytes()
+        self.manifest = (ROOT/"manifest.json").read_bytes()
+        self.match = (ROOT/"match.json").read_bytes()
+
+    def run_calc(self):
+        return calculate(enc(self.doc), self.csv, self.manifest, self.match)
+
+    def fail(self, msg):
+        with self.assertRaisesRegex(Invalid, msg):
+            self.run_calc()
+
+    def player(self, result, p):
+        return next(x for x in result["players"] if x["number"] == p)
+
+    def rec(self, r, a=0):
+        return self.doc["rallies"][r-1]["actions"][a]
+
+    def test_sample_output_exact_bytes(self):
+        output = calculate(
+            (ROOT/"actions.json").read_bytes(), self.csv, self.manifest, self.match)
+        self.assertEqual(output, json.loads((ROOT/"statistics.json").read_bytes()))
+
+    def test_all_skill_metrics(self):
+        r = self.run_calc()
+        def skin(p,s):
+            return self.player(r,p)["skills"][s]
+        serve=skin(91,"serve")
+        self.assertEqual(serve["observed_attempts"],4)
+        self.assertEqual(serve["rates"]["ace"], {"numerator":1,"denominator":4,"rate":.25})
+        self.assertEqual(serve["rates"]["error"]["numerator"],1)
+        self.assertEqual(skin(92,"reception")["outcomes"]["positive"],1)
+        self.assertEqual(skin(93,"set")["context"]["destination_counts"],{"94":1,"unknown":1})
+        atk=skin(94,"attack")
+        self.assertEqual(atk["rates"]["efficiency"],{"numerator":1,"denominator":3,"rate":1/3})
+        self.assertEqual(atk["context"]["by_phase"]["first"],{"kill":1})
+        self.assertEqual(skin(95,"block")["outcomes"]["touch"],1)
+        dig=skin(96,"dig")
+        self.assertEqual(dig["observed_attempts"],2)
+        self.assertEqual(dig["unknown_outcome"],1)
+        self.assertEqual(dig["eligible_attempts"],1)
+        self.assertIsNone(skin(97,"serve")["observed_attempts"])
+        self.assertIsNone(self.player(r,97)["on_court"])
+        self.assertEqual(r["coverage"]["official_rallies"],77)
+        self.assertEqual(r["coverage"]["missing_rallies"],70)
+        self.assertEqual(r["coverage"]["verified_lineups"],5)
+        self.assertEqual(self.player(r,91)["on_court"]["serve_won"],2)
+        self.assertEqual(self.player(r,91)["on_court"]["receive_won"],1)
+        self.assertEqual(r["sets"][0]["review"]["complete"],5)
+
+    def test_source_hash(self):
+        self.csv += b"\n"
+        self.fail("annotation source hash")
+        self.doc["source_sha256"]["rallies.csv"]=sha(self.csv)
+        self.fail("approved source hash")
+
+    def test_wrong_match(self):
+        self.doc["match_id"]="1"
+        self.fail("source identity")
+
+    def test_wrong_season(self):
+        self.doc["season"]="2026-27"
+        self.fail("source identity")
+
+    def test_duplicate_contact(self):
+        self.rec(3,1)["contact"]=1
+        self.fail("index")
+
+    def test_duplicate_rally(self):
+        self.doc["rallies"].insert(1,copy.deepcopy(self.doc["rallies"][0]))
+        self.fail("ordering/source")
+
+    def test_out_of_range(self):
+        self.doc["rallies"][-1]["rally"]=99
+        self.fail("ordering/source")
+
+    def test_missing_review_row(self):
+        self.doc["rallies"].pop()
+        self.fail("missing approved rally")
+
+    def test_unknown_actor_precludes_denominator(self):
+        self.rec(3,1)["actor"]=None
+        r=self.run_calc()
+        self.assertEqual(r["skills"]["reception"]["unknown_actor"],1)
+        self.assertEqual(r["skills"]["reception"]["eligible"],0)
+        self.assertIsNone(self.player(r,92)["skills"]["reception"]["rates"])
+
+    def test_unknown_outcome_precludes_denominator(self):
+        self.rec(3,1)["outcome"]=None
+        r=self.run_calc()
+        self.assertEqual(r["skills"]["reception"]["classified"],0)
+        self.assertEqual(self.player(r,92)["skills"]["reception"]["unknown_outcome"],1)
+        self.assertIsNone(self.player(r,92)["skills"]["reception"]["rates"])
+
+    def test_partial_rally_not_rate_eligible(self):
+        self.doc["rallies"][2]["coverage"]["reception"]="partial"
+        r=self.run_calc()
+        self.assertEqual(r["skills"]["reception"]["observed"],1)
+        self.assertEqual(r["skills"]["reception"]["eligible"],0)
+
+    def test_inferred_actor_rejected(self):
+        self.rec(1)["observation"]="inferred"
+        self.fail("inferred actor")
+
+    def test_low_confidence_not_counted(self):
+        self.rec(1)["confidence"]="low"
+        # paired receipt error now remains independently valid
+        r=self.run_calc()
+        self.assertEqual(r["skills"]["serve"]["low_or_inferred"],1)
+        self.assertEqual(self.player(r,91)["skills"]["serve"]["eligible_attempts"],3)
+
+    def test_wrong_terminal_winner(self):
+        self.rec(1)["outcome"]="error"
+        self.fail("terminal winner")
+
+    def test_two_terminal_events(self):
+        self.rec(1,1)["skill"]="attack"
+        self.fail("incompatible terminal")
+
+    def test_following_contact(self):
+        self.rec(1,1)["outcome"]="positive"
+        self.fail("action after terminal")
+
+    def test_serve_contradiction(self):
+        self.rec(1)["side"]="them"
+        self.fail("serve contradiction")
+
+    def test_unknown_player(self):
+        self.rec(1)["actor"]=98
+        self.fail("participant")
+
+    def test_lineup_contradiction(self):
+        self.doc["rallies"][0]["on_court"]["players"][0]=97
+        self.fail("participant")
+
+    def test_duplicate_lineup(self):
+        self.doc["rallies"][0]["on_court"]["players"][0]=92
+        self.fail("lineup")
+
+    def test_time_outside_video(self):
+        self.rec(1)["time"]=101
+        self.fail("contact 1")
+
+    def test_replay_contact(self):
+        self.doc["replay_windows"]=[dict(video_id="synthetic",start=10,end=12)]
+        self.fail("replay")
+
+    def test_unreviewed_action(self):
+        self.doc["rallies"][0]["coverage"]["serve"]="not_reviewed"
+        self.fail("unreviewed action")
+
+    def test_restricted_evidence(self):
+        for flag in ("technical_observations","season_rate_aggregation"):
+            with self.subTest(flag=flag):
+                m=json.loads((ROOT/"match.json").read_bytes())
+                m["analytical_eligibility"][flag]=False
+                self.match=enc(m)
+                self.doc["source_sha256"]["match.json"]=sha(self.match)
+                r=self.run_calc()
+                self.assertFalse(r["performance_allowed"])
+                self.assertIsNone(r["skills"]["serve"]["eligible"])
+                self.assertIsNone(self.player(r,91)["skills"]["serve"]["outcomes"])
+                self.assertIsNone(self.player(r,91)["on_court"])
+
+    def test_unknown_visibility_enum(self):
+        self.rec(1)["visibility"]="score_only"
+        self.fail("enums")
+
+    def test_bool_not_number(self):
+        self.rec(1)["actor"]=True
+        self.fail("actor")
+
+    def test_duplicate_json_key(self):
+        with self.assertRaisesRegex(Invalid,"duplicate JSON"):
+            calculate(b'{"a":1,"a":2}',self.csv,self.manifest,self.match)
+
+    def test_reference_error_not_echoed(self):
+        self.rec(1)["actor"]="PRIVATE-INVALID"
+        with self.assertRaises(Invalid) as cm:
+            self.run_calc()
+        self.assertNotIn("PRIVATE-INVALID",str(cm.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()
