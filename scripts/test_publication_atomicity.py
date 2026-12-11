@@ -1,4 +1,5 @@
 """Tests for scripts/check_publication_atomicity.py and the scripts/hooks/pre-push guard."""
+import json
 import os
 import subprocess
 import sys
@@ -16,7 +17,14 @@ ENV = {**os.environ, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "commit.gpgsig
 for k in ("HS11_ALLOW_NONATOMIC_RECORDING_PUSH", "HS11_NONATOMIC_REASON"):
     ENV.pop(k, None)
 SRC = "recordings/matches/2026-27/m1/rallies.csv"
-READY, VIDEO, BUNDLE = "data/readiness.json", "data/analytics/video/matches/m1.json", "data/authoring/2026-27/w.json"
+READY, VIDEO, BUNDLE = "data/readiness.json", "data/analytics/video/matches/m1.json", "data/authoring/2026-27/2026-W50.json"
+README = "data/authoring/README.md"
+
+
+def ready(n, usable=True):
+    """readiness.json text; revision n makes distinct bytes. usable=False: no league snapshot (bundle generator skips)."""
+    snap = {"exists": usable, "path": "data/analytics/history/2026-27/2026-W50.json", "cutoff_exclusive": "2026-12-07"}
+    return json.dumps({"report_week": "2026-W50", "snapshot": snap, "n": n})
 
 
 def git(cwd, *args, env=None, check=True):
@@ -47,13 +55,13 @@ class Base(unittest.TestCase):
         git(self.tmp, "clone", "-q", str(self.origin), str(self.work))
         git(self.work, "checkout", "-q", "-b", "main")
         git(self.work, "config", "core.hooksPath", str(HOOK.parent))
-        commit(self.work, {SRC: "v0", READY: "r0", VIDEO: "a0", BUNDLE: "b0"}, "base")
+        commit(self.work, {SRC: "v0", READY: ready(0), VIDEO: "a0", BUNDLE: "b0", README: "x"}, "base")
         git(self.work, "push", "-q", "origin", "main")
 
 
 class CheckerTests(Base):
     def test_atomic_commit_passes(self):
-        commit(self.work, {SRC: "v1", READY: "r1", VIDEO: "a1", BUNDLE: "b1"})
+        commit(self.work, {SRC: "v1", READY: ready(1), VIDEO: "a1", BUNDLE: "b1"})
         ok, _ = checker.check(self.work)
         self.assertTrue(ok)
 
@@ -61,19 +69,54 @@ class CheckerTests(Base):
         commit(self.work, {SRC: "v1"}, "direct push")
         ok, d = checker.check(self.work)
         self.assertFalse(ok)
-        self.assertFalse(d["outputs"][READY]["contains_recordings_commit"])
-        self.assertFalse(d["outputs"]["data/authoring"]["contains_recordings_commit"])
+        self.assertFalse(d["outputs"][READY]["contains_recordings_tree"])
+        self.assertFalse(d["outputs"][BUNDLE]["contains_recordings_tree"])
         r = subprocess.run([sys.executable, str(SCRIPTS / "check_publication_atomicity.py"), "--root", str(self.work)],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 1)
         self.assertIn("non_atomic_recording_publication", r.stderr)
-        commit(self.work, {READY: "r1", VIDEO: "a1", BUNDLE: "b1"}, "ci fallback")
+        commit(self.work, {READY: ready(1), VIDEO: "a1", BUNDLE: "b1"}, "ci fallback")
         self.assertTrue(checker.check(self.work)[0])
 
     def test_readiness_only_is_not_enough_when_bundle_exists(self):
         commit(self.work, {SRC: "v1"})
-        commit(self.work, {READY: "r1"})
+        commit(self.work, {READY: ready(1)})
         self.assertFalse(checker.check(self.work)[0])
+
+    def test_unrelated_authoring_file_does_not_satisfy_bundle_freshness(self):
+        commit(self.work, {SRC: "v1"})
+        commit(self.work, {READY: ready(1), README: "newer"})  # weekly bundle not regenerated
+        ok, d = checker.check(self.work)
+        self.assertFalse(ok)
+        self.assertFalse(d["outputs"][BUNDLE]["contains_recordings_tree"])
+
+    def test_no_usable_snapshot_checks_only_readiness(self):
+        commit(self.work, {SRC: "v1", READY: ready(1, usable=False)})
+        self.assertTrue(checker.check(self.work)[0])
+
+    def test_merge_restoring_older_sources_is_non_atomic(self):
+        git(self.work, "checkout", "-q", "-b", "feature")
+        commit(self.work, {"docs/x.md": "doc"})
+        git(self.work, "checkout", "-q", "main")
+        commit(self.work, {SRC: "v1", READY: ready(1), VIDEO: "a1", BUNDLE: "b1"}, "B atomic")
+        self.assertTrue(checker.check(self.work)[0])
+        git(self.work, "merge", "-q", "--no-ff", "--no-commit", "feature")
+        git(self.work, "checkout", "-q", "HEAD~0", "--", ".")  # keep B's tree for non-recording paths
+        Path(self.work, SRC).write_text("v0")  # the merge restores the feature branch's older sources
+        git(self.work, "add", SRC)
+        git(self.work, "commit", "-q", "-m", "M")
+        ok, _ = checker.check(self.work)
+        self.assertFalse(ok)
+
+    def test_shallow_clone_is_refused(self):
+        commit(self.work, {SRC: "v1"})
+        git(self.work, "push", "-q", "--no-verify", "origin", "main")
+        shallow = self.tmp / "shallow"
+        git(self.tmp, "clone", "-q", "--depth", "1", f"file://{self.origin}", str(shallow))
+        r = subprocess.run([sys.executable, str(SCRIPTS / "check_publication_atomicity.py"), "--root", str(shallow)],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("shallow", r.stderr)
 
     def test_rev_argument_checks_an_older_revision(self):
         good = git(self.work, "rev-parse", "HEAD").stdout.strip()
@@ -96,12 +139,29 @@ class HookTests(Base):
         return git(self.work, "push", "origin", f"HEAD:refs/heads/{ref}", env=env, check=False)
 
     def test_atomic_commit_allowed(self):
-        commit(self.work, {SRC: "v1", READY: "r1", VIDEO: "a1", BUNDLE: "b1"})
+        commit(self.work, {SRC: "v1", READY: ready(1), VIDEO: "a1", BUNDLE: "b1"})
         self.assertEqual(self.push().returncode, 0)
 
     def test_report_only_commit_needs_no_video_output(self):
-        commit(self.work, {"recordings/matches/2026-27/m1/report.md": "x", READY: "r1", BUNDLE: "b1"})
+        commit(self.work, {"recordings/matches/2026-27/m1/report.md": "x", READY: ready(1), BUNDLE: "b1"})
         self.assertEqual(self.push().returncode, 0)
+
+    def test_bundle_not_required_when_generator_would_skip(self):
+        commit(self.work, {SRC: "v1", READY: ready(1, usable=False), VIDEO: "a1"})
+        self.assertEqual(self.push().returncode, 0)
+
+    def test_bundle_required_means_the_specific_weekly_file(self):
+        commit(self.work, {SRC: "v1", READY: ready(1), VIDEO: "a1", README: "other"})
+        self.assertNotEqual(self.push().returncode, 0)
+
+    def test_creating_main_from_remote_feature_branch_is_checked(self):
+        git(self.work, "checkout", "-q", "-b", "feature")
+        commit(self.work, {SRC: "v1"})
+        self.assertEqual(self.push("feature").returncode, 0)
+        git(self.work, "fetch", "-q", "origin")
+        git(self.work, "push", "-q", "origin", "--delete", "main", check=False)  # remote main absent
+        git(self.work, "update-ref", "-d", "refs/remotes/origin/main", check=False)
+        self.assertNotEqual(self.push("main").returncode, 0)
 
     def test_non_atomic_refused_and_origin_unchanged(self):
         before = git(self.origin, "rev-parse", "main").stdout
@@ -113,7 +173,7 @@ class HookTests(Base):
         self.assertEqual(git(self.origin, "rev-parse", "main").stdout, before)
 
     def test_missing_one_output_refused_even_if_later_commit_fixes_it(self):
-        commit(self.work, {SRC: "v1", READY: "r1", VIDEO: "a1"})  # no authoring bundle
+        commit(self.work, {SRC: "v1", READY: ready(1), VIDEO: "a1"})  # no authoring bundle
         commit(self.work, {BUNDLE: "b1"})
         self.assertNotEqual(self.push().returncode, 0)
 

@@ -2,7 +2,7 @@
 """Local pre-push guard (NOT server-side enforcement; install: git config core.hooksPath scripts/hooks).
 
 Refuses a push to main whose new commits change recordings/matches/** unless each such commit also
-changes data/readiness.json, data/authoring/** (when that directory exists in the commit) and, for
+changes data/readiness.json, the authoring bundle readiness points at (when its snapshot is usable, i.e. the generator would write one) and, for
 source changes (anything but report.md), data/analytics/video/**. Override for authorized emergency or
 legacy repairs: HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<why>'. Then let
 recordings.yml regenerate and verify with scripts/check_publication_atomicity.py.
@@ -11,8 +11,12 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+from check_publication_atomicity import bundle_rel_from_readiness  # noqa: E402
+
 ZERO = "0" * 40
-SRC, VIDEO, READY, BUNDLE = "recordings/matches/", "data/analytics/video/", "data/readiness.json", "data/authoring/"
+SRC, VIDEO, READY = "recordings/matches/", "data/analytics/video/", "data/readiness.json"
+CAP = 1000  # newest commits checked when no remote main exists to bound the range
 
 
 def git(*args):
@@ -22,10 +26,16 @@ def git(*args):
 
 def new_commits(remote_name, local, remote):
     if remote != ZERO and git("cat-file", "-e", remote + "^{commit}")[0] == 0:
-        spec = [f"{remote}..{local}"]
-    else:
-        spec = [local, "--not", f"--remotes={remote_name}"]
-    return git("rev-list", "--reverse", *spec)[1].split()
+        return git("rev-list", "--reverse", f"{remote}..{local}")[1].split()
+    # Remote main absent or unknown: exclude only what the remote's main already has, never other branches.
+    spec = [local]
+    if git("rev-parse", "--verify", "--quiet", f"refs/remotes/{remote_name}/main")[0] == 0:
+        spec += ["--not", f"refs/remotes/{remote_name}/main"]
+    commits = git("rev-list", f"--max-count={CAP + 1}", *spec)[1].split()
+    if len(commits) > CAP:
+        print(f"pre-push: no remote main to compare with; checking only the newest {CAP} commits", file=sys.stderr)
+        commits = commits[:CAP]
+    return list(reversed(commits))
 
 
 def changed(commit):
@@ -43,8 +53,10 @@ def violations(commit):
     missing = []
     if READY not in files:
         missing.append(READY)
-    if git("cat-file", "-e", f"{commit}:data/authoring")[0] == 0 and not any(f.startswith(BUNDLE) for f in files):
-        missing.append("data/authoring/**")
+    # The bundle is required only when the generator would write one for this commit's readiness.
+    bundle = bundle_rel_from_readiness(git("show", f"{commit}:{READY}")[1]) if READY in files else None
+    if bundle and bundle not in files:
+        missing.append(bundle)
     if any(not f.endswith("/report.md") for f in rec) and not any(f.startswith(VIDEO) for f in files):
         missing.append("data/analytics/video/**")
     return missing

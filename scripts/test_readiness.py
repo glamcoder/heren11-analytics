@@ -268,6 +268,24 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/reconciliation.json"])
         self.assertFalse(self.run_compute()["ready"])
 
+    def test_unapproved_draft_recorded_in_coverage_is_not_stale(self):
+        self._direct_push_setup()
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "1", "state": "verified"}]})
+        draft = self.root / "recordings/matches/2026-27/m9"
+        draft.mkdir()
+        (draft / "manifest.json").write_text(json.dumps(
+            {"nevobo_match_id": "9", "status": "draft", "approved_for_publication": False}))
+        # new draft the analyzer has not seen: stale; once recorded in coverage.rejected: fine
+        self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/reconciliation.json"])
+        put(self.root, "data/analytics/video/coverage.json",
+            {"rejected": [{"path": "recordings/matches/2026-27/m9", "reason": "Not finalized or publication not approved"}]})
+        self.assertTrue(self.run_compute()["ready"])
+        # an approved export absent from reconciliation is stale even if coverage lists its path
+        (draft / "manifest.json").write_text(json.dumps(
+            {"nevobo_match_id": "9", "status": "finalized", "approved_for_publication": True}))
+        self.assertFalse(self.run_compute()["ready"])
+
     def test_snapshot_must_match_current_inputs(self):
         make_root(self.root)
         put(self.root, "data/normalized.json", {"changed": True})

@@ -75,12 +75,20 @@ def recording_stale_codes(root):
     rec_state, rec_index = load(root / "data/analytics/video/reconciliation.json")
     if rec_state == "ok" and isinstance(rec_index, dict) and isinstance(rec_index.get("matches"), list):
         listed = {str(r.get("match_id")) for r in rec_index["matches"] if isinstance(r, dict)}
+        _, cov = load(root / "data/analytics/video/coverage.json")
+        seen_rejected = {str(r.get("path")) for r in (cov.get("rejected") or []) if isinstance(r, dict)} \
+            if isinstance(cov, dict) and isinstance(cov.get("rejected"), list) else set()
         for manifest in sorted((root / "recordings/matches").glob("*/*/manifest.json")):
             _, mf = load(manifest)
-            mid = mf.get("nevobo_match_id") if isinstance(mf, dict) else None
+            mf = mf if isinstance(mf, dict) else {}
+            mid = mf.get("nevobo_match_id")
             if not (isinstance(mid, str) and mid.isdigit() and len(mid) <= 12):
                 mid = manifest.parent.name
-            if mid not in listed:
+            if mid in listed:
+                continue
+            approved = mf.get("status") == "finalized" and mf.get("approved_for_publication") is True
+            # An unapproved draft is deliberately omitted from reconciliation but recorded in coverage.rejected.
+            if approved or manifest.parent.relative_to(root).as_posix() not in seen_rejected:
                 blocking.add("artifact_stale:data/analytics/video/reconciliation.json")
                 break
 
