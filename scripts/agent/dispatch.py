@@ -651,11 +651,15 @@ class Dispatcher:
         return None
 
     def kill_group(self, proc):
-        """Terminate the worker's whole process group (also after a normal exit), SIGKILL after grace."""
+        """Terminate the worker's whole process group (also after a normal exit), SIGKILL after grace.
+
+        macOS reports EPERM instead of ESRCH for a group that only holds zombies; treat it as gone.
+        """
         pgid = proc.pid
+        gone = (ProcessLookupError, PermissionError)
         try:
             os.killpg(pgid, signal.SIGTERM)
-        except ProcessLookupError:
+        except gone:
             proc.poll()
             return
         deadline = time.monotonic() + self.c["kill_grace_s"]
@@ -663,12 +667,12 @@ class Dispatcher:
             proc.poll()  # reap the leader so an empty group can disappear
             try:
                 os.killpg(pgid, 0)
-            except ProcessLookupError:
+            except gone:
                 return
             time.sleep(0.05)
         try:
             os.killpg(pgid, signal.SIGKILL)
-        except ProcessLookupError:
+        except gone:
             pass
         proc.wait()
 
