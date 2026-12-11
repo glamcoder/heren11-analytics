@@ -9,6 +9,7 @@ on:
       - 'scripts/recording_aggregate.py'
       - 'scripts/score_flow_insights.py'
       - 'scripts/authoring_bundle.py'
+      - 'scripts/check_publication_atomicity.py'
       - 'scripts/test_analyze_recordings.py'
       - '.github/workflows/recordings.yml'
 permissions:
@@ -28,6 +29,16 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Detect non-atomic recording publication
+        # Evidence only: records whether main held recording sources newer than readiness before this run regenerates.
+        run: |
+          rc=0
+          out="$(python3 scripts/check_publication_atomicity.py 2>&1)" || rc=$?
+          {
+            echo "### Publication atomicity before regeneration"
+            echo '```'; echo "$out"; echo '```'
+            if [ "$rc" -ne 0 ]; then echo "Mixed evidence was on main until this run regenerates it (rc=$rc)."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Test recording analytics
         run: python3 -m unittest discover -s scripts -p 'test_analyze_recordings.py'
       - name: Validate and aggregate

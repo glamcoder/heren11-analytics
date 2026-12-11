@@ -54,6 +54,39 @@ def git_revision(root):
         return None
 
 
+def recording_stale_codes(root):
+    """artifact_stale codes for published recording sources that data/analytics/video does not reflect:
+    a changed, corrected or removed export (hash differs from the match file) or an added export
+    (directory not listed in reconciliation.json). Pure and offline; also used by authoring_bundle."""
+    blocking = set()
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    for match_file in sorted((root / "data/analytics/video/matches").glob("*.json")):
+        st, m = load(match_file)
+        declared = m.get("source_sha256") if isinstance(m, dict) else None
+        if st != "ok" or not isinstance(declared, dict) or not declared:
+            continue
+        folder = root / "recordings/matches" / str(m.get("season")) / match_file.stem
+        ok = all((folder / name).is_file() and sha(folder / name) == digest for name, digest in declared.items())
+        if not ok:
+            blocking.add("artifact_stale:" + match_file.relative_to(root).as_posix())
+
+    # Added export: a published export directory that data/analytics/video/reconciliation.json does not
+    # list was pushed without regeneration (the per-match check above cannot see it: no match file yet).
+    rec_state, rec_index = load(root / "data/analytics/video/reconciliation.json")
+    if rec_state == "ok" and isinstance(rec_index, dict) and isinstance(rec_index.get("matches"), list):
+        listed = {str(r.get("match_id")) for r in rec_index["matches"] if isinstance(r, dict)}
+        for manifest in sorted((root / "recordings/matches").glob("*/*/manifest.json")):
+            _, mf = load(manifest)
+            mid = mf.get("nevobo_match_id") if isinstance(mf, dict) else None
+            if not (isinstance(mid, str) and mid.isdigit() and len(mid) <= 12):
+                mid = manifest.parent.name
+            if mid not in listed:
+                blocking.add("artifact_stale:data/analytics/video/reconciliation.json")
+                break
+
+    return blocking
+
+
 def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, default_hours=30.0, env=None):
     env = os.environ if env is None else env
     now = now.astimezone(dt.timezone.utc)
@@ -102,15 +135,7 @@ def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, 
     norm = root / "data/normalized.json"
     if cur_state == "ok" and norm.is_file() and isinstance(cur, dict) and cur.get("source_sha256") != sha(norm):
         blocking.add("artifact_stale:data/analytics/current.json")
-    for match_file in sorted((root / "data/analytics/video/matches").glob("*.json")):
-        st, m = load(match_file)
-        declared = m.get("source_sha256") if isinstance(m, dict) else None
-        if st != "ok" or not isinstance(declared, dict) or not declared:
-            continue
-        folder = root / "recordings/matches" / str(m.get("season")) / match_file.stem
-        ok = all((folder / name).is_file() and sha(folder / name) == digest for name, digest in declared.items())
-        if not ok:
-            blocking.add("artifact_stale:" + match_file.relative_to(root).as_posix())
+    blocking.update(recording_stale_codes(root))
 
     _, meta = load(root / "data/metadata.json")
     _, current = load(root / "data/analytics/current.json")

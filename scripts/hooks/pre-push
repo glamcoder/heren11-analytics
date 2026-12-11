@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Local pre-push guard (NOT server-side enforcement; install: git config core.hooksPath scripts/hooks).
+
+Refuses a push to main whose new commits change recordings/matches/** unless each such commit also
+changes data/readiness.json, data/authoring/** (when that directory exists in the commit) and, for
+source changes (anything but report.md), data/analytics/video/**. Override for authorized emergency or
+legacy repairs: HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<why>'. Then let
+recordings.yml regenerate and verify with scripts/check_publication_atomicity.py.
+"""
+import os
+import subprocess
+import sys
+
+ZERO = "0" * 40
+SRC, VIDEO, READY, BUNDLE = "recordings/matches/", "data/analytics/video/", "data/readiness.json", "data/authoring/"
+
+
+def git(*args):
+    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def new_commits(remote_name, local, remote):
+    if remote != ZERO and git("cat-file", "-e", remote + "^{commit}")[0] == 0:
+        spec = [f"{remote}..{local}"]
+    else:
+        spec = [local, "--not", f"--remotes={remote_name}"]
+    return git("rev-list", "--reverse", *spec)[1].split()
+
+
+def changed(commit):
+    parents = git("rev-list", "--parents", "-n", "1", commit)[1].split()[1:]
+    if parents:
+        return git("diff", "--name-only", parents[0], commit)[1].splitlines()
+    return git("diff-tree", "--root", "-r", "--no-commit-id", "--name-only", commit)[1].splitlines()
+
+
+def violations(commit):
+    files = changed(commit)
+    rec = [f for f in files if f.startswith(SRC)]
+    if not rec:
+        return []
+    missing = []
+    if READY not in files:
+        missing.append(READY)
+    if git("cat-file", "-e", f"{commit}:data/authoring")[0] == 0 and not any(f.startswith(BUNDLE) for f in files):
+        missing.append("data/authoring/**")
+    if any(not f.endswith("/report.md") for f in rec) and not any(f.startswith(VIDEO) for f in files):
+        missing.append("data/analytics/video/**")
+    return missing
+
+
+def main():
+    remote_name = sys.argv[1] if len(sys.argv) > 1 else "origin"
+    bad = []
+    for line in sys.stdin.read().splitlines():
+        parts = line.split()
+        if len(parts) != 4 or parts[2] != "refs/heads/main" or parts[1] == ZERO:
+            continue
+        for c in new_commits(remote_name, parts[1], parts[3]):
+            m = violations(c)
+            if m:
+                bad.append((c, m))
+    if not bad:
+        return 0
+    for c, m in bad:
+        print(f"pre-push: {c[:12]} changes {SRC}** without {', '.join(m)}", file=sys.stderr)
+    if os.environ.get("HS11_ALLOW_NONATOMIC_RECORDING_PUSH") == "1":
+        reason = os.environ.get("HS11_NONATOMIC_REASON", "").strip()
+        if not reason:
+            print("pre-push: refused: HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 needs HS11_NONATOMIC_REASON='<reason>'", file=sys.stderr)
+            return 1
+        print(f"pre-push WARNING: non-atomic recording push allowed by override. Reason: {reason}. "
+              "main will hold mixed evidence until recordings.yml regenerates; verify with "
+              "scripts/check_publication_atomicity.py.", file=sys.stderr)
+        return 0
+    print("pre-push: refused. Publish with scripts/publish_recording.sh (one atomic commit). Authorized "
+          "emergency or legacy repair only: HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<why>'. "
+          "This is a local guard, not server-side enforcement.", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

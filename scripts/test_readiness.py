@@ -236,6 +236,38 @@ class ReadinessTests(unittest.TestCase):
         (folder / "manifest.json").write_text("v2")
         self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/matches/m1.json"])
 
+    def _direct_push_setup(self):
+        make_root(self.root)
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "m1", "state": "verified"}]})
+        folder = self.root / "recordings/matches/2026-27/m1"
+        folder.mkdir(parents=True)
+        (folder / "manifest.json").write_text('{"nevobo_match_id": "1"}')
+        (folder / "rallies.csv").write_text("a")
+        declared = {n: hashlib.sha256((folder / n).read_bytes()).hexdigest() for n in ("manifest.json", "rallies.csv")}
+        put(self.root, "data/analytics/video/matches/m1.json", {"season": "2026-27", "source_sha256": declared})
+        return folder
+
+    def test_direct_push_corrected_removed_and_added_exports_block(self):
+        folder = self._direct_push_setup()
+        stale = "artifact_stale:data/analytics/video/matches/m1.json"
+        # no recompute yet: consistent except that m1's manifest id "1" is not listed; list it as published
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "1", "state": "verified"}]})
+        self.assertTrue(self.run_compute()["ready"])
+        (folder / "rallies.csv").write_text("corrected")  # corrected export, outputs untouched
+        self.assertEqual(self.run_compute()["blocking"], [stale])
+        (folder / "rallies.csv").write_text("a")
+        self.assertTrue(self.run_compute()["ready"])
+        (folder / "rallies.csv").unlink()  # removed file
+        self.assertEqual(self.run_compute()["blocking"], [stale])
+        (folder / "rallies.csv").write_text("a")
+        added = self.root / "recordings/matches/2026-27/m2"  # added export, no match file or reconciliation entry
+        added.mkdir()
+        (added / "manifest.json").write_text('{"nevobo_match_id": "2"}')
+        self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/reconciliation.json"])
+        self.assertFalse(self.run_compute()["ready"])
+
     def test_snapshot_must_match_current_inputs(self):
         make_root(self.root)
         put(self.root, "data/normalized.json", {"changed": True})

@@ -32,6 +32,28 @@ Weekly snapshots (`data/analytics/history/2026-27/YYYY-Www.json`)
 
 One workflow run is one transaction: tests, fetch and validate, league analytics, recording analytics, readiness, then a single commit of raw data, analytics and `data/readiness.json` (even when nothing else changed, so each run leaves a verifiable heartbeat). A failure in any earlier step commits nothing; fetched `raw/` and `data/overlay/` are kept as the artifact `sync-inputs-<run_id>-<attempt>` (30 days; every fetched response is staged outside the repo before validation, so a sibling-feed failure loses nothing). Workflows always build on `main`, and `scripts/publish_sync.sh` pushes only a single commit directly on the freshly fetched tip, so a dispatch from another branch cannot publish branch commits. If the tip moved or the push is rejected, it resets onto the new `main`, restores only the files this run fetched (`SYNC_FETCHED_MANIFEST`; a file changed or deleted on one side and changed on the other fails the run with nothing published) and recomputes overlay coverage (`sync.py --overlay-coverage-only`) from the merged tree, recomputes all outputs and retries, at most 3 pushes (`PUBLISH_MAX_ATTEMPTS`, 1-10), never forcing. Not ready is a status, not a failure: the commit is still published. Outcomes appear once per run in the job summary; there are no notifications.
 
+## Recording publication atomicity (C7, #34)
+
+`data/readiness.json`, `data/analytics/video/**` and `data/authoring/**` are only trustworthy when they were produced from the recording sources at the same revision. Every way `recordings/matches/**` can change on `main`:
+
+| Path | Guarantee | Window |
+|---|---|---|
+| `scripts/publish_recording.sh` (approved export) | One commit: export plus regenerated analytics, readiness and authoring bundle; validated, bounded recompute on conflict, no force. | None. |
+| Direct push of `recordings/matches/**` | None. `recordings.yml` regenerates afterwards. | From the push until the CI fallback commit lands (queued behind `nevobo-sync`; minutes, longer if CI is delayed or fails). `main` holds new sources with old outputs. |
+| Merged pull request | Same as a direct push (merge commit contains sources only unless the PR also carries regenerated outputs). | Same. |
+| CI bot (`recordings.yml`, `sync.yml`) | Commits outputs only, never sources; atomic with each other via `publish_sync.sh`. | None, but it is the fallback that ends the window above. |
+
+Detection (consumers must use it; none of it is prevention):
+
+- `readiness.py` reports blocking `artifact_stale:data/analytics/video/matches/<id>.json` when a published export is changed, corrected or removed (its hashes differ from the match file) and `artifact_stale:data/analytics/video/reconciliation.json` when an export directory is added but not listed in the reconciliation index. This only appears once readiness is recomputed, and a direct push does not recompute it.
+- `authoring_bundle.py --check` / `--check-latest` recomputes the same staleness live from the working tree, so a bundle whose recording inputs are stale fails the check, and a regeneration in that state is `recording.status: blocked` (league-only content).
+- `scripts/check_publication_atomicity.py [--rev REV]` uses only git history: it finds the latest commit touching `recordings/matches/**` and requires the latest commit touching `data/readiness.json` (and `data/authoring` when it exists) to be that commit or a descendant. Otherwise it exits 1 with `non_atomic_recording_publication`. A stored `readiness.json` that is older than the latest recordings commit must not be trusted, whatever it says. `recordings.yml` runs it before regeneration and writes the result to the job summary.
+- Connector consumer (no git): list commits at the pinned revision with the commits API and `path=recordings/matches` (latest commit R), then `path=data/readiness.json` and `path=data/authoring` (latest commit A). Trust readiness and bundle only if A is R or a descendant of R (compare dates or ancestry; equal commits are fine). Otherwise treat the evidence as mixed: league-only, and request a `recordings.yml` dispatch.
+
+Known residual gap: a corrected `report.md`, or a manifest correction of an export that is unpublished (not in `data/analytics/video/matches/`), changes no hashed source and is only seen by the git-history check.
+
+Prevention is local and opt-in only: `scripts/hooks/pre-push` (`git config core.hooksPath scripts/hooks`) refuses a push to `main` whose new commits change `recordings/matches/**` without also changing `data/readiness.json`, `data/authoring/**` (when present) and, for source (non-`report.md`) changes, `data/analytics/video/**`. It is NOT server-side enforcement: GitHub does not prevent direct pushes here (the `main` ruleset only blocks deletion and non-fast-forward, and administrators bypass it), and `--no-verify` skips the hook. Authorized emergency or legacy repair override: `HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<reason>'` (prints a warning; a reason is required). After an override: let `recordings.yml` regenerate, then run `python3 scripts/check_publication_atomicity.py` and confirm readiness.
+
 ## Schedule reality
 
 Cron is not punctual: in December 2026 scheduled runs started 10-14 hours late, and Monday needed manual dispatches. Monday has extra crons (03:17, 05:17, 07:17 UTC) plus `workflow_dispatch`.

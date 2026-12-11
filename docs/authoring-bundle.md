@@ -67,3 +67,7 @@ python3 scripts/authoring_bundle.py --season 2026-27 --report-week 2026-W49 \
 ```
 
 The cutoff must carry a UTC offset, and `match_date_before` must be the Monday that starts the stated `report_week`. The bundle is labelled `cutoff_basis: "explicit"`. Exact reproduction of a past publication needs the evidence at that publication's revision (check that revision out first); a bundle built on a later tree reflects later corrections. The readiness block always reflects the current working tree.
+
+## Mixed evidence after a direct push
+
+The bundle is atomic with the evidence only when published by the pipeline. A direct push of `recordings/matches/**` leaves the bundle and `data/readiness.json` older than the sources until `recordings.yml` regenerates them. `authoring_bundle.py --check` detects stale recording sources live (the check fails, and a regeneration is `recording.status: blocked`). A connector consumer checks the same with the commits API: the latest commit with `path=recordings/matches` must be the latest commit with `path=data/authoring` or one of its ancestors; otherwise the bundle is not for this revision, so use league-only content. Git-side equivalent: `python3 scripts/check_publication_atomicity.py --rev <pinned commit>` (`non_atomic_recording_publication` on failure). See `docs/data-freshness.md`.
