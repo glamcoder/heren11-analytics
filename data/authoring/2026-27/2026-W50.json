@@ -173,7 +173,7 @@
   }
  },
  "consumer_notes": [
-  "A report with a later knowledge cutoff may reuse this bundle only while every input hash is unchanged at the pinned revision and latest_published_available_at is at or before knowledge_cutoff; otherwise regenerate or fall back.",
+  "Use this bundle for a report only if the report cutoff is at or after knowledge_cutoff, latest_published_available_at is at or before knowledge_cutoff (every published recording was then knowable) and no input or tool path changed after the commit that last touched the bundle; otherwise request an on-demand bundle at the report cutoff or use the league-only fallback.",
   "Restricted matches (rate_eligible false) are score-flow only and are never pooled into rates.",
   "When recording.status is blocked there is no aggregate or match_insights: write league-only content.",
   "Every match obeys its own available_at: a backlog match published after its match week is included only for cutoffs at or after that time.",
@@ -237,7 +237,7 @@
  "match_insights": {
   "2017335": {
    "analytical_eligibility": {
-    "reason": false,
+    "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated.",
     "score_flow": true,
     "season_rate_aggregation": false,
     "technical_observations": false
@@ -739,7 +739,7 @@
   },
   "2017464": {
    "analytical_eligibility": {
-    "reason": false,
+    "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict",
     "score_flow": true,
     "season_rate_aggregation": false,
     "technical_observations": true
@@ -924,7 +924,7 @@
   },
   "2017479": {
    "analytical_eligibility": {
-    "reason": false,
+    "reason": "Legacy contract; observed rates only, subject to coverage limitations",
     "score_flow": true,
     "season_rate_aggregation": true,
     "technical_observations": true
@@ -1568,7 +1568,7 @@
   },
   "2017651": {
    "analytical_eligibility": {
-    "reason": false,
+    "reason": "Legacy contract; observed rates only, subject to coverage limitations",
     "score_flow": true,
     "season_rate_aggregation": true,
     "technical_observations": true
@@ -2298,7 +2298,7 @@
  "tools": [
   {
    "path": "scripts/authoring_bundle.py",
-   "sha256": "42c9b72c560c374f96b382a7a4dfea52fe0bba1ed15051c4a78ace8f394359e7"
+   "sha256": "cfad5156393addc72701ee0c7e0c6fefc29762885fead5e17e3080c2f6f4334d"
   },
   {
    "path": "scripts/recording_aggregate.py",
