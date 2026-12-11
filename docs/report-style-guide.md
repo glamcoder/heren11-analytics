@@ -48,5 +48,5 @@ Applies to weekly intelligence, pre-game briefings and post-match reviews. Refer
 
 ## Editorial rules
 - Evidence language (facts versus hypotheses, "phase" versus "cause", evidence citations) follows `docs/report-depth-standard.md` § Evidence language.
-- For restricted matches, use only score flow and checkpoint totals, which are order-independent. Never use rates or subset rates (`docs/briefing-agent-contract.md` § v1.2 analytical eligibility — mandatory).
+- For restricted matches, follow `docs/briefing-agent-contract.md` § v1.2 analytical eligibility — mandatory, including its distinction by `technical_observations`. Never display restricted match-wide or diagnostic subset rates, or include them in pooled rates.
 - Derive run, start, score-phase and serve-turn figures with `scripts/score_flow_insights.py` (see `docs/report-depth-standard.md` § Analytical patterns that proved decisive (added 10 December 2026)), then assert key numbers in the authoring code before publishing.
