@@ -431,6 +431,35 @@ class RejectTests(Env):
                 res = self.validate(self.candidate(self.week_files(metrics=m), self.req()))
                 self.assertRejected(res, f"differs from the league snapshot at source_revision in: {key}")
 
+    def test_same_value_numeric_copy_semantics(self):
+        from decimal import Decimal
+        self.assertTrue(ac.same_value({"ppm": 4}, {"ppm": Decimal("4.0")}))   # W50 metrics wrote 4 for 4.0
+        self.assertTrue(ac.same_value([1, Decimal("2.50")], [Decimal("1.0"), Decimal("2.5")]))
+        self.assertFalse(ac.same_value(4, Decimal("4.1")))
+        self.assertFalse(ac.same_value("4", 4))
+        self.assertFalse(ac.same_value(True, 1))
+        self.assertFalse(ac.same_value(None, 0))
+        self.assertFalse(ac.same_value({"a": 1}, {"a": 1, "b": 2}))
+
+    def test_weekly_integer_copy_of_float_is_accepted(self):
+        m = wmetrics(self.base)
+        snap_has_float = False
+        def ints(v):
+            nonlocal snap_has_float
+            if isinstance(v, float) and v == int(v):
+                snap_has_float = True
+                return int(v)
+            if isinstance(v, dict):
+                return {k: ints(x) for k, x in v.items()}
+            if isinstance(v, list):
+                return [ints(x) for x in v]
+            return v
+        m = ints(m)
+        if not snap_has_float:
+            self.skipTest("fixture snapshot has no integral float")
+        res = self.validate(self.candidate(self.week_files(metrics=m), self.req()))
+        self.assertTrue(res["ok"], res)
+
     def test_publish_requires_denylist_but_validate_only_warns(self):
         sha = self.week_ok(mode="publish")
         self.git(self.repo, "push", "-q", "origin", f"{sha}:refs/heads/archive/test")
