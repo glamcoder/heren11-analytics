@@ -15,7 +15,7 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Recording exports and analytics | `docs/recording-data-contract.md`, `scripts/analyze_recordings.py` |
 | Weekly intelligence | `.claude/skills/weekly-championship-intelligence/SKILL.md`, `docs/briefing-agent-contract.md` |
 | Match reviews, briefings | `docs/match-review-contract.md`, `.claude/skills/post-match-review/`, `.claude/skills/pre-game-briefing/` |
-| Report quality and layout | `docs/authoring-rule-map.md`, `docs/report-depth-standard.md`, `docs/report-style-guide.md` |
+| Report quality and layout | `docs/authoring-rule-map.md`, `docs/report-depth-standard.md`, `docs/report-style-guide.md`, `docs/report-kit.md` |
 | Website | `scripts/build_site.py`, `site/` |
 | Reconciliation, readiness | `docs/reconciliation.md`, `docs/data-freshness.md` |
 | Privacy | `docs/public-data-policy.md`, `scripts/check_public_privacy.py` |
