@@ -358,6 +358,13 @@ class PublishRecordingTests(unittest.TestCase):
         self.assertEqual(self.origin_files("main"), self.FILES | self.OUTPUTS)
         self.assertEqual(self.git(self.runner, "diff", "--cached", "--name-only"), "")
 
+    def test_authoring_bundle_is_committed_with_the_publication(self):
+        self.stage_export()
+        regen = REGEN + "; mkdir -p data/authoring/2026-27 && echo bundle > data/authoring/2026-27/2026-W50.json"
+        result = self.run_tool(EXPORT, PUBLISH_RECORDING_REGEN_CMD=regen)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.origin_files("main"), self.FILES | self.OUTPUTS | {"data/authoring/2026-27/2026-W50.json"})
+
     def test_dry_run_lists_exactly_selection_and_outputs(self):
         self.stage_export()
         result = self.run_tool("--dry-run", EXPORT)

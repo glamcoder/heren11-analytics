@@ -6,7 +6,7 @@ A deterministic, precomputed file of recording evidence for one report week, for
 
 `data/authoring/<season>/<YYYY-Www>.json`, for example `data/authoring/2026-27/2026-W50.json`. The week and its exclusive Monday bound are the readiness `report_week` and `snapshot.cutoff_exclusive`.
 
-`sync.yml` and `recordings.yml` generate it right after `readiness.py`, run `--check-latest`, and publish it in the same atomic commit as the evidence it summarises (`data/authoring` is in `PUBLISH_ADD_PATHS` and the generator is part of `PUBLISH_RECOMPUTE_CMD`, so a retry on a moved tip regenerates it). A bundle therefore always describes the commit that contains it. It never records its own commit hash; the revision a consumer pinned is the revision of the bundle.
+`sync.yml` and `recordings.yml` generate it right after `readiness.py`, run `--check-latest`, and publish it in the same atomic commit as the evidence it summarises (`data/authoring` is in `PUBLISH_ADD_PATHS` and the generator is part of `PUBLISH_RECOMPUTE_CMD`, so a retry on a moved tip regenerates it and runs `--check-latest` again; `scripts/publish_recording.sh` regenerates it too). A bundle therefore always describes the commit that contains it. It never records its own commit hash; the revision a consumer pinned is the revision of the bundle.
 
 Failure policy: when `data/readiness.json` has no existing league snapshot, or its parameters are unusable (snapshot cutoff not a Monday, week mismatch), the generator prints `AUTHORING_BUNDLE_SKIPPED <reason>`, writes nothing and exits 0, so a not-ready week never breaks the sync. A missing or malformed `readiness.json`, a malformed input that the tools cannot isolate, or inputs changing mid-run are internal errors: exit 2, the run fails before publishing. Individual malformed match files are not errors; they are excluded with `match_file_malformed`.
 
@@ -38,17 +38,20 @@ Each match obeys its own `available_at`, so an older backlog match published aft
 ## Verification by a consumer without a shell
 
 1. Pin one commit (the pinned main revision). Read `data/readiness.json` and the bundle at that same commit.
-2. The bundle's `readiness` block must agree with the file: `report_week`, `checked_at`, `fresh_until` and `source_revision` equal. The readiness file's own hash cannot be computed through a connector, so compare these fields rather than `readiness.sha256`.
+2. The bundle's `readiness` block must agree with the file: `report_week`, `checked_at`, `fresh_until` and `source_revision` equal. A connector cannot hash files, so compare these fields rather than `readiness.sha256`.
 3. The bundle's `report_week` must be the week being authored and `match_date_before` the exclusive Monday bound.
-4. `recording.status` must be `ok` to use `aggregate` and `match_insights`. If `blocked`, write league-only content from `data/analytics/` and say recording evidence is unavailable; never substitute older values.
-5. Spot-check `inputs`: the paths listed for the match files and `reconciliation.json` are exactly the files at the pinned commit (list `data/analytics/video/matches/`); an unlisted or missing match file means the bundle is not for this revision. The pipeline has already run `--check-latest`, which recomputes every hash.
-6. Restricted matches are score-flow only and are never pooled.
+4. Cutoff: the report's knowledge cutoff must be at or after the bundle's `knowledge_cutoff`, and `latest_published_available_at` must be at or before the report's cutoff. Otherwise the bundle is unusable for that report (it either omits evidence the report may know or includes evidence it may not): request an on-demand bundle at the report's cutoff from an agent with repository access.
+5. `recording.status` must be `ok` to use `aggregate` and `match_insights`. If `blocked`, write league-only content from `data/analytics/` and say recording evidence is unavailable; never substitute older values.
+6. Inputs unchanged: for each path in `inputs`, the most recent commit touching it at the pinned commit (commits API with a path filter) must be the commit that last touched the bundle file, or one of its ancestors. The pipeline commits the bundle atomically with the evidence it summarises, so no input may have changed after the latest commit touching the bundle. List `data/analytics/video/matches/` as well: a match file not in `inputs` means the bundle is not for this revision.
+7. Restricted matches are score-flow only and are never pooled.
+
+Residual limit: the connector cannot recompute hashes. Step 6 detects a changed or added input by history, not by content, and trusts that the publishing commit passed `--check-latest` (the pipeline runs it on every publication, including retries). A bundle hand-edited in a normal commit would not be detected through the connector.
 
 ## Regenerating locally
 
 ```sh
 python3 scripts/authoring_bundle.py --from-readiness     # parameters from data/readiness.json (what CI runs)
-python3 scripts/authoring_bundle.py --check-latest       # exit 0 current, 1 stale, 2 error
+python3 scripts/authoring_bundle.py --check-latest       # exit 0 current, 1 stale or parameters differ from readiness, 2 error
 python3 scripts/authoring_bundle.py --check data/authoring/2026-27/2026-W50.json
 ```
 

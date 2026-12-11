@@ -48,7 +48,8 @@ jobs:
           PUBLISH_RECOMPUTE_CMD: >-
             python3 scripts/analyze_recordings.py &&
             { python3 scripts/readiness.py --carry-fetched-at || [ $? -eq 10 ]; } &&
-            python3 scripts/authoring_bundle.py --from-readiness
+            python3 scripts/authoring_bundle.py --from-readiness &&
+            python3 scripts/authoring_bundle.py --check-latest
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

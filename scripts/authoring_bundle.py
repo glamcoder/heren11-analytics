@@ -245,6 +245,9 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
                 reasons.append("match_file_malformed")
             if not reasons:
                 try:
+                    if isinstance(match.get("analytical_eligibility"), dict):
+                        # Strict booleans, so per-match rate_eligible equals the pooled decision (insights() uses truthiness).
+                        match = {**match, "analytical_eligibility": {k: v is True for k, v in match["analytical_eligibility"].items()}}
                     derived = insights(match)
                 except (KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError):
                     reasons.append("match_file_malformed")
@@ -312,7 +315,7 @@ def describe_difference(old, new):
     return lines or ["bytes differ (formatting)"]
 
 
-def check(root, path):
+def check(root, path, expected=None):
     """0 identical, 1 stale/different; BundleError (2) when the bundle cannot be read."""
     try:
         raw = Path(path).read_bytes()
@@ -324,6 +327,16 @@ def check(root, path):
         raise BundleError(f"bundle is not valid JSON: {ex}")
     if not isinstance(old, dict) or old.get("kind") != KIND or old.get("schema_version") != SCHEMA_VERSION:
         raise BundleError(f"not a {KIND} {SCHEMA_VERSION} bundle")
+    if expected is not None:
+        want = {**expected, "cutoff": expected["cutoff"].isoformat()}
+        got = {"season": old.get("season"), "report_week": old.get("report_week"),
+               "match_date_before": old.get("match_date_before"), "cutoff": old.get("knowledge_cutoff"),
+               "cutoff_basis": old.get("cutoff_basis")}
+        wrong = sorted(k for k in want if want[k] != got[k])
+        if wrong:
+            for k in wrong:
+                print(f"AUTHORING_BUNDLE_STALE parameter differs from readiness: {k} bundle={got[k]!r} readiness={want[k]!r}", file=sys.stderr)
+            return 1
     try:
         cutoff = parse_instant(old["knowledge_cutoff"], "knowledge_cutoff")
         new = build(root, old["season"], old["report_week"], old["match_date_before"], cutoff, old["cutoff_basis"])
@@ -361,7 +374,7 @@ def main(argv=None):
                 print(f"AUTHORING_BUNDLE_SKIPPED {reason}; nothing written")
                 return 0
             if a.check_latest:
-                return check(root, root / bundle_path(params["season"], params["report_week"]))
+                return check(root, root / bundle_path(params["season"], params["report_week"]), expected=params)
         else:
             missing = [n for n in ("season", "report_week", "match_date_before", "cutoff") if getattr(a, n) is None]
             if missing:

@@ -245,6 +245,25 @@ class BundleTests(unittest.TestCase):
                          "data/analytics/video/matches/1.json"):
             self.assertIn(expected, paths)
 
+    def test_malformed_eligibility_flag_never_enables_rates(self):
+        bad = make_match("2")
+        bad["analytical_eligibility"]["season_rate_aggregation"] = "false"
+        root = self.repo([make_match("1"), bad])
+        b = generate(root)
+        self.assertEqual(b["aggregate"]["contributing"], ["1"])
+        self.assertFalse(b["match_insights"]["2"]["rate_eligible"])
+        self.assertFalse(b["match_insights"]["2"]["analytical_eligibility"]["season_rate_aggregation"])
+        self.assertNotIn("by_score_phase", b["match_insights"]["2"]["insights"])
+
+    def test_check_latest_rejects_bundle_with_other_parameters(self):
+        root = self.repo([make_match("1")])
+        generate(root, cutoff="2026-12-10T00:00:00+01:00")  # explicit bundle at the canonical path
+        rc, _, err = run("--root", str(root), "--check-latest")
+        self.assertEqual(rc, 1)
+        self.assertIn("differs from readiness", err)
+        self.assertEqual(run("--root", str(root), "--from-readiness")[0], 0)
+        self.assertEqual(run("--root", str(root), "--check-latest")[0], 0)
+
     def test_from_readiness_without_snapshot_is_skipped(self):
         root = self.repo([make_match("1")], snapshot=False)
         for flag in ("--from-readiness", "--check-latest"):
@@ -296,6 +315,8 @@ class RealRepositoryTests(unittest.TestCase):
                              "--match-date-before", "2026-12-14", "--cutoff", "2026-12-11T12:00:00+01:00", "--out", str(out))
             self.assertEqual(rc, 0, err)
             b = json.loads(out.read_text())
+        if "aggregate" not in b:
+            self.skipTest("recording evidence is blocked in the current tree")
         season = b["aggregate"]["seasons"][SEASON]
         if b["aggregate"]["contributing"] != ["2017479", "2017651"]:
             # Pinned to the 11 Dec 2026 evidence; a later quarantine or correction changes the baseline legitimately.

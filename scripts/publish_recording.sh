@@ -15,7 +15,7 @@
 # report.md; manifest status is "finalized", approved_for_publication is true and sha256 matches;
 # analyze_recordings.py --check exits 0; and, after regeneration, the match is "verified" in
 # reconciliation.json. The same validation re-runs on every conflict retry, on the new remote tip.
-# Only the selected export, data/analytics/video/** and data/readiness.json are ever staged.
+# Only the selected export, data/analytics/video/**, data/readiness.json and data/authoring/** (the authoring bundle regenerated with them) are ever staged.
 # Ignored files under recordings/matches or data outside the selection are refused (regeneration
 # globs the working tree, so they would leak into published analytics). After staging, the STAGED
 # blobs (not the working tree) are re-validated against the manifest hashes, the staged export file
@@ -40,11 +40,11 @@ remote="${PUBLISH_REMOTE:-origin}"
 branch="${PUBLISH_BRANCH:-main}"
 allowed_re='^recordings/matches/[^/]+/[^/]+/(manifest\.json|rallies\.csv|observations\.json|report\.md)$'
 dir_re='^recordings/matches/[^/]+/[^/]+$'
-out_re='^(data/analytics/video/.*|data/readiness\.json)$'
+out_re='^(data/analytics/video/.*|data/readiness\.json|data/authoring/.*)$'
 
 default_check="python3 $(printf %q "$here/analyze_recordings.py") --check \"\$1\" >/dev/null"
 check_cmd="${PUBLISH_RECORDING_CHECK_CMD:-$default_check}"
-default_regen="python3 $(printf %q "$here/analyze_recordings.py") && { python3 $(printf %q "$here/readiness.py") --carry-fetched-at || [ \$? -eq 10 ]; }"
+default_regen="python3 $(printf %q "$here/analyze_recordings.py") && { python3 $(printf %q "$here/readiness.py") --carry-fetched-at || [ \$? -eq 10 ]; } && python3 $(printf %q "$here/authoring_bundle.py") --from-readiness && python3 $(printf %q "$here/authoring_bundle.py") --check-latest"
 regen_cmd="${PUBLISH_RECORDING_REGEN_CMD:-$default_regen}"
 
 # Approval, exact file set, hashes, then the analyzer's own --check (exit 0 required).
@@ -77,6 +77,7 @@ refuse_ignored_outside_selection() {
 stage_and_check() {
   local p bad=0 d out
   git add -A -- "${dirs[@]}" data/analytics/video data/readiness.json
+  if [ -e data/authoring ] || git ls-files --error-unmatch data/authoring >/dev/null 2>&1; then git add -A -- data/authoring; fi
   while IFS= read -r p; do
     if in_selection "$p" && [[ "$p" =~ $allowed_re ]]; then continue; fi
     if [[ "$p" =~ $out_re ]]; then continue; fi
@@ -192,6 +193,7 @@ regenerate_and_verify "${dirs[@]}"
 # 3. Stage exactly the selection plus what regeneration wrote or removed (and nothing else), then
 #    validate the staged blobs and run the privacy scan against the index.
 add_paths="${dirs[*]} data/analytics/video data/readiness.json"
+if [ -e data/authoring ] || git ls-files --error-unmatch data/authoring >/dev/null 2>&1; then add_paths="$add_paths data/authoring"; fi
 stage_and_check
 
 if [ "$dry_run" -eq 1 ]; then
