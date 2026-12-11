@@ -236,6 +236,91 @@ class ReadinessTests(unittest.TestCase):
         (folder / "manifest.json").write_text("v2")
         self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/matches/m1.json"])
 
+    def _direct_push_setup(self):
+        make_root(self.root)
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "m1", "state": "verified"}]})
+        folder = self.root / "recordings/matches/2026-27/m1"
+        folder.mkdir(parents=True)
+        (folder / "manifest.json").write_text('{"nevobo_match_id": "1"}')
+        (folder / "rallies.csv").write_text("a")
+        declared = {n: hashlib.sha256((folder / n).read_bytes()).hexdigest() for n in ("manifest.json", "rallies.csv")}
+        put(self.root, "data/analytics/video/matches/m1.json", {"season": "2026-27", "source_sha256": declared})
+        return folder
+
+    def test_direct_push_corrected_removed_and_added_exports_block(self):
+        folder = self._direct_push_setup()
+        stale = "artifact_stale:data/analytics/video/matches/m1.json"
+        # no recompute yet: consistent except that m1's manifest id "1" is not listed; list it as published
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "1", "state": "verified"}]})
+        self.assertTrue(self.run_compute()["ready"])
+        (folder / "rallies.csv").write_text("corrected")  # corrected export, outputs untouched
+        self.assertEqual(self.run_compute()["blocking"], [stale])
+        (folder / "rallies.csv").write_text("a")
+        self.assertTrue(self.run_compute()["ready"])
+        (folder / "rallies.csv").unlink()  # removed file
+        self.assertEqual(self.run_compute()["blocking"], [stale])
+        (folder / "rallies.csv").write_text("a")
+        added = self.root / "recordings/matches/2026-27/m2"  # added export, no match file or reconciliation entry
+        added.mkdir()
+        (added / "manifest.json").write_text('{"nevobo_match_id": "2"}')
+        self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/reconciliation.json"])
+        self.assertFalse(self.run_compute()["ready"])
+
+    def test_duplicate_match_id_in_a_new_directory_is_stale(self):
+        self._direct_push_setup()
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "1", "state": "verified"}]})
+        self.assertTrue(self.run_compute()["ready"])
+        dup = self.root / "recordings/matches/2026-27/other"
+        dup.mkdir()
+        (dup / "manifest.json").write_text(json.dumps(
+            {"nevobo_match_id": "1", "status": "finalized", "approved_for_publication": True}))
+        self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/reconciliation.json"])
+
+    def test_byte_identical_copy_in_a_new_directory_is_stale(self):
+        import shutil
+        folder = self._direct_push_setup()
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "1", "state": "verified"}]})
+        self.assertTrue(self.run_compute()["ready"])
+        shutil.copytree(folder, folder.parent / "copy")  # same manifest bytes, other directory
+        self.assertEqual(self.run_compute()["blocking"], ["artifact_stale:data/analytics/video/reconciliation.json"])
+
+    def test_windows_style_rejected_path_is_recognised(self):
+        self._direct_push_setup()
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "1", "state": "verified"}]})
+        draft = self.root / "recordings/matches/2026-27/99999"
+        draft.mkdir()
+        (draft / "manifest.json").write_text('{"nevobo_match_id": "99999", "status": "draft"}')
+        put(self.root, "data/analytics/video/coverage.json", {"rejected": [{"path": "2026-27\\99999", "reason": "x"}]})
+        self.assertEqual(readiness.recording_stale_codes(self.root), set())
+
+    def test_unapproved_draft_processed_by_the_real_analyzer_is_not_stale(self):
+        import shutil
+        import subprocess
+        fixture = Path(__file__).resolve().parent / "fixtures" / "recordings_v12"
+        shutil.copytree(fixture / "matches", self.root / "recordings/matches")
+        shutil.copytree(fixture / "overlay", self.root / "data/overlay")
+        shutil.copy(fixture / "normalized.json", self.root / "data/normalized.json")
+        analyzer = Path(__file__).resolve().parent / "analyze_recordings.py"
+
+        def analyze():
+            subprocess.run([sys.executable, str(analyzer)], cwd=self.root, capture_output=True, check=False)
+
+        analyze()
+        self.assertEqual(readiness.recording_stale_codes(self.root), set())
+        draft = self.root / "recordings/matches/2026-27/99999"
+        draft.mkdir()
+        (draft / "manifest.json").write_text(json.dumps(
+            {"nevobo_match_id": "99999", "status": "draft", "approved_for_publication": False}))
+        self.assertEqual(readiness.recording_stale_codes(self.root),
+                         {"artifact_stale:data/analytics/video/reconciliation.json"})
+        analyze()
+        self.assertEqual(readiness.recording_stale_codes(self.root), set())
+
     def test_snapshot_must_match_current_inputs(self):
         make_root(self.root)
         put(self.root, "data/normalized.json", {"changed": True})

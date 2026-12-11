@@ -190,6 +190,26 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("input changed: data/analytics/video/matches/1.json", err)
 
+    def test_direct_push_of_recording_sources_makes_bundle_check_fail(self):
+        root = self.repo([make_match("1")])
+        target = root / f"data/authoring/{SEASON}/{WEEK}.json"
+        generate(root)
+        self.assertEqual(run("--root", str(root), "--check", str(target))[0], 0)
+        # a direct push changes the source export; outputs and readiness.json are untouched
+        folder = root / f"recordings/matches/{SEASON}/1"
+        folder.mkdir(parents=True)
+        (folder / "rallies.csv").write_text("changed after publication")
+        match_file = root / "data/analytics/video/matches/1.json"
+        match = json.loads(match_file.read_text())
+        match["season"], match["source_sha256"] = SEASON, {"rallies.csv": "0" * 64}
+        match_file.write_text(json.dumps(match))
+        rc, _, err = run("--root", str(root), "--check", str(target))
+        self.assertEqual(rc, 1)
+        self.assertIn("field differs: recording", err)
+        regenerated = generate(root)
+        self.assertEqual(regenerated["recording"]["status"], "blocked")
+        self.assertNotIn("aggregate", regenerated)
+
     def test_changed_tool_makes_check_fail(self):
         root = self.repo([make_match("1")])
         target = root / f"data/authoring/{SEASON}/{WEEK}.json"

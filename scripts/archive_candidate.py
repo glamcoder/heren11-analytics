@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import math
+from decimal import Decimal
 import os
 import re
 import shutil
@@ -249,6 +250,22 @@ def check_diff(repo, base, sha, folder, err):
         err(f"Missing archive file: {safe(path)}")
 
 
+def same_value(a, b):
+    """Structural JSON equality for authored copies of deterministic data: like finalize_archive._same
+    (types must match, so strings, booleans and null never equal numbers), except that integers and
+    decimals compare by exact numeric value, because a faithful JSON copy may write 4 for 4.0."""
+    num = lambda v: isinstance(v, (int, Decimal)) and not isinstance(v, bool)
+    if num(a) and num(b):
+        return Decimal(a) == Decimal(b)
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same_value(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(same_value(x, y) for x, y in zip(a, b))
+    return a == b
+
+
 def check_week(metrics, raw, week_path, fields, repo, line, err):
     rev = metrics.get("source_revision")
     if not (isinstance(rev, str) and rev in line):
@@ -262,17 +279,17 @@ def check_week(metrics, raw, week_path, fields, repo, line, err):
             snap = fa._exact_json(snap_raw) if snap_raw is not None else None
             mine, theirs = fa._exact_json(raw), snap
             a, b = mine["teams"][build_site.TEAM], theirs["teams"][build_site.TEAM]
-            same = (fa._same(a["reconstructed_position"], b["reconstructed_position"])
-                    and fa._same(a["season"]["points"], b["season"]["points"])
-                    and fa._same(a["season"]["points_per_match"], b["season"]["points_per_match"])
-                    and fa._same(mine["cutoff_exclusive"], theirs["cutoff_exclusive"]))
+            same = (same_value(a["reconstructed_position"], b["reconstructed_position"])
+                    and same_value(a["season"]["points"], b["season"]["points"])
+                    and same_value(a["season"]["points_per_match"], b["season"]["points_per_match"])
+                    and same_value(mine["cutoff_exclusive"], theirs["cutoff_exclusive"]))
         except (ValueError, KeyError, TypeError):
             same = False
         if not same:
             err("metrics.json standings do not match the league snapshot at source_revision")
         differing = []
         if isinstance(snap, dict) and isinstance(mine, dict):
-            differing = sorted(k for k in snap if k in mine and not fa._same(mine[k], snap[k]))
+            differing = sorted(k for k in snap if k in mine and not same_value(mine[k], snap[k]))
         if differing:  # key names come from the trusted snapshot, so naming them is safe
             err("metrics.json differs from the league snapshot at source_revision in: " + ", ".join(safe(k, 40) for k in differing))
     embedded = metrics.get("knowledge_cutoff")

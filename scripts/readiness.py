@@ -54,6 +54,52 @@ def git_revision(root):
         return None
 
 
+def recording_stale_codes(root):
+    """artifact_stale codes for published recording sources that data/analytics/video does not reflect:
+    a changed, corrected or removed export (hash differs from the match file) or an added export
+    (directory not listed in reconciliation.json). Pure and offline; also used by authoring_bundle."""
+    blocking = set()
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    for match_file in sorted((root / "data/analytics/video/matches").glob("*.json")):
+        st, m = load(match_file)
+        declared = m.get("source_sha256") if isinstance(m, dict) else None
+        if st != "ok" or not isinstance(declared, dict) or not declared:
+            continue
+        folder = root / "recordings/matches" / str(m.get("season")) / match_file.stem
+        ok = all((folder / name).is_file() and sha(folder / name) == digest for name, digest in declared.items())
+        if not ok:
+            blocking.add("artifact_stale:" + match_file.relative_to(root).as_posix())
+
+    # Added export: an export directory the analyzer has not processed was pushed without regeneration (the
+    # per-match check above cannot see it: no match file yet). A directory is known when the analyzer recorded
+    # it in coverage.json `rejected` (paths relative to recordings/matches; drafts and unverified exports) or a
+    # published match file declares this very manifest. Judged by directory, so a duplicate match ID is not hidden.
+    rec_state, rec_index = load(root / "data/analytics/video/reconciliation.json")
+    if rec_state == "ok" and isinstance(rec_index, dict) and isinstance(rec_index.get("matches"), list):
+        _, cov = load(root / "data/analytics/video/coverage.json")
+        prefix = "recordings/matches/"
+        seen_rejected = {str(r.get("path")).replace("\\", "/").removeprefix(prefix) for r in (cov.get("rejected") or []) if isinstance(r, dict)} \
+            if isinstance(cov, dict) and isinstance(cov.get("rejected"), list) else set()
+        for manifest in sorted((root / "recordings/matches").glob("*/*/manifest.json")):
+            folder = manifest.parent
+            if folder.relative_to(root / "recordings/matches").as_posix() in seen_rejected:
+                continue
+            # Published exports live at recordings/matches/<season>/<match_id>/ and analytics at matches/<match_id>.json,
+            # so only the file named after this directory can vouch for it: a copied export under another name is new.
+            known = False
+            for stem in (folder.name,):
+                st, m = load(root / "data/analytics/video/matches" / f"{stem}.json")
+                declared = m.get("source_sha256") if isinstance(m, dict) else None
+                if st == "ok" and isinstance(declared, dict) and declared.get("manifest.json") == sha(manifest) \
+                        and str(m.get("season")) == folder.parent.name:
+                    known = True
+            if not known:
+                blocking.add("artifact_stale:data/analytics/video/reconciliation.json")
+                break
+
+    return blocking
+
+
 def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, default_hours=30.0, env=None):
     env = os.environ if env is None else env
     now = now.astimezone(dt.timezone.utc)
@@ -102,15 +148,7 @@ def compute(root, now, fetched_at=None, source_revision=None, monday_hours=6.0, 
     norm = root / "data/normalized.json"
     if cur_state == "ok" and norm.is_file() and isinstance(cur, dict) and cur.get("source_sha256") != sha(norm):
         blocking.add("artifact_stale:data/analytics/current.json")
-    for match_file in sorted((root / "data/analytics/video/matches").glob("*.json")):
-        st, m = load(match_file)
-        declared = m.get("source_sha256") if isinstance(m, dict) else None
-        if st != "ok" or not isinstance(declared, dict) or not declared:
-            continue
-        folder = root / "recordings/matches" / str(m.get("season")) / match_file.stem
-        ok = all((folder / name).is_file() and sha(folder / name) == digest for name, digest in declared.items())
-        if not ok:
-            blocking.add("artifact_stale:" + match_file.relative_to(root).as_posix())
+    blocking.update(recording_stale_codes(root))
 
     _, meta = load(root / "data/metadata.json")
     _, current = load(root / "data/analytics/current.json")
