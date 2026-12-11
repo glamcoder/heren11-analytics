@@ -14,7 +14,7 @@ Read docs/report-depth-standard.md, docs/briefing-agent-contract.md and relevant
 5. Produce substantive standalone-quality section in weekly HTML/Markdown, not a short link or generic summary. Use responsive comparative bars/tables, charts and visual emphasis. Follow report-depth-standard.md; match review links supplement, not replace, the briefing. For manual supplements keep the original historical report unchanged and date new evidence explicitly.
 
 
-Web-only: publish the briefing within the weekly HTML report; see docs/report-style-guide.md § Web-only delivery.
+Web-only: publish the briefing within the weekly HTML report. Do not generate PDFs or install PDF renderers.
 
 ## v1.2 additions
 - **Briefing structure:**
@@ -25,7 +25,7 @@ Web-only: publish the briefing within the weekly HTML report; see docs/report-st
   5. a tactical plan by phase (serve, reception, attack, block-defence, transition, mindset);
   6. a decision-trigger table (situation → trigger → response, including "tactic not working");
   7. a baseline → target bullet dashboard;
-  8. a championship-point scenario table using the league points system in docs/report-depth-standard.md § Analytical patterns (Points system: 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2) with both teams' totals;
+  8. a championship-point scenario table using the league points system in docs/report-depth-standard.md § Analytical patterns that proved decisive (added 10 December 2026) (Points system: 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2) with both teams' totals;
   9. a five-line courtside card.
 - Label observed opponent tendencies (for example one-server runs, blocked first attacks, transition strength) separately from hypotheses to test (rotation weaknesses, server targets).
 - Follow docs/report-style-guide.md for charts and the web layout.
