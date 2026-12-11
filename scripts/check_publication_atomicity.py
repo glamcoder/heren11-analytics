@@ -83,7 +83,7 @@ def check(root, rev="HEAD"):
     paths = [READINESS]
     ready = git(root, "show", f"{rev}:{READINESS}", check=False)
     if want is None and ready.returncode != 0:
-        outputs = [x for x in git(root, "ls-tree", "-r", "--name-only", rev, "--", "data/authoring",
+        outputs = [x for x in git(root, "ls-tree", "-r", "--full-tree", "--name-only", rev, "--", "data/authoring",
                                    "data/analytics/video").stdout.splitlines() if not x.endswith("README.md")]
         if not outputs:
             return True, details  # nothing was ever published here (no recordings, no readiness, no outputs)

@@ -125,6 +125,19 @@ class CheckerTests(Base):
         git(self.work, "commit", "-q", "-m", "delete exports and readiness")
         self.assertFalse(checker.check(self.work)[0])
 
+    def test_leftover_outputs_detected_from_a_subdirectory(self):
+        import os
+        git(self.work, "rm", "-q", "-r", "recordings", READY)
+        git(self.work, "commit", "-q", "-m", "delete exports and readiness")
+        sub = Path(self.work) / "sub"
+        sub.mkdir()
+        cwd = os.getcwd()
+        try:
+            os.chdir(sub)
+            self.assertFalse(checker.check(str(sub))[0])
+        finally:
+            os.chdir(cwd)
+
     def test_merge_taking_second_parents_artifacts_is_non_atomic(self):
         other = "recordings/matches/2026-27/m2/rallies.csv"
         git(self.work, "checkout", "-q", "-b", "branch2")
