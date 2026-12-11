@@ -6,6 +6,7 @@ functions `analyze_recordings.py` uses, so report authors never aggregate by han
 The cutoff filters one snapshot of the analytics files: the working tree by default
 (output carries `snapshot: working_tree` and a `dirty` flag) or, with `--revision`, a pinned git commit.
 Exact historical reproduction needs `--revision <the report's pinned source_revision>`.
+A revision older than `reconciliation.json` yields no contributing matches: every match is excluded with `reconciliation_index_absent_at_revision`.
 A match contributes only if its `match_date` (date part) and `available_at` are
 at or before the cutoff, `analytical_eligibility.season_rate_aggregation` is true
 and its `reconciliation.json` state is `verified` (not quarantined). Anything
@@ -101,8 +102,24 @@ def source_state(snap):
         return None, "working_tree", None
 
 
+def usable_ids(video_dir):
+    """IDs whose reconciliation state is verified and not quarantined; None if the index is absent."""
+    snap = Snapshot(video_dir)
+    if not snap.exists("reconciliation.json"):
+        return None
+    recon = json.loads(snap.read("reconciliation.json"))
+    ok = {r["match_id"] for r in recon.get("matches", []) if isinstance(r, dict) and r.get("state") == "verified"}
+    if snap.exists("current.json"):
+        ok -= set(json.loads(snap.read("current.json")).get("quarantined_match_ids", []))
+    return ok
+
+
 def aggregate(video_dir, cutoff, season=None, revision=None):
-    snap = Snapshot(video_dir, revision)
+    return _aggregate(Snapshot(video_dir, revision), cutoff, season)[0]
+
+
+def _aggregate(snap, cutoff, season=None):
+    """(result, parsed current.json or None); the same parsed bytes feed hashes, quarantine and --check-current."""
     inputs = {}
 
     def load(name):
@@ -110,13 +127,15 @@ def aggregate(video_dir, cutoff, season=None, revision=None):
         inputs[name] = hashlib.sha256(raw).hexdigest()
         return json.loads(raw)
 
-    recon = load("reconciliation.json")
+    index_present = snap.exists("reconciliation.json")
+    recon = load("reconciliation.json") if index_present else {}
     states = {r["match_id"]: r for r in recon.get("matches", []) if isinstance(r, dict) and "match_id" in r}
-    quarantined = set()
+    quarantined, current = set(), None
     if snap.exists("current.json"):
-        quarantined = set(load("current.json").get("quarantined_match_ids", []))
+        current = load("current.json")
+        quarantined = set(current.get("quarantined_match_ids", []))
 
-    contributing, excluded, by_season, known_seasons, seen = [], [], {}, set(), set()
+    contributing, excluded, by_season, known_seasons, seen, restricted = [], [], {}, set(), set(), {}
     for name in snap.names("matches"):
         match = load("matches/" + name)
         mid = str(match.get("match_id", name[:-5]))
@@ -125,7 +144,9 @@ def aggregate(video_dir, cutoff, season=None, revision=None):
             continue
         reasons = known_at(match, cutoff)
         state = states.get(mid, {}).get("state")
-        if state is None:
+        if not index_present:
+            reasons.append("reconciliation_index_absent_at_revision")
+        elif state is None:
             reasons.append("reconciliation_state_missing")
         elif state != "verified":
             reasons.append(f"reconciliation_{state}")
@@ -134,6 +155,8 @@ def aggregate(video_dir, cutoff, season=None, revision=None):
         pooled_ok = not [x for x in reasons if x != "not_eligible_for_season_rate_aggregation"]
         if pooled_ok and isinstance(match.get("season"), str):
             known_seasons.add(match["season"])  # the publisher emits a summary for every season with a verified match
+            if reasons:
+                restricted.setdefault(match["season"], []).append(mid)
         if reasons:
             excluded.append({"match_id": mid, "reasons": reasons})
         else:
@@ -148,14 +171,19 @@ def aggregate(video_dir, cutoff, season=None, revision=None):
             reasons.append(f"reconciliation_{state}")
         if mid in quarantined:
             reasons.append("quarantined")
+        if state == "verified" and not reasons:
+            reasons.append("published_match_file_missing")
+        elif reasons:
+            reasons.append("no_published_match_file")
         if reasons:
-            excluded.append({"match_id": mid, "reasons": reasons + ["no_published_match_file"]})
+            excluded.append({"match_id": mid, "reasons": reasons})
 
     seasons = {}
     for s in sorted(known_seasons | set(by_season) | ({season} if season is not None else set())):
         matches = by_season.get(s, [])
         result = summarize(matches)
         result["contributing_match_ids"] = [m["match_id"] for m in matches]
+        result["excluded_match_ids"] = sorted(restricted.get(s, []))
         result["contributing_coverage"] = rate(sum(m["logged_rallies"] for m in matches),
                                                sum(m["expected_rallies"] for m in matches))
         tl = [r for m in matches for st in m["sets"] for r in st["score_timeline"]]
@@ -170,12 +198,17 @@ def aggregate(video_dir, cutoff, season=None, revision=None):
            "excluded": sorted(excluded, key=lambda e: e["match_id"])}
     if dirty is not None:
         out["dirty"] = dirty
-    return out
+    if not index_present:
+        out["reconciliation_index"] = "absent_at_revision"
+    return out, current
 
 
-def compare_current(result, video_dir, revision=None):
-    """Differences between the pooled result and the published season_metrics (empty list = equal)."""
-    published = json.loads(Snapshot(video_dir, revision).read("current.json"))["season_metrics"]
+def compare_current(result, video_dir, revision=None, current=None):
+    """Differences between the pooled result and the published season_metrics (empty list = equal).
+    Pass the already-parsed `current` to avoid rereading; otherwise it is read from the dir or revision."""
+    if current is None:
+        current = json.loads(Snapshot(video_dir, revision).read("current.json"))
+    published = current["season_metrics"]
     if result["season"] is not None:
         published = {k: v for k, v in published.items() if k == result["season"]}
     diffs = []
@@ -186,7 +219,7 @@ def compare_current(result, video_dir, revision=None):
             continue
         for key in sorted(set(mine) - {"by_score_phase"}):
             a, b = mine[key], pub.get(key)
-            if key == "contributing_match_ids":
+            if key in ("contributing_match_ids", "excluded_match_ids"):
                 a, b = sorted(a), sorted(b or [])
             if a != b:
                 diffs.append(f"{s}.{key}: aggregate={a!r} current={b!r}")
@@ -203,14 +236,22 @@ def main(argv=None):
     p.add_argument("--check-current", action="store_true",
                    help="Exit 1 if the pooled values differ from current.json season_metrics")
     a = p.parse_args(argv)
-    result = aggregate(a.dir, a.cutoff, a.season, a.revision)
+    if a.out is not None:
+        target, root = a.out.resolve(), a.dir.resolve()
+        if target == root or root in target.parents:
+            p.error("--out must not be inside the analytics directory (it holds the inputs)")
+    snap = Snapshot(a.dir, a.revision)
+    result, current = _aggregate(snap, a.cutoff, a.season)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if a.out:
         a.out.write_text(text)
     else:
         sys.stdout.write(text)
     if a.check_current:
-        diffs = compare_current(result, a.dir, a.revision)
+        if current is None:
+            print("MISMATCH current.json absent", file=sys.stderr)
+            return 1
+        diffs = compare_current(result, a.dir, current=current)
         for d in diffs:
             print("MISMATCH " + d, file=sys.stderr)
         if diffs:

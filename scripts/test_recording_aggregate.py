@@ -2,11 +2,14 @@ import contextlib
 import io
 import json
 import subprocess
+import sys
 import tempfile
+from unittest import mock
 import unittest
 from pathlib import Path
 
 from analyze_recordings import RATE_KEYS
+import recording_aggregate
 from recording_aggregate import aggregate, compare_current, main, parse_cutoff
 
 REAL = Path(__file__).resolve().parent.parent / "data" / "analytics" / "video"
@@ -138,6 +141,85 @@ class AggregateTests(unittest.TestCase):
             self.assertEqual(pinned["source_revision"], rev)
             self.assertNotIn("dirty", pinned)
             self.assertEqual(pinned["seasons"]["2026-27"]["sideout"], r(3, 5))
+
+    def test_verified_id_without_file_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = build(tmp, [make_match("1"), make_match("2")])
+            (d / "matches" / "2.json").unlink()
+            out = aggregate(d, CUT)
+        self.assertEqual(out["contributing"], ["1"])
+        self.assertEqual(self.reasons(out, "2"), ["published_match_file_missing"])
+
+    def test_revision_without_reconciliation_index_excludes_everything(self):
+        env = dict(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="commit.gpgsign", GIT_CONFIG_VALUE_0="false",
+                   GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@example.com", PATH=__import__("os").environ["PATH"], HOME=tempfile.gettempdir())
+        with tempfile.TemporaryDirectory() as tmp:
+            git = lambda *a: subprocess.run(["git", "-C", tmp, *a], env=env, capture_output=True, text=True, check=True).stdout.strip()
+            git("init", "-q")
+            d = build(Path(tmp), [make_match("1")])
+            (d / "reconciliation.json").unlink()
+            (d / "current.json").unlink()
+            git("add", "-A"); git("commit", "-q", "-m", "old")
+            out = aggregate(d, CUT, revision=git("rev-parse", "HEAD"))
+        self.assertEqual(out["contributing"], [])
+        self.assertEqual(self.reasons(out, "1"), ["reconciliation_index_absent_at_revision"])
+        self.assertEqual(out["reconciliation_index"], "absent_at_revision")
+
+    def test_check_current_reuses_parsed_current_json(self):
+        reads = []
+        real = recording_aggregate.Snapshot.read
+
+        def spy(self, name):
+            reads.append(name)
+            return real(self, name)
+        with mock.patch.object(recording_aggregate.Snapshot, "read", spy), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc = main(["--cutoff", "2999-01-01T00:00:00+00:00", "--check-current", "--dir", str(REAL)])
+        self.assertEqual(rc, 0)
+        self.assertEqual(reads.count("current.json"), 1)
+
+    def test_out_refuses_paths_inside_analytics_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "video").mkdir()
+            d = build(Path(tmp) / "video", [make_match("1")])
+            for target in (d / "current.json", d / "new.json"):
+                before = target.read_bytes() if target.exists() else None
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                    main(["--cutoff", "2999-01-01T00:00:00+00:00", "--dir", str(d), "--out", str(target)])
+                self.assertEqual(cm.exception.code, 2)
+                self.assertEqual(target.read_bytes() if target.exists() else None, before)
+            ok = Path(tmp) / "out.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["--cutoff", "2999-01-01T00:00:00+00:00", "--dir", str(d), "--out", str(ok)]), 0)
+            self.assertTrue(ok.exists())
+
+    def test_compare_current_checks_excluded_match_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = build(tmp, [make_match("1"), make_match("2", eligible=False)])
+            out = aggregate(d, CUT)
+            season = {k: v for k, v in out["seasons"]["2026-27"].items() if k != "by_score_phase"}
+            self.assertEqual(season["excluded_match_ids"], ["2"])
+            self.assertEqual(compare_current(out, d, current={"season_metrics": {"2026-27": season}}), [])
+            wrong = dict(season, excluded_match_ids=[])
+            diffs = compare_current(out, d, current={"season_metrics": {"2026-27": wrong}})
+            self.assertTrue(any("excluded_match_ids" in x for x in diffs))
+
+    def test_score_flow_cutoff_drops_held_and_quarantined(self):
+        script = Path(__file__).resolve().parent / "score_flow_insights.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            ms = [make_match(str(i)) for i in (1, 2, 3)]
+            for m in ms:
+                m.update(opponent="X", sets=[])
+                m["sideout"] = m["breakpoint"] = r(1, 2)
+            d = build(tmp, ms, states={"2": "invalid"}, quarantined=["3"])
+            files = [str(d / "matches" / f"{i}.json") for i in (1, 2, 3)]
+            run = lambda *extra: subprocess.run([sys.executable, str(script), *files, *extra], capture_output=True, text=True)
+            res = run("--cutoff", "2999-01-01T00:00:00+00:00")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual([m["match_id"] for m in json.loads(res.stdout)] if res.stdout.lstrip().startswith("[") else [json.loads(res.stdout)["match_id"]], ["1"])
+            (d / "reconciliation.json").unlink()
+            self.assertEqual(run("--cutoff", "2999-01-01T00:00:00+00:00").returncode, 2)
 
     def test_naive_cutoff_rejected(self):
         with self.assertRaises(Exception):

@@ -10,7 +10,7 @@ score-flow facts only. Standard library only.
     python3 scripts/score_flow_insights.py data/analytics/video/matches/2017479.json
     python3 scripts/score_flow_insights.py data/analytics/video/matches/*.json --cutoff 2026-12-01T00:00:00+01:00
 
-`--cutoff` drops matches not yet known (match date or availability after it); restricted matches stay because score flow is still valid for them.
+`--cutoff` drops matches not yet known (match date or availability after it); restricted matches stay because score flow is still valid for them. Matches held by reconciliation or quarantine are dropped (`--dir` points at the analytics directory when the files are not under its `matches/`).
 """
 import argparse
 import json
@@ -146,6 +146,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("match_json", type=Path, nargs="+", help="one or more published match files")
     p.add_argument("--cutoff", help="ISO 8601 datetime with offset; skip matches not knowable then (see recording_aggregate.py)")
+    p.add_argument("--dir", type=Path, help="analytics directory holding reconciliation.json (default: parent of the match files' directory)")
     a = p.parse_args()
     matches = [json.loads(f.read_text()) for f in a.match_json]
     if a.cutoff is not None:
@@ -154,6 +155,14 @@ if __name__ == "__main__":
             cutoff = parse_cutoff(a.cutoff)
         except argparse.ArgumentTypeError as ex:
             p.error(str(ex))
-        matches = [m for m in matches if not [r for r in known_at(m, cutoff) if not r.startswith("not_eligible")]]
+        from recording_aggregate import usable_ids
+        dirs = {a.dir or f.resolve().parent.parent for f in a.match_json}
+        if len(dirs) != 1:
+            p.error("match files come from different analytics directories; pass --dir")
+        usable = usable_ids(dirs.pop())
+        if usable is None:
+            p.error("reconciliation.json not found; cannot tell whether matches are held (use --dir)")
+        matches = [m for m in matches if str(m.get("match_id")) in usable
+                   and not [r for r in known_at(m, cutoff) if not r.startswith("not_eligible")]]
     out = [insights(m) for m in matches]
     print(json.dumps(out[0] if len(a.match_json) == 1 and len(out) == 1 else out, indent=1))
