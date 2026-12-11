@@ -148,9 +148,12 @@ if __name__ == "__main__":
     p.add_argument("--cutoff", help="ISO 8601 datetime with offset; skip matches not knowable then (see recording_aggregate.py)")
     a = p.parse_args()
     matches = [json.loads(f.read_text()) for f in a.match_json]
-    if a.cutoff:
+    if a.cutoff is not None:
         from recording_aggregate import known_at, parse_cutoff
-        cutoff = parse_cutoff(a.cutoff)
+        try:
+            cutoff = parse_cutoff(a.cutoff)
+        except argparse.ArgumentTypeError as ex:
+            p.error(str(ex))
         matches = [m for m in matches if not [r for r in known_at(m, cutoff) if not r.startswith("not_eligible")]]
     out = [insights(m) for m in matches]
     print(json.dumps(out[0] if len(a.match_json) == 1 and len(out) == 1 else out, indent=1))

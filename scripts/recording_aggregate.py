@@ -3,6 +3,9 @@
 Read-only. Reads the published per-match analytics (`matches/*.json`) and the
 reconciliation index in `data/analytics/video/` and pools them with the same
 functions `analyze_recordings.py` uses, so report authors never aggregate by hand.
+The cutoff filters one snapshot of the analytics files: the working tree by default
+(output carries `snapshot: working_tree` and a `dirty` flag) or, with `--revision`, a pinned git commit.
+Exact historical reproduction needs `--revision <the report's pinned source_revision>`.
 A match contributes only if its `match_date` (date part) and `available_at` are
 at or before the cutoff, `analytical_eligibility.season_rate_aggregation` is true
 and its `reconciliation.json` state is `verified` (not quarantined). Anything
@@ -51,37 +54,73 @@ def known_at(match, cutoff):
     return reasons
 
 
-def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+class Snapshot:
+    """One consistent set of analytics files: the working tree, or a pinned git revision."""
+
+    def __init__(self, video_dir, revision=None):
+        self.dir = Path(video_dir)
+        self.revision = None
+        if revision is not None:
+            self.revision = self._git("rev-parse", "--verify", revision + "^{commit}").decode().strip()
+
+    def _git(self, *args):
+        out = subprocess.run(["git", "-C", str(self.dir), *args], capture_output=True, timeout=30)
+        if out.returncode != 0:
+            raise SystemExit("git " + " ".join(args) + " failed: " + out.stderr.decode(errors="replace").strip())
+        return out.stdout
+
+    def names(self, sub):
+        if self.revision is None:
+            return sorted(p.name for p in (self.dir / sub).glob("*.json"))
+        listing = self._git("ls-tree", "--name-only", self.revision, sub + "/").decode().splitlines()
+        return sorted(Path(n).name for n in listing if n.endswith(".json"))
+
+    def exists(self, name):
+        if self.revision is None:
+            return (self.dir / name).exists()
+        return bool(self._git("ls-tree", "--name-only", self.revision, name).strip())
+
+    def read(self, name):
+        """Bytes of one file; hash and parse these same bytes."""
+        if self.revision is None:
+            return (self.dir / name).read_bytes()
+        return self._git("show", f"{self.revision}:./{name}")
 
 
-def source_revision(root):
+def source_state(snap):
+    """(source_revision, snapshot kind, dirty) for the output."""
+    if snap.revision is not None:
+        return snap.revision, "git_revision", None
     try:
-        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=10)
-        return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else None
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=snap.dir, capture_output=True, text=True, timeout=10)
+        status = subprocess.run(["git", "status", "--porcelain", "--", "."], cwd=snap.dir, capture_output=True, text=True, timeout=30)
+        if head.returncode != 0 or not head.stdout.strip():
+            return None, "working_tree", None
+        return head.stdout.strip(), "working_tree", bool(status.stdout.strip()) if status.returncode == 0 else None
     except (OSError, subprocess.SubprocessError):
-        return None
+        return None, "working_tree", None
 
 
-def aggregate(video_dir, cutoff, season=None):
-    video_dir = Path(video_dir)
+def aggregate(video_dir, cutoff, season=None, revision=None):
+    snap = Snapshot(video_dir, revision)
     inputs = {}
 
-    def load(path):
-        inputs[path.relative_to(video_dir).as_posix()] = sha256(path)
-        return json.loads(path.read_text())
+    def load(name):
+        raw = snap.read(name)
+        inputs[name] = hashlib.sha256(raw).hexdigest()
+        return json.loads(raw)
 
-    recon = load(video_dir / "reconciliation.json")
+    recon = load("reconciliation.json")
     states = {r["match_id"]: r for r in recon.get("matches", []) if isinstance(r, dict) and "match_id" in r}
     quarantined = set()
-    current_path = video_dir / "current.json"
-    if current_path.exists():
-        quarantined = set(load(current_path).get("quarantined_match_ids", []))
+    if snap.exists("current.json"):
+        quarantined = set(load("current.json").get("quarantined_match_ids", []))
 
-    contributing, excluded, by_season = [], [], {}
-    for path in sorted((video_dir / "matches").glob("*.json")):
-        match = load(path)
-        mid = str(match.get("match_id", path.stem))
+    contributing, excluded, by_season, known_seasons, seen = [], [], {}, set(), set()
+    for name in snap.names("matches"):
+        match = load("matches/" + name)
+        mid = str(match.get("match_id", name[:-5]))
+        seen.add(mid)
         if season is not None and match.get("season") != season:
             continue
         reasons = known_at(match, cutoff)
@@ -92,14 +131,29 @@ def aggregate(video_dir, cutoff, season=None):
             reasons.append(f"reconciliation_{state}")
         if mid in quarantined:
             reasons.append("quarantined")
+        pooled_ok = not [x for x in reasons if x != "not_eligible_for_season_rate_aggregation"]
+        if pooled_ok and isinstance(match.get("season"), str):
+            known_seasons.add(match["season"])  # the publisher emits a summary for every season with a verified match
         if reasons:
             excluded.append({"match_id": mid, "reasons": reasons})
         else:
             contributing.append(mid)
             by_season.setdefault(match["season"], []).append(match)
 
+    # Held matches are normally removed from matches/; still report them.
+    for mid in sorted((set(states) | quarantined) - seen):
+        reasons = []
+        state = states.get(mid, {}).get("state")
+        if state is not None and state != "verified":
+            reasons.append(f"reconciliation_{state}")
+        if mid in quarantined:
+            reasons.append("quarantined")
+        if reasons:
+            excluded.append({"match_id": mid, "reasons": reasons + ["no_published_match_file"]})
+
     seasons = {}
-    for s, matches in sorted(by_season.items()):
+    for s in sorted(known_seasons | set(by_season) | ({season} if season is not None else set())):
+        matches = by_season.get(s, [])
         result = summarize(matches)
         result["contributing_match_ids"] = [m["match_id"] for m in matches]
         result["contributing_coverage"] = rate(sum(m["logged_rallies"] for m in matches),
@@ -107,20 +161,23 @@ def aggregate(video_dir, cutoff, season=None):
         tl = [r for m in matches for st in m["sets"] for r in st["score_timeline"]]
         result["by_score_phase"] = {name: serve_rates([r for r in tl if phase_of(r) == name]) for name, _, _ in PHASES}
         seasons[s] = result
-    if season is not None and season not in seasons:
-        seasons[season] = dict(summarize([]), contributing_match_ids=[], contributing_coverage=rate(0, 0),
-                               by_score_phase={name: serve_rates([]) for name, _, _ in PHASES})
-    return {"schema_version": SCHEMA_VERSION, "cutoff": cutoff.isoformat(), "season": season,
-            "source_revision": source_revision(video_dir),
-            "reconciliation_status": recon.get("status"),
-            "inputs": [{"path": k, "sha256": v} for k, v in sorted(inputs.items())],
-            "seasons": seasons, "contributing": sorted(contributing),
-            "excluded": sorted(excluded, key=lambda e: e["match_id"])}
+    revision_out, kind, dirty = source_state(snap)
+    out = {"schema_version": SCHEMA_VERSION, "cutoff": cutoff.isoformat(), "season": season,
+           "source_revision": revision_out, "snapshot": kind,
+           "reconciliation_status": recon.get("status"),
+           "inputs": [{"path": k, "sha256": v} for k, v in sorted(inputs.items())],
+           "seasons": seasons, "contributing": sorted(contributing),
+           "excluded": sorted(excluded, key=lambda e: e["match_id"])}
+    if dirty is not None:
+        out["dirty"] = dirty
+    return out
 
 
-def compare_current(result, video_dir):
+def compare_current(result, video_dir, revision=None):
     """Differences between the pooled result and the published season_metrics (empty list = equal)."""
-    published = json.loads((Path(video_dir) / "current.json").read_text())["season_metrics"]
+    published = json.loads(Snapshot(video_dir, revision).read("current.json"))["season_metrics"]
+    if result["season"] is not None:
+        published = {k: v for k, v in published.items() if k == result["season"]}
     diffs = []
     for s in sorted(set(published) | set(result["seasons"])):
         pub, mine = published.get(s), result["seasons"].get(s)
@@ -141,18 +198,19 @@ def main(argv=None):
     p.add_argument("--cutoff", required=True, type=parse_cutoff, help="ISO 8601 datetime with UTC offset")
     p.add_argument("--season", help="Restrict to one season, e.g. 2026-27")
     p.add_argument("--dir", type=Path, default=Path("data/analytics/video"), help="Published analytics directory")
+    p.add_argument("--revision", help="Read every input from this git commit (exact historical reproduction)")
     p.add_argument("--out", type=Path, help="Write JSON here instead of stdout")
     p.add_argument("--check-current", action="store_true",
                    help="Exit 1 if the pooled values differ from current.json season_metrics")
     a = p.parse_args(argv)
-    result = aggregate(a.dir, a.cutoff, a.season)
+    result = aggregate(a.dir, a.cutoff, a.season, a.revision)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if a.out:
         a.out.write_text(text)
     else:
         sys.stdout.write(text)
     if a.check_current:
-        diffs = compare_current(result, a.dir)
+        diffs = compare_current(result, a.dir, a.revision)
         for d in diffs:
             print("MISMATCH " + d, file=sys.stderr)
         if diffs:
