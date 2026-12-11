@@ -22,7 +22,7 @@ Read the full validated source, recompute derived figures, ensure claims agree w
 - Cite evidence as video id, set and absolute rally, using "scoreboard-update time" labels (see `docs/briefing-agent-contract.md`, v1.1 additions).
 
 ## Web-only delivery
-The website is the authoritative report and distribution medium. Do not constrain layout to printed pages, generate PDFs, or require PDF rendering. Verify responsive browser presentation and interactive functionality where possible, and disclose any QA limitations.
+The website is the authoritative report and distribution medium. Do not constrain layout to printed pages, generate PDFs, or require PDF rendering. Verify responsive browser presentation and interactive functionality where possible, and disclose QA limitations as required by `docs/report-style-guide.md` § Web-only delivery.
 
 ## Analytical patterns that proved decisive (added 10 December 2026)
 - **Side-out duel.** Opponent side-out = HS11 break-point attempts minus wins, over attempts. Show HS11 and opponent side-out per set side by side; it explains set outcomes better than either team's rates alone (Croonenburg: HS11 48.9% vs Croonenburg 63.5%; HS11 out-sided them only in the set it won).

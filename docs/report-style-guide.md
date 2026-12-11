@@ -33,6 +33,7 @@ Applies to weekly intelligence, pre-game briefings and post-match reviews. Refer
 - **Targets:** draw bullet bars with the baseline as a grey bar and the target as a green tick. Label every target "illustrative, not a forecast".
 - Always show numerators and denominators. Never show a rate without its attempts.
 - Every chart has a title stating what it shows, a subtitle with the encoding, and a caption with scope or caveats.
+- Every chart is accessible: it has an accessible name and an equivalent data description (SVG `<title>` and `<desc>`, or an adjacent caption or table) that conveys the same figures without sight.
 - On phones, wrap SVG charts in a horizontally scrollable container (`min-width: 600px`) instead of shrinking the text. Wrap tables in a focusable, labelled scroll region.
 
 ## Web-only delivery
