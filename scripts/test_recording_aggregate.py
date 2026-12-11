@@ -205,6 +205,67 @@ class AggregateTests(unittest.TestCase):
             diffs = compare_current(out, d, current={"season_metrics": {"2026-27": wrong}})
             self.assertTrue(any("excluded_match_ids" in x for x in diffs))
 
+    def test_compare_current_requires_exclusion_list_field(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = build(tmp, [make_match("1")])
+            out = aggregate(d, CUT)
+            season = {k: v for k, v in out["seasons"]["2026-27"].items() if k != "by_score_phase"}
+            for key in ("excluded_match_ids", "contributing_match_ids"):
+                bad = {k: v for k, v in season.items() if k != key}
+                diffs = compare_current(out, d, current={"season_metrics": {"2026-27": bad}})
+                self.assertTrue(any(key in x and "missing" in x for x in diffs), diffs)
+
+    def test_revision_reconciliation_state_governs_not_working_tree(self):
+        env = dict(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="commit.gpgsign", GIT_CONFIG_VALUE_0="false",
+                   GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_NAME="t",
+                   GIT_COMMITTER_EMAIL="t@example.com", PATH=__import__("os").environ["PATH"], HOME=tempfile.gettempdir())
+        with tempfile.TemporaryDirectory() as tmp:
+            git = lambda *a: subprocess.run(["git", "-C", tmp, *a], env=env, capture_output=True, text=True, check=True).stdout.strip()
+            git("init", "-q")
+            d = build(Path(tmp), [make_match("1")], states={"1": "disputed"})
+            git("add", "-A"); git("commit", "-q", "-m", "disputed")
+            rev = git("rev-parse", "HEAD")
+            (d / "reconciliation.json").write_text(json.dumps({"status": "ok", "matches": [{"match_id": "1", "state": "verified"}]}))
+            self.assertEqual(aggregate(d, CUT)["contributing"], ["1"])
+            out = aggregate(d, CUT, revision=rev)
+        self.assertEqual(out["contributing"], [])
+        self.assertEqual(self.reasons(out, "1"), ["reconciliation_disputed"])
+
+    def test_out_refuses_symlinks_and_input_targets(self):
+        zero = ["--cutoff", "2999-01-01T00:00:00+00:00"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".git").mkdir()
+            (root / "video").mkdir()
+            d = build(root / "video", [make_match("1")])
+            before = (d / "matches" / "1.json").read_bytes()
+            link = root / "link.json"
+            link.symlink_to(d / "matches" / "1.json")
+            realdir = root / "real"
+            realdir.mkdir()
+            (root / "linkdir").symlink_to(realdir)
+            dangling = root / "dangling.json"
+            dangling.symlink_to(root / "nowhere.json")
+            for target in (link, root / "linkdir" / "o.json", dangling):
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                    main([*zero, "--dir", str(d), "--out", str(target)])
+                self.assertEqual(cm.exception.code, 2, target)
+            self.assertEqual((d / "matches" / "1.json").read_bytes(), before)
+            self.assertFalse((root / "nowhere.json").exists())
+            self.assertEqual(list(realdir.iterdir()), [])
+            # a hard link would be a distinct path; a symlinked input inside the dir that resolves to --out target is refused
+            ext = root / "ext.json"
+            ext.write_text("{}")
+            (d / "matches" / "ext.json").symlink_to(ext)
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                main([*zero, "--dir", str(d), "--out", str(ext)])
+            self.assertEqual(ext.read_text(), "{}")
+            ok = root / "ok.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main([*zero, "--dir", str(d), "--out", str(ok)]), 0)
+            self.assertTrue(ok.exists())
+            self.assertEqual([p.name for p in root.iterdir() if p.name.endswith(".tmp")], [])
+
     def test_score_flow_cutoff_drops_held_and_quarantined(self):
         script = Path(__file__).resolve().parent / "score_flow_insights.py"
         with tempfile.TemporaryDirectory() as tmp:

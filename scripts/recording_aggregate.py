@@ -16,9 +16,11 @@ missing or malformed is excluded with a reason, never included. Standard library
     python3 scripts/recording_aggregate.py --cutoff 2099-01-01T00:00:00+00:00 --check-current
 """
 import argparse
+import contextlib
 import datetime as dt
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -220,10 +222,47 @@ def compare_current(result, video_dir, revision=None, current=None):
         for key in sorted(set(mine) - {"by_score_phase"}):
             a, b = mine[key], pub.get(key)
             if key in ("contributing_match_ids", "excluded_match_ids"):
-                a, b = sorted(a), sorted(b or [])
+                if not isinstance(b, list):
+                    diffs.append(f"{s}.{key}: required list missing from current.json (aggregate={a!r})")
+                    continue
+                a, b = sorted(a), sorted(b)
             if a != b:
                 diffs.append(f"{s}.{key}: aggregate={a!r} current={b!r}")
     return diffs
+
+
+def check_out_path(out, video_dir):
+    """Reason string if `out` may not be written (symlinks, input files, analytics dir), else None."""
+    path = Path(os.path.abspath(out))
+    if os.path.islink(path):
+        return "--out must not be a symlink"
+    repo = next((q for q in [path, *path.parents] if (q / ".git").exists()), None)
+    # Symlinked parents are refused inside the repository; outside one only the direct parent is checked.
+    parents = [q for q in path.parents if repo is not None and (q == repo or repo in q.parents)] or [path.parent]
+    if any(os.path.islink(q) for q in parents):
+        return "--out must not sit under a symlinked directory"
+    target, root = path.resolve(), Path(video_dir).resolve()
+    if target == root or root in target.parents:
+        return "--out must not be inside the analytics directory (it holds the inputs)"
+    for f in root.rglob("*"):
+        if f.is_file() and f.resolve() == target:
+            return "--out must not resolve to an input file"
+    return None
+
+
+def write_output(out, text):
+    """Write via an exclusive, no-follow temp file in the same directory, then atomically replace."""
+    path = Path(os.path.abspath(out))
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+    try:
+        with os.fdopen(fd, "w") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
 
 
 def main(argv=None):
@@ -237,14 +276,14 @@ def main(argv=None):
                    help="Exit 1 if the pooled values differ from current.json season_metrics")
     a = p.parse_args(argv)
     if a.out is not None:
-        target, root = a.out.resolve(), a.dir.resolve()
-        if target == root or root in target.parents:
-            p.error("--out must not be inside the analytics directory (it holds the inputs)")
+        problem = check_out_path(a.out, a.dir)
+        if problem:
+            p.error(problem)
     snap = Snapshot(a.dir, a.revision)
     result, current = _aggregate(snap, a.cutoff, a.season)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if a.out:
-        a.out.write_text(text)
+        write_output(a.out, text)
     else:
         sys.stdout.write(text)
     if a.check_current:
