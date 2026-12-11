@@ -4,6 +4,8 @@ New exports use schema 1.2. Existing schema 1.0 and 1.1 exports remain supported
 
 For team-specific formation recognition and future rotation annotation, read `docs/hs11-rotation-reference.md`. The reference does not add fields to v1.x or authorize individual attribution.
 
+Every new recording assessment must also follow `docs/player-analytics-standard.md` and ADR 0002, collecting full-match player evidence and producing per-player analysis. The standing HS11 consent does not change this v1.x team-only export schema: keep the separate player deliverable local until #9 implements a reviewed compatible publication contract.
+
 This is a deliberately small, versioned contract. The local video agent observes; Python validates and calculates; the weekly agent interprets. No video processing on CI. Do not mix the legacy rally-log CSV format (local-only legacy analyses) with this one.
 
 ## Locations and publication

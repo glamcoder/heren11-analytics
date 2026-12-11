@@ -5,6 +5,7 @@ Accepted architecture and policy decisions. A later ADR supersedes an earlier on
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-analytical-harness.md) | Analytical harness direction | Accepted, 10 December 2026 |
+| [0002](0002-player-analytics.md) | Mandatory individual and full-match analytics | Accepted, 11 December 2026; supersedes consent gate in 0001 decision 2 and clarifies video-first work under decision 6 |
 
 ## Register of older instructions that conflict with ADR 0001
 

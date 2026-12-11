@@ -5,19 +5,20 @@ Implements decision 2 of `docs/decisions/0001-analytical-harness.md`. Owner appr
 ## Scope
 
 - There is one public repository and one public website. Anything tracked, published, or posted in issues, PRs, commits or review logs is public.
-- Consent for the team is reported by the owner. Consent is not otherwise verified in the repository.
+- On 11 December 2026 the owner explicitly confirmed consent to use and publish HS11 individual performance data (ADR 0002). This is standing consent within the shirt-number/role scope, not independently verified signatures or opponent consent. No repeated consent check for covered HS11 metrics.
 
 ## Allowed in tracked files
 
 - Team identity, how to recognise the team on video, shirt numbers, and non-sensitive positions or roles (setter, libero, captain, mid blocker, ...), as in `team-profile.md`.
 - Team-level recording exports. Shirt numbers stay out of rally and observation exports in the v1 recording contract.
+- Evidence-backed HS11 shirt-number performance statistics and constructive volleyball-specific feedback are authorized by the owner, once supported by the reviewed #9 player-evidence/validation/publication contract. Until the technical contract ships, collect and calculate privately; do not put player data into v1 team-only fields.
 
 Shirt numbers are pseudonymous, not anonymous: in a small team they can identify a person.
 
 ## Not allowed
 
 - Player names, number-to-name mappings, health or injury information, availability reasons, or sensitive personal notes, in tracked files, reports, issues, PRs, commits or review logs.
-- Individual performance attribution by shirt number (statistics, rankings, MVP, per-player coaching claims). This stays disallowed until a separately approved contract (issue #9) defines a verified consent scope, season and team identity, attribution evidence and metric denominators, and the owner approves.
+- Identifiable opponent player attribution without separately established consent scope; non-identifying team/role scouting is permitted. No unsupported individual attribution, rankings or MVP claims. Consent does not override evidence, technical eligibility or archive integrity.
 
 ## Private material
 
