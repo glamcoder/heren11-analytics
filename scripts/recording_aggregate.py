@@ -35,8 +35,10 @@ TZ = ZoneInfo("Europe/Amsterdam")
 
 def parse_cutoff(value):
     try:
-        return timestamp(value)
-    except (ValueError, AttributeError, TypeError) as ex:
+        t = timestamp(value)
+        t.astimezone(TZ)  # the match-date check converts to Amsterdam; reject instants that overflow
+        return t
+    except (ValueError, AttributeError, TypeError, OverflowError) as ex:
         raise argparse.ArgumentTypeError(f"cutoff must be ISO 8601 with a UTC offset: {ex}")
 
 
@@ -72,7 +74,8 @@ def known_at(match, cutoff, match_date_before=None):
 
 
 def _num(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+    """A count: a non-negative int (not bool, float, NaN or infinity)."""
+    return type(v) is int and v >= 0
 
 
 def _pair(v):
@@ -163,15 +166,30 @@ def source_state(snap):
         return None, "working_tree", None
 
 
+def quarantine_ids(current):
+    """(set of quarantined IDs, True) or (empty set, False) when the data cannot be trusted (fail closed)."""
+    if not isinstance(current, dict):
+        return set(), False
+    ids = current.get("quarantined_match_ids", [])
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        return set(), False
+    return set(ids), True
+
+
 def usable_ids(video_dir):
     """IDs whose reconciliation state is verified and not quarantined; None if the index is absent."""
     snap = Snapshot(video_dir)
     if not snap.exists("reconciliation.json"):
         return None
     recon = json.loads(snap.read("reconciliation.json"))
-    ok = {r["match_id"] for r in recon.get("matches", []) if isinstance(r, dict) and r.get("state") == "verified"}
+    rows = recon.get("matches", []) if isinstance(recon, dict) else []
+    ok = {r["match_id"] for r in (rows if isinstance(rows, list) else [])
+          if isinstance(r, dict) and r.get("state") == "verified" and isinstance(r.get("match_id"), str)}
     if snap.exists("current.json"):
-        ok -= set(json.loads(snap.read("current.json")).get("quarantined_match_ids", []))
+        quarantined, trusted = quarantine_ids(json.loads(snap.read("current.json")))
+        if not trusted:
+            return set()  # quarantine status undeterminable: nothing is usable
+        ok -= quarantined
     return ok
 
 
@@ -190,11 +208,15 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
 
     index_present = snap.exists("reconciliation.json")
     recon = load("reconciliation.json") if index_present else {}
-    states = {r["match_id"]: r for r in recon.get("matches", []) if isinstance(r, dict) and isinstance(r.get("match_id"), str)}
-    quarantined, current = set(), None
+    if not isinstance(recon, dict):
+        recon = {}
+    rows = recon.get("matches", [])
+    states = {r["match_id"]: r for r in (rows if isinstance(rows, list) else [])
+              if isinstance(r, dict) and isinstance(r.get("match_id"), str)}
+    quarantined, current, quarantine_ok = set(), None, True
     if snap.exists("current.json"):
         current = load("current.json")
-        quarantined = set(current.get("quarantined_match_ids", []))
+        quarantined, quarantine_ok = quarantine_ids(current)
 
     contributing, excluded, by_season, known_seasons, seen, restricted = [], [], {}, set(), set(), {}
     for name in snap.names("matches"):
@@ -224,6 +246,8 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
             reasons.append(f"reconciliation_{state}")
         if mid in quarantined:
             reasons.append("quarantined")
+        if not quarantine_ok:
+            reasons.append("quarantine_index_malformed")
         pooled_ok = not [x for x in reasons if x != "not_eligible_for_season_rate_aggregation"]
         if pooled_ok and isinstance(match.get("season"), str):
             known_seasons.add(match["season"])  # the publisher emits a summary for every season with a verified match
@@ -243,6 +267,8 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
             reasons.append(f"reconciliation_{state}")
         if mid in quarantined:
             reasons.append("quarantined")
+        if state == "verified" and not reasons and not quarantine_ok:
+            reasons.append("quarantine_index_malformed")
         if state == "verified" and not reasons:
             reasons.append("published_match_file_missing")
         elif reasons:
@@ -265,7 +291,7 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
     out = {"schema_version": SCHEMA_VERSION, "cutoff": cutoff.isoformat(),
            "match_date_before": match_date_before.isoformat() if match_date_before else None, "season": season,
            "source_revision": revision_out, "snapshot": kind,
-           "reconciliation_status": recon.get("status"),
+           "reconciliation_status": recon.get("status") if isinstance(recon.get("status"), str) else None,
            "inputs": [{"path": k, "sha256": v} for k, v in sorted(inputs.items())],
            "seasons": seasons, "contributing": sorted(contributing),
            "excluded": sorted(excluded, key=lambda e: e["match_id"])}
@@ -354,7 +380,7 @@ def main(argv=None):
             p.error(problem)
     snap = Snapshot(a.dir, a.revision)
     result, current = _aggregate(snap, a.cutoff, a.season, a.match_date_before)
-    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
     if a.out:
         write_output(a.out, text)
     else:

@@ -347,6 +347,71 @@ class AggregateTests(unittest.TestCase):
             out = self.run_agg([make_match("ok"), m])
             self.assertEqual(out["contributing"], ["ok"], patch)
 
+    def test_non_integer_counts_are_malformed_and_output_is_strict_json(self):
+        ms = [make_match("ok")]
+        for i, v in enumerate((1e309, float("nan"), True, -1, 2.5, "3", 10**30 * 1.0)):
+            m = make_match(f"c{i}"); m["sets"][0]["sideout"]["won"] = v; ms.append(m)
+        with tempfile.TemporaryDirectory() as tmp:
+            d = build(tmp, ms)
+            (d / "matches" / "c0.json").write_text(json.dumps(ms[1]).replace("Infinity", "1e309"))
+            out = aggregate(d, CUT)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                main(["--cutoff", "2026-12-01T00:00:00+01:00", "--dir", str(d)])
+            json.loads(buf.getvalue(), parse_constant=lambda c: self.fail(f"non-strict JSON constant {c}"))
+        self.assertEqual(out["contributing"], ["ok"])
+        for i in range(7):
+            self.assertEqual(self.reasons(out, f"c{i}"), ["match_file_malformed"], i)
+
+    def test_malformed_quarantine_data_fails_closed(self):
+        for bad in ([{}], [["1"]], [1], "1", None, {"1": True}, 7):
+            with tempfile.TemporaryDirectory() as tmp:
+                d = build(tmp, [make_match("1"), make_match("2")])
+                (d / "current.json").write_text(json.dumps({"quarantined_match_ids": bad, "season_metrics": {}}))
+                out = aggregate(d, CUT)
+            self.assertEqual(out["contributing"], [], bad)
+            self.assertEqual(self.reasons(out, "1"), ["quarantine_index_malformed"], bad)
+        with tempfile.TemporaryDirectory() as tmp:  # a list of strings still works
+            d = build(tmp, [make_match("1"), make_match("2")], quarantined=["2"])
+            self.assertEqual(aggregate(d, CUT)["contributing"], ["1"])
+
+    def test_malformed_reconciliation_rows_do_not_abort_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = build(tmp, [make_match("1"), make_match("2")])
+            recon = json.loads((d / "reconciliation.json").read_text())
+            recon["matches"] = [x for x in recon["matches"] if x["match_id"] == "1"]
+            recon["matches"] += [{"match_id": [], "state": "verified"}, {"match_id": {}, "state": []}, "x", None]
+            (d / "reconciliation.json").write_text(json.dumps(recon))
+            out = aggregate(d, CUT)
+        self.assertEqual(out["contributing"], ["1"])
+        self.assertEqual(self.reasons(out, "2"), ["reconciliation_state_missing"])
+
+    def test_score_flow_cutoff_survives_malformed_reconciliation_and_quarantine(self):
+        script = Path(__file__).resolve().parent / "score_flow_insights.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            m = make_match("1"); m.update(opponent="X", sets=[]); m["sideout"] = m["breakpoint"] = r(1, 2)
+            d = build(tmp, [m])
+            f = str(d / "matches" / "1.json")
+            run = lambda: subprocess.run([sys.executable, str(script), f, "--cutoff", "2999-01-01T00:00:00+00:00"], capture_output=True, text=True)
+            recon = json.loads((d / "reconciliation.json").read_text())
+            recon["matches"].append({"match_id": [], "state": "verified"})
+            (d / "reconciliation.json").write_text(json.dumps(recon))
+            res = run()
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual(json.loads(res.stdout)["match_id"], "1")
+            (d / "current.json").write_text(json.dumps({"quarantined_match_ids": "1", "season_metrics": {}}))
+            res = run()
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual(json.loads(res.stdout) if res.stdout.strip() else [], [])
+
+    def test_maximum_utc_cutoff_is_a_clean_error(self):
+        with self.assertRaises(Exception) as cm:
+            parse_cutoff("9999-12-31T23:59:59Z")
+        self.assertIn("cutoff", str(cm.exception))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as ex:
+            main(["--cutoff", "9999-12-31T23:59:59Z"])
+        self.assertEqual(ex.exception.code, 2)
+
     def test_match_date_before_is_exclusive_and_separate_from_knowledge_cutoff(self):
         late = parse_cutoff("2026-12-09T12:00:00+01:00")
         before = dt_date("2026-12-07")
