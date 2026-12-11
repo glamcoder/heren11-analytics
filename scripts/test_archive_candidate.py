@@ -441,6 +441,14 @@ class RejectTests(Env):
         self.assertFalse(ac.same_value(None, 0))
         self.assertFalse(ac.same_value({"a": 1}, {"a": 1, "b": 2}))
 
+    def test_same_value_keeps_decimal_precision(self):
+        import finalize_archive as fa
+        a = fa._exact_json(b'{"ppm": 2.0000000000000001}')
+        b = fa._exact_json(b'{"ppm": 2.0}')
+        self.assertEqual(float(a["ppm"]), float(b["ppm"]))  # would collide after float conversion
+        self.assertFalse(ac.same_value(a, b))
+        self.assertTrue(ac.same_value(fa._exact_json(b'{"ppm": 2}'), b))
+
     def test_weekly_integer_copy_of_float_is_accepted(self):
         m = wmetrics(self.base)
         snap_has_float = False
