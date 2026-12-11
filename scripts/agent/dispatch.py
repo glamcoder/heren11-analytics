@@ -298,14 +298,16 @@ class Dispatcher:
         until = self.c["active_until_dt"]
         return None if until is None else (until - self.now()).total_seconds()
 
-    def call(self, args, bounded=True, input=None):
-        """Run gh; bounded calls never outlive active_until."""
+    def call(self, args, bounded=True, input=None, limit=None):
+        """Run gh; bounded calls never outlive active_until (nor `limit` seconds, if given)."""
         timeout = GH_TIMEOUT
         if bounded:
             rem = self.remaining()
             if rem is None or rem <= 0:
                 raise Expired("active window ended")
             timeout = min(GH_TIMEOUT, rem)
+            if limit is not None:
+                timeout = min(timeout, max(limit, 0.01))
         return self.gh(args, input=input, timeout=timeout)
 
     def list_ready(self):
@@ -316,14 +318,15 @@ class Dispatcher:
             raise RuntimeError("gh issue list failed")
         return json.loads(out or "[]")
 
-    def view(self, n, fields, bounded=True):
-        rc, out = self.call(["issue", "view", n, "--repo", self.repo_arg, "--json", fields], bounded)
+    def view(self, n, fields, bounded=True, limit=None):
+        rc, out = self.call(["issue", "view", n, "--repo", self.repo_arg, "--json", fields], bounded,
+                            limit=limit)
         if rc != 0:
             return None
         return json.loads(out)
 
-    def issue_labels(self, n):
-        v = self.view(n, "labels")
+    def issue_labels(self, n, limit=None):
+        v = self.view(n, "labels", limit=limit)
         return None if v is None else {l["name"] for l in v.get("labels", [])}
 
     def edit_labels(self, n, add=None, remove=None, bounded=True):
@@ -505,27 +508,33 @@ class Dispatcher:
             verdict = self.check_issue(n, claimed=True) if ok else ("block", "claim write failed")
         except Exception as e:  # noqa: BLE001 - timeouts etc.
             verdict = ("block", f"claim error ({e.__class__.__name__})")
+        if verdict and verdict[0] in ("changed", "cancelled"):
+            log(f"claim of #{n} released: {verdict[1]}")
+            return self.settle(n, rec, "released" if verdict[0] == "changed" else "cancelled", None, 0)
         if verdict:
             log(f"claim of #{n} not confirmed: {verdict[1]}; restoring and aborting")
-            rec["status"] = "refused"
-            self.restore_ready(n, rec)
-            self.write_task(n, rec)
-            return 1
+            return self.abort_claim(n, rec)
         log(f"claimed #{n} run {run_id} base {base[:12]}")
         wt = c["worktree_root"] / f"issue-{n}"
-        err = self.ensure_worktree(wt, branch, base)
+        try:
+            err = self.ensure_worktree(wt, branch, base)
+            block = None if err else self.prelaunch_block(n)
+        except Exception as e:  # noqa: BLE001 - post-claim, pre-launch failures hand the issue back
+            err, block = f"unexpected {e.__class__.__name__}", None
         if err:
             log(f"worktree refused: {err}")
-            rec["status"] = "refused"
-            self.restore_ready(n, rec)
-            self.write_task(n, rec)
-            return 1
-        block = self.prelaunch_block(n)
+            return self.abort_claim(n, rec)
         if block:
             log(f"not launching #{n}: {block[1]}")
             status = {"cancelled": "cancelled", "changed": "released"}.get(block[0], "stopped")
             return self.settle(n, rec, status, None, 0)
         return self.launch(n, rec, wt)
+
+    def abort_claim(self, n, rec):
+        rec["status"] = "refused"
+        self.restore_ready(n, rec)
+        self.write_task(n, rec)
+        return 1
 
     def fresh_config_block(self, n):
         """Local checks using the config as it is on disk now. Returns (kind, msg) or None."""
@@ -535,7 +544,10 @@ class Dispatcher:
             return "block", "config unreadable"
         if not fresh["enabled"]:
             return "block", "enabled is false in the config on disk"
+        if n not in fresh["tasks"]:
+            return "block", "approval no longer present in the config on disk"
         until = fresh["active_until_dt"]
+        self.c["active_until_dt"] = until
         if until is None or until <= self.now():
             return "block", "active window ended"
         if (self.state / "DISABLED").exists():
@@ -614,8 +626,16 @@ class Dispatcher:
 
     def stop_reason(self, n, started_mono):
         c = self.c
-        if time.monotonic() - started_mono > c["max_runtime_s"]:
+        left = c["max_runtime_s"] - (time.monotonic() - started_mono)
+        if left <= 0:
             return "timeout"
+        try:
+            fresh = load_config(c["config_path"])
+        except ConfigError:
+            return "stopped"
+        if not fresh["enabled"] or n not in fresh["tasks"]:
+            return "stopped"
+        c["active_until_dt"] = fresh["active_until_dt"]  # the window on disk is authoritative
         if self.expired():
             return "expired"
         if (self.state / "DISABLED").exists():
@@ -623,13 +643,7 @@ class Dispatcher:
         if self.cancel_requested(n):
             return "cancelled"
         try:
-            fresh = load_config(c["config_path"])
-            if not fresh["enabled"]:
-                return "stopped"
-        except ConfigError:
-            return "stopped"
-        try:
-            labels = self.issue_labels(n)
+            labels = self.issue_labels(n, limit=left)
         except Expired:
             return "expired"
         if labels is not None and (c["cancel_label"] in labels or c["claimed_label"] not in labels):
@@ -637,16 +651,23 @@ class Dispatcher:
         return None
 
     def kill_group(self, proc):
+        """Terminate the worker's whole process group (also after a normal exit), SIGKILL after grace."""
+        pgid = proc.pid
         try:
-            os.killpg(proc.pid, signal.SIGTERM)
+            os.killpg(pgid, signal.SIGTERM)
         except ProcessLookupError:
+            proc.poll()
             return
+        deadline = time.monotonic() + self.c["kill_grace_s"]
+        while time.monotonic() < deadline:
+            proc.poll()  # reap the leader so an empty group can disappear
+            try:
+                os.killpg(pgid, 0)
+            except ProcessLookupError:
+                return
+            time.sleep(0.05)
         try:
-            proc.wait(timeout=self.c["kill_grace_s"])
-        except subprocess.TimeoutExpired:
-            pass
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
+            os.killpg(pgid, signal.SIGKILL)
         except ProcessLookupError:
             pass
         proc.wait()
@@ -661,74 +682,102 @@ class Dispatcher:
 
     def launch(self, n, rec, wt):
         c = self.c
-        logfile, lf = self.open_log(n, rec["attempts"])
-        prompt = self.build_prompt(n, rec["branch"], rec["base"])
-        cmd = c["claude_cmd"] + [prompt, "--model", c["model"], "--permission-mode", c["permission_mode"],
-                                 "--output-format", "text"]
+        shield = threading.Event()  # set once a stop is under way: further signals are ignored
+        old = {}
+        proc = pump = keep_awake = lf = None
+        reason = None
+        header = b""
+        logfile = None
+        exited = threading.Event()
+        exit_at = []
         t0 = time.monotonic()
-        secrets = secret_values()
-        with lf:
-            header = (f"dispatcher: cwd {wt}\ndispatcher: worker {os.path.basename(c['claude_cmd'][0])} "
-                      f"model={c['model']} permission_mode={c['permission_mode']}\n").encode()
-            lf.write(header)
-            lf.flush()
+        try:
+            if threading.current_thread() is threading.main_thread():
+                def on_signal(signum, frame):
+                    if shield.is_set():
+                        return
+                    shield.set()
+                    raise StopRequested(signum)
+                for sig in (signal.SIGTERM, signal.SIGINT):
+                    old[sig] = signal.signal(sig, on_signal)
             try:
+                logfile, lf = self.open_log(n, rec["attempts"])
+                prompt = self.build_prompt(n, rec["branch"], rec["base"])
+                cmd = c["claude_cmd"] + [prompt, "--model", c["model"], "--permission-mode",
+                                         c["permission_mode"], "--output-format", "text"]
+                secrets = secret_values()
+                header = (f"dispatcher: cwd {wt}\ndispatcher: worker "
+                          f"{os.path.basename(c['claude_cmd'][0])} model={c['model']} "
+                          f"permission_mode={c['permission_mode']}\n").encode()
+                lf.write(header)
+                lf.flush()
+                t0 = time.monotonic()
                 proc = subprocess.Popen(cmd, cwd=wt, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, env=worker_env(),
                                         start_new_session=True)
-            except OSError as e:
-                log(f"could not start claude: {e.__class__.__name__}")
-                rec["status"] = "refused"
-                self.restore_ready(n, rec)
-                self.write_task(n, rec)
-                return 1
-            pump = threading.Thread(target=pump_redacted, args=(proc.stdout, lf, secrets), daemon=True)
-            pump.start()
-            keep_awake = None
-            reason = None
-            old = {}
-            try:
-                if threading.current_thread() is threading.main_thread():
-                    def on_signal(signum, frame):
-                        raise StopRequested(signum)
-                    for sig in (signal.SIGTERM, signal.SIGINT):
-                        old[sig] = signal.signal(sig, on_signal)
-                rec.update(pid=proc.pid, log=str(logfile))
-                self.write_task(n, rec)
-                if c["caffeinate"] and sys.platform == "darwin" and shutil.which("caffeinate"):
-                    keep_awake = subprocess.Popen(["caffeinate", "-i", "-w", str(proc.pid)],
-                                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                                  stderr=subprocess.DEVNULL)
-                while True:
-                    until_rem = self.remaining()
-                    wait = min(c["poll_s"], c["max_runtime_s"] - (time.monotonic() - t0),
-                               until_rem if until_rem is not None else c["poll_s"])
-                    try:
-                        proc.wait(timeout=max(wait, 0.01))
-                        break
-                    except subprocess.TimeoutExpired:
-                        reason = self.stop_reason(n, t0)
-                        if reason:
-                            log(f"stopping #{n}: {reason}")
-                            break
-                if reason is None and time.monotonic() - t0 > c["max_runtime_s"]:
-                    reason = "timeout"
             except StopRequested:
-                log("dispatcher received a stop signal; stopping worker")
                 reason = "signal"
-            except Exception as e:  # noqa: BLE001 - never leave the worker unsupervised
-                log(f"watchdog error ({e.__class__.__name__}); stopping worker")
-                reason = "error"
+            except Exception as e:  # noqa: BLE001
+                log(f"could not start claude: {e.__class__.__name__}")
+                reason = "start_failed"
+            if proc is not None and reason is None:
+                try:
+                    pump = threading.Thread(target=pump_redacted, args=(proc.stdout, lf, secrets),
+                                            daemon=True)
+                    pump.start()
+
+                    def watch_exit():
+                        proc.wait()
+                        exit_at.append(time.monotonic())  # the worker's real exit time
+                        exited.set()
+                    threading.Thread(target=watch_exit, daemon=True).start()
+                    rec.update(pid=proc.pid, log=str(logfile))
+                    self.write_task(n, rec)
+                    if c["caffeinate"] and sys.platform == "darwin" and shutil.which("caffeinate"):
+                        keep_awake = subprocess.Popen(["caffeinate", "-i", "-w", str(proc.pid)],
+                                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                                      stderr=subprocess.DEVNULL)
+                    while not exited.is_set():
+                        until_rem = self.remaining()
+                        wait = min(c["poll_s"], c["max_runtime_s"] - (time.monotonic() - t0),
+                                   until_rem if until_rem is not None else c["poll_s"])
+                        if not exited.wait(timeout=max(wait, 0.01)):
+                            reason = self.stop_reason(n, t0)
+                            if reason:
+                                log(f"stopping #{n}: {reason}")
+                                break
+                except StopRequested:
+                    log("dispatcher received a stop signal; stopping worker")
+                    reason = "signal"
+                except Exception as e:  # noqa: BLE001 - never leave the worker unsupervised
+                    log(f"watchdog error ({e.__class__.__name__}); stopping worker")
+                    reason = "error"
+        finally:
+            shield.set()
+            try:
+                if proc is not None:
+                    self.kill_group(proc)  # always, so orphaned grandchildren cannot outlive the lock
+                if keep_awake:
+                    keep_awake.terminate()
+                if pump:
+                    pump.join(timeout=5)
+                if lf:
+                    lf.close()
             finally:
                 for sig, h in old.items():
                     signal.signal(sig, h)
-                if proc.poll() is None:
-                    self.kill_group(proc)
-                if keep_awake:
-                    keep_awake.terminate()
-                pump.join(timeout=5)
+        if proc is None:
+            rec["status"] = "stopped" if reason == "signal" else "refused"
+            self.restore_ready(n, rec)
+            self.write_task(n, rec)
+            return 1
         code = proc.returncode
-        duration = int(time.monotonic() - t0)
+        end = exit_at[0] if exit_at else time.monotonic()
+        duration = int(end - t0)
+        if reason == "timeout" and exit_at and exit_at[0] - t0 <= c["max_runtime_s"]:
+            reason = None  # it exited within the cap; never a runtime-cap failure
+        if reason is None and end - t0 > c["max_runtime_s"]:
+            reason = "timeout"
         quota = False
         if reason is None and code != 0:
             try:

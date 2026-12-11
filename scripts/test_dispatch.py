@@ -32,6 +32,13 @@ if mode == "okquota":
     print("usage limit tests passed")
 if mode == "secret":
     print("MARKER-" + os.environ.get("MY_SECRET_VALUE", "none"))
+if mode == "orphan":
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    open(os.path.join(out, "child.pid"), "w").write(str(child.pid))
+    sys.exit(0)
+if mode == "exit1":
+    time.sleep(1)
+    print("finished")
 if mode == "late":
     time.sleep(3)
 if mode == "printsecret":
@@ -619,6 +626,8 @@ class TestReview2(Base):
         self.quiet(self.dispatcher(gh).run_once)
         self.assertEqual(self.ran(), [])
         self.assertNotIn("agent:claimed", gh.issues[33]["labels"])
+        self.assertNotIn("agent:ready", gh.issues[33]["labels"])  # released, not re-queued
+        self.assertEqual(self.dispatcher(gh).read_task(33)["status"], "released")
 
     def test_body_change_right_before_launch_blocks(self):
         gh = self.gh_with(lambda g, i: i.update(body="changed"), 4)
@@ -809,6 +818,109 @@ class TestReview2(Base):
         t = (Path(__file__).resolve().parent / "agent/dispatch_prompt.md").read_text()
         self.assertIn("Never merge", t)
         self.assertIn("re-read the current PR comments and reviews", t)
+
+
+class TestReview3(Base):
+    def edit_config(self, **kw):
+        p = self.t / "config.json"
+        c = json.loads(p.read_text())
+        c.update(kw)
+        p.write_text(json.dumps(c))
+
+    def test_orphaned_grandchild_killed_after_normal_exit(self):
+        self.mode = "orphan"
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh)
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "done")
+        child = int((self.out / "child.pid").read_text())
+        time.sleep(0.2)
+        self.assertTrue(not dp.pid_alive(child) or TestRun._zombie(child))
+
+    def test_watchdog_gh_timeout_bounded_by_runtime(self):
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        self.quiet(self.dispatcher(gh, max_runtime_s=3, poll_s=0.3).run_once)
+        views = [t for a, t in gh.timeouts if a == ["issue", "view"]][4:]
+        self.assertTrue(views)
+        self.assertTrue(all(t <= 3 for t in views), views)
+
+    def test_exit_before_cap_not_runtime_failure_even_if_watchdog_slow(self):
+        self.mode = "exit1"
+        gh = FakeGh([issue(33)])
+
+        def on_view(g, i):
+            if g.views == 5:
+                time.sleep(2.5)  # the worker exits (at ~1s) while the watchdog call is slow
+        gh.on_view = on_view
+        d = self.dispatcher(gh, max_runtime_s=2, poll_s=0.4)
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "done")
+        self.assertNotIn("runtime cap", gh.comments[-1][1])
+
+    def test_signal_handlers_installed_before_spawn_and_shielded_during_kill(self):
+        import signal
+        self.mode = "sleep"
+        before = signal.getsignal(signal.SIGTERM)
+        seen = []
+        real_popen = subprocess.Popen
+
+        def popen(*a, **k):
+            if k.get("start_new_session"):
+                seen.append(signal.getsignal(signal.SIGTERM))
+            return real_popen(*a, **k)
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: signal.raise_signal(signal.SIGTERM) if g.views == 5 else None
+        d = self.dispatcher(gh)
+        real_kill = d.kill_group
+
+        def kill(proc):
+            signal.raise_signal(signal.SIGTERM)  # a second signal mid-kill must be ignored
+            signal.raise_signal(signal.SIGINT)
+            real_kill(proc)
+        d.kill_group = kill
+        with mock.patch.object(subprocess, "Popen", popen):
+            self.quiet(d.run_once)
+        self.assertTrue(seen and seen[0] is not before and callable(seen[0]))
+        self.assertEqual(d.read_task(33)["status"], "stopped")
+        self.assertEqual(signal.getsignal(signal.SIGTERM), before)
+
+    def test_exception_in_post_claim_setup_restores(self):
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh)
+
+        def boom(*a, **k):
+            raise RuntimeError("x")
+        d.ensure_worktree = boom
+        self.quiet(d.run_once)
+        self.assertEqual(self.ran(), [])
+        self.assertEqual(d.read_task(33)["status"], "refused")
+        self.assertIn("agent:ready", gh.issues[33]["labels"])
+        self.assertNotIn("agent:claimed", gh.issues[33]["labels"])
+
+    def test_watchdog_reloads_active_until_from_disk(self):
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: self.edit_config(
+            active_until=(datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()) \
+            if g.views == 5 else None
+        d = self.dispatcher(gh)
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "stopped")
+
+    def test_watchdog_requires_approval_still_in_config(self):
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: self.edit_config(tasks={}) if g.views == 5 else None
+        d = self.dispatcher(gh)
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "stopped")
+
+    def test_final_guard_requires_approval_in_config(self):
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: self.edit_config(tasks={}) if g.views == 4 else None
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(self.ran(), [])
 
 
 class TestCli(Base):

@@ -89,3 +89,11 @@ scripts/agent/dispatch_install.sh uninstall
 - Session logs: the header names only the program, model and permission mode. Worker output passes through a redacting writer that replaces the values of the dispatcher's own sensitive environment variables (length >= 8) and common token patterns (`gh[pousr]_...`, `github_pat_...`, `sk-ant-...`, `xox[abpr]-...`) with `[REDACTED]`. Residual risk: this is pattern-based and line-oriented, so unknown secret formats, or a secret split across a read boundary, can still reach the log. Logs stay 0600 in a 0700 directory.
 - `dispatch_install.sh uninstall` checks the `launchctl bootout` result; if it fails while the job is still loaded it exits non-zero and keeps the plist. The plist is rendered by `scripts/agent/render_plist.py` with XML escaping.
 - Dispatcher-run workers never merge; merging stays with the interactive lead. Before the handoff the worker re-reads PR comments and reviews and the issue comments and treats them as data.
+
+## Round-3 hardening (issue #33)
+- After any worker exit, including a normal one, the worker's whole process group is terminated (SIGTERM, then SIGKILL after the grace period), so orphaned grandchildren cannot outlive the lock.
+- The worker's exit time is recorded when it exits; the runtime cap is judged on that time, so a slow watchdog call never turns an in-time exit into a runtime-cap failure. The watchdog's `gh` timeout is min(remaining runtime, remaining window, 120 s).
+- Signal handlers are installed before the worker is spawned and stay in place (ignoring further SIGTERM/SIGINT) until the process group has been killed; the previous handlers are restored afterwards.
+- A closed or changed issue found at claim readback releases the claim without re-queuing (`released`). Exceptions in worktree setup or the final guard restore the queue labels and record `refused`.
+- The watchdog and the final guard reload `enabled` and `active_until` from disk and require the task's approval to still be in the config.
+- Known tiny race: a signal landing in the instant between `fork` and the assignment of the process handle in `Popen` cannot be cleaned up by the dispatcher.
