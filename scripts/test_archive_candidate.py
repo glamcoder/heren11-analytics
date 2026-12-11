@@ -4,6 +4,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+import unittest.mock as mock
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -20,6 +21,7 @@ GENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMIT
 
 def wmetrics(src, week="2026-W50", cutoff="2026-12-07"):
     return {"source_revision": src, "cutoff_exclusive": cutoff, "knowledge_cutoff": CUT,
+            "completed_matches": [{"id": 1}], "weekly_changes": {"a": 1},
             "teams": {TEAM: {"reconstructed_position": 3, "season": {"points": 10, "points_per_match": 2.0}}}}
 
 
@@ -35,6 +37,11 @@ class Env(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
+        self.denylist = self.tmp / "denylist.txt"
+        self.denylist.write_text("# test\nforbiddenword\n")
+        patcher = mock.patch.dict(os.environ, {ac.DENYLIST_ENV: str(self.denylist)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.origin = self.tmp / "origin.git"
         self.repo = self.tmp / "work"
         self.git(self.tmp, "init", "-q", "--bare", "-b", "main", str(self.origin))
@@ -55,7 +62,7 @@ class Env(unittest.TestCase):
         self.write_recon("verified", [])
         hist = self.repo / "data" / "analytics" / "history" / "2026-27"
         hist.mkdir(parents=True)
-        (hist / "2026-W50.json").write_text(json.dumps({"cutoff_exclusive": "2026-12-07", "teams": wmetrics("x")["teams"]}))
+        (hist / "2026-W50.json").write_text(json.dumps({"cutoff_exclusive": "2026-12-07", **{k: v for k, v in wmetrics("x").items() if k in ("teams", "completed_matches", "weekly_changes")}}))
         self.base = self.commit("main base")
         self.git(self.repo, "push", "-q", "origin", "main")
         self.git(self.repo, "fetch", "-q", "origin")
@@ -416,6 +423,39 @@ class RejectTests(Env):
         m["knowledge_cutoff"] = far
         self.check(self.week_files(metrics=m), req, "must not be in the future")
 
+    def test_weekly_deep_equality_with_snapshot(self):
+        for key, value in (("completed_matches", [{"id": 2}]), ("weekly_changes", {"a": True})):
+            with self.subTest(key):
+                m = wmetrics(self.base)
+                m[key] = value
+                res = self.validate(self.candidate(self.week_files(metrics=m), self.req()))
+                self.assertRejected(res, f"differs from the league snapshot at source_revision in: {key}")
+
+    def test_publish_requires_denylist_but_validate_only_warns(self):
+        sha = self.week_ok(mode="publish")
+        self.git(self.repo, "push", "-q", "origin", f"{sha}:refs/heads/archive/test")
+        with mock.patch.dict(os.environ, {ac.DENYLIST_ENV: str(self.tmp / "missing.txt")}):
+            res = self.validate(sha)
+            self.assertTrue(res["ok"], res)
+            self.assertTrue(any("Denylist not available" in w for w in res["warnings"]))
+            commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
+            self.assertIsNone(commit)
+            self.assertRejected(res, "privacy denylist unavailable; publication refused")
+        self.assertEqual(self.git(self.origin, "rev-parse", "main"), self.base)
+
+    def test_rejected_result_carries_no_metadata(self):
+        req = self.req()
+        req["fields"]["qa"] = {"note": "has forbiddenword inside"}
+        out = self.tmp / "out"
+        res = self.validate(self.candidate(self.week_files(), req))
+        self.assertFalse(res["ok"])
+        ac.write_result(out, res)
+        written = json.loads((out / "result.json").read_text())
+        self.assertIsNone(written["metadata"])
+        self.assertEqual(written["sha256"], {})
+        self.assertNotIn("forbiddenword", (out / "result.json").read_text())
+        self.assertFalse((out / "metadata.json").exists())
+
     def test_message_never_echoes_contents(self):
         files = self.week_files()
         files["reports/2026-27/2026-W50/metrics.json"] = '{"secret-token-123": '
@@ -424,9 +464,6 @@ class RejectTests(Env):
         self.assertNotIn("secret-token-123", json.dumps(res))
 
     def test_privacy_denylist_hit_blocks(self):
-        (self.repo / ".git" / "info" / "exclude").write_text(".private/\n")
-        (self.repo / ".private").mkdir()
-        (self.repo / ".private" / "denylist.txt").write_text("forbiddenword\n")
         files = self.week_files()
         files["reports/2026-27/2026-W50/report.md"] = "text forbiddenword here"
         res = self.validate(self.candidate(files, self.req()))
@@ -564,8 +601,7 @@ class PublishTests(Env):
         self.git(self.repo, "push", "-q", "origin", f"{sha}:refs/heads/archive/test")
         seen = []
         real = ac.temp_worktree
-        import unittest.mock as mock
-
+        
         def spy(repo, rev):
             seen.append(rev)
             return real(repo, rev)
@@ -574,13 +610,84 @@ class PublishTests(Env):
         self.assertNotIn(sha, seen)
         self.assertEqual(seen, [self.base])
 
+    def test_pr_check_runs_before_each_push_and_blocks_closed_pr(self):
+        sha = self.week_pub()
+        calls = []
+
+        def closed(candidate_sha, branch):
+            calls.append((candidate_sha, branch))
+            return False
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test", closed)
+        self.assertIsNone(commit)
+        self.assertRejected(res, "Stale candidate: the pull request")
+        self.assertEqual(calls, [(sha, "archive/test")])
+        self.assertEqual(self.git(self.origin, "rev-parse", "main"), self.base)
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test", lambda a, b: True)
+        self.assertTrue(res["ok"])
+        self.assertIsNotNone(commit)
+
+    def test_default_gh_pr_check_requires_open_main_head_and_ref(self):
+        good = {"state": "open", "base": {"ref": "main"}, "head": {"sha": "a" * 40, "ref": "archive/test"}}
+
+        def run(payload, rc=0):
+            return mock.Mock(returncode=rc, stdout=json.dumps(payload).encode())
+        check = ac.gh_pr_check("o/r", 7, "main")
+        cases = [(good, True), ({**good, "state": "closed"}, False), ({**good, "base": {"ref": "dev"}}, False),
+                 ({**good, "head": {"sha": "b" * 40, "ref": "archive/test"}}, False),
+                 ({**good, "head": {"sha": "a" * 40, "ref": "archive/other"}}, False), ({}, False)]
+        for payload, expected in cases:
+            with mock.patch.object(ac.subprocess, "run", return_value=run(payload)) as m:
+                self.assertEqual(check("a" * 40, "archive/test"), expected, payload)
+                self.assertEqual(m.call_args[0][0], ["gh", "api", "repos/o/r/pulls/7"])
+        with mock.patch.object(ac.subprocess, "run", return_value=run({}, rc=1)):
+            self.assertFalse(check("a" * 40, "archive/test"))
+
+    def test_workflow_equivalent_recovery_after_partial_publication(self):
+        sha = self.week_pub()
+        first, _ = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
+        # Pages dispatch failed; the workflow reruns: validate against the new main tip, then publish.
+        self.git(self.repo, "fetch", "-q", "origin")
+        res = self.validate(sha)
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(res["already_published"])
+        self.assertEqual(res["main_commit"], first)
+        out = self.tmp / "rerun"
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(ac.main(["validate", "--repo", str(self.repo), "--candidate-sha", sha, "--out-dir", str(out)]), 0)
+        self.assertTrue(json.loads((out / "result.json").read_text())["already_published"])
+        again, res2 = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test", lambda a, b: True)
+        self.assertEqual(again, first)
+        self.assertTrue(res2["ok"])
+        self.assertEqual(self.git(self.origin, "rev-list", "--count", f"{self.base}..main"), "1")
+        # A dry run never writes onto an already published candidate.
+        head, res3 = ac.dry_run_commit(str(self.repo), sha, "origin/main", "origin", "archive/test", "m")
+        self.assertIsNone(head)
+        self.assertTrue(res3["already_published"])
+
+    def test_different_existing_folder_is_not_reported_as_published(self):
+        sha = self.week_pub()
+        other = self.tmp / "other"
+        self.git(self.tmp, "clone", "-q", str(self.origin), str(other))
+        for rel, c in self.week_files().items():
+            p = other / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(c + "different")
+        self.git(other, "add", "-A")
+        self.git(other, "commit", "-q", "-m", "other")
+        self.git(other, "push", "-q", "origin", "main")
+        self.git(self.repo, "fetch", "-q", "origin")
+        res = self.validate(sha)
+        self.assertRejected(res, "already exists")
+        self.assertNotIn("already_published", res)
+
     def test_cli_publish_prints_commit_and_writes_result(self):
         sha = self.week_pub()
         out = self.tmp / "pub"
         buf = io.StringIO()
-        with redirect_stdout(buf):
+        with redirect_stdout(buf), mock.patch.object(ac, "gh_pr_check", lambda *a: (lambda sha, br: True)):
             rc = ac.main(["publish", "--repo", str(self.repo), "--candidate-sha", sha, "--branch", "main",
-                          "--message", "Publish archive", "--candidate-branch", "archive/test", "--out-dir", str(out)])
+                          "--message", "Publish archive", "--candidate-branch", "archive/test", "--pr", "7",
+                          "--github-repo", "o/r", "--out-dir", str(out)])
         self.assertEqual(rc, 0)
         commit = buf.getvalue().strip()
         self.assertEqual(commit, self.git(self.origin, "rev-parse", "main"))

@@ -256,6 +256,7 @@ def check_week(metrics, raw, week_path, fields, repo, line, err):
     else:
         # Every value build_site.py renders on the homepage must equal the pinned league snapshot.
         _, season, week = week_path.split("/")
+        mine = snap = None
         snap_raw = out(repo, "cat-file", "blob", f"{rev}:data/analytics/history/{season}/{week}.json")
         try:
             snap = fa._exact_json(snap_raw) if snap_raw is not None else None
@@ -269,6 +270,11 @@ def check_week(metrics, raw, week_path, fields, repo, line, err):
             same = False
         if not same:
             err("metrics.json standings do not match the league snapshot at source_revision")
+        differing = []
+        if isinstance(snap, dict) and isinstance(mine, dict):
+            differing = sorted(k for k in snap if k in mine and not fa._same(mine[k], snap[k]))
+        if differing:  # key names come from the trusted snapshot, so naming them is safe
+            err("metrics.json differs from the league snapshot at source_revision in: " + ", ".join(safe(k, 40) for k in differing))
     embedded = metrics.get("knowledge_cutoff")
     if embedded is not None:
         if not aware(embedded):
@@ -317,14 +323,30 @@ def check_match(metrics, raw, match_id, fields, repo, main_sha, line, err):
             break
 
 
-def privacy_scan(repo, items):
+DENYLIST_ENV = "ARCHIVE_PRIVACY_DENYLIST_FILE"
+
+
+def load_denylist(repo):
+    """Compiled private denylist pattern, or None. The path comes from the environment (a file under RUNNER_TEMP
+    in the publisher; never a command-line argument), else the local .private/denylist.txt."""
+    given = os.environ.get(DENYLIST_ENV)
+    dpath = Path(given) if given else Path(repo) / privacy.DEFAULT_DENYLIST
+    try:
+        return privacy.build_pattern(privacy.load_denylist(dpath)) if dpath.is_file() else None
+    except (OSError, ValueError):
+        return None
+
+
+def privacy_scan(repo, items, require_denylist=False):
     """Tripwire over (relative path, bytes) items using check_public_privacy's matching; returns (errors, warnings)."""
-    dpath = Path(repo) / privacy.DEFAULT_DENYLIST
-    deny = privacy.build_pattern(privacy.load_denylist(dpath)) if dpath.is_file() else None
+    deny = load_denylist(repo)
     health = privacy.build_pattern(privacy.HEALTH_TERMS)
     errors, warnings = [], []
     if deny is None:
-        warnings.append("Denylist not available here; the denylist tripwire was skipped")
+        if require_denylist:
+            errors.append("privacy denylist unavailable; publication refused")
+        else:
+            warnings.append("Denylist not available here; the denylist tripwire was skipped")
     for rel, data in items:
         if deny and deny.search(privacy.norm(rel)):
             errors.append("Privacy tripwire: denylist term in a path")
@@ -351,7 +373,7 @@ def temp_worktree(repo, rev):
         sh(repo, "worktree", "prune")
 
 
-def materialize(repo, main_sha, archive, kind, blobs, fields, res, commit_fn):
+def materialize(repo, main_sha, archive, kind, blobs, fields, res, commit_fn, require_denylist=False):
     """Finalize on a throwaway checkout of main; fills res (metadata, sha256, errors); runs commit_fn when clean."""
     err = res["errors"].append
     with temp_worktree(repo, main_sha) as (wt, tmp):
@@ -366,8 +388,6 @@ def materialize(repo, main_sha, archive, kind, blobs, fields, res, commit_fn):
             err("The finalizer rejected the archive")
             return
         metadata = (folder / "metadata.json").read_text(encoding="utf-8")
-        res["metadata"] = metadata
-        res["sha256"] = json.loads(metadata)["sha256"]
         site = tmp / "_site"
         try:
             with contextlib.redirect_stdout(io.StringIO()):
@@ -381,15 +401,19 @@ def materialize(repo, main_sha, archive, kind, blobs, fields, res, commit_fn):
             err("The site build did not list the archive as verified")
             return
         perr, pwarn = privacy_scan(repo, [(f"{archive}/{n}", blobs[n]) for n in FILES]
-                                   + [(f"{archive}/metadata.json", metadata.encode("utf-8"))])
+                                   + [(f"{archive}/metadata.json", metadata.encode("utf-8"))], require_denylist)
         res["warnings"].extend(pwarn)
         for e in perr:
             err(e)
-        if not res["errors"] and commit_fn:
+        if res["errors"]:
+            return  # a rejected result never carries metadata or other content-derived text
+        res["metadata"] = metadata
+        res["sha256"] = json.loads(metadata)["sha256"]
+        if commit_fn:
             commit_fn(wt, res)
 
 
-def validate(repo, candidate_sha, main_ref, commit_fn=None):
+def validate(repo, candidate_sha, main_ref, commit_fn=None, require_denylist=False):
     res = {"ok": False, "errors": [], "warnings": [], "archive": None, "kind": None, "candidate_sha": candidate_sha,
            "base_revision": None, "main_sha": None, "mode": None, "metadata": None, "sha256": {}}
     err = res["errors"].append
@@ -408,6 +432,11 @@ def validate(repo, candidate_sha, main_ref, commit_fn=None):
         return res
     archive, base, fields = req["archive"], req["base_revision"], req["fields"]
     res.update(archive=archive, kind=kind, base_revision=base)
+    done = existing_publication(repo, candidate_sha, main_sha)
+    if done:  # recovery after a partial publication: main already holds exactly this archive
+        res.update(done[1])
+        res.update(already_published=True, main_commit=done[0])
+        return res
     line = mainline(repo, main_sha)
     if base not in line:
         err("base_revision is not on the main branch history")
@@ -451,7 +480,7 @@ def validate(repo, candidate_sha, main_ref, commit_fn=None):
             check_match(metrics, blobs["metrics.json"], Path(archive).name, fields, repo, main_sha, line, err)
     if res["errors"]:
         return res
-    materialize(repo, main_sha, archive, kind, blobs, fields, res, commit_fn)
+    materialize(repo, main_sha, archive, kind, blobs, fields, res, commit_fn, require_denylist)
     res["ok"] = not res["errors"]
     return res
 
@@ -536,13 +565,28 @@ def existing_publication(repo, candidate_sha, tip):
     return commits[-1], res
 
 
-def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message, candidate_branch):
+def gh_pr_check(github_repo, pr, base):
+    """Default PR authorization check: returns f(candidate_sha, candidate_branch) -> bool using `gh api`."""
+    def check(candidate_sha, candidate_branch):
+        r = subprocess.run(["gh", "api", f"repos/{github_repo}/pulls/{pr}"], capture_output=True)
+        if r.returncode != 0:
+            return False
+        try:
+            data = json.loads(r.stdout)
+            return (data["state"] == "open" and data["base"]["ref"] == base and data["head"]["sha"] == candidate_sha
+                    and data["head"]["ref"] == candidate_branch)
+        except (ValueError, KeyError, TypeError):
+            return False
+    return check
+
+
+def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message, candidate_branch, pr_check=None):
     """Returns (main commit sha, result); (None, result) when the candidate is rejected."""
     tip = fetch_tip(repo, remote, branch)
     done = existing_publication(repo, candidate_sha, tip)
     if done:
         return done
-    first = validate(repo, candidate_sha, main_ref)
+    first = validate(repo, candidate_sha, main_ref, require_denylist=True)
     if not first["ok"]:
         return None, first
     for _ in range(max_attempts):
@@ -559,13 +603,16 @@ def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message
             for n in FILES:  # the committed bytes must be exactly the validated candidate bytes
                 if out(wt, "cat-file", "blob", f"HEAD:{folder}/{n}") != out(repo, "cat-file", "blob", f"{res['candidate_sha']}:{folder}/{n}"):
                     raise Internal("committed bytes differ from the candidate")
+            if pr_check is not None and not pr_check(candidate_sha, candidate_branch):
+                res["errors"].append("Stale candidate: the pull request is closed, retargeted or no longer at the validated commit")
+                return
             if branch_head(repo, remote, candidate_branch) != candidate_sha:
                 res["errors"].append("Stale candidate: the candidate branch no longer points at the validated commit")
                 return
             if sh(wt, "push", "--quiet", remote, f"HEAD:refs/heads/{branch}").returncode == 0:
                 pushed["commit"] = head
 
-        res = validate(repo, candidate_sha, tip, commit_fn)
+        res = validate(repo, candidate_sha, tip, commit_fn, require_denylist=True)
         if not res["ok"]:
             return None, res
         if "commit" in pushed:
@@ -576,7 +623,7 @@ def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message
 def dry_run_commit(repo, candidate_sha, main_ref, remote, branch, message):
     """Add only metadata.json on top of the candidate using plumbing; the candidate tree is never checked out."""
     res = validate(repo, candidate_sha, main_ref)
-    if not res["ok"]:
+    if not res["ok"] or res.get("already_published"):
         return None, res
     path = f"{res['archive']}/metadata.json"
     with tempfile.TemporaryDirectory(prefix="archive-index-") as d:
@@ -607,6 +654,12 @@ def ref_arg(value, label):
     return value
 
 
+def repo_slug(value):
+    if not re.fullmatch(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", value):
+        raise argparse.ArgumentTypeError("invalid github repo")
+    return value
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -623,6 +676,8 @@ def main(argv=None):
         if name == "publish":
             p.add_argument("--max-attempts", type=int, default=3)
             p.add_argument("--candidate-branch", required=True, type=lambda v: ref_arg(v, "candidate branch"))
+            p.add_argument("--pr", required=True, type=int)
+            p.add_argument("--github-repo", required=True, type=repo_slug)
     args = ap.parse_args(argv)
     try:
         commit = None
@@ -630,7 +685,8 @@ def main(argv=None):
             res = validate(args.repo, args.candidate_sha, args.main_ref)
         elif args.cmd == "publish":
             commit, res = publish(args.repo, args.candidate_sha, args.main_ref, args.remote, args.branch,
-                                  max(1, args.max_attempts), args.message, args.candidate_branch)
+                                  max(1, args.max_attempts), args.message, args.candidate_branch,
+                                  gh_pr_check(args.github_repo, args.pr, args.branch))
         else:
             if not args.branch.startswith("archive/"):
                 raise Internal("dry-run-commit only writes to archive/ branches")
