@@ -237,7 +237,7 @@
  "match_insights": {
   "2017335": {
    "analytical_eligibility": {
-    "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated.",
+    "reason": false,
     "score_flow": true,
     "season_rate_aggregation": false,
     "technical_observations": false
@@ -739,7 +739,7 @@
   },
   "2017464": {
    "analytical_eligibility": {
-    "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict",
+    "reason": false,
     "score_flow": true,
     "season_rate_aggregation": false,
     "technical_observations": true
@@ -924,7 +924,7 @@
   },
   "2017479": {
    "analytical_eligibility": {
-    "reason": "Legacy contract; observed rates only, subject to coverage limitations",
+    "reason": false,
     "score_flow": true,
     "season_rate_aggregation": true,
     "technical_observations": true
@@ -1568,7 +1568,7 @@
   },
   "2017651": {
    "analytical_eligibility": {
-    "reason": "Legacy contract; observed rates only, subject to coverage limitations",
+    "reason": false,
     "score_flow": true,
     "season_rate_aggregation": true,
     "technical_observations": true
@@ -2298,7 +2298,7 @@
  "tools": [
   {
    "path": "scripts/authoring_bundle.py",
-   "sha256": "0178fd109387463205a68d730d8abc96984b9399e9b8e3caf400880810e65bd5"
+   "sha256": "42c9b72c560c374f96b382a7a4dfea52fe0bba1ed15051c4a78ace8f394359e7"
   },
   {
    "path": "scripts/recording_aggregate.py",
