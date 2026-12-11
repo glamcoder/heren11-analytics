@@ -8,24 +8,24 @@
 |---|---|---|
 | Escaping and text | `esc`, `md_inline`, `md_from_html` | `esc` escapes any value for HTML; `md_inline` converts the small inline subset (`a`, `b`, `i`, `br`) to Markdown. |
 | Formatting | `pct`, `frac`, `ratio_txt`, `rate` | Zero attempts give an em dash (`pct`), no percentage (`frac`) or `None` (`rate`). |
-| Charts | `flow_chart` | Score-flow SVG with scrubber. Gaps are drawn as hatched bands, never bridged. Team labels are arguments (`home_label`, `away_label`). |
-| Rows | `bar_rows`, `stack_row`, `phase_legend` | HTML bars, stacked phase rows and legend. |
-| Document | `Doc`, `CSS`, `JS` | `Doc` collects blocks (`hero`, `section`, `p`, `kpis`, `cards`, `callout`, `table`, `figure`, `ol`, `ul`, `details`) and renders both a self-contained HTML page and the equivalent Markdown. |
+| Charts | `flow_chart`, `flow_chart_md`, `add_flow_chart`, `phase_tag` | Score-flow SVG with scrubber. Lines are drawn only inside contiguous observed segments; leading, middle and trailing gaps (declared or derived from missing rallies) are hatched and never bridged. Axes cover every plotted point (rallies, highlights, checkpoints, official end). Reviewed rallies show phase confidence ("low confidence"), and unknown phases stay unknown. All text (title, sub, caption, labels) is escaped inside the chart. Text is at least 12 px and the SVG keeps a 680 px minimum width so it scrolls instead of shrinking. `flow_chart_md` gives the Markdown equivalent (rally table, gaps, checkpoints, official end). |
+| Rows | `bar_rows`, `stack_row`, `phase_legend`, `bar_rows_md`, `stack_row_md` | HTML bars, stacked phase rows and legend, with Markdown equivalents. |
+| Document | `Doc`, `CSS`, `JS` | `Doc` collects blocks (`hero`, `section`, `p`, `kpis`, `cards`, `callout`, `table`, `figure`, `bars`, `stack`, `ol`, `ul`, `details`) and renders both a self-contained HTML page and the equivalent Markdown. |
 
-Output is a single self-contained page: inline CSS, JS and SVG, no external fetches, and the `hs11-layout` responsive marker required by [the style guide](report-style-guide.md). Methods that take HTML strings trust their input; pass untrusted text through `esc()` first.
+Output is a single self-contained page: inline CSS, JS and SVG, no external fetches, and the `hs11-layout` responsive marker required by [the style guide](report-style-guide.md). `Doc` methods that take HTML strings trust their input; pass untrusted text through `esc()` first. `flow_chart` takes plain text and escapes it itself, so do not pre-escape. `Doc.add(html, md)` requires a Markdown part (`""` only for decorative markup), so HTML and Markdown keep analytical parity. Section ids must be HTML-id-safe and unique; the nav is placed before the first `Doc.section`, regardless of any custom markup.
 
 ## Use
 
 ```python
 import sys
 sys.path.insert(0, "scripts")
-from report_kit import Doc, flow_chart, bar_rows
+from report_kit import Doc, add_flow_chart
 
 doc = Doc("Report title")
 doc.hero("Eyebrow", "Heading", "Lede")
 doc.section("flow", "1 · Flow", "Score flow")
-doc.add(flow_chart("set1", set_obj, "Away", home_label="Home", title="Set 1"))
-doc.add(bar_rows([("Home", 0.6, "60%", "")]))
+add_flow_chart(doc, "set1", set_obj, "Away", home_label="Home", title="Set 1")  # HTML and Markdown together
+doc.bars([("Home", 0.6, "60%", "")])
 html, md = doc.render(), doc.markdown()
 ```
 

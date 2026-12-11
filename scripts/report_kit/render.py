@@ -65,7 +65,7 @@ figcaption{font-size:14.5px;color:var(--muted);line-height:1.45;margin-top:6px}
 figure .ftitle{font-weight:750;font-size:16px;color:var(--navy);margin:0 0 2px}
 figure .fsub{font-size:14px;color:var(--muted);margin:0 0 8px}
 svg{display:block;width:100%;height:auto;max-width:100%}
-.flow-svg text{font-family:inherit}.chartscroll{overflow-x:auto;overscroll-behavior-inline:contain}@media (max-width:640px){.chartscroll .flow-svg{min-width:600px}.chartscroll{margin:0 -6px;padding-bottom:6px}}
+.flow-svg text{font-family:inherit}.chartscroll{overflow-x:auto;overscroll-behavior-inline:contain}.chartscroll .flow-svg{min-width:680px}@media (max-width:640px){.chartscroll{margin:0 -6px;padding-bottom:6px}}
 .scrub{display:flex;align-items:center;gap:10px;margin-top:6px}
 .scrub input{flex:1;min-width:0;min-height:44px;accent-color:var(--blue)}
 .scrub button{min-width:44px;min-height:44px;border:1px solid #b7c5d4;border-radius:10px;background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
@@ -184,6 +184,19 @@ def bar_rows(rows, maxv=1.0, ref=None):
     return "".join(out)
 
 
+def bar_rows_md(rows, ref=None):
+    """Markdown equivalent of bar_rows: label and value text per row (labels/text are inline HTML)."""
+    out = [f"- {md_inline(label)}: {md_inline(text)}" for label, _val, text, _cls in rows]
+    if ref is not None:
+        out.append(f"- Reference line at {ref}")
+    return "\n".join(out) + "\n"
+
+
+def stack_row_md(label, parts, note=""):
+    segs = ", ".join(f"{PHASE_LABEL[k]} {n}" for k, n in parts if n) or "no rallies"
+    return f"- {md_inline(label)}: {segs}" + (f" ({md_inline(note)})" if note else "") + "\n"
+
+
 def stack_row(label, parts, note=""):
     tot = sum(n for _, n in parts) or 1
     segs = []
@@ -204,19 +217,40 @@ class Doc:
     def __init__(self, title):
         self.title = title
         self.h, self.m, self.toc = [], [], []
+        self._first_section = None
+        self._ids = set()
 
-    def add(self, html_part, md_part=None):
+    def add(self, html_part, md_part):
+        """Add a raw block. md_part is required so HTML and Markdown keep analytical parity;
+        pass "" only for purely decorative markup."""
+        if not isinstance(md_part, str):
+            raise TypeError("Doc.add needs a Markdown equivalent (md_part); pass '' only for decorative markup")
         self.h.append(html_part)
-        if md_part is not None:
-            self.m.append(md_part)
+        self.m.append(md_part)
+
+    def bars(self, rows, maxv=1.0, ref=None):
+        """Bar rows with a Markdown list of the same labels and values."""
+        self.add(bar_rows(rows, maxv, ref), bar_rows_md(rows, ref))
+
+    def stack(self, label, parts, note=""):
+        """Stacked phase row with its counts in Markdown."""
+        self.add(stack_row(label, parts, note), stack_row_md(label, parts, note))
 
     def hero(self, eyebrow, title, lede, extra_html="", extra_md=""):
         self.add(f'<header class="hero"><p class="eyebrow">{eyebrow}</p><h1>{title}</h1>{extra_html}<p class="lede">{lede}</p></header>',
                  f"# {md_inline(title)}\n\n_{md_inline(eyebrow)}_\n\n{extra_md}{md_inline(lede)}\n")
 
     def section(self, sid, eyebrow, title, kicker="", flow=False, keep=False):
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", sid or ""):
+            raise ValueError(f"section id must be HTML-id-safe, got {sid!r}")
+        if sid in self._ids:
+            raise ValueError(f"duplicate section id {sid!r}")
+        self._ids.add(sid)
+        opening = "</section>" if self._first_section is not None else ""
+        if self._first_section is None:
+            self._first_section = len(self.h)
         self.toc.append((sid, eyebrow.split("·", 1)[-1].strip() if "·" in eyebrow else title))
-        self.add(f'</section><section class="part{" flow" if flow else ""}{" keep" if keep else ""}" id="{sid}" aria-labelledby="{sid}-h"><p class="eyebrow">{eyebrow}</p><h2 id="{sid}-h">{title}</h2>' + (f'<p class="kicker">{kicker}</p>' if kicker else ""),
+        self.add(opening + f'<section class="part{" flow" if flow else ""}{" keep" if keep else ""}" id="{sid}" aria-labelledby="{sid}-h"><p class="eyebrow">{eyebrow}</p><h2 id="{sid}-h">{title}</h2>' + (f'<p class="kicker">{kicker}</p>' if kicker else ""),
                  f"\n## {md_inline(title)}\n\n" + (f"_{md_inline(kicker)}_\n" if kicker else ""))
 
     def p(self, text, cls=None):
@@ -282,14 +316,12 @@ class Doc:
     def render(self, meta_lines_html=""):
         """Full self-contained HTML page. meta_lines_html (trusted HTML) goes after the body, e.g. a footer."""
         toc = '<nav class="toc noprint" aria-label="Sections">' + "".join(f'<a href="#{i}">{esc(md_inline(t))}</a>' for i, t in self.toc) + "</nav>"
-        body = "".join(self.h)
-        i = body.find("<section")
-        if i < 0:
-            body = toc + body
+        # the nav goes right before the first Doc.section(); custom raw markup (even a raw <section>) cannot shift it
+        k = self._first_section
+        if k is None:
+            body = toc + "".join(self.h)
         else:
-            # section() opens with a closing tag for the previous section; drop the leading one
-            head = body[:i].replace("</section>", "", 1)
-            body = head + toc + body[i:] + "</section>"
+            body = "".join(self.h[:k]) + toc + "".join(self.h[k:]) + "</section>"
         return ('<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
                 '<meta name="robots" content="noindex,nofollow"><meta name="hs11-layout" content="responsive">'
                 f"<title>{esc(self.title)}</title><style>{CSS}</style></head>"
