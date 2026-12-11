@@ -866,7 +866,14 @@ class Dispatcher:
                 if pump:
                     pump.join(timeout=5)
                 if lf:
-                    lf.close()
+                    try:
+                        lf.close()
+                    except OSError as e:  # a log close failure must not skip settlement
+                        log(f"log close failed ({e.__class__.__name__})")
+            except Exception as e:  # noqa: BLE001 - cleanup errors never skip settlement or handler restore
+                log(f"cleanup error ({e.__class__.__name__}); settling anyway")
+                if proc is not None:
+                    _killpg_quiet(proc.pid)
             finally:
                 if box.get("timer"):
                     box["timer"].cancel()
@@ -900,6 +907,8 @@ class Dispatcher:
                 quota = bool(QUOTA_RE.search(data.decode(errors="replace")))
             except OSError:
                 pass
+        if box["stop"]:  # a stop signal that arrived during classification still wins
+            reason, quota = "signal", False
         if quota:
             status = "quota_backoff"
         elif reason == "cancelled":
