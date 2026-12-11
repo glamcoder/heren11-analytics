@@ -18,6 +18,7 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Report quality and layout | `docs/authoring-rule-map.md`, `docs/report-depth-standard.md`, `docs/report-style-guide.md`, `docs/report-kit.md` |
 | Website | `scripts/build_site.py`, `site/` |
 | Reconciliation, readiness | `docs/reconciliation.md`, `docs/data-freshness.md` |
+| Remote archive finalization (PR candidates) | `docs/remote-archive-finalization.md`, `scripts/archive_candidate.py` |
 | Privacy | `docs/public-data-policy.md`, `scripts/check_public_privacy.py` |
 | Independent review | `docs/codex-review.md`, `scripts/agent/codex_review.py` |
 

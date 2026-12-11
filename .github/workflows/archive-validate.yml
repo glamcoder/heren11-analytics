@@ -1,0 +1,38 @@
+name: Validate archive candidate
+# Stage 1 of remote archive finalization (docs/remote-archive-finalization.md). Read-only: no secrets, no writes.
+# The trusted validator runs from main; the candidate commit is fetched and read only as data.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: startsWith(github.head_ref, 'archive/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the candidate commit as data
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pull/candidate"
+      - name: Validate with trusted code from main
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -o pipefail
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [ "$(git rev-parse refs/remotes/pull/candidate)" = "$HEAD_SHA" ]
+          python3 scripts/archive_candidate.py validate --candidate-sha "$HEAD_SHA" --main-ref origin/main --out-dir out > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archive-validation
+          path: out
+          if-no-files-found: ignore

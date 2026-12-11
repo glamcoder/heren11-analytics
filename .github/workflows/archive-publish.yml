@@ -1,0 +1,140 @@
+name: Publish archive candidate
+# Stage 2 of remote archive finalization (docs/remote-archive-finalization.md).
+# Runs from the default branch via workflow_run. It never checks out or executes candidate code and never
+# uses pull_request_target; the candidate is read as git data by scripts/archive_candidate.py.
+on:
+  workflow_run:
+    workflows: ["Validate archive candidate"]
+    types: [completed]
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+concurrency:
+  group: archive-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'archive/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      ARCHIVE_PUBLISH: ${{ vars.ARCHIVE_PUBLISH }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Resolve and check the pull request
+        id: pr
+        run: |
+          set -euo pipefail
+          [[ "$HEAD_BRANCH" =~ ^archive/[A-Za-z0-9._/-]+$ ]] && [[ "$HEAD_BRANCH" != *..* ]]
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$REPO/pulls?state=open&base=main&head=$OWNER:$HEAD_BRANCH" > prs.json
+          [ "$(jq length prs.json)" = "1" ] || { echo "No single open pull request for this branch"; exit 1; }
+          pr=$(jq -r '.[0].number' prs.json)
+          [[ "$pr" =~ ^[0-9]+$ ]]
+          ok=$(jq -r --arg repo "$REPO" --arg owner "$OWNER" \
+            '.[0] | (.state == "open" and .base.ref == "main" and .head.repo.full_name == $repo and .user.login == $owner)' prs.json)
+          current=$(jq -r '.[0].head.sha' prs.json)
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+          if [ "$ok" != "true" ]; then
+            gh pr comment "$pr" --body "Archive finalization refused: the pull request is not an owner-authored same-repository pull request to main."
+            exit 1
+          fi
+          if [ "$current" != "$HEAD_SHA" ]; then
+            gh pr comment "$pr" --body "Stale candidate: the branch moved after this validation run. A newer run will handle the current head."
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Fetch the candidate commit as data
+        if: steps.pr.outputs.stale != 'true'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "+refs/heads/${HEAD_BRANCH}:refs/remotes/origin/${HEAD_BRANCH}"
+          [ "$(git rev-parse "refs/remotes/origin/${HEAD_BRANCH}")" = "$HEAD_SHA" ]
+      - name: Re-validate with trusted code
+        id: validate
+        if: steps.pr.outputs.stale != 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          set -uo pipefail
+          rc=0
+          python3 scripts/archive_candidate.py validate --candidate-sha "$HEAD_SHA" --main-ref origin/main --out-dir out > /dev/null || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "mode=$(jq -r .mode out/result.json)" >> "$GITHUB_OUTPUT"
+            echo "archive=$(jq -r .archive out/result.json)" >> "$GITHUB_OUTPUT"
+            echo "kind=$(jq -r .kind out/result.json)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "Archive candidate \`${HEAD_SHA:0:12}\` was rejected:"
+            if [ -f out/result.json ]; then jq -r '.errors[] | "- " + .' out/result.json; else echo "- internal error"; fi
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md
+          exit 1
+      - name: Dry run, commit the computed metadata to the candidate branch
+        if: steps.pr.outputs.stale != 'true' && (steps.validate.outputs.mode != 'publish' || env.ARCHIVE_PUBLISH != 'true')
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          ARCHIVE: ${{ steps.validate.outputs.archive }}
+          MODE: ${{ steps.validate.outputs.mode }}
+        run: |
+          set -euo pipefail
+          python3 scripts/archive_candidate.py dry-run-commit --candidate-sha "$HEAD_SHA" --main-ref origin/main \
+            --remote origin --branch "$HEAD_BRANCH" --message "Computed archive metadata (dry run)" --out-dir out-dry > /dev/null
+          {
+            echo "Dry run for \`${HEAD_SHA:0:12}\`: validation passed, nothing was published."
+            echo
+            echo "Computed \`${ARCHIVE}/metadata.json\` is committed to this branch. Read it from there."
+            echo "To publish, replace this commit with one whose tree has no metadata.json and whose archive-request.json says mode publish."
+            echo
+            echo "SHA-256:"
+            jq -r '.sha256 | to_entries[] | "- " + .key + ": `" + .value + "`"' out-dry/result.json
+            if [ "$(jq '.warnings | length' out-dry/result.json)" != "0" ]; then
+              echo; echo "Warnings:"; jq -r '.warnings[] | "- " + .' out-dry/result.json
+            fi
+            if [ "$MODE" = "publish" ]; then
+              echo; echo "Publication is disabled (repository variable ARCHIVE_PUBLISH is not true)."
+            fi
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md
+      - name: Publish to main
+        id: publish
+        if: steps.pr.outputs.stale != 'true' && steps.validate.outputs.mode == 'publish' && env.ARCHIVE_PUBLISH == 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          ARCHIVE: ${{ steps.validate.outputs.archive }}
+          KIND: ${{ steps.validate.outputs.kind }}
+        run: |
+          set -euo pipefail
+          commit=$(python3 scripts/archive_candidate.py publish --candidate-sha "$HEAD_SHA" --main-ref origin/main \
+            --remote origin --branch main --max-attempts 3 --message "Publish archive ${ARCHIVE}" --out-dir out-pub | tail -n 1)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          # Pushes made with GITHUB_TOKEN do not trigger workflows; dispatch the Pages build explicitly.
+          gh workflow run pages.yml --ref main
+          IFS=/ read -r _ season id <<< "$ARCHIVE"
+          if [ "$KIND" = week ]; then url="https://h11.glamcoder.org/reports/${season}/${id}/report.html"
+          else url="https://h11.glamcoder.org/matches/${season}/${id}/report.html"; fi
+          {
+            echo "Published \`${ARCHIVE}\` to main in commit \`${commit}\`."
+            echo
+            echo "SHA-256:"
+            jq -r '.sha256 | to_entries[] | "- " + .key + ": `" + .value + "`"' out-pub/result.json
+            echo
+            echo "Page (live after the Pages build finishes): ${url}"
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md
+          gh pr close "$PR" --delete-branch
