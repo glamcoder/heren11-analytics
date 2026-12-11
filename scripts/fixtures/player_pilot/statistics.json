@@ -1,0 +1,1010 @@
+{
+  "action_sha256": "a24c1a9f260616275b44bbfc3237cf09980ef425af3fd114b1ebe280e58c45f0",
+  "coverage": {
+    "logged_rallies": 7,
+    "missing_rallies": 70,
+    "official_rallies": 77,
+    "replay_windows": 1,
+    "review": {
+      "complete": 5,
+      "not_reviewed": 1,
+      "partial": 1
+    },
+    "verified_lineups": 5
+  },
+  "match_id": "999999999",
+  "participants_complete": false,
+  "performance_allowed": true,
+  "players": [
+    {
+      "number": 91,
+      "on_court": {
+        "points_against": 2,
+        "points_for": 3,
+        "rallies": 5,
+        "receive": 1,
+        "receive_lost": 0,
+        "receive_won": 1,
+        "serve": 4,
+        "serve_lost": 2,
+        "serve_won": 2,
+        "unknown_serving": 0,
+        "unknown_serving_lost": 0,
+        "unknown_serving_won": 0
+      },
+      "skills": {
+        "attack": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "block": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "dig": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "reception": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "serve": {
+          "classified_attempts": 4,
+          "confidence": {
+            "high": 4
+          },
+          "context": {
+            "target_zones": {
+              "5": 1,
+              "unknown": 3
+            }
+          },
+          "eligible_attempts": 4,
+          "observed_attempts": 4,
+          "outcomes": {
+            "ace": 1,
+            "error": 1,
+            "in_play": 2
+          },
+          "rates": {
+            "ace": {
+              "denominator": 4,
+              "numerator": 1,
+              "rate": 0.25
+            },
+            "error": {
+              "denominator": 4,
+              "numerator": 1,
+              "rate": 0.25
+            },
+            "in_play": {
+              "denominator": 4,
+              "numerator": 2,
+              "rate": 0.5
+            }
+          },
+          "unknown_outcome": 0
+        },
+        "set": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        }
+      }
+    },
+    {
+      "number": 92,
+      "on_court": {
+        "points_against": 2,
+        "points_for": 3,
+        "rallies": 5,
+        "receive": 1,
+        "receive_lost": 0,
+        "receive_won": 1,
+        "serve": 4,
+        "serve_lost": 2,
+        "serve_won": 2,
+        "unknown_serving": 0,
+        "unknown_serving_lost": 0,
+        "unknown_serving_won": 0
+      },
+      "skills": {
+        "attack": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "block": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "dig": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "reception": {
+          "classified_attempts": 1,
+          "confidence": {
+            "high": 1
+          },
+          "context": null,
+          "eligible_attempts": 1,
+          "observed_attempts": 1,
+          "outcomes": {
+            "difficult": 0,
+            "error": 0,
+            "positive": 1
+          },
+          "rates": {
+            "difficult": {
+              "denominator": 1,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "error": {
+              "denominator": 1,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "positive": {
+              "denominator": 1,
+              "numerator": 1,
+              "rate": 1.0
+            }
+          },
+          "unknown_outcome": 0
+        },
+        "serve": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "set": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        }
+      }
+    },
+    {
+      "number": 93,
+      "on_court": {
+        "points_against": 2,
+        "points_for": 3,
+        "rallies": 5,
+        "receive": 1,
+        "receive_lost": 0,
+        "receive_won": 1,
+        "serve": 4,
+        "serve_lost": 2,
+        "serve_won": 2,
+        "unknown_serving": 0,
+        "unknown_serving_lost": 0,
+        "unknown_serving_won": 0
+      },
+      "skills": {
+        "attack": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "block": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "dig": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "reception": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "serve": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "set": {
+          "classified_attempts": 2,
+          "confidence": {
+            "high": 2
+          },
+          "context": {
+            "destination_counts": {
+              "94": 1,
+              "unknown": 1
+            }
+          },
+          "eligible_attempts": 2,
+          "observed_attempts": 2,
+          "outcomes": {
+            "error": 0,
+            "limited": 1,
+            "playable": 1
+          },
+          "rates": {
+            "error": {
+              "denominator": 2,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "limited": {
+              "denominator": 2,
+              "numerator": 1,
+              "rate": 0.5
+            },
+            "playable": {
+              "denominator": 2,
+              "numerator": 1,
+              "rate": 0.5
+            }
+          },
+          "unknown_outcome": 0
+        }
+      }
+    },
+    {
+      "number": 94,
+      "on_court": {
+        "points_against": 2,
+        "points_for": 3,
+        "rallies": 5,
+        "receive": 1,
+        "receive_lost": 0,
+        "receive_won": 1,
+        "serve": 4,
+        "serve_lost": 2,
+        "serve_won": 2,
+        "unknown_serving": 0,
+        "unknown_serving_lost": 0,
+        "unknown_serving_won": 0
+      },
+      "skills": {
+        "attack": {
+          "classified_attempts": 3,
+          "confidence": {
+            "high": 3
+          },
+          "context": {
+            "by_phase": {
+              "first": {
+                "kill": 1
+              },
+              "transition": {
+                "kill": 1
+              },
+              "unknown": {
+                "blocked_terminal": 1
+              }
+            },
+            "target_zones": {
+              "unknown": 3
+            }
+          },
+          "eligible_attempts": 3,
+          "observed_attempts": 3,
+          "outcomes": {
+            "blocked_terminal": 1,
+            "continued": 0,
+            "error": 0,
+            "kill": 2
+          },
+          "rates": {
+            "blocked_terminal": {
+              "denominator": 3,
+              "numerator": 1,
+              "rate": 0.3333333333333333
+            },
+            "continued": {
+              "denominator": 3,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "efficiency": {
+              "denominator": 3,
+              "numerator": 1,
+              "rate": 0.3333333333333333
+            },
+            "error": {
+              "denominator": 3,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "kill": {
+              "denominator": 3,
+              "numerator": 2,
+              "rate": 0.6666666666666666
+            },
+            "terminal_errors": {
+              "denominator": 3,
+              "numerator": 1,
+              "rate": 0.3333333333333333
+            }
+          },
+          "unknown_outcome": 0
+        },
+        "block": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "dig": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "reception": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "serve": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "set": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        }
+      }
+    },
+    {
+      "number": 95,
+      "on_court": {
+        "points_against": 2,
+        "points_for": 3,
+        "rallies": 5,
+        "receive": 1,
+        "receive_lost": 0,
+        "receive_won": 1,
+        "serve": 4,
+        "serve_lost": 2,
+        "serve_won": 2,
+        "unknown_serving": 0,
+        "unknown_serving_lost": 0,
+        "unknown_serving_won": 0
+      },
+      "skills": {
+        "attack": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "block": {
+          "classified_attempts": 1,
+          "confidence": {
+            "high": 1
+          },
+          "context": null,
+          "eligible_attempts": 1,
+          "observed_attempts": 1,
+          "outcomes": {
+            "error": 0,
+            "no_touch": 0,
+            "point": 0,
+            "touch": 1
+          },
+          "rates": {
+            "error": {
+              "denominator": 1,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "no_touch": {
+              "denominator": 1,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "point": {
+              "denominator": 1,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "touch": {
+              "denominator": 1,
+              "numerator": 1,
+              "rate": 1.0
+            }
+          },
+          "unknown_outcome": 0
+        },
+        "dig": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "reception": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "serve": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "set": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        }
+      }
+    },
+    {
+      "number": 96,
+      "on_court": {
+        "points_against": 2,
+        "points_for": 3,
+        "rallies": 5,
+        "receive": 1,
+        "receive_lost": 0,
+        "receive_won": 1,
+        "serve": 4,
+        "serve_lost": 2,
+        "serve_won": 2,
+        "unknown_serving": 0,
+        "unknown_serving_lost": 0,
+        "unknown_serving_won": 0
+      },
+      "skills": {
+        "attack": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "block": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "dig": {
+          "classified_attempts": 1,
+          "confidence": {
+            "high": 2
+          },
+          "context": null,
+          "eligible_attempts": 1,
+          "observed_attempts": 2,
+          "outcomes": {
+            "controlled": 1,
+            "error": 0
+          },
+          "rates": {
+            "controlled": {
+              "denominator": 1,
+              "numerator": 1,
+              "rate": 1.0
+            },
+            "error": {
+              "denominator": 1,
+              "numerator": 0,
+              "rate": 0.0
+            }
+          },
+          "unknown_outcome": 1
+        },
+        "reception": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "serve": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "set": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        }
+      }
+    },
+    {
+      "number": 97,
+      "on_court": null,
+      "skills": {
+        "attack": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "block": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "dig": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "reception": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "serve": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        },
+        "set": {
+          "classified_attempts": null,
+          "confidence": {},
+          "context": null,
+          "eligible_attempts": null,
+          "observed_attempts": null,
+          "outcomes": null,
+          "rates": null,
+          "unknown_outcome": null
+        }
+      }
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "private_scored_rally_observed_sample",
+  "season": "2099-00",
+  "sets": [
+    {
+      "official_rallies": 27,
+      "review": {
+        "complete": 5,
+        "not_reviewed": 1,
+        "partial": 1
+      },
+      "set": 1,
+      "skill_coverage": {
+        "attack": {
+          "complete": 5,
+          "eligible_rallies": 5,
+          "not_reviewed": 1,
+          "partial": 1
+        },
+        "block": {
+          "complete": 5,
+          "eligible_rallies": 5,
+          "not_reviewed": 1,
+          "partial": 1
+        },
+        "dig": {
+          "complete": 5,
+          "eligible_rallies": 5,
+          "not_reviewed": 1,
+          "partial": 1
+        },
+        "reception": {
+          "complete": 5,
+          "eligible_rallies": 5,
+          "not_reviewed": 1,
+          "partial": 1
+        },
+        "serve": {
+          "complete": 5,
+          "eligible_rallies": 5,
+          "not_reviewed": 1,
+          "partial": 1
+        },
+        "set": {
+          "complete": 5,
+          "eligible_rallies": 5,
+          "not_reviewed": 1,
+          "partial": 1
+        }
+      },
+      "verified_lineups": 5
+    },
+    {
+      "official_rallies": 25,
+      "review": {
+        "complete": 0,
+        "not_reviewed": 0,
+        "partial": 0
+      },
+      "set": 2,
+      "skill_coverage": {
+        "attack": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "block": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "dig": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "reception": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "serve": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "set": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        }
+      },
+      "verified_lineups": 0
+    },
+    {
+      "official_rallies": 25,
+      "review": {
+        "complete": 0,
+        "not_reviewed": 0,
+        "partial": 0
+      },
+      "set": 3,
+      "skill_coverage": {
+        "attack": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "block": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "dig": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "reception": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "serve": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        },
+        "set": {
+          "complete": 0,
+          "eligible_rallies": 0,
+          "not_reviewed": 0,
+          "partial": 0
+        }
+      },
+      "verified_lineups": 0
+    }
+  ],
+  "skills": {
+    "attack": {
+      "attributed": 3,
+      "classified": 3,
+      "confidence": {
+        "high": 3
+      },
+      "coverage": {
+        "complete": 5,
+        "eligible_rallies": 5,
+        "not_reviewed": 1,
+        "official_rallies": 77,
+        "partial": 1
+      },
+      "eligible": 3,
+      "low_or_inferred": 0,
+      "observed": 3,
+      "records": 3,
+      "unknown_actor": 0,
+      "unknown_outcome": 0
+    },
+    "block": {
+      "attributed": 1,
+      "classified": 1,
+      "confidence": {
+        "high": 1
+      },
+      "coverage": {
+        "complete": 5,
+        "eligible_rallies": 5,
+        "not_reviewed": 1,
+        "official_rallies": 77,
+        "partial": 1
+      },
+      "eligible": 1,
+      "low_or_inferred": 0,
+      "observed": 1,
+      "records": 1,
+      "unknown_actor": 0,
+      "unknown_outcome": 0
+    },
+    "dig": {
+      "attributed": 2,
+      "classified": 1,
+      "confidence": {
+        "high": 2
+      },
+      "coverage": {
+        "complete": 5,
+        "eligible_rallies": 5,
+        "not_reviewed": 1,
+        "official_rallies": 77,
+        "partial": 1
+      },
+      "eligible": 1,
+      "low_or_inferred": 0,
+      "observed": 2,
+      "records": 2,
+      "unknown_actor": 0,
+      "unknown_outcome": 1
+    },
+    "reception": {
+      "attributed": 1,
+      "classified": 1,
+      "confidence": {
+        "high": 1
+      },
+      "coverage": {
+        "complete": 5,
+        "eligible_rallies": 5,
+        "not_reviewed": 1,
+        "official_rallies": 77,
+        "partial": 1
+      },
+      "eligible": 1,
+      "low_or_inferred": 0,
+      "observed": 1,
+      "records": 1,
+      "unknown_actor": 0,
+      "unknown_outcome": 0
+    },
+    "serve": {
+      "attributed": 4,
+      "classified": 4,
+      "confidence": {
+        "high": 4
+      },
+      "coverage": {
+        "complete": 5,
+        "eligible_rallies": 5,
+        "not_reviewed": 1,
+        "official_rallies": 77,
+        "partial": 1
+      },
+      "eligible": 4,
+      "low_or_inferred": 0,
+      "observed": 4,
+      "records": 4,
+      "unknown_actor": 0,
+      "unknown_outcome": 0
+    },
+    "set": {
+      "attributed": 2,
+      "classified": 2,
+      "confidence": {
+        "high": 2
+      },
+      "coverage": {
+        "complete": 5,
+        "eligible_rallies": 5,
+        "not_reviewed": 1,
+        "official_rallies": 77,
+        "partial": 1
+      },
+      "eligible": 2,
+      "low_or_inferred": 0,
+      "observed": 2,
+      "records": 2,
+      "unknown_actor": 0,
+      "unknown_outcome": 0
+    }
+  },
+  "source_sha256": {
+    "manifest.json": "03a3ef226269c3bf5125a53c2b440677fe2c6a6ffd0dec0d3b28609428bd90b8",
+    "match.json": "440584b98ecf5cddf2623bdcaafa9737a4f885d82e2e3c5521a7f8f0952a26f4",
+    "rallies.csv": "6bdcd15175328414b426c00b4f488d7bcf4f7d987f7d2c5d4f5b59ee3eda9805"
+  },
+  "team": "Spaarnestad HS 11"
+}
