@@ -72,6 +72,21 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(self.player(r,91)["on_court"]["receive_won"],1)
         self.assertEqual(r["sets"][0]["review"]["complete"],5)
 
+    def test_three_digit_shirt_numbers(self):
+        # HS11 shirt numbers have up to three digits; renumber 91 -> 291 everywhere.
+        self.doc["participants"] = [291 if p == 91 else p for p in self.doc["participants"]]
+        for r in self.doc["rallies"]:
+            for a in r["actions"]:
+                for k in ("actor", "set_destination"):
+                    if a.get(k) == 91:
+                        a[k] = 291
+            if r.get("on_court"):
+                r["on_court"]["players"] = [291 if p == 91 else p for p in r["on_court"]["players"]]
+        r = self.run_calc()
+        self.assertEqual(self.player(r, 291)["skills"]["serve"]["observed_attempts"], 4)
+        self.doc["participants"].append(1000)
+        self.fail("participant")
+
     def test_source_hash(self):
         self.csv += b"\n"
         self.fail("annotation source hash")

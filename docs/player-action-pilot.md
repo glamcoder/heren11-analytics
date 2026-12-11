@@ -14,7 +14,7 @@ Root fields:
 - source_sha256: exact lowercase SHA-256 of match.json, manifest.json and rallies.csv.
   The match JSON must be the validated, approved snapshot; the calculator checks
   hash correspondence, not independent human approval or Git authenticity.
-- participants: list of distinct HS11 integer shirt numbers (0–99), **actual
+- participants: list of distinct HS11 integer shirt numbers (0–999; HS11 uses up to three digits), **actual
   observed participants only**, including those with zero readable contacts.
   participants_complete: boolean; false if any identities remain unresolved.
 - rallies: list of records keyed by set and absolute rally (not video sequence).

@@ -122,7 +122,7 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
         rows[key] = row
     require(len(rows) == match["logged_rallies"], "source logged count")
     participants = doc["participants"]
-    require(isinstance(participants, list) and all(integer(p, 0, 99) for p in participants)
+    require(isinstance(participants, list) and all(integer(p, 0, 999) for p in participants)
             and len(set(participants)) == len(participants)
             and type(doc["participants_complete"]) is bool, "participants")
     people = set(participants)
@@ -187,7 +187,7 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
             require(review_status != "not_reviewed" and on["observation"] == "observed"
                     and on["confidence"] in GOOD and isinstance(on["players"], list)
                     and len(on["players"]) == 6
-                    and all(integer(p, 0, 99) and p in people for p in on["players"])
+                    and all(integer(p, 0, 999) and p in people for p in on["players"])
                     and len(set(on["players"])) == 6, label + ": lineup")
             require(on["video_id"] == source["video_id"], label + ": lineup video")
             require(serve_bound is not None and on["time"] <= serve_bound
@@ -224,13 +224,13 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
             if "target_zone" in a:
                 require(s in ("serve", "attack") and (a["target_zone"] is None or integer(a["target_zone"], 1, 6)), al + ": target zone")
             if "set_destination" in a:
-                require(s == "set" and (a["set_destination"] is None or integer(a["set_destination"], 0, 99)), al + ": set destination")
+                require(s == "set" and (a["set_destination"] is None or integer(a["set_destination"], 0, 999)), al + ": set destination")
                 require(a["set_destination"] is None or a["observation"] == "observed", al + ": inferred destination")
                 if a["side"] == "us" and a["set_destination"] is not None:
                     require(a["set_destination"] in people and (players is None or a["set_destination"] in players), al + ": destination participant")
             require(r["coverage"][s] != "not_reviewed", al + ": unreviewed action")
             require(a["outcome"] is None or a["outcome"] in OUTCOMES[s], al + ": outcome")
-            require(a["actor"] is None or integer(a["actor"], 0, 99), al + ": actor")
+            require(a["actor"] is None or integer(a["actor"], 0, 999), al + ": actor")
             require(a["actor"] is None or a["observation"] == "observed", al + ": inferred actor")
             if a["side"] == "us" and a["actor"] is not None:
                 require(a["actor"] in people and (players is None or a["actor"] in players), al + ": participant")
