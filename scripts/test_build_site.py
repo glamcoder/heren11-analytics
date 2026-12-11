@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from build_site import build, collect_matches, web_edition
+from build_site import build, collect_matches, report_language, report_nav, web_edition
 
 class MatchArchiveTests(unittest.TestCase):
     def setUp(self):
@@ -27,7 +27,7 @@ class MatchArchiveTests(unittest.TestCase):
         self.save()
     def save(self):
         (self.folder/"metrics.json").write_text(json.dumps(self.metrics))
-        (self.folder/"report.html").write_text("<html>Review</html>")
+        (self.folder/"report.html").write_text(getattr(self,"report_html","<html>Review</html>"))
         (self.folder/"report.md").write_text("Review")
         self.meta["sha256"]={n:hashlib.sha256((self.folder/n).read_bytes()).hexdigest() for n in ("metrics.json","report.html","report.md")}
         (self.folder/"metadata.json").write_text(json.dumps(self.meta))
@@ -87,6 +87,36 @@ class MatchArchiveTests(unittest.TestCase):
         output=self.root/"out3"
         build(self.root/"weekly",output,self.assets,self.reviews)
         self.assertIn("Test &amp; opponent 3–1 HS11",(output/"index.html").read_text())
+    def test_localized_nav_for_bilingual_and_english_tagged_for_russian_pages(self):
+        for name,html_,mode in (("bi",'<html lang="ru"><head><meta name="hs11-i18n" content="en ru"></head><body>x</body></html>',"bilingual"),
+                                ("ru",'<html lang="ru"><head></head><body><button>RU</button>x</body></html>',"en"),
+                                ("en",'<html lang="en"><head></head><body>x</body></html>',"en")):
+            self.assertEqual(report_language(html_),mode)
+            src=self.root/f"{name}.html"; dest=self.root/f"{name}-out.html"
+            src.write_text(html_)
+            web_edition(src,dest,lambda m:report_nav(m,[("../m/report.html","Opp & Co")]))
+            self.assertEqual(src.read_text(),html_)
+            out=dest.read_text()
+            if mode=="bilingual":
+                self.assertIn('<span lang="en" data-lang="en">← Archive</span><span lang="ru" data-lang="ru">← Архив</span>',out)
+                self.assertIn('data-i18n-label-ru="Навигация по отчёту"',out)
+                self.assertIn("Разбор: Opp &amp; Co",out)
+            else:
+                self.assertEqual(out.count('<nav class="hs11-web-nav" lang="en" aria-label='),2)
+                self.assertEqual(out.count("<nav"),2)
+                self.assertIn('<nav class="hs11-web-nav" lang="en" aria-label="Report navigation"><a href="../../../index.html">← Archive</a><a href="../../../index.html#match-reviews">Match reviews</a>',out)
+                self.assertNotIn("Архив",out)
+    def test_build_localizes_archived_bilingual_review_without_changing_archive(self):
+        original='<html lang="ru"><head><meta name="hs11-i18n" content="en ru"></head><body>Review</body></html>'
+        self.report_html=original
+        self.save()
+        output=self.root/"out-bi"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        page=(output/"matches"/"2026-27"/"123"/"report.html").read_text()
+        self.assertIn('data-lang="ru">← Архив',page)
+        self.assertEqual((self.folder/"report.html").read_text(),original)
+        self.assertEqual(collect_matches(self.reviews)[0]["match_id"],"123")
+        self.assertIn('<html lang="en">',(output/"index.html").read_text())
     def test_hash_rejected(self):
         (self.folder/"report.html").write_text("changed")
         with self.assertRaisesRegex(ValueError,"changed archived"): collect_matches(self.reviews)

@@ -11,6 +11,8 @@ import html as H
 import json
 import re
 
+from .i18n import I18N_CSS, I18N_JS, MARKER, bi, block as i18n_block, i18n_attrs, toggle_html
+
 # Validated colour pair for the two sides of a chart, plus an ordinal ramp for rally phases.
 HOME_COLOR, AWAY_COLOR = "#2a64a8", "#c8692c"
 PHASE_COLORS = {"serve": ("#dbe7f5", "#17283d"), "reception": ("#a9c6e8", "#17283d"),
@@ -217,9 +219,13 @@ def phase_legend(keys):
 
 # ---------------------------------------------------------------- document
 class Doc:
-    def __init__(self, title):
+    def __init__(self, title, bilingual=False):
+        """bilingual=True renders an EN/RU toggle page (default Russian) and a sequential EN-then-RU Markdown;
+        see docs/report-kit.md. The default keeps the single-language output unchanged."""
         self.title = title
+        self.bilingual = bilingual
         self.h, self.m, self.toc = [], [], []
+        self._m_ru = []
         self._first_section = None
         self._ids = set()
 
@@ -230,7 +236,27 @@ class Doc:
             raise TypeError("Doc.add needs a Markdown equivalent (md_part); pass '' only for decorative markup")
         self.h.append(html_part)
         self.m.append(md_part)
+        self._m_ru.append(md_part)
 
+    def add_bilingual(self, en_html, ru_html, en_md, ru_md):
+        """Paired language blocks (bilingual docs only). Markdown parts go to their own language version."""
+        if not self.bilingual:
+            raise ValueError("add_bilingual needs Doc(..., bilingual=True)")
+        if not (isinstance(en_md, str) and isinstance(ru_md, str)):
+            raise TypeError("add_bilingual needs Markdown for both languages")
+        self.h.append(i18n_block(en_html, ru_html))
+        self.m.append(en_md)
+        self._m_ru.append(ru_md)
+
+    def bi_section(self, sid, eyebrow, title, kicker="", **kw):
+        """Section whose eyebrow, title, kicker and nav label are (en, ru) pairs of trusted HTML."""
+        if not self.bilingual:
+            raise ValueError("bi_section needs Doc(..., bilingual=True)")
+        self.section(sid, bi(*eyebrow), bi(*title), bi(*kicker) if kicker else "", **kw)
+        labels = [esc(md_inline(e.split("·", 1)[-1].strip() if "·" in e else t)) for e, t in zip(eyebrow, title)]
+        self.toc[-1] = (sid, bi(*labels), True)
+        self.m[-1] = f"\n## {md_inline(title[0])}\n\n" + (f"_{md_inline(kicker[0])}_\n" if kicker else "")
+        self._m_ru[-1] = f"\n## {md_inline(title[1])}\n\n" + (f"_{md_inline(kicker[1])}_\n" if kicker else "")
     def bars(self, rows, maxv=1.0, ref=None):
         """Bar rows with a Markdown list of the same labels and values."""
         rows = list(rows)
@@ -331,19 +357,29 @@ class Doc:
 
     def render(self, meta_lines_html=""):
         """Full self-contained HTML page. meta_lines_html (trusted HTML) goes after the body, e.g. a footer."""
-        toc = '<nav class="toc noprint" aria-label="Sections">' + "".join(f'<a href="#{i}">{esc(md_inline(t))}</a>' for i, t in self.toc) + "</nav>"
+        toc_aria = i18n_attrs("Sections", "Разделы") if self.bilingual else 'aria-label="Sections"'
+        toc = f'<nav class="toc noprint" {toc_aria}>' + "".join(
+            f'<a href="#{e[0]}">{e[1] if len(e) > 2 else esc(md_inline(e[1]))}</a>' for e in self.toc) + "</nav>"
+        if self.bilingual:
+            toc = toggle_html() + toc
         # the nav goes right before the first Doc.section(); custom raw markup (even a raw <section>) cannot shift it
         k = self._first_section
         if k is None:
             body = toc + "".join(self.h)
         else:
             body = "".join(self.h[:k]) + toc + "".join(self.h[k:]) + "</section>"
-        return ('<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-                '<meta name="robots" content="noindex,nofollow"><meta name="hs11-layout" content="responsive">'
-                f"<title>{esc(self.title)}</title><style>{CSS}</style></head>"
+        lang, extra_head, extra_css = ("ru", MARKER, I18N_CSS) if self.bilingual else ("en", "", "")
+        extra_head += f"<script>{I18N_JS}</script>" if self.bilingual else ""
+        return (f'<!doctype html><html lang="{lang}" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+                f'<meta name="robots" content="noindex,nofollow"><meta name="hs11-layout" content="responsive">{extra_head}'
+                f"<title>{esc(self.title)}</title><style>{CSS}{extra_css}</style></head>"
                 f'<body><main class="wrap">{body}{meta_lines_html}</main><script>{JS}</script></body></html>')
 
     def markdown(self):
         """Markdown equivalent of everything added so far."""
-        return re.sub(r"\n{3,}", "\n\n", "\n".join(self.m)).strip() + "\n"
+        def join(parts):
+            return re.sub(r"\n{3,}", "\n\n", "\n".join(parts)).strip() + "\n"
+        if not self.bilingual:
+            return join(self.m)
+        return join(["_English version_\n", *self.m]) + "\n---\n\n" + join(["_Русская версия_\n", *self._m_ru])
 

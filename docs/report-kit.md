@@ -29,6 +29,45 @@ doc.bars([("Home", 0.6, "60%", "")])
 html, md = doc.render(), doc.markdown()
 ```
 
+## Bilingual (EN/RU) pages
+
+`Doc("Title", bilingual=True)` renders the single-page EN/RU toggle required by the [report language policy](report-language-policy.md). Without `bilingual` nothing changes. Helpers live in `scripts/report_kit/i18n.py` and are exported from `report_kit`.
+
+| API | Use |
+|---|---|
+| `Doc.add_bilingual(en_html, ru_html, en_md, ru_md)` | Paired block-level content; each language has `lang` and `data-lang`. Markdown goes to its own language version. |
+| `Doc.bi_section(sid, (en, ru) eyebrow, (en, ru) title, (en, ru) kicker)` | Section with paired heading and paired navigation label. Section ids are shared by both languages, so reading position is kept. |
+| `bi(en, ru)` | Inline `<span lang data-lang>` pair for trusted HTML (table cells, captions, headings). |
+| `i18n_text(en, ru, tag="span")` | Shared element with `data-i18n-en`/`data-i18n-ru`; the script swaps its text (also works for SVG `<text>`). Escapes its input. |
+| `i18n_attrs(en, ru)` | Attributes giving a shared element a translated `aria-label` (`data-i18n-label-en`/`-ru`). |
+
+Behaviour:
+
+- Page `lang` is `ru` by default and the page carries `<meta name="hs11-i18n" content="en ru">`, which `build_site.py` reads to localize the injected navigation.
+- Order of precedence: `?lang=en|ru` in the URL (a `#lang=en|ru` hash is the fallback), then the saved preference (`localStorage` key `hs11-lang`, set when a reader clicks EN/RU; storage errors are ignored), then Russian. An invalid value is ignored. Clicking a button also updates the `?lang=` parameter with `history.replaceState`.
+- The EN/RU buttons sit at the top of the page (`aria-pressed` shows the selected one), update `document.documentElement.lang` and hide the inactive language (`hidden` and `aria-hidden`).
+- Reading position: before switching, the script records the nearest heading or `section[id]` (key: `data-pair`, else `id`) and its offset, and scrolls the same element back to that offset afterwards. Headings inside paired blocks need a shared `data-pair` value (ids must differ); `Doc.bi_section` avoids this by using one shared section id.
+- No JavaScript: the toggle is hidden, both languages are shown one after the other (block pairs get "English" / "Русский" headings, inline pairs read "EN / RU"). CSS hides the inactive language only under `html.i18n-js`, which the inline script adds.
+- Markdown is two complete versions, English then Russian, separated by `---`.
+- Everything is inline; there are no external fetches. Built-in chart readouts (such as the flow chart scrubber text) are still English; translate chart labels you pass in with `i18n_text`.
+
+Minimal example:
+
+```python
+from report_kit import Doc, bi, i18n_text
+
+doc = Doc("HS11", bilingual=True)
+doc.hero("HS11", "Report", "Lede")
+doc.bi_section("flow", ("1 · Flow", "1 · Ход"), ("Score flow", "Ход счёта"))
+doc.add_bilingual("<p>We won 12 of 20.</p>", "<p>Выиграли 12 из 20.</p>", "We won 12 of 20.", "Выиграли 12 из 20.")
+doc.table([bi("Rotation", "Расстановка")], [[i18n_text("Won", "Выиграно")]], caption="")
+html, md = doc.render(), doc.markdown()
+```
+
+Pages navigation (`scripts/build_site.py`, deployed copy only; archived bytes are untouched): pages with the `hs11-i18n` marker get paired `lang`/`data-lang` labels and translated `aria-label`s that follow the page toggle; all other pages, including `<html lang="ru">` pages with a hand-authored toggle, keep the English navigation, always marked `lang="en"` (and so are its accessible names) so it never inherits `ru`. The index page stays English (`<html lang="en">`).
+
+Browser QA (no Playwright dependency is in the repo; run by hand on a generated page and on the Pages-built copy): first visit shows Russian; `?lang=en` and `?lang=ru` override a saved opposite preference; `?lang=xx` falls back to saved or Russian; with storage blocked switching still works; scroll to a middle section, switch, and the same section stays in view; Tab reaches EN/RU and `aria-pressed` follows; `document.documentElement.lang` and the `hidden` content match the selection; the injected navigation follows the language; with JavaScript disabled both languages appear in order with language headings; check about 360 px and 1280 px widths for clipping with longer Russian text.
+
 ## Boundaries
 
 - The kit renders only. It reads no data files and holds no team, opponent, player or match content; all of that is passed in by the calling report script. Keep private material out of anything you commit ([public data policy](public-data-policy.md)).
