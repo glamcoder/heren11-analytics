@@ -1,29 +1,25 @@
 {
   "match_id": "2017479",
-  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
+  "source_revision": "0449aacc42513b6cf2d659b6b1ad308974a09e96",
   "recording_sha256": {
-    "manifest.json": "9575758f788e1938066b8ece91db414e7797494ff93dfa466e8706f996635881",
-    "observations.json": "25d4d3ae7a77db7c4f7688e768bdd91aa2e29da65dd722625630c475fb3c850b",
-    "rallies.csv": "32e126925f95af85692d991733013de831862916f4275a277e8368aadaff995b"
+    "manifest.json": "0f04188601ab96b15b4d0256c5e1538ca97b38fb7d4485862aa7a85d2a15c0a5",
+    "observations.json": "4dc3c81ce7962743ebfa83bbca45d8af0bab8f480f940eb7b08ebed5613d28c4",
+    "rallies.csv": "237f3f9d3cd7c50ddcb27efb1b8106e5fdde56ce60d6012d4a10caa49c8ac376"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T21:14:00Z",
+  "generated_at": "2026-12-11T18:27:09Z",
   "edition": "revised",
-  "evidence_cutoff": "2026-12-10T19:00:00+01:00",
+  "evidence_cutoff": "2026-12-11T18:26:52Z",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
-  "previous_report_revision": "4fb5134d090c2e3724cff7888bc7afbd338422da",
-  "editorial_reason": "Explicitly requested correction edition (issue #5): qualifies causal and small-sample language and the start-of-set claim; recording evidence, eligibility and evidence cutoff unchanged.",
-  "corrections": [
-    "Opening-phase side-out 44.4% includes a 0/7 start in set 4 (other sets 12/20); slow-start headline softened and Jonas contrast added",
-    "Rewrote causal claims (side-out gap 'was the match', set 4 'not reception', 'out-attack', set 3 'template', shorter runs 'would have kept sets within reach') as observation plus labelled interpretation",
-    "Transition label no longer presented as 'first attack defended' (it means play continued beyond the first attack or a clear exchange, on either serve); set-4 block described as rebound, block likely (medium)",
-    "Corrected set-3 closing: HS11 sided out on its fourth receiving opportunity of that Croonenburg service turn (22-20), not the first; 'long-rally' wording replaced by transition phase (duration is not measured)",
-    "'Blocked first attacks' now 'came straight back (block likely, not confirmed)'; removed unsupported 'long rallies' and 'did not panic' interpretations"
-  ],
+  "authoring_skill_revision": "dd10c1b7670092378c1efe00edf29da69dd39485",
+  "previous_report_revision": "91c29a43782a79228c054a76225b4475f694a78b",
+  "editorial_reason": "Owner-requested correction after 3347b3c and 0449aac: regenerate score-flow and service analytics, replace six withdrawn observations, preserve unaffected tactical evidence and provide bilingual review.",
+  "qa": {
+    "browser": "not yet verified; simulated DOM check and archive validation"
+  },
   "sha256": {
-    "report.html": "0264b4f6852e649df2dfb2cfe7e8cba7dd4c65a5b949903da00b652dbe99f49f",
-    "report.md": "064e51d4e9574f51de5c54de8bfb159adc7c08d8d3d176a2441d8eac953664ed",
-    "metrics.json": "5edc3d47b602bc148283f4d5c5d4c79a3c5cd80307a775ef1711058426e97bef"
+    "report.html": "a2bba05505299993e5793d060ea06bdd67307d4e982a5d0b319bd84d9829e51c",
+    "report.md": "7b3a15878d9b1758660c5f469394368c2154343876e07836a616f41cf65a06fe",
+    "metrics.json": "f72e61430df00c0acf697f607e685afed8e63421fa967c510223b60bc0f5ecb8"
   }
 }
