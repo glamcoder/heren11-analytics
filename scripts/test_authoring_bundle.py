@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -267,6 +268,18 @@ class BundleTests(unittest.TestCase):
             self.assertEqual((root / "data/readiness.json").read_bytes(), before)
         self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(root / "data/authoring/x/y.json"))[0], 0)
         self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(root / "Data/Authoring/z.json"))[0], 0)
+        alias = Path(str(root).upper())
+        if alias.exists() and os.path.samefile(alias, root):  # case-insensitive filesystem: same directory, other spelling
+            for rel in ("data/readiness.json", "DATA/readiness.json", "scripts/x.json"):
+                before = (root / "data/readiness.json").read_bytes()
+                self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(alias / rel))[0], 2, rel)
+                self.assertEqual((root / "data/readiness.json").read_bytes(), before)
+            self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(alias / "data/authoring/w.json"))[0], 0)
+
+    def test_symlinked_authoring_dir_is_refused(self):
+        root = self.repo([make_match("1")])
+        (root / "data/authoring").symlink_to(root / "scripts") if (root / "scripts").exists() else (root / "data/authoring").symlink_to(root / "data/analytics")
+        self.assertEqual(run("--root", str(root), "--from-readiness")[0], 2)
 
     def test_only_boolean_flags_are_normalised(self):
         m = make_match("1")

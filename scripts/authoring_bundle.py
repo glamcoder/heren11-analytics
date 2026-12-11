@@ -281,18 +281,28 @@ def write_atomic(root, out, text):
     """Atomic replace through an exclusive no-follow temp file; refuses symlinked output or parents below `root`."""
     path = Path(os.path.abspath(out))
     root = Path(os.path.abspath(root))
-    real_root, real = root.resolve(), path.parent.resolve() / path.name
-    if real_root in real.parents:
-        rel = real.relative_to(real_root).parts
-        # Inside the repository only data/authoring/ is writable. Compare case- and Unicode-insensitively:
-        # macOS and Windows filesystems treat DATA/readiness.json and data/readiness.json as the same file.
+    real = path.parent.resolve() / path.name
+    # Containment is decided by file identity (device, inode), not by spelling: on case-insensitive
+    # filesystems a differently cased path names the same directory. Inside the repository only
+    # data/authoring/ is writable.
+    authoring = root / "data" / "authoring"
+    inside = [a for a in real.parents if a.exists() and os.path.samefile(a, root)]
+    if inside:
+        rel = real.relative_to(inside[0]).parts
         folded = tuple(unicodedata.normalize("NFC", part).casefold() for part in rel)
-        if folded[:2] != ("data", "authoring") or len(folded) < 3:
+        under_authoring = any(a.exists() and authoring.exists() and os.path.samefile(a, authoring) for a in real.parents)
+        if folded[:2] != ("data", "authoring") or len(folded) < 3 or not (under_authoring or not authoring.exists()):
             raise BundleError(f"output inside the repository must be under data/authoring/: {'/'.join(rel)}")
     if os.path.islink(path):
         raise BundleError("output must not be a symlink")
-    below = [q for q in path.parents if root in q.parents or q == root]
-    if any(os.path.islink(q) for q in below if q != root):
+    below = []  # lexical ancestors of the output strictly below the repository root (found by identity)
+    for q in path.parents:
+        if q.exists() and os.path.samefile(q, root):
+            break
+        below.append(q)
+    else:
+        below = []
+    if any(os.path.islink(q) for q in below):
         raise BundleError("output must not sit under a symlinked directory")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
