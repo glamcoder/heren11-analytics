@@ -166,14 +166,17 @@ def _killpg_quiet(pgid):
 
 _GH_PROCS = set()  # in-flight gh subprocesses (each in its own process group), killed at cleanup
 _GH_LOCK = threading.Lock()
+_GH_DENY = set()  # watchdog thread idents closed by cleanup
 
 
 def default_gh(args, input=None, timeout=GH_TIMEOUT):
     env = dict(os.environ, GH_HOST="github.com")
-    p = subprocess.Popen(["gh", *map(str, args)], stdin=subprocess.PIPE if input is not None else None,
-                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
-                         start_new_session=True)
-    with _GH_LOCK:
+    with _GH_LOCK:  # spawn and register atomically, so a cleanup sweep never misses a live lookup
+        if threading.get_ident() in _GH_DENY:
+            raise RuntimeError("gh lookups are closed for this watchdog")
+        p = subprocess.Popen(["gh", *map(str, args)], stdin=subprocess.PIPE if input is not None else None,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+                             start_new_session=True)
         _GH_PROCS.add(p)
     try:
         out, _ = p.communicate(input=input, timeout=timeout)
@@ -190,8 +193,12 @@ def default_gh(args, input=None, timeout=GH_TIMEOUT):
     return p.returncode, out
 
 
-def kill_gh_procs():
+def kill_gh_procs(close_thread=None):
+    """Kill in-flight gh lookups. With close_thread, that (watchdog) thread may start no new lookup afterwards:
+    the deny entry and the snapshot are taken under the same lock that guards spawning."""
     with _GH_LOCK:
+        if close_thread is not None and close_thread.ident is not None:
+            _GH_DENY.add(close_thread.ident)
         procs = list(_GH_PROCS)
     for p in procs:
         _killpg_quiet(p.pid)
@@ -850,9 +857,12 @@ class Dispatcher:
                     self.kill_group(proc)  # always, so orphaned grandchildren cannot outlive the lock
                 if keep_awake:
                     keep_awake.terminate()
-                kill_gh_procs()  # nothing of ours outlives the dispatcher
+                kill_gh_procs(wd_thread)  # nothing of ours outlives the dispatcher; the watchdog can start no more
                 if wd_thread is not None:
                     wd_thread.join(timeout=1)
+                    if not wd_thread.is_alive():
+                        with _GH_LOCK:
+                            _GH_DENY.discard(wd_thread.ident)  # idents are reused by later threads
                 if pump:
                     pump.join(timeout=5)
                 if lf:
@@ -860,8 +870,15 @@ class Dispatcher:
             finally:
                 if box.get("timer"):
                     box["timer"].cancel()
-                for sig, h in old.items():
-                    signal.signal(sig, h)
+        # The lock-free stop handler stays installed through classification and settlement, so a signal here is
+        # recorded (box["stop"]) instead of terminating the dispatcher with the issue still claimed.
+        try:
+            return self._classify_and_settle(n, rec, c, box, proc, reason, exit_time, t0, logfile, header)
+        finally:
+            for sig, h in old.items():
+                signal.signal(sig, h)
+
+    def _classify_and_settle(self, n, rec, c, box, proc, reason, exit_time, t0, logfile, header):
         if proc is None:
             rec["status"] = "stopped" if reason == "signal" else "refused"
             self.restore_ready(n, rec)

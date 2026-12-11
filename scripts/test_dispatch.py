@@ -1174,6 +1174,45 @@ elif a[:2] == ["issue", "view"]:
         self.assertTrue(not dp.pid_alive(pid) or TestRun._zombie(pid))
 
 
+class TestReview9(Base):
+    def test_sigterm_during_settlement_is_recorded_not_fatal(self):
+        import signal
+        self.mode = "exit1"
+        before = signal.getsignal(signal.SIGTERM)
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh)
+        orig = d.settle
+
+        def settle(*a, **k):
+            signal.raise_signal(signal.SIGTERM)  # arrives after cleanup, before settlement finishes
+            return orig(*a, **k)
+        d.settle = settle
+        self.quiet(d.run_once)
+        self.assertIn(d.read_task(33)["status"], ("done", "failed"))  # settled; the dispatcher was not terminated
+        self.assertEqual(signal.getsignal(signal.SIGTERM), before)
+
+    def test_closed_watchdog_thread_cannot_spawn_gh(self):
+        import threading
+        result = {}
+        go = threading.Event()
+
+        def body():
+            go.wait(5)
+            try:
+                dp.default_gh(["--version"], timeout=5)
+                result["spawned"] = True
+            except RuntimeError:
+                result["denied"] = True
+        t = threading.Thread(target=body)
+        t.start()
+        dp.kill_gh_procs(t)
+        go.set()
+        t.join(10)
+        with dp._GH_LOCK:
+            dp._GH_DENY.discard(t.ident)
+        self.assertEqual(result, {"denied": True})
+
+
 class TestCli(Base):
     def test_cancel_and_status(self):
         self.config()
