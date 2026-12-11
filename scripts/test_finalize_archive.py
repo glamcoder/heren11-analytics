@@ -122,7 +122,10 @@ class PlayerArchiveTests(Base):
                              editorial_reason="Reviewed individual evidence")
         fa.finalize(self.folder, fields, "revised")
         self.assertEqual(self.meta(self.folder)["publication_scope"], "team_and_hs11_players")
-        self.assertEqual(fa.check(self.folder), "match")
+        with mock.patch.object(fa, "validate_player_analysis", side_effect=AssertionError("ran live calculator")):
+            self.actions.rename(self.actions.with_suffix(".later-edition"))
+            self.assertEqual(fa.check(self.folder), "match")
+            self.actions.with_suffix(".later-edition").rename(self.actions)
         self.metrics["player_analysis"]["players"]["players"][0]["skills"]["serve"]["eligible_attempts"] = 999
         self.put(self.folder, self.metrics, "altered")
         with self.assertRaisesRegex(fa.FinalizeError, "differs from the deterministic"):
@@ -131,11 +134,11 @@ class PlayerArchiveTests(Base):
         meta = self.meta(self.folder)
         meta["sha256"] = fa.hashes(self.folder)
         (self.folder / "metadata.json").write_text(json.dumps(meta))
-        with self.assertRaisesRegex(fa.FinalizeError, "differs from the deterministic"):
+        with self.assertRaisesRegex(fa.FinalizeError, "differs from the finalized digest"):
             fa.check(self.folder)
         self.metrics["player_analysis"] = {**self.get_extension(), "unsupported": "extra"}
         self.put(self.folder, self.metrics, "altered")
-        with self.assertRaisesRegex(fa.FinalizeError, "differs from the deterministic"):
+        with self.assertRaisesRegex(ValueError, "differs from the finalized digest"):
             fa.verify_match(self.folder, meta)
 
     def test_stale_evidence_or_quarantine_blocks_preparation(self):

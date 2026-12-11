@@ -6,20 +6,22 @@
     "observations.json": "4dc3c81ce7962743ebfa83bbca45d8af0bab8f480f940eb7b08ebed5613d28c4",
     "rallies.csv": "237f3f9d3cd7c50ddcb27efb1b8106e5fdde56ce60d6012d4a10caa49c8ac376"
   },
-  "publication_scope": "team_only",
-  "generated_at": "2026-12-11T18:27:09Z",
+  "publication_scope": "team_and_hs11_players",
+  "player_analysis_sha256": "2a2f7bf9ae206ddb5b6b05a5d9aa3da9bddbf5ade23b61d93b9bdf098a0be107",
+  "generated_at": "2026-12-11T23:24:30Z",
   "edition": "revised",
-  "evidence_cutoff": "2026-12-11T18:26:52Z",
+  "evidence_cutoff": "2026-12-11T22:50:56Z",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "dd10c1b7670092378c1efe00edf29da69dd39485",
-  "previous_report_revision": "91c29a43782a79228c054a76225b4475f694a78b",
-  "editorial_reason": "Owner-requested correction after 3347b3c and 0449aac: regenerate score-flow and service analytics, replace six withdrawn observations, preserve unaffected tactical evidence and provide bilingual review.",
+  "authoring_skill_revision": "e720f7d45fe387802ea2b65ca45e12092d6c1698",
+  "previous_report_revision": "13c3ee8447ac04186b9dbc56b286f5c34980146d",
+  "editorial_reason": "Add reviewed single-match HS11 player and rotation statistics and bilingual coaching sections.",
   "qa": {
-    "browser": "not yet verified; simulated DOM check and archive validation"
+    "evidence": "Independent scoped visual review at 69f806a. Public-only consumer recovered both calculator samples.",
+    "browser": "Local built page checked in Chrome at 360, 430 and 1280 CSS pixels."
   },
   "sha256": {
-    "report.html": "a2bba05505299993e5793d060ea06bdd67307d4e982a5d0b319bd84d9829e51c",
-    "report.md": "7b3a15878d9b1758660c5f469394368c2154343876e07836a616f41cf65a06fe",
-    "metrics.json": "f72e61430df00c0acf697f607e685afed8e63421fa967c510223b60bc0f5ecb8"
+    "report.html": "b374390956a63be237cf83ab055a6dcac689276fb398340e9c3216cb7b103276",
+    "report.md": "228bde3bc96f67ca998c4e41fe49e337773083f45ad9946d448eab3925963f6d",
+    "metrics.json": "7dbe2111e4e8fc3a28ec1f293dd9eab69a316ac78249f402b8453a5b96d678d4"
   }
 }

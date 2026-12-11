@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from build_site import ARCHIVE_FILES, digest, verify_match, verify_week
+from build_site import ARCHIVE_FILES, digest, player_analysis_digest, verify_match, verify_week
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = {"week": ".claude/skills/weekly-championship-intelligence/SKILL.md",
@@ -23,13 +23,13 @@ ORDER = {
     "week": ["week", "edition", "source_revision", "knowledge_cutoff", "checked_at", "generated_at",
              "previous_revision", "approved_source_commit", "editorial_reason", "original_revision",
              "corrections", "authoring_skill", "authoring_skill_revision", "sha256", "qa"],
-    "match": ["match_id", "source_revision", "recording_sha256", "publication_scope", "generated_at",
+    "match": ["match_id", "source_revision", "recording_sha256", "publication_scope", "player_analysis_sha256", "generated_at",
               "edition", "evidence_cutoff", "authoring_skill", "authoring_skill_revision",
               "previous_report_revision", "editorial_reason", "corrections", "sha256"],
 }
 # Fields the tool computes; an author-supplied value must equal the computed one.
 RESERVED = {"week": {"week", "source_revision", "sha256"},
-            "match": {"match_id", "source_revision", "recording_sha256", "publication_scope", "sha256"}}
+            "match": {"match_id", "source_revision", "recording_sha256", "publication_scope", "player_analysis_sha256", "sha256"}}
 PREVIOUS = {"week": "previous_revision", "match": "previous_report_revision"}
 CUTOFF = {"week": "knowledge_cutoff", "match": "evidence_cutoff"}
 SHA1 = re.compile(r"[0-9a-f]{40}")
@@ -197,7 +197,7 @@ def verify_recording_evidence(info, metrics, folder):
         raise FinalizeError("metrics.json does not match data/analytics/video/matches/<id>.json at source_revision")
 
 
-def player_analysis(folder, metrics, evidence_dir, revision, *, pinned=True):
+def player_analysis(folder, metrics, evidence_dir, revision):
     """Regenerate from reviewed, committed inputs using the existing calculators."""
     from player_analytics import calculate
     from recording_aggregate import usable_ids
@@ -205,7 +205,7 @@ def player_analysis(folder, metrics, evidence_dir, revision, *, pinned=True):
 
     check_commit(revision, "evidence_revision")
     top = folder.resolve().parents[2]
-    if pinned and not is_commit(top, revision):
+    if not is_commit(top, revision):
         raise FinalizeError("Player evidence requires an available git commit")
     season, match_id = folder.parent.name, folder.name
     if not isinstance(evidence_dir, str) or not re.fullmatch(
@@ -220,12 +220,11 @@ def player_analysis(folder, metrics, evidence_dir, revision, *, pinned=True):
     source = video / "matches" / f"{match_id}.json"
     manifest, rallies = export / "manifest.json", export / "rallies.csv"
     actions, anchors = (top / evidence_dir / name for name in ("player-actions.json", "anchors.json"))
-    if pinned:
-        for path in (source, manifest, rallies, actions, anchors):
-            blob = subprocess.run(["git", "cat-file", "blob", f"{revision}:{path.relative_to(top)}"],
-                                  cwd=top, capture_output=True)
-            if blob.returncode or blob.stdout != path.read_bytes():
-                raise FinalizeError("Analytical inputs differ from the pinned evidence revision")
+    for path in (source, manifest, rallies, actions, anchors):
+        blob = subprocess.run(["git", "cat-file", "blob", f"{revision}:{path.relative_to(top)}"],
+                              cwd=top, capture_output=True)
+        if blob.returncode or blob.stdout != path.read_bytes():
+            raise FinalizeError("Analytical inputs differ from the pinned evidence revision")
     analytics = json.loads(source.read_bytes())
     team = {k: v for k, v in metrics.items() if k not in ("source_revision", "recording_sha256", "player_analysis")}
     if not _same(team, analytics) or metrics["recording_sha256"] != analytics["source_sha256"]:
@@ -243,19 +242,17 @@ def player_analysis(folder, metrics, evidence_dir, revision, *, pinned=True):
             "players": players, "rotations": rotations}
 
 
-def validate_player_analysis(folder, metrics, cutoff, *, pinned=True):
+def validate_player_analysis(folder, metrics, cutoff):
     extension = metrics["player_analysis"]
     if not isinstance(extension, dict):
         raise FinalizeError("Invalid player analysis")
     revision = extension.get("evidence_revision")
-    expected = player_analysis(folder, metrics, extension.get("evidence_directory"), revision, pinned=pinned)
+    expected = player_analysis(folder, metrics, extension.get("evidence_directory"), revision)
     if not _same(extension, expected):
         raise FinalizeError("Player analysis differs from the deterministic calculator outputs")
     try:
         until = dt.datetime.fromisoformat(cutoff)
-        dates = [metrics["available_at"]]
-        if pinned:
-            dates.append(git(["show", "-s", "--format=%cI", revision], folder))
+        dates = [metrics["available_at"], git(["show", "-s", "--format=%cI", revision], folder)]
         if any(dt.datetime.fromisoformat(value) > until for value in dates):
             raise ValueError
     except (ValueError, TypeError) as exc:
@@ -336,11 +333,12 @@ def finalize(folder, fields, edition="original", repo=REPO):
         base["publication_scope"] = "team_and_hs11_players"
         cutoff = fields.get("evidence_cutoff") or (existing or {}).get("evidence_cutoff")
         validate_player_analysis(folder, metrics, cutoff)
+        base["player_analysis_sha256"] = player_analysis_digest(metrics["player_analysis"])
         verify_recording_evidence(info, metrics, folder)
     reserved = {**base, "sha256": computed}
     for key in RESERVED[kind] & fields.keys():
-        if fields[key] != reserved[key]:
-            raise FinalizeError(f"Supplied {key} disagrees with the archived files: {fields[key]!r} != {reserved[key]!r}")
+        if key not in reserved or fields[key] != reserved[key]:
+            raise FinalizeError(f"Supplied {key} disagrees with the archived files")
     if kind == "week" and metrics.get("knowledge_cutoff") and fields.get("knowledge_cutoff") not in (None, metrics["knowledge_cutoff"]):
         raise FinalizeError("Supplied knowledge_cutoff disagrees with the one embedded in metrics.json")
     if "original_revision" in fields and not fields["original_revision"]:
