@@ -128,11 +128,11 @@ def build(root,output,assets,match_root=Path("match-reviews")):
         return {"reconstructed":"Reconstructed","revised":"Revised"}.get(r["edition"],"Original")
     def metrics(r):
         ppm=r["ppm"]
-        return f'<div class="metrics"><div><strong>{r["position"]}</strong><span>Position</span></div><div><strong>{r["points"]}</strong><span>Points</span></div><div><strong>{ppm:.2f}</strong><span>Points / match</span></div></div>' if ppm is not None else ""
+        return f'<div class="metrics"><div><strong>{e(str(r["position"]))}</strong><span>Position</span></div><div><strong>{e(str(r["points"]))}</strong><span>Points</span></div><div><strong>{ppm:.2f}</strong><span>Points / match</span></div></div>' if ppm is not None else ""
     def fixture(r):
         # Home team first, as on the official result; HS11's sets are r["score"][0].
         a,b=r["score"]
-        return f'HS11 {a}–{b} {e(r["opponent"])}' if r["home"] else f'{e(r["opponent"])} {b}–{a} HS11'
+        return f'HS11 {e(str(a))}–{e(str(b))} {e(r["opponent"])}' if r["home"] else f'{e(r["opponent"])} {e(str(b))}–{e(str(a))} HS11'
     latest_match = f'../../../matches/{reviews[0]["season"]}/{reviews[0]["match_id"]}/report.html' if reviews else None
     nav='<nav class="hs11-web-nav" aria-label="Report navigation"><a href="../../../index.html">← Archive</a><a href="../../../index.html#match-reviews">Match reviews</a><a href="../../../index.html#weekly-reports">Weekly reports</a></nav>'
     for r in reports:
@@ -150,7 +150,7 @@ def build(root,output,assets,match_root=Path("match-reviews")):
     content=[]
     if reviews:
         r=reviews[0]
-        content.append(f'<section class="hero latest-match"><p class="eyebrow">LATEST MATCH REVIEW · {r["date"]:%d %b %Y}</p><h2>{fixture(r)}</h2><p>{r["logged"]}/{r["expected"]} validated rallies · {"Restricted evidence" if r["restricted"] else "Observed performance"}</p><a class="read" href="{match_link(r)}">Read match analysis &rarr;</a></section>')
+        content.append(f'<section class="hero latest-match"><p class="eyebrow">LATEST MATCH REVIEW · {r["date"]:%d %b %Y}</p><h2>{fixture(r)}</h2><p>{e(str(r["logged"]))}/{e(str(r["expected"]))} validated rallies · {"Restricted evidence" if r["restricted"] else "Observed performance"}</p><a class="read" href="{match_link(r)}">Read match analysis &rarr;</a></section>')
     if reports:
         r=reports[0]
         content.append(f'<section class="hero"><p class="eyebrow">LATEST INTELLIGENCE · {e(r["week"])} · {edition(r)}</p><h2>{e(date(r))}</h2>{metrics(r)}<a class="read" href="{link(r)}">Read latest report &rarr;</a></section>')
@@ -162,7 +162,7 @@ def build(root,output,assets,match_root=Path("match-reviews")):
     for r in reviews:
         venue="Home" if r["home"] else "Away"
         status="Restricted evidence" if r["restricted"] else "Observed performance"
-        content.append(f'<a class="entry" data-kind="match" data-season="{e(r["season"])}" data-result="{"win" if r["score"][0]>r["score"][1] else "loss"}" data-scope="{"restricted" if r["restricted"] else "eligible"}" href="{match_link(r)}"><div><strong>{fixture(r)}</strong><span>{r["date"]:%d %b %Y} · {venue} · {r["logged"]}/{r["expected"]} rallies · {status}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
+        content.append(f'<a class="entry" data-kind="match" data-season="{e(r["season"])}" data-result="{"win" if r["score"][0]>r["score"][1] else "loss"}" data-scope="{"restricted" if r["restricted"] else "eligible"}" href="{match_link(r)}"><div><strong>{fixture(r)}</strong><span>{r["date"]:%d %b %Y} · {venue} · {e(str(r["logged"]))}/{e(str(r["expected"]))} rallies · {status}</span></div><span class="arrow" aria-hidden="true">&rarr;</span></a>')
     content.append("</div></section>")
     content.append('<div id="weekly-reports"></div>')
     for season in sorted({r["season"] for r in reports},reverse=True):

@@ -53,6 +53,9 @@ class Env(unittest.TestCase):
         (vid / "matches").mkdir(parents=True)
         (vid / "matches" / f"{MATCH}.json").write_text(json.dumps(analytics()))
         self.write_recon("verified", [])
+        hist = self.repo / "data" / "analytics" / "history" / "2026-27"
+        hist.mkdir(parents=True)
+        (hist / "2026-W50.json").write_text(json.dumps({"cutoff_exclusive": "2026-12-07", "teams": wmetrics("x")["teams"]}))
         self.base = self.commit("main base")
         self.git(self.repo, "push", "-q", "origin", "main")
         self.git(self.repo, "fetch", "-q", "origin")
@@ -226,10 +229,10 @@ class RejectTests(Env):
         self.git(other, "commit", "-q", "-m", "side")
         side = self.git(other, "rev-parse", "HEAD")
         self.git(self.repo, "fetch", "-q", str(other), "side")
-        self.check(self.week_files(), self.req(base_revision=side), "base_revision is not an ancestor")
+        self.check(self.week_files(), self.req(base_revision=side), "base_revision is not on the main branch history")
 
     def test_unknown_request_key(self):
-        self.check(self.week_files(), self.req(extra_key=1), "Unknown archive-request.json key")
+        self.check(self.week_files(), self.req(extra_key=1), "Unknown archive-request.json keys")
 
     def test_reserved_fields(self):
         for name in ("sha256", "source_revision", "week", "match_id", "recording_sha256", "previous_revision"):
@@ -349,6 +352,70 @@ class RejectTests(Env):
         del req["fields"]["generated_at"]
         self.check(self.week_files(), req, "Missing required field")
 
+    def test_weekly_standings_must_match_snapshot(self):
+        for position, points in ((3, 99), ("<b>1</b>", 10), (3, "<i>x</i>")):
+            with self.subTest(position=position, points=points):
+                m = wmetrics(self.base)
+                m["teams"][TEAM]["reconstructed_position"] = position
+                m["teams"][TEAM]["season"]["points"] = points
+                self.check(self.week_files(metrics=m), self.req(), "standings do not match the league snapshot")
+
+    def test_weekly_snapshot_missing_rejected(self):
+        files = self.week_files("reports/2026-27/2026-W51", wmetrics(self.base, cutoff="2026-12-14"))
+        res = self.validate(self.candidate(files, self.request("reports/2026-27/2026-W51")))
+        self.assertRejected(res, "standings do not match the league snapshot")
+
+    def test_unknown_key_value_never_echoed(self):
+        res = self.validate(self.candidate(self.week_files(), self.req(**{"private-marker": 1})))
+        self.assertFalse(res["ok"])
+        self.assertNotIn("private-marker", json.dumps(res))
+
+    def test_non_finite_numbers_rejected(self):
+        req = self.req()
+        sha = self.candidate(self.week_files(), req)
+        for where in ("request", "metrics"):
+            with self.subTest(where):
+                if where == "request":
+                    raw = json.dumps(req).replace('"browser": "checked"', '"browser": 1e400')
+                    files, request = self.week_files(), None
+                    sha = self.candidate(files, None, extra={"archive-request.json": raw})
+                else:
+                    raw = json.dumps(wmetrics(self.base)).replace('"points": 10', '"points": 1e400')
+                    sha = self.candidate({**self.week_files(), "reports/2026-27/2026-W50/metrics.json": raw}, req)
+                self.assertFalse(self.validate(sha)["ok"])
+
+    def test_source_revision_on_merged_side_branch_rejected(self):
+        other = self.tmp / "other"
+        self.git(self.tmp, "clone", "-q", str(self.origin), str(other))
+        self.git(other, "checkout", "-q", "-b", "side")
+        (other / "side.txt").write_text("s")
+        self.git(other, "add", "-A")
+        self.git(other, "commit", "-q", "-m", "side")
+        side = self.git(other, "rev-parse", "HEAD")
+        (other / "side.txt").unlink()
+        self.git(other, "add", "-A")
+        self.git(other, "commit", "-q", "-m", "undo")
+        self.git(other, "checkout", "-q", "main")
+        self.git(other, "merge", "-q", "--no-ff", "-m", "merge", "side")
+        self.git(other, "push", "-q", "origin", "main")
+        tip = self.git(other, "rev-parse", "HEAD")
+        self.git(self.repo, "fetch", "-q", "origin")
+        res = self.validate(self.candidate(self.week_files(metrics=wmetrics(side)), self.req(base_revision=tip), base=tip))
+        self.assertRejected(res, "source_revision is not a commit on the main branch")
+
+    def test_evidence_cutoff_before_availability_rejected(self):
+        req = self.request(f"match-reviews/2026-27/{MATCH}")
+        req["fields"]["evidence_cutoff"] = "2026-12-01T00:00:00+01:00"
+        self.check(self.match_files(), req, "not available at the evidence_cutoff")
+
+    def test_future_cutoff_rejected(self):
+        far = "2099-01-01T00:00:00+01:00"
+        req = self.req()
+        req["fields"]["knowledge_cutoff"] = far
+        m = wmetrics(self.base)
+        m["knowledge_cutoff"] = far
+        self.check(self.week_files(metrics=m), req, "must not be in the future")
+
     def test_message_never_echoes_contents(self):
         files = self.week_files()
         files["reports/2026-27/2026-W50/metrics.json"] = '{"secret-token-123": '
@@ -375,12 +442,17 @@ class RejectTests(Env):
 
 
 class PublishTests(Env):
+    def week_pub(self):
+        sha = self.week_ok(mode="publish")
+        self.git(self.repo, "push", "-q", "origin", f"{sha}:refs/heads/archive/test")
+        return sha
+
     def origin_log(self):
         return self.git(self.origin, "log", "--format=%H %P %an", "main").splitlines()
 
     def test_publish_single_linear_commit_with_four_files(self):
-        sha = self.week_ok(mode="publish")
-        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "Publish archive")
+        sha = self.week_pub()
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "Publish archive", "archive/test")
         self.assertTrue(res["ok"])
         self.assertEqual(self.git(self.origin, "rev-parse", "main"), commit)
         self.assertEqual(self.git(self.origin, "rev-parse", f"{commit}^"), self.base)
@@ -393,7 +465,7 @@ class PublishTests(Env):
         self.assertIn(f"Archive-Candidate: {sha}", self.git(self.origin, "log", "-1", "--format=%B", "main"))
 
     def test_publish_retries_when_tip_moves_with_unrelated_commit(self):
-        sha = self.week_ok(mode="publish")
+        sha = self.week_pub()
         other = self.tmp / "other"
         self.git(self.tmp, "clone", "-q", str(self.origin), str(other))
         (other / "unrelated.txt").write_text("u")
@@ -401,33 +473,33 @@ class PublishTests(Env):
         self.git(other, "commit", "-q", "-m", "unrelated")
         self.git(other, "push", "-q", "origin", "main")
         moved = self.git(other, "rev-parse", "HEAD")
-        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "Publish archive")
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "Publish archive", "archive/test")
         self.assertTrue(res["ok"])
         self.assertEqual(self.git(self.origin, "rev-parse", f"{commit}^"), moved)
         self.assertEqual(self.git(self.origin, "rev-list", "--count", "--merges", "main"), "0")
         self.assertEqual(self.git(self.origin, "rev-list", "--count", f"{self.base}..main"), "2")
 
     def test_publish_retry_after_rejected_push(self):
-        sha = self.week_ok(mode="publish")
+        sha = self.week_pub()
         hook = self.origin / "hooks" / "pre-receive"
         counter = self.tmp / "count"
         hook.write_text(f"#!/bin/sh\nif [ ! -e {counter} ]; then touch {counter}; echo racing >&2; exit 1; fi\n")
         hook.chmod(0o755)
-        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "Publish archive")
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "Publish archive", "archive/test")
         self.assertTrue(counter.exists())
         self.assertEqual(self.git(self.origin, "rev-parse", "main"), commit)
 
     def test_publish_gives_up_after_max_attempts(self):
-        sha = self.week_ok(mode="publish")
+        sha = self.week_pub()
         hook = self.origin / "hooks" / "pre-receive"
         hook.write_text("#!/bin/sh\nexit 1\n")
         hook.chmod(0o755)
         with self.assertRaises(ac.Internal):
-            ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 2, "Publish archive")
+            ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 2, "Publish archive", "archive/test")
         self.assertEqual(self.git(self.origin, "rev-parse", "main"), self.base)
 
     def test_publish_refuses_when_folder_appears_on_main_after_validate(self):
-        sha = self.week_ok(mode="publish")
+        sha = self.week_pub()
         self.assertTrue(self.validate(sha)["ok"])
         other = self.tmp / "other"
         self.git(self.tmp, "clone", "-q", str(self.origin), str(other))
@@ -439,7 +511,7 @@ class PublishTests(Env):
         self.git(other, "commit", "-q", "-m", "competing archive")
         self.git(other, "push", "-q", "origin", "main")
         tip = self.git(other, "rev-parse", "HEAD")
-        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "Publish archive")
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "Publish archive", "archive/test")
         self.assertIsNone(commit)
         self.assertRejected(res, "already exists on the main branch")
         self.assertEqual(self.git(self.origin, "rev-parse", "main"), tip)
@@ -447,18 +519,68 @@ class PublishTests(Env):
     def test_publish_rejects_invalid_candidate_without_pushing(self):
         sha = self.candidate(self.week_files(), self.request("reports/2026-27/2026-W50", mode="publish"),
                              extra={"scripts/x.py": "x"})
-        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m")
+        self.git(self.repo, "push", "-q", "origin", f"{sha}:refs/heads/archive/test")
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
         self.assertIsNone(commit)
         self.assertFalse(res["ok"])
         self.assertEqual(self.git(self.origin, "rev-parse", "main"), self.base)
 
+    def test_publish_refuses_stale_candidate_branch(self):
+        sha = self.week_pub()
+        newer = self.candidate(self.week_files(), self.request("reports/2026-27/2026-W50", mode="publish"),
+                               branch="archive/newer", extra={"notes.txt": "n"})
+        self.git(self.repo, "push", "-q", "-f", "origin", f"{newer}:refs/heads/archive/test")
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
+        self.assertIsNone(commit)
+        self.assertRejected(res, "Stale candidate")
+        self.assertEqual(self.git(self.origin, "rev-parse", "main"), self.base)
+
+    def test_publish_is_idempotent_after_success(self):
+        sha = self.week_pub()
+        first, _ = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
+        again, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
+        self.assertEqual(first, again)
+        self.assertTrue(res["ok"])
+        self.assertEqual(sorted(res["sha256"]), ["metrics.json", "report.html", "report.md"])
+        self.assertEqual(self.git(self.origin, "rev-list", "--count", f"{self.base}..main"), "1")
+
+    def test_existing_different_folder_still_rejected(self):
+        sha = self.week_pub()
+        other = self.tmp / "other"
+        self.git(self.tmp, "clone", "-q", str(self.origin), str(other))
+        for rel, c in self.week_files().items():
+            p = other / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(c + "different")
+        self.git(other, "add", "-A")
+        self.git(other, "commit", "-q", "-m", "other")
+        self.git(other, "push", "-q", "origin", "main")
+        commit, res = ac.publish(str(self.repo), sha, "origin/main", "origin", "main", 3, "m", "archive/test")
+        self.assertIsNone(commit)
+        self.assertRejected(res, "already exists")
+
+    def test_dry_run_never_checks_out_the_candidate(self):
+        sha = self.week_ok()
+        self.git(self.repo, "push", "-q", "origin", f"{sha}:refs/heads/archive/test")
+        seen = []
+        real = ac.temp_worktree
+        import unittest.mock as mock
+
+        def spy(repo, rev):
+            seen.append(rev)
+            return real(repo, rev)
+        with mock.patch.object(ac, "temp_worktree", spy):
+            ac.dry_run_commit(str(self.repo), sha, "origin/main", "origin", "archive/test", "m")
+        self.assertNotIn(sha, seen)
+        self.assertEqual(seen, [self.base])
+
     def test_cli_publish_prints_commit_and_writes_result(self):
-        sha = self.week_ok(mode="publish")
+        sha = self.week_pub()
         out = self.tmp / "pub"
         buf = io.StringIO()
         with redirect_stdout(buf):
             rc = ac.main(["publish", "--repo", str(self.repo), "--candidate-sha", sha, "--branch", "main",
-                          "--message", "Publish archive", "--out-dir", str(out)])
+                          "--message", "Publish archive", "--candidate-branch", "archive/test", "--out-dir", str(out)])
         self.assertEqual(rc, 0)
         commit = buf.getvalue().strip()
         self.assertEqual(commit, self.git(self.origin, "rev-parse", "main"))
@@ -501,8 +623,8 @@ class PublishTests(Env):
     def test_cli_rejects_bad_branch_and_remote(self):
         for bad in ("--branch", "../x"), ("--branch", "-x"), ("--remote", "a b"):
             with self.subTest(bad), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                ac.main(["publish", "--candidate-sha", self.base, "--branch", "main", *bad] if bad[0] == "--remote"
-                        else ["publish", "--candidate-sha", self.base, bad[0], bad[1]])
+                ac.main(["publish", "--candidate-sha", self.base, "--candidate-branch", "archive/test", "--branch", "main", *bad] if bad[0] == "--remote"
+                        else ["publish", "--candidate-sha", self.base, "--candidate-branch", "archive/test", bad[0], bad[1]])
 
 
 if __name__ == "__main__":

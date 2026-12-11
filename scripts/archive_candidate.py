@@ -13,8 +13,10 @@ Exit status: 0 ok, 1 rejected, 2 internal error.
 import argparse
 import contextlib
 import datetime as dt
+import hashlib
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -75,6 +77,14 @@ def is_ancestor(repo, older, newer):
     return sh(repo, "merge-base", "--is-ancestor", older, newer).returncode == 0
 
 
+def mainline(repo, main_sha):
+    """Commits on the first-parent history of main (side-branch commits of merges are excluded)."""
+    o = out(repo, "rev-list", "--first-parent", main_sha)
+    if o is None:
+        raise Internal("could not list main history")
+    return set(o.decode().split())
+
+
 def tree_entry(repo, rev, path):
     """(mode, type) of a path in a commit, or None."""
     o = out(repo, "ls-tree", "-z", rev, "--", path)
@@ -121,8 +131,16 @@ def _bad_const(_):
     raise ValueError("non-finite number")
 
 
+def _finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("non-finite number")
+    return value
+
+
 def parse_json(raw):
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=_no_dups, parse_constant=_bad_const)
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=_no_dups, parse_constant=_bad_const,
+                      parse_float=_finite_float)
 
 
 def load_request(repo, sha, err):
@@ -141,8 +159,8 @@ def load_request(repo, sha, err):
     if not isinstance(req, dict):
         err(f"{REQUEST} must contain a JSON object")
         return None, None
-    for key in sorted(set(req) - TOP_KEYS):
-        err(f"Unknown {REQUEST} key: {safe(key, 40)}")
+    if set(req) - TOP_KEYS:
+        err(f"Unknown {REQUEST} keys: {len(set(req) - TOP_KEYS)}")
     if req.get("schema_version") != "1.0":
         err(f"Unsupported {REQUEST} schema_version")
     if req.get("mode") not in ("validate", "publish"):
@@ -163,18 +181,23 @@ def check_fields(fields, kind, err):
         err(f"{REQUEST} fields must be an object")
         return
     allowed = COMMON_FIELDS | {CUTOFF[kind]}
-    for key in sorted(fields):
+    unsupported = 0
+    for key in fields:
         if key == "edition":
             if fields[key] != "original":
                 err("Only the original edition can be published remotely")
         elif key not in allowed:
-            err(f"Reserved or unsupported field: {safe(key, 40)}")
+            unsupported += 1
+    if unsupported:
+        err(f"Reserved or unsupported fields: {unsupported}")
     for key in ("generated_at", "authoring_skill_revision", CUTOFF[kind]):
         if key not in fields:
             err(f"Missing required field: {key}")
     for key in TIMESTAMPS & fields.keys() & allowed:
         if not aware(fields[key]):
             err(f"Field {key} must be an offset-aware ISO 8601 timestamp")
+        elif key == CUTOFF[kind] and dt.datetime.fromisoformat(fields[key]) > dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=5):
+            err(f"Field {key} must not be in the future")
     rev = fields.get("authoring_skill_revision")
     if rev is not None and not (isinstance(rev, str) and HEX40.fullmatch(rev)):
         err("Field authoring_skill_revision must be a full 40-character commit hash")
@@ -226,10 +249,26 @@ def check_diff(repo, base, sha, folder, err):
         err(f"Missing archive file: {safe(path)}")
 
 
-def check_week(metrics, fields, repo, main_sha, err):
+def check_week(metrics, raw, week_path, fields, repo, line, err):
     rev = metrics.get("source_revision")
-    if not (isinstance(rev, str) and HEX40.fullmatch(rev) and resolve(repo, rev) == rev and is_ancestor(repo, rev, main_sha)):
+    if not (isinstance(rev, str) and rev in line):
         err("metrics.json source_revision is not a commit on the main branch")
+    else:
+        # Every value build_site.py renders on the homepage must equal the pinned league snapshot.
+        _, season, week = week_path.split("/")
+        snap_raw = out(repo, "cat-file", "blob", f"{rev}:data/analytics/history/{season}/{week}.json")
+        try:
+            snap = fa._exact_json(snap_raw) if snap_raw is not None else None
+            mine, theirs = fa._exact_json(raw), snap
+            a, b = mine["teams"][build_site.TEAM], theirs["teams"][build_site.TEAM]
+            same = (fa._same(a["reconstructed_position"], b["reconstructed_position"])
+                    and fa._same(a["season"]["points"], b["season"]["points"])
+                    and fa._same(a["season"]["points_per_match"], b["season"]["points_per_match"])
+                    and fa._same(mine["cutoff_exclusive"], theirs["cutoff_exclusive"]))
+        except (ValueError, KeyError, TypeError):
+            same = False
+        if not same:
+            err("metrics.json standings do not match the league snapshot at source_revision")
     embedded = metrics.get("knowledge_cutoff")
     if embedded is not None:
         if not aware(embedded):
@@ -238,9 +277,9 @@ def check_week(metrics, fields, repo, main_sha, err):
             err("metrics.json knowledge_cutoff disagrees with the request")
 
 
-def check_match(metrics, raw, match_id, repo, main_sha, err):
+def check_match(metrics, raw, match_id, fields, repo, main_sha, line, err):
     rev = metrics.get("source_revision")
-    if not (isinstance(rev, str) and HEX40.fullmatch(rev) and resolve(repo, rev) == rev and is_ancestor(repo, rev, main_sha)):
+    if not (isinstance(rev, str) and rev in line):
         err("metrics.json source_revision is not a commit on the main branch")
         return
     raw_analytics = out(repo, "cat-file", "blob", f"{rev}:data/analytics/video/matches/{match_id}.json")
@@ -254,6 +293,10 @@ def check_match(metrics, raw, match_id, repo, main_sha, err):
         err("metrics.json does not match data/analytics/video/matches/<id>.json at source_revision")
     elif not fa._same(exact.get("recording_sha256"), analytics.get("source_sha256")):
         err("metrics.json recording_sha256 does not equal the analytics source_sha256")
+    if isinstance(analytics, dict):
+        avail, cut = analytics.get("available_at"), fields.get("evidence_cutoff")
+        if not (aware(avail) and aware(cut) and dt.datetime.fromisoformat(avail) <= dt.datetime.fromisoformat(cut)):
+            err("The recording was not available at the evidence_cutoff")
     recon = out(repo, "cat-file", "blob", f"{rev}:data/analytics/video/reconciliation.json")
     try:
         rows = json.loads(recon)["matches"] if recon is not None else []
@@ -365,12 +408,13 @@ def validate(repo, candidate_sha, main_ref, commit_fn=None):
         return res
     archive, base, fields = req["archive"], req["base_revision"], req["fields"]
     res.update(archive=archive, kind=kind, base_revision=base)
-    if resolve(repo, base) != base or not is_ancestor(repo, base, main_sha):
-        err("base_revision is not an ancestor of the main branch")
+    line = mainline(repo, main_sha)
+    if base not in line:
+        err("base_revision is not on the main branch history")
     if resolve(repo, base) != base or not is_ancestor(repo, base, candidate_sha):
         err("base_revision is not an ancestor of the candidate")
     rev = fields["authoring_skill_revision"]
-    if resolve(repo, rev) != rev or not is_ancestor(repo, rev, main_sha):
+    if rev not in line:
         err("authoring_skill_revision is not a commit on the main branch")
     if res["errors"]:
         return res
@@ -402,9 +446,9 @@ def validate(repo, candidate_sha, main_ref, commit_fn=None):
         if not isinstance(metrics, dict):
             err("metrics.json must be a valid JSON object")
         elif kind == "week":
-            check_week(metrics, fields, repo, main_sha, err)
+            check_week(metrics, blobs["metrics.json"], archive, fields, repo, line, err)
         else:
-            check_match(metrics, blobs["metrics.json"], Path(archive).name, repo, main_sha, err)
+            check_match(metrics, blobs["metrics.json"], Path(archive).name, fields, repo, main_sha, line, err)
     if res["errors"]:
         return res
     materialize(repo, main_sha, archive, kind, blobs, fields, res, commit_fn)
@@ -453,13 +497,59 @@ def fetch_tip(repo, remote, branch):
     return tip
 
 
-def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message):
-    """Returns (main commit sha, validation result); raises Rejected-style result via (None, res) when rejected."""
+def branch_head(repo, remote, branch):
+    r = sh(repo, "ls-remote", remote, f"refs/heads/{branch}")
+    parts = r.stdout.decode("ascii", "replace").split()
+    return parts[0] if r.returncode == 0 and parts else None
+
+
+def existing_publication(repo, candidate_sha, tip):
+    """Idempotent recovery: (commit, result) when main already holds exactly this candidate's archive, else None."""
+    errors = []
+    req, kind = load_request(repo, candidate_sha, errors.append)
+    if errors or kind is None:
+        return None
+    archive, fields = req["archive"], req["fields"]
+    if tree_entry(repo, tip, archive) is None:
+        return None
+    blobs = {}
+    for name in FILES:
+        mine, why = read_blob(repo, candidate_sha, f"{archive}/{name}", MAX_FILE)
+        if why or mine != out(repo, "cat-file", "blob", f"{tip}:{archive}/{name}"):
+            return None
+        blobs[name] = mine
+    raw = out(repo, "cat-file", "blob", f"{tip}:{archive}/metadata.json")
+    try:
+        meta = json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+    if (meta.get("sha256") != {n: hashlib.sha256(blobs[n]).hexdigest() for n in FILES} or meta.get("edition") != "original"
+            or any(meta.get(k) != v for k, v in fields.items() if k != "edition")):
+        return None
+    log = out(repo, "log", "--diff-filter=A", "--format=%H", tip, "--", f"{archive}/metadata.json")
+    commits = log.decode().split() if log else []
+    if not commits:
+        return None
+    res = {"ok": True, "errors": [], "warnings": [], "archive": archive, "kind": kind, "candidate_sha": candidate_sha,
+           "base_revision": req["base_revision"], "main_sha": tip, "mode": req["mode"], "metadata": raw.decode("utf-8"),
+           "sha256": meta["sha256"]}
+    return commits[-1], res
+
+
+def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message, candidate_branch):
+    """Returns (main commit sha, result); (None, result) when the candidate is rejected."""
+    tip = fetch_tip(repo, remote, branch)
+    done = existing_publication(repo, candidate_sha, tip)
+    if done:
+        return done
     first = validate(repo, candidate_sha, main_ref)
     if not first["ok"]:
         return None, first
     for _ in range(max_attempts):
         tip = fetch_tip(repo, remote, branch)
+        done = existing_publication(repo, candidate_sha, tip)
+        if done:
+            return done
         pushed = {}
 
         def commit_fn(wt, res, tip=tip):
@@ -469,6 +559,9 @@ def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message
             for n in FILES:  # the committed bytes must be exactly the validated candidate bytes
                 if out(wt, "cat-file", "blob", f"HEAD:{folder}/{n}") != out(repo, "cat-file", "blob", f"{res['candidate_sha']}:{folder}/{n}"):
                     raise Internal("committed bytes differ from the candidate")
+            if branch_head(repo, remote, candidate_branch) != candidate_sha:
+                res["errors"].append("Stale candidate: the candidate branch no longer points at the validated commit")
+                return
             if sh(wt, "push", "--quiet", remote, f"HEAD:refs/heads/{branch}").returncode == 0:
                 pushed["commit"] = head
 
@@ -481,16 +574,30 @@ def publish(repo, candidate_sha, main_ref, remote, branch, max_attempts, message
 
 
 def dry_run_commit(repo, candidate_sha, main_ref, remote, branch, message):
+    """Add only metadata.json on top of the candidate using plumbing; the candidate tree is never checked out."""
     res = validate(repo, candidate_sha, main_ref)
     if not res["ok"]:
         return None, res
     path = f"{res['archive']}/metadata.json"
-    with temp_worktree(repo, candidate_sha) as (wt, _):
-        (wt / path).write_text(res["metadata"], encoding="utf-8")
-        head = stage_commit(wt, [path], trailer(message, res), candidate_sha, [("A", path)])
-        r = sh(wt, "push", "--quiet", f"--force-with-lease=refs/heads/{branch}:{candidate_sha}", remote, f"HEAD:refs/heads/{branch}")
-        if r.returncode != 0:
-            raise Internal("the candidate branch moved or the push was rejected")
+    with tempfile.TemporaryDirectory(prefix="archive-index-") as d:
+        env = {**os.environ, **BOT_ENV, "GIT_INDEX_FILE": str(Path(d) / "index")}
+
+        def g(*args, data=None):
+            r = sh(repo, *args, env=env, data=data)
+            if r.returncode != 0:
+                raise Internal("git plumbing failed")
+            return r.stdout.decode("utf-8", "replace").strip()
+
+        g("read-tree", candidate_sha)
+        blob = g("hash-object", "-w", "--stdin", data=res["metadata"].encode("utf-8"))
+        g("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
+        head = g("-c", "commit.gpgsign=false", "commit-tree", g("write-tree"), "-p", candidate_sha,
+                 "-m", trailer(message, res))
+    if (out(repo, "diff", "--name-status", "--no-renames", candidate_sha, head) or b"").decode().strip() != f"A\t{path}":
+        raise Internal("dry-run commit differs from the expected change")
+    r = sh(repo, "push", "--quiet", f"--force-with-lease=refs/heads/{branch}:{candidate_sha}", remote, f"{head}:refs/heads/{branch}")
+    if r.returncode != 0:
+        raise Internal("the candidate branch moved or the push was rejected")
     return head, res
 
 
@@ -515,6 +622,7 @@ def main(argv=None):
             p.add_argument("--message", default="Archive candidate")
         if name == "publish":
             p.add_argument("--max-attempts", type=int, default=3)
+            p.add_argument("--candidate-branch", required=True, type=lambda v: ref_arg(v, "candidate branch"))
     args = ap.parse_args(argv)
     try:
         commit = None
@@ -522,7 +630,7 @@ def main(argv=None):
             res = validate(args.repo, args.candidate_sha, args.main_ref)
         elif args.cmd == "publish":
             commit, res = publish(args.repo, args.candidate_sha, args.main_ref, args.remote, args.branch,
-                                  max(1, args.max_attempts), args.message)
+                                  max(1, args.max_attempts), args.message, args.candidate_branch)
         else:
             if not args.branch.startswith("archive/"):
                 raise Internal("dry-run-commit only writes to archive/ branches")

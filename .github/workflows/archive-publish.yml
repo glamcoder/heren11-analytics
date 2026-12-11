@@ -11,13 +11,15 @@ permissions:
   pull-requests: write
   actions: write
 concurrency:
-  group: archive-publish
+  # One lane per candidate branch. Races on main are handled by the no-force fetch/re-finalize/push retry.
+  group: archive-publish-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 jobs:
   publish:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/archive-validate.yml' &&
       startsWith(github.event.workflow_run.head_branch, 'archive/')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -40,14 +42,14 @@ jobs:
         id: pr
         run: |
           set -euo pipefail
-          [[ "$HEAD_BRANCH" =~ ^archive/[A-Za-z0-9._/-]+$ ]] && [[ "$HEAD_BRANCH" != *..* ]]
-          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
-          gh api "repos/$REPO/pulls?state=open&base=main&head=$OWNER:$HEAD_BRANCH" > prs.json
-          [ "$(jq length prs.json)" = "1" ] || { echo "No single open pull request for this branch"; exit 1; }
+          if ! [[ "$HEAD_BRANCH" =~ ^archive/[A-Za-z0-9._/-]+$ ]] || [[ "$HEAD_BRANCH" == *..* ]]; then echo "Invalid branch name"; exit 1; fi
+          if ! [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then echo "Invalid head sha"; exit 1; fi
+          gh api -X GET "repos/$REPO/pulls" -f state=open -f base=main -f "head=$OWNER:$HEAD_BRANCH" > prs.json
+          if [ "$(jq length prs.json)" != "1" ]; then echo "No single open pull request for this branch"; exit 1; fi
           pr=$(jq -r '.[0].number' prs.json)
-          [[ "$pr" =~ ^[0-9]+$ ]]
-          ok=$(jq -r --arg repo "$REPO" --arg owner "$OWNER" \
-            '.[0] | (.state == "open" and .base.ref == "main" and .head.repo.full_name == $repo and .user.login == $owner)' prs.json)
+          if ! [[ "$pr" =~ ^[0-9]+$ ]]; then echo "Invalid pull request number"; exit 1; fi
+          ok=$(jq -r --arg repo "$REPO" --arg owner "$OWNER" --arg ref "$HEAD_BRANCH" \
+            '.[0] | (.state == "open" and .base.ref == "main" and .head.ref == $ref and .head.repo.full_name == $repo and .user.login == $owner)' prs.json)
           current=$(jq -r '.[0].head.sha' prs.json)
           echo "number=$pr" >> "$GITHUB_OUTPUT"
           if [ "$ok" != "true" ]; then
@@ -63,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin "+refs/heads/${HEAD_BRANCH}:refs/remotes/origin/${HEAD_BRANCH}"
-          [ "$(git rev-parse "refs/remotes/origin/${HEAD_BRANCH}")" = "$HEAD_SHA" ]
+          if [ "$(git rev-parse "refs/remotes/origin/${HEAD_BRANCH}")" != "$HEAD_SHA" ]; then echo "Candidate branch moved"; exit 1; fi
       - name: Re-validate with trusted code
         id: validate
         if: steps.pr.outputs.stale != 'true'
@@ -120,9 +122,20 @@ jobs:
           KIND: ${{ steps.validate.outputs.kind }}
         run: |
           set -euo pipefail
+          # The PR must still be open at exactly the validated head immediately before publishing.
+          check_pr() {
+            gh api "repos/$REPO/pulls/$PR" --jq '[.state, .head.sha, .head.ref] | @tsv' > pr-state.tsv
+            if [ "$(cat pr-state.tsv)" != "$(printf 'open\t%s\t%s' "$HEAD_SHA" "$HEAD_BRANCH")" ]; then return 1; fi
+          }
+          if ! check_pr; then
+            gh pr comment "$PR" --body "Stale candidate: the pull request changed before publication. Nothing was published."
+            exit 1
+          fi
+          # publish re-checks the branch head before every push attempt and is idempotent if main already holds this archive.
           commit=$(python3 scripts/archive_candidate.py publish --candidate-sha "$HEAD_SHA" --main-ref origin/main \
-            --remote origin --branch main --max-attempts 3 --message "Publish archive ${ARCHIVE}" --out-dir out-pub | tail -n 1)
-          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+            --remote origin --branch main --candidate-branch "$HEAD_BRANCH" --max-attempts 3 \
+            --message "Publish archive ${ARCHIVE}" --out-dir out-pub | tail -n 1)
+          if ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then echo "Publication failed"; exit 1; fi
           # Pushes made with GITHUB_TOKEN do not trigger workflows; dispatch the Pages build explicitly.
           gh workflow run pages.yml --ref main
           IFS=/ read -r _ season id <<< "$ARCHIVE"
@@ -137,4 +150,8 @@ jobs:
             echo "Page (live after the Pages build finishes): ${url}"
           } > comment.md
           gh pr comment "$PR" --body-file comment.md
-          gh pr close "$PR" --delete-branch
+          # Close and clean up only while the head is still the published candidate; the branch delete is leased.
+          if check_pr; then
+            gh pr close "$PR"
+            git push origin --force-with-lease="refs/heads/${HEAD_BRANCH}:${HEAD_SHA}" ":refs/heads/${HEAD_BRANCH}" || echo "Branch left in place: it moved"
+          fi
