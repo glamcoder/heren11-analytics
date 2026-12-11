@@ -12,6 +12,42 @@ TEAM = "Spaarnestad HS 11"
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
+ARCHIVE_FILES=("report.html","report.md","metrics.json")
+
+def verify_hashes(folder,meta,label=""):
+    for name in ARCHIVE_FILES:
+        p=folder/name
+        if not p.is_file() or digest(p)!=meta["sha256"][name]:
+            raise ValueError(f"Missing or changed archived {label}source: {p}")
+
+def verify_week(folder,meta):
+    """Enforce the weekly archive invariants; return the parsed metrics.json."""
+    if meta["week"]!=folder.name:
+        raise ValueError(f"Week mismatch: {folder}")
+    verify_hashes(folder,meta)
+    metrics=json.loads((folder/"metrics.json").read_text())
+    if metrics["source_revision"]!=meta["source_revision"]:
+        raise ValueError(f"Source mismatch: {folder}")
+    y,w=map(int,folder.name.split("-W"))
+    if metrics["cutoff_exclusive"]!=dt.date.fromisocalendar(y,w,1).isoformat():
+        raise ValueError(f"Cutoff mismatch: {folder}")
+    return metrics
+
+def verify_match(folder,meta):
+    """Enforce the match-review archive invariants; return the parsed metrics.json."""
+    metrics=json.loads((folder/"metrics.json").read_text())
+    if meta["match_id"]!=folder.name or metrics["match_id"]!=folder.name or metrics["season"]!=folder.parent.name:
+        raise ValueError(f"Match identity mismatch: {folder}")
+    if metrics["source_revision"]!=meta["source_revision"] or metrics["recording_sha256"]!=meta["recording_sha256"]:
+        raise ValueError(f"Match source mismatch: {folder}")
+    if meta.get("publication_scope")!="team_only":
+        raise ValueError(f"Unsupported publication scope: {folder}")
+    verify_hashes(folder,meta,"match ")
+    score=metrics["official_result"]
+    if not isinstance(score,list) or len(score)!=2 or any(type(x) is not int or x<0 for x in score):
+        raise ValueError(f"Invalid match score: {folder}")
+    return metrics
+
 def collect(root):
     reports=[]
     for folder in sorted(root.glob("*/*")):
@@ -21,19 +57,9 @@ def collect(root):
             print("Skipping incomplete archive:",folder)
             continue
         meta=json.loads((folder/"metadata.json").read_text())
-        if meta["week"]!=folder.name:
-            raise ValueError(f"Week mismatch: {folder}")
-        for name in ("report.html","report.md","metrics.json"):
-            p=folder/name
-            if not p.is_file() or digest(p)!=meta["sha256"][name]:
-                raise ValueError(f"Missing or changed archived source: {p}")
-        metrics=json.loads((folder/"metrics.json").read_text())
-        if metrics["source_revision"]!=meta["source_revision"]:
-            raise ValueError(f"Source mismatch: {folder}")
+        metrics=verify_week(folder,meta)
         y,w=map(int,folder.name.split("-W"))
         monday=dt.date.fromisocalendar(y,w,1)
-        if metrics["cutoff_exclusive"]!=monday.isoformat():
-            raise ValueError(f"Cutoff mismatch: {folder}")
         team=metrics["teams"][TEAM]
         reports.append(dict(season=folder.parent.name,week=folder.name,monday=monday,
             folder=folder,edition=meta.get("edition","original"),position=team["reconstructed_position"],points=team["season"]["points"],
@@ -49,21 +75,9 @@ def collect_matches(root):
             print("Skipping incomplete match review:",folder)
             continue
         meta=json.loads((folder/"metadata.json").read_text())
-        metrics=json.loads((folder/"metrics.json").read_text())
-        if meta["match_id"]!=folder.name or metrics["match_id"]!=folder.name or metrics["season"]!=folder.parent.name:
-            raise ValueError(f"Match identity mismatch: {folder}")
-        if metrics["source_revision"]!=meta["source_revision"] or metrics["recording_sha256"]!=meta["recording_sha256"]:
-            raise ValueError(f"Match source mismatch: {folder}")
-        if meta.get("publication_scope")!="team_only":
-            raise ValueError(f"Unsupported publication scope: {folder}")
-        for name in ("report.html","report.md","metrics.json"):
-            path=folder/name
-            if not path.is_file() or digest(path)!=meta["sha256"][name]:
-                raise ValueError(f"Missing or changed archived match source: {path}")
+        metrics=verify_match(folder,meta)
         date=dt.date.fromisoformat(metrics["match_date"])
         score=metrics["official_result"]
-        if not isinstance(score,list) or len(score)!=2 or any(type(x) is not int or x<0 for x in score):
-            raise ValueError(f"Invalid match score: {folder}")
         reviews.append(dict(folder=folder,season=folder.parent.name,match_id=folder.name,date=date,
             opponent=metrics["opponent"],score=score,home=metrics["home"],logged=metrics["logged_rallies"],
             expected=metrics["expected_rallies"],restricted=not metrics["analytical_eligibility"]["season_rate_aggregation"]))

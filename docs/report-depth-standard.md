@@ -36,3 +36,6 @@ A revision may replace an archived weekly report or match review only when the u
 - leave the league data and challenge scores unchanged unless they actually changed.
 
 The previous bytes remain in Git history.
+
+## Archive finalizer
+Authoring runs write `metadata.json` with `scripts/finalize_archive.py <archive folder>` instead of by hand. It hashes the exact bytes of `report.html`, `report.md` and `metrics.json`, copies `source_revision` (and, for match reviews, `recording_sha256`) from `metrics.json`, enforces the same invariants as `scripts/build_site.py`, writes atomically and re-reads the result to verify. It is idempotent for unchanged content and refuses changed content unless `--edition revised` is given with `--editorial-reason` and `--previous-revision`. `--check` (or `--check --all`) verifies archives without writing. It adds no methodology; the rules above still apply.
