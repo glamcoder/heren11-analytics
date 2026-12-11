@@ -13,6 +13,7 @@ score-flow facts only. Standard library only.
 `--cutoff` drops matches not yet known (match date or availability after it); restricted matches stay because score flow is still valid for them. Matches held by reconciliation or quarantine are dropped (`--dir` points at the analytics directory when the files are not under its `matches/`).
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -148,7 +149,8 @@ if __name__ == "__main__":
     p.add_argument("--cutoff", help="ISO 8601 datetime with offset; skip matches not knowable then (see recording_aggregate.py)")
     p.add_argument("--dir", type=Path, help="analytics directory holding reconciliation.json (default: parent of the match files' directory)")
     a = p.parse_args()
-    matches = [json.loads(f.read_text()) for f in a.match_json]
+    raws = [f.read_bytes() for f in a.match_json]
+    matches = [json.loads(raw) for raw in raws]
     if a.cutoff is not None:
         from recording_aggregate import known_at, parse_cutoff
         try:
@@ -159,9 +161,18 @@ if __name__ == "__main__":
         dirs = {a.dir or f.resolve().parent.parent for f in a.match_json}
         if len(dirs) != 1:
             p.error("match files come from different analytics directories; pass --dir")
-        usable = usable_ids(dirs.pop())
+        analytics_dir = dirs.pop()
+        usable = usable_ids(analytics_dir)
         if usable is None:
             p.error("reconciliation.json not found; cannot tell whether matches are held (use --dir)")
+        snapshot_dir = Path(analytics_dir)
+        for f, raw, m in zip(a.match_json, raws, matches):
+            if str(m.get("match_id")) not in usable:
+                continue
+            # Bind the verification to these exact bytes: the supplied file must be the snapshot's published file.
+            snap_file = snapshot_dir / "matches" / f"{m.get('match_id')}.json"
+            if not snap_file.is_file() or hashlib.sha256(snap_file.read_bytes()).hexdigest() != hashlib.sha256(raw).hexdigest():
+                p.error(f"{f} is not byte-identical to {snap_file}; the reconciliation state cannot vouch for it")
         matches = [m for m in matches if str(m.get("match_id")) in usable
                    and not [r for r in known_at(m, cutoff) if not r.startswith("not_eligible")]]
     out = [insights(m) for m in matches]
