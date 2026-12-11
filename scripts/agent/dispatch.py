@@ -9,6 +9,7 @@ import fcntl
 import hashlib
 import json
 import os
+import queue
 import re
 import shutil
 import signal
@@ -35,6 +36,7 @@ TERMINAL = ("done", "failed", "cancelled")
 
 
 GH_TIMEOUT = 120
+TICK = 0.2  # supervision poll interval: the resolution of the worker's recorded exit time
 TOKEN_RES = [re.compile(p) for p in (rb"gh[pousr]_[A-Za-z0-9]{20,}", rb"github_pat_[A-Za-z0-9_]{20,}",
                                       rb"sk-ant-[A-Za-z0-9_-]{20,}", rb"xox[abpr]-[A-Za-z0-9-]{10,}")]
 
@@ -695,8 +697,7 @@ class Dispatcher:
         reason = None
         header = b""
         logfile = None
-        exited = threading.Event()
-        exit_at = []
+        exit_time = None  # monotonic time of the first poll that saw the worker gone (0.2 s resolution)
         t0 = time.monotonic()
         try:
             if threading.current_thread() is threading.main_thread():
@@ -743,46 +744,68 @@ class Dispatcher:
                                             daemon=True)
                     pump.start()
 
-                    def watch_exit():
-                        proc.wait()
-                        exit_at.append(time.monotonic())  # the worker's real exit time
-                        exited.set()
-                    threading.Thread(target=watch_exit, daemon=True).start()
                     rec.update(pid=proc.pid, log=str(logfile))
                     self.write_task(n, rec)
                     if c["caffeinate"] and sys.platform == "darwin" and shutil.which("caffeinate"):
                         keep_awake = subprocess.Popen(["caffeinate", "-i", "-w", str(proc.pid)],
                                                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                                       stderr=subprocess.DEVNULL)
-                    deadline = time.monotonic()
-                    while not exited.is_set():
+                    # The loop never blocks on the network: GitHub lookups run in one background thread
+                    # (at most one in flight) that posts to `results`. The loop itself polls the worker
+                    # every TICK seconds and enforces the runtime cap and the window deadline.
+                    results = queue.Queue()
+                    in_flight = False
+                    last_check = time.monotonic()
+
+                    def watchdog_check():
+                        try:
+                            results.put(("ok", self.stop_reason(n, t0)))
+                        except BaseException as e:  # noqa: BLE001 - reported to the loop
+                            results.put(("err", e))
+                    while True:
                         if box["stop"]:
                             log("dispatcher received a stop signal; stopping worker")
                             reason = "signal"
                             break
-                        until_rem = self.remaining()
-                        poll = min(c["poll_s"], c["max_runtime_s"] - (time.monotonic() - t0),
-                                   until_rem if until_rem is not None else c["poll_s"])
-                        if exited.wait(timeout=max(min(poll, 0.2), 0.01)):
+                        now = time.monotonic()
+                        if proc.poll() is not None:
+                            exit_time = now
                             break
-                        if time.monotonic() - deadline >= poll:
-                            deadline = time.monotonic()
-                            reason = self.stop_reason(n, t0)
-                            if reason:
-                                log(f"stopping #{n}: {reason}")
+                        if now - t0 >= c["max_runtime_s"]:
+                            log(f"stopping #{n}: runtime cap")
+                            reason = "timeout"
+                            break
+                        until_rem = self.remaining()
+                        if until_rem is not None and until_rem <= 0:
+                            log(f"stopping #{n}: active window ended")
+                            reason = "expired"
+                            break
+                        try:
+                            kind, val = results.get_nowait()
+                            in_flight = False
+                        except queue.Empty:
+                            kind = val = None
+                        if kind == "err":
+                            if proc.poll() is not None:  # worker already gone: its exit decides
+                                exit_time = time.monotonic()
+                                log(f"watchdog error ({val.__class__.__name__}) after worker exit; ignored")
                                 break
-                    if reason is None and box["stop"]:
-                        reason = "signal"
+                            log(f"watchdog error ({val.__class__.__name__}); stopping worker")
+                            reason = "error"
+                            break
+                        if kind == "ok" and val and val not in ("timeout", "expired"):
+                            log(f"stopping #{n}: {val}")  # deadlines are enforced by this loop itself
+                            reason = val
+                            break
+                        if not in_flight and now - last_check >= c["poll_s"]:
+                            last_check = now
+                            in_flight = True
+                            threading.Thread(target=watchdog_check, daemon=True).start()
+                        time.sleep(TICK)
                 except Exception as e:  # noqa: BLE001 - never leave the worker unsupervised
-                    if exited.is_set() or proc.poll() is not None:  # reaped: exit code and exit time decide
-                        log(f"watchdog error ({e.__class__.__name__}) after worker exit; ignored")
-                    else:
-                        log(f"watchdog error ({e.__class__.__name__}); stopping worker")
-                        reason = "error"
+                    log(f"supervision error ({e.__class__.__name__}); stopping worker")
+                    reason = "error"
         finally:
-            # Whether the worker ended by itself (reaped before we stop its group); decided before kill_group.
-            box["self_exited"] = (proc is not None and reason is None
-                                  and (exited.is_set() or proc.poll() is not None))
             try:
                 if proc is not None:
                     self.kill_group(proc)  # always, so orphaned grandchildren cannot outlive the lock
@@ -803,14 +826,10 @@ class Dispatcher:
             self.write_task(n, rec)
             return 1
         code = proc.returncode
-        end = exit_at[0] if exit_at else time.monotonic()
+        end = exit_time if exit_time is not None else time.monotonic()
         duration = int(end - t0)
-        if reason == "timeout" and exit_at and exit_at[0] - t0 <= c["max_runtime_s"]:
-            reason = None  # it exited within the cap; never a runtime-cap failure
-        if reason is None and end - t0 > c["max_runtime_s"] and not (box.get("self_exited") and not exit_at):
-            # A worker that ended by itself before its exit time was recorded (observer race) is classified
-            # by its exit code: cleanup time is not its exit time. The cap itself is enforced while it runs.
-            reason = "timeout"
+        if reason is None and exit_time is not None and exit_time - t0 > c["max_runtime_s"]:
+            reason = "timeout"  # first observed exit came after the cap
         quota = False
         if reason is None and code != 0:
             try:

@@ -1010,6 +1010,56 @@ class TestReview4(Base):
         self.assertEqual(d.read_task(33)["status"], "released")
 
 
+class TestSupervisionNeverBlocksOnNetwork(Base):
+    def test_exit_before_cap_with_hanging_watchdog_is_done(self):
+        self.mode = "exit1"  # exits cleanly after ~1 s
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: time.sleep(4) if g.views == 5 else None  # watchdog call hangs
+        d = self.dispatcher(gh, max_runtime_s=3, poll_s=0.3)
+        t0 = time.monotonic()
+        self.quiet(d.run_once)
+        self.assertLess(time.monotonic() - t0, 3.5)  # did not wait for the hung call
+        self.assertEqual(d.read_task(33)["status"], "done")
+        self.assertNotIn("runtime cap", gh.comments[-1][1])
+
+    def test_alive_past_cap_with_hanging_watchdog_is_runtime_cap_failure(self):
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: time.sleep(4) if g.views == 5 else None
+        d = self.dispatcher(gh, max_runtime_s=1, poll_s=0.3)
+        t0 = time.monotonic()
+        self.quiet(d.run_once)
+        self.assertLess(time.monotonic() - t0, 3.5)
+        self.assertEqual(d.read_task(33)["status"], "failed")
+        self.assertIn("runtime cap", gh.comments[-1][1])
+        child = int((self.out / "child.pid").read_text())
+        time.sleep(0.3)
+        self.assertTrue(not dp.pid_alive(child) or TestRun._zombie(child))
+
+    def test_watchdog_exception_with_live_worker_fails_and_kills(self):
+        self.mode = "sleep"
+
+        def on_view(g, i):
+            if g.views >= 5:
+                raise subprocess.TimeoutExpired("gh", 1)
+        gh = FakeGh([issue(33)])
+        gh.on_view = on_view
+        d = self.dispatcher(gh, max_runtime_s=30, poll_s=0.3)
+        procs = []
+        real_popen = subprocess.Popen
+
+        def popen(*a, **k):
+            p = real_popen(*a, **k)
+            if k.get("start_new_session"):
+                procs.append(p)
+            return p
+        with mock.patch.object(subprocess, "Popen", popen):
+            self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "failed")
+        self.assertNotIn("runtime cap", gh.comments[-1][1])
+        self.assertIsNotNone(procs[0].poll())
+
+
 class TestCli(Base):
     def test_cancel_and_status(self):
         self.config()

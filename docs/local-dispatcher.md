@@ -104,3 +104,6 @@ scripts/agent/dispatch_install.sh uninstall
 - Unexpected labels at claim readback with an unchanged open issue restore the queue (`refused`); only a closed or edited issue is `released`.
 - Once the worker's exit is observed, a watchdog error or timeout cannot override the outcome, which follows the exit code and exit time.
 - Queue label updates happen before the result comment, each in its own try, so a comment failure never skips them.
+
+## Round-5 supervision model (issue #33)
+The supervision loop never blocks on the network. GitHub lookups run in one background thread (at most one in flight) that posts its result or exception to a queue. The loop polls the worker every 0.2 s itself and records the exit time as the first poll that sees the exit (0.2 s resolution). It enforces the runtime cap and `active_until` itself: a worker still alive at the cap is a runtime-cap failure; a worker whose first observed exit is at or before the cap is classified by its exit code. A watchdog error or timeout is logged and stops the worker only if it is still alive (status `failed`, reason error). The process group is always killed in the cleanup path.
