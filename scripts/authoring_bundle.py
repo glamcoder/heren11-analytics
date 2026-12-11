@@ -25,6 +25,7 @@ import unicodedata
 from pathlib import Path
 
 from analyze_recordings import timestamp
+from readiness import recording_stale_codes
 from recording_aggregate import aggregate, known_at, parse_cutoff, usable_ids, well_formed
 from score_flow_insights import insights
 
@@ -122,6 +123,11 @@ def load_readiness(root):
 def params_from_readiness(root, season_arg=None):
     """(params, None) or (None, reason) when readiness has no usable snapshot (pipeline skip, not a failure)."""
     _, ready = load_readiness(root)
+    return params_from_ready(ready, season_arg)
+
+
+def params_from_ready(ready, season_arg=None):
+    """Same as params_from_readiness for an already parsed readiness dict (also used by the publication guards)."""
     snap = ready.get("snapshot")
     if not isinstance(snap, dict) or snap.get("exists") is not True:
         return None, "readiness has no existing league snapshot"
@@ -180,7 +186,9 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
         inputs[snap_rel] = snap_ref["sha256"]
     snapshot = ready.get("snapshot") if isinstance(ready.get("snapshot"), dict) else {}
 
-    blocking = recording_blocking(ready)
+    # Live check, independent of the (possibly older) readiness.json: published recording sources that
+    # data/analytics/video does not reflect (a direct push without regeneration) quarantine the bundle.
+    blocking = sorted(set(recording_blocking(ready)) | recording_stale_codes(root))
     video = root / VIDEO
     usable = None
     if not blocking:

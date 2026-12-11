@@ -551,7 +551,7 @@ def build(root, out, data, overlay):
             else: p.rename(aside)
     rejected=[]; records={}
     for f in sorted(root.glob("*/*/manifest.json")):
-        rel=str(f.parent.relative_to(root))
+        rel=f.parent.relative_to(root).as_posix()
         mid=f.parent.name
         try:
             meta=read_json(f)
