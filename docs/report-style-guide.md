@@ -33,6 +33,7 @@ Applies to weekly intelligence, pre-game briefings and post-match reviews. Refer
 - **Targets:** draw bullet bars with the baseline as a grey bar and the target as a green tick. Label every target "illustrative, not a forecast".
 - Always show numerators and denominators. Never show a rate without its attempts.
 - Every chart has a title stating what it shows, a subtitle with the encoding, and a caption with scope or caveats.
+- Every chart is accessible: it has an accessible name and an equivalent data description (SVG `<title>` and `<desc>`, or an adjacent caption or table) that conveys the same figures without sight.
 - On phones, wrap SVG charts in a horizontally scrollable container (`min-width: 600px`) instead of shrinking the text. Wrap tables in a focusable, labelled scroll region.
 
 ## Web-only delivery
@@ -43,10 +44,9 @@ Applies to weekly intelligence, pre-game briefings and post-match reviews. Refer
   - no text under 12 px;
   - scrubber, keyboard focus and links working.
 
-  Record what was checked in `metadata.qa`.
+  Record what was checked in `metadata.qa`. Disclose any QA limitations.
 
 ## Editorial rules
-- Separate observed facts, derived figures, hypotheses and recommendations. Write "phase" when that is what the data shows, never "cause".
-- Cite evidence as video id, set and absolute rally, using "scoreboard-update time" labels.
-- For restricted matches, use only score flow and checkpoint totals, which are order-independent. Never use rates or subset rates.
-- Derive run, start, score-phase and serve-turn figures with `scripts/score_flow_insights.py`, then assert key numbers in the authoring code before publishing.
+- Evidence language (facts versus hypotheses, "phase" versus "cause", evidence citations) follows `docs/report-depth-standard.md` § Evidence language.
+- For restricted matches, use only score flow and checkpoint totals, which are order-independent. Never use rates or subset rates (`docs/briefing-agent-contract.md` § v1.2 analytical eligibility — mandatory).
+- Derive run, start, score-phase and serve-turn figures with `scripts/score_flow_insights.py` (see `docs/report-depth-standard.md` § Analytical patterns that proved decisive (added 10 December 2026)), then assert key numbers in the authoring code before publishing.
