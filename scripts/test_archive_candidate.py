@@ -320,8 +320,23 @@ class RejectTests(Env):
         self.check(files, self.request(f"match-reviews/2026-27/{MATCH}"), "Player evidence revision")
 
     def test_remote_player_archive_rejects_unpromoted_pilot_inputs(self):
-        files = self.match_files(player_analysis={"evidence_revision": self.base, "evidence_directory": "recordings/pilots/example"})
-        self.check(files, self.request(f"match-reviews/2026-27/{MATCH}"), "requires production evidence")
+        folder = f"match-reviews/2026-27/{MATCH}"
+        req = self.request(folder)
+        for directory in (f"recordings/pilots/2026-27/{MATCH}/review", f"recordings/matches/2026-27/{MATCH}",
+                          f"recordings/player-evidence/2026-27/{MATCH}/other", "recordings/player-evidence/2026-27/888"):
+            with self.subTest(directory=directory):
+                files = self.match_files(player_analysis={"evidence_revision": self.base, "evidence_directory": directory})
+                self.check(files, req, "requires production evidence")
+
+    def test_remote_player_archive_accepts_exact_production_directory_for_regeneration(self):
+        folder = f"match-reviews/2026-27/{MATCH}"
+        fields = self.request(folder)["fields"]
+        files = self.match_files(player_analysis={"evidence_revision": self.base,
+                                 "evidence_directory": f"recordings/player-evidence/2026-27/{MATCH}"})
+        raw = files[f"{folder}/metrics.json"].encode()
+        errors = []
+        ac.check_match(json.loads(raw), raw, MATCH, fields, self.repo, self.base, {self.base}, errors.append)
+        self.assertEqual(errors, [])
 
     def test_match_metrics_mismatch_with_analytics(self):
         files = self.match_files(opponent="Someone Else")

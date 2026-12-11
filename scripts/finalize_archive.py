@@ -197,6 +197,10 @@ def verify_recording_evidence(info, metrics, folder):
         raise FinalizeError("metrics.json does not match data/analytics/video/matches/<id>.json at source_revision")
 
 
+def production_evidence_directory(season, match_id):
+    return f"recordings/player-evidence/{season}/{match_id}"
+
+
 def player_analysis(folder, metrics, evidence_dir, revision):
     """Regenerate from reviewed, committed inputs using the existing calculators."""
     from player_analytics import calculate
@@ -208,9 +212,9 @@ def player_analysis(folder, metrics, evidence_dir, revision):
     if not is_commit(top, revision):
         raise FinalizeError("Player evidence requires an available git commit")
     season, match_id = folder.parent.name, folder.name
-    if not isinstance(evidence_dir, str) or not re.fullmatch(
-            rf"recordings/(?:pilots|matches)/{re.escape(season)}/{re.escape(match_id)}(?:/[A-Za-z0-9_-]+)?",
-            evidence_dir):
+    pilot_directory = rf"recordings/pilots/{re.escape(season)}/{re.escape(match_id)}(?:/[A-Za-z0-9_-]+)?"
+    if evidence_dir != production_evidence_directory(season, match_id) and not (
+            isinstance(evidence_dir, str) and re.fullmatch(pilot_directory, evidence_dir)):
         raise FinalizeError("Player evidence must be a tracked evidence directory for this match")
     video = top / "data/analytics/video"
     current = json.loads((video / "current.json").read_bytes())

@@ -321,8 +321,9 @@ def check_match(metrics, raw, match_id, fields, repo, main_sha, line, err):
         evidence_rev = extension.get("evidence_revision") if isinstance(extension, dict) else None
         if not isinstance(evidence_rev, str) or evidence_rev not in line:
             err("Player evidence revision must be on the main branch history")
-        if not isinstance(extension, dict) or extension.get("evidence_directory") != f"recordings/matches/{metrics.get('season')}/{match_id}":
-            err("Remote player publication requires production evidence in the approved recording directory")
+        production_dir = fa.production_evidence_directory(metrics.get("season"), match_id)
+        if not isinstance(extension, dict) or extension.get("evidence_directory") != production_dir:
+            err("Remote player publication requires production evidence in the match's player-evidence directory")
     if isinstance(analytics, dict):
         avail, cut = analytics.get("available_at"), fields.get("evidence_cutoff")
         if not (aware(avail) and aware(cut) and dt.datetime.fromisoformat(avail) <= dt.datetime.fromisoformat(cut)):

@@ -75,7 +75,7 @@ class PlayerArchiveTests(Base):
         self.folder = self.root / "match-reviews/2099-00" / self.mid
         self.video = self.root / "data/analytics/video"
         src = self.video / "matches" / (self.mid + ".json")
-        self.directory = "recordings/pilots/2099-00/" + self.mid + "/review"
+        self.directory = "recordings/player-evidence/2099-00/" + self.mid
         evidence = self.root / self.directory
         export = self.root / "recordings/matches/2099-00" / self.mid
         for directory in (self.folder, src.parent, evidence, export):

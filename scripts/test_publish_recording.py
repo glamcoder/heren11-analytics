@@ -113,6 +113,19 @@ class PublishRecordingTests(unittest.TestCase):
             "data/analytics/video/all.txt", "data/analytics/video/reconciliation.json", "data/readiness.json"})
         self.assertEqual(self.origin_show("data/analytics/video/all.txt"), "old\nnew\n")
 
+    def test_correct_v1_export_after_player_evidence_is_released(self):
+        directory = f"recordings/player-evidence/{SEASON}/2017000"
+        for name in ("player-actions.json", "anchors.json"):
+            self.write(self.runner, f"{directory}/{name}", "{}")
+        self.git(self.runner, "add", directory)
+        self.git(self.runner, "commit", "-q", "-m", "player evidence")
+        self.git(self.runner, "push", "-q", "origin", "HEAD:main")
+        self.export(self.runner, "2017000", rallies="corrected\n")
+        result = self.run_tool(f"recordings/matches/{SEASON}/2017000")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.origin_show(f"recordings/matches/{SEASON}/2017000/rallies.csv"), "corrected\n")
+        self.assertFalse(any(path.startswith(directory + "/") for path in self.origin_files("main")))
+
     def test_validation_failure_commits_and_pushes_nothing(self):
         before = self.origin_head()
         local_before = self.git(self.runner, "rev-parse", "HEAD")
