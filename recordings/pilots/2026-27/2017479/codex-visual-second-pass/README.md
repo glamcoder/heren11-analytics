@@ -2,6 +2,50 @@
 
 Spaarnestad HS11 vs Croonenburg HS2, 4 December 2026. Codex visually inspected the original recording. ChatGPT Work produced the comparison candidate at 612ee93. Both candidates use the same official rally IDs and video-relative seconds in part1. The files here are inputs for pilot review under #44.
 
+## Continuation from a07b3b8
+
+Each triplet reads from ChatGPT Work (#53) to the first Codex pass (#54 at a07b3b8) to this continuation. The independent benchmark remains frozen at the earlier revision. Both calculators used the existing eligibility rules.
+
+| HS11 skill | Records | Reliable actor | Actor and outcome | Eligible attempts |
+| --- | --- | --- | --- | --- |
+| serve | 73 → 73 → 73 | 60 → 63 → 65 | 54 → 57 → 59 | 6 → 44 → 46 |
+| reception | 79 → 79 → 79 | 52 → 52 → 53 | 32 → 37 → 46 | 2 → 13 → 39 |
+| attack | 116 → 114 → 115 | 33 → 48 → 63 | 20 → 34 → 48 | 0 → 13 → 35 |
+| set | 122 → 122 → 123 | 41 → 46 → 64 | 36 → 41 → 61 | 0 → 3 → 28 |
+| dig | 88 → 87 → 88 | 47 → 47 → 52 | 41 → 41 → 46 | 0 → 0 → 6 |
+| block | 81 → 82 → 83 | 19 → 19 → 21 | 0 → 0 → 1 | 0 → 0 → 0 |
+
+### What the additional footage resolved
+
+| Set / rally | Video seconds in part1 | Observations |
+|---|---|---|
+| 1 / 23 | 2085–2124 | Two distinct #277 service motions. The first is inside the excluded sequence. The second, around 2109 at 12–10, put the ball in play on the scored point for 12–11. |
+| 3 / 23 | 4778–4842 | The overlay briefly moves from 13–9 to 14–9 and returns to 13–9 before a distinct #63 serve around 4822. Only that restart counts. |
+| 2 / 12 | 3201–3213 | #112 passes, #243 sets #277 in the middle, #54 controls the return and #243 sets #241 at the left pin. The block comes back down on the near side at 3210.75. |
+| 4 / 28 | 6418–6430 | #54 covers the rebound from his own attack overhead. #243 sets #63 in the middle, then delivers a forearm set out left. #54's third swing in the sequence of team attacks is blocked back to the near floor. |
+| 4 / 30 | 6473–6491 | #200's pass forces a sideline chase. #54 sends a standing forearm ball across. After a controlled #200 dig and an emergency #273 set, #243 sends the ball across with one hand. Both attacking contacts continued play. |
+
+The five points above were timeboxed at the specific disputed contacts. Other targeted reviews included longer sequences. Set 1 rally 45 contains two defended #277 attacks before #54 finishes. Set 2 rally 30 contains a defended first attack and a transition kill. Set 3 rally 33 contains a previously missed first attack at about 5047, followed later by identifiable #277 and #117 attacks. The first shirt stays unknown. Set 4 rally 20 remains partial after a crowded exchange at the net. The last whistle does not establish a terminal block.
+
+The calculator still counts 12 fully reviewed rallies among 170. The skill denominators include complete individual skills within partial rallies. Easy-to-see actions remain overrepresented. Two emergency third-ball returns in set 4 rally 30 belong in the attack denominator under the pilot convention. Interpret those separately when coaching an approach or swing.
+
+### Rotation, lineup and defensive evidence
+
+In sets 2 and 4, freeze rally 2 at 2918.5 and 5658.5 respectively, then follow the first movement after serve contact. #243 starts behind and to the right of #112 and releases from right back towards the net. The two other front players are stacked left. Both pre-serve formations support R1 at medium confidence. The opening-rally label in each set still depends on propagation. Seven of the 170 rally labels are observed, 163 inferred, with zero calculator conflicts. Verified six-player snapshots increased from five (#53) to six (previous #54) to twelve.
+
+Three changes have a visible exchange or sideline meeting. In set 1, #200 replaces #36 after the service turn around 1739. In set 3, #277 meets the departing #200 around 4779 before #63 serves. Set 2 shows the regular substitution of #273 for #241 around 3854–3857. These clips establish specific changes. Other intervals between snapshots cannot establish an exhaustive substitution history.
+
+Set 3 rally 27 supports a team block point around 4934.5. #273 and #277 form the block together and the final hand is indistinguishable. Set 4 rally 5 shows a genuine #63 blocking attempt and an unsuccessful #112 floor recovery. The block touch is unknown. Set 4 rally 20 shows #277 jumping and the ball passing his hands before #200 controls it. Skill coverage is partial there. These distinctions leave zero eligible individual block attempts.
+
+### Independent footage review requested
+
+1. Set 3 rally 33, 5043–5082. Identify the first left-pin hitter around 5047 and check the contacts on either side of the overhead recovery near 5071. This could admit an extended attack sequence.
+2. Set 4 rally 20, 6144–6153, and set 1 rally 7, 1648–1651. Establish the last ball contact and whistle cause. Both terminal outcomes remain unknown.
+3. Set 3 rally 27, 4934–4936, and set 4 rally 5, 5743–5745. Can either angle of approach distinguish an individual blocking hand or confirm a touch on the solo attempt?
+4. Independently check the setter's depth relative to the right receiver at 2918.5 and 5658.5. These medium-confidence anchors affect all per-rotation results for sets 2 and 4.
+
+Full calculator outputs, individual coaching notes and scouting are retained in the private pilot workspace. All seconds are relative to the same part1 recording. The following sections preserve the first-pass report at a07b3b8, including its then-current resume points.
+
 ## Independent validation
 
 Before opening the detailed comparison actions, Codex froze observations of rallies 4, 10, 18, 26 and 32 in each set. The 20 purposively chosen windows include both camera orientations, both serving sides, wins, losses and multi-exchange points. The local frozen sample SHA-256 is `745d8087773ff5d4cddd597c11a3671e44168f768e7b956ff844f4fd8ba74470`. The table gives the independent observations and the subsequent comparison. Unknown observations count as unresolved.

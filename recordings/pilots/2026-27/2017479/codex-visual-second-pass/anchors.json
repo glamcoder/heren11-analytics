@@ -181,6 +181,18 @@
     "4": {
       "checkpoints": [
         {
+          "rally": 2,
+          "label": "R1",
+          "serving": "them",
+          "source": "observed",
+          "evidence": {
+            "video_id": "part1",
+            "time": 5658.5,
+            "basis": "visible_formation",
+            "confidence": "medium"
+          }
+        },
+        {
           "rally": 11,
           "label": "R2",
           "serving": "us",
@@ -264,6 +276,18 @@
         }
       },
       "checkpoints": [
+        {
+          "rally": 2,
+          "label": "R1",
+          "serving": "them",
+          "source": "observed",
+          "evidence": {
+            "video_id": "part1",
+            "time": 2918.5,
+            "basis": "visible_formation",
+            "confidence": "medium"
+          }
+        },
         {
           "rally": 7,
           "label": "R3",
