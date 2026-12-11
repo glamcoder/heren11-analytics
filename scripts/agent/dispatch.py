@@ -49,13 +49,6 @@ class Expired(Exception):
     pass
 
 
-def _killpg_quiet(pgid):
-    try:
-        os.killpg(pgid, signal.SIGKILL)
-    except OSError:
-        pass
-
-
 def utcnow():
     return datetime.now(timezone.utc)
 
@@ -164,11 +157,44 @@ def load_config(path):
     return c
 
 
+def _killpg_quiet(pgid):
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except OSError:
+        pass
+
+
+_GH_PROCS = set()  # in-flight gh subprocesses (each in its own process group), killed at cleanup
+_GH_LOCK = threading.Lock()
+
+
 def default_gh(args, input=None, timeout=GH_TIMEOUT):
     env = dict(os.environ, GH_HOST="github.com")
-    r = subprocess.run(["gh", *map(str, args)], capture_output=True, text=True, input=input,
-                       timeout=timeout, env=env)
-    return r.returncode, r.stdout
+    p = subprocess.Popen(["gh", *map(str, args)], stdin=subprocess.PIPE if input is not None else None,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+                         start_new_session=True)
+    with _GH_LOCK:
+        _GH_PROCS.add(p)
+    try:
+        out, _ = p.communicate(input=input, timeout=timeout)
+    except BaseException:
+        _killpg_quiet(p.pid)
+        try:
+            p.communicate(timeout=5)
+        except Exception:  # noqa: BLE001
+            pass
+        raise
+    finally:
+        with _GH_LOCK:
+            _GH_PROCS.discard(p)
+    return p.returncode, out
+
+
+def kill_gh_procs():
+    with _GH_LOCK:
+        procs = list(_GH_PROCS)
+    for p in procs:
+        _killpg_quiet(p.pid)
 
 
 def git(args, cwd=None):
@@ -629,11 +655,9 @@ class Dispatcher:
             text = text.replace(k, v)
         return text.replace("{scope}", self.c["tasks"][n]["scope"])  # trusted local config, last
 
-    def stop_reason(self, n, started_mono):
+    def local_checks(self, n):
+        """Cheap, network-free checks run by the supervision loop every tick."""
         c = self.c
-        left = c["max_runtime_s"] - (time.monotonic() - started_mono)
-        if left <= 0:
-            return "timeout"
         try:
             fresh = load_config(c["config_path"])
         except ConfigError:
@@ -641,12 +665,20 @@ class Dispatcher:
         if not fresh["enabled"] or fresh["tasks"].get(n) != c["tasks"].get(n):
             return "stopped"  # disabled, or the approved scope/body hash is no longer the one we run under
         c["active_until_dt"] = fresh["active_until_dt"]  # the window on disk is authoritative
-        if self.expired():
+        if self.expired():  # a missing, null or invalid active_until counts as expired
             return "expired"
         if (self.state / "DISABLED").exists():
             return "stopped"
         if self.cancel_requested(n):
             return "cancelled"
+        return None
+
+    def stop_reason(self, n, started_mono):
+        """GitHub lookup only (runs in the watchdog thread): cancel label or lost claim."""
+        c = self.c
+        left = c["max_runtime_s"] - (time.monotonic() - started_mono)
+        if left <= 0:
+            return "timeout"
         try:
             labels = self.issue_labels(n, limit=left)
         except Expired:
@@ -697,6 +729,7 @@ class Dispatcher:
         reason = None
         header = b""
         logfile = None
+        wd_thread = None
         exit_time = None  # monotonic time of the first poll that saw the worker gone (0.2 s resolution)
         t0 = time.monotonic()
         try:
@@ -767,18 +800,23 @@ class Dispatcher:
                             log("dispatcher received a stop signal; stopping worker")
                             reason = "signal"
                             break
-                        now = time.monotonic()
-                        if proc.poll() is not None:
+                        polled = proc.poll()
+                        now = time.monotonic()  # sampled after the poll: it is the observed exit time
+                        if box["stop"]:  # also when the poll just reaped a worker our handler killed
+                            log("dispatcher received a stop signal; stopping worker")
+                            reason = "signal"
+                            break
+                        if polled is not None:
                             exit_time = now
                             break
                         if now - t0 >= c["max_runtime_s"]:
                             log(f"stopping #{n}: runtime cap")
                             reason = "timeout"
                             break
-                        until_rem = self.remaining()
-                        if until_rem is not None and until_rem <= 0:
-                            log(f"stopping #{n}: active window ended")
-                            reason = "expired"
+                        local = self.local_checks(n)  # every tick, independent of any GitHub lookup
+                        if local:
+                            log(f"stopping #{n}: {local}")
+                            reason = local
                             break
                         try:
                             kind, val = results.get_nowait()
@@ -800,7 +838,8 @@ class Dispatcher:
                         if not in_flight and now - last_check >= c["poll_s"]:
                             last_check = now
                             in_flight = True
-                            threading.Thread(target=watchdog_check, daemon=True).start()
+                            wd_thread = threading.Thread(target=watchdog_check, daemon=True)
+                            wd_thread.start()
                         time.sleep(TICK)
                 except Exception as e:  # noqa: BLE001 - never leave the worker unsupervised
                     log(f"supervision error ({e.__class__.__name__}); stopping worker")
@@ -811,6 +850,9 @@ class Dispatcher:
                     self.kill_group(proc)  # always, so orphaned grandchildren cannot outlive the lock
                 if keep_awake:
                     keep_awake.terminate()
+                kill_gh_procs()  # nothing of ours outlives the dispatcher
+                if wd_thread is not None:
+                    wd_thread.join(timeout=1)
                 if pump:
                     pump.join(timeout=5)
                 if lf:
@@ -825,6 +867,8 @@ class Dispatcher:
             self.restore_ready(n, rec)
             self.write_task(n, rec)
             return 1
+        if box["stop"]:
+            reason = "signal"  # a stop request before settlement always wins
         code = proc.returncode
         end = exit_time if exit_time is not None else time.monotonic()
         duration = int(end - t0)

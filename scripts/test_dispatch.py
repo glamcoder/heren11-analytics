@@ -673,10 +673,11 @@ class TestReview2(Base):
         self.quiet(self.dispatcher(gh).run_once)
         for a in gh.calls:
             self.assertEqual(a[a.index("--repo") + 1], "github.com/owner/name")
-        with mock.patch.object(dp.subprocess, "run") as r:
-            r.return_value = mock.Mock(returncode=0, stdout="")
+        with mock.patch.object(dp.subprocess, "Popen") as popen:
+            popen.return_value.communicate.return_value = ("", "")
+            popen.return_value.returncode = 0
             dp.default_gh(["issue", "list"])
-        self.assertEqual(r.call_args.kwargs["env"]["GH_HOST"], "github.com")
+        self.assertEqual(popen.call_args.kwargs["env"]["GH_HOST"], "github.com")
 
     def test_claim_timeout_restores_queue(self):
         gh = FakeGh([issue(33)])
@@ -1058,6 +1059,119 @@ class TestSupervisionNeverBlocksOnNetwork(Base):
         self.assertEqual(d.read_task(33)["status"], "failed")
         self.assertNotIn("runtime cap", gh.comments[-1][1])
         self.assertIsNotNone(procs[0].poll())
+
+
+class TestReview8(Base):
+    def edit_config(self, **kw):
+        p = self.t / "config.json"
+        c = json.loads(p.read_text())
+        c.update(kw)
+        p.write_text(json.dumps(c))
+
+    def after(self, delay, fn):
+        t = __import__("threading").Timer(delay, fn)
+        t.daemon = True
+        t.start()
+
+    def test_removed_active_until_stops_worker_and_restores_ready(self):
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh, max_runtime_s=30, poll_s=30)  # only the local per-tick checks can catch it
+        self.after(0.8, lambda: self.edit_config(active_until=None))
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "stopped")
+        self.assertIn("agent:ready", gh.issues[33]["labels"])
+
+    def _clock_shim(self, offset):
+        import types
+        real = time
+        return types.SimpleNamespace(monotonic=lambda: real.monotonic() + offset[0], sleep=real.sleep)
+
+    def _popen_with_poll_hook(self, on_exit):
+        real_popen = subprocess.Popen
+
+        class P(real_popen):
+            def poll(self):
+                r = super().poll()
+                if r is not None and self.args[0] != "caffeinate":
+                    on_exit()
+                return r
+
+        def popen(*a, **k):
+            return P(*a, **k) if k.get("start_new_session") else real_popen(*a, **k)
+        return popen
+
+    def test_exit_time_sampled_after_poll(self):
+        self.mode = "exit1"
+        off = [0]
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh, max_runtime_s=3, poll_s=30)
+        popen = self._popen_with_poll_hook(lambda: off.__setitem__(0, 10))  # the clock jumps during the poll
+        with mock.patch.object(dp, "time", self._clock_shim(off)), mock.patch.object(subprocess, "Popen", popen):
+            self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "failed")
+        self.assertIn("runtime cap", gh.comments[-1][1])
+
+    def test_signal_when_poll_reaps_worker_is_stopped(self):
+        import signal
+        self.mode = "exit1"
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh, max_runtime_s=30, poll_s=30)
+        fired = []
+
+        def on_exit():
+            if not fired:
+                fired.append(1)
+                signal.raise_signal(signal.SIGTERM)
+        with mock.patch.object(subprocess, "Popen", self._popen_with_poll_hook(on_exit)):
+            self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "stopped")
+        self.assertIn("agent:ready", gh.issues[33]["labels"])
+
+    def test_local_cancel_not_delayed_by_hung_lookup(self):
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: time.sleep(5) if g.views == 5 else None
+        d = self.dispatcher(gh, max_runtime_s=30, poll_s=0.3)
+
+        def cancel():
+            (self.state / "cancel").mkdir(parents=True, exist_ok=True)
+            (self.state / "cancel" / "33").write_text("x")
+        self.after(1.0, cancel)
+        t0 = time.monotonic()
+        self.quiet(d.run_once)
+        self.assertLess(time.monotonic() - t0, 4)
+        self.assertEqual(d.read_task(33)["status"], "cancelled")
+
+    def test_in_flight_gh_subprocess_killed_at_cleanup(self):
+        bindir = self.t / "bin"
+        bindir.mkdir()
+        gh_script = bindir / "gh"
+        gh_script.write_text(f"""#!{sys.executable}
+import json, os, sys, time
+a = sys.argv[1:]
+out = {str(self.out)!r}
+if a[:2] == ["issue", "list"]:
+    print(json.dumps([{{"number": 33, "title": "t", "labels": [{{"name": "agent:ready"}}], "updatedAt": "u"}}]))
+elif a[:2] == ["issue", "view"]:
+    cnt = os.path.join(out, "views")
+    n = int(open(cnt).read()) + 1 if os.path.exists(cnt) else 1
+    open(cnt, "w").write(str(n))
+    if n >= 5:
+        open(os.path.join(out, "gh.pid"), "w").write(str(os.getpid()))
+        time.sleep(60)
+    st = "claimed" if n >= 3 else "ready"
+    print(json.dumps({{"labels": [{{"name": "agent:" + st}}], "updatedAt": "u", "body": "BODY-SECRET-TEXT", "state": "OPEN"}}))
+""")
+        gh_script.chmod(0o755)
+        self.mode = "exit1"
+        d = dp.Dispatcher(self.config(max_runtime_s=10, poll_s=0.3))
+        with mock.patch.dict(os.environ, {"PATH": f"{bindir}:{os.environ['PATH']}"}):
+            self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "done")
+        pid = int((self.out / "gh.pid").read_text())
+        time.sleep(0.3)
+        self.assertTrue(not dp.pid_alive(pid) or TestRun._zombie(pid))
 
 
 class TestCli(Base):
