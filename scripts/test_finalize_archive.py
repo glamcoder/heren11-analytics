@@ -225,6 +225,15 @@ class FinalizeTests(Base):
         self.assertEqual(self.meta(self.week)["edition"], "revised")
         fa.check(self.week)
 
+    def test_additive_check_is_exact_and_type_strict(self):
+        import finalize_archive as fa
+        old = b'{"a":{"ppm":2.0},"n":1,"b":true}'
+        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0000000000000001},"n":1,"b":true,"x":1}'))
+        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1.0,"b":true,"x":1}'))
+        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1,"b":1,"x":1}'))
+        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1}'))
+        self.assertTrue(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1,"b":true,"x":{"y":[1]}}'))
+
     def test_weekly_additive_metrics_refused_without_revised_edition(self):
         self.additive_setup()
         self.wmetrics["recording_analytics"] = {"eligible_matches": 3}

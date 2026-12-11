@@ -112,6 +112,6 @@ Exclusion reason codes emitted by `recording_aggregate.py` (a match may carry se
 - `reconciliation_<state>`: the state is not `verified` (for example `reconciliation_held`).
 - `quarantined`: the match is in `quarantined_match_ids`.
 - `quarantine_index_malformed`: `quarantined_match_ids` is unreadable, so quarantine cannot be ruled out.
-- `no_published_match_file`: a held or quarantined match has no published file.
+- `no_published_match_file`: no published match file exists for this match. Its hold or quarantine status is only established when `quarantined`, a `reconciliation_<state>` reason or a well-formed quarantine index accompanies it; together with `quarantine_index_malformed` the status is unknown, and must be reported as unknown.
 - `published_match_file_missing`: a verified, unquarantined match has no published file.
 
