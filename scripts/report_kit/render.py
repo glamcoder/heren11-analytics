@@ -143,7 +143,10 @@ def md_inline(s):
     s = re.sub(r'</?(i|em)>', '_', s)
     s = re.sub(r'<br\s*/?>', ' ', s)
     s = re.sub(r'<[^>]+>', '', s)
-    return H.unescape(s)
+    # decoded text is literal: keep `<`, `>` and entity-like `&x;` from becoming markup in Markdown
+    s = H.unescape(s)
+    s = re.sub(r"&(?=#?\w+;)", "&amp;", s)
+    return s.replace("<", "&lt;").replace(">", "&gt;")
 
 
 def md_from_html(s):
@@ -230,10 +233,12 @@ class Doc:
 
     def bars(self, rows, maxv=1.0, ref=None):
         """Bar rows with a Markdown list of the same labels and values."""
+        rows = list(rows)
         self.add(bar_rows(rows, maxv, ref), bar_rows_md(rows, ref))
 
     def stack(self, label, parts, note=""):
         """Stacked phase row with its counts in Markdown."""
+        parts = list(parts)
         self.add(stack_row(label, parts, note), stack_row_md(label, parts, note))
 
     def hero(self, eyebrow, title, lede, extra_html="", extra_md=""):
@@ -245,12 +250,17 @@ class Doc:
             raise ValueError(f"section id must be HTML-id-safe, got {sid!r}")
         if sid in self._ids:
             raise ValueError(f"duplicate section id {sid!r}")
-        self._ids.add(sid)
+        hid = f"{sid}-h"
+        n = 1
+        while hid in self._ids or hid == sid:
+            n += 1
+            hid = f"{sid}-h{n}"
+        self._ids.update((sid, hid))
         opening = "</section>" if self._first_section is not None else ""
         if self._first_section is None:
             self._first_section = len(self.h)
         self.toc.append((sid, eyebrow.split("·", 1)[-1].strip() if "·" in eyebrow else title))
-        self.add(opening + f'<section class="part{" flow" if flow else ""}{" keep" if keep else ""}" id="{sid}" aria-labelledby="{sid}-h"><p class="eyebrow">{eyebrow}</p><h2 id="{sid}-h">{title}</h2>' + (f'<p class="kicker">{kicker}</p>' if kicker else ""),
+        self.add(opening + f'<section class="part{" flow" if flow else ""}{" keep" if keep else ""}" id="{sid}" aria-labelledby="{hid}"><p class="eyebrow">{eyebrow}</p><h2 id="{hid}">{title}</h2>' + (f'<p class="kicker">{kicker}</p>' if kicker else ""),
                  f"\n## {md_inline(title)}\n\n" + (f"_{md_inline(kicker)}_\n" if kicker else ""))
 
     def p(self, text, cls=None):
@@ -260,6 +270,7 @@ class Doc:
         self.add(f"<h3>{text}</h3>", f"\n### {md_inline(text)}\n")
 
     def kpis(self, items):
+        items = list(items)
         hs = [f'<div class="kpis {"k3" if len(items)%3==0 and len(items)>4 else "k4" if len(items)%4==0 else ""}">']
         ms = []
         for it in items:
@@ -271,6 +282,7 @@ class Doc:
         self.add("".join(hs), "\n".join(ms) + "\n")
 
     def cards(self, items):
+        items = list(items)
         n = len(items)
         hs = [f'<div class="cards {"c3" if n%3==0 else "c2" if n%2==0 else ""}">']
         ms = []
@@ -287,6 +299,8 @@ class Doc:
                  f"> **{md_inline(title)}** {md_from_html(body)}\n")
 
     def table(self, headers, rows, caption="", row_cls=None, md_rows=None):
+        headers, rows = list(headers), [list(r) for r in rows]
+        md_rows = rows if md_rows is None else [list(r) for r in md_rows]
         hs = [f'<div class="tscroll{" fit" if len(headers) <= 3 else ""}" tabindex="0" role="region" aria-label="{esc(md_inline(caption) or "Data table")}"><table>']
         if caption: hs.append(f"<caption>{caption}</caption>")
         hs.append("<thead><tr>" + "".join(f'<th scope="col">{h}</th>' for h in headers) + "</tr></thead><tbody>")
@@ -294,7 +308,7 @@ class Doc:
             c = (row_cls or {}).get(i, "")
             hs.append(f'<tr class="{c}">' + "".join(f"<td>{x}</td>" for x in r) + "</tr>")
         hs.append("</tbody></table></div>")
-        mrows = md_rows or rows
+        mrows = md_rows
         ms = "| " + " | ".join(md_inline(h) for h in headers) + " |\n| " + " | ".join("---" for _ in headers) + " |\n"
         ms += "\n".join("| " + " | ".join(md_inline(str(x)).replace("|", "/") for x in r) + " |" for r in mrows)
         if caption: ms += f"\n\n_{md_inline(caption)}_"
@@ -305,9 +319,11 @@ class Doc:
                  (f"**{md_inline(title)}**" + (f" — {md_inline(sub)}" if sub else "") + "\n\n" if title else "") + md + ("\n\n_" + md_inline(caption) + "_" if caption else "") + "\n")
 
     def ol(self, items, cls="plan"):
+        items = list(items)
         self.add(f'<ol class="{cls}">' + "".join(f"<li>{i}</li>" for i in items) + "</ol>", "\n".join(f"{n}. {md_inline(i)}" for n, i in enumerate(items, 1)) + "\n")
 
     def ul(self, items):
+        items = list(items)
         self.add('<ul class="plain">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>", "\n".join(f"- {md_inline(i)}" for i in items) + "\n")
 
     def details(self, summary, inner_html, md):

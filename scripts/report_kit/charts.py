@@ -31,6 +31,11 @@ def phase_tag(r):
     return f"reviewed: decided in {PHASE_LABEL.get(ph, ph).lower()} ({cw})"
 
 
+def _official_end(set_obj, official_end):
+    """Explicit official_end wins; otherwise use the set's own published official_score."""
+    return official_end if official_end else set_obj.get("official_score")
+
+
 def _geometry(set_obj, official_end, highlights, checkpoints):
     """Plot extents computed from every plotted point: rallies, gaps, highlights, checkpoints, official end."""
     tl = set_obj["score_timeline"]
@@ -76,6 +81,8 @@ def flow_chart(sid, set_obj, away_label, highlights=(), title=None, sub=None, ca
     checkpoints: dicts with rally, score [home, away]; drawn as hollow circles inside the range.
     """
     _check_sid(sid)
+    highlights, checkpoints = list(highlights), list(checkpoints)
+    official_end = _official_end(set_obj, official_end)
     opp_short = away_label
     tl, expected, n_max, m = _geometry(set_obj, official_end, highlights, checkpoints)
     W, Hh, L, R, T, B = 680, 250, 40, 56, 40, 30
@@ -168,11 +175,15 @@ def _md(s):
 
 def flow_chart_md(set_obj, away_label, highlights=(), title=None, sub=None, caption=None, official_end=None, home_label="Home", checkpoints=()):
     """Markdown equivalent of flow_chart: every observed rally, gaps, checkpoints and the official end."""
+    highlights, checkpoints = list(highlights), list(checkpoints)
+    official_end = _official_end(set_obj, official_end)
     tl, expected, n_max, _ = _geometry(set_obj, official_end, highlights, checkpoints)
     out = [f"**{_md(title or 'Score flow')}**" + (f" — {_md(sub)}" if sub else ""), "",
            f"| Rally | Score before | Score after | Point to | Server | Review |", "| --- | --- | --- | --- | --- | --- |"]
     for r in tl:
         sv = {"us": home_label, "them": away_label}.get(r["serving"], "unknown")
+        if r["serving"] in ("us", "them"):
+            sv += f' ({r["serving_source"]})'
         out.append(f'| {r["rally"]} | {r["before"][0]}–{r["before"][1]} | {r["after"][0]}–{r["after"][1]} | '
                    f'{_md(home_label if r["after"][0] > r["before"][0] else away_label)} | {_md(sv)} | {_md(phase_tag(r) or "-")} |')
     gaps = _all_gaps(set_obj, tl, expected)
@@ -190,5 +201,10 @@ def flow_chart_md(set_obj, away_label, highlights=(), title=None, sub=None, capt
 
 
 def add_flow_chart(doc, sid, set_obj, away_label, **kw):
-    """Add the chart and its Markdown equivalent to a Doc together, so the two outputs stay in parity."""
+    """Add the chart and its Markdown equivalent to a Doc together, so the two outputs stay in parity.
+
+    The set's own official_score is used as the official end unless official_end is passed."""
+    for k in ("highlights", "checkpoints"):
+        if k in kw:
+            kw[k] = list(kw[k])
     doc.add(flow_chart(sid, set_obj, away_label, **kw), flow_chart_md(set_obj, away_label, **kw))

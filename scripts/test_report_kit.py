@@ -279,5 +279,66 @@ class DocTests(unittest.TestCase):
         self.assertEqual(re.findall(r'https?://', html), [])
 
 
+class R2FixTests(unittest.TestCase):
+    def test_official_score_from_set_object_without_official_end(self):
+        so = {"score_timeline": [rally(1, [0, 0], [1, 0])], "logged_rallies": 1, "missing_rallies": 44,
+              "gaps": [[2, 45]], "official_score": [25, 20]}
+        d = Doc("T")
+        add_flow_chart(d, "of1", so, "Away")
+        self.assertIn("25–20", d.render())
+        self.assertEqual(len(list(strip_ns(svg_of(d.render())).iter("circle"))) >= 2, True)
+        self.assertIn("Official final score: 25–20", d.markdown())
+
+    def test_markdown_rally_table_has_serving_source(self):
+        so = {"score_timeline": [{**rally(1, [0, 0], [0, 1], "them"), "serving_source": "inferred"}],
+              "logged_rallies": 1, "missing_rallies": 0, "gaps": []}
+        d = Doc("T")
+        add_flow_chart(d, "sv1", so, "Away")
+        self.assertIn("Away (inferred)", d.markdown())
+
+    def test_escaped_literal_never_becomes_markup_in_markdown(self):
+        d = Doc("T")
+        d.p(esc("<em>Example</em> <script>x</script>"))
+        d.table(["h"], [[esc("<script>")]])
+        md = d.markdown()
+        self.assertNotIn("<script", md)
+        self.assertNotIn("<em", md)
+        self.assertIn("&lt;script&gt;", md)
+        self.assertEqual(md_inline("A &amp; B"), "A & B")
+
+    def test_single_use_iterators_keep_data(self):
+        d = Doc("T")
+        d.bars(iter([("Home", 0.6, "3/5 · 60%", "")]))
+        d.stack("Sequence", iter([("serve", 2)]))
+        d.table(iter(["H"]), iter([iter(["cell"])]), md_rows=iter([iter(["mcell"])]))
+        d.ul(iter(["u1"]))
+        d.ol(iter(["o1"]))
+        d.kpis(iter([("L", "V", "N")]))
+        h, md = d.render(), d.markdown()
+        for frag in ("3/5 · 60%", "cell", "u1", "o1", "V"):
+            self.assertIn(frag, h)
+        for frag in ("3/5 · 60%", "mcell", "u1", "o1", "V"):
+            self.assertIn(frag, md)
+        self.assertNotIn("no rallies", md)
+        self.assertIn("flex:2", h)
+        add_flow_chart(d, "it1", synthetic_set(), "Away", highlights=iter([{"from": 1, "to": 2, "label": "Run"}]),
+                       checkpoints=iter([{"rally": 3, "score": [1, 2]}]))
+        self.assertIn("Run", d.markdown())
+        self.assertIn("Checkpoint at rally 3", d.markdown())
+        self.assertIn("checkpoint", d.render())
+
+    def test_heading_ids_never_collide_with_section_ids(self):
+        d = Doc("T")
+        d.section("scores", "e", "Scores")
+        with self.assertRaises(ValueError):
+            d.section("scores-h", "e", "Other")
+        d2 = Doc("T")
+        d2.section("scores-h", "e", "A")
+        d2.section("scores", "e", "B")
+        ids = re.findall(r'\bid="([^"]+)"', d2.render())
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn('aria-labelledby="scores-h2"', d2.render())
+
+
 if __name__ == "__main__":
     unittest.main()
