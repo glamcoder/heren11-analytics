@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from report_kit import Doc, add_flow_chart, bar_rows, bar_rows_md, flow_chart_md, phase_tag, esc, flow_chart, frac, md_from_html, md_inline, pct, phase_legend, rate, ratio_txt, stack_row  # noqa: E402
+from report_kit import Doc, bi, i18n_attrs, i18n_text, add_flow_chart, bar_rows, bar_rows_md, flow_chart_md, phase_tag, esc, flow_chart, frac, md_from_html, md_inline, pct, phase_legend, rate, ratio_txt, stack_row  # noqa: E402
 
 XSS = '<script>alert(1)</script>"\'&'
 
@@ -277,6 +277,97 @@ class DocTests(unittest.TestCase):
         self.assertNotRegex(html, r'(?i)@import|url\(\s*["\']?https?:|//cdn')
         self.assertNotRegex(html, r'(?i)(fetch|XMLHttpRequest|import)\(')
         self.assertEqual(re.findall(r'https?://', html), [])
+
+
+class BilingualTests(unittest.TestCase):
+    def build(self):
+        d = Doc("Bilingual", bilingual=True)
+        d.hero("Eyebrow", "Report", "Lede")
+        d.bi_section("s1", ("1 · Flow", "1 · Ход"), ("Flow", "Ход игры"), ("Kick", "Подсказка"))
+        d.add_bilingual("<p>Hello</p>", "<p>Привет</p>", "Hello", "Привет")
+        d.add(f'<p>{i18n_text("Won", "Выиграно")} {bi("points", "очков")}</p>', "Won")
+        d.add(f'<svg {i18n_attrs("Chart", "График")}></svg>', "chart")
+        return d
+
+    def test_page_defaults_to_russian_with_marker_toggle_and_script(self):
+        html = self.build().render()
+        self.assertIn('<html lang="ru"', html)
+        self.assertIn('<meta name="hs11-i18n" content="en ru">', html)
+        self.assertIn('data-set-lang="en"', html)
+        self.assertIn('aria-pressed=', html)
+        self.assertIn("localStorage", html)
+        self.assertIn("URLSearchParams(location.search)", html)
+        self.assertIn("R.lang=", html)
+        self.assertIn('lang="en" data-lang="en"', html)
+        self.assertIn('lang="ru" data-lang="ru"', html)
+        self.assertIn('data-i18n-ru="Выиграно"', html)
+        self.assertIn('data-i18n-label-ru="График"', html)
+        self.assertEqual(html.count("<section"), html.count("</section>"))
+
+    def test_no_js_fallback_shows_both_languages_with_headings(self):
+        html = self.build().render()
+        self.assertIn(">English</p>", html)
+        self.assertIn(">Русский</p>", html)
+        # hiding the inactive language is scoped to html.i18n-js, which only the script adds
+        self.assertIn('html.i18n-js[lang="ru"] [data-lang="en"]', html)
+        self.assertIn("html:not(.i18n-js) .i18n-bar{display:none}", html)
+        self.assertNotRegex(html.split("<style>")[1].split("</style>")[0].replace("html.i18n-js", ""), r'(?<![\w-])\[data-lang="en"\]\s*\{')
+
+    def test_no_external_resources(self):
+        html = self.build().render()
+        self.assertNotRegex(html, r'(?i)\b(src|srcset)\s*=')
+        self.assertNotRegex(html, r'(?i)<link\b|@import|(fetch|XMLHttpRequest|import)\(')
+        self.assertEqual(re.findall(r'https?://', html), [])
+
+    def test_markdown_is_sequential_bilingual(self):
+        md = self.build().markdown()
+        en, ru = md.split("\n---\n")
+        self.assertIn("Hello", en)
+        self.assertNotIn("Привет", en)
+        self.assertIn("Привет", ru)
+        self.assertIn("## Ход игры", ru)
+        self.assertIn("## Flow", en)
+        self.assertNotIn("<", md)
+
+    def test_inline_and_shared_table_markdown_projects_languages(self):
+        d = Doc("T", bilingual=True)
+        d.p(bi("<b>Won</b>","<b>Выиграли</b>"))
+        d.table([bi("Rotation","Расстановка")],[[i18n_text("Yes","Да")]],caption=bi("Sample","Пример"))
+        en,ru=d.markdown().split("\n---\n")
+        self.assertIn("**Won**",en)
+        self.assertIn("**Выиграли**",ru)
+        self.assertIn("| Rotation |",en)
+        self.assertIn("| Расстановка |",ru)
+        self.assertIn("| Yes |",en)
+        self.assertIn("| Да |",ru)
+        self.assertNotIn("Пример",en)
+        self.assertNotIn("Sample",ru)
+
+    def test_localized_shared_flow_chart(self):
+        d=Doc("T",bilingual=True)
+        add_flow_chart(d,"test",synthetic_set(),"Away",title="Set",
+                       caption="Sample",ru={"title":"Партия","caption":"Пример","home_label":"Мы"})
+        h=d.render()
+        self.assertEqual(h.count('class="flow-svg"'),1)
+        self.assertIn('data-i18n-label-ru="Предыдущий розыгрыш"',h)
+        self.assertIn('data-i18n-ru="Партия"',h)
+        en,ru=d.markdown().split("\n---\n")
+        self.assertIn("| Rally |",en)
+        self.assertIn("| Розыгрыш |",ru)
+        self.assertNotIn("Score before",ru)
+        with self.assertRaises(ValueError):
+            add_flow_chart(d,"bad",synthetic_set(),"Away",title="Set")
+
+    def test_single_language_output_unchanged(self):
+        html = Doc("T").render()
+        self.assertIn('<html lang="en"', html)
+        self.assertNotIn("hs11-i18n", html)
+        self.assertNotIn("i18n", html)
+        with self.assertRaises(ValueError):
+            Doc("T").add_bilingual("a", "b", "a", "b")
+
+    def test_i18n_text_escapes(self):
+        self.assertNotIn("<script>", i18n_text(XSS, XSS))
 
 
 class R2FixTests(unittest.TestCase):

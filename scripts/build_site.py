@@ -88,9 +88,49 @@ def native_layout(raw):
     """Reports declaring <meta name="hs11-layout" content="responsive"> opt out of the legacy override layer."""
     return bool(re.search(r'<meta\b[^>]*name=["\']hs11-layout["\'][^>]*content=["\']responsive["\']',raw,re.I))
 
+def report_language(raw):
+    """"bilingual" for <meta name="hs11-i18n" content="en ru"> (the report kit's toggle page), otherwise "en".
+    A page that is only <html lang="ru"> (even with a hand-authored toggle) gets the English navigation, explicitly lang="en"."""
+    m=re.search(r'<meta\b[^>]*name=["\']hs11-i18n["\'][^>]*content=["\']([^"\']*)["\']',raw,re.I)
+    if m and {"en","ru"}<=set(m.group(1).lower().split()):
+        return "bilingual"
+    return "en"
+
+NAV_TEXT={ # key -> (English, Russian)
+    "label":("Report navigation","Навигация по отчёту"),
+    "archive":("← Archive","← Архив"),
+    "matches":("Match reviews","Разборы матчей"),
+    "weekly":("Weekly reports","Недельные отчёты"),
+    "related":("Related match reviews","Связанные разборы матчей"),
+    "later":("Later recording analysis:","Позднее — анализ по записи:"),
+    "review":("{} review","Разбор: {}"),
+}
+
+def report_nav(mode,related=()):
+    """Injected navigation. Every other page keeps the English labels, always tagged lang="en" so they never inherit the
+    page language; bilingual pages get paired spans and aria-labels that follow the page's own EN/RU toggle."""
+    e=html.escape
+    def text(key,name=""):
+        en,ru=NAV_TEXT[key]; en,ru=e(en.format(name) if name else en),e(ru.format(name) if name else ru)
+        if mode=="bilingual":
+            return f'<span lang="en" data-lang="en">{en}</span><span lang="ru" data-lang="ru">{ru}</span>'
+        return en
+    def nav(key,body):
+        en,ru=NAV_TEXT[key]
+        if mode=="bilingual":
+            return f'<nav class="hs11-web-nav" aria-label="{e(en)} / {e(ru)}" data-i18n-label-en="{e(en)}" data-i18n-label-ru="{e(ru)}">{body}</nav>'
+        return f'<nav class="hs11-web-nav" lang="en" aria-label="{e(en)}">{body}</nav>'
+    out=nav("label",f'<a href="../../../index.html">{text("archive")}</a><a href="../../../index.html#match-reviews">{text("matches")}</a><a href="../../../index.html#weekly-reports">{text("weekly")}</a>')
+    if related:
+        links="".join(f'<a href="{e(href)}">{text("review",name)}</a>' for href,name in related)
+        out+=nav("related",f'<span>{text("later")}</span>{links}')
+    return out
+
 def web_edition(source, dest, nav):
-    # Archive bytes are verified before this presentation-only transformation.
+    # Archive bytes are verified before this presentation-only transformation. nav is a string or a callable(mode).
     raw=source.read_text(encoding="utf-8")
+    if callable(nav):
+        nav=nav(report_language(raw))
     viewport='<meta name="viewport" content="width=device-width, initial-scale=1">'
     if native_layout(raw):
         # Responsive-native reports keep their own layout; only the site navigation is styled.
@@ -134,19 +174,18 @@ def build(root,output,assets,match_root=Path("match-reviews")):
         a,b=r["score"]
         return f'HS11 {e(str(a))}–{e(str(b))} {e(r["opponent"])}' if r["home"] else f'{e(r["opponent"])} {e(str(b))}–{e(str(a))} HS11'
     latest_match = f'../../../matches/{reviews[0]["season"]}/{reviews[0]["match_id"]}/report.html' if reviews else None
-    nav='<nav class="hs11-web-nav" aria-label="Report navigation"><a href="../../../index.html">← Archive</a><a href="../../../index.html#match-reviews">Match reviews</a><a href="../../../index.html#weekly-reports">Weekly reports</a></nav>'
     for r in reports:
         dest=output/link(r)
         dest.parent.mkdir(parents=True,exist_ok=True)
         related=[m for m in reviews if m["season"]==r["season"] and m["date"]<r["monday"] and m["date"]>=r["monday"]-dt.timedelta(days=7)]
-        links="".join(f'<a href="../../../matches/{m["season"]}/{m["match_id"]}/report.html">{e(m["opponent"])} review</a>' for m in related)
-        web_edition(r["folder"]/"report.html",dest,nav+(f'<nav class="hs11-web-nav" aria-label="Related match reviews"><span>Later recording analysis:</span>{links}</nav>' if links else ""))
+        rel=[(f'../../../matches/{m["season"]}/{m["match_id"]}/report.html',m["opponent"]) for m in related]
+        web_edition(r["folder"]/"report.html",dest,lambda mode:report_nav(mode,rel))
     def match_link(r):
         return f"matches/{r['season']}/{r['match_id']}/report.html"
     for r in reviews:
         dest=output/match_link(r)
         dest.parent.mkdir(parents=True,exist_ok=True)
-        web_edition(r["folder"]/"report.html",dest,nav)
+        web_edition(r["folder"]/"report.html",dest,report_nav)
     content=[]
     if reviews:
         r=reviews[0]

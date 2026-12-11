@@ -1,0 +1,141 @@
+<!doctype html><html lang="ru" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="hs11-layout" content="responsive"><meta name="hs11-i18n" content="en ru"><script>
+(()=>{const D=document,R=D.documentElement,K='hs11-lang',ok=v=>v==='en'||v==='ru';
+const urlLang=()=>{const q=new URLSearchParams(location.search).get('lang');if(ok(q))return q;const h=/^#lang=(en|ru)$/.exec(location.hash);return h?h[1]:null};
+const saved=()=>{try{const v=localStorage.getItem(K);return ok(v)?v:null}catch(e){return null}};
+let cur=urlLang()||saved()||'ru';R.classList.add('i18n-js');R.lang=cur;
+const vis=e=>e.getClientRects().length>0;
+const anchor=()=>{if(window.scrollY<80)return null;let best=null;for(const e of D.querySelectorAll('h1,h2,h3,h4,section[id]')){const k=e.dataset.pair||e.id;if(!k||!vis(e))continue;const t=e.getBoundingClientRect().top;if(t<=80)best={k,t};}return best};
+const find=k=>{for(const e of D.querySelectorAll('[data-pair]'))if(e.dataset.pair===k&&vis(e))return e;const e=D.getElementById(k);return e&&vis(e)?e:null};
+const apply=(lang,keep)=>{const a=keep?anchor():null;cur=lang;R.lang=lang;
+ for(const e of D.querySelectorAll('[data-lang]')){const off=e.dataset.lang!==lang;e.hidden=off;if(off)e.setAttribute('aria-hidden','true');else e.removeAttribute('aria-hidden')}
+ for(const e of D.querySelectorAll('[data-i18n-en]')){const v=e.getAttribute('data-i18n-'+lang);if(v!==null)e.textContent=v}
+ for(const e of D.querySelectorAll('[data-i18n-label-en]')){const v=e.getAttribute('data-i18n-label-'+lang);if(v!==null)e.setAttribute('aria-label',v)}
+ for(const b of D.querySelectorAll('[data-set-lang]'))b.setAttribute('aria-pressed',String(b.dataset.setLang===lang));
+ D.dispatchEvent(new Event('hs11-language-change'));if(a){const t=find(a.k);if(t)window.scrollBy({top:t.getBoundingClientRect().top-a.t,behavior:'instant'})}};
+D.addEventListener('DOMContentLoaded',()=>{apply(cur,false);
+ for(const b of D.querySelectorAll('[data-set-lang]'))b.addEventListener('click',()=>{const l=b.dataset.setLang;if(l!==cur)apply(l,true);
+  try{localStorage.setItem(K,l)}catch(e){}
+  try{const u=new URL(location.href);u.searchParams.set('lang',l);if(/^#lang=/.test(u.hash))u.hash='';history.replaceState(null,'',u)}catch(e){}})});
+})();
+</script><title>Synthetic EN/RU</title><style>
+:root{--navy:#17304d;--ink:#17283d;--muted:#56677c;--blue:#2a64a8;--blue-2:#5f8fca;--sky:#e9f1fb;--cream:#faf6ee;--sand:#f1e8d8;--line:#dfe6ee;--amber:#c8692c;--amber-bg:#fbefe4;--green:#187653;--green-bg:#e2f2ea;--red:#b43e48;--red-bg:#f9e3e5}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"DejaVu Sans",sans-serif;overflow-wrap:break-word}
+.wrap{max-width:1040px;margin:0 auto;padding:20px clamp(14px,3.2vw,34px) 48px}
+a{color:#1f5797;text-underline-offset:2px}
+h1{font-size:clamp(30px,5.6vw,48px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px}
+h2{font-size:clamp(24px,3.6vw,32px);line-height:1.18;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px}
+.eyebrow{font-size:13px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#35649a;margin:0}
+.kicker{color:var(--muted);margin:0 0 18px;font-size:16px}
+.hero{background:var(--navy);color:#fff;border-radius:20px;padding:clamp(20px,4vw,36px);margin:8px 0 18px;position:relative;overflow:hidden}
+.hero .eyebrow{color:#b9d3ee}.hero p{color:#e3edf7}.hero a{color:#fff}
+.hero .result{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:6px 0 6px}
+.hero .big{font-size:clamp(44px,10vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.hero .sets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.hero .sets span{background:rgba(255,255,255,.12);border-radius:8px;padding:3px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.hero .sets span.w{background:#2f6fb5}
+.hero .lede{font-size:clamp(18px,2.4vw,21px);line-height:1.5;max-width:60ch;color:#fff}
+.edition{display:inline-block;background:var(--sand);color:#5b4527;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin:0 0 6px}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 8px;scrollbar-width:thin}
+.toc a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--navy);font-weight:650;font-size:15px}
+section.part{padding:30px 0 8px;border-top:1px solid var(--line);margin-top:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0 18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.kpi .label{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.kpi .value{font-size:clamp(28px,4.4vw,36px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--navy)}
+.kpi .note{font-size:14px;color:var(--muted);line-height:1.45}
+.kpi.accent{background:var(--sky);border-color:#c7dbf2}
+.kpi.warn{background:var(--amber-bg);border-color:#f0d2b8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:12px 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.card h3{color:var(--navy)}
+.card .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#35649a;margin-bottom:4px}
+.card.good{border-top:4px solid var(--green)}.card.bad{border-top:4px solid var(--red)}.card.plan{border-top:4px solid var(--blue)}.card.open{border-top:4px solid #9aa7b6}
+.callout{border-left:5px solid var(--blue);background:#fff;border-radius:0 14px 14px 0;padding:14px 18px;margin:14px 0 18px}
+.callout.warn{border-left-color:var(--amber);background:var(--amber-bg)}
+.callout.key{border-left-color:var(--navy);background:var(--sky)}
+.callout h3{margin-bottom:4px}
+figure{margin:14px 0 20px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;min-width:0}
+figcaption{font-size:14.5px;color:var(--muted);line-height:1.45;margin-top:6px}
+figure .ftitle{font-weight:750;font-size:16px;color:var(--navy);margin:0 0 2px}
+figure .fsub{font-size:14px;color:var(--muted);margin:0 0 8px}
+svg{display:block;width:100%;height:auto;max-width:100%}
+.flow-svg text{font-family:inherit}.chartscroll{overflow-x:auto;overscroll-behavior-inline:contain}.chartscroll .flow-svg{min-width:680px}@media (max-width:640px){.chartscroll{margin:0 -6px;padding-bottom:6px}}
+.scrub{display:flex;align-items:center;gap:10px;margin-top:6px}
+.scrub input{flex:1;min-width:0;min-height:44px;accent-color:var(--blue)}
+.scrub button{min-width:44px;min-height:44px;border:1px solid #b7c5d4;border-radius:10px;background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
+.readout{font-size:15px;background:var(--sky);border-radius:10px;padding:8px 12px;margin-top:6px;font-variant-numeric:tabular-nums;min-height:44px}
+.no-js .scrub,.no-js .readout{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin:4px 0 6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;gap:8px;margin:6px 0}
+.brow{display:grid;grid-template-columns:minmax(92px,150px) 1fr minmax(92px,auto);gap:10px;align-items:center;font-size:15px}
+.brow .bl{font-weight:650;color:var(--ink);line-height:1.25}
+.brow .bt{display:block;height:14px;background:#edf1f5;border-radius:7px;position:relative;overflow:hidden}
+.brow .bf{display:block;position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#2a64a8}
+.brow .bf.them{background:#c8692c}.brow .bf.muted{background:#9fb2c6}
+.brow .bv{font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;white-space:nowrap;font-size:14.5px}
+.brow .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy)}
+.brow.gap{margin-top:8px}.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:860px){.cards.c3,.cards.c2{grid-template-columns:1fr}.kpis.k3,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bgroup{margin:4px 0 14px}.bgroup h4{margin:10px 0 4px;font-size:15px;color:var(--navy)}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px;background:#fff}
+.stack span{display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:750;min-width:26px}
+.srow{margin:10px 0 12px}.srow .sl{font-size:15px;font-weight:650;margin-bottom:4px}.srow .sn{font-size:13.5px;color:var(--muted);margin-top:3px}
+.bullet{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:10px;align-items:center;margin:10px 0}
+.bullet .track{position:relative;height:26px;background:#edf1f5;border-radius:6px}
+.bullet .base{position:absolute;top:6px;height:14px;left:0;background:#9fb2c6;border-radius:4px}
+.bullet .tgt{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--green)}
+.bullet .lbl{font-size:13.5px;color:var(--muted);margin-top:2px}
+.tscroll{overflow-x:auto;margin:10px 0 18px;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tscroll table{min-width:560px}.tscroll.fit table{min-width:0}
+caption{caption-side:bottom;text-align:left;font-size:13.5px;color:var(--muted);padding:8px 12px}
+th{text-align:left;font-size:13px;letter-spacing:.03em;color:var(--muted);font-weight:750;padding:10px 12px;border-bottom:1px solid #cdd7e2;background:#f7f9fb}
+td{padding:9px 12px;border-bottom:1px solid #edf1f5;vertical-align:top}
+tr.ours td{background:var(--sky);font-weight:700}
+.pill{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;font-size:12.5px;font-weight:800;margin:1px}
+.pill.w{background:var(--green-bg);color:var(--green)}.pill.l{background:var(--red-bg);color:var(--red)}
+.up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}
+ol.plan,ul.plain{padding-left:22px;margin:6px 0 14px}ol.plan li,ul.plain li{margin-bottom:8px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:10px 0;color:var(--navy)}
+details[open]{padding-bottom:12px}
+.small{font-size:14px;color:var(--muted)}
+.evid{font-size:14px;color:var(--muted)}
+.prov{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+.prov a{overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,.tscroll:focus-visible{outline:3px solid #2f6fb5;outline-offset:3px}
+@media (max-width:640px){body{font-size:17px}.wrap{padding:12px 14px 40px}.hero{border-radius:16px}.brow{grid-template-columns:minmax(78px,108px) 1fr auto;gap:8px}.bullet{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px}.kpi .value{font-size:26px}section.part{padding-top:24px}}
+@media (max-width:360px){.kpis{grid-template-columns:1fr}}
+@media print{.toc,.scrub,.readout,.noprint{display:none!important}body{background:#fff}}
+
+.i18n-bar{display:flex;justify-content:flex-end;margin:0 0 8px;position:sticky;top:0;z-index:5}
+.i18n-toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.i18n-toggle button{min-width:48px;min-height:44px;border:0;background:#fff;color:var(--navy);font:inherit;font-weight:750;cursor:pointer}
+.i18n-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.i18n-toggle button:focus-visible{outline:3px solid #2f6fb5;outline-offset:-3px}
+html:not(.i18n-js) .i18n-bar{display:none}
+.i18n-block{margin:0 0 14px}
+.i18n-tag{font-size:13px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#35649a;border-bottom:1px solid var(--line);margin:18px 0 8px}
+span[data-lang="ru"]::before{content:" / "}
+.i18n-js span[data-lang="ru"]::before{content:none}
+html.i18n-js .i18n-tag{display:none}
+html.i18n-js{overflow-anchor:none}
+html.i18n-js[lang="ru"] [data-lang="en"],html.i18n-js[lang="en"] [data-lang="ru"],[hidden]{display:none!important}
+</style></head><body><main class="wrap"><div class="i18n-bar noprint"><div class="i18n-toggle" role="group" aria-label="Language / Язык"><button type="button" data-set-lang="en" lang="en" aria-pressed="false">EN</button><button type="button" data-set-lang="ru" lang="ru" aria-pressed="true">RU</button></div></div><header class="hero"><p class="eyebrow"><span lang="en" data-lang="en">Synthetic</span><span lang="ru" data-lang="ru">Пример</span></p><h1><span lang="en" data-lang="en">Test report</span><span lang="ru" data-lang="ru">Тестовый отчёт</span></h1><p class="lede"><span lang="en" data-lang="en">A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction. A synthetic introduction.</span><span lang="ru" data-lang="ru">Синтетический пример.</span></p></header><nav class="toc noprint" aria-label="Sections / Разделы" data-i18n-label-en="Sections" data-i18n-label-ru="Разделы"><a href="#flow"><span lang="en" data-lang="en">Flow</span><span lang="ru" data-lang="ru">Ход</span></a><a href="#later"><span lang="en" data-lang="en">Plan</span><span lang="ru" data-lang="ru">План</span></a></nav><section class="part" id="flow" aria-labelledby="flow-h"><p class="eyebrow"><span lang="en" data-lang="en">1 · Flow</span><span lang="ru" data-lang="ru">1 · Ход</span></p><h2 id="flow-h"><span lang="en" data-lang="en">Score flow</span><span lang="ru" data-lang="ru">Ход счёта</span></h2><p><span lang="en" data-lang="en">We won 1 of 2 points.</span><span lang="ru" data-lang="ru">Выиграли 1 из 2 очков.</span></p><div class="tscroll fit" tabindex="0" role="region" aria-label="Synthetic sample / Учебный пример" data-i18n-label-en="Synthetic sample" data-i18n-label-ru="Учебный пример"><table><caption><span lang="en" data-lang="en">Synthetic sample</span><span lang="ru" data-lang="ru">Учебный пример</span></caption><thead><tr><th scope="col"><span lang="en" data-lang="en">Rotation</span><span lang="ru" data-lang="ru">Расстановка</span></th></tr></thead><tbody><tr class=""><td><span data-i18n-en="Won" data-i18n-ru="Выиграно">Won / Выиграно</span></td></tr></tbody></table></div><figure data-flow id="qa-chart"><p class="ftitle"><span data-i18n-en="Set 1" data-i18n-ru="Партия 1">Set 1 / Партия 1</span></p><div class="legend"><span><i style="background:#2a64a8;opacity:.45"></i><span data-i18n-en="Home ahead" data-i18n-ru="Хозяева: ведёт">Home ahead / Хозяева: ведёт</span></span><span><i style="background:#c8692c;opacity:.5"></i><span data-i18n-en="Visitors ahead" data-i18n-ru="Гости: ведёт">Visitors ahead / Гости: ведёт</span></span><span><i style="background:repeating-linear-gradient(45deg,#f3f5f8 0 3px,#c6cfda 3px 5px)"></i><span data-i18n-en="not validated (gap)" data-i18n-ru="нет подтверждённых данных">not validated (gap) / нет подтверждённых данных</span></span><span><i style="background:#5f8fca;border-radius:50%;width:7px;height:7px"></i><span data-i18n-en="technically reviewed rally" data-i18n-ru="розыгрыш просмотрен">technically reviewed rally / розыгрыш просмотрен</span></span></div><div class="chartscroll" tabindex="0" role="region" aria-label="Score-flow chart, scroll sideways on small screens / График счёта, прокрутите по горизонтали на узком экране" data-i18n-label-en="Score-flow chart, scroll sideways on small screens" data-i18n-label-ru="График счёта, прокрутите по горизонтали на узком экране"><svg class="flow-svg" viewBox="0 0 680 250" role="img" aria-labelledby="qa-chart-t qa-chart-d"><title id="qa-chart-t" data-i18n-en="Set 1" data-i18n-ru="Партия 1">Set 1 / Партия 1</title><desc id="qa-chart-d" data-i18n-en="Two observations; four missing rallies." data-i18n-ru="Два наблюдения; четыре пропущенных розыгрыша.">Two observations; four missing rallies. / Два наблюдения; четыре пропущенных розыгрыша.</desc><defs><pattern id="qa-chart-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f5f8"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c6cfda" stroke-width="2"/></pattern><clipPath id="qa-chart-up"><rect x="0" y="0" width="680" height="130.0"/></clipPath><clipPath id="qa-chart-dn"><rect x="0" y="130.0" width="680" height="250"/></clipPath></defs><line x1="40" x2="624" y1="220.0" y2="220.0" stroke="#e6ebf1" stroke-width="1"/><text x="34" y="224.0" font-size="12" text-anchor="end" fill="#56677c">-4</text><line x1="40" x2="624" y1="130.0" y2="130.0" stroke="#9aa9ba" stroke-width="1.4"/><text x="34" y="134.0" font-size="12" text-anchor="end" fill="#56677c">0</text><line x1="40" x2="624" y1="40.0" y2="40.0" stroke="#e6ebf1" stroke-width="1"/><text x="34" y="44.0" font-size="12" text-anchor="end" fill="#56677c">+4</text><rect x="234.7" y="40" width="389.3" height="180" fill="url(#qa-chart-h)"/><text x="429.3" y="54" font-size="12" text-anchor="middle" fill="#56677c" data-i18n-en="not validated" data-i18n-ru="нет данных">not validated / нет данных</text><rect x="40.0" y="40" width="97.3" height="180" fill="#2a64a8" opacity=".09"/><text x="88.7" y="18.0" font-size="12" font-weight="700" text-anchor="middle" fill="#1f4f8a" data-i18n-en="Point" data-i18n-ru="Очко">Point / Очко</text><polygon points="40.0,130.0 40.0,130.0 137.3,107.5 234.7,130.0 234.7,130.0" fill="#2a64a8" opacity=".16" clip-path="url(#qa-chart-up)"/><polygon points="40.0,130.0 40.0,130.0 137.3,107.5 234.7,130.0 234.7,130.0" fill="#c8692c" opacity=".18" clip-path="url(#qa-chart-dn)"/><polyline points="40.0,130.0 137.3,107.5 234.7,130.0" fill="none" stroke="#17304d" stroke-width="2" stroke-linejoin="round"/><circle cx="137.3" cy="226" r="2.2" fill="#5f8fca"/><circle cx="234.7" cy="226" r="2.2" fill="#5f8fca"/><circle cx="624.0" cy="85.0" r="5" fill="#fff" stroke="#17304d" stroke-width="2"/><text x="630.0" y="89.0" font-size="13" font-weight="800" text-anchor="start" fill="#17304d">4–2</text><text x="40.0" y="246" font-size="12" text-anchor="middle" fill="#56677c">0</text><line class="vline" x1="0" x2="0" y1="40" y2="220" stroke="#17304d" stroke-dasharray="3 3" style="display:none"/><circle class="cursor" r="5.5" fill="#fff" stroke="#17304d" stroke-width="2.4" style="display:none"/></svg></div><script type="application/json">{"r":[{"n":1,"b":"0\u20130","a":"1\u20130","w":"Home","s":"Home serving (observed)","t":"reviewed: decided in serve (high confidence)","x":137.3,"y":107.5,"ru":"\u0420\u043e\u0437\u044b\u0433\u0440\u044b\u0448 1 \u00b7 0\u20130 \u2192 1\u20130 \u00b7 \u043e\u0447\u043a\u043e: \u0425\u043e\u0437\u044f\u0435\u0432\u0430 \u00b7 \u041f\u043e\u0434\u0430\u0451\u0442 \u0425\u043e\u0437\u044f\u0435\u0432\u0430 (\u043d\u0430\u0431\u043b\u044e\u0434\u0435\u043d\u0438\u0435) \u00b7 \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u043d\u043e: \u043f\u043e\u0434\u0430\u0447\u0430 (\u0432\u044b\u0441\u043e\u043a\u0430\u044f \u0443\u0432\u0435\u0440\u0435\u043d\u043d\u043e\u0441\u0442\u044c)"},{"n":2,"b":"1\u20130","a":"1\u20131","w":"Visitors","s":"Home serving (inferred)","t":"reviewed: decided in transition (medium confidence)","x":234.7,"y":130.0,"ru":"\u0420\u043e\u0437\u044b\u0433\u0440\u044b\u0448 2 \u00b7 1\u20130 \u2192 1\u20131 \u00b7 \u043e\u0447\u043a\u043e: \u0413\u043e\u0441\u0442\u0438 \u00b7 \u041f\u043e\u0434\u0430\u0451\u0442 \u0425\u043e\u0437\u044f\u0435\u0432\u0430 (\u0432\u044b\u0432\u0435\u0434\u0435\u043d\u043e) \u00b7 \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u043d\u043e: \u0434\u043e\u0438\u0433\u0440\u043e\u0432\u043a\u0430 (\u0441\u0440\u0435\u0434\u043d\u044f\u044f \u0443\u0432\u0435\u0440\u0435\u043d\u043d\u043e\u0441\u0442\u044c)"}]}</script><div class="scrub noprint"><button type="button" aria-label="Previous rally / Предыдущий розыгрыш" data-i18n-label-en="Previous rally" data-i18n-label-ru="Предыдущий розыгрыш">‹</button><input type="range" min="0" value="0" aria-label="Step through rallies of Set 1 / Розыгрыши: Партия 1" data-i18n-label-en="Step through rallies of Set 1" data-i18n-label-ru="Розыгрыши: Партия 1"><button type="button" aria-label="Next rally / Следующий розыгрыш" data-i18n-label-en="Next rally" data-i18n-label-ru="Следующий розыгрыш">›</button></div><div class="readout noprint" aria-live="polite"></div><details><summary><span data-i18n-en="Observed rally data" data-i18n-ru="Данные розыгрышей">Observed rally data / Данные розыгрышей</span></summary><div class="tscroll" tabindex="0" role="region" aria-label="Observed rally data / Данные розыгрышей" data-i18n-label-en="Observed rally data" data-i18n-label-ru="Данные розыгрышей"><table><thead><tr><th scope="col"><span data-i18n-en="Rally" data-i18n-ru="Розыгрыш">Rally / Розыгрыш</span></th><th scope="col"><span data-i18n-en="Before" data-i18n-ru="До">Before / До</span></th><th scope="col"><span data-i18n-en="After" data-i18n-ru="После">After / После</span></th><th scope="col"><span data-i18n-en="Observation" data-i18n-ru="Наблюдение">Observation / Наблюдение</span></th></tr></thead><tbody><tr><td>1</td><td>0–0</td><td>1–0</td><td><span data-i18n-en="Point: Home; Home serving (observed); reviewed: decided in serve (high confidence)" data-i18n-ru="Розыгрыш 1 · 0–0 → 1–0 · очко: Хозяева · Подаёт Хозяева (наблюдение) · просмотрено: подача (высокая уверенность)">Point: Home; Home serving (observed); reviewed: decided in serve (high confidence) / Розыгрыш 1 · 0–0 → 1–0 · очко: Хозяева · Подаёт Хозяева (наблюдение) · просмотрено: подача (высокая уверенность)</span></td></tr><tr><td>2</td><td>1–0</td><td>1–1</td><td><span data-i18n-en="Point: Visitors; Home serving (inferred); reviewed: decided in transition (medium confidence)" data-i18n-ru="Розыгрыш 2 · 1–0 → 1–1 · очко: Гости · Подаёт Хозяева (выведено) · просмотрено: доигровка (средняя уверенность)">Point: Visitors; Home serving (inferred); reviewed: decided in transition (medium confidence) / Розыгрыш 2 · 1–0 → 1–1 · очко: Гости · Подаёт Хозяева (выведено) · просмотрено: доигровка (средняя уверенность)</span></td></tr></tbody></table></div></details><figcaption><span data-i18n-en="Two observations; four missing rallies." data-i18n-ru="Два наблюдения; четыре пропущенных розыгрыша.">Two observations; four missing rallies. / Два наблюдения; четыре пропущенных розыгрыша.</span></figcaption></figure></section><section class="part" id="later" aria-labelledby="later-h"><p class="eyebrow"><span lang="en" data-lang="en">2 · Plan</span><span lang="ru" data-lang="ru">2 · План</span></p><h2 id="later-h"><span lang="en" data-lang="en">Next steps</span><span lang="ru" data-lang="ru">Следующие шаги</span></h2><div class="i18n-block" lang="en" data-lang="en"><p class="i18n-tag">English</p><p>Repeat practice.</p></div><div class="i18n-block" lang="ru" data-lang="ru"><p class="i18n-tag">Русский</p><p>Повторить упражнение.</p></div></section></main><script>
+(()=>{document.documentElement.classList.remove('no-js');
+for(const fig of document.querySelectorAll('figure[data-flow]')){
+ const d=JSON.parse(fig.querySelector('script[type="application/json"]').textContent);
+ const svg=fig.querySelector('svg'),dot=svg.querySelector('.cursor'),vline=svg.querySelector('.vline'),out=fig.querySelector('.readout'),inp=fig.querySelector('input[type=range]');
+ const btns=fig.querySelectorAll('.scrub button');
+ const show=i=>{const r=d.r[i];if(!r)return;inp.value=i;dot.setAttribute('cx',r.x);dot.setAttribute('cy',r.y);vline.setAttribute('x1',r.x);vline.setAttribute('x2',r.x);dot.style.display=vline.style.display='';
+  out.textContent=(document.documentElement.lang==='ru'&&r.ru)?r.ru:`Rally ${r.n} · ${r.b} → ${r.a} · point ${r.w} · ${r.s}${r.t?' · '+r.t:''}`;};
+ inp.max=d.r.length-1;inp.addEventListener('input',()=>show(+inp.value));
+ btns[0].addEventListener('click',()=>show(Math.max(0,+inp.value-1)));btns[1].addEventListener('click',()=>show(Math.min(d.r.length-1,+inp.value+1)));
+ svg.addEventListener('pointermove',e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());let best=0,bd=1e9;d.r.forEach((r,i)=>{const dd=Math.abs(r.x-q.x);if(dd<bd){bd=dd;best=i}});show(best)});
+ document.addEventListener('hs11-language-change',()=>show(+inp.value));show(d.r.length-1);}})();
+</script></body></html>
