@@ -259,12 +259,14 @@ class BundleTests(unittest.TestCase):
         root = self.repo([make_match("1")])
         for rel in ("data/readiness.json", "data/analytics/video/matches/1.json", "data/analytics/video/reconciliation.json",
                     "data/analytics/current.json", "data/other.json", "scripts/x.json", "recordings/x.json",
-                    "reports/x.json", "match-reviews/x.json", ".github/x.json", "scripts/../data/readiness.json"):
+                    "reports/x.json", "match-reviews/x.json", ".github/x.json", "scripts/../data/readiness.json",
+                    "DATA/readiness.json", "Data/Analytics/current.json", "data/AUTHORING_x.json", "x.json", "data/authoring"):
             before = (root / "data/readiness.json").read_bytes()
             rc, _, err = run("--root", str(root), "--from-readiness", "--out", str(root / rel))
             self.assertEqual(rc, 2, rel)
             self.assertEqual((root / "data/readiness.json").read_bytes(), before)
         self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(root / "data/authoring/x/y.json"))[0], 0)
+        self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(root / "Data/Authoring/z.json"))[0], 0)
 
     def test_only_boolean_flags_are_normalised(self):
         m = make_match("1")

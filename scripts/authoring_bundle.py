@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from analyze_recordings import timestamp
@@ -283,8 +284,11 @@ def write_atomic(root, out, text):
     real_root, real = root.resolve(), path.parent.resolve() / path.name
     if real_root in real.parents:
         rel = real.relative_to(real_root).parts
-        if rel[0] in GUARDED or (rel[0] == "data" and rel[1:2] != ("authoring",)):
-            raise BundleError(f"output must not be inside {rel[0]}/ (evidence, tools and archives): {'/'.join(rel)}")
+        # Inside the repository only data/authoring/ is writable. Compare case- and Unicode-insensitively:
+        # macOS and Windows filesystems treat DATA/readiness.json and data/readiness.json as the same file.
+        folded = tuple(unicodedata.normalize("NFC", part).casefold() for part in rel)
+        if folded[:2] != ("data", "authoring") or len(folded) < 3:
+            raise BundleError(f"output inside the repository must be under data/authoring/: {'/'.join(rel)}")
     if os.path.islink(path):
         raise BundleError("output must not be a symlink")
     below = [q for q in path.parents if root in q.parents or q == root]
