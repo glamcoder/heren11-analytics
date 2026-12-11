@@ -163,7 +163,7 @@
         "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-10T17:38:52+01:00",
+      "available_at": "2026-12-11T17:45:24+01:00",
       "breakpoint": {
         "attempts": 74,
         "rate": 0.3649,
@@ -189,17 +189,17 @@
         "rate": 0.1471,
         "won": 25
       },
-      "rate_scope": "observed_sample",
+      "rate_scope": "full_match",
       "score_timestamp_coverage": {
         "attempts": 170,
-        "rate": 1.0,
-        "won": 170
+        "rate": 0.9882,
+        "won": 168
       },
       "season": "2026-27",
       "sideout": {
-        "attempts": 94,
-        "rate": 0.4894,
-        "won": 46
+        "attempts": 96,
+        "rate": 0.4896,
+        "won": 47
       },
       "technical_review": {
         "classified": 9,
@@ -293,11 +293,11 @@
         "not_reviewed": 141,
         "reviewed": 179
       },
-      "score_update_timestamps": 320,
+      "score_update_timestamps": 318,
       "sideout": {
-        "attempts": 167,
-        "rate": 0.515,
-        "won": 86
+        "attempts": 169,
+        "rate": 0.5148,
+        "won": 87
       }
     }
   }
