@@ -7,12 +7,12 @@ The cutoff filters one snapshot of the analytics files: the working tree by defa
 (output carries `snapshot: working_tree` and a `dirty` flag) or, with `--revision`, a pinned git commit.
 Exact historical reproduction needs `--revision <the report's pinned source_revision>`.
 A revision older than `reconciliation.json` yields no contributing matches: every match is excluded with `reconciliation_index_absent_at_revision`.
-A match contributes only if its `match_date` (date part) and `available_at` are
-at or before the cutoff, `analytical_eligibility.season_rate_aggregation` is true
+A match contributes only if its `match_date` is on or before the cutoff's Europe/Amsterdam date, its `available_at` is
+at or before the cutoff (the knowledge deadline), its `match_date` is before `--match-date-before` when given (exclusive report-week bound), `analytical_eligibility.season_rate_aggregation` is true
 and its `reconciliation.json` state is `verified` (not quarantined). Anything
 missing or malformed is excluded with a reason, never included. Standard library only.
 
-    python3 scripts/recording_aggregate.py --cutoff 2026-12-11T12:00:00+01:00 [--season 2026-27]
+    python3 scripts/recording_aggregate.py --cutoff 2026-12-11T12:00:00+01:00 [--match-date-before 2026-12-07] [--season 2026-27]
     python3 scripts/recording_aggregate.py --cutoff 2099-01-01T00:00:00+00:00 --check-current
 """
 import argparse
@@ -24,26 +24,42 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from analyze_recordings import summarize, rate, timestamp
+from analyze_recordings import RATE_KEYS, summarize, rate, timestamp
 from score_flow_insights import PHASES, phase_of, serve_rates
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
+TZ = ZoneInfo("Europe/Amsterdam")
 
 
 def parse_cutoff(value):
     try:
-        return timestamp(value)
-    except (ValueError, AttributeError, TypeError) as ex:
+        t = timestamp(value)
+        t.astimezone(TZ)  # the match-date check converts to Amsterdam; reject instants that overflow
+        return t
+    except (ValueError, AttributeError, TypeError, OverflowError) as ex:
         raise argparse.ArgumentTypeError(f"cutoff must be ISO 8601 with a UTC offset: {ex}")
 
 
-def known_at(match, cutoff):
-    """Reasons (empty list = knowable and rate-eligible) why a published match is not usable at cutoff."""
+def parse_match_date_before(value):
+    try:
+        return dt.date.fromisoformat(value)
+    except (ValueError, TypeError) as ex:
+        raise argparse.ArgumentTypeError(f"match-date-before must be a YYYY-MM-DD date: {ex}")
+
+
+def known_at(match, cutoff, match_date_before=None):
+    """Reasons (empty list = knowable and rate-eligible) why a published match is not usable.
+    `cutoff` bounds knowledge (`available_at`) and, as an Amsterdam calendar date, the match date (inclusive);
+    `match_date_before` (a date, exclusive) is the separate report-week bound on the match date."""
     reasons = []
     try:
-        if dt.date.fromisoformat(match["match_date"]) > cutoff.date():
+        played = dt.date.fromisoformat(match["match_date"])
+        if played > cutoff.astimezone(TZ).date():
             reasons.append("match_date_after_cutoff")
+        if match_date_before is not None and played >= match_date_before:
+            reasons.append("match_date_not_before_bound")
     except (KeyError, ValueError, TypeError):
         reasons.append("match_date_missing_or_invalid")
     try:
@@ -55,6 +71,52 @@ def known_at(match, cutoff):
     if not isinstance(elig, dict) or elig.get("season_rate_aggregation") is not True:
         reasons.append("not_eligible_for_season_rate_aggregation")
     return reasons
+
+
+def _num(v):
+    """A count: a non-negative int (not bool, float, NaN or infinity)."""
+    return type(v) is int and v >= 0
+
+
+def _pair(v):
+    return isinstance(v, list) and len(v) == 2 and all(_num(x) for x in v)
+
+
+def _counter(v):
+    return isinstance(v, dict) and all(_num(x) for x in v.values())
+
+
+def well_formed(match):
+    """True if every field the pooling code reads has the expected shape (never raises)."""
+    try:
+        if not isinstance(match.get("season"), str) or not isinstance(match.get("match_id"), str):
+            return False
+        if not (_num(match.get("logged_rallies")) and _num(match.get("expected_rallies"))):
+            return False
+        sets = match.get("sets")
+        if not isinstance(sets, list):
+            return False
+        for st in sets:
+            if not isinstance(st, dict):
+                return False
+            for k in RATE_KEYS:
+                v = st.get(k)
+                if not (isinstance(v, dict) and _num(v.get("won")) and _num(v.get("attempts"))):
+                    return False
+            for k in ("outcomes", "outcome_confidence", "rally_phases", "phase_confidence", "review_scope"):
+                if not _counter(st.get(k)):
+                    return False
+            if not _num(st.get("score_update_timestamps")):
+                return False
+            tl = st.get("score_timeline")
+            if not isinstance(tl, list):
+                return False
+            for r in tl:
+                if not (isinstance(r, dict) and _pair(r.get("before")) and _pair(r.get("after")) and isinstance(r.get("serving"), str)):
+                    return False
+        return True
+    except Exception:
+        return False
 
 
 class Snapshot:
@@ -104,23 +166,38 @@ def source_state(snap):
         return None, "working_tree", None
 
 
+def quarantine_ids(current):
+    """(set of quarantined IDs, True) or (empty set, False) when the data cannot be trusted (fail closed)."""
+    if not isinstance(current, dict):
+        return set(), False
+    ids = current.get("quarantined_match_ids", [])
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        return set(), False
+    return set(ids), True
+
+
 def usable_ids(video_dir):
     """IDs whose reconciliation state is verified and not quarantined; None if the index is absent."""
     snap = Snapshot(video_dir)
     if not snap.exists("reconciliation.json"):
         return None
     recon = json.loads(snap.read("reconciliation.json"))
-    ok = {r["match_id"] for r in recon.get("matches", []) if isinstance(r, dict) and r.get("state") == "verified"}
+    rows = recon.get("matches", []) if isinstance(recon, dict) else []
+    ok = {r["match_id"] for r in (rows if isinstance(rows, list) else [])
+          if isinstance(r, dict) and r.get("state") == "verified" and isinstance(r.get("match_id"), str)}
     if snap.exists("current.json"):
-        ok -= set(json.loads(snap.read("current.json")).get("quarantined_match_ids", []))
+        quarantined, trusted = quarantine_ids(json.loads(snap.read("current.json")))
+        if not trusted:
+            return set()  # quarantine status undeterminable: nothing is usable
+        ok -= quarantined
     return ok
 
 
-def aggregate(video_dir, cutoff, season=None, revision=None):
-    return _aggregate(Snapshot(video_dir, revision), cutoff, season)[0]
+def aggregate(video_dir, cutoff, season=None, revision=None, match_date_before=None):
+    return _aggregate(Snapshot(video_dir, revision), cutoff, season, match_date_before)[0]
 
 
-def _aggregate(snap, cutoff, season=None):
+def _aggregate(snap, cutoff, season=None, match_date_before=None):
     """(result, parsed current.json or None); the same parsed bytes feed hashes, quarantine and --check-current."""
     inputs = {}
 
@@ -131,20 +208,35 @@ def _aggregate(snap, cutoff, season=None):
 
     index_present = snap.exists("reconciliation.json")
     recon = load("reconciliation.json") if index_present else {}
-    states = {r["match_id"]: r for r in recon.get("matches", []) if isinstance(r, dict) and "match_id" in r}
-    quarantined, current = set(), None
+    if not isinstance(recon, dict):
+        recon = {}
+    rows = recon.get("matches", [])
+    states = {r["match_id"]: r for r in (rows if isinstance(rows, list) else [])
+              if isinstance(r, dict) and isinstance(r.get("match_id"), str)}
+    quarantined, current, quarantine_ok = set(), None, True
     if snap.exists("current.json"):
         current = load("current.json")
-        quarantined = set(current.get("quarantined_match_ids", []))
+        quarantined, quarantine_ok = quarantine_ids(current)
 
     contributing, excluded, by_season, known_seasons, seen, restricted = [], [], {}, set(), set(), {}
     for name in snap.names("matches"):
-        match = load("matches/" + name)
+        try:
+            match = load("matches/" + name)
+        except ValueError:
+            match = None
+        if not isinstance(match, dict):
+            mid = name[:-5]
+            seen.add(mid)
+            excluded.append({"match_id": mid, "reasons": ["match_file_malformed"]})
+            continue
         mid = str(match.get("match_id", name[:-5]))
         seen.add(mid)
         if season is not None and match.get("season") != season:
             continue
-        reasons = known_at(match, cutoff)
+        reasons = known_at(match, cutoff, match_date_before)
+        if not reasons and not well_formed(match):
+            excluded.append({"match_id": mid, "reasons": ["match_file_malformed"]})
+            continue
         state = states.get(mid, {}).get("state")
         if not index_present:
             reasons.append("reconciliation_index_absent_at_revision")
@@ -154,6 +246,8 @@ def _aggregate(snap, cutoff, season=None):
             reasons.append(f"reconciliation_{state}")
         if mid in quarantined:
             reasons.append("quarantined")
+        if not quarantine_ok:
+            reasons.append("quarantine_index_malformed")
         pooled_ok = not [x for x in reasons if x != "not_eligible_for_season_rate_aggregation"]
         if pooled_ok and isinstance(match.get("season"), str):
             known_seasons.add(match["season"])  # the publisher emits a summary for every season with a verified match
@@ -173,6 +267,8 @@ def _aggregate(snap, cutoff, season=None):
             reasons.append(f"reconciliation_{state}")
         if mid in quarantined:
             reasons.append("quarantined")
+        if state == "verified" and not reasons and not quarantine_ok:
+            reasons.append("quarantine_index_malformed")
         if state == "verified" and not reasons:
             reasons.append("published_match_file_missing")
         elif reasons:
@@ -192,9 +288,10 @@ def _aggregate(snap, cutoff, season=None):
         result["by_score_phase"] = {name: serve_rates([r for r in tl if phase_of(r) == name]) for name, _, _ in PHASES}
         seasons[s] = result
     revision_out, kind, dirty = source_state(snap)
-    out = {"schema_version": SCHEMA_VERSION, "cutoff": cutoff.isoformat(), "season": season,
+    out = {"schema_version": SCHEMA_VERSION, "cutoff": cutoff.isoformat(),
+           "match_date_before": match_date_before.isoformat() if match_date_before else None, "season": season,
            "source_revision": revision_out, "snapshot": kind,
-           "reconciliation_status": recon.get("status"),
+           "reconciliation_status": recon.get("status") if isinstance(recon.get("status"), str) else None,
            "inputs": [{"path": k, "sha256": v} for k, v in sorted(inputs.items())],
            "seasons": seasons, "contributing": sorted(contributing),
            "excluded": sorted(excluded, key=lambda e: e["match_id"])}
@@ -268,6 +365,8 @@ def write_output(out, text):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--cutoff", required=True, type=parse_cutoff, help="ISO 8601 datetime with UTC offset")
+    p.add_argument("--match-date-before", type=parse_match_date_before, metavar="YYYY-MM-DD",
+                   help="Exclusive report-week bound on match_date (Europe/Amsterdam calendar date), applied in addition to --cutoff")
     p.add_argument("--season", help="Restrict to one season, e.g. 2026-27")
     p.add_argument("--dir", type=Path, default=Path("data/analytics/video"), help="Published analytics directory")
     p.add_argument("--revision", help="Read every input from this git commit (exact historical reproduction)")
@@ -280,8 +379,8 @@ def main(argv=None):
         if problem:
             p.error(problem)
     snap = Snapshot(a.dir, a.revision)
-    result, current = _aggregate(snap, a.cutoff, a.season)
-    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
+    result, current = _aggregate(snap, a.cutoff, a.season, a.match_date_before)
+    text = json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
     if a.out:
         write_output(a.out, text)
     else:
