@@ -43,6 +43,7 @@ def build(tmp, matches, states=None, quarantined=()):
     return d
 
 
+MISSING = object()
 dt_date = datetime.date.fromisoformat
 CUT = parse_cutoff("2026-12-01T00:00:00+01:00")
 
@@ -311,6 +312,40 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(out["contributing"], ["1"])
         self.assertEqual(self.reasons(out, "2"), ["match_file_malformed"])
         self.assertEqual(self.reasons(out, "3"), ["match_file_malformed"])
+
+    def test_malformed_match_objects_are_excluded_not_fatal(self):
+        def sets_(f):
+            m = make_match("x"); f(m["sets"][0]); return {"sets": [m["sets"][0]]}
+        bad = {
+            "sets_null": {"sets": None}, "sets_str": {"sets": "x"}, "sets_missing": {"sets": MISSING},
+            "set_not_dict": {"sets": [1]}, "set_null": {"sets": [None]},
+            "rate_missing": sets_(lambda st: st.pop("sideout")), "rate_null": sets_(lambda st: st.update(sideout=None)),
+            "rate_won_str": sets_(lambda st: st.update(sideout={"won": "a", "attempts": 1})),
+            "counter_list": sets_(lambda st: st.update(outcomes=[1])),
+            "counter_nested": sets_(lambda st: st.update(outcomes={"a": {"b": 1}})),
+            "timestamps_null": sets_(lambda st: st.update(score_update_timestamps=None)),
+            "timeline_null": sets_(lambda st: st.update(score_timeline=None)),
+            "timeline_row_bad": sets_(lambda st: st.update(score_timeline=[{"before": [0], "after": [1, 0], "serving": "us"}])),
+            "timeline_row_str": sets_(lambda st: st.update(score_timeline=["x"])),
+            "season_null": {"season": None}, "season_list": {"season": ["a"]},
+            "logged_null": {"logged_rallies": None}, "expected_str": {"expected_rallies": "12"},
+        }
+        ms = [make_match("ok")]
+        for i, (name, patch) in enumerate(bad.items()):
+            m = make_match(f"b{i}")
+            for k, v in patch.items():
+                if v is MISSING: m.pop(k)
+                else: m[k] = v
+            ms.append(m)
+        out = self.run_agg(ms)
+        self.assertEqual(out["contributing"], ["ok"])
+        for i in range(len(bad)):
+            self.assertEqual(self.reasons(out, f"b{i}"), ["match_file_malformed"], list(bad)[i])
+        # Other malformed top-level shapes fail through explicit reasons, never an exception.
+        for patch in ({"match_id": None}, {"match_date": 5}, {"available_at": 5}, {"analytical_eligibility": []}, {"analytical_eligibility": None}):
+            m = make_match("z"); m.update(patch)
+            out = self.run_agg([make_match("ok"), m])
+            self.assertEqual(out["contributing"], ["ok"], patch)
 
     def test_match_date_before_is_exclusive_and_separate_from_knowledge_cutoff(self):
         late = parse_cutoff("2026-12-09T12:00:00+01:00")

@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from analyze_recordings import summarize, rate, timestamp
+from analyze_recordings import RATE_KEYS, summarize, rate, timestamp
 from score_flow_insights import PHASES, phase_of, serve_rates
 
 SCHEMA_VERSION = "1.1"
@@ -69,6 +69,51 @@ def known_at(match, cutoff, match_date_before=None):
     if not isinstance(elig, dict) or elig.get("season_rate_aggregation") is not True:
         reasons.append("not_eligible_for_season_rate_aggregation")
     return reasons
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _pair(v):
+    return isinstance(v, list) and len(v) == 2 and all(_num(x) for x in v)
+
+
+def _counter(v):
+    return isinstance(v, dict) and all(_num(x) for x in v.values())
+
+
+def well_formed(match):
+    """True if every field the pooling code reads has the expected shape (never raises)."""
+    try:
+        if not isinstance(match.get("season"), str) or not isinstance(match.get("match_id"), str):
+            return False
+        if not (_num(match.get("logged_rallies")) and _num(match.get("expected_rallies"))):
+            return False
+        sets = match.get("sets")
+        if not isinstance(sets, list):
+            return False
+        for st in sets:
+            if not isinstance(st, dict):
+                return False
+            for k in RATE_KEYS:
+                v = st.get(k)
+                if not (isinstance(v, dict) and _num(v.get("won")) and _num(v.get("attempts"))):
+                    return False
+            for k in ("outcomes", "outcome_confidence", "rally_phases", "phase_confidence", "review_scope"):
+                if not _counter(st.get(k)):
+                    return False
+            if not _num(st.get("score_update_timestamps")):
+                return False
+            tl = st.get("score_timeline")
+            if not isinstance(tl, list):
+                return False
+            for r in tl:
+                if not (isinstance(r, dict) and _pair(r.get("before")) and _pair(r.get("after")) and isinstance(r.get("serving"), str)):
+                    return False
+        return True
+    except Exception:
+        return False
 
 
 class Snapshot:
@@ -145,7 +190,7 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
 
     index_present = snap.exists("reconciliation.json")
     recon = load("reconciliation.json") if index_present else {}
-    states = {r["match_id"]: r for r in recon.get("matches", []) if isinstance(r, dict) and "match_id" in r}
+    states = {r["match_id"]: r for r in recon.get("matches", []) if isinstance(r, dict) and isinstance(r.get("match_id"), str)}
     quarantined, current = set(), None
     if snap.exists("current.json"):
         current = load("current.json")
@@ -167,6 +212,9 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
         if season is not None and match.get("season") != season:
             continue
         reasons = known_at(match, cutoff, match_date_before)
+        if not reasons and not well_formed(match):
+            excluded.append({"match_id": mid, "reasons": ["match_file_malformed"]})
+            continue
         state = states.get(mid, {}).get("state")
         if not index_present:
             reasons.append("reconciliation_index_absent_at_revision")
