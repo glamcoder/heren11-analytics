@@ -297,6 +297,9 @@ class RealRepositoryTests(unittest.TestCase):
             self.assertEqual(rc, 0, err)
             b = json.loads(out.read_text())
         season = b["aggregate"]["seasons"][SEASON]
+        if b["aggregate"]["contributing"] != ["2017479", "2017651"]:
+            # Pinned to the 11 Dec 2026 evidence; a later quarantine or correction changes the baseline legitimately.
+            self.skipTest("published recording evidence changed since the pinned baseline")
         self.assertEqual((season["sideout"]["won"], season["sideout"]["attempts"]), (86, 167))
         self.assertEqual((season["breakpoint"]["won"], season["breakpoint"]["attempts"]), (65, 150))
         self.assertEqual(b["aggregate"]["contributing"], sorted(b["aggregate"]["contributing"]))
