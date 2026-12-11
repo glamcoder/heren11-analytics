@@ -689,8 +689,7 @@ class Dispatcher:
 
     def launch(self, n, rec, wt):
         c = self.c
-        stop = threading.Event()  # set by the signal handler; the handler itself never raises
-        box = {"proc": None}
+        box = {"proc": None, "stop": False}  # "stop" is a plain flag: the handler takes no locks and never raises
         old = {}
         proc = pump = keep_awake = lf = None
         reason = None
@@ -702,9 +701,9 @@ class Dispatcher:
         try:
             if threading.current_thread() is threading.main_thread():
                 def on_signal(signum, frame):
-                    if stop.is_set():
+                    if box["stop"]:  # a repeated signal returns at once (no lock, so no re-entrant deadlock)
                         return
-                    stop.set()
+                    box["stop"] = True
                     p = box["proc"]
                     if p is not None:  # stop the worker right away; supervision notices the flag
                         try:
@@ -736,7 +735,7 @@ class Dispatcher:
                 log(f"could not start claude: {e.__class__.__name__}")
                 reason = "start_failed"
             box["proc"] = proc
-            if stop.is_set():
+            if box["stop"]:
                 reason = "signal"
             if proc is not None and reason is None:
                 try:
@@ -757,7 +756,7 @@ class Dispatcher:
                                                       stderr=subprocess.DEVNULL)
                     deadline = time.monotonic()
                     while not exited.is_set():
-                        if stop.is_set():
+                        if box["stop"]:
                             log("dispatcher received a stop signal; stopping worker")
                             reason = "signal"
                             break
@@ -772,10 +771,10 @@ class Dispatcher:
                             if reason:
                                 log(f"stopping #{n}: {reason}")
                                 break
-                    if reason is None and stop.is_set():
+                    if reason is None and box["stop"]:
                         reason = "signal"
                 except Exception as e:  # noqa: BLE001 - never leave the worker unsupervised
-                    if exited.is_set():  # the outcome is decided by the exit code and exit time
+                    if exited.is_set() or proc.poll() is not None:  # reaped: exit code and exit time decide
                         log(f"watchdog error ({e.__class__.__name__}) after worker exit; ignored")
                     else:
                         log(f"watchdog error ({e.__class__.__name__}); stopping worker")
