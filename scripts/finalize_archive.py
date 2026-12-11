@@ -298,11 +298,10 @@ def finalize(folder, fields, edition="original", repo=REPO):
         frozen = commit_file(info, meta[prev], "metrics.json")
         recording_changed = kind == "match" and recording_fully_changed(prev_meta.get("recording_sha256"), metrics.get("recording_sha256"))
         if frozen != (folder / "metrics.json").read_bytes():
-            if kind == "week" and strictly_additive(frozen, metrics):
-                pass
-            elif not recording_changed:
-                raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition (a weekly one may only add new top-level keys)")
-            verify_recording_evidence(info, metrics, folder)
+            if not (kind == "week" and strictly_additive(frozen, metrics)):
+                if not recording_changed:
+                    raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition (a weekly one may only add new top-level keys)")
+                verify_recording_evidence(info, metrics, folder)
     meta["sha256"] = computed
     meta = order(meta, kind)
     verify(folder, meta, kind)
