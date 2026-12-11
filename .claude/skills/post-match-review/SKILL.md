@@ -5,6 +5,8 @@ description: Author a standalone recording-backed HS11 match review with tactica
 
 # Post-match review — v1.3
 
+Read docs/report-language-policy.md and docs/hs11-rotation-reference.md at the pinned revision. Apply plain-language bilingual reporting and team rotation conventions; no unsupported rotation/player attribution.
+
 Read docs/match-review-contract.md, docs/briefing-agent-contract.md and docs/recording-data-contract.md at the same verified repository revision. For manual backfill use current knowledge; for scheduled runs obey weekly cutoff. Inspect current.json, the complete match JSON and source manifest, official result and relevant league context. Check existing archive and source hashes before authoring. Use the existing weekly visual benchmark and the detailed Croonenburg analytical benchmark in docs/report-depth-standard.md. Do not treat the first-generation historical match pages as a depth benchmark.
 
 ## Analysis workflow
