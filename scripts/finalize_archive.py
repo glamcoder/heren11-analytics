@@ -1,0 +1,389 @@
+"""Deterministic archive finalizer: writes and verifies metadata.json for a weekly report or match review.
+
+Standard library only. It never touches report.html, report.md or metrics.json.
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from build_site import ARCHIVE_FILES, digest, verify_match, verify_week
+
+REPO = Path(__file__).resolve().parent.parent
+SKILLS = {"week": ".claude/skills/weekly-championship-intelligence/SKILL.md",
+          "match": ".claude/skills/post-match-review/SKILL.md"}
+# Key order mirrors the existing tracked metadata files; unknown author keys land just before sha256.
+ORDER = {
+    "week": ["week", "edition", "source_revision", "knowledge_cutoff", "checked_at", "generated_at",
+             "previous_revision", "approved_source_commit", "editorial_reason", "original_revision",
+             "corrections", "authoring_skill", "authoring_skill_revision", "sha256", "qa"],
+    "match": ["match_id", "source_revision", "recording_sha256", "publication_scope", "generated_at",
+              "edition", "evidence_cutoff", "authoring_skill", "authoring_skill_revision",
+              "previous_report_revision", "editorial_reason", "corrections", "sha256"],
+}
+# Fields the tool computes; an author-supplied value must equal the computed one.
+RESERVED = {"week": {"week", "source_revision", "sha256"},
+            "match": {"match_id", "source_revision", "recording_sha256", "publication_scope", "sha256"}}
+PREVIOUS = {"week": "previous_revision", "match": "previous_report_revision"}
+CUTOFF = {"week": "knowledge_cutoff", "match": "evidence_cutoff"}
+SHA1 = re.compile(r"[0-9a-f]{40}")
+
+
+class FinalizeError(Exception):
+    pass
+
+
+def kind_of(folder):
+    if re.fullmatch(r"\d{4}-\d{2}", folder.parent.name):
+        if re.fullmatch(r"\d{4}-W\d{2}", folder.name):
+            return "week"
+        if re.fullmatch(r"\d+", folder.name):
+            return "match"
+    raise FinalizeError(f"Not a weekly report or match review folder: {folder}")
+
+
+def verify(folder, meta, kind):
+    try:
+        (verify_week if kind == "week" else verify_match)(folder, meta)
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise FinalizeError(f"{type(exc).__name__}: {exc}") from exc
+
+
+def hashes(folder):
+    for name in ARCHIVE_FILES:
+        if not (folder / name).is_file():
+            raise FinalizeError(f"Missing archive file: {folder / name}")
+    return {name: digest(folder / name) for name in ARCHIVE_FILES}
+
+
+def git(args, cwd):
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def repo_info(folder):
+    """Return (repo top, folder path relative to it) when the folder is inside a git work tree, else None."""
+    top = git(["rev-parse", "--show-toplevel"], folder)
+    if not top:
+        return None
+    return Path(top), folder.resolve().relative_to(Path(top).resolve()).as_posix()
+
+
+def commit_file(info, rev, name):
+    """Bytes of <archive folder>/<name> at commit rev, or None."""
+    top, rel = info
+    r = subprocess.run(["git", "show", f"{rev}:{rel}/{name}"], cwd=top, capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def is_commit(top, rev):
+    """True only when rev is a full hash naming an existing object whose type is commit."""
+    return (bool(SHA1.fullmatch(str(rev or "")))
+            and git(["cat-file", "-t", rev], top) == "commit"
+            and git(["rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"], top) == rev)
+
+
+def hex64_map(value):
+    return isinstance(value, dict) and bool(value) and all(
+        isinstance(k, str) and isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for k, v in value.items())
+
+
+def recording_fully_changed(old, new):
+    """True only when both maps are well formed, hold exactly the same keys, and at least one hash differs."""
+    return hex64_map(old) and hex64_map(new) and old.keys() == new.keys() and old != new
+
+
+def check_metrics_shape(metrics, kind):
+    """Validate metrics.json shape before anything is written."""
+    if not isinstance(metrics, dict):
+        raise FinalizeError("metrics.json must contain a JSON object")
+    if kind == "match":
+        if not isinstance(metrics.get("recording_sha256"), dict):
+            raise FinalizeError("match metrics.json needs a recording_sha256 object")
+        if not isinstance(metrics.get("official_result"), list):
+            raise FinalizeError("match metrics.json needs an official_result list")
+
+
+def check_commit(rev, label):
+    if not SHA1.fullmatch(str(rev or "")):
+        raise FinalizeError(f"{label} must be a full 40-character git commit hash")
+
+
+def check_archive_commit(info, rev, label):
+    """The commit must exist and contain this archive's metadata.json; return the parsed metadata."""
+    check_commit(rev, label)
+    if not info or not is_commit(info[0], rev):
+        raise FinalizeError(f"{label} {rev} is not a commit in this repository")
+    raw = commit_file(info, rev, "metadata.json")
+    if raw is None:
+        raise FinalizeError(f"{label} {rev} is not a commit whose tree contains {'' if not info else info[1] + '/'}metadata.json")
+    try:
+        return json.loads(raw)
+    except ValueError as exc:
+        raise FinalizeError(f"{label} {rev} holds unreadable metadata.json") from exc
+
+
+def require_edition_fields(meta, kind, metrics=None):
+    """Edition-specific fields, revision formats and cutoff consistency. An absent edition means original."""
+    edition = meta.get("edition", "original")
+    if edition == "revised":
+        for key in ("editorial_reason", PREVIOUS[kind], CUTOFF[kind]):
+            if not meta.get(key):
+                raise FinalizeError(f"Revised edition requires {key}")
+    elif edition not in ("original", "reconstructed"):
+        raise FinalizeError(f"Unsupported edition: {edition!r}")
+    for key in (PREVIOUS[kind], "original_revision"):
+        if key in meta:
+            check_commit(meta[key], key)
+    embedded = (metrics or {}).get("knowledge_cutoff")
+    if kind == "week" and embedded and meta.get("knowledge_cutoff", embedded) != embedded:
+        raise FinalizeError("knowledge_cutoff disagrees with the one embedded in metrics.json")
+
+
+def verify_recording_evidence(info, metrics, folder):
+    """A changed recording must be pinned: export hashes and analytics at source_revision must match metrics.json."""
+    top = info[0]
+    rev = metrics.get("source_revision")
+    if not is_commit(top, rev):
+        raise FinalizeError("Changed recording evidence needs a source_revision that is a commit in this repository")
+    season, match_id = folder.parent.name, folder.name
+    pinned = metrics.get("recording_sha256")
+    if not isinstance(pinned, dict) or not pinned:
+        raise FinalizeError("Changed recording evidence needs a non-empty recording_sha256")
+    for name, want in pinned.items():
+        raw = subprocess.run(["git", "show", f"{rev}:recordings/matches/{season}/{match_id}/{name}"], cwd=top, capture_output=True)
+        if raw.returncode != 0 or hashlib.sha256(raw.stdout).hexdigest() != want:
+            raise FinalizeError(f"recording_sha256 for {name} does not match the recording export at source_revision")
+    raw = subprocess.run(["git", "show", f"{rev}:data/analytics/video/matches/{match_id}.json"], cwd=top, capture_output=True)
+    try:
+        analytics = json.loads(raw.stdout) if raw.returncode == 0 else None
+    except ValueError:
+        analytics = None
+    if analytics is None or {k: v for k, v in metrics.items() if k not in ("source_revision", "recording_sha256")} != analytics:
+        raise FinalizeError("metrics.json does not match data/analytics/video/matches/<id>.json at source_revision")
+
+
+def order(meta, kind):
+    keys = ORDER[kind]
+    extras = [k for k in meta if k not in keys]
+    ordered = [k for k in keys if k in meta and k not in ("sha256", "qa")] + extras
+    ordered += [k for k in keys if k in ("sha256", "qa") and k in meta]
+    return {k: meta[k] for k in ordered}
+
+
+def serialize(meta):
+    return json.dumps(meta, indent=2, ensure_ascii=False) + "\n"
+
+
+def write_atomic(path, text):
+    data = text if isinstance(text, bytes) else text.encode("utf-8")
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".metadata-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def check(folder):
+    """Verify an existing archive without writing."""
+    kind = kind_of(folder)
+    path = folder / "metadata.json"
+    if not path.is_file():
+        raise FinalizeError(f"No metadata.json: {folder}")
+    meta = json.loads(path.read_text(encoding="utf-8"))
+    verify(folder, meta, kind)
+    require_edition_fields(meta, kind, json.loads((folder / "metrics.json").read_text(encoding="utf-8")))
+    return kind
+
+
+def finalize(folder, fields, edition="original", repo=REPO):
+    kind = kind_of(folder)
+    if edition == "reconstructed" or fields.get("edition") == "reconstructed":
+        raise FinalizeError("The finalizer creates only original and revised editions; legacy 'reconstructed' editions are verify-only")
+    if edition not in ("original", "revised"):
+        raise FinalizeError(f"Unsupported edition: {edition}")
+    # Per-kind spellings: the CLI flags are kind-neutral aliases.
+    for alias, name in (("previous_revision", PREVIOUS[kind]), ("knowledge_cutoff", CUTOFF[kind])):
+        if alias in fields and alias != name:
+            fields = {(name if k == alias else k): v for k, v in fields.items()}
+    computed = hashes(folder)
+    metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
+    check_metrics_shape(metrics, kind)
+    path = folder / "metadata.json"
+    info = repo_info(folder)
+    existing = None
+    if path.is_file():
+        try:
+            existing = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            existing = {}
+    elif info and git(["ls-tree", "-r", "--name-only", "HEAD", "--", info[1]], info[0]):
+        raise FinalizeError("metadata.json is missing but this archive is tracked at HEAD; a published archive can only be replaced through a revised edition (restore metadata.json first)")
+
+    if kind == "week":
+        base = {"week": folder.name, "source_revision": metrics.get("source_revision")}
+        if metrics.get("knowledge_cutoff"):
+            base["knowledge_cutoff"] = metrics["knowledge_cutoff"]
+    else:
+        base = {"match_id": folder.name, "source_revision": metrics.get("source_revision"),
+                "recording_sha256": metrics.get("recording_sha256"), "publication_scope": "team_only"}
+    reserved = {**base, "sha256": computed}
+    for key in RESERVED[kind] & fields.keys():
+        if fields[key] != reserved[key]:
+            raise FinalizeError(f"Supplied {key} disagrees with the archived files: {fields[key]!r} != {reserved[key]!r}")
+    if kind == "week" and metrics.get("knowledge_cutoff") and fields.get("knowledge_cutoff") not in (None, metrics["knowledge_cutoff"]):
+        raise FinalizeError("Supplied knowledge_cutoff disagrees with the one embedded in metrics.json")
+    if "original_revision" in fields and not fields["original_revision"]:
+        raise FinalizeError("original_revision cannot be cleared")
+
+    if existing is not None and existing.get("sha256") == computed:
+        verify(folder, existing, kind)
+        require_edition_fields(existing, kind, metrics)
+        return "unchanged"
+
+    meta = {**base, "edition": edition, **{k: v for k, v in fields.items() if k not in RESERVED[kind]}}
+    meta["edition"] = edition
+    meta.setdefault("generated_at", dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    skill = meta.setdefault("authoring_skill", SKILLS[kind])
+    if "authoring_skill_revision" not in meta:
+        rev = git(["log", "-1", "--format=%H", "--", skill], repo)
+        if not rev:
+            raise FinalizeError("authoring_skill_revision not given and not derivable from git")
+        meta["authoring_skill_revision"] = rev
+    check_commit(meta["authoring_skill_revision"], "authoring_skill_revision")
+
+    prev = PREVIOUS[kind]
+    if existing is not None and edition != "revised":
+        raise FinalizeError("metadata.json exists with different content hashes; refusing to overwrite without --edition revised")
+    if edition == "revised":
+        if existing is None:
+            raise FinalizeError("A revised edition replaces an existing archive; no metadata.json found")
+        require_edition_fields(meta, kind, metrics)
+        if not info:
+            raise FinalizeError("A revised edition must be finalized inside the git repository holding the previous edition")
+        prev_meta = check_archive_commit(info, meta[prev], prev)
+        if prev_meta.get("sha256") != existing.get("sha256"):
+            raise FinalizeError(f"{prev} does not hold the current on-disk prior edition (sha256 entries differ)")
+        old_original = prev_meta.get("original_revision")
+        if old_original:
+            if meta.get("original_revision", old_original) != old_original:
+                raise FinalizeError("An existing original_revision cannot be replaced")
+            meta["original_revision"] = old_original
+        elif meta.get("original_revision"):
+            check_archive_commit(info, meta["original_revision"], "original_revision")
+        # Frozen evidence: metrics.json stays byte-identical unless the documented recording-evidence path applies.
+        frozen = commit_file(info, meta[prev], "metrics.json")
+        recording_changed = kind == "match" and recording_fully_changed(prev_meta.get("recording_sha256"), metrics.get("recording_sha256"))
+        if frozen != (folder / "metrics.json").read_bytes():
+            if not recording_changed:
+                raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition")
+            verify_recording_evidence(info, metrics, folder)
+    meta["sha256"] = computed
+    meta = order(meta, kind)
+    verify(folder, meta, kind)
+
+    if hashes(folder) != computed:
+        raise FinalizeError("Archive files changed while finalizing; nothing written")
+    prior = path.read_bytes() if path.is_file() else None
+    write_atomic(path, serialize(meta))
+    # Read-back: re-parse what is on disk and re-verify every hash and invariant; restore the prior metadata on failure.
+    try:
+        back = json.loads(path.read_text(encoding="utf-8"))
+        if back != meta:
+            raise FinalizeError("Read-back metadata differs from what was written")
+        verify(folder, back, kind)
+    except Exception as exc:
+        if prior is None:
+            path.unlink(missing_ok=True)
+        else:
+            write_atomic(path, prior)
+        raise FinalizeError(f"Read-back failed (prior metadata restored): {exc}") from exc
+    return "written"
+
+
+def load_fields(args):
+    fields = {}
+    if args.fields:
+        fields = json.loads(Path(args.fields).read_text(encoding="utf-8"))
+        if not isinstance(fields, dict):
+            raise FinalizeError("--fields must contain a JSON object")
+    flags = {"editorial_reason": args.editorial_reason, "corrections": args.correction or None,
+             "qa": json.loads(args.qa) if args.qa else None, "knowledge_cutoff": args.knowledge_cutoff,
+             "evidence_cutoff": args.evidence_cutoff, "checked_at": args.checked_at,
+             "generated_at": args.generated_at, "authoring_skill": args.authoring_skill,
+             "authoring_skill_revision": args.authoring_skill_revision, "previous_revision": args.previous_revision,
+             "original_revision": args.original_revision,
+             "approved_source_commit": args.approved_source_commit}
+    fields.update({k: v for k, v in flags.items() if v is not None})
+    return fields
+
+
+def archive_folders(root):
+    found = []
+    for top, name in (("reports", r"\d{4}-W\d{2}"), ("match-reviews", r"\d+")):
+        found += sorted(p for p in (root / top).glob("*/*")
+                        if p.is_dir() and re.fullmatch(r"\d{4}-\d{2}", p.parent.name) and re.fullmatch(name, p.name))
+    return found
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("folder", nargs="?", help="reports/<season>/<YYYY-Www> or match-reviews/<season>/<match_id>")
+    ap.add_argument("--check", action="store_true", help="verify only; write nothing")
+    ap.add_argument("--all", action="store_true", help="with --check, verify every archive under --root")
+    ap.add_argument("--root", default=str(REPO), help="repository root for --all (default: this repository)")
+    ap.add_argument("--fields", help="JSON file of author-supplied metadata fields")
+    ap.add_argument("--edition", default="original", help="original (default) or revised; legacy reconstructed is verify-only")
+    ap.add_argument("--editorial-reason")
+    ap.add_argument("--correction", action="append", help="repeatable")
+    ap.add_argument("--previous-revision", help="git commit holding the prior edition (required for revised)")
+    ap.add_argument("--original-revision")
+    ap.add_argument("--approved-source-commit")
+    ap.add_argument("--knowledge-cutoff", help="weekly reports")
+    ap.add_argument("--evidence-cutoff", help="match reviews")
+    ap.add_argument("--checked-at")
+    ap.add_argument("--generated-at")
+    ap.add_argument("--authoring-skill")
+    ap.add_argument("--authoring-skill-revision")
+    ap.add_argument("--qa", help="QA record as a JSON object")
+    args = ap.parse_args(argv)
+    try:
+        if args.all:
+            if not args.check:
+                raise FinalizeError("--all requires --check")
+            folders = archive_folders(Path(args.root))
+        elif args.folder:
+            folders = [Path(args.folder)]
+        else:
+            raise FinalizeError("Give a folder, or --check --all")
+        failed = 0
+        for folder in folders:
+            try:
+                if args.check:
+                    check(folder)
+                    print(f"OK {folder}")
+                else:
+                    print(f"{finalize(folder, load_fields(args), args.edition)} {folder}")
+            except (FinalizeError, ValueError, KeyError, OSError) as exc:
+                failed += 1
+                print(f"FAIL {folder}: {exc}", file=sys.stderr)
+        return 1 if failed else 0
+    except FinalizeError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
