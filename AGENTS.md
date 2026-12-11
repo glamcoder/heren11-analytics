@@ -13,11 +13,13 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 |---|---|
 | Nevobo sync, league analytics | `README.md`, `scripts/sync.py`, `scripts/analyze.py` |
 | Recording exports and analytics | `docs/recording-data-contract.md`, `scripts/analyze_recordings.py` |
+| Precomputed authoring bundle (recording evidence for a report week) | `docs/authoring-bundle.md`, `scripts/authoring_bundle.py` |
 | Weekly intelligence | `.claude/skills/weekly-championship-intelligence/SKILL.md`, `docs/briefing-agent-contract.md` |
 | Match reviews, briefings | `docs/match-review-contract.md`, `.claude/skills/post-match-review/`, `.claude/skills/pre-game-briefing/` |
 | Report quality and layout | `docs/authoring-rule-map.md`, `docs/report-depth-standard.md`, `docs/report-style-guide.md`, `docs/report-kit.md` |
 | Website | `scripts/build_site.py`, `site/` |
 | Reconciliation, readiness | `docs/reconciliation.md`, `docs/data-freshness.md` |
+| Remote archive finalization (PR candidates) | `docs/remote-archive-finalization.md`, `scripts/archive_candidate.py` |
 | Privacy | `docs/public-data-policy.md`, `scripts/check_public_privacy.py` |
 | Independent review | `docs/codex-review.md`, `scripts/agent/codex_review.py` |
 | Local task dispatcher | `docs/local-dispatcher.md`, `scripts/agent/dispatch.py` |
