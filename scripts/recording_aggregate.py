@@ -7,12 +7,12 @@ The cutoff filters one snapshot of the analytics files: the working tree by defa
 (output carries `snapshot: working_tree` and a `dirty` flag) or, with `--revision`, a pinned git commit.
 Exact historical reproduction needs `--revision <the report's pinned source_revision>`.
 A revision older than `reconciliation.json` yields no contributing matches: every match is excluded with `reconciliation_index_absent_at_revision`.
-A match contributes only if its `match_date` (date part) and `available_at` are
-at or before the cutoff, `analytical_eligibility.season_rate_aggregation` is true
+A match contributes only if its `match_date` is on or before the cutoff's Europe/Amsterdam date, its `available_at` is
+at or before the cutoff (the knowledge deadline), its `match_date` is before `--match-date-before` when given (exclusive report-week bound), `analytical_eligibility.season_rate_aggregation` is true
 and its `reconciliation.json` state is `verified` (not quarantined). Anything
 missing or malformed is excluded with a reason, never included. Standard library only.
 
-    python3 scripts/recording_aggregate.py --cutoff 2026-12-11T12:00:00+01:00 [--season 2026-27]
+    python3 scripts/recording_aggregate.py --cutoff 2026-12-11T12:00:00+01:00 [--match-date-before 2026-12-07] [--season 2026-27]
     python3 scripts/recording_aggregate.py --cutoff 2099-01-01T00:00:00+00:00 --check-current
 """
 import argparse
@@ -24,11 +24,13 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from analyze_recordings import summarize, rate, timestamp
 from score_flow_insights import PHASES, phase_of, serve_rates
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
+TZ = ZoneInfo("Europe/Amsterdam")
 
 
 def parse_cutoff(value):
@@ -38,12 +40,24 @@ def parse_cutoff(value):
         raise argparse.ArgumentTypeError(f"cutoff must be ISO 8601 with a UTC offset: {ex}")
 
 
-def known_at(match, cutoff):
-    """Reasons (empty list = knowable and rate-eligible) why a published match is not usable at cutoff."""
+def parse_match_date_before(value):
+    try:
+        return dt.date.fromisoformat(value)
+    except (ValueError, TypeError) as ex:
+        raise argparse.ArgumentTypeError(f"match-date-before must be a YYYY-MM-DD date: {ex}")
+
+
+def known_at(match, cutoff, match_date_before=None):
+    """Reasons (empty list = knowable and rate-eligible) why a published match is not usable.
+    `cutoff` bounds knowledge (`available_at`) and, as an Amsterdam calendar date, the match date (inclusive);
+    `match_date_before` (a date, exclusive) is the separate report-week bound on the match date."""
     reasons = []
     try:
-        if dt.date.fromisoformat(match["match_date"]) > cutoff.date():
+        played = dt.date.fromisoformat(match["match_date"])
+        if played > cutoff.astimezone(TZ).date():
             reasons.append("match_date_after_cutoff")
+        if match_date_before is not None and played >= match_date_before:
+            reasons.append("match_date_not_before_bound")
     except (KeyError, ValueError, TypeError):
         reasons.append("match_date_missing_or_invalid")
     try:
@@ -116,11 +130,11 @@ def usable_ids(video_dir):
     return ok
 
 
-def aggregate(video_dir, cutoff, season=None, revision=None):
-    return _aggregate(Snapshot(video_dir, revision), cutoff, season)[0]
+def aggregate(video_dir, cutoff, season=None, revision=None, match_date_before=None):
+    return _aggregate(Snapshot(video_dir, revision), cutoff, season, match_date_before)[0]
 
 
-def _aggregate(snap, cutoff, season=None):
+def _aggregate(snap, cutoff, season=None, match_date_before=None):
     """(result, parsed current.json or None); the same parsed bytes feed hashes, quarantine and --check-current."""
     inputs = {}
 
@@ -139,12 +153,20 @@ def _aggregate(snap, cutoff, season=None):
 
     contributing, excluded, by_season, known_seasons, seen, restricted = [], [], {}, set(), set(), {}
     for name in snap.names("matches"):
-        match = load("matches/" + name)
+        try:
+            match = load("matches/" + name)
+        except ValueError:
+            match = None
+        if not isinstance(match, dict):
+            mid = name[:-5]
+            seen.add(mid)
+            excluded.append({"match_id": mid, "reasons": ["match_file_malformed"]})
+            continue
         mid = str(match.get("match_id", name[:-5]))
         seen.add(mid)
         if season is not None and match.get("season") != season:
             continue
-        reasons = known_at(match, cutoff)
+        reasons = known_at(match, cutoff, match_date_before)
         state = states.get(mid, {}).get("state")
         if not index_present:
             reasons.append("reconciliation_index_absent_at_revision")
@@ -192,7 +214,8 @@ def _aggregate(snap, cutoff, season=None):
         result["by_score_phase"] = {name: serve_rates([r for r in tl if phase_of(r) == name]) for name, _, _ in PHASES}
         seasons[s] = result
     revision_out, kind, dirty = source_state(snap)
-    out = {"schema_version": SCHEMA_VERSION, "cutoff": cutoff.isoformat(), "season": season,
+    out = {"schema_version": SCHEMA_VERSION, "cutoff": cutoff.isoformat(),
+           "match_date_before": match_date_before.isoformat() if match_date_before else None, "season": season,
            "source_revision": revision_out, "snapshot": kind,
            "reconciliation_status": recon.get("status"),
            "inputs": [{"path": k, "sha256": v} for k, v in sorted(inputs.items())],
@@ -268,6 +291,8 @@ def write_output(out, text):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--cutoff", required=True, type=parse_cutoff, help="ISO 8601 datetime with UTC offset")
+    p.add_argument("--match-date-before", type=parse_match_date_before, metavar="YYYY-MM-DD",
+                   help="Exclusive report-week bound on match_date (Europe/Amsterdam calendar date), applied in addition to --cutoff")
     p.add_argument("--season", help="Restrict to one season, e.g. 2026-27")
     p.add_argument("--dir", type=Path, default=Path("data/analytics/video"), help="Published analytics directory")
     p.add_argument("--revision", help="Read every input from this git commit (exact historical reproduction)")
@@ -280,7 +305,7 @@ def main(argv=None):
         if problem:
             p.error(problem)
     snap = Snapshot(a.dir, a.revision)
-    result, current = _aggregate(snap, a.cutoff, a.season)
+    result, current = _aggregate(snap, a.cutoff, a.season, a.match_date_before)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if a.out:
         write_output(a.out, text)

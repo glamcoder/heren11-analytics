@@ -1,4 +1,5 @@
 import contextlib
+import datetime
 import io
 import json
 import subprocess
@@ -42,13 +43,14 @@ def build(tmp, matches, states=None, quarantined=()):
     return d
 
 
+dt_date = datetime.date.fromisoformat
 CUT = parse_cutoff("2026-12-01T00:00:00+01:00")
 
 
 class AggregateTests(unittest.TestCase):
-    def run_agg(self, matches, cutoff=CUT, **kw):
+    def run_agg(self, matches, cutoff=CUT, match_date_before=None, **kw):
         with tempfile.TemporaryDirectory() as tmp:
-            return aggregate(build(tmp, matches, **kw), cutoff)
+            return aggregate(build(tmp, matches, **kw), cutoff, match_date_before=match_date_before)
 
     def reasons(self, out, mid):
         return next(e["reasons"] for e in out["excluded"] if e["match_id"] == mid)
@@ -281,6 +283,68 @@ class AggregateTests(unittest.TestCase):
             self.assertEqual([m["match_id"] for m in json.loads(res.stdout)] if res.stdout.lstrip().startswith("[") else [json.loads(res.stdout)["match_id"]], ["1"])
             (d / "reconciliation.json").unlink()
             self.assertEqual(run("--cutoff", "2999-01-01T00:00:00+00:00").returncode, 2)
+
+    def test_score_flow_cutoff_rejects_file_from_another_snapshot(self):
+        script = Path(__file__).resolve().parent / "score_flow_insights.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            m = make_match("1")
+            m.update(opponent="X", sets=[])
+            m["sideout"] = m["breakpoint"] = r(1, 2)
+            d = build(tmp, [m])
+            stale = Path(tmp) / "stale.json"
+            stale.write_text((d / "matches" / "1.json").read_text())
+            m["official_score_correction"] = True  # the verified snapshot now holds a corrected revision
+            (d / "matches" / "1.json").write_text(json.dumps(m))
+            cmd = [sys.executable, str(script), str(stale), "--dir", str(d), "--cutoff", "2999-01-01T00:00:00+00:00"]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(res.returncode, 2)
+            self.assertIn("not byte-identical", res.stderr)
+            cmd[2] = str(d / "matches" / "1.json")
+            self.assertEqual(subprocess.run(cmd, capture_output=True, text=True).returncode, 0)
+
+    def test_malformed_match_file_is_excluded_not_fatal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = build(tmp, [make_match("1"), make_match("2"), make_match("3")])
+            (d / "matches" / "2.json").write_text("[]")
+            (d / "matches" / "3.json").write_text("{not json")
+            out = aggregate(d, CUT)
+        self.assertEqual(out["contributing"], ["1"])
+        self.assertEqual(self.reasons(out, "2"), ["match_file_malformed"])
+        self.assertEqual(self.reasons(out, "3"), ["match_file_malformed"])
+
+    def test_match_date_before_is_exclusive_and_separate_from_knowledge_cutoff(self):
+        late = parse_cutoff("2026-12-09T12:00:00+01:00")
+        before = dt_date("2026-12-07")
+        ms = [make_match("1", date="2026-12-06", available="2026-12-08T09:00:00+01:00"),   # Sunday, available Tuesday
+              make_match("2", date="2026-12-07", available="2026-12-08T09:00:00+01:00"),   # Monday: not before the bound
+              make_match("3", date="2026-11-30", available="2026-12-10T09:00:00+01:00")]   # before the week, learned too late
+        out = self.run_agg(ms, cutoff=late, match_date_before=before)
+        self.assertEqual(out["contributing"], ["1"])
+        self.assertEqual(self.reasons(out, "2"), ["match_date_not_before_bound"])
+        self.assertEqual(self.reasons(out, "3"), ["available_at_after_cutoff"])
+        self.assertEqual(out["match_date_before"], "2026-12-07")
+        self.assertEqual(out["cutoff"], late.isoformat())
+        # Without the bound the Monday match passes: one cutoff alone cannot express the report week.
+        self.assertEqual(self.run_agg(ms, cutoff=late)["contributing"], ["1", "2"])
+
+    def test_cutoff_match_date_uses_amsterdam_date(self):
+        # Monday 00:10 Amsterdam match date; cutoffs are the same instant in different offsets.
+        m = make_match("1", date="2026-12-07", available="2026-12-07T00:10:00+01:00")
+        a = self.run_agg([m], cutoff=parse_cutoff("2026-12-07T00:30:00+01:00"))
+        b = self.run_agg([m], cutoff=parse_cutoff("2026-12-06T23:30:00+00:00"))
+        self.assertEqual(a["contributing"], b["contributing"])
+        self.assertEqual(a["contributing"], ["1"])
+
+    def test_cli_match_date_before(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = build(tmp, [make_match("1", date="2026-12-07", available="2026-12-08T09:00:00+01:00")])
+            argv = ["--cutoff", "2026-12-09T12:00:00+01:00", "--dir", str(d)]
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                main([*argv, "--match-date-before", "2026-12-07"])
+            self.assertEqual(json.loads(buf.getvalue())["contributing"], [])
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                main([*argv, "--match-date-before", "nope"])
 
     def test_naive_cutoff_rejected(self):
         with self.assertRaises(Exception):
