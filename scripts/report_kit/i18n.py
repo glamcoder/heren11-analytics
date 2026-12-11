@@ -5,6 +5,7 @@ Authoring contract (docs/report-kit.md): content for one language carries `lang`
 `data-i18n-en` / `data-i18n-ru` (text) or `data-i18n-label-en` / `data-i18n-label-ru` (aria-label).
 """
 import html as H
+from html.parser import HTMLParser
 
 LANGS = ("en", "ru")
 DEFAULT_LANG = "ru"
@@ -34,7 +35,7 @@ def i18n_attrs(en, ru):
 
 def block(en_html, ru_html):
     """Paired block-level content with visible language headings in the no-JS fallback."""
-    return "".join(f'<div class="i18n-block" lang="{lg}" data-lang="{lg}"><p class="i18n-tag" aria-hidden="true">{name}</p>{body}</div>'
+    return "".join(f'<div class="i18n-block" lang="{lg}" data-lang="{lg}"><p class="i18n-tag">{name}</p>{body}</div>'
                    for lg, name, body in (("en", "English", en_html), ("ru", "Русский", ru_html)))
 
 
@@ -45,7 +46,7 @@ def toggle_html():
 
 
 I18N_CSS = r"""
-.i18n-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.i18n-bar{display:flex;justify-content:flex-end;margin:0 0 8px;position:sticky;top:0;z-index:5}
 .i18n-toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
 .i18n-toggle button{min-width:48px;min-height:44px;border:0;background:#fff;color:var(--navy);font:inherit;font-weight:750;cursor:pointer}
 .i18n-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
@@ -56,6 +57,7 @@ html:not(.i18n-js) .i18n-bar{display:none}
 span[data-lang="ru"]::before{content:" / "}
 .i18n-js span[data-lang="ru"]::before{content:none}
 html.i18n-js .i18n-tag{display:none}
+html.i18n-js{overflow-anchor:none}
 html.i18n-js[lang="ru"] [data-lang="en"],html.i18n-js[lang="en"] [data-lang="ru"],[hidden]{display:none!important}
 """
 
@@ -66,17 +68,71 @@ const urlLang=()=>{const q=new URLSearchParams(location.search).get('lang');if(o
 const saved=()=>{try{const v=localStorage.getItem(K);return ok(v)?v:null}catch(e){return null}};
 let cur=urlLang()||saved()||'ru';R.classList.add('i18n-js');R.lang=cur;
 const vis=e=>e.getClientRects().length>0;
-const anchor=()=>{let best=null;for(const e of D.querySelectorAll('h1,h2,h3,h4,section[id]')){const k=e.dataset.pair||e.id;if(!k||!vis(e))continue;const t=e.getBoundingClientRect().top;if(t<=80||!best)best={k,t};if(t>80)break}return best};
-const find=k=>{for(const e of D.querySelectorAll('[data-pair]'))if(e.dataset.pair===k&&vis(e))return e;return D.getElementById(k)};
+const anchor=()=>{if(window.scrollY<80)return null;let best=null;for(const e of D.querySelectorAll('h1,h2,h3,h4,section[id]')){const k=e.dataset.pair||e.id;if(!k||!vis(e))continue;const t=e.getBoundingClientRect().top;if(t<=80)best={k,t};}return best};
+const find=k=>{for(const e of D.querySelectorAll('[data-pair]'))if(e.dataset.pair===k&&vis(e))return e;const e=D.getElementById(k);return e&&vis(e)?e:null};
 const apply=(lang,keep)=>{const a=keep?anchor():null;cur=lang;R.lang=lang;
  for(const e of D.querySelectorAll('[data-lang]')){const off=e.dataset.lang!==lang;e.hidden=off;if(off)e.setAttribute('aria-hidden','true');else e.removeAttribute('aria-hidden')}
  for(const e of D.querySelectorAll('[data-i18n-en]')){const v=e.getAttribute('data-i18n-'+lang);if(v!==null)e.textContent=v}
  for(const e of D.querySelectorAll('[data-i18n-label-en]')){const v=e.getAttribute('data-i18n-label-'+lang);if(v!==null)e.setAttribute('aria-label',v)}
  for(const b of D.querySelectorAll('[data-set-lang]'))b.setAttribute('aria-pressed',String(b.dataset.setLang===lang));
- if(a){const t=find(a.k);if(t)window.scrollBy(0,t.getBoundingClientRect().top-a.t)}};
+ D.dispatchEvent(new Event('hs11-language-change'));if(a){const t=find(a.k);if(t)window.scrollBy({top:t.getBoundingClientRect().top-a.t,behavior:'instant'})}};
 D.addEventListener('DOMContentLoaded',()=>{apply(cur,false);
- for(const b of D.querySelectorAll('[data-set-lang]'))b.addEventListener('click',()=>{const l=b.dataset.setLang;if(l===cur)return;apply(l,true);
+ for(const b of D.querySelectorAll('[data-set-lang]'))b.addEventListener('click',()=>{const l=b.dataset.setLang;if(l!==cur)apply(l,true);
   try{localStorage.setItem(K,l)}catch(e){}
   try{const u=new URL(location.href);u.searchParams.set('lang',l);if(/^#lang=/.test(u.hash))u.hash='';history.replaceState(null,'',u)}catch(e){}})});
 })();
 """
+
+
+class _Projection(HTMLParser):
+    """Select paired markup without dropping nested emphasis or decoding twice."""
+    VOID = {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
+    def __init__(self, lang):
+        super().__init__(convert_charrefs=False)
+        self.lang = lang
+        self.stack = []
+        self.out = []
+
+    def blocked(self):
+        return bool(self.stack and self.stack[-1][1])
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        hide = self.blocked() or (a.get("data-lang") in LANGS and a["data-lang"] != self.lang)
+        translated = a.get("data-i18n-" + self.lang)
+        if not hide:
+            if translated is not None:
+                self.out.append(H.escape(translated))
+            else:
+                self.out.append(self.get_starttag_text())
+        if tag not in self.VOID:
+            self.stack.append((tag, hide or translated is not None, hide or translated is not None))
+
+    def handle_endtag(self, tag):
+        if self.stack and self.stack[-1][0] == tag:
+            _, blocked, _ = self.stack.pop()
+            if not blocked:
+                self.out.append(f"</{tag}>")
+
+    def handle_startendtag(self, tag, attrs):
+        if not self.blocked():
+            self.out.append(self.get_starttag_text())
+
+    def handle_data(self, data):
+        if not self.blocked():
+            self.out.append(data)
+
+    def handle_entityref(self, name):
+        self.handle_data("&" + name + ";")
+
+    def handle_charref(self, name):
+        self.handle_data("&#" + name + ";")
+
+
+def project(html, lang):
+    if lang not in LANGS:
+        return html
+    p = _Projection(lang)
+    p.feed(str(html))
+    p.close()
+    return "".join(p.out)

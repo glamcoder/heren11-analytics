@@ -11,7 +11,7 @@ import html as H
 import json
 import re
 
-from .i18n import I18N_CSS, I18N_JS, MARKER, bi, block as i18n_block, i18n_attrs, toggle_html
+from .i18n import I18N_CSS, I18N_JS, MARKER, bi, block as i18n_block, i18n_attrs, toggle_html, project
 
 # Validated colour pair for the two sides of a chart, plus an ordinal ramp for rally phases.
 HOME_COLOR, AWAY_COLOR = "#2a64a8", "#c8692c"
@@ -133,13 +133,18 @@ for(const fig of document.querySelectorAll('figure[data-flow]')){
 """
 
 
+BI_JS = JS.replace("out.textContent=`Rally", "out.textContent=(document.documentElement.lang==='ru'&&r.ru)?r.ru:`Rally").replace(
+    "show(d.r.length-1);", "document.addEventListener('hs11-language-change',()=>show(+inp.value));show(d.r.length-1);")
+
+
 def esc(s):
     """HTML-escape any value (quotes included)."""
     return H.escape(str(s), quote=True)
 
 
-def md_inline(s):
+def md_inline(s, lang=None):
     """Convert the small inline-HTML subset used by Doc (a, b/strong, i/em, br) to Markdown text."""
+    s = project(s, lang)
     s = re.sub(r'<a href="([^"]+)">(.*?)</a>', r'[\2](\1)', s)
     s = re.sub(r'</?(b|strong)>', '**', s)
     s = re.sub(r'</?(i|em)>', '_', s)
@@ -151,7 +156,8 @@ def md_inline(s):
     return s.replace("<", "&lt;").replace(">", "&gt;")
 
 
-def md_from_html(s):
+def md_from_html(s, lang=None):
+    s = project(s, lang)
     s = re.sub(r"<li>", "\n- ", s)
     s = re.sub(r"</p>\s*<p>", "\n\n", s)
     return md_inline(s).strip()
@@ -229,14 +235,20 @@ class Doc:
         self._first_section = None
         self._ids = set()
 
-    def add(self, html_part, md_part):
+    def add(self, html_part, md_part, ru_md=None):
         """Add a raw block. md_part is required so HTML and Markdown keep analytical parity;
         pass "" only for purely decorative markup."""
         if not isinstance(md_part, str):
             raise TypeError("Doc.add needs a Markdown equivalent (md_part); pass '' only for decorative markup")
         self.h.append(html_part)
         self.m.append(md_part)
-        self._m_ru.append(md_part)
+        self._m_ru.append(md_part if ru_md is None else ru_md)
+
+    def _localized(self, html_part, markdown):
+        if self.bilingual:
+            self.add(html_part, markdown("en"), markdown("ru"))
+        else:
+            self.add(html_part, markdown(None))
 
     def add_bilingual(self, en_html, ru_html, en_md, ru_md):
         """Paired language blocks (bilingual docs only). Markdown parts go to their own language version."""
@@ -260,7 +272,7 @@ class Doc:
     def bars(self, rows, maxv=1.0, ref=None):
         """Bar rows with a Markdown list of the same labels and values."""
         rows = list(rows)
-        self.add(bar_rows(rows, maxv, ref), bar_rows_md(rows, ref))
+        self._localized(bar_rows(rows, maxv, ref), lambda lang: bar_rows_md([(project(l,lang), v, project(t,lang), c) for l,v,t,c in rows], ref))
 
     def stack(self, label, parts, note=""):
         """Stacked phase row with its counts in Markdown."""
@@ -268,8 +280,8 @@ class Doc:
         self.add(stack_row(label, parts, note), stack_row_md(label, parts, note))
 
     def hero(self, eyebrow, title, lede, extra_html="", extra_md=""):
-        self.add(f'<header class="hero"><p class="eyebrow">{eyebrow}</p><h1>{title}</h1>{extra_html}<p class="lede">{lede}</p></header>',
-                 f"# {md_inline(title)}\n\n_{md_inline(eyebrow)}_\n\n{extra_md}{md_inline(lede)}\n")
+        self._localized(f'<header class="hero"><p class="eyebrow">{eyebrow}</p><h1>{title}</h1>{extra_html}<p class="lede">{lede}</p></header>',
+                 lambda lang: f"# {md_inline(title,lang)}\n\n_{md_inline(eyebrow,lang)}_\n\n{extra_md}{md_inline(lede,lang)}\n")
 
     def section(self, sid, eyebrow, title, kicker="", flow=False, keep=False):
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", sid or ""):
@@ -290,90 +302,89 @@ class Doc:
                  f"\n## {md_inline(title)}\n\n" + (f"_{md_inline(kicker)}_\n" if kicker else ""))
 
     def p(self, text, cls=None):
-        self.add(f'<p{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>{text}</p>', md_inline(text) + "\n")
+        self._localized(f'<p{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>{text}</p>', lambda lang: md_inline(text, lang) + "\n")
 
     def h3(self, text):
-        self.add(f"<h3>{text}</h3>", f"\n### {md_inline(text)}\n")
+        self._localized(f"<h3>{text}</h3>", lambda lang: f"\n### {md_inline(text, lang)}\n")
 
     def kpis(self, items):
         items = list(items)
         hs = [f'<div class="kpis {"k3" if len(items)%3==0 and len(items)>4 else "k4" if len(items)%4==0 else ""}">']
-        ms = []
         for it in items:
             label, value, note = it[:3]
             cls = it[3] if len(it) > 3 else ""
             hs.append(f'<div class="kpi {cls}"><div class="label">{label}</div><div class="value">{value}</div><div class="note">{note}</div></div>')
-            ms.append(f"- **{md_inline(label)}:** {md_inline(value)} — {md_inline(note)}")
         hs.append("</div>")
-        self.add("".join(hs), "\n".join(ms) + "\n")
+        self._localized("".join(hs), lambda lang: "\n".join(f"- **{md_inline(it[0],lang)}:** {md_inline(it[1],lang)} — {md_inline(it[2],lang)}" for it in items) + "\n")
 
     def cards(self, items):
         items = list(items)
         n = len(items)
         hs = [f'<div class="cards {"c3" if n%3==0 else "c2" if n%2==0 else ""}">']
-        ms = []
         for it in items:
             tag, title, body = it[:3]
             cls = it[3] if len(it) > 3 else ""
             hs.append(f'<div class="card {cls}">' + (f'<span class="tag">{tag}</span>' if tag else "") + f"<h3>{title}</h3>{body if body.startswith('<') else '<p>'+body+'</p>'}</div>")
-            ms.append(f"**{(md_inline(tag) + ' · ') if tag else ''}{md_inline(title)}.** {md_from_html(body)}")
         hs.append("</div>")
-        self.add("".join(hs), "\n\n".join(ms) + "\n")
+        self._localized("".join(hs), lambda lang: "\n\n".join(f"**{(md_inline(it[0],lang) + ' · ') if it[0] else ''}{md_inline(it[1],lang)}.** {md_from_html(it[2],lang)}" for it in items) + "\n")
 
     def callout(self, title, body, kind=""):
-        self.add(f'<div class="callout {kind}"><h3>{title}</h3>{body if body.startswith("<") else "<p>"+body+"</p>"}</div>',
-                 f"> **{md_inline(title)}** {md_from_html(body)}\n")
+        self._localized(f'<div class="callout {kind}"><h3>{title}</h3>{body if body.startswith("<") else "<p>"+body+"</p>"}</div>',
+                 lambda lang: f"> **{md_inline(title,lang)}** {md_from_html(body,lang)}\n")
 
     def table(self, headers, rows, caption="", row_cls=None, md_rows=None):
         headers, rows = list(headers), [list(r) for r in rows]
         md_rows = rows if md_rows is None else [list(r) for r in md_rows]
-        hs = [f'<div class="tscroll{" fit" if len(headers) <= 3 else ""}" tabindex="0" role="region" aria-label="{esc(md_inline(caption) or "Data table")}"><table>']
+        label = (i18n_attrs(md_inline(caption,"en") or "Data table", md_inline(caption,"ru") or "Таблица данных")
+                 if self.bilingual else f'aria-label="{esc(md_inline(caption) or "Data table")}"')
+        hs = [f'<div class="tscroll{" fit" if len(headers) <= 3 else ""}" tabindex="0" role="region" {label}><table>']
         if caption: hs.append(f"<caption>{caption}</caption>")
         hs.append("<thead><tr>" + "".join(f'<th scope="col">{h}</th>' for h in headers) + "</tr></thead><tbody>")
         for i, r in enumerate(rows):
             c = (row_cls or {}).get(i, "")
             hs.append(f'<tr class="{c}">' + "".join(f"<td>{x}</td>" for x in r) + "</tr>")
         hs.append("</tbody></table></div>")
-        mrows = md_rows
-        ms = "| " + " | ".join(md_inline(h) for h in headers) + " |\n| " + " | ".join("---" for _ in headers) + " |\n"
-        ms += "\n".join("| " + " | ".join(md_inline(str(x)).replace("|", "/") for x in r) + " |" for r in mrows)
-        if caption: ms += f"\n\n_{md_inline(caption)}_"
-        self.add("".join(hs), ms + "\n")
+        def markdown(lang):
+            ms = "| " + " | ".join(md_inline(h,lang) for h in headers) + " |\n| " + " | ".join("---" for _ in headers) + " |\n"
+            ms += "\n".join("| " + " | ".join(md_inline(str(x),lang).replace("|", "/") for x in r) + " |" for r in md_rows)
+            if caption: ms += f"\n\n_{md_inline(caption,lang)}_"
+            return ms + "\n"
+        self._localized("".join(hs), markdown)
 
     def figure(self, inner_html, md, title="", sub="", caption=""):
-        self.add(f'<figure>' + (f'<p class="ftitle">{title}</p>' if title else "") + (f'<p class="fsub">{sub}</p>' if sub else "") + inner_html + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>",
-                 (f"**{md_inline(title)}**" + (f" — {md_inline(sub)}" if sub else "") + "\n\n" if title else "") + md + ("\n\n_" + md_inline(caption) + "_" if caption else "") + "\n")
+        self._localized(f'<figure>' + (f'<p class="ftitle">{title}</p>' if title else "") + (f'<p class="fsub">{sub}</p>' if sub else "") + inner_html + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>",
+                 lambda lang: (f"**{md_inline(title,lang)}**" + (f" — {md_inline(sub,lang)}" if sub else "") + "\n\n" if title else "") + md + ("\n\n_" + md_inline(caption,lang) + "_" if caption else "") + "\n")
 
     def ol(self, items, cls="plan"):
         items = list(items)
-        self.add(f'<ol class="{cls}">' + "".join(f"<li>{i}</li>" for i in items) + "</ol>", "\n".join(f"{n}. {md_inline(i)}" for n, i in enumerate(items, 1)) + "\n")
+        self._localized(f'<ol class="{cls}">' + "".join(f"<li>{i}</li>" for i in items) + "</ol>", lambda lang: "\n".join(f"{n}. {md_inline(i,lang)}" for n, i in enumerate(items, 1)) + "\n")
 
     def ul(self, items):
         items = list(items)
-        self.add('<ul class="plain">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>", "\n".join(f"- {md_inline(i)}" for i in items) + "\n")
+        self._localized('<ul class="plain">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>", lambda lang: "\n".join(f"- {md_inline(i,lang)}" for i in items) + "\n")
 
     def details(self, summary, inner_html, md):
-        self.add(f"<details><summary>{summary}</summary>{inner_html}</details>", f"\n**{md_inline(summary)}**\n\n{md}\n")
+        self._localized(f"<details><summary>{summary}</summary>{inner_html}</details>", lambda lang: f"\n**{md_inline(summary,lang)}**\n\n{md}\n")
 
     def render(self, meta_lines_html=""):
         """Full self-contained HTML page. meta_lines_html (trusted HTML) goes after the body, e.g. a footer."""
         toc_aria = i18n_attrs("Sections", "Разделы") if self.bilingual else 'aria-label="Sections"'
         toc = f'<nav class="toc noprint" {toc_aria}>' + "".join(
             f'<a href="#{e[0]}">{e[1] if len(e) > 2 else esc(md_inline(e[1]))}</a>' for e in self.toc) + "</nav>"
-        if self.bilingual:
-            toc = toggle_html() + toc
         # the nav goes right before the first Doc.section(); custom raw markup (even a raw <section>) cannot shift it
         k = self._first_section
         if k is None:
             body = toc + "".join(self.h)
         else:
             body = "".join(self.h[:k]) + toc + "".join(self.h[k:]) + "</section>"
+        if self.bilingual:
+            body = toggle_html() + body
         lang, extra_head, extra_css = ("ru", MARKER, I18N_CSS) if self.bilingual else ("en", "", "")
         extra_head += f"<script>{I18N_JS}</script>" if self.bilingual else ""
         return (f'<!doctype html><html lang="{lang}" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
                 f'<meta name="robots" content="noindex,nofollow"><meta name="hs11-layout" content="responsive">{extra_head}'
                 f"<title>{esc(self.title)}</title><style>{CSS}{extra_css}</style></head>"
-                f'<body><main class="wrap">{body}{meta_lines_html}</main><script>{JS}</script></body></html>')
+                f'<body><main class="wrap">{body}{meta_lines_html}</main><script>{BI_JS if self.bilingual else JS}</script></body></html>')
 
     def markdown(self):
         """Markdown equivalent of everything added so far."""

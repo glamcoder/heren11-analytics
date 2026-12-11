@@ -46,10 +46,10 @@ Behaviour:
 - Page `lang` is `ru` by default and the page carries `<meta name="hs11-i18n" content="en ru">`, which `build_site.py` reads to localize the injected navigation.
 - Order of precedence: `?lang=en|ru` in the URL (a `#lang=en|ru` hash is the fallback), then the saved preference (`localStorage` key `hs11-lang`, set when a reader clicks EN/RU; storage errors are ignored), then Russian. An invalid value is ignored. Clicking a button also updates the `?lang=` parameter with `history.replaceState`.
 - The EN/RU buttons sit at the top of the page (`aria-pressed` shows the selected one), update `document.documentElement.lang` and hide the inactive language (`hidden` and `aria-hidden`).
-- Reading position: before switching, the script records the nearest heading or `section[id]` (key: `data-pair`, else `id`) and its offset, and scrolls the same element back to that offset afterwards. Headings inside paired blocks need a shared `data-pair` value (ids must differ); `Doc.bi_section` avoids this by using one shared section id.
+- Reading position: the sticky header control stays reachable while reading. Before switching below the top, the script records the last visible heading or section at/above the reading line (key: `data-pair`, else `id`) and its offset; it never chooses a future off-screen section. It restores that offset immediately, not by smooth scrolling. Headings inside paired blocks need a shared `data-pair` value (ids must differ); `Doc.bi_section` avoids this by using one shared section id.
 - No JavaScript: the toggle is hidden, both languages are shown one after the other (block pairs get "English" / "Русский" headings, inline pairs read "EN / RU"). CSS hides the inactive language only under `html.i18n-js`, which the inline script adds.
-- Markdown is two complete versions, English then Russian, separated by `---`.
-- Everything is inline; there are no external fetches. Built-in chart readouts (such as the flow chart scrubber text) are still English; translate chart labels you pass in with `i18n_text`.
+- Markdown is two complete versions, English then Russian, separated by `---`. Inline `bi` and `i18n_text` are projected into the correct Markdown language for paragraphs, table headers/cells/captions and other inline primitives. For raw Markdown body parts provide explicit language versions via `Doc.add(html, en_md, ru_md)` or `add_bilingual`. Shared values can use one Markdown argument.
+- Everything is inline; there are no external fetches. `add_flow_chart` shares one SVG, one numerical series and one scrubber selection. Pass `ru={"title": "...", "sub": "...", "caption": "...", "home_label": "...", "away_label": "...", "highlight_labels": [...]}` when supplying translated text; title/sub/caption and highlight labels are required when corresponding English strings are supplied. Official names may remain unchanged. Built-in labels, accessible control names, phase/confidence and live readout are localized; the selected rally is preserved on switch. Markdown chart data and labels are generated separately from the same values.
 
 Minimal example:
 
@@ -57,7 +57,7 @@ Minimal example:
 from report_kit import Doc, bi, i18n_text
 
 doc = Doc("HS11", bilingual=True)
-doc.hero("HS11", "Report", "Lede")
+doc.hero("HS11", bi("Report", "Отчёт"), bi("Lede", "Введение"))
 doc.bi_section("flow", ("1 · Flow", "1 · Ход"), ("Score flow", "Ход счёта"))
 doc.add_bilingual("<p>We won 12 of 20.</p>", "<p>Выиграли 12 из 20.</p>", "We won 12 of 20.", "Выиграли 12 из 20.")
 doc.table([bi("Rotation", "Расстановка")], [[i18n_text("Won", "Выиграно")]], caption="")
@@ -73,3 +73,5 @@ Browser QA (no Playwright dependency is in the repo; run by hand on a generated 
 - The kit renders only. It reads no data files and holds no team, opponent, player or match content; all of that is passed in by the calling report script. Keep private material out of anything you commit ([public data policy](public-data-policy.md)).
 - It does not write archives, `metadata.json` or hashes. Report archives are finalized by the finalizer from issue #15, which owns hashing and metadata.
 - Tests: `python3 -m unittest discover -s scripts -p 'test_report_kit.py'`.
+
+Synthetic fixture: `python3 scripts/fixtures/bilingual/generate.py` writes the QA report and Markdown outside archives; `node scripts/fixtures/bilingual/qa.js scripts/fixtures/bilingual/report.html` exercises the actual embedded scripts with a simulated DOM (not browser layout/accessibility-tree QA).

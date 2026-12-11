@@ -329,6 +329,35 @@ class BilingualTests(unittest.TestCase):
         self.assertIn("## Flow", en)
         self.assertNotIn("<", md)
 
+    def test_inline_and_shared_table_markdown_projects_languages(self):
+        d = Doc("T", bilingual=True)
+        d.p(bi("<b>Won</b>","<b>Выиграли</b>"))
+        d.table([bi("Rotation","Расстановка")],[[i18n_text("Yes","Да")]],caption=bi("Sample","Пример"))
+        en,ru=d.markdown().split("\n---\n")
+        self.assertIn("**Won**",en)
+        self.assertIn("**Выиграли**",ru)
+        self.assertIn("| Rotation |",en)
+        self.assertIn("| Расстановка |",ru)
+        self.assertIn("| Yes |",en)
+        self.assertIn("| Да |",ru)
+        self.assertNotIn("Пример",en)
+        self.assertNotIn("Sample",ru)
+
+    def test_localized_shared_flow_chart(self):
+        d=Doc("T",bilingual=True)
+        add_flow_chart(d,"test",synthetic_set(),"Away",title="Set",
+                       caption="Sample",ru={"title":"Партия","caption":"Пример","home_label":"Мы"})
+        h=d.render()
+        self.assertEqual(h.count('class="flow-svg"'),1)
+        self.assertIn('data-i18n-label-ru="Предыдущий розыгрыш"',h)
+        self.assertIn('data-i18n-ru="Партия"',h)
+        en,ru=d.markdown().split("\n---\n")
+        self.assertIn("| Rally |",en)
+        self.assertIn("| Розыгрыш |",ru)
+        self.assertNotIn("Score before",ru)
+        with self.assertRaises(ValueError):
+            add_flow_chart(d,"bad",synthetic_set(),"Away",title="Set")
+
     def test_single_language_output_unchanged(self):
         html = Doc("T").render()
         self.assertIn('<html lang="en"', html)
