@@ -87,8 +87,9 @@ class PublishRecordingTests(unittest.TestCase):
     def stage_export(self, root=None, **kw):
         self.export(root or self.runner, "2017335", **kw)
 
-    def run_tool(self, *args, root=None, **env):
-        return subprocess.run(["bash", str(SCRIPT), *args], cwd=root or self.runner,
+    def run_tool(self, *args, root=None, denylist=False, **env):
+        flag = [] if denylist else ["--no-denylist-ok"]
+        return subprocess.run(["bash", str(SCRIPT), *flag, *args], cwd=root or self.runner,
                               env=dict(self.env, **env), capture_output=True, text=True)
 
     def origin_head(self):
@@ -363,6 +364,62 @@ class PublishRecordingTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         listed = {line.strip() for line in result.stdout.splitlines()[1:]}
         self.assertEqual(listed, self.FILES | self.OUTPUTS)
+
+    def test_ignored_unselected_export_is_refused(self):
+        before = self.origin_head()
+        self.stage_export()
+        self.write(self.runner, ".git/info/exclude", "recordings/matches/2026-2027/2017999/\n")
+        self.export(self.runner, "2017999", rallies="ghost\n")
+        result = self.run_tool(EXPORT)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("ignored file outside the selected", result.stderr)
+        self.assertEqual(self.origin_head(), before)
+        self.assertFalse((self.runner / "data").exists())
+
+    def test_staged_bytes_must_match_manifest_hashes(self):
+        # CRLF rallies.csv hashes fine on disk, but autocrlf normalizes the staged blob to LF.
+        before = self.origin_head()
+        self.git(self.runner, "config", "core.autocrlf", "true")
+        self.stage_export(rallies="a\r\nb\r\n")
+        result = self.run_tool(EXPORT)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("rallies.csv sha256 does not match the manifest", result.stderr)
+        self.assertEqual(self.origin_head(), before)
+        self.assertEqual(self.git(self.runner, "diff", "--cached", "--name-only"), "")
+
+    def test_ignored_file_inside_selection_is_not_silently_omitted(self):
+        before = self.origin_head()
+        self.stage_export(report="r\n")
+        self.write(self.runner, ".git/info/exclude", "report.md\n")
+        result = self.run_tool(EXPORT)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("staged files differ from the directory", result.stderr)
+        self.assertEqual(self.origin_head(), before)
+
+    def test_privacy_denylist_hit_in_optional_report_is_refused(self):
+        before = self.origin_head()
+        self.write(self.runner, ".private/denylist.txt", "zorgonmarker\n")
+        self.stage_export(report="mentions zorgonmarker here\n")
+        result = self.run_tool(EXPORT, denylist=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("privacy scan failed", result.stderr)
+        self.assertEqual(self.origin_head(), before)
+
+    def test_missing_denylist_refuses_unless_flag_given(self):
+        before = self.origin_head()
+        self.stage_export()
+        result = self.run_tool(EXPORT, denylist=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("denylist not found", result.stderr)
+        self.assertEqual(self.origin_head(), before)
+        self.git(self.runner, "clean", "-fdq", "data")  # drop the refused run's regenerated outputs
+        self.assertEqual(self.run_tool(EXPORT).returncode, 0)
+
+    def test_clean_denylist_present_publishes(self):
+        self.write(self.runner, ".private/denylist.txt", "zorgonmarker\n")
+        self.stage_export()
+        result = self.run_tool(EXPORT, denylist=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":
