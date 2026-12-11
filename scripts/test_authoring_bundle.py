@@ -267,7 +267,8 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(rc, 2, rel)
             self.assertEqual((root / "data/readiness.json").read_bytes(), before)
         self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(root / "data/authoring/x/y.json"))[0], 0)
-        self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(root / "Data/Authoring/z.json"))[0], 0)
+        if os.path.exists(root / "Data") and os.path.samefile(root / "Data", root / "data"):  # case-insensitive filesystem only
+            self.assertEqual(run("--root", str(root), "--from-readiness", "--out", str(root / "Data/Authoring/z.json"))[0], 0)
         alias = Path(str(root).upper())
         if alias.exists() and os.path.samefile(alias, root):  # case-insensitive filesystem: same directory, other spelling
             for rel in ("data/readiness.json", "DATA/readiness.json", "scripts/x.json"):
