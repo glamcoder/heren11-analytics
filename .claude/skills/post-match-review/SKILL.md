@@ -23,7 +23,7 @@ Read docs/report-depth-standard.md. Place the substantive analysis in the main r
 
 
 ## v1.3 additions: derivation, presentation, revisions
-- **Derive before writing.** Run `python3 scripts/score_flow_insights.py data/analytics/video/matches/<id>.json` at the pinned revision (or reproduce its logic exactly). It gives:
+- **Derive before writing.** Run `python3 scripts/score_flow_insights.py data/analytics/video/matches/<id>.json` at the pinned revision. Never derive runs, service turns or side-out figures by hand; if you cannot run it, request an agent with repository access to run it. It gives:
   - runs with before → after scores and the run-winner's serving count;
   - first-ten-rally scores and segments around gaps;
   - for eligible matches only: score-phase side-out and break-point, opponent service turns and implied opponent side-out.

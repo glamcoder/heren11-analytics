@@ -129,6 +129,16 @@ def check_archive_commit(info, rev, label):
         raise FinalizeError(f"{label} {rev} holds unreadable metadata.json") from exc
 
 
+def strictly_additive(old_bytes, new):
+    """True when every top-level key of the prior metrics.json is present and JSON-equal in the new one (new keys allowed)."""
+    try:
+        old = json.loads(old_bytes)
+    except ValueError:
+        return False
+    return isinstance(old, dict) and isinstance(new, dict) and all(
+        k in new and json.dumps(new[k], sort_keys=True) == json.dumps(v, sort_keys=True) for k, v in old.items())
+
+
 def require_edition_fields(meta, kind, metrics=None):
     """Edition-specific fields, revision formats and cutoff consistency. An absent edition means original."""
     edition = meta.get("edition", "original")
@@ -283,12 +293,15 @@ def finalize(folder, fields, edition="original", repo=REPO):
             meta["original_revision"] = old_original
         elif meta.get("original_revision"):
             check_archive_commit(info, meta["original_revision"], "original_revision")
-        # Frozen evidence: metrics.json stays byte-identical unless the documented recording-evidence path applies.
+        # Frozen evidence: metrics.json stays byte-identical unless a weekly revision only adds top-level keys
+        # or the documented match recording-evidence path applies.
         frozen = commit_file(info, meta[prev], "metrics.json")
         recording_changed = kind == "match" and recording_fully_changed(prev_meta.get("recording_sha256"), metrics.get("recording_sha256"))
         if frozen != (folder / "metrics.json").read_bytes():
-            if not recording_changed:
-                raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition")
+            if kind == "week" and strictly_additive(frozen, metrics):
+                pass
+            elif not recording_changed:
+                raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition (a weekly one may only add new top-level keys)")
             verify_recording_evidence(info, metrics, folder)
     meta["sha256"] = computed
     meta = order(meta, kind)
