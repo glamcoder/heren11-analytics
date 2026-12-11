@@ -9,7 +9,7 @@ The 10 December 2026 Croonenburg rematch briefing is the benchmark for analytica
 - Explain the findings in visible narrative. Include what went well, what went poorly, plausible competing explanations, opponent implications and targeted follow-up review.
 - Tactical plan by phase (serve, reception, attack, block-defense, transition, reset), courtside decision triggers, measurable goals with previous values where justified and practical training scenarios. Not every category has evidence; distinguish coaching suggestions.
 - Evidence: technical review scope, known/observed serving, outcome/phase confidence, match date, actual availability and source hashes. Selected useful clip ranges in main text; full source detail may be expandable. Player statistics: `docs/match-review-contract.md` § Player statistics.
-- Restricted evidence: no diagnostic subset rate comparison or invented order. Explain source conflicts and coverage; use score-flow lessons and propose targeted next observations.
+- Restricted evidence: follow the technical-observation eligibility distinction in `docs/briefing-agent-contract.md` § v1.2 analytical eligibility — mandatory. No diagnostic subset rate comparison or invented order. Explain source conflicts and coverage; use supported lessons and propose targeted next observations.
 
 ## Pre-game minimum
 Include the preceding-match diagnosis at comparable depth when prior recording exists, comparative league and venue metrics, opponent challenge score and rationale, action-specific tactical plan, response triggers, baseline→target dashboard and competition-point scenarios. For the Croonenburg rematch the baseline was SO 46/94=48.9%, BP 27/74=36.5%, immediate recovery 21/44=47.7%, longest conceded run 9. Proposed targets 55%, 40%, 60%, ≤3 respectively. These are illustrative goals, not calibrated forecasts or universal thresholds. Include a compact set comparison and phase chart where available. The weekly report contains the complete pre-game brief, not merely a link.
@@ -35,7 +35,7 @@ The website is the authoritative report and distribution medium. Do not constrai
 ## Explicitly requested revised editions
 A revision may replace an archived weekly report or match review only when the user explicitly asks. The new edition must:
 - state that it is a revised edition, on the page and in metadata (`edition: "revised"`);
-- state the revised evidence cutoff (`knowledge_cutoff`), separately from the unchanged league cutoff;
+- state the revised knowledge deadline separately from the unchanged league cutoff and actual generation time: weekly metadata uses `knowledge_cutoff` (`--knowledge-cutoff`), match-review metadata uses `evidence_cutoff` (`--evidence-cutoff`). Both have the same knowledge-deadline semantics; preserve archive-specific field names and existing metadata (no migration or duplicate alias required);
 - name the previous edition's Git revision (`previous_revision` or `previous_report_revision`) and give an `editorial_reason`;
 - leave the league data and challenge scores unchanged unless they actually changed.
 

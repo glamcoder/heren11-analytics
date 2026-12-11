@@ -8,28 +8,28 @@ Ownership: contracts own data and archive rules; `docs/report-depth-standard.md`
 |---|---|---|
 | Evidence language: facts versus hypotheses and recommendations, "phase" not "cause", evidence citation form | `docs/report-depth-standard.md` § Evidence language | `docs/report-style-guide.md` § Editorial rules, weekly skill (INTELLIGENCE) |
 | Meaning of rally phase and scoreboard-update time | `docs/briefing-agent-contract.md` § v1.1 additions | `docs/report-depth-standard.md` § Evidence language |
-| Cutoff filtering, reaggregation of numerators and denominators, analytical eligibility, restricted matches and subset rates | `docs/briefing-agent-contract.md` § v1.2 analytical eligibility — mandatory (and the cutoff filter paragraph under the page title, "Weekly intelligence input") | weekly skill (RECORDING ANALYTICS keeps the filter sentence and states the conditional reaggregation rule in matching wording; post-match archive), post-match skill, `docs/report-style-guide.md` § Editorial rules (restricted-match wording differs, see below) |
+| Cutoff filtering, reaggregation of numerators and denominators, analytical eligibility, restricted matches and subset rates | `docs/briefing-agent-contract.md` § v1.2 analytical eligibility — mandatory (and the cutoff filter paragraph under the page title, "Weekly intelligence input") | weekly skill (RECORDING ANALYTICS keeps the filter sentence and states the conditional reaggregation rule in matching wording; post-match archive), post-match skill, `docs/report-style-guide.md` § Editorial rules (references controlling eligibility rule) |
 | Side-out duel, runs, set starts, score phases, burst decomposition, points system | `docs/report-depth-standard.md` § Analytical patterns that proved decisive (added 10 December 2026) | post-match skill (v1.3), pre-game skill (v1.2 item 8), `docs/report-style-guide.md` § Editorial rules |
 | Revised editions: metadata fields and on-page statement | `docs/report-depth-standard.md` § Explicitly requested revised editions | weekly skill (v1.3, keeps its field list verbatim), `docs/match-review-contract.md` § Visual standard |
 | Player statistics and public team-only scope | `docs/match-review-contract.md` § Player statistics, with `docs/public-data-policy.md` | weekly skill (post-match archive), `docs/briefing-agent-contract.md`, `docs/report-depth-standard.md` |
 | Match review archive layout, idempotency, hashes | `docs/match-review-contract.md` | post-match skill step 5, weekly skill (post-match archive) |
 | Page architecture, `hs11-layout` meta, colour, charts, targets display | `docs/report-style-guide.md` | weekly skill (v1.3), post-match skill (step 4, v1.3), pre-game skill (v1.2), `docs/match-review-contract.md` § Visual standard |
 | Web-only delivery, no PDFs, browser QA and QA limitations | `docs/report-style-guide.md` § Web-only delivery | `docs/report-depth-standard.md` § Web-only delivery, weekly skill (REPORT AND DELIVERY, Web-only distribution (v1.2)), post-match skill step 5, pre-game skill (the PDF prohibitions are kept verbatim in each) |
-| Data, provenance and freshness | `docs/data-freshness.md` and the weekly skill DATA AND PROVENANCE paragraph (not changed here) | none |
+| Data, provenance and freshness | `docs/data-freshness.md` and the weekly skill DATA AND PROVENANCE paragraph (active readiness gate, PR #19) | none |
 | Workflow order: weekly run, post-match steps, pre-game steps | The three skills | `docs/report-depth-standard.md` § Quality gates |
 
 ## Kept duplicates
 
-- Weekly skill v1.3 "Explicitly requested revised editions" and post-match skill v1.3 "Revised editions" keep their own metadata field lists, because the two lists differ (see below).
+- Weekly skill v1.3 "Explicitly requested revised editions" and post-match skill v1.3 "Revised editions" keep their own metadata field lists, because the archive-specific serialized fields deliberately differ; see the depth standard.
 - The PDF prohibitions (no PDF files, no installing or invoking PDF renderers) stay verbatim in the weekly, post-match and pre-game skills and in the depth standard.
 - "Separate facts, inference, hypotheses and recommendations" stays verbatim in the weekly skill (INTELLIGENCE), next to the source wording in § Evidence language.
 - The weekly skill keeps "Use team-level anonymized observations only, no private player data" next to the recording rules so the skill stays executable on its own. The source is `docs/public-data-policy.md`.
 - Rate display ("always show numerators and denominators") appears in the style guide (display), the briefing contract (data) and the skills (workflow). These are the same rule seen from each role and are not merged.
 
-## Conflicts needing analytical-lead decision
+## Resolved analytical-lead decisions
 
-These are open. Neither copy was changed.
+Decisions recorded in issue #24, comment 7613490478, on 11 December 2026.
 
-- Restricted-match rules are not equivalent. `docs/report-style-guide.md` § Editorial rules says to use only score flow and checkpoint totals for restricted matches. `docs/briefing-agent-contract.md` and the post-match skill v1.3 add a condition on `technical_observations` (score-flow facts only where it is false, phase and outcome counts never used there).
-- Revised-edition cutoff field name: post-match skill uses `evidence_cutoff`; the weekly skill uses `knowledge_cutoff`. The depth standard accepts both `previous_revision` and `previous_report_revision` for the previous-revision field, so only the cutoff name is open.
-- Freshness (C2): the freshness rule is being settled in PR #19 and is out of scope here. `docs/data-freshness.md` and the weekly DATA AND PROVENANCE paragraph are untouched.
+- Restricted match evidence: the briefing contract controls; the style guide and skills refer to its distinction by technical_observations. No restricted rate pooling or subset rate reporting.
+- Revised editions: deliberately retain weekly knowledge_cutoff and match evidence_cutoff with the same knowledge-deadline semantics, documented in the depth standard. No archive migration.
+- Freshness: PR #19 merged; the weekly skill consumes the readiness gate in docs/data-freshness.md. No old Action-log freshness rule.
