@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import subprocess
@@ -176,7 +177,7 @@ class FinalizeTests(Base):
         self.put(self.week, self.wmetrics, "v2")
         with self.assertRaisesRegex(fa.FinalizeError, "tree contains"):
             fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=early), "revised")
-        with self.assertRaisesRegex(fa.FinalizeError, "tree contains"):
+        with self.assertRaisesRegex(fa.FinalizeError, "not a commit"):
             fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=PREV), "revised")
 
     def test_previous_revision_must_match_on_disk_prior_edition(self):
@@ -211,16 +212,123 @@ class FinalizeTests(Base):
             fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev,
                                                knowledge_cutoff="2030-01-01T00:00:00Z"), "revised")
 
-    def test_match_metrics_may_change_only_with_new_recording(self):
+    def pin_recording(self, opponent, manifest):
+        """Commit a recording export and analytics for match 123; return (commit, metrics.json content)."""
+        rec = self.root / "recordings" / "matches" / "2026-27" / "123"
+        rec.mkdir(parents=True, exist_ok=True)
+        (rec / "manifest.json").write_text(manifest)
+        analytics = {k: v for k, v in self.mmetrics.items() if k not in ("source_revision", "recording_sha256")}
+        analytics["opponent"] = opponent
+        out = self.root / "data" / "analytics" / "video" / "matches"
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "123.json").write_text(json.dumps(analytics))
+        rev = self.commit()
+        digest = hashlib.sha256(manifest.encode()).hexdigest()
+        return rev, {**analytics, "source_revision": rev, "recording_sha256": {"manifest.json": digest}}
+
+    def test_match_metrics_may_change_only_with_pinned_new_recording(self):
         fa.finalize(self.match, self.fields())
         prev = self.commit()
         self.mmetrics["opponent"] = "Other"
         self.put(self.match, self.mmetrics, "v2")
         with self.assertRaisesRegex(fa.FinalizeError, "byte-identical"):
             fa.finalize(self.match, self.revise_fields(prev), "revised")
-        self.mmetrics["recording_sha256"] = {"manifest.json": "f" * 64}
-        self.put(self.match, self.mmetrics, "v2")
-        fa.finalize(self.match, self.revise_fields(prev), "revised")
+        # forged: changed result and an unverifiable recording hash
+        forged = {**self.mmetrics, "official_result": [99, 0], "recording_sha256": {}}
+        self.put(self.match, forged, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "recording_sha256|source_revision"):
+            fa.finalize(self.match, self.revise_fields(prev), "revised")
+        rev, genuine = self.pin_recording("Other", "manifest-v2")
+        forged = {**genuine, "recording_sha256": {"manifest.json": "f" * 64}}
+        self.put(self.match, forged, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "does not match the recording export"):
+            fa.finalize(self.match, self.revise_fields(prev), "revised")
+        forged = {**genuine, "official_result": [99, 0]}
+        self.put(self.match, forged, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "does not match data/analytics"):
+            fa.finalize(self.match, self.revise_fields(prev), "revised")
+        self.put(self.match, genuine, "v2")
+        self.assertEqual(fa.finalize(self.match, self.revise_fields(prev), "revised"), "written")
+
+    def test_tree_is_not_a_previous_revision(self):
+        fa.finalize(self.week, self.fields())
+        self.commit()
+        tree = self.git("rev-parse", "HEAD^{tree}")
+        self.put(self.week, self.wmetrics, "v2")
+        with self.assertRaisesRegex(fa.FinalizeError, "not a commit"):
+            fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=tree), "revised")
+
+    def test_absent_match_edition_is_original(self):
+        fa.finalize(self.match, self.fields())
+        meta = self.meta(self.match)
+        del meta["edition"]
+        (self.match / "metadata.json").write_text(json.dumps(meta))
+        self.assertEqual(fa.check(self.match), "match")
+        self.assertEqual(fa.finalize(self.match, self.fields()), "unchanged")
+        collect_matches(self.root / "match-reviews")
+
+    def test_check_validates_cutoff_and_revision_format(self):
+        fa.finalize(self.week, self.fields(knowledge_cutoff="2026-12-10T19:00:00+01:00"))
+        good = self.meta(self.week)
+        for patch, msg in (({"edition": "revised", "editorial_reason": "r", "previous_revision": "invalid",
+                             "knowledge_cutoff": "2026-12-10T19:00:00+01:00"}, "40-character"),
+                           ({"knowledge_cutoff": "2030-01-01T00:00:00Z"}, "knowledge_cutoff disagrees"),
+                           ({"original_revision": "zz"}, "40-character")):
+            (self.week / "metadata.json").write_text(json.dumps({**good, **patch}))
+            with self.assertRaisesRegex(fa.FinalizeError, msg):
+                fa.check(self.week)
+            with self.assertRaisesRegex(fa.FinalizeError, msg):
+                fa.finalize(self.week, self.fields())
+
+    def test_original_revision_comes_from_previous_commit_not_working_copy(self):
+        fa.finalize(self.week, self.fields())
+        orig = self.commit()
+        self.put(self.week, self.wmetrics, "v2")
+        fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=orig, original_revision=orig), "revised")
+        prev = self.commit()
+        meta = self.meta(self.week)
+        meta["original_revision"] = "9" * 40
+        (self.week / "metadata.json").write_text(json.dumps(meta))
+        self.put(self.week, self.wmetrics, "v3")
+        fa.finalize(self.week, self.fields(editorial_reason="r2", previous_revision=prev), "revised")
+        self.assertEqual(self.meta(self.week)["original_revision"], orig)
+
+    def test_readback_failure_restores_prior_metadata_and_allows_retry(self):
+        fa.finalize(self.week, self.fields())
+        prev = self.commit()
+        prior = (self.week / "metadata.json").read_bytes()
+        self.put(self.week, self.wmetrics, "v2")
+        real, calls = fa.write_atomic, []
+
+        def tamper_once(path, text):
+            real(path, text)
+            if not calls:
+                calls.append(1)
+                (path.parent / "report.md").write_text("tampered")
+        with mock.patch.object(fa, "write_atomic", tamper_once):
+            with self.assertRaisesRegex(fa.FinalizeError, "prior metadata restored"):
+                fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev), "revised")
+        self.assertEqual((self.week / "metadata.json").read_bytes(), prior)
+        self.put(self.week, self.wmetrics, "v2")
+        self.assertEqual(fa.finalize(self.week, self.fields(editorial_reason="r", previous_revision=prev), "revised"), "written")
+
+    def test_files_verified_again_before_replacing(self):
+        real = fa.hashes
+        changed = {**real(self.week), "report.md": "0" * 64}
+        with mock.patch.object(fa, "hashes", side_effect=[real(self.week), changed]):
+            with self.assertRaisesRegex(fa.FinalizeError, "nothing written"):
+                fa.finalize(self.week, self.fields())
+        self.assertFalse((self.week / "metadata.json").exists())
+
+    def test_check_all_reports_partial_archives(self):
+        fa.finalize(self.week, self.fields())
+        fa.finalize(self.match, self.fields())
+        (self.match / "metadata.json").unlink()
+        (self.match / "report.md").unlink()
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            self.assertEqual(fa.main(["--check", "--all", "--root", str(self.root)]), 1)
+        self.assertIn("123", err.getvalue())
 
     def test_missing_metadata_of_tracked_archive_refused(self):
         fa.finalize(self.week, self.fields())
