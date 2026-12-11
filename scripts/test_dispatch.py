@@ -32,6 +32,10 @@ if mode == "okquota":
     print("usage limit tests passed")
 if mode == "secret":
     print("MARKER-" + os.environ.get("MY_SECRET_VALUE", "none"))
+if mode == "late":
+    time.sleep(3)
+if mode == "printsecret":
+    print(open(os.path.join(out, "secret.txt")).read())
 if mode == "sleep":
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
     open(os.path.join(out, "child.pid"), "w").write(str(child.pid))
@@ -58,13 +62,17 @@ class FakeGh:
         self.on_view = None
         self.views = 0
         self.fail_edit = False
+        self.raise_on_comment = None
+        self.fail_view_at = None
+        self.timeouts = []
 
     def _labels(self, i):
         return [{"name": n} for n in i["labels"]]
 
-    def __call__(self, args, input=None):
+    def __call__(self, args, input=None, timeout=None):
         args = [str(a) for a in args]
         self.calls.append(args)
+        self.timeouts.append((args[:2], timeout))
         if args[:2] == ["issue", "list"]:
             out = [{"number": i["number"], "title": i["title"], "labels": self._labels(i),
                     "updatedAt": i["updatedAt"], "body": i.get("body", "")}
@@ -77,8 +85,11 @@ class FakeGh:
             self.views += 1
             if self.on_view:
                 self.on_view(self, i)
+            if self.fail_view_at == self.views:
+                return 1, ""
             return 0, json.dumps({"labels": self._labels(i), "updatedAt": i["updatedAt"],
-                                  "body": i.get("body", "")})
+                                  "body": i.get("body", ""),
+                                  "state": i.get("state", "OPEN")})
         if args[:2] == ["issue", "edit"]:
             if self.fail_edit:
                 return 1, ""
@@ -87,6 +98,8 @@ class FakeGh:
             if "--remove-label" in args:
                 i["labels"].discard(args[args.index("--remove-label") + 1])
         elif args[:2] == ["issue", "comment"]:
+            if self.raise_on_comment:
+                raise self.raise_on_comment
             self.comments.append((n, args[args.index("--body") + 1]))
         self.tick += 1
         i["updatedAt"] = f"2026-12-11T10:00:{self.tick % 60:02d}Z"
@@ -349,7 +362,7 @@ class TestRun(Base):
         self.mode = "sleep"
 
         def on_view(gh, i):
-            if gh.views >= 4:
+            if gh.views >= 5:
                 i["labels"].add("agent:cancel")
         gh = FakeGh([issue(33)])
         gh.on_view = on_view
@@ -364,8 +377,9 @@ class TestRun(Base):
         self.mode = "sleep"
 
         def on_view(gh, i):
-            (self.state / "cancel").mkdir(parents=True, exist_ok=True)
-            (self.state / "cancel" / "33").write_text("x")
+            if gh.views >= 5:
+                (self.state / "cancel").mkdir(parents=True, exist_ok=True)
+                (self.state / "cancel" / "33").write_text("x")
         gh = FakeGh([issue(33)])
         gh.on_view = on_view
         self.quiet(self.dispatcher(gh).run_once)
@@ -443,7 +457,7 @@ class TestReview1(Base):
 
     def test_cancel_during_setup_not_deleted_and_blocks_launch(self):
         def on_view(gh, i):
-            if gh.views == 2:  # claim read-back
+            if gh.views == 3:  # claim read-back
                 (self.state / "cancel").mkdir(parents=True, exist_ok=True)
                 (self.state / "cancel" / "33").write_text("x")
         gh = FakeGh([issue(33)])
@@ -458,7 +472,7 @@ class TestReview1(Base):
         d = self.dispatcher(gh)
 
         def on_view(g, i):
-            if g.views == 2:
+            if g.views == 4:
                 d.now = lambda: datetime.now(timezone.utc) + timedelta(hours=2)
         gh.on_view = on_view
         self.quiet(d.run_once)
@@ -471,7 +485,7 @@ class TestReview1(Base):
         d = self.dispatcher(gh)
 
         def on_view(g, i):
-            if g.views == 4:
+            if g.views == 5:
                 d.now = lambda: datetime.now(timezone.utc) + timedelta(hours=2)
         gh.on_view = on_view
         self.quiet(d.run_once)
@@ -482,7 +496,7 @@ class TestReview1(Base):
         self.mode = "sleep"
 
         def on_view(g, i):
-            if g.views >= 4:
+            if g.views >= 5:
                 raise subprocess.TimeoutExpired("gh", 1)
         gh = FakeGh([issue(33)])
         gh.on_view = on_view
@@ -562,8 +576,239 @@ class TestReview1(Base):
         t = (Path(__file__).resolve().parent / "agent/launchd/com.hs11.dispatch.plist.template").read_text()
         self.assertIn("<string>--config</string>\n    <string>{{CONFIG}}</string>", t)
         inst = (Path(__file__).resolve().parent / "agent/dispatch_install.sh").read_text()
-        self.assertIn("{{CONFIG}}", inst)
+        self.assertIn("render_plist.py", inst)
         self.assertIn('status --config "$CONFIG"', inst)
+
+
+class TestReview2(Base):
+    def gh_with(self, hook, views_at):
+        gh = FakeGh([issue(33)])
+
+        def on_view(g, i):
+            if g.views == views_at:
+                hook(g, i)
+        gh.on_view = on_view
+        return gh
+
+    def test_cancel_marker_never_deleted_and_blocks_selection(self):
+        self.state.mkdir()
+        (self.state / "cancel").mkdir()
+        (self.state / "cancel" / "33").write_text("x")
+        gh = FakeGh([issue(33)])
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(gh.writes(), [])
+        self.assertEqual(self.ran(), [])
+        self.assertTrue((self.state / "cancel" / "33").exists())
+
+    def test_fresh_read_before_claim(self):
+        cases = {
+            "closed": lambda g, i: i.update(state="CLOSED"),
+            "not ready": lambda g, i: i["labels"].discard("agent:ready"),
+            "cancel label": lambda g, i: i["labels"].add("agent:cancel"),
+            "body edited": lambda g, i: i.update(body="changed"),
+        }
+        for name, hook in cases.items():
+            with self.subTest(name):
+                gh = self.gh_with(hook, 2)
+                self.quiet(self.dispatcher(gh).run_once)
+                self.assertEqual(gh.writes(), [])
+                self.assertEqual(self.ran(), [])
+
+    def test_body_change_after_claim_blocks_launch(self):
+        gh = self.gh_with(lambda g, i: i.update(body="changed"), 3)
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(self.ran(), [])
+        self.assertNotIn("agent:claimed", gh.issues[33]["labels"])
+
+    def test_body_change_right_before_launch_blocks(self):
+        gh = self.gh_with(lambda g, i: i.update(body="changed"), 4)
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(self.ran(), [])
+
+    def test_final_guard_failed_lookup_blocks(self):
+        gh = FakeGh([issue(33)])
+        gh.fail_view_at = 4
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(self.ran(), [])
+
+    def test_final_guard_rereads_clock(self):
+        d = self.dispatcher(FakeGh([issue(33)]))
+        gh = d.gh
+
+        def hook(g, i):
+            d.now = lambda: datetime.now(timezone.utc) + timedelta(hours=2)
+        gh.on_view = lambda g, i: hook(g, i) if g.views == 4 else None
+        self.quiet(d.run_once)
+        self.assertEqual(self.ran(), [])
+
+    def test_final_guard_reloads_config_enabled(self):
+        def hook(g, i):
+            p = self.t / "config.json"
+            c = json.loads(p.read_text())
+            c["enabled"] = False
+            p.write_text(json.dumps(c))
+        gh = self.gh_with(hook, 4)
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(self.ran(), [])
+
+    def test_gh_timeouts_bounded_by_window(self):
+        gh = FakeGh([issue(33)])
+        until = (datetime.now(timezone.utc) + timedelta(seconds=40)).isoformat()
+        self.quiet(self.dispatcher(gh, active_until=until).run_once)
+        bounded = [t for a, t in gh.timeouts if a == ["issue", "list"] or a == ["issue", "view"]]
+        self.assertTrue(bounded)
+        self.assertTrue(all(t <= 41 for t in bounded), bounded)
+
+    def test_gh_calls_pin_github_com(self):
+        gh = FakeGh([issue(33)])
+        self.quiet(self.dispatcher(gh).run_once)
+        for a in gh.calls:
+            self.assertEqual(a[a.index("--repo") + 1], "github.com/owner/name")
+        with mock.patch.object(dp.subprocess, "run") as r:
+            r.return_value = mock.Mock(returncode=0, stdout="")
+            dp.default_gh(["issue", "list"])
+        self.assertEqual(r.call_args.kwargs["env"]["GH_HOST"], "github.com")
+
+    def test_claim_timeout_restores_queue(self):
+        gh = FakeGh([issue(33)])
+        gh.raise_on_comment = subprocess.TimeoutExpired("gh", 1)
+        d = self.dispatcher(gh)
+        self.quiet(d.run_once)
+        self.assertEqual(self.ran(), [])
+        self.assertEqual(d.read_task(33)["status"], "refused")
+        self.assertIn("agent:ready", gh.issues[33]["labels"])
+        self.assertNotIn("agent:claimed", gh.issues[33]["labels"])
+
+    def test_reused_worktree_behind_is_fast_forwarded(self):
+        wt = self.t / "wt" / "issue-33"
+        run(["git", "worktree", "add", "-q", "-b", "dispatch/issue-33", str(wt), "main"], self.checkout)
+        (self.checkout / "g.txt").write_text("y")
+        run(["git", "add", "."], self.checkout)
+        run(["git", *GIT_ID, "commit", "-qm", "more"], self.checkout)
+        run(["git", "push", "-q", "origin", "main"], self.checkout)
+        head = subprocess.run(["git", "rev-parse", "main"], cwd=self.checkout, capture_output=True,
+                              text=True).stdout.strip()
+        gh = FakeGh([issue(33)])
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(len(self.ran()), 1)
+        got = subprocess.run(["git", "rev-parse", "HEAD"], cwd=wt, capture_output=True, text=True).stdout.strip()
+        self.assertEqual(got, head)
+        self.assertIn(head, gh.comments[0][1])
+
+    def test_reused_worktree_with_local_commit_refused(self):
+        wt = self.t / "wt" / "issue-33"
+        run(["git", "worktree", "add", "-q", "-b", "dispatch/issue-33", str(wt), "main"], self.checkout)
+        (wt / "mine.txt").write_text("m")
+        run(["git", "add", "."], wt)
+        run(["git", *GIT_ID, "commit", "-qm", "local"], wt)
+        gh = FakeGh([issue(33)])
+        self.quiet(self.dispatcher(gh).run_once)
+        self.assertEqual(self.ran(), [])
+        self.assertTrue((wt / "mine.txt").exists())
+
+    def test_state_write_failure_after_spawn_kills_worker(self):
+        self.mode = "sleep"
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh)
+        real_write = d.write_task
+
+        fired = []
+
+        def write(n, rec):
+            if rec.get("pid") and not fired:
+                fired.append(1)
+                raise OSError("disk full")
+            real_write(n, rec)
+        d.write_task = write
+        procs = []
+        real_popen = subprocess.Popen
+
+        def popen(*a, **k):
+            p = real_popen(*a, **k)
+            if k.get("start_new_session"):
+                procs.append(p)
+            return p
+        with mock.patch.object(subprocess, "Popen", popen):
+            self.quiet(d.run_once)
+        self.assertEqual(len(procs), 1)
+        self.assertIsNotNone(procs[0].poll())
+        self.assertFalse(d.lock_held_elsewhere())
+
+    def test_sigterm_stops_worker_and_restores_ready(self):
+        import signal
+        self.mode = "sleep"
+        before = signal.getsignal(signal.SIGTERM)
+        gh = FakeGh([issue(33)])
+        gh.on_view = lambda g, i: signal.raise_signal(signal.SIGTERM) if g.views == 5 else None
+        d = self.dispatcher(gh)
+        self.quiet(d.run_once)
+        self.assertEqual(d.read_task(33)["status"], "stopped")
+        self.assertIn("agent:ready", gh.issues[33]["labels"])
+        self.assertEqual(signal.getsignal(signal.SIGTERM), before)
+
+    def test_late_exit_past_runtime_cap_is_not_done(self):
+        self.mode = "late"
+        gh = FakeGh([issue(33)])
+        d = self.dispatcher(gh, max_runtime_s=1, poll_s=45)
+        t0 = time.monotonic()
+        self.quiet(d.run_once)
+        self.assertLess(time.monotonic() - t0, 20)
+        self.assertEqual(d.read_task(33)["status"], "failed")
+        self.assertIn("runtime cap", gh.comments[-1][1])
+
+    def test_log_redaction_and_header(self):
+        self.mode = "printsecret"
+        (self.out / "secret.txt").write_text(
+            "A supersecretvalue123 B ghp_" + "A" * 24 + " C sk-ant-" + "b" * 24 + " D github_pat_" + "c" * 24)
+        gh = FakeGh([issue(33)])
+        with mock.patch.dict(os.environ, {"MY_SECRET_VALUE": "supersecretvalue123"}):
+            self.quiet(self.dispatcher(gh, claude_cmd=[sys.executable, str(self.t / "fake_claude.py"),
+                                                       str(self.out), self.mode, "ARGSECRET-XYZ"]).run_once)
+        text = list((self.state / "logs").glob("*.log"))[0].read_text()
+        for bad in ("supersecretvalue123", "ghp_AAAA", "sk-ant-bbbb", "github_pat_cccc", "ARGSECRET-XYZ"):
+            self.assertNotIn(bad, text)
+        self.assertIn("[REDACTED]", text)
+        self.assertIn("model=opus", text)
+
+    def test_render_plist_escapes_paths(self):
+        import plistlib
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "agent"))
+        import render_plist
+        out = render_plist.render("/r", "/h", "/s", "/tmp/A&B <x>/config.json")
+        args = plistlib.loads(out.encode())["ProgramArguments"]
+        self.assertEqual(args[-1], "/tmp/A&B <x>/config.json")
+        self.assertEqual(args[-2], "--config")
+
+    def _uninstall(self, print_rc):
+        home = self.t / "home"
+        (home / "Library/LaunchAgents").mkdir(parents=True)
+        plist = home / "Library/LaunchAgents/com.hs11.dispatch.plist"
+        plist.write_text("x")
+        bindir = self.t / "bin"
+        bindir.mkdir()
+        lc = bindir / "launchctl"
+        lc.write_text(f'#!/bin/sh\ncase "$1" in bootout) exit 1;; print) exit {print_rc};; esac\nexit 0\n')
+        lc.chmod(0o755)
+        env = dict(os.environ, HOME=str(home), PATH=f"{bindir}:{os.environ['PATH']}")
+        r = subprocess.run(["bash", str(Path(__file__).resolve().parent / "agent/dispatch_install.sh"),
+                            "uninstall"], env=env, capture_output=True, text=True)
+        return r, plist
+
+    def test_uninstall_fails_when_still_loaded(self):
+        r, plist = self._uninstall(0)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertTrue(plist.exists())
+        self.assertIn("still loaded", r.stderr)
+
+    def test_uninstall_ok_when_not_loaded(self):
+        r, plist = self._uninstall(1)
+        self.assertEqual(r.returncode, 0)
+        self.assertFalse(plist.exists())
+
+    def test_prompt_never_merge_and_feedback_readback(self):
+        t = (Path(__file__).resolve().parent / "agent/dispatch_prompt.md").read_text()
+        self.assertIn("Never merge", t)
+        self.assertIn("re-read the current PR comments and reviews", t)
 
 
 class TestCli(Base):

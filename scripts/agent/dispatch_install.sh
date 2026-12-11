@@ -33,14 +33,18 @@ json.dump(cfg, open(path, "w"), indent=2)
 print("active_until set to", until)
 PY
     mkdir -p "$STATE_DIR" "$(dirname "$PLIST")"
-    sed -e "s|{{REPO}}|$REPO|g" -e "s|{{HOME}}|$HOME|g" -e "s|{{STATE_DIR}}|$STATE_DIR|g" -e "s|{{CONFIG}}|$CONFIG|g" \
-      "$HERE/launchd/$LABEL.plist.template" >"$PLIST"
+    python3 "$HERE/render_plist.py" "$REPO" "$HOME" "$STATE_DIR" "$CONFIG" >"$PLIST"
     launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
     launchctl bootstrap "$DOMAIN" "$PLIST"
     echo "installed $PLIST (polls every 900 s until the active window ends)"
     ;;
   uninstall)
-    launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
+    if ! launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null; then
+      if launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
+        echo "bootout failed and $LABEL is still loaded; plist kept at $PLIST" >&2
+        exit 1
+      fi
+    fi
     rm -f "$PLIST"
     echo "uninstalled $LABEL"
     ;;

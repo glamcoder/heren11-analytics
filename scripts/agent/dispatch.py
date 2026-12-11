@@ -14,6 +14,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -33,7 +34,20 @@ AGENT_LINE = "Agent: local dispatcher (Claude via CLI)"
 TERMINAL = ("done", "failed", "cancelled")
 
 
+GH_TIMEOUT = 120
+TOKEN_RES = [re.compile(p) for p in (rb"gh[pousr]_[A-Za-z0-9]{20,}", rb"github_pat_[A-Za-z0-9_]{20,}",
+                                      rb"sk-ant-[A-Za-z0-9_-]{20,}", rb"xox[abpr]-[A-Za-z0-9-]{10,}")]
+
+
 class ConfigError(Exception):
+    pass
+
+
+class Expired(Exception):
+    pass
+
+
+class StopRequested(BaseException):
     pass
 
 
@@ -145,8 +159,10 @@ def load_config(path):
     return c
 
 
-def default_gh(args, input=None):
-    r = subprocess.run(["gh", *map(str, args)], capture_output=True, text=True, input=input, timeout=120)
+def default_gh(args, input=None, timeout=GH_TIMEOUT):
+    env = dict(os.environ, GH_HOST="github.com")
+    r = subprocess.run(["gh", *map(str, args)], capture_output=True, text=True, input=input,
+                       timeout=timeout, env=env)
     return r.returncode, r.stdout
 
 
@@ -159,6 +175,29 @@ def remote_matches(url, repo):
     """True only for github.com/<repo> over https or ssh."""
     u = re.escape(repo)
     return bool(re.fullmatch(rf"(https://github\.com/|git@github\.com:|ssh://git@github\.com/){u}(\.git)?/?", url))
+
+
+def secret_values():
+    return [v.encode() for k, v in os.environ.items() if SECRET_ENV_RE.search(k) and len(v) >= 8]
+
+
+def redact(data, secrets):
+    for v in secrets:
+        data = data.replace(v, b"[REDACTED]")
+    for rx in TOKEN_RES:
+        data = rx.sub(b"[REDACTED]", data)
+    return data
+
+
+def pump_redacted(src, dst, secrets):
+    try:
+        for line in iter(lambda: src.readline(65536), b""):
+            dst.write(redact(line, secrets))
+            dst.flush()
+    except (OSError, ValueError):
+        pass
+    finally:
+        src.close()
 
 
 def worker_env():
@@ -250,17 +289,35 @@ class Dispatcher:
             os.close(self._lock_fd)  # closing drops the flock
             self._lock_fd = None
 
-    # ---- GitHub (via gh only) ---------------------------------------
+    # ---- GitHub (via gh only, always github.com) --------------------
+    @property
+    def repo_arg(self):
+        return f"github.com/{self.c['repo']}"
+
+    def remaining(self):
+        until = self.c["active_until_dt"]
+        return None if until is None else (until - self.now()).total_seconds()
+
+    def call(self, args, bounded=True, input=None):
+        """Run gh; bounded calls never outlive active_until."""
+        timeout = GH_TIMEOUT
+        if bounded:
+            rem = self.remaining()
+            if rem is None or rem <= 0:
+                raise Expired("active window ended")
+            timeout = min(GH_TIMEOUT, rem)
+        return self.gh(args, input=input, timeout=timeout)
+
     def list_ready(self):
-        rc, out = self.gh(["issue", "list", "--repo", self.c["repo"], "--label", self.c["ready_label"],
-                           "--state", "open", "--limit", "100",
-                           "--json", "number,title,labels,updatedAt"])
+        rc, out = self.call(["issue", "list", "--repo", self.repo_arg, "--label", self.c["ready_label"],
+                             "--state", "open", "--limit", "100",
+                             "--json", "number,title,labels,updatedAt"])
         if rc != 0:
             raise RuntimeError("gh issue list failed")
         return json.loads(out or "[]")
 
-    def view(self, n, fields):
-        rc, out = self.gh(["issue", "view", n, "--repo", self.c["repo"], "--json", fields])
+    def view(self, n, fields, bounded=True):
+        rc, out = self.call(["issue", "view", n, "--repo", self.repo_arg, "--json", fields], bounded)
         if rc != 0:
             return None
         return json.loads(out)
@@ -269,26 +326,58 @@ class Dispatcher:
         v = self.view(n, "labels")
         return None if v is None else {l["name"] for l in v.get("labels", [])}
 
-    def edit_labels(self, n, add=None, remove=None):
-        args = ["issue", "edit", n, "--repo", self.c["repo"]]
+    def edit_labels(self, n, add=None, remove=None, bounded=True):
+        args = ["issue", "edit", n, "--repo", self.repo_arg]
         if add:
             args += ["--add-label", add]
         if remove:
             args += ["--remove-label", remove]
-        return self.gh(args)[0] == 0
+        return self.call(args, bounded)[0] == 0
 
-    def comment(self, n, lines):
-        return self.gh(["issue", "comment", n, "--repo", self.c["repo"], "--body", "\n".join(lines)])[0] == 0
+    def comment(self, n, lines, bounded=True):
+        return self.call(["issue", "comment", n, "--repo", self.repo_arg, "--body", "\n".join(lines)],
+                         bounded)[0] == 0
 
     def restore_ready(self, n, rec):
-        """Hand the issue back to the queue."""
-        ok = self.edit_labels(n, add=self.c["ready_label"], remove=self.c["claimed_label"])
-        rec["claim_key"] = self.current_key(n) or rec.get("claim_key")
-        return ok
+        """Hand the issue back to the queue (best effort, not bounded by the window)."""
+        try:
+            ok = self.edit_labels(n, add=self.c["ready_label"], remove=self.c["claimed_label"], bounded=False)
+            v = self.view(n, "updatedAt", bounded=False)
+            rec["claim_key"] = f"{n}:{v.get('updatedAt', '')}" if v else rec.get("claim_key")
+            return ok
+        except Exception as e:  # noqa: BLE001 - best effort
+            log(f"restore of #{n} failed ({e.__class__.__name__})")
+            return False
 
-    def current_key(self, n):
-        v = self.view(n, "updatedAt")
-        return f"{n}:{v.get('updatedAt', '')}" if v else None
+    def check_issue(self, n, claimed):
+        """Fresh read of the issue. Returns None if fine, else (kind, message).
+
+        kind: 'cancelled' (cancel label), 'changed' (closed / not ready / body differs), 'block'
+        (lookup failed). Any exception from the lookup is a block.
+        """
+        c = self.c
+        try:
+            v = self.view(n, "state,labels,body")
+        except Expired:
+            return "block", "active window ended during lookup"
+        except Exception as e:  # noqa: BLE001
+            return "block", f"lookup failed ({e.__class__.__name__})"
+        if v is None:
+            return "block", "lookup failed"
+        labels = {l["name"] for l in v.get("labels", [])}
+        if c["cancel_label"] in labels:
+            return "cancelled", "cancel label present"
+        if str(v.get("state", "OPEN")).upper() != "OPEN":
+            return "changed", "issue is not open"
+        if claimed:
+            if c["claimed_label"] not in labels or c["ready_label"] in labels:
+                return "changed", "claim labels are not as expected"
+        elif c["ready_label"] not in labels:
+            return "changed", "ready label is gone"
+        t = c["tasks"].get(n)
+        if not t or body_hash(v.get("body")) != t["issue_body_sha256"]:
+            return "changed", "issue body differs from the approved hash"
+        return None
 
     # ---- selection ---------------------------------------------------
     def select(self):
@@ -299,6 +388,9 @@ class Dispatcher:
             n = it.get("number")
             labels = {l.get("name") for l in it.get("labels", [])}
             if n not in self.c["issue_allowlist"] or labels & excluded:
+                continue
+            if self.cancel_requested(n):
+                log(f"#{n} has a local cancel marker; run `reset {n}` to clear it")
                 continue
             rec = self.read_task(n)
             if rec:
@@ -348,6 +440,9 @@ class Dispatcher:
             return 0
         try:
             return self._pass(dry_run)
+        except Expired:
+            log("active window ended during the pass; stopping")
+            return 0
         finally:
             self.release_lock()
 
@@ -389,26 +484,36 @@ class Dispatcher:
         if rc != 0 or rc2 != 0 or not re.fullmatch(r"[0-9a-f]{40}", base):
             log("git fetch/rev-parse of origin/main failed; not claiming")
             return 1
+        # fresh re-read right before claiming: open, ready, not cancelled, approved body
+        if self.cancel_requested(n):
+            log(f"#{n} has a local cancel marker; not claiming")
+            return 0
+        pre = self.check_issue(n, claimed=False)
+        if pre:
+            log(f"not claiming #{n}: {pre[1]}")
+            return 0
         run_id = f"{self.now().strftime('%Y%m%dT%H%M%S')}-{n}"
-        (self.state / "cancel").mkdir(parents=True, exist_ok=True)
-        (self.state / "cancel" / str(n)).unlink(missing_ok=True)  # only a new claim clears cancels
         rec = {"status": "running", "attempts": prev.get("attempts", 0) + 1, "claim_key": key,
                "started_at": iso(self.now()), "pid": None, "branch": branch, "log": None,
                "run_id": run_id, "base": base}
         self.write_task(n, rec)
-        ok = self.edit_labels(n, add=c["claimed_label"], remove=c["ready_label"])
-        ok = ok and self.comment(n, ["Status: claimed", AGENT_LINE, f"Run: {run_id}", f"Base: {base}",
-                                     f"Branch: {branch}"])
-        labels = self.issue_labels(n) if ok else None
-        if not ok or labels is None or c["claimed_label"] not in labels or c["ready_label"] in labels:
-            log(f"claim of #{n} not confirmed on GitHub; restoring and aborting")
+        verdict = None
+        try:
+            ok = self.edit_labels(n, add=c["claimed_label"], remove=c["ready_label"])
+            ok = ok and self.comment(n, ["Status: claimed", AGENT_LINE, f"Run: {run_id}", f"Base: {base}",
+                                         f"Branch: {branch}"])
+            verdict = self.check_issue(n, claimed=True) if ok else ("block", "claim write failed")
+        except Exception as e:  # noqa: BLE001 - timeouts etc.
+            verdict = ("block", f"claim error ({e.__class__.__name__})")
+        if verdict:
+            log(f"claim of #{n} not confirmed: {verdict[1]}; restoring and aborting")
             rec["status"] = "refused"
             self.restore_ready(n, rec)
             self.write_task(n, rec)
             return 1
         log(f"claimed #{n} run {run_id} base {base[:12]}")
         wt = c["worktree_root"] / f"issue-{n}"
-        err = self.ensure_worktree(wt, branch)
+        err = self.ensure_worktree(wt, branch, base)
         if err:
             log(f"worktree refused: {err}")
             rec["status"] = "refused"
@@ -417,21 +522,34 @@ class Dispatcher:
             return 1
         block = self.prelaunch_block(n)
         if block:
-            log(f"not launching #{n}: {block}")
-            return self.settle(n, rec, block, None, 0)
+            log(f"not launching #{n}: {block[1]}")
+            status = {"cancelled": "cancelled", "changed": "released"}.get(block[0], "stopped")
+            return self.settle(n, rec, status, None, 0)
         return self.launch(n, rec, wt)
 
-    def prelaunch_block(self, n):
-        if self.expired():
-            return "stopped"
+    def fresh_config_block(self, n):
+        """Local checks using the config as it is on disk now. Returns (kind, msg) or None."""
+        try:
+            fresh = load_config(self.c["config_path"])
+        except ConfigError:
+            return "block", "config unreadable"
+        if not fresh["enabled"]:
+            return "block", "enabled is false in the config on disk"
+        until = fresh["active_until_dt"]
+        if until is None or until <= self.now():
+            return "block", "active window ended"
         if (self.state / "DISABLED").exists():
-            return "stopped"
+            return "block", "DISABLED file present"
         if self.cancel_requested(n):
-            return "cancelled"
-        labels = self.issue_labels(n)
-        if labels is not None and (self.c["cancel_label"] in labels or self.c["claimed_label"] not in labels):
-            return "cancelled"
+            return "cancelled", "local cancel marker present"
         return None
+
+    def prelaunch_block(self, n):
+        """Final guard: network lookup first, then local state re-read after it."""
+        r = self.check_issue(n, claimed=True)
+        if r:
+            return r
+        return self.fresh_config_block(n)
 
     def reconcile(self):
         d = self.state / "tasks"
@@ -450,7 +568,7 @@ class Dispatcher:
             return set()
         return {os.path.realpath(l[len("worktree "):]) for l in out.splitlines() if l.startswith("worktree ")}
 
-    def ensure_worktree(self, wt, branch):
+    def ensure_worktree(self, wt, branch, base):
         checkout = self.c["repo_checkout"]
         if wt.exists():
             if os.path.realpath(wt) not in self.worktrees_of(checkout):
@@ -461,19 +579,31 @@ class Dispatcher:
                 return "existing worktree is not on the expected branch"
             if out:
                 return "existing worktree is not clean"
-            return None
+            return self.pin_head(wt, base)
         wt.parent.mkdir(parents=True, exist_ok=True)
         rc, _, _ = git(["rev-parse", "--verify", "-q", f"refs/heads/{branch}"], cwd=checkout)
         if rc == 0:
-            if git(["merge-base", "--is-ancestor", branch, "origin/main"], cwd=checkout)[0] != 0:
+            if git(["merge-base", "--is-ancestor", branch, base], cwd=checkout)[0] != 0:
                 return f"branch {branch} has commits beyond origin/main; left untouched"
             if git(["worktree", "add", str(wt), branch], cwd=checkout)[0] != 0:
                 return "git worktree add failed"
-            if git(["merge", "--ff-only", "origin/main"], cwd=wt)[0] != 0:
-                return "could not fast-forward the existing branch"
+            return self.pin_head(wt, base)
+        rc, _, _ = git(["worktree", "add", "-b", branch, str(wt), base], cwd=checkout)
+        return self.pin_head(wt, base) if rc == 0 else "git worktree add failed"
+
+    def pin_head(self, wt, base):
+        """HEAD must equal the fetched origin/main; fast-forward only if it has no local commits."""
+        rc, head, _ = git(["rev-parse", "HEAD"], cwd=wt)
+        if rc != 0:
+            return "cannot read worktree HEAD"
+        if head == base:
             return None
-        rc, _, _ = git(["worktree", "add", "-b", branch, str(wt), "origin/main"], cwd=checkout)
-        return None if rc == 0 else "git worktree add failed"
+        if git(["merge-base", "--is-ancestor", head, base], cwd=wt)[0] != 0:
+            return "worktree has local commits beyond origin/main; left untouched"
+        if git(["merge", "--ff-only", base], cwd=wt)[0] != 0:
+            return "could not fast-forward the worktree"
+        rc, head, _ = git(["rev-parse", "HEAD"], cwd=wt)
+        return None if head == base else "worktree HEAD does not match origin/main"
 
     def build_prompt(self, n, branch, base):
         text = PROMPT_PATH.read_text()
@@ -492,7 +622,16 @@ class Dispatcher:
             return "stopped"
         if self.cancel_requested(n):
             return "cancelled"
-        labels = self.issue_labels(n)
+        try:
+            fresh = load_config(c["config_path"])
+            if not fresh["enabled"]:
+                return "stopped"
+        except ConfigError:
+            return "stopped"
+        try:
+            labels = self.issue_labels(n)
+        except Expired:
+            return "expired"
         if labels is not None and (c["cancel_label"] in labels or c["claimed_label"] not in labels):
             return "cancelled"
         return None
@@ -522,19 +661,19 @@ class Dispatcher:
 
     def launch(self, n, rec, wt):
         c = self.c
-        logfile, lf = self.open_log(n, rec['attempts'])
+        logfile, lf = self.open_log(n, rec["attempts"])
         prompt = self.build_prompt(n, rec["branch"], rec["base"])
         cmd = c["claude_cmd"] + [prompt, "--model", c["model"], "--permission-mode", c["permission_mode"],
                                  "--output-format", "text"]
-        shown = c["claude_cmd"] + ["<prompt from scripts/agent/dispatch_prompt.md>", "--model", c["model"],
-                                   "--permission-mode", c["permission_mode"], "--output-format", "text"]
         t0 = time.monotonic()
+        secrets = secret_values()
         with lf:
-            header = f"dispatcher: cwd {wt}\ndispatcher: command {json.dumps(shown)}\n".encode()
+            header = (f"dispatcher: cwd {wt}\ndispatcher: worker {os.path.basename(c['claude_cmd'][0])} "
+                      f"model={c['model']} permission_mode={c['permission_mode']}\n").encode()
             lf.write(header)
             lf.flush()
             try:
-                proc = subprocess.Popen(cmd, cwd=wt, stdin=subprocess.DEVNULL, stdout=lf,
+                proc = subprocess.Popen(cmd, cwd=wt, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, env=worker_env(),
                                         start_new_session=True)
             except OSError as e:
@@ -543,32 +682,51 @@ class Dispatcher:
                 self.restore_ready(n, rec)
                 self.write_task(n, rec)
                 return 1
-            rec.update(pid=proc.pid, log=str(logfile))
-            self.write_task(n, rec)
+            pump = threading.Thread(target=pump_redacted, args=(proc.stdout, lf, secrets), daemon=True)
+            pump.start()
             keep_awake = None
-            if c["caffeinate"] and sys.platform == "darwin" and shutil.which("caffeinate"):
-                keep_awake = subprocess.Popen(["caffeinate", "-i", "-w", str(proc.pid)],
-                                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                              stderr=subprocess.DEVNULL)
             reason = None
+            old = {}
             try:
+                if threading.current_thread() is threading.main_thread():
+                    def on_signal(signum, frame):
+                        raise StopRequested(signum)
+                    for sig in (signal.SIGTERM, signal.SIGINT):
+                        old[sig] = signal.signal(sig, on_signal)
+                rec.update(pid=proc.pid, log=str(logfile))
+                self.write_task(n, rec)
+                if c["caffeinate"] and sys.platform == "darwin" and shutil.which("caffeinate"):
+                    keep_awake = subprocess.Popen(["caffeinate", "-i", "-w", str(proc.pid)],
+                                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                                  stderr=subprocess.DEVNULL)
                 while True:
+                    until_rem = self.remaining()
+                    wait = min(c["poll_s"], c["max_runtime_s"] - (time.monotonic() - t0),
+                               until_rem if until_rem is not None else c["poll_s"])
                     try:
-                        proc.wait(timeout=c["poll_s"])
+                        proc.wait(timeout=max(wait, 0.01))
                         break
                     except subprocess.TimeoutExpired:
                         reason = self.stop_reason(n, t0)
                         if reason:
                             log(f"stopping #{n}: {reason}")
                             break
-            except Exception as e:  # watchdog failure: never leave the worker unsupervised
+                if reason is None and time.monotonic() - t0 > c["max_runtime_s"]:
+                    reason = "timeout"
+            except StopRequested:
+                log("dispatcher received a stop signal; stopping worker")
+                reason = "signal"
+            except Exception as e:  # noqa: BLE001 - never leave the worker unsupervised
                 log(f"watchdog error ({e.__class__.__name__}); stopping worker")
                 reason = "error"
             finally:
+                for sig, h in old.items():
+                    signal.signal(sig, h)
                 if proc.poll() is None:
                     self.kill_group(proc)
                 if keep_awake:
                     keep_awake.terminate()
+                pump.join(timeout=5)
         code = proc.returncode
         duration = int(time.monotonic() - t0)
         quota = False
@@ -582,8 +740,10 @@ class Dispatcher:
                 pass
         if quota:
             status = "quota_backoff"
-        elif reason in ("cancelled", "stopped", "expired"):
-            status = "cancelled" if reason == "cancelled" else "stopped"
+        elif reason == "cancelled":
+            status = "cancelled"
+        elif reason in ("stopped", "expired", "signal"):
+            status = "stopped"
         elif reason in ("timeout", "error"):
             status = "failed"
         else:
@@ -597,17 +757,22 @@ class Dispatcher:
             self.set_backoff(c["quota_backoff_s"])
         rec["status"] = status
         shown = "failed (runtime cap)" if reason == "timeout" else status
-        ok = self.comment(n, [f"Status: {shown}", AGENT_LINE, f"Run: {rec['run_id']}",
-                              f"Exit code: {code}", f"Branch: {rec['branch']}", f"Duration: {duration}s"])
-        if restore:
-            ok = self.restore_ready(n, rec) and ok
-        elif status == "cancelled":
-            ok = self.edit_labels(n, remove=c["claimed_label"]) and ok
+        try:
+            ok = self.comment(n, [f"Status: {shown}", AGENT_LINE, f"Run: {rec['run_id']}",
+                                  f"Exit code: {code}", f"Branch: {rec['branch']}",
+                                  f"Duration: {duration}s"], bounded=False)
+            if restore:
+                ok = self.restore_ready(n, rec) and ok
+            elif status in ("cancelled", "released"):
+                ok = self.edit_labels(n, remove=c["claimed_label"], bounded=False) and ok
+        except Exception as e:  # noqa: BLE001
+            log(f"warning: GitHub update for #{n} failed ({e.__class__.__name__})")
+            ok = False
         if not ok:
             log(f"warning: could not fully update GitHub for #{n}")
         self.write_task(n, rec)
         log(f"#{n} finished: {status} exit {code} after {duration}s; log {rec.get('log')}")
-        return 0 if status in ("done", "quota_backoff", "cancelled", "stopped") else 1
+        return 0 if status in ("done", "quota_backoff", "cancelled", "stopped", "released") else 1
 
 
 def cmd_status(cfg):
@@ -632,7 +797,7 @@ def cmd_approve(cfg, n, scope_file, gh=default_gh):
     if not scope or len(scope) > MAX_SCOPE_CHARS:
         print(f"scope file must be non-empty and at most {MAX_SCOPE_CHARS} characters", file=sys.stderr)
         return 2
-    rc, out = gh(["issue", "view", n, "--repo", cfg["repo"], "--json", "body"])
+    rc, out = gh(["issue", "view", n, "--repo", f"github.com/{cfg['repo']}", "--json", "body"])
     if rc != 0:
         print("could not read the issue body via gh", file=sys.stderr)
         return 1
@@ -671,7 +836,8 @@ def main(argv=None):
         return cmd_approve(cfg, a.issue, a.scope_file)
     if a.cmd == "reset":
         (cfg["state_dir"] / "tasks" / f"{a.issue}.json").unlink(missing_ok=True)
-        print(f"local task state for #{a.issue} cleared (attempts and status reset)")
+        (cfg["state_dir"] / "cancel" / str(a.issue)).unlink(missing_ok=True)
+        print(f"local task state and cancel marker for #{a.issue} cleared")
         return 0
     if a.cmd == "cancel":
         d = cfg["state_dir"] / "cancel"
