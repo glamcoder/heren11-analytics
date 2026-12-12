@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validation helpers for scripts/publish_recording.sh (stdlib only).
 
-  export <dir>      human approval, exact file set and manifest hashes of one export directory
+  export <dir>      analyst acceptance, exact file set and manifest hashes of one export directory
   staged <dir>      the INDEX blobs of one export directory (after `git add`): exact file set equal to the
                     directory on disk, approval, and manifest hashes against the staged bytes
   reconciled <dir>  after regeneration: the match is `verified` in data/analytics/video/reconciliation.json
@@ -51,7 +51,7 @@ def check_contents(folder, contents):
     if meta.get("status") != "finalized":
         fail(f"{folder} manifest status is not 'finalized'")
     if meta.get("approved_for_publication") is not True:
-        fail(f"{folder} is not approved_for_publication (human approval required)")
+        fail(f"{folder} is not approved_for_publication (accepted evidence required)")
     mid, season = meta.get("nevobo_match_id"), meta.get("season")
     if not isinstance(mid, str) or folder.name != mid or folder.parent.name != season:
         fail(f"{folder} does not match manifest season/match id")

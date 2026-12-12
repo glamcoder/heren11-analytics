@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish a human-approved recording export together with its regenerated analytics and readiness
+# Optional legacy direct publication of an analyst-accepted recording export together with its regenerated analytics and readiness
 # as ONE commit, delegating push/conflict handling to scripts/publish_sync.sh (bounded
 # recompute-on-conflict, never force). CI regeneration (.github/workflows/recordings.yml) stays the
 # fallback for exports pushed without this tool.

@@ -1,19 +1,18 @@
 # Player action pilot v1 (#48, proposed methodology)
 
-Private candidate only; no production schema or publication permission change. Read
+Private candidate calculation and existing production evidence interchange; see ADR 0003 and match-review-contract.md. Read
 ADR 0002 and player-analytics-standard.md from #47. No dependency on scoreboard API.
 Use one JSON document per match, saved under ignored recordings/work/<id>/pilot/.
-Use exact approved match analytics JSON, manifest and rallies.csv from one snapshot;
+Use exact validated match analytics JSON, manifest and rallies.csv from one snapshot;
 do not resolve score disputes by editing those files. Annotate disputed footage in
-a separate private pending log and remap/revalidate after human approval.
+a separate private pending log and remap/revalidate after analyst acceptance.
 
 ## Annotation interchange (schema_version: "1.0")
 
 Root fields:
 - season, match_id (strings), team ("Spaarnestad HS 11"), schema_version.
 - source_sha256: exact lowercase SHA-256 of match.json, manifest.json and rallies.csv.
-  The match JSON must be the validated, approved snapshot; the calculator checks
-  hash correspondence, not independent human approval or Git authenticity.
+  For private calculation use --candidate with the verified JSON from analyze_recordings.py --check; release calculation uses the accepted production snapshot. The calculator checks hash correspondence.
 - participants: list of distinct HS11 integer shirt numbers (0–999; HS11 uses up to three digits), **actual
   observed participants only**, including those with zero readable contacts.
   participants_complete: boolean; false if any identities remain unresolved.
@@ -100,17 +99,17 @@ Points for/against are descriptive association, not causal contribution.
       --match data/analytics/video/matches/<id>.json \
       > recordings/work/<id>/pilot/player-statistics.json
 
-Stdout is private for real evidence. Validation failure exits 2, no statistics;
+For an incremental private run, point all three source paths at the local export and its --check JSON and add --candidate. Include not_reviewed placeholders for logged rows not yet surveyed. Stdout is private for real evidence. Validation failure exits 2, no statistics;
 errors identify record indices, not private content. Synthetic examples in
 scripts/fixtures/player_pilot/; run tests with python3 -m unittest discover -s
 scripts -p 'test_player_analytics.py'.
 
-## Publication follow-up (#9, not implemented)
+## Publication (#9, implemented; ADR 0003)
 
 Add a separately versioned optional approved player evidence sidecar (not a v1
 rally/observation column), HS11 only, number scoped to season/team/match (no
 cross-match identity assumption); scrub opponent identifiers and private notes.
-Human approves the exact source evidence and explicit metric eligibility; standing
+The analyst accepts exact source evidence and explicit metric eligibility; standing
 HS11 consent does not require repeated permission. Provenance covers exact
 manifest/CSV/source snapshot, action bytes, calculator version/hash and actual
 available_at. Regenerate deterministic player summaries atomically with any
@@ -118,4 +117,4 @@ changed source; reject stale hashes, held reconciliation or quarantine. Extend
 archive metadata with explicit approved player scope and input hashes, preserve
 team_only legacy archives byte-for-byte, include same EN/RU substantive content.
 Review and test revised-edition/additive metrics rules before changing the trusted
-publisher. No public real action evidence or player results from this pilot.
+publisher. Public sanitized HS11 evidence and results use the existing match-review contract; private candidates never enter the public repo.

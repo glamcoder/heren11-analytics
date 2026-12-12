@@ -67,6 +67,26 @@ class PilotTests(unittest.TestCase):
         self.doc["source_sha256"]["match.json"] = sha(self.match)
         self.fail("observed chronology mismatch")
 
+    def test_private_candidate_does_not_require_publication(self):
+        manifest = json.loads(self.manifest)
+        manifest["approved_for_publication"] = False
+        self.manifest = enc(manifest)
+        match = json.loads(self.match)
+        match["source_sha256"]["manifest.json"] = sha(self.manifest)
+        match["reconciliation"] = {"state": "verified", "reasons": []}
+        self.match = enc(match)
+        self.doc["source_sha256"].update({"manifest.json": sha(self.manifest),
+                                         "match.json": sha(self.match)})
+        self.fail("source not approved")
+        result = calculate(enc(self.doc), self.csv, self.manifest, self.match, candidate=True)
+        self.assertEqual(result["scope"], "private_unaccepted_candidate")
+        self.assertEqual(self.player(result, 91)["skills"]["serve"]["eligible_attempts"], 4)
+        match["reconciliation"]["state"] = "pending_review"
+        self.match = enc(match)
+        self.doc["source_sha256"]["match.json"] = sha(self.match)
+        with self.assertRaisesRegex(Invalid, "candidate requires"):
+            calculate(enc(self.doc), self.csv, self.manifest, self.match, candidate=True)
+
     def test_complete_serve_in_partial_rally(self):
         rally = self.doc["rallies"][0]
         rally["review"] = "partial"
