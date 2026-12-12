@@ -202,6 +202,22 @@ class Metrics(Base):
         self.assertIsNone(r1)
         self.assertIsNone(rep["per_set_per_rotation"]["1"])
 
+    def test_held_candidate_suppresses_rotation_rates(self):
+        self.run_pilot(make_rows("tttttu", first="them"), self.anchors())
+        r, a, m = (self.dir / f for f in ("rallies.csv", "anchors.json", "match.json"))
+        match = json.loads(m.read_text())
+        self.assertTrue(match["analytical_eligibility"]["season_rate_aggregation"])
+        for restriction in ({"effective_rate_eligibility": False},
+                            {"reconciliation": {"state": "pending_review", "reasons": ["overlay_conflict"]}}):
+            with self.subTest(restriction=restriction):
+                m.write_text(json.dumps({**match, **restriction}))
+                rep = rp.build(r, a, m, bind=True)
+                self.assertFalse(rep["eligibility"]["rates_allowed"])
+                self.assertIsNone(rep["per_rotation"]["R1"])
+                self.assertIsNone(rep["per_set_per_rotation"]["1"])
+                self.assertIsNone(rep["coverage"]["eligible_rallies"])
+                self.assertGreater(rep["coverage"]["known_rotation"], 0)
+
     def test_determinism(self):
         sets = self.anchors()
         _, out1 = self.run_pilot(make_rows("tttttu", first="them"), sets, name="a")

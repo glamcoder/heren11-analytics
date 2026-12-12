@@ -1,7 +1,6 @@
-# HS11 rotation pilot
+# HS11 rotation calculation
 
-Status: conditional team-only single-match pilot approved under #44/#9; analyst acceptance required before reporting (ADR 0003). No production schema,
-substitution model or opponent rotations. Conventions: hs11-rotation-reference.md.
+Production team-level rotation calculation using the existing pilot-0.2 interchange. Routine analyst acceptance under ADR 0003; no separate reviewer, substitution model or opponent rotations. Conventions: hs11-rotation-reference.md.
 
 ## Definitions
 
@@ -19,7 +18,7 @@ substitution model or opponent rotations. Conventions: hs11-rotation-reference.m
 - For eligible matches aggregate receive attempts/wins and serve attempts/wins
   within the match. Cells below five attempts retain counts only; this is a display
   threshold, not a reliability threshold. Restricted matches suppress the
-  performance numerator/denominator breakdowns entirely.
+  performance numerator/denominator breakdowns entirely. Held private snapshots also suppress rates even if the manifest declares season eligibility.
 - For technical-observations-eligible AND rate-eligible matches optionally count
   reviewed HS11 serves per rotation, classified (medium/high) outcomes, aces,
   serve errors and classification confidence. A classified non-serve ending

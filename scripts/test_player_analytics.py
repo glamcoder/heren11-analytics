@@ -91,12 +91,29 @@ class PilotTests(unittest.TestCase):
         m = json.loads(self.match)
         m["reconciliation"] = {"state": "pending_review", "reasons": ["overlay_conflict"]}
         m["sets"] = []
+        m["effective_rate_eligibility"] = False
         m["analytical_eligibility"]["season_rate_aggregation"] = False
         self.match = enc(m)
         self.doc["source_sha256"]["match.json"] = sha(self.match)
         result = calculate(enc(self.doc), self.csv, self.manifest, self.match, candidate=True)
         self.assertEqual(self.player(result,91)["skills"]["serve"]["eligible_attempts"], 4)
         self.assertIsNone(self.player(result,91)["on_court"])
+
+    def test_pending_candidate_multiple_warnings_keeps_contacts(self):
+        m = json.loads(self.match)
+        m["reconciliation"] = {"state": "pending_review", "reasons": ["decision_stale", "overlay_conflict"]}
+        m["sets"] = []
+        m["effective_rate_eligibility"] = False
+        self.match = enc(m)
+        self.doc["source_sha256"]["match.json"] = sha(self.match)
+        result = calculate(enc(self.doc), self.csv, self.manifest, self.match, candidate=True)
+        self.assertEqual(self.player(result, 91)["skills"]["serve"]["eligible_attempts"], 4)
+        self.assertIsNone(self.player(result, 91)["on_court"])
+        del m["sets"]
+        self.match = enc(m)
+        self.doc["source_sha256"]["match.json"] = sha(self.match)
+        with self.assertRaisesRegex(Invalid, "candidate requires"):
+            calculate(enc(self.doc), self.csv, self.manifest, self.match, candidate=True)
 
     def test_complete_serve_in_partial_rally(self):
         rally = self.doc["rallies"][0]
