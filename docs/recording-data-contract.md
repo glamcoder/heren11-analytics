@@ -79,6 +79,14 @@ For restricted datasets, the match-level sideout, breakpoint, late, close_late a
 
 A JSON array (empty [] permitted). Each item has exactly id (unique), category, finding, confidence (high/medium/low), evidence (nonempty array of {"set":3,"rally":12} references to actual logged absolute rallies), recommendation. Only team-level anonymized observations. Separate observation from recommendation; no causal claims without evidence. The report agent can look up timestamps, score states and visibility from match analytics. Do not use team-level outcome counts to claim individual performance.
 
+### Local video filenames and discovery
+
+Name new recordings `YYYYMMDD-Home Team Name-vs-Guest Team Name.mp4`, using the actual game date in Europe/Amsterdam and the official Nevobo home/guest team names (including squad number). For split recordings, suffix **every** part with `-part-1`, `-part-2`, etc. before `.mp4`; numbers are chronological, contiguous from 1, with no leading zero. Preserve spaces and punctuation; reserve `-vs-` and `-part-` as delimiters. Example: `20261211-Croonenburg HS 2-vs-Spaarnestad HS 11-part-1.mp4`. Do not use upload date or camera-side order.
+
+From the repo root, run `python3 scripts/discover_videos.py "recordings/video/20261211-Croonenburg HS 2-vs-Spaarnestad HS 11-part-1.mp4"` to find sibling parts, or `python3 scripts/discover_videos.py --match-id 2017564` to discover a match recursively in the ignored local archive. Optional `--directory` chooses another local archive and `--normalized` chooses the pinned normalized snapshot. The tool matches date, home and away names against official results/fixtures (only case, Unicode composition and whitespace normalized); it deduplicates matching IDs, rejects ambiguous identities and mixed/duplicate/missing parts, and sorts numerically. A named part does not prove that the final part exists; check recording coverage visually. A fixture candidate does not prove a played result. Verify the match and footage independently before analytics/publication; refresh official data if necessary.
+
+The tool is read-only and its path output is private. Do not commit filenames or local mappings. For new evidence use suggested IDs part1, part2, etc.; preserve already established video IDs and timestamps for existing evidence. Legacy filenames and non-MP4 sources remain supported by explicitly supplied files in confirmed order and independent match identity verification; do not silently fall back on ambiguous canonical names. Do not rename existing files or move them automatically. For a requested YouTube acquisition, retain the downloaded original and apply the convention to a verified local copy only if appropriate (never relabel a non-MP4 container as MP4).
+
 ## Local validation
 
 From repo root:
