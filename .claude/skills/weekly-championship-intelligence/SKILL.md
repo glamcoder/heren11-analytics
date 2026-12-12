@@ -3,7 +3,9 @@ name: weekly-championship-intelligence
 description: Author the weekly HS11 championship intelligence, coordinate recording-backed post-match reviews, and archive and deliver the verified report.
 ---
 
-# Weekly championship intelligence — v1.6
+# Weekly championship intelligence — v1.7
+
+Follow AGENTS.md and docs/agent-collaboration.md for budget-aware execution and incremental delivery. Use the existing pinned authoring bundle and approved match archives rather than re-reading video or redoing deterministic calculations. Checkpoint each completed analytical section or match review locally, including pinned inputs, evidence cutoff, completed sections and next action; restart from a compact checkpoint, not a long transcript. For manual scoped work use the existing working branch and early draft PR at the first public-safe increment; keep each finalized four-file archive atomic. Scheduled direct publication and remote archive candidate routes retain their existing contracts and authorizations; never push partial candidates to an auto-publishing archive/ branch.
 
 Read docs/report-language-policy.md and docs/hs11-rotation-reference.md at the pinned revision. Follow the team-specific rotation numbering and plain-language, equivalent English/Russian reporting requirements.
 

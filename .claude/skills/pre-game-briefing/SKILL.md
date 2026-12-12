@@ -3,7 +3,9 @@ name: pre-game-briefing
 description: Produce a complete evidence-backed HS11 tactical match preview for each upcoming fixture.
 ---
 
-# Pre-game briefing — v1.3
+# Pre-game briefing — v1.4
+
+Follow AGENTS.md and docs/agent-collaboration.md for budget-aware execution and incremental delivery. Reuse the parent weekly task's branch/checkpoints rather than opening a separate PR for a subsection. Read only relevant approved match evidence and deterministic outputs; do not reannotate video. Save completed briefing sections and a compact continuation note with pinned inputs and cutoff. Commit/push only as part of a complete approved archive or other coherent public-safe increment, preserving existing scheduled publication routes.
 
 Read docs/report-language-policy.md and docs/hs11-rotation-reference.md at the pinned revision. Use the team's rotation numbering and deliver equivalent English and Russian practical coaching advice.
 

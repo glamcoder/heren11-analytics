@@ -3,7 +3,9 @@ name: post-match-review
 description: Author a standalone recording-backed HS11 match review with tactical analysis, evidence and forward coaching priorities.
 ---
 
-# Post-match review — v1.6
+# Post-match review — v1.7
+
+Follow AGENTS.md and docs/agent-collaboration.md for budget-aware execution and incremental delivery. Reuse the parent match-analysis branch/PR if applicable; otherwise claim scoped work and start a clean branch with a draft PR at the first safe substantive increment. Consume approved deterministic evidence rather than reannotating video. Save compact private checkpoints as sections are completed; restart from those files and pinned inputs rather than replaying a long transcript. Push only complete approved public increments; keep each four-file archive atomic and preserve scheduled/remote publication contracts.
 
 Read docs/report-language-policy.md and docs/hs11-rotation-reference.md at the pinned revision. Apply plain-language bilingual reporting and team rotation conventions; no unsupported rotation/player attribution.
 
