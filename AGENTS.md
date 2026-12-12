@@ -44,6 +44,8 @@ python3 -m unittest discover -s scripts -p 'test_*.py'   # full regression suite
 python3 scripts/build_site.py                             # build _site/ from verified archives
 ```
 
+The **Pull request validation** GitHub Actions workflow runs the full deterministic suite on every PR update, including drafts. A successful run on the exact current PR head substitutes for identical local regression execution; see the collaboration protocol for remaining private evidence, privacy and review checks.
+
 ## Reporting work
 
 Claim an issue before starting. Use the mandatory budget-aware execution and incremental delivery rules in `docs/agent-collaboration.md`: clean scoped branch, early draft PR at first safe diff, frequent commits/pushes of public-safe increments, local private checkpoints and fresh-session resume. Hand off with the documented comment format. Report checks you ran and their actual results, not intentions. Escalate unresolved correctness, privacy or policy questions on the issue instead of deciding them silently.
