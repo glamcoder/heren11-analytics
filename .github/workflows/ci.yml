@@ -1,0 +1,41 @@
+name: Pull request validation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    name: Regression and archive checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify tested revision
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          echo "Tested PR head: $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Full regression suite
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      # Remote archive candidates intentionally lack finalized metadata. The
+      # existing trusted archive-validate workflow handles those candidates.
+      - name: Validate finalized archives
+        if: "!startsWith(github.head_ref, 'archive/')"
+        run: python3 scripts/finalize_archive.py --check --all
+      - name: Build website (no deployment)
+        if: "!startsWith(github.head_ref, 'archive/')"
+        run: python3 scripts/build_site.py
+      - name: Explain remote candidate checks
+        if: startsWith(github.head_ref, 'archive/')
+        run: echo "Finalization and candidate build checks belong to Validate archive candidate / Publish archive candidate." >> "$GITHUB_STEP_SUMMARY"
+      - name: Public privacy tripwire (no private denylist)
+        run: python3 scripts/check_public_privacy.py --rev HEAD
