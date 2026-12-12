@@ -238,8 +238,8 @@ def player_analysis(folder, metrics, evidence_dir, revision):
             raise FinalizeError("Current recording export differs from the player evidence source")
     players = calculate(actions.read_bytes(), rallies.read_bytes(), manifest.read_bytes(), source.read_bytes())
     rotations = build(rallies, anchors, source)
-    if not players["performance_allowed"] or any(s["conflicts"] for s in rotations["sets"].values()):
-        raise FinalizeError("Individual or rotation publication eligibility failed")
+    # Calculators already suppress ineligible rates and void conflicting rotation sets.
+    # One uncertain set or restricted sample must not block the rest of the report.
     return {"evidence_revision": revision, "evidence_directory": evidence_dir,
             "calculator_sha256": {name: digest(Path(__file__).with_name(name))
                                   for name in ("player_analytics.py", "rotation_pilot.py")},

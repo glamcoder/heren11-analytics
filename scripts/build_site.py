@@ -57,8 +57,11 @@ def verify_match(folder,meta):
         if (set(analysis) != {"players", "rotations", "calculator_sha256", "evidence_directory", "evidence_revision"}
                 or players["match_id"] != folder.name or rotations["match_id"] != folder.name
                 or players["season"] != folder.parent.name or players["team"] != TEAM
-                or players["performance_allowed"] is not True or rotations["eligibility"]["rates_allowed"] is not True
-                or not all(flags.get(k) is True for k in ("score_flow", "technical_observations", "season_rate_aggregation"))
+                or players.get("scope") != "private_scored_rally_observed_sample"
+                or flags.get("score_flow") is not True
+                or any(type(flags.get(k)) is not bool for k in ("technical_observations", "season_rate_aggregation"))
+                or players["performance_allowed"] is not (flags["technical_observations"] and flags["season_rate_aggregation"])
+                or rotations["eligibility"]["rates_allowed"] is not flags["season_rate_aggregation"]
                 or any(metrics["recording_sha256"].get(k) != players["source_sha256"][k]
                        for k in ("manifest.json", "rallies.csv"))
                 or rotations["inputs"]["rallies_sha256"] != players["source_sha256"]["rallies.csv"]

@@ -141,6 +141,28 @@ class PlayerArchiveTests(Base):
         with self.assertRaisesRegex(ValueError, "differs from the finalized digest"):
             fa.verify_match(self.folder, meta)
 
+    def test_restricted_player_extension_can_be_finalized(self):
+        src = self.video / "matches" / (self.mid + ".json")
+        match = json.loads(src.read_bytes())
+        match["analytical_eligibility"]["season_rate_aggregation"] = False
+        src.write_text(json.dumps(match))
+        actions = json.loads(self.actions.read_bytes())
+        actions["source_sha256"]["match.json"] = fa.digest(src)
+        self.actions.write_text(json.dumps(actions))
+        anchors_path = self.actions.with_name("anchors.json")
+        anchors = json.loads(anchors_path.read_bytes())
+        anchors["source_sha256"]["match.json"] = fa.digest(src)
+        anchors_path.write_text(json.dumps(anchors))
+        self.rev = self.commit()
+        self.metrics = {**match, "recording_sha256": match["source_sha256"], "source_revision": self.rev}
+        extension = self.get_extension()
+        self.assertFalse(extension["players"]["performance_allowed"])
+        self.assertFalse(extension["rotations"]["eligibility"]["rates_allowed"])
+        self.metrics["player_analysis"] = extension
+        self.put(self.folder, self.metrics, "restricted sample")
+        fa.finalize(self.folder, self.fields(evidence_cutoff="2099-09-02T10:00:00Z"))
+        self.assertEqual(fa.check(self.folder), "match")
+
     def test_stale_evidence_or_quarantine_blocks_preparation(self):
         with self.actions.open("a") as out:
             out.write(" ")
