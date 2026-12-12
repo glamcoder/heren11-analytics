@@ -45,6 +45,15 @@ class PilotTests(unittest.TestCase):
             (ROOT/"actions.json").read_bytes(), self.csv, self.manifest, self.match)
         self.assertEqual(output, json.loads((ROOT/"statistics.json").read_bytes()))
 
+    def test_complete_serve_in_partial_rally(self):
+        rally = self.doc["rallies"][0]
+        rally["review"] = "partial"
+        rally["coverage"]["attack"] = "partial"
+        result = self.run_calc()
+        self.assertEqual(self.player(result, 91)["skills"]["serve"]["eligible_attempts"], 4)
+        rally["review"] = "not_reviewed"
+        self.fail("coverage exceeds review")
+
     def test_all_skill_metrics(self):
         r = self.run_calc()
         def skin(p,s):

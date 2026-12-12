@@ -167,8 +167,10 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
         sets[key[0]][review_status] += 1
         require(isinstance(r["coverage"], dict) and set(r["coverage"]) == set(OUTCOMES)
                 and all(v in REVIEW for v in r["coverage"].values()), label + ": coverage")
-        require(all(REVIEW.index(v) <= REVIEW.index(review_status)
-                    for v in r["coverage"].values()), label + ": coverage exceeds review")
+        # A partial rally may have fully reviewed skills, such as its single serve.
+        if review_status == "not_reviewed":
+            require(all(v == "not_reviewed" for v in r["coverage"].values()),
+                    label + ": coverage exceeds review")
         require(isinstance(r["actions"], list), label + ": actions")
         on = r["on_court"]
         players = None

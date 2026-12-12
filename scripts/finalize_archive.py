@@ -1,6 +1,6 @@
 """Deterministic archive finalizer: writes and verifies metadata.json for a weekly report or match review.
 
-Standard library only. It never touches report.html, report.md or metrics.json.
+Standard library only. Preparing player analysis explicitly adds calculator results to match metrics.json.
 """
 import argparse
 import datetime as dt
@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from build_site import ARCHIVE_FILES, digest, verify_match, verify_week
+from build_site import ARCHIVE_FILES, digest, player_analysis_digest, verify_match, verify_week
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = {"week": ".claude/skills/weekly-championship-intelligence/SKILL.md",
@@ -23,19 +23,19 @@ ORDER = {
     "week": ["week", "edition", "source_revision", "knowledge_cutoff", "checked_at", "generated_at",
              "previous_revision", "approved_source_commit", "editorial_reason", "original_revision",
              "corrections", "authoring_skill", "authoring_skill_revision", "sha256", "qa"],
-    "match": ["match_id", "source_revision", "recording_sha256", "publication_scope", "generated_at",
+    "match": ["match_id", "source_revision", "recording_sha256", "publication_scope", "player_analysis_sha256", "generated_at",
               "edition", "evidence_cutoff", "authoring_skill", "authoring_skill_revision",
               "previous_report_revision", "editorial_reason", "corrections", "sha256"],
 }
 # Fields the tool computes; an author-supplied value must equal the computed one.
 RESERVED = {"week": {"week", "source_revision", "sha256"},
-            "match": {"match_id", "source_revision", "recording_sha256", "publication_scope", "sha256"}}
+            "match": {"match_id", "source_revision", "recording_sha256", "publication_scope", "player_analysis_sha256", "sha256"}}
 PREVIOUS = {"week": "previous_revision", "match": "previous_report_revision"}
 CUTOFF = {"week": "knowledge_cutoff", "match": "evidence_cutoff"}
 SHA1 = re.compile(r"[0-9a-f]{40}")
 
 
-class FinalizeError(Exception):
+class FinalizeError(ValueError):
     pass
 
 
@@ -193,8 +193,74 @@ def verify_recording_evidence(info, metrics, folder):
         analytics = json.loads(raw.stdout) if raw.returncode == 0 else None
     except ValueError:
         analytics = None
-    if analytics is None or {k: v for k, v in metrics.items() if k not in ("source_revision", "recording_sha256")} != analytics:
+    if analytics is None or {k: v for k, v in metrics.items() if k not in ("source_revision", "recording_sha256", "player_analysis")} != analytics:
         raise FinalizeError("metrics.json does not match data/analytics/video/matches/<id>.json at source_revision")
+
+
+def production_evidence_directory(season, match_id):
+    return f"recordings/player-evidence/{season}/{match_id}"
+
+
+def player_analysis(folder, metrics, evidence_dir, revision):
+    """Regenerate from reviewed, committed inputs using the existing calculators."""
+    from player_analytics import calculate
+    from recording_aggregate import usable_ids
+    from rotation_pilot import build
+
+    check_commit(revision, "evidence_revision")
+    top = folder.resolve().parents[2]
+    if not is_commit(top, revision):
+        raise FinalizeError("Player evidence requires an available git commit")
+    season, match_id = folder.parent.name, folder.name
+    pilot_directory = rf"recordings/pilots/{re.escape(season)}/{re.escape(match_id)}(?:/[A-Za-z0-9_-]+)?"
+    if evidence_dir != production_evidence_directory(season, match_id) and not (
+            isinstance(evidence_dir, str) and re.fullmatch(pilot_directory, evidence_dir)):
+        raise FinalizeError("Player evidence must be a tracked evidence directory for this match")
+    video = top / "data/analytics/video"
+    current = json.loads((video / "current.json").read_bytes())
+    if not isinstance(current, dict) or "quarantined_match_ids" not in current or match_id not in (usable_ids(video) or set()):
+        raise FinalizeError("Match reconciliation or quarantine status does not permit player publication")
+    export = top / "recordings/matches" / season / match_id
+    source = video / "matches" / f"{match_id}.json"
+    manifest, rallies = export / "manifest.json", export / "rallies.csv"
+    actions, anchors = (top / evidence_dir / name for name in ("player-actions.json", "anchors.json"))
+    for path in (source, manifest, rallies, actions, anchors):
+        blob = subprocess.run(["git", "cat-file", "blob", f"{revision}:{path.relative_to(top)}"],
+                              cwd=top, capture_output=True)
+        if blob.returncode or blob.stdout != path.read_bytes():
+            raise FinalizeError("Analytical inputs differ from the pinned evidence revision")
+    analytics = json.loads(source.read_bytes())
+    team = {k: v for k, v in metrics.items() if k not in ("source_revision", "recording_sha256", "player_analysis")}
+    if not _same(team, analytics) or metrics["recording_sha256"] != analytics["source_sha256"]:
+        raise FinalizeError("Archived team metrics differ from the player evidence source")
+    for filename, expected in analytics["source_sha256"].items():
+        if filename not in ("rallies.csv", "manifest.json", "observations.json") or digest(export / filename) != expected:
+            raise FinalizeError("Current recording export differs from the player evidence source")
+    players = calculate(actions.read_bytes(), rallies.read_bytes(), manifest.read_bytes(), source.read_bytes())
+    rotations = build(rallies, anchors, source)
+    if not players["performance_allowed"] or any(s["conflicts"] for s in rotations["sets"].values()):
+        raise FinalizeError("Individual or rotation publication eligibility failed")
+    return {"evidence_revision": revision, "evidence_directory": evidence_dir,
+            "calculator_sha256": {name: digest(Path(__file__).with_name(name))
+                                  for name in ("player_analytics.py", "rotation_pilot.py")},
+            "players": players, "rotations": rotations}
+
+
+def validate_player_analysis(folder, metrics, cutoff):
+    extension = metrics["player_analysis"]
+    if not isinstance(extension, dict):
+        raise FinalizeError("Invalid player analysis")
+    revision = extension.get("evidence_revision")
+    expected = player_analysis(folder, metrics, extension.get("evidence_directory"), revision)
+    if not _same(extension, expected):
+        raise FinalizeError("Player analysis differs from the deterministic calculator outputs")
+    try:
+        until = dt.datetime.fromisoformat(cutoff)
+        dates = [metrics["available_at"], git(["show", "-s", "--format=%cI", revision], folder)]
+        if any(dt.datetime.fromisoformat(value) > until for value in dates):
+            raise ValueError
+    except (ValueError, TypeError) as exc:
+        raise FinalizeError("Player analysis requires an offset-aware evidence cutoff after its sources") from exc
 
 
 def order(meta, kind):
@@ -267,10 +333,16 @@ def finalize(folder, fields, edition="original", repo=REPO):
     else:
         base = {"match_id": folder.name, "source_revision": metrics.get("source_revision"),
                 "recording_sha256": metrics.get("recording_sha256"), "publication_scope": "team_only"}
+    if kind == "match" and "player_analysis" in metrics:
+        base["publication_scope"] = "team_and_hs11_players"
+        cutoff = fields.get("evidence_cutoff") or (existing or {}).get("evidence_cutoff")
+        validate_player_analysis(folder, metrics, cutoff)
+        base["player_analysis_sha256"] = player_analysis_digest(metrics["player_analysis"])
+        verify_recording_evidence(info, metrics, folder)
     reserved = {**base, "sha256": computed}
     for key in RESERVED[kind] & fields.keys():
-        if fields[key] != reserved[key]:
-            raise FinalizeError(f"Supplied {key} disagrees with the archived files: {fields[key]!r} != {reserved[key]!r}")
+        if key not in reserved or fields[key] != reserved[key]:
+            raise FinalizeError(f"Supplied {key} disagrees with the archived files")
     if kind == "week" and metrics.get("knowledge_cutoff") and fields.get("knowledge_cutoff") not in (None, metrics["knowledge_cutoff"]):
         raise FinalizeError("Supplied knowledge_cutoff disagrees with the one embedded in metrics.json")
     if "original_revision" in fields and not fields["original_revision"]:
@@ -317,7 +389,14 @@ def finalize(folder, fields, edition="original", repo=REPO):
         recording_changed = kind == "match" and recording_fully_changed(prev_meta.get("recording_sha256"), metrics.get("recording_sha256"))
         if frozen != (folder / "metrics.json").read_bytes():
             if not (kind == "week" and strictly_additive(frozen, (folder / "metrics.json").read_bytes())):
-                if not recording_changed:
+                if kind == "match" and "player_analysis" in metrics:
+                    prior_team = _exact_json(frozen)
+                    new_team = _exact_json((folder / "metrics.json").read_bytes())
+                    prior_team.pop("player_analysis", None)
+                    del new_team["player_analysis"]
+                    if not recording_changed and not _same(prior_team, new_team):
+                        raise FinalizeError("A player revision may change only the reviewed player extension")
+                elif not recording_changed:
                     raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition (a weekly one may only add new top-level keys)")
                 verify_recording_evidence(info, metrics, folder)
     meta["sha256"] = computed
@@ -371,6 +450,9 @@ def archive_folders(root):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("folder", nargs="?", help="reports/<season>/<YYYY-Www> or match-reviews/<season>/<match_id>")
+    ap.add_argument("--prepare-player-analysis", metavar="TRACKED_EVIDENCE_DIRECTORY",
+                    help="write the verified player and rotation calculator outputs into this match's metrics.json")
+    ap.add_argument("--evidence-revision", help="full commit of reviewed action and rotation inputs")
     ap.add_argument("--check", action="store_true", help="verify only; write nothing")
     ap.add_argument("--all", action="store_true", help="with --check, verify every archive under --root")
     ap.add_argument("--root", default=str(REPO), help="repository root for --all (default: this repository)")
@@ -390,6 +472,17 @@ def main(argv=None):
     ap.add_argument("--qa", help="QA record as a JSON object")
     args = ap.parse_args(argv)
     try:
+        if args.prepare_player_analysis or args.evidence_revision:
+            if not (args.prepare_player_analysis and args.evidence_revision and args.folder) or args.check or args.all:
+                raise FinalizeError("Preparing player analysis requires a folder, evidence directory and revision")
+            folder = Path(args.folder)
+            if kind_of(folder) != "match":
+                raise FinalizeError("Player analysis belongs in a match review")
+            path = folder / "metrics.json"
+            metrics = json.loads(path.read_text(encoding="utf-8"))
+            metrics["player_analysis"] = player_analysis(folder, metrics, args.prepare_player_analysis, args.evidence_revision)
+            write_atomic(path, serialize(metrics))
+            return 0
         if args.all:
             if not args.check:
                 raise FinalizeError("--all requires --check")

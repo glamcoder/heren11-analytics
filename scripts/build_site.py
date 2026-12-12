@@ -33,6 +33,10 @@ def verify_week(folder,meta):
         raise ValueError(f"Cutoff mismatch: {folder}")
     return metrics
 
+def player_analysis_digest(extension):
+    raw = json.dumps(extension, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
 def verify_match(folder,meta):
     """Enforce the match-review archive invariants; return the parsed metrics.json."""
     metrics=json.loads((folder/"metrics.json").read_text())
@@ -40,7 +44,29 @@ def verify_match(folder,meta):
         raise ValueError(f"Match identity mismatch: {folder}")
     if metrics["source_revision"]!=meta["source_revision"] or metrics["recording_sha256"]!=meta["recording_sha256"]:
         raise ValueError(f"Match source mismatch: {folder}")
-    if meta.get("publication_scope")!="team_only":
+    scope = "team_only"
+    if "player_analysis" in metrics:
+        scope = "team_and_hs11_players"
+        # Finalization reproduces these exact outputs. An archived edition must
+        # remain readable after a calculator or the current recording changes.
+        analysis = metrics["player_analysis"]
+        if meta.get("player_analysis_sha256") != player_analysis_digest(analysis):
+            raise ValueError(f"Player analysis differs from the finalized digest: {folder}")
+        players, rotations = analysis["players"], analysis["rotations"]
+        flags = metrics["analytical_eligibility"]
+        if (set(analysis) != {"players", "rotations", "calculator_sha256", "evidence_directory", "evidence_revision"}
+                or players["match_id"] != folder.name or rotations["match_id"] != folder.name
+                or players["season"] != folder.parent.name or players["team"] != TEAM
+                or players["performance_allowed"] is not True or rotations["eligibility"]["rates_allowed"] is not True
+                or not all(flags.get(k) is True for k in ("score_flow", "technical_observations", "season_rate_aggregation"))
+                or any(metrics["recording_sha256"].get(k) != players["source_sha256"][k]
+                       for k in ("manifest.json", "rallies.csv"))
+                or rotations["inputs"]["rallies_sha256"] != players["source_sha256"]["rallies.csv"]
+                or rotations["inputs"]["match_json_sha256"] != players["source_sha256"]["match.json"]):
+            raise ValueError(f"Mismatch in finalized player evidence identity or eligibility: {folder}")
+    elif "player_analysis_sha256" in meta:
+        raise ValueError(f"Unexpected player analysis digest for team-only archive: {folder}")
+    if meta.get("publication_scope") != scope:
         raise ValueError(f"Unsupported publication scope: {folder}")
     verify_hashes(folder,meta,"match ")
     dt.date.fromisoformat(metrics["match_date"])
