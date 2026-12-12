@@ -8,20 +8,31 @@
   },
   "publication_scope": "team_and_hs11_players",
   "player_analysis_sha256": "2a2f7bf9ae206ddb5b6b05a5d9aa3da9bddbf5ade23b61d93b9bdf098a0be107",
-  "generated_at": "2026-12-11T23:24:30Z",
+  "generated_at": "2026-12-12T08:58:45Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-11T22:50:56Z",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "e720f7d45fe387802ea2b65ca45e12092d6c1698",
-  "previous_report_revision": "13c3ee8447ac04186b9dbc56b286f5c34980146d",
-  "editorial_reason": "Add reviewed single-match HS11 player and rotation statistics and bilingual coaching sections.",
+  "authoring_skill_revision": "27f7aef1ae85c39990debe16b8a7fdc39bd072b5",
+  "previous_report_revision": "27f7aef1ae85c39990debe16b8a7fdc39bd072b5",
+  "editorial_reason": "Issue #58 presentation upgrade: responsive navigation, tables and charts using the merged report kit. Historical metrics, evidence cutoff and conclusions are preserved.",
   "qa": {
-    "evidence": "Independent scoped visual review at 69f806a. Public-only consumer recovered both calculator samples.",
-    "browser": "Local built page checked in Chrome at 360, 430 and 1280 CSS pixels."
+    "browser": "Chrome 158 against the local Pages presentation at 1280, 360, 390, 402 and 430 CSS px.",
+    "viewports_css_px": [
+      1280,
+      360,
+      390,
+      402,
+      430
+    ],
+    "checked": [
+      "Section anchors, visible focus, scrollable evidence tables, chart scrubber and no horizontal document overflow.",
+      "EN/RU switching, ten player links, and static details and rally data without JavaScript."
+    ],
+    "evidence": "Independent scoped visual review at 69f806a. Public-only consumer recovered both calculator samples."
   },
   "sha256": {
-    "report.html": "b374390956a63be237cf83ab055a6dcac689276fb398340e9c3216cb7b103276",
-    "report.md": "228bde3bc96f67ca998c4e41fe49e337773083f45ad9946d448eab3925963f6d",
+    "report.html": "75f9a8b62f021573683263f9c5ea4ffdb5a961908eff073a9442c9b097ba3296",
+    "report.md": "1d8b470f45d0e2e40f13fdbd81066e5ab56c1f46f10d2f01c1f06f9a6cfa4c8f",
     "metrics.json": "7dbe2111e4e8fc3a28ec1f293dd9eab69a316ac78249f402b8453a5b96d678d4"
   }
 }
