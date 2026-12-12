@@ -46,4 +46,4 @@ python3 scripts/build_site.py                             # build _site/ from ve
 
 ## Reporting work
 
-Claim an issue before starting and hand off with the comment format in `docs/agent-collaboration.md`. Report checks you ran and their actual results, not intentions. Escalate unresolved correctness, privacy or policy questions on the issue instead of deciding them silently.
+Claim an issue before starting. Use the mandatory budget-aware execution and incremental delivery rules in `docs/agent-collaboration.md`: clean scoped branch, early draft PR at first safe diff, frequent commits/pushes of public-safe increments, local private checkpoints and fresh-session resume. Hand off with the documented comment format. Report checks you ran and their actual results, not intentions. Escalate unresolved correctness, privacy or policy questions on the issue instead of deciding them silently.
