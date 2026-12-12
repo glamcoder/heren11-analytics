@@ -101,6 +101,13 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
             and all(isinstance(s, list) and len(s) == 2
                     and all(integer(x, 0, 999) for x in s) for s in scores),
             "official set scores")
+    chronology = manifest.get("observed_chronology")
+    if chronology is not None:
+        scores = chronology["set_scores"]
+        require(scores == match.get("observed_set_scores") == match["inputs"].get("observed_set_scores"),
+                "observed chronology mismatch")
+    else:
+        require("observed_set_scores" not in match, "observed chronology mismatch")
     expected = sum(map(sum, scores))
     require(expected == match["expected_rallies"], "official rally total")
     videos = {}

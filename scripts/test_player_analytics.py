@@ -45,6 +45,28 @@ class PilotTests(unittest.TestCase):
             (ROOT/"actions.json").read_bytes(), self.csv, self.manifest, self.match)
         self.assertEqual(output, json.loads((ROOT/"statistics.json").read_bytes()))
 
+    def test_reviewed_chronology_uses_observed_denominators(self):
+        manifest = json.loads(self.manifest)
+        match = json.loads(self.match)
+        scores = [[25,3],[25,0],[25,0]]
+        manifest["observed_chronology"] = {"set_scores":scores,"overlay_sha256":None,
+            "rallies_sha256":sha(self.csv),"reason":"Reviewed chronological scores"}
+        self.manifest = enc(manifest)
+        match["source_sha256"]["manifest.json"] = sha(self.manifest)
+        match["observed_set_scores"] = scores
+        match["inputs"]["observed_set_scores"] = scores
+        match["expected_rallies"] = 78
+        self.match = enc(match)
+        self.doc["source_sha256"].update({"manifest.json":sha(self.manifest),"match.json":sha(self.match)})
+        result = self.run_calc()
+        self.assertEqual(result["coverage"]["official_rallies"],78)
+        self.assertEqual(result["sets"][0]["official_rallies"],28)
+        self.assertEqual(self.player(result,91)["skills"]["serve"]["eligible_attempts"],4)
+        match["inputs"]["observed_set_scores"] = [[25,4],[25,0],[25,0]]
+        self.match = enc(match)
+        self.doc["source_sha256"]["match.json"] = sha(self.match)
+        self.fail("observed chronology mismatch")
+
     def test_complete_serve_in_partial_rally(self):
         rally = self.doc["rallies"][0]
         rally["review"] = "partial"

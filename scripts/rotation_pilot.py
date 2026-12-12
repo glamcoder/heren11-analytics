@@ -318,6 +318,13 @@ def build(rallies_path, anchors_path, match_path):
     require(isinstance(official_scores, list) and official_scores and
             all(isinstance(x, list) and len(x) == 2 and all(type(n) is int and n >= 0 for n in x)
                 for x in official_scores), "official scores missing")
+    if "observed_set_scores" in match:
+        scores = match["observed_set_scores"]
+        require(scores == match["inputs"].get("observed_set_scores") and
+                isinstance(scores, list) and len(scores) == len(official_scores) and
+                all(isinstance(x, list) and len(x) == 2 and all(type(n) is int and n >= 0 for n in x)
+                    for x in scores), "observed chronology mismatch")
+        official_scores = scores
     official_total = sum(map(sum, official_scores))
     require(official_total == match.get("expected_rallies") and
             sum(map(len, rallies_by_set.values())) == match.get("logged_rallies"), "source rally counts mismatch")

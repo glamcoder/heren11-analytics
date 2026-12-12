@@ -45,6 +45,76 @@ class RecordingTests(unittest.TestCase):
         self.meta["sha256"]={n:hashlib.sha256((self.folder/n).read_bytes()).hexdigest() for n in ("rallies.csv","observations.json")}
         (self.folder/"manifest.json").write_text(json.dumps(self.meta))
     def check(self): return validate_match(self.folder,self.data,self.root/"overlay",public=True)
+    def test_reviewed_chronology_keeps_official_scores_and_service_continuity(self):
+        self.upgrade()
+        self.meta["schema_version"]="1.2"
+        self.meta["analytical_eligibility"]={"score_flow":True,"season_rate_aggregation":True,
+            "technical_observations":False,"reason":"Synthetic reviewed chronology"}
+        self.rehash()
+        # Same official outcome; first two sets transposed, one extra opponent point.
+        scores = [[25,17],[26,24],[17,25],[25,23]]
+        self.meta["observed_chronology"] = {"set_scores":scores,"overlay_sha256":None,
+            "rallies_sha256":self.meta["sha256"]["rallies.csv"],"reason":"Reviewed video chronology"}
+        self.rows[1]["video_id"] = "part2"  # camera moved after first point, not a new set
+        self.save_v11()
+        self.meta["observed_chronology"]["rallies_sha256"] = self.meta["sha256"]["rallies.csv"]
+        self.rehash()
+        r = self.check()
+        self.assertEqual(r["official_set_scores"], [[26,24],[25,16],[17,25],[25,23]])
+        self.assertEqual(r["observed_set_scores"],scores)
+        self.assertEqual(r["expected_rallies"],182)
+        self.assertEqual(r["sets"][0]["official_score"],[26,24])
+        self.assertEqual(r["sets"][0]["observed_score"],[25,17])
+        self.assertEqual([x["serving"] for x in r["sets"][0]["score_timeline"]],["them","us"])
+        self.assertEqual(r["sets"][0]["missing_rallies"],40)
+        self.assertTrue(r["analytical_eligibility"]["season_rate_aggregation"])
+        self.meta["observed_chronology"]["rallies_sha256"] = "0"*64
+        self.rehash()
+        with self.assertRaisesRegex(ValueError,"source changed"): self.check()
+
+    def test_chronology_linked_overlay_conflict_and_stale_review(self):
+        self.upgrade()
+        self.meta["schema_version"]="1.2"
+        self.meta["analytical_eligibility"]={"score_flow":True,"season_rate_aggregation":True,
+            "technical_observations":False,"reason":"Synthetic reviewed chronology"}
+        self.rehash()
+        scores = [[25,17],[26,24],[17,25],[25,23]]
+        overlay = self.root/"overlay"
+        overlay.mkdir()
+        path = overlay/"game-99.json"
+        game = {"id":99,"home":{"name":"vv Jonas HS 4"},"guest":{"name":"Spaarnestad HS 11"},
+                "start":"2026-11-20T21:15:00+01:00",
+                "sets":[{"score":x[::-1]} for x in scores]}
+        path.write_text(json.dumps(game))
+        self.meta["overlay_game_id"] = 99
+        self.meta["observed_chronology"] = {"set_scores":scores,
+            "overlay_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
+            "rallies_sha256":self.meta["sha256"]["rallies.csv"],"reason":"Reviewed video chronology"}
+        self.rehash()
+        result = self.check()
+        self.assertEqual(result["overlay_status"],"score_conflict")
+        self.assertEqual(result["inputs"]["chronology_review"]["decision"],"observed_chronology")
+        self.assertTrue(result["analytical_eligibility"]["season_rate_aggregation"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            status = build(self.root/"matches",self.root/"out",self.data,overlay)
+        self.assertEqual(status["status"],"ok")
+        path.write_text(json.dumps(game)+"\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            status = build(self.root/"matches",self.root/"out",self.data,overlay)
+        self.assertIn("2017651:decision_stale",status["blocking"])
+        self.assertTrue((self.root/"out"/"quarantine"/"2017651.json").exists())
+
+    def test_chronology_cannot_change_match_winner(self):
+        self.upgrade()
+        self.meta["schema_version"]="1.2"
+        self.meta["analytical_eligibility"]={"score_flow":True,"season_rate_aggregation":True,
+            "technical_observations":False,"reason":"Synthetic reviewed chronology"}
+        self.rehash()
+        self.meta["observed_chronology"] = {"set_scores":[[24,26],[25,16],[17,25],[25,23]],
+            "overlay_sha256":None,"rallies_sha256":self.meta["sha256"]["rallies.csv"],"reason":"Test"}
+        self.rehash()
+        with self.assertRaisesRegex(ValueError,"winner/count"): self.check()
+
     def test_partial_deuce_and_late(self):
         r=self.check()
         self.assertEqual(r["official_result"],[3,1])

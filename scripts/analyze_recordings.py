@@ -37,6 +37,7 @@ TZ = ZoneInfo("Europe/Amsterdam")
 
 DECISION_KEYS = {"kind", "overlay_sha256", "rallies_sha256", "official_set_scores", "decision", "reason"}
 DECISIONS = {"restrict_rates", "retain_eligibility"}
+CHRONOLOGY_KEYS = {"set_scores", "overlay_sha256", "rallies_sha256", "reason"}
 HEX64 = re.compile(r"[0-9a-f]{64}")
 
 class ExportError(ValueError):
@@ -135,6 +136,30 @@ def validate_decisions(meta):
         seen.add(d["overlay_sha256"])
     return decisions
 
+def chronological_scores(meta, official, overlay_hash):
+    """Use a separately reviewed video chronology, never an automatic overlay override."""
+    if "observed_chronology" not in meta:
+        return official
+    d = meta["observed_chronology"]
+    require(isinstance(d, dict) and set(d) == CHRONOLOGY_KEYS, "Invalid observed chronology fields")
+    scores = d["set_scores"]
+    require(valid_scores(scores) and len(scores) == len(official), "Invalid chronological set scores")
+    require(scores != official, "Redundant observed chronology")
+    require([sum(u > t for u, t in scores), sum(u < t for u, t in scores)] ==
+            [sum(u > t for u, t in official), sum(u < t for u, t in official)],
+            "Chronological match winner/count differs from official result")
+    require(all(max(u,t) >= (15 if i == 5 else 25) and abs(u-t) >= 2 and
+                (max(u,t) == (15 if i == 5 else 25) or abs(u-t) == 2)
+                for i,(u,t) in enumerate(scores,1)), "Invalid chronological final score")
+    require(isinstance(d["reason"], str) and 0 < len(d["reason"].strip()) <= 500,
+            "Observed chronology requires a concise review reason")
+    require(valid_hex(d["rallies_sha256"]) and
+            (d["overlay_sha256"] is None or valid_hex(d["overlay_sha256"])),
+            "Invalid observed chronology hash")
+    if d["rallies_sha256"] != meta["sha256"]["rallies.csv"] or d["overlay_sha256"] != overlay_hash:
+        raise ReconcileError("decision_stale", "Observed chronology source changed; pending review")
+    return scores
+
 def finite_time(s):
     if s == "":
         return None
@@ -151,6 +176,7 @@ def _validate(folder, data, overlay_dir, public=False):
     meta = json.loads(manifest_bytes.decode("utf-8"))
     source_version = meta["schema_version"]
     require(source_version in SUPPORTED_VERSIONS, "Unsupported schema version")
+    require("observed_chronology" not in meta or source_version == "1.2", "Observed chronology requires schema 1.2")
     review_notes = meta.get("review_notes", {})
     require(isinstance(review_notes, dict), "Invalid review notes")
     mid = meta["nevobo_match_id"]
@@ -177,7 +203,6 @@ def _validate(folder, data, overlay_dir, public=False):
     require(meta["team"] == TEAM and meta["opponent"] == m["away" if home else "home"], "Team identity mismatch")
     if meta["official_set_scores"] != official:
         raise ReconcileError("official_changed", "Manifest scores differ from Nevobo")
-    expected = sum(sum(s) for s in official)
     require(set(meta["sha256"]) == {"rallies.csv", "observations.json"}, "Required source hashes missing")
     blobs = {name: (folder/name).read_bytes() for name in meta["sha256"]}
     for name, sha in meta["sha256"].items():
@@ -216,6 +241,11 @@ def _validate(folder, data, overlay_dir, public=False):
             warnings.append("Overlay set scores disagree; official Nevobo scores retained")
         if any(s.get("events") for s in g["sets"]):
             warnings.append("Overlay events exist; v1 does not merge them into video timelines")
+    scores = chronological_scores(meta, official, overlay_hash)
+    chronology = scores != official
+    expected = sum(map(sum, scores))
+    if chronology:
+        warnings.append("Reviewed chronological video scores differ from official Nevobo scores; official league result unchanged")
     rows = []
     with io.StringIO(blobs["rallies.csv"].decode("utf-8"), newline="") as f:
         reader = csv.DictReader(f, strict=True)
@@ -224,14 +254,14 @@ def _validate(folder, data, overlay_dir, public=False):
         for r in reader:
             require(None not in r and all(v is not None for v in r.values()), f"Malformed CSV row {reader.line_num}")
             s, n = int(r["set"]), int(r["rally"])
-            require(1 <= s <= len(official) and 1 <= n <= sum(official[s-1]), "Invalid rally identity")
+            require(1 <= s <= len(scores) and 1 <= n <= sum(scores[s-1]), "Invalid rally identity")
             require((s,n) not in seen, "Duplicate rally")
             seen.add((s,n))
             u,t,v,w = (int(r[k]) for k in ("score_us_before","score_them_before","score_us_after","score_them_after"))
             require(min(u,t,v,w) >= 0 and u+t == n-1 and v+w == n, "Score/absolute rally index mismatch")
             winner = r["winner"]
             require(winner in SIDES and (v-u,w-t) == ((1,0) if winner == "us" else (0,1)), "Invalid score transition")
-            require(v <= official[s-1][0] and w <= official[s-1][1], "Score exceeds official final score")
+            require(v <= scores[s-1][0] and w <= scores[s-1][1], "Score exceeds analytical final score")
             target = 15 if s == 5 else 25
             require(not (max(u,t) >= target and abs(u-t) >= 2), "Rally follows terminal set score")
             require(r["score_confidence"] in {"high","medium"}, "Uncertain score; retain locally, not in finalized log")
@@ -299,7 +329,12 @@ def _validate(folder, data, overlay_dir, public=False):
         # The overlay changed since a decision was reviewed: a human must update or remove it.
         reasons.append("decision_stale")
         warnings.append("Reconciliation decision refers to an overlay snapshot that has changed; pending review")
-    if conflict:
+    if chronology:
+        # A chronological exception covers the exact linked overlay snapshot, even
+        # where video also differs from that overlay. It never changes eligibility.
+        decision_applied = {"decision": "observed_chronology", "overlay_sha256": overlay_hash,
+                            "reason_sha256": hashlib.sha256(meta["observed_chronology"]["reason"].strip().encode("utf-8")).hexdigest()}
+    elif conflict:
         if not eligibility["season_rate_aggregation"]:
             # The manifest already restricts rates, so the conflict is covered.
             eligibility["reason"] += "; unresolved overlay/official set-score conflict"
@@ -336,7 +371,7 @@ def _validate(folder, data, overlay_dir, public=False):
             require(set(ev)=={"set","rally"}, "Evidence must reference rally identity only")
             require((ev["set"],ev["rally"]) in by_key, "Observation points to missing rally")
     sets=[]
-    for s, final in enumerate(official,1):
+    for s, final in enumerate(scores,1):
         rs=[r for r in rows if r["set"]==s]
         gap_ranges=[]; missing=0; last=0; prev=None; run=0; longest=Counter()
         so=Counter(); bp=Counter(); late=Counter(); close=Counter(); outcomes=Counter(); conf=Counter()
@@ -392,7 +427,7 @@ def _validate(folder, data, overlay_dir, public=False):
         require(missing+len(rs)==sum(final), "Coverage arithmetic mismatch")
         if rs and last==sum(final): require(rs[-1]["after"]==final, "Final score mismatch")
         def counter_rate(c): return rate(c["us"],sum(c.values()))
-        sets.append({"set":s,"official_score":final,"logged_rallies":len(rs),"missing_rallies":missing,
+        sets.append({"set":s,"official_score":official[s-1],"logged_rallies":len(rs),"missing_rallies":missing,
                      "gaps":gap_ranges,"sideout":counter_rate(so),"breakpoint":counter_rate(bp),
                      "late":counter_rate(late),"close_late":counter_rate(close),"next_sideout_after_lost_serve":counter_rate(stop_run),
                      "longest_observed_runs":{"us":longest["us"],"them":longest["them"]},
@@ -409,6 +444,9 @@ def _validate(folder, data, overlay_dir, public=False):
                                         "timing_confidence":r["timing_confidence"],"visibility":r["visibility"],
                                         "review_status":r["review_status"],"t_score_change":r["score_change"],
                                         "phase":r["phase"],"phase_confidence":r["phase_confidence"]} for r in rs]})
+    if chronology:
+        for entry, score in zip(sets, scores):
+            entry["observed_score"] = score
     result={"schema_version":VERSION,"source_schema_version":source_version,"match_id":mid,
             "analytical_eligibility":eligibility,"eligibility_source":eligibility_source,"rate_scope":rate_scope,"season":meta["season"],"match_date":meta["match_date"],
             "available_at":meta["available_at"],"opponent":meta["opponent"],"home":home,
@@ -429,6 +467,10 @@ def _validate(folder, data, overlay_dir, public=False):
             "sets":sets,"observations":observations,"warnings":warnings,
             "inputs":{"official_set_scores":official,"official_record_sha256":record_sha(m),"overlay_sha256":overlay_hash,"overlay_notes":overlay_notes},
             "source_sha256":dict(meta["sha256"], **{"manifest.json":hashlib.sha256(manifest_bytes).hexdigest()})}
+    if chronology:
+        result["observed_set_scores"] = scores
+        result["inputs"]["observed_set_scores"] = scores
+        result["inputs"]["chronology_review"] = decision_applied
     summary = summarize([result])
     result.update(summary)
     if not eligibility["season_rate_aggregation"]:
@@ -575,6 +617,8 @@ def build(root, out, data, overlay):
                 # Report the inputs the verified output was actually computed from.
                 rec["overlay_sha256"]=result["inputs"]["overlay_sha256"]
                 rec["official_record_sha256"]=result["inputs"]["official_record_sha256"]
+                if "observed_set_scores" in result:
+                    rec["observed_set_scores"] = result["observed_set_scores"]
         except ReconcileError as ex:
             rec.update(state="pending_review",reasons=[ex.code])
         except ExportError as ex:
