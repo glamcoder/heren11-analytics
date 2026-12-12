@@ -8,10 +8,9 @@ Methods taking HTML strings (``Doc.p``, ``Doc.table`` cells, ...) trust their
 input: pass untrusted text through ``esc()`` first.
 """
 import html as H
-import json
 import re
 
-from .i18n import I18N_CSS, I18N_JS, MARKER, bi, block as i18n_block, i18n_attrs, toggle_html, project
+from .i18n import i18n_text, I18N_CSS, I18N_JS, MARKER, bi, block as i18n_block, i18n_attrs, toggle_html, project
 
 # Validated colour pair for the two sides of a chart, plus an ordinal ramp for rally phases.
 HOME_COLOR, AWAY_COLOR = "#2a64a8", "#c8692c"
@@ -24,7 +23,7 @@ PHASE_LABEL = {"serve": "Serve", "reception": "Reception", "first_attack": "Firs
 CSS = r"""
 :root{--navy:#17304d;--ink:#17283d;--muted:#56677c;--blue:#2a64a8;--blue-2:#5f8fca;--sky:#e9f1fb;--cream:#faf6ee;--sand:#f1e8d8;--line:#dfe6ee;--amber:#c8692c;--amber-bg:#fbefe4;--green:#187653;--green-bg:#e2f2ea;--red:#b43e48;--red-bg:#f9e3e5}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"DejaVu Sans",sans-serif;overflow-wrap:break-word}
 .wrap{max-width:1040px;margin:0 auto;padding:20px clamp(14px,3.2vw,34px) 48px}
 a{color:#1f5797;text-underline-offset:2px}
@@ -43,8 +42,14 @@ p{margin:0 0 12px}
 .hero .sets span.w{background:#2f6fb5}
 .hero .lede{font-size:clamp(18px,2.4vw,21px);line-height:1.5;max-width:60ch;color:#fff}
 .edition{display:inline-block;background:var(--sand);color:#5b4527;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin:0 0 6px}
-.toc{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 8px;scrollbar-width:thin}
-.toc a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--navy);font-weight:650;font-size:15px}
+.toc,.player-nav{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 10px;margin:0 0 8px;scrollbar-width:thin}
+.toc a,.player-nav a{max-width:100%;display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--navy);font-weight:650;font-size:15px}
+.toc a[aria-current="location"],.player-nav a[aria-current="location"]{background:var(--navy);color:#fff}
+.skip-link{position:absolute;top:8px;left:14px;z-index:10;background:#fff;padding:8px 12px}
+.skip-link:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+[id]{scroll-margin-top:64px}
+.player-card{margin:10px 0}
+.player-card:target{border-color:var(--blue)}
 section.part{padding:30px 0 8px;border-top:1px solid var(--line);margin-top:22px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0 18px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
@@ -67,12 +72,19 @@ figcaption{font-size:14.5px;color:var(--muted);line-height:1.45;margin-top:6px}
 figure .ftitle{font-weight:750;font-size:16px;color:var(--navy);margin:0 0 2px}
 figure .fsub{font-size:14px;color:var(--muted);margin:0 0 8px}
 svg{display:block;width:100%;height:auto;max-width:100%}
+.flow-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.flow-overview-panel{background:#f7f9fb;border-radius:10px;padding:8px;min-width:0}
+.flow-overview-panel a{display:inline-flex;align-items:center;min-height:44px}
+.flow-overview-panel svg{max-width:360px;margin:auto}
+.flow-overview-panel p{font-size:14px;margin:0}
+.scroll-hint,.table-caption{font-size:14px;color:var(--muted);margin:0 0 4px}
+.scroll-hint{margin-bottom:6px}
 .flow-svg text{font-family:inherit}.chartscroll{overflow-x:auto;overscroll-behavior-inline:contain}.chartscroll .flow-svg{min-width:680px}@media (max-width:640px){.chartscroll{margin:0 -6px;padding-bottom:6px}}
 .scrub{display:flex;align-items:center;gap:10px;margin-top:6px}
 .scrub input{flex:1;min-width:0;min-height:44px;accent-color:var(--blue)}
 .scrub button{min-width:44px;min-height:44px;border:1px solid #b7c5d4;border-radius:10px;background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
 .readout{font-size:15px;background:var(--sky);border-radius:10px;padding:8px 12px;margin-top:6px;font-variant-numeric:tabular-nums;min-height:44px}
-.no-js .scrub,.no-js .readout{display:none}
+.no-js .scrub,.no-js .readout,.empty-flow .scrub,.empty-flow .readout{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin:4px 0 6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .bars{display:grid;gap:8px;margin:6px 0}
@@ -97,10 +109,17 @@ svg{display:block;width:100%;height:auto;max-width:100%}
 .tscroll{overflow-x:auto;margin:10px 0 18px;border:1px solid var(--line);border-radius:12px;background:#fff}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 .tscroll table{min-width:560px}.tscroll.fit table{min-width:0}
+.tscroll.sticky-column th:first-child{position:sticky;left:0;background:#f7f9fb;box-shadow:1px 0 var(--line)}
+.tscroll.sticky-column .ours th:first-child{background:var(--sky)}
+.table-caption+.tscroll,.scroll-hint+.tscroll{margin-top:0}
+tbody th[scope="row"]{color:inherit;background:#fff;letter-spacing:normal;font-size:inherit}
+.brow.signed .bt{background:linear-gradient(to right,#edf1f5 49.5%,#56677c 49.5% 50.5%,#edf1f5 50.5%)}
+.brow.signed .bf.negative{background:var(--amber)}
+
 caption{caption-side:bottom;text-align:left;font-size:13.5px;color:var(--muted);padding:8px 12px}
 th{text-align:left;font-size:13px;letter-spacing:.03em;color:var(--muted);font-weight:750;padding:10px 12px;border-bottom:1px solid #cdd7e2;background:#f7f9fb}
 td{padding:9px 12px;border-bottom:1px solid #edf1f5;vertical-align:top}
-tr.ours td{background:var(--sky);font-weight:700}
+tr.ours td,tr.ours th{background:var(--sky);font-weight:700}
 .pill{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;font-size:12.5px;font-weight:800;margin:1px}
 .pill.w{background:var(--green-bg);color:var(--green)}.pill.l{background:var(--red-bg);color:var(--red)}
 .up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}
@@ -112,23 +131,48 @@ details[open]{padding-bottom:12px}
 .evid{font-size:14px;color:var(--muted)}
 .prov{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
 .prov a{overflow-wrap:anywhere}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,.tscroll:focus-visible{outline:3px solid #2f6fb5;outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #2f6fb5;outline-offset:3px}
 @media (max-width:640px){body{font-size:17px}.wrap{padding:12px 14px 40px}.hero{border-radius:16px}.brow{grid-template-columns:minmax(78px,108px) 1fr auto;gap:8px}.bullet{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px}.kpi .value{font-size:26px}section.part{padding-top:24px}}
-@media (max-width:360px){.kpis{grid-template-columns:1fr}}
+@media (max-width:640px){
+ .flow-overview{grid-template-columns:1fr;gap:8px}
+ .hs11-web-nav:first-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px 14px 0}
+ .hs11-web-nav:first-child a{justify-content:center;text-align:center;padding:4px 5px;font-size:13px;line-height:1.2}
+ h1{font-size:clamp(27px,6.8vw,33px)}
+ .hero{padding:16px;margin-bottom:12px}
+ .hero .lede{font-size:17px;margin-bottom:0}
+ .hero .sets{gap:4px}
+ .hero .sets span{padding:3px 7px;font-size:14px}
+ th,td{padding:5px 6px}
+ .tscroll.fit table{font-size:14px}
+ .tscroll.fit th{letter-spacing:normal}
+ .brow{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+ .brow .bt{grid-row:2;grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.toc,.scrub,.readout,.noprint{display:none!important}body{background:#fff}}
 """
 
 JS = r"""
 (()=>{document.documentElement.classList.remove('no-js');
+for(const nav of document.querySelectorAll('.toc,.player-nav')){
+ const mark=()=>{for(const link of nav.querySelectorAll('a[href^="#"]')){
+  if(link.hash===location.hash)link.setAttribute('aria-current','location');
+  else link.removeAttribute('aria-current');
+ }};
+ mark();window.addEventListener('hashchange',mark);
+}
 for(const fig of document.querySelectorAll('figure[data-flow]')){
  const d=JSON.parse(fig.querySelector('script[type="application/json"]').textContent);
- const svg=fig.querySelector('svg'),dot=svg.querySelector('.cursor'),vline=svg.querySelector('.vline'),out=fig.querySelector('.readout'),inp=fig.querySelector('input[type=range]');
+ if(!d.r.length)continue;
+ const svg=fig.querySelector('.flow-svg'),dot=svg.querySelector('.cursor'),vline=svg.querySelector('.vline'),out=fig.querySelector('.readout'),inp=fig.querySelector('input[type=range]');
  const btns=fig.querySelectorAll('.scrub button');
+ const reveal=()=>{if(!dot.getClientRects().length)return;const cursor=dot.getBoundingClientRect(),scroll=svg.parentElement,view=scroll.getBoundingClientRect();
+  if(cursor.left<view.left||cursor.right>view.right)scroll.scrollLeft+=cursor.left-view.left-view.width/2;};
  const show=i=>{const r=d.r[i];if(!r)return;inp.value=i;dot.setAttribute('cx',r.x);dot.setAttribute('cy',r.y);vline.setAttribute('x1',r.x);vline.setAttribute('x2',r.x);dot.style.display=vline.style.display='';
   out.textContent=`Rally ${r.n} · ${r.b} → ${r.a} · point ${r.w} · ${r.s}${r.t?' · '+r.t:''}`;};
- inp.max=d.r.length-1;inp.addEventListener('input',()=>show(+inp.value));
- btns[0].addEventListener('click',()=>show(Math.max(0,+inp.value-1)));btns[1].addEventListener('click',()=>show(Math.min(d.r.length-1,+inp.value+1)));
- svg.addEventListener('pointermove',e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());let best=0,bd=1e9;d.r.forEach((r,i)=>{const dd=Math.abs(r.x-q.x);if(dd<bd){bd=dd;best=i}});show(best)});
+ inp.max=d.r.length-1;inp.addEventListener('input',()=>{show(+inp.value);reveal();});
+ btns[0].addEventListener('click',()=>{show(Math.max(0,+inp.value-1));reveal();});btns[1].addEventListener('click',()=>{show(Math.min(d.r.length-1,+inp.value+1));reveal();});
+ svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());let best=0,bd=1e9;d.r.forEach((r,i)=>{const dd=Math.abs(r.x-q.x);if(dd<bd){bd=dd;best=i}});show(best)});
  show(d.r.length-1);}})();
 """
 
@@ -264,7 +308,7 @@ class Doc:
         """Section whose eyebrow, title, kicker and nav label are (en, ru) pairs of trusted HTML."""
         if not self.bilingual:
             raise ValueError("bi_section needs Doc(..., bilingual=True)")
-        self.section(sid, bi(*eyebrow), bi(*title), bi(*kicker) if kicker else "", **kw)
+        self.section(sid, bi(*eyebrow) if any(eyebrow) else "", bi(*title), bi(*kicker) if kicker else "", **kw)
         labels = [esc(md_inline(e.split("·", 1)[-1].strip() if "·" in e else t)) for e, t in zip(eyebrow, title)]
         self.toc[-1] = (sid, bi(*labels), True)
         self.m[-1] = f"\n## {md_inline(title[0])}\n\n" + (f"_{md_inline(kicker[0])}_\n" if kicker else "")
@@ -298,7 +342,8 @@ class Doc:
         if self._first_section is None:
             self._first_section = len(self.h)
         self.toc.append((sid, eyebrow.split("·", 1)[-1].strip() if "·" in eyebrow else title))
-        self.add(opening + f'<section class="part{" flow" if flow else ""}{" keep" if keep else ""}" id="{sid}" aria-labelledby="{hid}"><p class="eyebrow">{eyebrow}</p><h2 id="{hid}">{title}</h2>' + (f'<p class="kicker">{kicker}</p>' if kicker else ""),
+        eyebrow_html = f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ""
+        self.add(opening + f'<section class="part{" flow" if flow else ""}{" keep" if keep else ""}" id="{sid}" aria-labelledby="{hid}" tabindex="-1">{eyebrow_html}<h2 id="{hid}">{title}</h2>' + (f'<p class="kicker">{kicker}</p>' if kicker else ""),
                  f"\n## {md_inline(title)}\n\n" + (f"_{md_inline(kicker)}_\n" if kicker else ""))
 
     def p(self, text, cls=None):
@@ -332,17 +377,29 @@ class Doc:
         self._localized(f'<div class="callout {kind}"><h3>{title}</h3>{body if body.startswith("<") else "<p>"+body+"</p>"}</div>',
                  lambda lang: f"> **{md_inline(title,lang)}** {md_from_html(body,lang)}\n")
 
-    def table(self, headers, rows, caption="", row_cls=None, md_rows=None):
+    def table(self, headers, rows, caption="", row_cls=None, md_rows=None, *, compact=None, row_header=False):
+        """Use compact tables for short primary columns; use row_header for identifying first columns."""
         headers, rows = list(headers), [list(r) for r in rows]
         md_rows = rows if md_rows is None else [list(r) for r in md_rows]
-        label = (i18n_attrs(md_inline(caption,"en") or "Data table", md_inline(caption,"ru") or "Таблица данных")
-                 if self.bilingual else f'aria-label="{esc(md_inline(caption) or "Data table")}"')
-        hs = [f'<div class="tscroll{" fit" if len(headers) <= 3 else ""}" tabindex="0" role="region" {label}><table>']
-        if caption: hs.append(f"<caption>{caption}</caption>")
+        compact = len(headers) <= 3 if compact is None else compact
+        classes = "tscroll fit" if compact else "tscroll" + (" sticky-column" if row_header else "")
+        name = md_inline(caption, "en") or "Data table"
+        label = (i18n_attrs(name, md_inline(caption,"ru") or "Таблица данных")
+                 if self.bilingual else f'aria-label="{esc(name)}"')
+        hs = [f'<p class="table-caption">{caption}</p>'] if caption else []
+        if not compact:
+            hint = "Scroll sideways for more columns when needed."
+            if self.bilingual:
+                hint = bi(hint, "Если столбцы не помещаются, прокрутите таблицу вбок.")
+            hs.append(f'<p class="scroll-hint">{hint}</p>')
+        hs.append(f'<div class="{classes}" tabindex="0" role="region" {label}><table {label}>')
         hs.append("<thead><tr>" + "".join(f'<th scope="col">{h}</th>' for h in headers) + "</tr></thead><tbody>")
-        for i, r in enumerate(rows):
-            c = (row_cls or {}).get(i, "")
-            hs.append(f'<tr class="{c}">' + "".join(f"<td>{x}</td>" for x in r) + "</tr>")
+        for i, row in enumerate(rows):
+            cls = esc((row_cls or {}).get(i, ""))
+            hs.append(f'<tr class="{cls}">')
+            for j, value in enumerate(row):
+                hs.append(f'<th scope="row">{value}</th>' if j == 0 and row_header else f"<td>{value}</td>")
+            hs.append("</tr>")
         hs.append("</tbody></table></div>")
         def markdown(lang):
             ms = "| " + " | ".join(md_inline(h,lang) for h in headers) + " |\n| " + " | ".join("---" for _ in headers) + " |\n"
@@ -350,6 +407,46 @@ class Doc:
             if caption: ms += f"\n\n_{md_inline(caption,lang)}_"
             return ms + "\n"
         self._localized("".join(hs), markdown)
+
+    def players(self, entries):
+        """Add shirt-number anchor links and bilingual-ready cards from trusted author content.
+
+        Entries are (shirt_number, heading, body_html). Include only documented participants.
+        """
+        links, cards = [], []
+        for number, heading, body in entries:
+            if type(number) is not int or not 0 <= number <= 999:
+                raise ValueError(f"invalid shirt number {number!r}")
+            target = f"player-{number}"
+            hid = f"{target}-h"
+            if self._ids.intersection((target, hid)):
+                raise ValueError(f"duplicate player anchor {target}")
+            self._ids.update((target, hid))
+            links.append(f'<a href="#{target}">#{number}</a>')
+            cards.append((f'<article class="card player-card" id="{target}" aria-labelledby="{hid}" tabindex="-1">'
+                          f'<h3 id="{hid}">#{number} · {heading}</h3>{body}</article>',
+                          number, heading, body))
+        label = i18n_attrs("Choose a shirt number", "Выберите игровой номер") if self.bilingual else 'aria-label="Choose a shirt number"'
+        if links:
+            self._localized(f'<nav class="player-nav" {label}>{"".join(links)}</nav>'
+                            + "".join(card[0] for card in cards),
+                            lambda lang: "\n\n".join(f"### #{number} · {md_inline(heading, lang)}\n\n{md_from_html(body, lang)}"
+                                                       for _, number, heading, body in cards))
+
+    def signed_bars(self, rows):
+        """Plot signed values on a common zero-centred scale with a text equivalent."""
+        rows = list(rows)
+        scale = max((abs(value) for _, value in rows), default=0) or 1
+        html = ['<div class="bars">']
+        for label, value in rows:
+            width = 50 * abs(value) / scale
+            left = 50 - width if value < 0 else 50
+            cls = " negative" if value < 0 else ""
+            html.append(f'<div class="brow signed"><span class="bl">{label}</span>'
+                        f'<span class="bt" aria-hidden="true"><span class="bf{cls}" style="left:{left:.2f}%;width:{width:.2f}%"></span></span>'
+                        f'<span class="bv">{value:+d}</span></div>')
+        self._localized("".join(html) + "</div>",
+                        lambda lang: "\n".join(f"- {md_inline(label, lang)}: {value:+d}" for label, value in rows))
 
     def figure(self, inner_html, md, title="", sub="", caption=""):
         self._localized(f'<figure>' + (f'<p class="ftitle">{title}</p>' if title else "") + (f'<p class="fsub">{sub}</p>' if sub else "") + inner_html + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>",
@@ -377,14 +474,16 @@ class Doc:
             body = toc + "".join(self.h)
         else:
             body = "".join(self.h[:k]) + toc + "".join(self.h[k:]) + "</section>"
+        skip = (i18n_text("Skip to report", "К отчёту") if self.bilingual else "Skip to report")
         if self.bilingual:
             body = toggle_html() + body
+        body = f'<a href="#report-content" class="skip-link">{skip}</a>' + body
         lang, extra_head, extra_css = ("ru", MARKER, I18N_CSS) if self.bilingual else ("en", "", "")
         extra_head += f"<script>{I18N_JS}</script>" if self.bilingual else ""
         return (f'<!doctype html><html lang="{lang}" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
                 f'<meta name="robots" content="noindex,nofollow"><meta name="hs11-layout" content="responsive">{extra_head}'
                 f"<title>{esc(self.title)}</title><style>{CSS}{extra_css}</style></head>"
-                f'<body><main class="wrap">{body}{meta_lines_html}</main><script>{BI_JS if self.bilingual else JS}</script></body></html>')
+                f'<body><main class="wrap" id="report-content" tabindex="-1">{body}{meta_lines_html}</main><script>{BI_JS if self.bilingual else JS}</script></body></html>')
 
     def markdown(self):
         """Markdown equivalent of everything added so far."""
