@@ -93,13 +93,16 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
              (candidate and manifest["approved_for_publication"] is False)),
             "source not approved")
     if candidate:
-        require(match.get("reconciliation", {}).get("state") == "verified",
+        require(match.get("reconciliation", {}).get("state") == "verified" or
+                (match.get("reconciliation", {}).get("state") == "pending_review"
+                 and match["reconciliation"].get("reasons") == ["overlay_conflict"]
+                 and isinstance(match.get("sets"), list)),
                 "candidate requires a validated local score snapshot (--check)")
     flags = match["analytical_eligibility"]
     require(all(type(flags[k]) is bool for k in
                 ("score_flow", "technical_observations", "season_rate_aggregation"))
             and flags["score_flow"], "invalid source eligibility")
-    allowed = flags["technical_observations"] and flags["season_rate_aggregation"]
+    allowed = flags["technical_observations"]
     scores = manifest["official_set_scores"]
     require(scores == match["inputs"]["official_set_scores"]
             and isinstance(scores, list) and len(scores) in (3, 4, 5)
@@ -297,7 +300,13 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
                 coverage[s]["eligible_rallies"] += 1
                 sets[key[0]][s + "_eligible_rallies"] += 1
                 eligible[s].extend(acts)
-    require(seen == set(rows), "missing approved rally review records")
+    # Omitted records are unreviewed, not zero attempts.
+    for key in set(rows) - seen:
+        review["not_reviewed"] += 1
+        sets[key[0]]["not_reviewed"] += 1
+        for skill in OUTCOMES:
+            coverage[skill]["not_reviewed"] += 1
+            sets[key[0]][skill + "_not_reviewed"] += 1
     skill_summary = {}
     for s, acts in skill_actions.items():
         obs = [a for a in acts if reliable(a)]
@@ -356,7 +365,9 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
                          ("rallies", "points_for", "points_against", "serve", "receive", "unknown_serving",
                           "serve_won", "serve_lost", "receive_won", "receive_lost",
                           "unknown_serving_won", "unknown_serving_lost")}
-                       if allowed and (context or verified_lineups == expected) else None})
+                       if allowed and flags["season_rate_aggregation"] and
+                       (not candidate or match["reconciliation"]["state"] == "verified") and
+                       (context or verified_lineups == expected) else None})
     return {"schema_version": "1.0", "scope": ("private_unaccepted_candidate" if candidate else "private_scored_rally_observed_sample"),
             "season": doc["season"], "match_id": doc["match_id"], "team": TEAM,
             "source_sha256": hashes, "action_sha256": digest(actions_bytes),

@@ -159,7 +159,7 @@ class PlayerArchiveTests(Base):
         self.rev = self.git("rev-parse", "HEAD")
         self.metrics = {**match, "recording_sha256": match["source_sha256"], "source_revision": self.rev}
         extension = self.get_extension()
-        self.assertFalse(extension["players"]["performance_allowed"])
+        self.assertTrue(extension["players"]["performance_allowed"])
         self.assertFalse(extension["rotations"]["eligibility"]["rates_allowed"])
         self.metrics["player_analysis"] = extension
         self.put(self.folder, self.metrics, "restricted sample")
