@@ -51,6 +51,25 @@ The overlay may append unplayed sets as `[0,0]`. Trailing `[0,0]` sets beyond th
   `decision` is `restrict_rates` (eligibility forced off, as before) or `retain_eligibility`. `retain_eligibility` must justify why the recording, not the overlay, is reliable for the disputed sets (ADR 0001: disputed metrics need explicit justification). A decision applies only while all three bindings match the current inputs: the overlay file hash, the manifest's `sha256["rallies.csv"]` and the current official set scores. A change to any of them leaves the conflict uncovered (`pending_review/overlay_conflict`) and requires a new review. A decision entry must have exactly the keys shown; anything else makes the export `invalid`. The `reason` is human-written, lives only in the manifest and must be public-scope with no personal data. Outputs never copy it: `decision_applied` is `{decision, overlay_sha256, reason_sha256}` and the eligibility reason and warnings use fixed strings.
 - Manifests that already declare `season_rate_aggregation=false` cover overlay conflicts (existing restricted matches stay `verified`).
 
+## Reviewed chronological score exception (#56)
+
+Nevobo remains authoritative for every official league calculation. Recording analytics normally use the same set endpoints, but an explicitly reviewed recording can retain a different chronological order or point totals when visible gameplay supports it. The API and overlay are supporting observations of one app, not independent evidence; do not infer a corrected timeline from an API discrepancy alone.
+
+Optional manifest field (v1.2; no change to CSV):
+
+```json
+"observed_chronology": {
+  "set_scores": [[28,30],[18,25],[25,19],[25,21],[13,15]],
+  "overlay_sha256": "<exact linked overlay hash, or null if unlinked>",
+  "rallies_sha256": "<exact manifest CSV hash>",
+  "reason": "<reviewed video evidence and reason for retaining chronological scores>"
+}
+```
+
+The example shows the API candidate for 2017564, **not approved video results**. The official manifest scores stay exactly as retrieved. Require legal chronological endpoints, same set count and match win/loss count, and explicit human approval of the exception and export. Bind the decision to exact CSV and overlay bytes; changes hold the match as decision_stale. Changes to official scores still require review (official_changed). No automatic reorder, rate upgrade or score correction. The manifest's eligibility declaration still governs; unresolved disputed chronology stays private or restricted under the existing rules. A conflict with different match winner/count is not supported by this narrow exception and requires separate review.
+
+For an approved exception only, analytics expose observed_set_scores at top level and in inputs; each set retains official_score at its official ordinal and adds observed_score at its actual chronological ordinal. expected_rallies, missing_rallies, score timeline, individual/rotation denominators and score-flow calculations use observed endpoints. Legacy calculator fields named official_rallies denote analytical expected rallies for this exception; report them as observed expected rallies, not official totals. inputs.chronology_review records the decision and reason hash, and reconciliation records the observed scores. All existing ordinary outputs keep their shape. Reports show official and observed scores separately in both languages and identify any differences, never replacing official championship data. A later source change requires re-approval and regeneration; no historical archive rewrite.
+
 ## Outputs (`data/analytics/video/`)
 
 - `matches/<id>.json`: verified matches only, unchanged format plus `inputs` (`official_set_scores`, `official_record_sha256`, `overlay_sha256`, `overlay_notes`). `official_record_sha256` is the SHA-256 of the canonical JSON (sorted keys, separators `,` and `:`, UTF-8) of the Nevobo match row in `data/normalized.json`. Retrieval times are not recorded here; they are owned by the readiness checks (issue #7).

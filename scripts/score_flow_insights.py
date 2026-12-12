@@ -109,6 +109,8 @@ def set_insights(s, eligible):
     out = {"set": s["set"], "official_score": s["official_score"], "logged": len(tl), "expected": expected,
            "gaps": s["gaps"], "segments": [[g[0]["rally"], g[-1]["rally"]] for g in segments(tl)],
            "runs": runs(tl, expected)}
+    if "observed_score" in s:
+        out["observed_score"] = s["observed_score"]
     first = [r for r in tl if r["rally"] <= 10]
     if len(first) == 10 and first[-1]["rally"] == 10:
         out["first_10"] = {"us": sum(winner(r) == "us" for r in first), "them": sum(winner(r) == "them" for r in first),

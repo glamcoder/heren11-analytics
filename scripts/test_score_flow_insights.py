@@ -17,6 +17,13 @@ def match(eligible, timeline, missing=0, gaps=()):
 
 
 class InsightTests(unittest.TestCase):
+    def test_reviewed_observed_endpoint_is_distinct(self):
+        m = match(False, [rally(1, [0, 0], True)])
+        m["sets"][0]["observed_score"] = [25, 21]
+        result = insights(m)["sets"][0]
+        self.assertEqual(result["official_score"], [25, 20])
+        self.assertEqual(result["observed_score"], [25, 21])
+
     def test_runs_do_not_bridge_gaps(self):
         tl = [rally(1, [0, 0], False), rally(2, [0, 1], False)]
         tl += [rally(5, [1, 3], False), rally(6, [1, 4], False)]  # rallies 3-4 unvalidated

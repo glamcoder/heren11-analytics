@@ -22,3 +22,6 @@ Before quoting rates or reaggregating, inspect analytical_eligibility, rate_scop
 
 ## Post-match review pages
 During the same weekly run, follow docs/match-review-contract.md. Review every eligible newly available recording, including the backlog of older unreviewed matches. Archive each standalone HTML/Markdown review with frozen metrics and metadata, link it from the weekly report, and reuse unchanged reviews. Respect eligibility; player statistics and public scope follow docs/match-review-contract.md § Player statistics.
+
+## Official versus chronological recording scores (#56)
+Use Nevobo exclusively for official results, standings, championship points and official set/rally differentials. If an approved match has observed_set_scores, use those and each set's observed_score for chronological score-flow, technical/individual/rotation statistics and recording denominators (including legacy fields named official_rallies). Show both score sequences with a clear bilingual discrepancy note; never reorder recording sets to match the feed. Respect reconciliation and eligibility; raw scoreboard events alone do not authorize a disputed rate.
