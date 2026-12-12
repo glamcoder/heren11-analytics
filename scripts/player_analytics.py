@@ -390,11 +390,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("actions", "rallies", "manifest", "match"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--bind", action="store_true", help="bind annotation hashes to current source after validating unchanged rally mapping")
     parser.add_argument("--candidate", action="store_true", help="calculate privately from a validated, not-yet-accepted local export")
     args = parser.parse_args()
     try:
-        output = calculate(*(getattr(args, name).read_bytes()
-                             for name in ("actions", "rallies", "manifest", "match")), candidate=args.candidate)
+        ab, rb, mb, sb = (getattr(args, name).read_bytes() for name in ("actions", "rallies", "manifest", "match"))
+        if args.bind:
+            doc = strict_json(ab)
+            old = doc.get("source_sha256", {})
+            require(not old or old.get("rallies.csv") == digest(rb), "rally mapping changed: check annotations against new rows before clearing source_sha256 and binding")
+            doc["source_sha256"] = {"rallies.csv": digest(rb), "manifest.json": digest(mb), "match.json": digest(sb)}
+            ab = (json.dumps(doc, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+        output = calculate(ab, rb, mb, sb, candidate=args.candidate)
+        if args.bind:
+            args.actions.write_bytes(ab)
     except (Invalid, ValueError, KeyError, TypeError, OSError, AttributeError, OverflowError) as exc:
         # Only our own validation labels are safe to display.
         print("Invalid player evidence: " + (str(exc) if isinstance(exc, Invalid) else "malformed input"), file=sys.stderr)
