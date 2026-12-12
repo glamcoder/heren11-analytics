@@ -1,8 +1,8 @@
 """HS11 rotation pilot: deterministic team-level rotation state per rally.
 
-Pilot, pending analytical approval (issue #44). Reads a published v1.1
+Production calculator (existing pilot-0.2 interchange). Reads a validated v1.1
 rallies.csv, a sanitized anchors file (rotation labels and evidence
-references, no player identifiers) and the published analytics match file
+references, no player identifiers) and the validated analytics match file
 (for analytical_eligibility). Writes a candidate JSON artefact for authoring
 only; it changes no published export and models no substitutions and no
 opponent rotation. See docs/rotation-pilot.md. Standard library only.
@@ -338,7 +338,9 @@ def build(rallies_path, anchors_path, match_path, *, bind=False):
         require(1 <= s <= len(official_scores) and all(
                 r["after"][0] <= official_scores[s-1][0] and r["after"][1] <= official_scores[s-1][1]
                 for r in rows), "rally outside official score")
-    rates_allowed = elig["season_rate_aggregation"]
+    rates_allowed = (elig["season_rate_aggregation"]
+                     and match.get("effective_rate_eligibility", True) is True
+                     and match.get("reconciliation", {}).get("state", "verified") == "verified")
     technical = rates_allowed and elig["technical_observations"]
 
     sets_out, per_set = {}, {}
@@ -374,7 +376,7 @@ def build(rallies_path, anchors_path, match_path, *, bind=False):
         Path(anchors_path).write_bytes(ab)
     return {
         "schema_version": SCHEMA_VERSION,
-        "status": "conditional pilot, independent verification required",
+        "status": "observed rotation sample; analyst acceptance for publication",
         "anchor_provenance": anchor_doc["sets"],
         "coverage": {"official_rallies": official_total, "logged_rallies": sum(map(len, rallies_by_set.values())),
                      "known_rotation": sum(x["coverage"]["known"] for x in sets_out.values()),

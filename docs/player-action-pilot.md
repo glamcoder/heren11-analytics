@@ -1,4 +1,4 @@
-# Player action pilot v1 (#48, proposed methodology)
+# Player action evidence v1
 
 Private candidate calculation and existing production evidence interchange; see ADR 0003 and match-review-contract.md. Read
 ADR 0002 and player-analytics-standard.md from #47. No dependency on scoreboard API.
@@ -12,7 +12,7 @@ a separate private pending log and remap/revalidate after analyst acceptance.
 Root fields:
 - season, match_id (strings), team ("Spaarnestad HS 11"), schema_version.
 - source_sha256: exact lowercase SHA-256 of match.json, manifest.json and rallies.csv.
-  For private calculation use --candidate with the verified JSON from analyze_recordings.py --check; release calculation uses the accepted production snapshot. The calculator checks hash correspondence.
+  For private calculation use --candidate with the full validated JSON from analyze_recordings.py --check (including held snapshots with effective_rate_eligibility=false; error-only diagnostics are not usable); release calculation uses the accepted production snapshot. The calculator checks hash correspondence.
 - participants: list of distinct HS11 integer shirt numbers (0–999; HS11 uses up to three digits), **actual
   observed participants only**, including those with zero readable contacts.
   participants_complete: boolean; false if any identities remain unresolved.
@@ -98,7 +98,7 @@ Points for/against are descriptive association, not causal contribution.
       --match data/analytics/video/matches/<id>.json \
       > recordings/work/<id>/pilot/player-statistics.json
 
-For an incremental private run, point all three source paths at the local export and its --check JSON and add --candidate. Include not_reviewed placeholders for logged rows not yet surveyed. Use --bind to compute hashes (unchanged CSV or empty source_sha256 after checking changed rally mapping). Stdout is private for real evidence. Validation failure exits 2, no statistics;
+For an incremental private run, point all three source paths at the local export and its --check JSON and add --candidate. Omit not-yet-reviewed rows; coverage counts them automatically. Use --bind to compute hashes (unchanged CSV or empty source_sha256 after checking changed rally mapping). Stdout is private for real evidence. Validation failure exits 2, no statistics;
 errors identify record indices, not private content. Synthetic examples in
 scripts/fixtures/player_pilot/; run tests with python3 -m unittest discover -s
 scripts -p 'test_player_analytics.py'.
@@ -112,7 +112,7 @@ The analyst accepts exact source evidence and explicit metric eligibility; stand
 HS11 consent does not require repeated permission. Provenance covers exact
 manifest/CSV/source snapshot, action bytes, calculator version/hash and actual
 available_at. Regenerate deterministic player summaries with any
-changed source; reject stale hashes for public release; private candidates can use validated overlay-conflict rows. Extend
+changed source; reject stale hashes for public release; private candidates can use supported rows from full validated held snapshots. Extend
 archive metadata with explicit approved player scope and input hashes, preserve
 team_only legacy archives byte-for-byte, include same EN/RU substantive content.
 Review and test revised-edition/additive metrics rules before changing the trusted

@@ -95,8 +95,9 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
     if candidate:
         require(match.get("reconciliation", {}).get("state") == "verified" or
                 (match.get("reconciliation", {}).get("state") == "pending_review"
-                 and match["reconciliation"].get("reasons") == ["overlay_conflict"]
-                 and isinstance(match.get("sets"), list)),
+                 and match.get("effective_rate_eligibility") is False
+                 and isinstance(match.get("sets"), list)
+                 and bool(match["reconciliation"].get("reasons"))),
                 "candidate requires a validated local score snapshot (--check)")
     flags = match["analytical_eligibility"]
     require(all(type(flags[k]) is bool for k in
