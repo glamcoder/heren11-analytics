@@ -71,7 +71,7 @@ def reliable(a):
     return a["observation"] == "observed" and a["confidence"] in GOOD
 
 
-def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
+def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, candidate=False):
     doc, manifest, match = map(strict_json, (actions_bytes, manifest_bytes, match_bytes))
     exact(doc, "schema_version season match_id team source_sha256 participants participants_complete rallies replay_windows", "action document fields")
     require(doc["schema_version"] == "1.0" and doc["team"] == TEAM, "schema/team")
@@ -88,8 +88,13 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
                 for k in ("manifest.json", "rallies.csv"))
             and manifest["sha256"].get("rallies.csv") == hashes["rallies.csv"],
             "approved source hash mismatch")
-    require(manifest["status"] == "finalized" and manifest["approved_for_publication"] is True,
+    require(manifest["status"] == "finalized" and
+            (manifest["approved_for_publication"] is True or
+             (candidate and manifest["approved_for_publication"] is False)),
             "source not approved")
+    if candidate:
+        require(match.get("reconciliation", {}).get("state") == "verified",
+                "candidate requires a validated local score snapshot (--check)")
     flags = match["analytical_eligibility"]
     require(all(type(flags[k]) is bool for k in
                 ("score_flow", "technical_observations", "season_rate_aggregation"))
@@ -352,7 +357,7 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes):
                           "serve_won", "serve_lost", "receive_won", "receive_lost",
                           "unknown_serving_won", "unknown_serving_lost")}
                        if allowed and (context or verified_lineups == expected) else None})
-    return {"schema_version": "1.0", "scope": "private_scored_rally_observed_sample",
+    return {"schema_version": "1.0", "scope": ("private_unaccepted_candidate" if candidate else "private_scored_rally_observed_sample"),
             "season": doc["season"], "match_id": doc["match_id"], "team": TEAM,
             "source_sha256": hashes, "action_sha256": digest(actions_bytes),
             "performance_allowed": allowed, "participants_complete": doc["participants_complete"],
@@ -374,10 +379,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("actions", "rallies", "manifest", "match"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--candidate", action="store_true", help="calculate privately from a validated, not-yet-accepted local export")
     args = parser.parse_args()
     try:
         output = calculate(*(getattr(args, name).read_bytes()
-                             for name in ("actions", "rallies", "manifest", "match")))
+                             for name in ("actions", "rallies", "manifest", "match")), candidate=args.candidate)
     except (Invalid, ValueError, KeyError, TypeError, OSError, AttributeError, OverflowError) as exc:
         # Only our own validation labels are safe to display.
         print("Invalid player evidence: " + (str(exc) if isinstance(exc, Invalid) else "malformed input"), file=sys.stderr)
