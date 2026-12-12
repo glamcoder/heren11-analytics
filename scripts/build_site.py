@@ -60,7 +60,8 @@ def verify_match(folder,meta):
                 or players.get("scope") != "private_scored_rally_observed_sample"
                 or flags.get("score_flow") is not True
                 or any(type(flags.get(k)) is not bool for k in ("technical_observations", "season_rate_aggregation"))
-                or players["performance_allowed"] is not (flags["technical_observations"] and flags["season_rate_aggregation"])
+                or type(players["performance_allowed"]) is not bool
+                or (players["performance_allowed"] and not flags["technical_observations"])
                 or rotations["eligibility"]["rates_allowed"] is not flags["season_rate_aggregation"]
                 or any(metrics["recording_sha256"].get(k) != players["source_sha256"][k]
                        for k in ("manifest.json", "rallies.csv"))

@@ -154,14 +154,15 @@ class BundleTests(unittest.TestCase):
         rc, _, _ = run("--root", str(root), "--check", str(root / f"data/authoring/{SEASON}/{WEEK}.json"))
         self.assertEqual(rc, 0)
 
-    def test_recording_blocked_has_no_aggregate(self):
-        root = self.repo([make_match("1")], recording_blocking=["recording_reconciliation_attention", "stale_fetch"])
+    def test_reconciliation_warning_keeps_other_matches(self):
+        root = self.repo([make_match("1"), make_match("2")],
+                         states={"2": "pending_review"},
+                         recording_blocking=["recording_reconciliation_attention", "stale_fetch"])
         b = generate(root)
-        self.assertEqual(b["recording"], {"status": "blocked", "blocking": ["recording_reconciliation_attention"]})
-        for key in ("aggregate", "match_insights", "excluded"):
-            self.assertNotIn(key, b)
-        self.assertIsNone(b["latest_published_available_at"])
-        self.assertIn("consumer_notes", b)
+        self.assertEqual(b["recording"], {"status": "ok", "blocking": ["recording_reconciliation_attention"]})
+        self.assertEqual(b["aggregate"]["contributing"], ["1"])
+        self.assertEqual(list(b["match_insights"]), ["1"])
+        self.assertEqual(b["excluded"]["2"], ["reconciliation_not_verified_or_quarantined"])
 
     def test_artifact_codes_block_recording(self):
         root = self.repo([make_match("1")], recording_blocking=["artifact_stale:data/analytics/video/matches/1.json"])

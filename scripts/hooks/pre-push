@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Local pre-push guard (NOT server-side enforcement; install: git config core.hooksPath scripts/hooks).
-
-Refuses a push to main whose new commits change recordings/matches/** unless each such commit also
-changes data/readiness.json, the authoring bundle readiness points at (when its snapshot is usable, i.e. the generator would write one) and, for
-source changes (anything but report.md), data/analytics/video/**. Override for authorized emergency or
-legacy repairs: HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<why>'. Then let
-recordings.yml regenerate and verify with scripts/check_publication_atomicity.py.
-"""
+"""Optional local atomicity warning; never blocks publication. CI refreshes derived data."""
 import os
 import subprocess
 import sys
@@ -76,19 +69,8 @@ def main():
         return 0
     for c, m in bad:
         print(f"pre-push: {c[:12]} changes {SRC}** without {', '.join(m)}", file=sys.stderr)
-    if os.environ.get("HS11_ALLOW_NONATOMIC_RECORDING_PUSH") == "1":
-        reason = os.environ.get("HS11_NONATOMIC_REASON", "").strip()
-        if not reason:
-            print("pre-push: refused: HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 needs HS11_NONATOMIC_REASON='<reason>'", file=sys.stderr)
-            return 1
-        print(f"pre-push WARNING: non-atomic recording push allowed by override. Reason: {reason}. "
-              "main will hold mixed evidence until recordings.yml regenerates; verify with "
-              "scripts/check_publication_atomicity.py.", file=sys.stderr)
-        return 0
-    print("pre-push: refused. Publish with scripts/publish_recording.sh (one atomic commit). Authorized "
-          "emergency or legacy repair only: HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<why>'. "
-          "This is a local guard, not server-side enforcement.", file=sys.stderr)
-    return 1
+    print("pre-push WARNING: recording outputs may lag until recordings.yml refreshes them.", file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":

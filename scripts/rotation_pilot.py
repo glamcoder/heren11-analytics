@@ -300,12 +300,18 @@ def add_counts(counts, r, serving, rotation, status, technical):
             c["serve_errors"] += r["outcome"] == "serve_error"
 
 
-def build(rallies_path, anchors_path, match_path):
+def build(rallies_path, anchors_path, match_path, *, bind=False):
     # Single read: validation, parsing and output refer to the same exact bytes.
     rb, ab, mb = (Path(p).read_bytes() for p in (rallies_path, anchors_path, match_path))
     rh, ah, mh = (hashlib.sha256(b).hexdigest() for b in (rb, ab, mb))
     match, anchor_doc = json.loads(mb), json.loads(ab)
     require(match.get("source_sha256", {}).get("rallies.csv") == rh, "match CSV source hash mismatch")
+    if bind:
+        old = anchor_doc.get("source_sha256", {})
+        require(not old or old.get("rallies.csv") == rh, "rally mapping changed: check anchors before clearing source_sha256 and binding")
+        anchor_doc["source_sha256"] = {"rallies.csv": rh, "match.json": mh}
+        ab = (json.dumps(anchor_doc, sort_keys=True, indent=2) + "\n").encode()
+        ah = hashlib.sha256(ab).hexdigest()
     require(anchor_doc.get("source_sha256") == {"rallies.csv": rh, "match.json": mh}, "anchor source hash mismatch")
     rallies_by_set = read_rallies(rb)
     anchors = load_anchors(anchor_doc, rallies_by_set)
@@ -364,6 +370,8 @@ def build(rallies_path, anchors_path, match_path):
             entry[k] = c[k] if technical else None
         per_rotation[lab] = entry if rates_allowed else None
 
+    if bind:
+        Path(anchors_path).write_bytes(ab)
     return {
         "schema_version": SCHEMA_VERSION,
         "status": "conditional pilot, independent verification required",
@@ -391,8 +399,9 @@ def main(argv=None):
     ap.add_argument("--anchors", required=True, type=Path)
     ap.add_argument("--match-json", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--bind", action="store_true", help="bind anchors to current source if rally mapping is unchanged")
     args = ap.parse_args(argv)
-    result = build(args.rallies, args.anchors, args.match_json)
+    result = build(args.rallies, args.anchors, args.match_json, bind=args.bind)
     require(not args.out.is_symlink() and all(
             args.out.resolve() != p.resolve() and not (args.out.exists() and args.out.samefile(p))
             for p in (args.rallies, args.anchors, args.match_json)), "output aliases input")

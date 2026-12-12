@@ -31,7 +31,7 @@ substitution model or opponent rotations. Conventions: hs11-rotation-reference.m
 
 ## Sanitized anchor interchange (pilot-0.2)
 
-Bind to exact approved rally export AND exact match analytics bytes with SHA-256.
+Bind to exact validated rally export AND exact match analytics bytes with SHA-256; --bind performs this mechanically for unchanged CSV or empty source_sha256 after checking mapping.
 The calculator reads each source once, checks the match's own CSV source hash,
 and refuses mismatched anchors. A revised source requires regenerated anchors
 and validation, not copying a stale hash onto old rally indices.

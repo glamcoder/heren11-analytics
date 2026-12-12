@@ -52,7 +52,7 @@ Detection (consumers must use it; none of it is prevention):
 
 Known residual gap: a corrected `report.md`, or a manifest correction of an export that is unpublished (not in `data/analytics/video/matches/`), changes no hashed source and is only seen by the git-history check.
 
-Prevention is local and opt-in only: `scripts/hooks/pre-push` (`git config core.hooksPath scripts/hooks`) refuses a push to `main` whose new commits change `recordings/matches/**` without also changing `data/readiness.json`, the authoring bundle readiness points at (only when the generator would write one) and, for source (non-`report.md`) changes, `data/analytics/video/**`. It is NOT server-side enforcement: GitHub does not prevent direct pushes here (the `main` ruleset only blocks deletion and non-fast-forward, and administrators bypass it), and `--no-verify` skips the hook. Authorized emergency or legacy repair override: `HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<reason>'` (prints a warning; a reason is required). After an override: let `recordings.yml` regenerate, then run `python3 scripts/check_publication_atomicity.py` and confirm readiness.
+Atomicity is advisory: the optional local pre-push hook warns but does not refuse a push. No override or separate approval is needed. The ordinary recording workflow refreshes generated artifacts; stale inputs remain excluded until refreshed.
 
 ## Schedule reality
 

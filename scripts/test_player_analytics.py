@@ -87,6 +87,17 @@ class PilotTests(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "candidate requires"):
             calculate(enc(self.doc), self.csv, self.manifest, self.match, candidate=True)
 
+    def test_overlay_conflict_candidate_keeps_observed_contacts(self):
+        m = json.loads(self.match)
+        m["reconciliation"] = {"state": "pending_review", "reasons": ["overlay_conflict"]}
+        m["sets"] = []
+        m["analytical_eligibility"]["season_rate_aggregation"] = False
+        self.match = enc(m)
+        self.doc["source_sha256"]["match.json"] = sha(self.match)
+        result = calculate(enc(self.doc), self.csv, self.manifest, self.match, candidate=True)
+        self.assertEqual(self.player(result,91)["skills"]["serve"]["eligible_attempts"], 4)
+        self.assertIsNone(self.player(result,91)["on_court"])
+
     def test_complete_serve_in_partial_rally(self):
         rally = self.doc["rallies"][0]
         rally["review"] = "partial"
@@ -166,7 +177,9 @@ class PilotTests(unittest.TestCase):
 
     def test_missing_review_row(self):
         self.doc["rallies"].pop()
-        self.fail("missing approved rally")
+        result = self.run_calc()
+        self.assertEqual(sum(result["coverage"]["review"].values()), result["coverage"]["logged_rallies"])
+        self.assertGreaterEqual(result["coverage"]["review"]["not_reviewed"], 1)
 
     def test_unknown_actor_precludes_denominator(self):
         self.rec(3,1)["actor"]=None
@@ -272,9 +285,13 @@ class PilotTests(unittest.TestCase):
                 self.match=enc(m)
                 self.doc["source_sha256"]["match.json"]=sha(self.match)
                 r=self.run_calc()
-                self.assertFalse(r["performance_allowed"])
-                self.assertIsNone(r["skills"]["serve"]["eligible"])
-                self.assertIsNone(self.player(r,91)["skills"]["serve"]["outcomes"])
+                self.assertEqual(r["performance_allowed"], flag == "season_rate_aggregation")
+                if flag == "season_rate_aggregation":
+                    self.assertEqual(r["skills"]["serve"]["eligible"], 4)
+                    self.assertEqual(self.player(r,91)["skills"]["serve"]["rates"]["ace"]["denominator"], 4)
+                else:
+                    self.assertIsNone(r["skills"]["serve"]["eligible"])
+                    self.assertIsNone(self.player(r,91)["skills"]["serve"]["outcomes"])
                 self.assertIsNone(self.player(r,91)["on_court"])
 
     def test_unknown_visibility_enum(self):

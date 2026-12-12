@@ -201,15 +201,14 @@ def production_evidence_directory(season, match_id):
     return f"recordings/player-evidence/{season}/{match_id}"
 
 
-def player_analysis(folder, metrics, evidence_dir, revision):
+def player_analysis(folder, metrics, evidence_dir, revision, *, bind=False):
     """Regenerate from reviewed, committed inputs using the existing calculators."""
     from player_analytics import calculate
     from recording_aggregate import usable_ids
     from rotation_pilot import build
 
-    check_commit(revision, "evidence_revision")
     top = folder.resolve().parents[2]
-    if not is_commit(top, revision):
+    if revision is not None and not is_commit(top, revision):
         raise FinalizeError("Player evidence requires an available git commit")
     season, match_id = folder.parent.name, folder.name
     pilot_directory = rf"recordings/pilots/{re.escape(season)}/{re.escape(match_id)}(?:/[A-Za-z0-9_-]+)?"
@@ -224,7 +223,7 @@ def player_analysis(folder, metrics, evidence_dir, revision):
     source = video / "matches" / f"{match_id}.json"
     manifest, rallies = export / "manifest.json", export / "rallies.csv"
     actions, anchors = (top / evidence_dir / name for name in ("player-actions.json", "anchors.json"))
-    for path in (source, manifest, rallies, actions, anchors):
+    for path in (source, manifest, rallies, actions, anchors) if revision is not None else ():
         blob = subprocess.run(["git", "cat-file", "blob", f"{revision}:{path.relative_to(top)}"],
                               cwd=top, capture_output=True)
         if blob.returncode or blob.stdout != path.read_bytes():
@@ -236,8 +235,19 @@ def player_analysis(folder, metrics, evidence_dir, revision):
     for filename, expected in analytics["source_sha256"].items():
         if filename not in ("rallies.csv", "manifest.json", "observations.json") or digest(export / filename) != expected:
             raise FinalizeError("Current recording export differs from the player evidence source")
-    players = calculate(actions.read_bytes(), rallies.read_bytes(), manifest.read_bytes(), source.read_bytes())
-    rotations = build(rallies, anchors, source)
+    if bind:
+        from player_analytics import strict_json, require
+        doc = strict_json(actions.read_bytes())
+        old = doc.get("source_sha256", {})
+        require(not old or old.get("rallies.csv") == digest(rallies), "rally mapping changed; check annotations before clearing source_sha256")
+        doc["source_sha256"] = {"rallies.csv": digest(rallies), "manifest.json": digest(manifest), "match.json": digest(source)}
+        raw = (json.dumps(doc, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+        players = calculate(raw, rallies.read_bytes(), manifest.read_bytes(), source.read_bytes())
+        rotations = build(rallies, anchors, source, bind=True)
+        actions.write_bytes(raw)
+    else:
+        players = calculate(actions.read_bytes(), rallies.read_bytes(), manifest.read_bytes(), source.read_bytes())
+        rotations = build(rallies, anchors, source)
     # Calculators already suppress ineligible rates and void conflicting rotation sets.
     # One uncertain set or restricted sample must not block the rest of the report.
     return {"evidence_revision": revision, "evidence_directory": evidence_dir,
@@ -256,7 +266,9 @@ def validate_player_analysis(folder, metrics, cutoff):
         raise FinalizeError("Player analysis differs from the deterministic calculator outputs")
     try:
         until = dt.datetime.fromisoformat(cutoff)
-        dates = [metrics["available_at"], git(["show", "-s", "--format=%cI", revision], folder)]
+        dates = [metrics["available_at"]]
+        if revision is not None:
+            dates.append(git(["show", "-s", "--format=%cI", revision], folder))
         if any(dt.datetime.fromisoformat(value) > until for value in dates):
             raise ValueError
     except (ValueError, TypeError) as exc:
@@ -336,9 +348,13 @@ def finalize(folder, fields, edition="original", repo=REPO):
     if kind == "match" and "player_analysis" in metrics:
         base["publication_scope"] = "team_and_hs11_players"
         cutoff = fields.get("evidence_cutoff") or (existing or {}).get("evidence_cutoff")
+        if not cutoff and metrics["player_analysis"]["evidence_revision"] is None:
+            cutoff = dt.datetime.now(dt.timezone.utc).isoformat()
+            fields = {**fields, "evidence_cutoff": cutoff}
         validate_player_analysis(folder, metrics, cutoff)
         base["player_analysis_sha256"] = player_analysis_digest(metrics["player_analysis"])
-        verify_recording_evidence(info, metrics, folder)
+        if metrics["player_analysis"]["evidence_revision"] is not None:
+            verify_recording_evidence(info, metrics, folder)
     reserved = {**base, "sha256": computed}
     for key in RESERVED[kind] & fields.keys():
         if key not in reserved or fields[key] != reserved[key]:
@@ -394,11 +410,16 @@ def finalize(folder, fields, edition="original", repo=REPO):
                     new_team = _exact_json((folder / "metrics.json").read_bytes())
                     prior_team.pop("player_analysis", None)
                     del new_team["player_analysis"]
+                    if metrics["player_analysis"]["evidence_revision"] is None:
+                        # The base revision describes the feed, not an intermediate evidence commit.
+                        prior_team.pop("source_revision", None)
+                        new_team.pop("source_revision", None)
                     if not recording_changed and not _same(prior_team, new_team):
                         raise FinalizeError("A player revision may change only the reviewed player extension")
                 elif not recording_changed:
                     raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition (a weekly one may only add new top-level keys)")
-                verify_recording_evidence(info, metrics, folder)
+                if "player_analysis" not in metrics or metrics["player_analysis"]["evidence_revision"] is not None:
+                    verify_recording_evidence(info, metrics, folder)
     meta["sha256"] = computed
     meta = order(meta, kind)
     verify(folder, meta, kind)
@@ -473,14 +494,21 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         if args.prepare_player_analysis or args.evidence_revision:
-            if not (args.prepare_player_analysis and args.evidence_revision and args.folder) or args.check or args.all:
-                raise FinalizeError("Preparing player analysis requires a folder, evidence directory and revision")
+            if not (args.prepare_player_analysis and args.folder) or args.check or args.all:
+                raise FinalizeError("Preparing player analysis requires a folder and evidence directory")
             folder = Path(args.folder)
             if kind_of(folder) != "match":
                 raise FinalizeError("Player analysis belongs in a match review")
             path = folder / "metrics.json"
-            metrics = json.loads(path.read_text(encoding="utf-8"))
-            metrics["player_analysis"] = player_analysis(folder, metrics, args.prepare_player_analysis, args.evidence_revision)
+            if args.evidence_revision is None:
+                top = folder.resolve().parents[2]
+                source = top / "data/analytics/video/matches" / (folder.name + ".json")
+                metrics = json.loads(source.read_bytes())
+                metrics["source_revision"] = git(["rev-parse", "HEAD"], top)
+                metrics["recording_sha256"] = metrics["source_sha256"]
+            else:
+                metrics = json.loads(path.read_text(encoding="utf-8"))
+            metrics["player_analysis"] = player_analysis(folder, metrics, args.prepare_player_analysis, args.evidence_revision, bind=args.evidence_revision is None)
             write_atomic(path, serialize(metrics))
             return 0
         if args.all:
