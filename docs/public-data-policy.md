@@ -11,7 +11,7 @@ Implements decision 2 of `docs/decisions/0001-analytical-harness.md`. Owner appr
 
 - Team identity, how to recognise the team on video, shirt numbers, and non-sensitive positions or roles (setter, libero, captain, mid blocker, ...), as in `team-profile.md`.
 - Team-level recording exports. Shirt numbers stay out of rally and observation exports in the v1 recording contract.
-- Evidence-backed HS11 shirt-number performance statistics and constructive volleyball-specific feedback are authorized by the owner, once supported by the reviewed #9 player-evidence/validation/publication contract. Until the technical contract ships, collect and calculate privately; do not put player data into v1 team-only fields.
+- Evidence-backed HS11 shirt-number performance statistics and constructive volleyball-specific feedback are authorized by the owner, under the implemented player-evidence/validation/publication contract and ADR 0003; do not put player data into v1 team-only fields.
 
 Shirt numbers are pseudonymous, not anonymous: in a small team they can identify a person.
 

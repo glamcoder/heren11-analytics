@@ -17,7 +17,7 @@ Root fields:
   observed participants only**, including those with zero readable contacts.
   participants_complete: boolean; false if any identities remain unresolved.
 - rallies: list of records keyed by set and absolute rally (not video sequence).
-  Include every approved CSV row once, even not reviewed. Missing official rows
+  Include reviewed CSV rows once; omitted rows are automatically not_reviewed. Missing official rows
   cannot be annotated as scored points. Retain their footage privately pending
   reconciliation. Sort by set/rally.
 - replay_windows: separate list of video_id, start, end (seconds); excludes replay
@@ -81,8 +81,7 @@ Report per skill observed records, attributed, classified, eligible, unknown
 actor/outcome, low/inferred, review coverage vs official rallies; per participant
 counts, confidence and explicit null for unobserved performance. Rates are
 descriptive *classified observed sample* only, not population estimates.
-Require both technical_observations and season_rate_aggregation for rates;
-restricted samples suppress performance breakdowns (private evidence retained).
+Require technical_observations for individual skill rates, not season_rate_aggregation. Restricted team score samples can still support observed individual contact rates on reconciled rows. On-court score associations remain suppressed when team rates are restricted.
 Only complete skill-rallies with reliable, attributed and classified HS11 contacts
 contribute to the eligible denominator; a partially reviewed or uncertain
 skill-rally contributes observations only. No rates if no eligible denominator;
@@ -99,21 +98,21 @@ Points for/against are descriptive association, not causal contribution.
       --match data/analytics/video/matches/<id>.json \
       > recordings/work/<id>/pilot/player-statistics.json
 
-For an incremental private run, point all three source paths at the local export and its --check JSON and add --candidate. Include not_reviewed placeholders for logged rows not yet surveyed. Stdout is private for real evidence. Validation failure exits 2, no statistics;
+For an incremental private run, point all three source paths at the local export and its --check JSON and add --candidate. Include not_reviewed placeholders for logged rows not yet surveyed. Use --bind to compute hashes (unchanged CSV or empty source_sha256 after checking changed rally mapping). Stdout is private for real evidence. Validation failure exits 2, no statistics;
 errors identify record indices, not private content. Synthetic examples in
 scripts/fixtures/player_pilot/; run tests with python3 -m unittest discover -s
 scripts -p 'test_player_analytics.py'.
 
 ## Publication (#9, implemented; ADR 0003)
 
-Add a separately versioned optional approved player evidence sidecar (not a v1
+Use the implemented optional accepted player evidence sidecar (not a v1
 rally/observation column), HS11 only, number scoped to season/team/match (no
 cross-match identity assumption); scrub opponent identifiers and private notes.
 The analyst accepts exact source evidence and explicit metric eligibility; standing
 HS11 consent does not require repeated permission. Provenance covers exact
 manifest/CSV/source snapshot, action bytes, calculator version/hash and actual
-available_at. Regenerate deterministic player summaries atomically with any
-changed source; reject stale hashes, held reconciliation or quarantine. Extend
+available_at. Regenerate deterministic player summaries with any
+changed source; reject stale hashes for public release; private candidates can use validated overlay-conflict rows. Extend
 archive metadata with explicit approved player scope and input hashes, preserve
 team_only legacy archives byte-for-byte, include same EN/RU substantive content.
 Review and test revised-edition/additive metrics rules before changing the trusted
