@@ -153,7 +153,10 @@ class PlayerArchiveTests(Base):
         anchors = json.loads(anchors_path.read_bytes())
         anchors["source_sha256"]["match.json"] = fa.digest(src)
         anchors_path.write_text(json.dumps(anchors))
-        self.rev = self.commit()
+        # Only commit source inputs, not the unfinished report archive.
+        self.git("add", "data", "recordings")
+        self.git("commit", "-q", "-m", "restricted evidence")
+        self.rev = self.git("rev-parse", "HEAD")
         self.metrics = {**match, "recording_sha256": match["source_sha256"], "source_revision": self.rev}
         extension = self.get_extension()
         self.assertFalse(extension["players"]["performance_allowed"])
