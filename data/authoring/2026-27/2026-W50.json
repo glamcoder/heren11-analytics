@@ -4,7 +4,7 @@
    "2017479",
    "2017651"
   ],
-  "cutoff": "2026-12-12T00:27:42.961402+00:00",
+  "cutoff": "2026-12-12T07:32:08.909757+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -217,11 +217,11 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "7230ef96a817e4191a462ce6d41591803b938349d84593cef422b9ce043f3bd4"
+   "sha256": "a19b035e264fdb00ab5b329f3266fbb69077b399e74e4c4c23228c87090fbf18"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-12T00:27:42.961402+00:00",
+ "knowledge_cutoff": "2026-12-12T07:32:08.909757+00:00",
  "latest_published_available_at": "2026-12-11T17:45:24+01:00",
  "league": {
   "current": {
@@ -2292,17 +2292,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-12T00:27:42.961402+00:00",
+  "checked_at": "2026-12-12T07:32:08.909757+00:00",
   "fresh_until": "2026-12-13T06:27:42+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W50",
-  "sha256": "7230ef96a817e4191a462ce6d41591803b938349d84593cef422b9ce043f3bd4",
+  "sha256": "a19b035e264fdb00ab5b329f3266fbb69077b399e74e4c4c23228c87090fbf18",
   "snapshot": {
    "cutoff_exclusive": "2026-12-07",
    "path": "data/analytics/history/2026-27/2026-W50.json"
   },
-  "source_revision": "951492d26a742bea57ff5278842d67eb805aeac1",
+  "source_revision": "8aac33a538faf3dd0c5a10f383f762084b691492",
   "warnings": []
  },
  "recording": {
@@ -2323,11 +2323,11 @@
   },
   {
    "path": "scripts/score_flow_insights.py",
-   "sha256": "c2259284b58cb2348276775e2be077e50d1bf776f33a2560ab833b7f872d5380"
+   "sha256": "e868151e70415caef10aabde1c95db8c86a1677da992649b5a813868b8654ca1"
   },
   {
    "path": "scripts/analyze_recordings.py",
-   "sha256": "126a3bb19742d5e7e8dcb15c40c44f2ce33abd662f1fd7246bd3525b61e5fdaa"
+   "sha256": "4b34939acaa2929f2a06565b4e73138a5ef4ddfef32151015a504130bfaecf6a"
   }
  ]
 }
