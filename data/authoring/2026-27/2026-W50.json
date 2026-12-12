@@ -4,7 +4,7 @@
    "2017479",
    "2017651"
   ],
-  "cutoff": "2026-12-12T14:44:51.993680+00:00",
+  "cutoff": "2026-12-12T22:31:17.534810+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -175,7 +175,7 @@
  "consumer_notes": [
   "Use this bundle for a report only if the report cutoff is at or after knowledge_cutoff, latest_published_available_at is at or before knowledge_cutoff (every published recording was then knowable) and no input or tool path changed after the commit that last touched the bundle; otherwise request an on-demand bundle at the report cutoff or use the league-only fallback.",
   "Restricted matches (rate_eligible false) are score-flow only and are never pooled into rates.",
-  "When recording.status is blocked there is no aggregate or match_insights: write league-only content.",
+  "A reconciliation warning excludes held matches only; use the remaining verified recording evidence. If recording.status is blocked, do not use recording aggregates.",
   "Every match obeys its own available_at: a backlog match published after its match week is included only for cutoffs at or after that time.",
   "Values are copied from the deterministic tools; do not recompute or adjust them by hand."
  ],
@@ -217,11 +217,11 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "4984ed5552a139d0989a923258f1d0e64436974b2bee462ac2cdfff7576d724e"
+   "sha256": "b12bfc4fd0e3a29c9efdee24dab6b061284d0ed2831873dca322d80fe965db38"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-12T14:44:51.993680+00:00",
+ "knowledge_cutoff": "2026-12-12T22:31:17.534810+00:00",
  "latest_published_available_at": "2026-12-11T17:45:24+01:00",
  "league": {
   "current": {
@@ -2292,17 +2292,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-12T14:44:51.993680+00:00",
+  "checked_at": "2026-12-12T22:31:17.534810+00:00",
   "fresh_until": "2026-12-13T20:44:51+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W50",
-  "sha256": "4984ed5552a139d0989a923258f1d0e64436974b2bee462ac2cdfff7576d724e",
+  "sha256": "b12bfc4fd0e3a29c9efdee24dab6b061284d0ed2831873dca322d80fe965db38",
   "snapshot": {
    "cutoff_exclusive": "2026-12-07",
    "path": "data/analytics/history/2026-27/2026-W50.json"
   },
-  "source_revision": "f75bf968ffce58cd3d3e6bdf2d0b0e8f7aeb8caf",
+  "source_revision": "76ced02705781611df69f918329351c1cb835aa6",
   "warnings": []
  },
  "recording": {
@@ -2315,7 +2315,7 @@
  "tools": [
   {
    "path": "scripts/authoring_bundle.py",
-   "sha256": "b7ea7c0dd88a379357dca046e9e5cc58c75691da76e7f489607026bca4740fcc"
+   "sha256": "4bf9290874f4c46d44c429086ffb466d18a8ad6f87859b091d2f7d049506718a"
   },
   {
    "path": "scripts/recording_aggregate.py",
