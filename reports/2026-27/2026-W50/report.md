@@ -377,7 +377,7 @@ _Heuristic, not a win probability. Missing head-to-head is neutral. Not schedule
 
 **MOVE HS3 — 5.78/10 (Δ +0.00), confidence medium.** 19 pts / 7 · 16–14 sets · +40 rallies. Positive scoring (+40) with equal games played; beat Croonenburg 3–1 (97–64) and lost 1–3 to Setfighters. Next HS11 opponent after the rematch (home, 18 December). No recording.
 
-**Croonenburg HS2 — 5.56/10 (Δ +0.44), confidence medium.** 21 pts / 9 · 18–20 sets · -16 rallies. Direct 3–1 win raises the rating (+0.44). Volatile: lost 1–3 at MOVE (64–97) a week earlier; four heavy set losses; 1–3 at home this season. Full recording evidence: see the briefing below.
+**Croonenburg HS2 — 5.56/10 (Δ +0.44), confidence medium.** 21 pts / 9 · 18–20 sets · -16 rallies. Direct 3–1 win raises the rating (+0.44). Volatile: lost 1–3 at MOVE (64–97) a week earlier; four heavy set losses; 1–3 at home this season. Full recording evidence: see the [full briefing](#next-match).
 
 **VVM’63 HS1 — 5.47/10 (Δ +0.35), confidence medium.** 19 pts / 8 · 17–19 sets · -28 rallies. Won at Jonas despite a −1 rally margin and beat HS11 3–1 in October. Took a set from Zaanstad. Rating rise reflects results; aggregate scoring (−28) does not suggest dominance. Away, 11 January.
 
