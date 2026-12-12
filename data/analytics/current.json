@@ -1,37 +1,38 @@
 {
-  "completed_matches": 38,
+  "completed_matches": 41,
   "difficulty": {
     "Croonenburg HS 2": {
       "components": {
         "form": 0.44000000000000006,
-        "head_to_head": 0.75,
-        "rally": 0.48529999999999995,
-        "season": 0.46665999999999996
+        "head_to_head": 0.6667,
+        "rally": 0.4862,
+        "season": 0.48
       },
       "head_to_head": {
         "heavy_set_losses": 0,
         "losses": 0,
-        "played": 1,
-        "points": 4,
-        "points_per_match": 4.0,
-        "rally_against": 74,
-        "rally_coverage": 1,
-        "rally_diff": 22,
-        "rally_for": 96,
-        "rally_win_ratio": 0.5647,
+        "played": 2,
+        "points": 7,
+        "points_per_match": 3.5,
+        "rally_against": 183,
+        "rally_coverage": 2,
+        "rally_diff": 21,
+        "rally_for": 204,
+        "rally_win_ratio": 0.5271,
         "recent_form": [
+          "W",
           "W"
         ],
-        "set_diff": 2,
-        "set_margin_sd": 7.124,
-        "set_win_ratio": 0.75,
-        "sets_lost": 1,
-        "sets_won": 3,
-        "wins": 1
+        "set_diff": 3,
+        "set_margin_sd": 6.716,
+        "set_win_ratio": 0.6667,
+        "sets_lost": 3,
+        "sets_won": 6,
+        "wins": 2
       },
-      "head_to_head_matches": 1,
+      "head_to_head_matches": 2,
       "model": "heuristic-v1",
-      "score": 5.56,
+      "score": 5.49,
       "weights": {
         "form": 0.25,
         "head_to_head": 0.15,
@@ -79,8 +80,8 @@
       "components": {
         "form": 0.16,
         "head_to_head": 0.0,
-        "rally": 0.311,
-        "season": 0.22858
+        "rally": 0.2906000000000001,
+        "season": 0.2
       },
       "head_to_head": {
         "heavy_set_losses": 2,
@@ -105,7 +106,7 @@
       },
       "head_to_head_matches": 1,
       "model": "heuristic-v1",
-      "score": 2.74,
+      "score": 2.6,
       "weights": {
         "form": 0.25,
         "head_to_head": 0.15,
@@ -115,10 +116,10 @@
     },
     "The Setfighters HS 1": {
       "components": {
-        "form": 0.8800000000000001,
+        "form": 0.8,
         "head_to_head": 0.5,
-        "rally": 0.6629,
-        "season": 0.73334
+        "rally": 0.6310999999999999,
+        "season": 0.71428
       },
       "head_to_head": {
         "heavy_set_losses": 0,
@@ -141,7 +142,7 @@
       },
       "head_to_head_matches": 0,
       "model": "heuristic-v1",
-      "score": 7.49,
+      "score": 7.18,
       "weights": {
         "form": 0.25,
         "head_to_head": 0.15,
@@ -189,10 +190,10 @@
     },
     "Zaanstad HS 6": {
       "components": {
-        "form": 0.8800000000000001,
+        "form": 0.9199999999999999,
         "head_to_head": 1.0,
-        "rally": 0.7424,
-        "season": 0.925
+        "rally": 0.7568,
+        "season": 0.93334
       },
       "head_to_head": {
         "heavy_set_losses": 0,
@@ -217,7 +218,7 @@
       },
       "head_to_head_matches": 1,
       "model": "heuristic-v1",
-      "score": 9.0,
+      "score": 9.14,
       "weights": {
         "form": 0.25,
         "head_to_head": 0.15,
@@ -265,10 +266,10 @@
     },
     "vc De Where HS 4": {
       "components": {
-        "form": 0.72,
+        "form": 0.6799999999999999,
         "head_to_head": 0.4,
-        "rally": 0.49909999999999993,
-        "season": 0.55
+        "rally": 0.5018000000000001,
+        "season": 0.53334
       },
       "head_to_head": {
         "heavy_set_losses": 1,
@@ -293,7 +294,7 @@
       },
       "head_to_head_matches": 1,
       "model": "heuristic-v1",
-      "score": 6.04,
+      "score": 5.89,
       "weights": {
         "form": 0.25,
         "head_to_head": 0.15,
@@ -341,46 +342,6 @@
     }
   },
   "fixtures": [
-    {
-      "away": "VVM'63 HS 1",
-      "date": "2026-12-11T20:45:00+01:00",
-      "description": "Wedstrijd: 3000H2C   FJ, Datum: vrijdag 11 december, 20:45, Speellocatie: 't Bolwerck, Keetzijde 22, 1135VX  Edam",
-      "home": "MOVE HS 3",
-      "status": "gepland",
-      "title": "11 dec 20:45: MOVE HS 3 - VVM'63 HS 1",
-      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017539",
-      "venue": "'t Bolwerck, Keetzijde 22, 1135VX  Edam"
-    },
-    {
-      "away": "Zaanstad HS 6",
-      "date": "2026-12-11T21:00:00+01:00",
-      "description": "Wedstrijd: 3000H2C   AB, Datum: vrijdag 11 december, 21:00, Speellocatie: Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem",
-      "home": "Spaarnestad HS 8",
-      "status": "gepland",
-      "title": "11 dec 21:00: Spaarnestad HS 8 - Zaanstad HS 6",
-      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017282",
-      "venue": "Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem"
-    },
-    {
-      "away": "Spaarnestad HS 11",
-      "date": "2026-12-11T21:15:00+01:00",
-      "description": "Wedstrijd: 3000H2C   GE, Datum: vrijdag 11 december, 21:15, Speellocatie: De Bloemen, De Bloemen 71, 1902GT  Castricum",
-      "home": "Croonenburg HS 2",
-      "status": "gepland",
-      "title": "11 dec 21:15: Croonenburg HS 2 - Spaarnestad HS 11",
-      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017564",
-      "venue": "De Bloemen, De Bloemen 71, 1902GT  Castricum"
-    },
-    {
-      "away": "vc De Where HS 4",
-      "date": "2026-12-11T21:15:00+01:00",
-      "description": "Wedstrijd: 3000H2C   HD, Datum: vrijdag 11 december, 21:15, Speellocatie: Zaanlands West, Nieuwendamstraat 2, 1507JE  Zaandam",
-      "home": "The Setfighters HS 1",
-      "status": "gepland",
-      "title": "11 dec 21:15: The Setfighters HS 1 - vc De Where HS 4",
-      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017604",
-      "venue": "Zaanlands West, Nieuwendamstraat 2, 1507JE  Zaandam"
-    },
     {
       "away": "Croonenburg HS 2",
       "date": "2026-12-18T19:15:00+01:00",
@@ -864,16 +825,6 @@
   ],
   "hs11_fixtures": [
     {
-      "away": "Spaarnestad HS 11",
-      "date": "2026-12-11T21:15:00+01:00",
-      "description": "Wedstrijd: 3000H2C   GE, Datum: vrijdag 11 december, 21:15, Speellocatie: De Bloemen, De Bloemen 71, 1902GT  Castricum",
-      "home": "Croonenburg HS 2",
-      "status": "gepland",
-      "title": "11 dec 21:15: Croonenburg HS 2 - Spaarnestad HS 11",
-      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017564",
-      "venue": "De Bloemen, De Bloemen 71, 1902GT  Castricum"
-    },
-    {
       "away": "MOVE HS 3",
       "date": "2026-12-18T19:15:00+01:00",
       "description": "Wedstrijd: 3000H2C   EF, Datum: vrijdag 18 december, 19:15, Speellocatie: Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem",
@@ -977,13 +928,13 @@
   "official_standings": [
     {
       "losses": 0,
-      "played": 8,
-      "points": 37,
-      "points_per_match": 4.625,
+      "played": 9,
+      "points": 42,
+      "points_per_match": 4.667,
       "position": 1,
-      "rally_against": 560,
-      "rally_diff": 216,
-      "rally_for": 776,
+      "rally_against": 620,
+      "rally_diff": 256,
+      "rally_for": 876,
       "recent_form": [
         "W",
         "W",
@@ -991,22 +942,22 @@
         "W",
         "W"
       ],
-      "result_coverage": 8,
-      "set_diff": 26,
+      "result_coverage": 9,
+      "set_diff": 30,
       "sets_lost": 3,
-      "sets_won": 29,
+      "sets_won": 33,
       "team": "Zaanstad HS 6",
-      "wins": 8
+      "wins": 9
     },
     {
       "losses": 1,
-      "played": 6,
-      "points": 22,
-      "points_per_match": 3.667,
+      "played": 7,
+      "points": 25,
+      "points_per_match": 3.571,
       "position": 2,
-      "rally_against": 447,
-      "rally_diff": 109,
-      "rally_for": 556,
+      "rally_against": 554,
+      "rally_diff": 106,
+      "rally_for": 660,
       "recent_form": [
         "W",
         "W",
@@ -1014,58 +965,58 @@
         "W",
         "W"
       ],
-      "result_coverage": 6,
-      "set_diff": 10,
-      "sets_lost": 7,
-      "sets_won": 17,
+      "result_coverage": 7,
+      "set_diff": 11,
+      "sets_lost": 9,
+      "sets_won": 20,
       "team": "The Setfighters HS 1",
-      "wins": 5
+      "wins": 6
     },
     {
-      "losses": 4,
-      "played": 8,
-      "points": 22,
-      "points_per_match": 2.75,
+      "losses": 5,
+      "played": 9,
+      "points": 24,
+      "points_per_match": 2.667,
       "position": 3,
-      "rally_against": 736,
-      "rally_diff": -1,
-      "rally_for": 735,
+      "rally_against": 840,
+      "rally_diff": 2,
+      "rally_for": 842,
       "recent_form": [
+        "L",
         "W",
         "W",
         "L",
-        "W",
         "W"
       ],
-      "result_coverage": 8,
-      "set_diff": 4,
-      "sets_lost": 15,
-      "sets_won": 19,
+      "result_coverage": 9,
+      "set_diff": 3,
+      "sets_lost": 18,
+      "sets_won": 21,
       "team": "vc De Where HS 4",
       "wins": 4
     },
     {
       "losses": 5,
-      "played": 9,
-      "points": 21,
-      "points_per_match": 2.333,
+      "played": 10,
+      "points": 24,
+      "points_per_match": 2.4,
       "position": 4,
-      "rally_against": 827,
-      "rally_diff": -16,
-      "rally_for": 811,
+      "rally_against": 936,
+      "rally_diff": -17,
+      "rally_for": 919,
       "recent_form": [
+        "W",
         "W",
         "L",
         "L",
-        "L",
-        "W"
+        "L"
       ],
-      "result_coverage": 9,
-      "set_diff": -2,
-      "sets_lost": 20,
-      "sets_won": 18,
+      "result_coverage": 10,
+      "set_diff": -1,
+      "sets_lost": 22,
+      "sets_won": 21,
       "team": "Croonenburg HS 2",
-      "wins": 4
+      "wins": 5
     },
     {
       "losses": 3,
@@ -1114,11 +1065,34 @@
       "wins": 4
     },
     {
+      "losses": 5,
+      "played": 8,
+      "points": 18,
+      "points_per_match": 2.25,
+      "position": 7,
+      "rally_against": 747,
+      "rally_diff": -8,
+      "rally_for": 739,
+      "recent_form": [
+        "L",
+        "L",
+        "W",
+        "L",
+        "L"
+      ],
+      "result_coverage": 8,
+      "set_diff": -3,
+      "sets_lost": 19,
+      "sets_won": 16,
+      "team": "Spaarnestad HS 11",
+      "wins": 3
+    },
+    {
       "losses": 4,
       "played": 8,
       "points": 17,
       "points_per_match": 2.125,
-      "position": 7,
+      "position": 8,
       "rally_against": 803,
       "rally_diff": -34,
       "rally_for": 769,
@@ -1135,29 +1109,6 @@
       "sets_won": 16,
       "team": "vc De Where HS 3",
       "wins": 4
-    },
-    {
-      "losses": 4,
-      "played": 7,
-      "points": 16,
-      "points_per_match": 2.286,
-      "position": 8,
-      "rally_against": 639,
-      "rally_diff": -9,
-      "rally_for": 630,
-      "recent_form": [
-        "L",
-        "W",
-        "L",
-        "L",
-        "W"
-      ],
-      "result_coverage": 7,
-      "set_diff": -2,
-      "sets_lost": 16,
-      "sets_won": 14,
-      "team": "Spaarnestad HS 11",
-      "wins": 3
     },
     {
       "losses": 7,
@@ -1183,24 +1134,24 @@
       "wins": 1
     },
     {
-      "losses": 6,
-      "played": 7,
+      "losses": 7,
+      "played": 8,
       "points": 8,
-      "points_per_match": 1.143,
+      "points_per_match": 1.0,
       "position": 10,
-      "rally_against": 724,
-      "rally_diff": -162,
-      "rally_for": 562,
+      "rally_against": 824,
+      "rally_diff": -202,
+      "rally_for": 622,
       "recent_form": [
-        "W",
         "L",
+        "W",
         "L",
         "L",
         "L"
       ],
-      "result_coverage": 7,
-      "set_diff": -15,
-      "sets_lost": 23,
+      "result_coverage": 8,
+      "set_diff": -19,
+      "sets_lost": 27,
       "sets_won": 8,
       "team": "Spaarnestad HS 8",
       "wins": 1
@@ -1213,13 +1164,13 @@
     "Croonenburg HS 2",
     "MOVE HS 3",
     "VVM'63 HS 1",
-    "vc De Where HS 3",
     "Spaarnestad HS 11",
+    "vc De Where HS 3",
     "vv Jonas HS 4",
     "Spaarnestad HS 8"
   ],
   "schema_version": "1.0",
-  "source_sha256": "1f7f80aaac64804d2eabb07a2ba5a81cc06e5882fa2316c2ccd34ce0b1d92b5c",
+  "source_sha256": "ff21013cfd10366f29753bb98ba72056a9cd3ec900ee73250cc890aca07a267f",
   "teams": {
     "Croonenburg HS 2": {
       "away": {
@@ -1250,103 +1201,105 @@
       "by_set": [
         {
           "number": 1,
-          "played": 9,
-          "win_ratio": 0.4444,
-          "wins": 4
-        },
-        {
-          "number": 2,
-          "played": 9,
-          "win_ratio": 0.5556,
+          "played": 10,
+          "win_ratio": 0.5,
           "wins": 5
         },
         {
+          "number": 2,
+          "played": 10,
+          "win_ratio": 0.6,
+          "wins": 6
+        },
+        {
           "number": 3,
-          "played": 9,
-          "win_ratio": 0.4444,
+          "played": 10,
+          "win_ratio": 0.4,
           "wins": 4
         },
         {
           "number": 4,
-          "played": 9,
-          "win_ratio": 0.4444,
+          "played": 10,
+          "win_ratio": 0.4,
           "wins": 4
         },
         {
           "number": 5,
-          "played": 2,
-          "win_ratio": 0.5,
-          "wins": 1
+          "played": 3,
+          "win_ratio": 0.6667,
+          "wins": 2
         }
       ],
       "deciding_sets": {
         "heavy_set_losses": 0,
         "losses": 1,
-        "played": 2,
-        "points": 5,
-        "points_per_match": 2.5,
-        "rally_against": 202,
-        "rally_coverage": 2,
-        "rally_diff": 13,
-        "rally_for": 215,
-        "rally_win_ratio": 0.5156,
+        "played": 3,
+        "points": 8,
+        "points_per_match": 2.6667,
+        "rally_against": 311,
+        "rally_coverage": 3,
+        "rally_diff": 12,
+        "rally_for": 323,
+        "rally_win_ratio": 0.5095,
         "recent_form": [
+          "W",
           "L",
           "W"
         ],
-        "set_diff": 0,
-        "set_margin_sd": 6.435,
-        "set_win_ratio": 0.5,
-        "sets_lost": 5,
-        "sets_won": 5,
-        "wins": 1
+        "set_diff": 1,
+        "set_margin_sd": 6.068,
+        "set_win_ratio": 0.5333,
+        "sets_lost": 7,
+        "sets_won": 8,
+        "wins": 2
       },
       "home": {
         "heavy_set_losses": 1,
         "losses": 3,
-        "played": 4,
-        "points": 9,
-        "points_per_match": 2.25,
-        "rally_against": 379,
-        "rally_coverage": 4,
-        "rally_diff": -5,
-        "rally_for": 374,
-        "rally_win_ratio": 0.4967,
+        "played": 5,
+        "points": 12,
+        "points_per_match": 2.4,
+        "rally_against": 488,
+        "rally_coverage": 5,
+        "rally_diff": -6,
+        "rally_for": 482,
+        "rally_win_ratio": 0.4969,
         "recent_form": [
+          "W",
           "L",
           "L",
           "W",
           "L"
         ],
-        "set_diff": -1,
-        "set_margin_sd": 7.489,
-        "set_win_ratio": 0.4706,
-        "sets_lost": 9,
-        "sets_won": 8,
-        "wins": 1
+        "set_diff": 0,
+        "set_margin_sd": 7.021,
+        "set_win_ratio": 0.5,
+        "sets_lost": 11,
+        "sets_won": 11,
+        "wins": 2
       },
       "last3": {
         "heavy_set_losses": 2,
-        "losses": 2,
+        "losses": 1,
         "played": 3,
-        "points": 7,
-        "points_per_match": 2.3333,
-        "rally_against": 282,
+        "points": 8,
+        "points_per_match": 2.6667,
+        "rally_against": 280,
         "rally_coverage": 3,
-        "rally_diff": -14,
+        "rally_diff": -12,
         "rally_for": 268,
-        "rally_win_ratio": 0.4873,
+        "rally_win_ratio": 0.4891,
         "recent_form": [
           "W",
-          "L",
+          "W",
           "L"
         ],
-        "set_diff": -1,
-        "set_margin_sd": 8.517,
-        "set_win_ratio": 0.4615,
-        "sets_lost": 7,
-        "sets_won": 6,
-        "wins": 1
+        "set_diff": 1,
+        "set_margin_sd": 8.316,
+        "set_win_ratio": 0.5385,
+        "sets_lost": 6,
+        "sets_won": 7,
+        "wins": 2
       },
       "last5": {
         "heavy_set_losses": 3,
@@ -1354,20 +1307,20 @@
         "played": 5,
         "points": 11,
         "points_per_match": 2.2,
-        "rally_against": 470,
+        "rally_against": 488,
         "rally_coverage": 5,
-        "rally_diff": -23,
-        "rally_for": 447,
-        "rally_win_ratio": 0.4875,
+        "rally_diff": -40,
+        "rally_for": 448,
+        "rally_win_ratio": 0.4786,
         "recent_form": [
+          "W",
           "W",
           "L",
           "L",
-          "L",
-          "W"
+          "L"
         ],
         "set_diff": -2,
-        "set_margin_sd": 8.249,
+        "set_margin_sd": 7.767,
         "set_win_ratio": 0.4545,
         "sets_lost": 12,
         "sets_won": 10,
@@ -1651,36 +1604,70 @@
           ],
           "url": "https://api.nevobo.nl/permalink/wedstrijd/2017479",
           "won": 3
+        },
+        {
+          "date": "2026-12-11T21:15:00+01:00",
+          "home": true,
+          "lost": 2,
+          "opponent": "Spaarnestad HS 11",
+          "points": 3,
+          "rally_against": 109,
+          "rally_for": 108,
+          "result": "W",
+          "scores": [
+            [
+              25,
+              18
+            ],
+            [
+              30,
+              28
+            ],
+            [
+              18,
+              25
+            ],
+            [
+              20,
+              25
+            ],
+            [
+              15,
+              13
+            ]
+          ],
+          "url": "https://api.nevobo.nl/permalink/wedstrijd/2017564",
+          "won": 3
         }
       ],
       "reconstructed_position": 4,
       "season": {
         "heavy_set_losses": 4,
         "losses": 5,
-        "played": 9,
-        "points": 21,
-        "points_per_match": 2.3333,
-        "rally_against": 827,
-        "rally_coverage": 9,
-        "rally_diff": -16,
-        "rally_for": 811,
-        "rally_win_ratio": 0.4951,
+        "played": 10,
+        "points": 24,
+        "points_per_match": 2.4,
+        "rally_against": 936,
+        "rally_coverage": 10,
+        "rally_diff": -17,
+        "rally_for": 919,
+        "rally_win_ratio": 0.4954,
         "recent_form": [
+          "W",
           "W",
           "L",
           "L",
-          "L",
-          "W"
+          "L"
         ],
-        "set_diff": -2,
-        "set_margin_sd": 7.762,
-        "set_win_ratio": 0.4737,
-        "sets_lost": 20,
-        "sets_won": 18,
-        "wins": 4
+        "set_diff": -1,
+        "set_margin_sd": 7.502,
+        "set_win_ratio": 0.4884,
+        "sets_lost": 22,
+        "sets_won": 21,
+        "wins": 5
       },
       "streak": {
-        "length": 1,
+        "length": 2,
         "result": "W"
       }
     },
@@ -2088,79 +2075,81 @@
     "Spaarnestad HS 11": {
       "away": {
         "heavy_set_losses": 0,
-        "losses": 1,
-        "played": 3,
-        "points": 7,
-        "points_per_match": 2.3333,
-        "rally_against": 286,
-        "rally_coverage": 3,
-        "rally_diff": -12,
-        "rally_for": 274,
-        "rally_win_ratio": 0.4893,
+        "losses": 2,
+        "played": 4,
+        "points": 9,
+        "points_per_match": 2.25,
+        "rally_against": 394,
+        "rally_coverage": 4,
+        "rally_diff": -11,
+        "rally_for": 383,
+        "rally_win_ratio": 0.4929,
         "recent_form": [
+          "L",
           "W",
           "L",
           "W"
         ],
-        "set_diff": -1,
-        "set_margin_sd": 5.993,
-        "set_win_ratio": 0.4615,
-        "sets_lost": 7,
-        "sets_won": 6,
+        "set_diff": -2,
+        "set_margin_sd": 5.784,
+        "set_win_ratio": 0.4444,
+        "sets_lost": 10,
+        "sets_won": 8,
         "wins": 2
       },
       "by_set": [
         {
           "number": 1,
-          "played": 7,
-          "win_ratio": 0.4286,
+          "played": 8,
+          "win_ratio": 0.375,
           "wins": 3
         },
         {
           "number": 2,
-          "played": 7,
-          "win_ratio": 0.4286,
+          "played": 8,
+          "win_ratio": 0.375,
           "wins": 3
         },
         {
           "number": 3,
-          "played": 7,
-          "win_ratio": 0.4286,
-          "wins": 3
-        },
-        {
-          "number": 4,
-          "played": 7,
-          "win_ratio": 0.5714,
+          "played": 8,
+          "win_ratio": 0.5,
           "wins": 4
         },
         {
+          "number": 4,
+          "played": 8,
+          "win_ratio": 0.625,
+          "wins": 5
+        },
+        {
           "number": 5,
-          "played": 2,
-          "win_ratio": 0.5,
+          "played": 3,
+          "win_ratio": 0.3333,
           "wins": 1
         }
       ],
       "deciding_sets": {
         "heavy_set_losses": 0,
-        "losses": 1,
-        "played": 2,
-        "points": 5,
-        "points_per_match": 2.5,
-        "rally_against": 192,
-        "rally_coverage": 2,
-        "rally_diff": 11,
-        "rally_for": 203,
-        "rally_win_ratio": 0.5139,
+        "losses": 2,
+        "played": 3,
+        "points": 7,
+        "points_per_match": 2.3333,
+        "rally_against": 300,
+        "rally_coverage": 3,
+        "rally_diff": 12,
+        "rally_for": 312,
+        "rally_win_ratio": 0.5098,
         "recent_form": [
+          "L",
           "L",
           "W"
         ],
-        "set_diff": 0,
-        "set_margin_sd": 7.049,
-        "set_win_ratio": 0.5,
-        "sets_lost": 5,
-        "sets_won": 5,
+        "set_diff": -1,
+        "set_margin_sd": 6.483,
+        "set_win_ratio": 0.4667,
+        "sets_lost": 8,
+        "sets_won": 7,
         "wins": 1
       },
       "home": {
@@ -2191,49 +2180,49 @@
         "heavy_set_losses": 1,
         "losses": 2,
         "played": 3,
-        "points": 5,
-        "points_per_match": 1.6667,
-        "rally_against": 284,
+        "points": 7,
+        "points_per_match": 2.3333,
+        "rally_against": 292,
         "rally_coverage": 3,
-        "rally_diff": -40,
-        "rally_for": 244,
-        "rally_win_ratio": 0.4621,
+        "rally_diff": -16,
+        "rally_for": 276,
+        "rally_win_ratio": 0.4859,
         "recent_form": [
-          "L",
-          "W",
-          "L"
-        ],
-        "set_diff": -4,
-        "set_margin_sd": 6.342,
-        "set_win_ratio": 0.3333,
-        "sets_lost": 8,
-        "sets_won": 4,
-        "wins": 1
-      },
-      "last5": {
-        "heavy_set_losses": 1,
-        "losses": 3,
-        "played": 5,
-        "points": 12,
-        "points_per_match": 2.4,
-        "rally_against": 445,
-        "rally_coverage": 5,
-        "rally_diff": -2,
-        "rally_for": 443,
-        "rally_win_ratio": 0.4989,
-        "recent_form": [
-          "L",
-          "W",
           "L",
           "L",
           "W"
         ],
         "set_diff": -1,
-        "set_margin_sd": 7.898,
-        "set_win_ratio": 0.4762,
-        "sets_lost": 11,
-        "sets_won": 10,
-        "wins": 2
+        "set_margin_sd": 6.727,
+        "set_win_ratio": 0.4615,
+        "sets_lost": 7,
+        "sets_won": 6,
+        "wins": 1
+      },
+      "last5": {
+        "heavy_set_losses": 1,
+        "losses": 4,
+        "played": 5,
+        "points": 9,
+        "points_per_match": 1.8,
+        "rally_against": 486,
+        "rally_coverage": 5,
+        "rally_diff": -34,
+        "rally_for": 452,
+        "rally_win_ratio": 0.4819,
+        "recent_form": [
+          "L",
+          "L",
+          "W",
+          "L",
+          "L"
+        ],
+        "set_diff": -6,
+        "set_margin_sd": 6.801,
+        "set_win_ratio": 0.3636,
+        "sets_lost": 14,
+        "sets_won": 8,
+        "wins": 1
       },
       "matches": [
         {
@@ -2453,36 +2442,70 @@
           ],
           "url": "https://api.nevobo.nl/permalink/wedstrijd/2017479",
           "won": 1
+        },
+        {
+          "date": "2026-12-11T21:15:00+01:00",
+          "home": false,
+          "lost": 3,
+          "opponent": "Croonenburg HS 2",
+          "points": 2,
+          "rally_against": 108,
+          "rally_for": 109,
+          "result": "L",
+          "scores": [
+            [
+              18,
+              25
+            ],
+            [
+              28,
+              30
+            ],
+            [
+              25,
+              18
+            ],
+            [
+              25,
+              20
+            ],
+            [
+              13,
+              15
+            ]
+          ],
+          "url": "https://api.nevobo.nl/permalink/wedstrijd/2017564",
+          "won": 2
         }
       ],
-      "reconstructed_position": 8,
+      "reconstructed_position": 7,
       "season": {
         "heavy_set_losses": 1,
-        "losses": 4,
-        "played": 7,
-        "points": 16,
-        "points_per_match": 2.2857,
-        "rally_against": 639,
-        "rally_coverage": 7,
-        "rally_diff": -9,
-        "rally_for": 630,
-        "rally_win_ratio": 0.4965,
+        "losses": 5,
+        "played": 8,
+        "points": 18,
+        "points_per_match": 2.25,
+        "rally_against": 747,
+        "rally_coverage": 8,
+        "rally_diff": -8,
+        "rally_for": 739,
+        "rally_win_ratio": 0.4973,
         "recent_form": [
+          "L",
           "L",
           "W",
           "L",
-          "L",
-          "W"
+          "L"
         ],
-        "set_diff": -2,
-        "set_margin_sd": 7.372,
-        "set_win_ratio": 0.4667,
-        "sets_lost": 16,
-        "sets_won": 14,
+        "set_diff": -3,
+        "set_margin_sd": 7.096,
+        "set_win_ratio": 0.4571,
+        "sets_lost": 19,
+        "sets_won": 16,
         "wins": 3
       },
       "streak": {
-        "length": 1,
+        "length": 2,
         "result": "L"
       }
     },
@@ -2515,26 +2538,26 @@
       "by_set": [
         {
           "number": 1,
-          "played": 7,
-          "win_ratio": 0.4286,
+          "played": 8,
+          "win_ratio": 0.375,
           "wins": 3
         },
         {
           "number": 2,
-          "played": 7,
+          "played": 8,
           "win_ratio": 0.0,
           "wins": 0
         },
         {
           "number": 3,
-          "played": 7,
-          "win_ratio": 0.2857,
+          "played": 8,
+          "win_ratio": 0.25,
           "wins": 2
         },
         {
           "number": 4,
-          "played": 7,
-          "win_ratio": 0.2857,
+          "played": 8,
+          "win_ratio": 0.25,
           "wins": 2
         },
         {
@@ -2568,24 +2591,25 @@
         "wins": 1
       },
       "home": {
-        "heavy_set_losses": 3,
-        "losses": 2,
-        "played": 2,
+        "heavy_set_losses": 4,
+        "losses": 3,
+        "played": 3,
         "points": 1,
-        "points_per_match": 0.5,
-        "rally_against": 197,
-        "rally_coverage": 2,
-        "rally_diff": -64,
-        "rally_for": 133,
-        "rally_win_ratio": 0.403,
+        "points_per_match": 0.3333,
+        "rally_against": 297,
+        "rally_coverage": 3,
+        "rally_diff": -104,
+        "rally_for": 193,
+        "rally_win_ratio": 0.3939,
         "recent_form": [
+          "L",
           "L",
           "L"
         ],
-        "set_diff": -6,
-        "set_margin_sd": 5.123,
-        "set_win_ratio": 0.125,
-        "sets_lost": 7,
+        "set_diff": -10,
+        "set_margin_sd": 4.784,
+        "set_win_ratio": 0.0833,
+        "sets_lost": 11,
         "sets_won": 1,
         "wins": 0
       },
@@ -2597,41 +2621,41 @@
         "points_per_match": 1.3333,
         "rally_against": 305,
         "rally_coverage": 3,
-        "rally_diff": -63,
-        "rally_for": 242,
-        "rally_win_ratio": 0.4424,
+        "rally_diff": -71,
+        "rally_for": 234,
+        "rally_win_ratio": 0.4341,
         "recent_form": [
-          "W",
           "L",
+          "W",
           "L"
         ],
         "set_diff": -5,
-        "set_margin_sd": 5.842,
+        "set_margin_sd": 5.918,
         "set_win_ratio": 0.3077,
         "sets_lost": 9,
         "sets_won": 4,
         "wins": 1
       },
       "last5": {
-        "heavy_set_losses": 6,
+        "heavy_set_losses": 5,
         "losses": 4,
         "played": 5,
         "points": 4,
         "points_per_match": 0.8,
         "rally_against": 505,
         "rally_coverage": 5,
-        "rally_diff": -138,
-        "rally_for": 367,
-        "rally_win_ratio": 0.4209,
+        "rally_diff": -136,
+        "rally_for": 369,
+        "rally_win_ratio": 0.4222,
         "recent_form": [
-          "W",
           "L",
+          "W",
           "L",
           "L",
           "L"
         ],
         "set_diff": -13,
-        "set_margin_sd": 5.827,
+        "set_margin_sd": 5.746,
         "set_win_ratio": 0.1905,
         "sets_lost": 17,
         "sets_won": 4,
@@ -2859,37 +2883,67 @@
           ],
           "url": "https://api.nevobo.nl/permalink/wedstrijd/2017365",
           "won": 3
+        },
+        {
+          "date": "2026-12-11T21:00:00+01:00",
+          "home": true,
+          "lost": 4,
+          "opponent": "Zaanstad HS 6",
+          "points": 0,
+          "rally_against": 100,
+          "rally_for": 60,
+          "result": "L",
+          "scores": [
+            [
+              9,
+              25
+            ],
+            [
+              16,
+              25
+            ],
+            [
+              16,
+              25
+            ],
+            [
+              19,
+              25
+            ]
+          ],
+          "url": "https://api.nevobo.nl/permalink/wedstrijd/2017282",
+          "won": 0
         }
       ],
       "reconstructed_position": 10,
       "season": {
-        "heavy_set_losses": 7,
-        "losses": 6,
-        "played": 7,
+        "heavy_set_losses": 8,
+        "losses": 7,
+        "played": 8,
         "points": 8,
-        "points_per_match": 1.1429,
-        "rally_against": 724,
-        "rally_coverage": 7,
-        "rally_diff": -162,
-        "rally_for": 562,
-        "rally_win_ratio": 0.437,
+        "points_per_match": 1.0,
+        "rally_against": 824,
+        "rally_coverage": 8,
+        "rally_diff": -202,
+        "rally_for": 622,
+        "rally_win_ratio": 0.4302,
         "recent_form": [
-          "W",
           "L",
+          "W",
           "L",
           "L",
           "L"
         ],
-        "set_diff": -15,
-        "set_margin_sd": 6.246,
-        "set_win_ratio": 0.2581,
-        "sets_lost": 23,
+        "set_diff": -19,
+        "set_margin_sd": 6.197,
+        "set_win_ratio": 0.2286,
+        "sets_lost": 27,
         "sets_won": 8,
         "wins": 1
       },
       "streak": {
         "length": 1,
-        "result": "W"
+        "result": "L"
       }
     },
     "The Setfighters HS 1": {
@@ -2918,112 +2972,115 @@
       "by_set": [
         {
           "number": 1,
-          "played": 6,
-          "win_ratio": 0.5,
-          "wins": 3
+          "played": 7,
+          "win_ratio": 0.5714,
+          "wins": 4
         },
         {
           "number": 2,
-          "played": 6,
-          "win_ratio": 0.8333,
-          "wins": 5
+          "played": 7,
+          "win_ratio": 0.8571,
+          "wins": 6
         },
         {
           "number": 3,
-          "played": 6,
-          "win_ratio": 0.6667,
+          "played": 7,
+          "win_ratio": 0.5714,
           "wins": 4
         },
         {
           "number": 4,
-          "played": 6,
-          "win_ratio": 0.8333,
+          "played": 7,
+          "win_ratio": 0.7143,
           "wins": 5
         },
         {
           "number": 5,
-          "played": 0,
-          "win_ratio": null,
-          "wins": 0
+          "played": 1,
+          "win_ratio": 1.0,
+          "wins": 1
         }
       ],
       "deciding_sets": {
         "heavy_set_losses": 0,
         "losses": 0,
-        "played": 0,
-        "points": 0,
-        "points_per_match": null,
-        "rally_against": 0,
-        "rally_coverage": 0,
-        "rally_diff": 0,
-        "rally_for": 0,
-        "rally_win_ratio": null,
-        "recent_form": [],
-        "set_diff": 0,
-        "set_margin_sd": null,
-        "set_win_ratio": null,
-        "sets_lost": 0,
-        "sets_won": 0,
-        "wins": 0
+        "played": 1,
+        "points": 3,
+        "points_per_match": 3.0,
+        "rally_against": 107,
+        "rally_coverage": 1,
+        "rally_diff": -3,
+        "rally_for": 104,
+        "rally_win_ratio": 0.4929,
+        "recent_form": [
+          "W"
+        ],
+        "set_diff": 1,
+        "set_margin_sd": 4.317,
+        "set_win_ratio": 0.6,
+        "sets_lost": 2,
+        "sets_won": 3,
+        "wins": 1
       },
       "home": {
         "heavy_set_losses": 2,
         "losses": 1,
-        "played": 4,
-        "points": 13,
-        "points_per_match": 3.25,
-        "rally_against": 317,
-        "rally_coverage": 4,
-        "rally_diff": 42,
-        "rally_for": 359,
-        "rally_win_ratio": 0.5311,
+        "played": 5,
+        "points": 16,
+        "points_per_match": 3.2,
+        "rally_against": 424,
+        "rally_coverage": 5,
+        "rally_diff": 39,
+        "rally_for": 463,
+        "rally_win_ratio": 0.522,
         "recent_form": [
+          "W",
           "W",
           "W",
           "W",
           "L"
         ],
-        "set_diff": 4,
-        "set_margin_sd": 8.336,
-        "set_win_ratio": 0.625,
-        "sets_lost": 6,
-        "sets_won": 10,
-        "wins": 3
+        "set_diff": 5,
+        "set_margin_sd": 7.698,
+        "set_win_ratio": 0.619,
+        "sets_lost": 8,
+        "sets_won": 13,
+        "wins": 4
       },
       "last3": {
         "heavy_set_losses": 0,
         "losses": 0,
         "played": 3,
-        "points": 13,
-        "points_per_match": 4.3333,
-        "rally_against": 217,
+        "points": 11,
+        "points_per_match": 3.6667,
+        "rally_against": 255,
         "rally_coverage": 3,
-        "rally_diff": 74,
-        "rally_for": 291,
-        "rally_win_ratio": 0.5728,
+        "rally_diff": 40,
+        "rally_for": 295,
+        "rally_win_ratio": 0.5364,
         "recent_form": [
           "W",
           "W",
           "W"
         ],
-        "set_diff": 8,
-        "set_margin_sd": 5.771,
-        "set_win_ratio": 0.8333,
-        "sets_lost": 2,
-        "sets_won": 10,
+        "set_diff": 5,
+        "set_margin_sd": 6.318,
+        "set_win_ratio": 0.6923,
+        "sets_lost": 4,
+        "sets_won": 9,
         "wins": 3
       },
       "last5": {
         "heavy_set_losses": 0,
         "losses": 0,
         "played": 5,
-        "points": 22,
-        "points_per_match": 4.4,
-        "rally_against": 347,
+        "points": 20,
+        "points_per_match": 4.0,
+        "rally_against": 396,
         "rally_coverage": 5,
-        "rally_diff": 141,
-        "rally_for": 488,
-        "rally_win_ratio": 0.5844,
+        "rally_diff": 96,
+        "rally_for": 492,
+        "rally_win_ratio": 0.5541,
         "recent_form": [
           "W",
           "W",
@@ -3031,11 +3088,11 @@
           "W",
           "W"
         ],
-        "set_diff": 14,
-        "set_margin_sd": 6.004,
-        "set_win_ratio": 0.85,
-        "sets_lost": 3,
-        "sets_won": 17,
+        "set_diff": 11,
+        "set_margin_sd": 6.441,
+        "set_win_ratio": 0.7619,
+        "sets_lost": 5,
+        "sets_won": 16,
         "wins": 5
       },
       "matches": [
@@ -3218,20 +3275,54 @@
           ],
           "url": "https://api.nevobo.nl/permalink/wedstrijd/2017615",
           "won": 3
+        },
+        {
+          "date": "2026-12-11T21:15:00+01:00",
+          "home": true,
+          "lost": 2,
+          "opponent": "vc De Where HS 4",
+          "points": 3,
+          "rally_against": 107,
+          "rally_for": 104,
+          "result": "W",
+          "scores": [
+            [
+              25,
+              22
+            ],
+            [
+              25,
+              23
+            ],
+            [
+              17,
+              25
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              15,
+              12
+            ]
+          ],
+          "url": "https://api.nevobo.nl/permalink/wedstrijd/2017604",
+          "won": 3
         }
       ],
       "reconstructed_position": 2,
       "season": {
         "heavy_set_losses": 2,
         "losses": 1,
-        "played": 6,
-        "points": 22,
-        "points_per_match": 3.6667,
-        "rally_against": 447,
-        "rally_coverage": 6,
-        "rally_diff": 109,
-        "rally_for": 556,
-        "rally_win_ratio": 0.5543,
+        "played": 7,
+        "points": 25,
+        "points_per_match": 3.5714,
+        "rally_against": 554,
+        "rally_coverage": 7,
+        "rally_diff": 106,
+        "rally_for": 660,
+        "rally_win_ratio": 0.5437,
         "recent_form": [
           "W",
           "W",
@@ -3239,15 +3330,15 @@
           "W",
           "W"
         ],
-        "set_diff": 10,
-        "set_margin_sd": 8.005,
-        "set_win_ratio": 0.7083,
-        "sets_lost": 7,
-        "sets_won": 17,
-        "wins": 5
+        "set_diff": 11,
+        "set_margin_sd": 7.747,
+        "set_win_ratio": 0.6897,
+        "sets_lost": 9,
+        "sets_won": 20,
+        "wins": 6
       },
       "streak": {
-        "length": 5,
+        "length": 6,
         "result": "W"
       }
     },
@@ -3697,51 +3788,52 @@
       "away": {
         "heavy_set_losses": 0,
         "losses": 0,
-        "played": 4,
-        "points": 17,
-        "points_per_match": 4.25,
-        "rally_against": 300,
-        "rally_coverage": 4,
-        "rally_diff": 76,
-        "rally_for": 376,
-        "rally_win_ratio": 0.5562,
+        "played": 5,
+        "points": 22,
+        "points_per_match": 4.4,
+        "rally_against": 360,
+        "rally_coverage": 5,
+        "rally_diff": 116,
+        "rally_for": 476,
+        "rally_win_ratio": 0.5694,
         "recent_form": [
+          "W",
           "W",
           "W",
           "W",
           "W"
         ],
-        "set_diff": 10,
-        "set_margin_sd": 6.759,
-        "set_win_ratio": 0.8125,
+        "set_diff": 14,
+        "set_margin_sd": 6.608,
+        "set_win_ratio": 0.85,
         "sets_lost": 3,
-        "sets_won": 13,
-        "wins": 4
+        "sets_won": 17,
+        "wins": 5
       },
       "by_set": [
         {
           "number": 1,
-          "played": 8,
-          "win_ratio": 0.875,
-          "wins": 7
+          "played": 9,
+          "win_ratio": 0.8889,
+          "wins": 8
         },
         {
           "number": 2,
-          "played": 8,
-          "win_ratio": 0.875,
-          "wins": 7
+          "played": 9,
+          "win_ratio": 0.8889,
+          "wins": 8
         },
         {
           "number": 3,
-          "played": 8,
-          "win_ratio": 0.875,
-          "wins": 7
+          "played": 9,
+          "win_ratio": 0.8889,
+          "wins": 8
         },
         {
           "number": 4,
-          "played": 8,
+          "played": 9,
           "win_ratio": 1.0,
-          "wins": 8
+          "wins": 9
         },
         {
           "number": 5,
@@ -3797,36 +3889,36 @@
         "heavy_set_losses": 0,
         "losses": 0,
         "played": 3,
-        "points": 13,
-        "points_per_match": 4.3333,
-        "rally_against": 213,
+        "points": 14,
+        "points_per_match": 4.6667,
+        "rally_against": 197,
         "rally_coverage": 3,
-        "rally_diff": 71,
-        "rally_for": 284,
-        "rally_win_ratio": 0.5714,
+        "rally_diff": 94,
+        "rally_for": 291,
+        "rally_win_ratio": 0.5963,
         "recent_form": [
           "W",
           "W",
           "W"
         ],
-        "set_diff": 8,
-        "set_margin_sd": 6.689,
-        "set_win_ratio": 0.8333,
-        "sets_lost": 2,
-        "sets_won": 10,
+        "set_diff": 10,
+        "set_margin_sd": 5.914,
+        "set_win_ratio": 0.9167,
+        "sets_lost": 1,
+        "sets_won": 11,
         "wins": 3
       },
       "last5": {
         "heavy_set_losses": 0,
         "losses": 0,
         "played": 5,
-        "points": 22,
-        "points_per_match": 4.4,
-        "rally_against": 370,
+        "points": 23,
+        "points_per_match": 4.6,
+        "rally_against": 350,
         "rally_coverage": 5,
-        "rally_diff": 106,
-        "rally_for": 476,
-        "rally_win_ratio": 0.5626,
+        "rally_diff": 134,
+        "rally_for": 484,
+        "rally_win_ratio": 0.5803,
         "recent_form": [
           "W",
           "W",
@@ -3834,11 +3926,11 @@
           "W",
           "W"
         ],
-        "set_diff": 14,
-        "set_margin_sd": 6.222,
-        "set_win_ratio": 0.85,
-        "sets_lost": 3,
-        "sets_won": 17,
+        "set_diff": 16,
+        "set_margin_sd": 5.711,
+        "set_win_ratio": 0.9,
+        "sets_lost": 2,
+        "sets_won": 18,
         "wins": 5
       },
       "matches": [
@@ -4081,20 +4173,50 @@
           ],
           "url": "https://api.nevobo.nl/permalink/wedstrijd/2017668",
           "won": 3
+        },
+        {
+          "date": "2026-12-11T21:00:00+01:00",
+          "home": false,
+          "lost": 0,
+          "opponent": "Spaarnestad HS 8",
+          "points": 5,
+          "rally_against": 60,
+          "rally_for": 100,
+          "result": "W",
+          "scores": [
+            [
+              25,
+              9
+            ],
+            [
+              25,
+              16
+            ],
+            [
+              25,
+              16
+            ],
+            [
+              25,
+              19
+            ]
+          ],
+          "url": "https://api.nevobo.nl/permalink/wedstrijd/2017282",
+          "won": 4
         }
       ],
       "reconstructed_position": 1,
       "season": {
         "heavy_set_losses": 0,
         "losses": 0,
-        "played": 8,
-        "points": 37,
-        "points_per_match": 4.625,
-        "rally_against": 560,
-        "rally_coverage": 8,
-        "rally_diff": 216,
-        "rally_for": 776,
-        "rally_win_ratio": 0.5808,
+        "played": 9,
+        "points": 42,
+        "points_per_match": 4.6667,
+        "rally_against": 620,
+        "rally_coverage": 9,
+        "rally_diff": 256,
+        "rally_for": 876,
+        "rally_win_ratio": 0.5856,
         "recent_form": [
           "W",
           "W",
@@ -4102,15 +4224,15 @@
           "W",
           "W"
         ],
-        "set_diff": 26,
-        "set_margin_sd": 5.734,
-        "set_win_ratio": 0.9062,
+        "set_diff": 30,
+        "set_margin_sd": 5.636,
+        "set_win_ratio": 0.9167,
         "sets_lost": 3,
-        "sets_won": 29,
-        "wins": 8
+        "sets_won": 33,
+        "wins": 9
       },
       "streak": {
-        "length": 8,
+        "length": 9,
         "result": "W"
       }
     },
@@ -4530,7 +4652,7 @@
           "won": 2
         }
       ],
-      "reconstructed_position": 7,
+      "reconstructed_position": 8,
       "season": {
         "heavy_set_losses": 4,
         "losses": 4,
@@ -4564,80 +4686,82 @@
     "vc De Where HS 4": {
       "away": {
         "heavy_set_losses": 2,
-        "losses": 1,
-        "played": 4,
-        "points": 13,
-        "points_per_match": 3.25,
-        "rally_against": 358,
-        "rally_coverage": 4,
-        "rally_diff": 17,
-        "rally_for": 375,
-        "rally_win_ratio": 0.5116,
+        "losses": 2,
+        "played": 5,
+        "points": 15,
+        "points_per_match": 3.0,
+        "rally_against": 462,
+        "rally_coverage": 5,
+        "rally_diff": 20,
+        "rally_for": 482,
+        "rally_win_ratio": 0.5106,
         "recent_form": [
+          "L",
           "W",
           "W",
           "W",
           "L"
         ],
-        "set_diff": 5,
-        "set_margin_sd": 6.721,
-        "set_win_ratio": 0.6471,
-        "sets_lost": 6,
-        "sets_won": 11,
+        "set_diff": 4,
+        "set_margin_sd": 6.259,
+        "set_win_ratio": 0.5909,
+        "sets_lost": 9,
+        "sets_won": 13,
         "wins": 3
       },
       "by_set": [
         {
           "number": 1,
-          "played": 8,
-          "win_ratio": 0.375,
+          "played": 9,
+          "win_ratio": 0.3333,
           "wins": 3
         },
         {
           "number": 2,
-          "played": 8,
-          "win_ratio": 0.625,
+          "played": 9,
+          "win_ratio": 0.5556,
           "wins": 5
         },
         {
           "number": 3,
-          "played": 8,
-          "win_ratio": 0.75,
-          "wins": 6
+          "played": 9,
+          "win_ratio": 0.7778,
+          "wins": 7
         },
         {
           "number": 4,
-          "played": 8,
-          "win_ratio": 0.5,
-          "wins": 4
+          "played": 9,
+          "win_ratio": 0.5556,
+          "wins": 5
         },
         {
           "number": 5,
-          "played": 2,
-          "win_ratio": 0.5,
+          "played": 3,
+          "win_ratio": 0.3333,
           "wins": 1
         }
       ],
       "deciding_sets": {
         "heavy_set_losses": 1,
-        "losses": 1,
-        "played": 2,
-        "points": 5,
-        "points_per_match": 2.5,
-        "rally_against": 206,
-        "rally_coverage": 2,
-        "rally_diff": -3,
-        "rally_for": 203,
-        "rally_win_ratio": 0.4963,
+        "losses": 2,
+        "played": 3,
+        "points": 7,
+        "points_per_match": 2.3333,
+        "rally_against": 310,
+        "rally_coverage": 3,
+        "rally_diff": 0,
+        "rally_for": 310,
+        "rally_win_ratio": 0.5,
         "recent_form": [
+          "L",
           "W",
           "L"
         ],
-        "set_diff": 0,
-        "set_margin_sd": 5.515,
-        "set_win_ratio": 0.5,
-        "sets_lost": 5,
-        "sets_won": 5,
+        "set_diff": -1,
+        "set_margin_sd": 5.164,
+        "set_win_ratio": 0.4667,
+        "sets_lost": 8,
+        "sets_won": 7,
         "wins": 1
       },
       "home": {
@@ -4665,52 +4789,52 @@
         "wins": 1
       },
       "last3": {
-        "heavy_set_losses": 1,
+        "heavy_set_losses": 0,
         "losses": 1,
         "played": 3,
-        "points": 10,
-        "points_per_match": 3.3333,
-        "rally_against": 250,
+        "points": 11,
+        "points_per_match": 3.6667,
+        "rally_against": 261,
         "rally_coverage": 3,
-        "rally_diff": 23,
-        "rally_for": 273,
-        "rally_win_ratio": 0.522,
+        "rally_diff": 43,
+        "rally_for": 304,
+        "rally_win_ratio": 0.5381,
         "recent_form": [
-          "W",
-          "W",
-          "L"
-        ],
-        "set_diff": 4,
-        "set_margin_sd": 6.576,
-        "set_win_ratio": 0.6667,
-        "sets_lost": 4,
-        "sets_won": 8,
-        "wins": 2
-      },
-      "last5": {
-        "heavy_set_losses": 1,
-        "losses": 1,
-        "played": 5,
-        "points": 18,
-        "points_per_match": 3.6,
-        "rally_against": 438,
-        "rally_coverage": 5,
-        "rally_diff": 42,
-        "rally_for": 480,
-        "rally_win_ratio": 0.5229,
-        "recent_form": [
-          "W",
-          "W",
           "L",
           "W",
           "W"
         ],
-        "set_diff": 9,
-        "set_margin_sd": 5.757,
-        "set_win_ratio": 0.7143,
-        "sets_lost": 6,
-        "sets_won": 15,
-        "wins": 4
+        "set_diff": 5,
+        "set_margin_sd": 4.479,
+        "set_win_ratio": 0.6923,
+        "sets_lost": 4,
+        "sets_won": 9,
+        "wins": 2
+      },
+      "last5": {
+        "heavy_set_losses": 1,
+        "losses": 2,
+        "played": 5,
+        "points": 17,
+        "points_per_match": 3.4,
+        "rally_against": 440,
+        "rally_coverage": 5,
+        "rally_diff": 42,
+        "rally_for": 482,
+        "rally_win_ratio": 0.5228,
+        "recent_form": [
+          "L",
+          "W",
+          "W",
+          "L",
+          "W"
+        ],
+        "set_diff": 7,
+        "set_margin_sd": 5.657,
+        "set_win_ratio": 0.6667,
+        "sets_lost": 7,
+        "sets_won": 14,
+        "wins": 3
       },
       "matches": [
         {
@@ -4960,37 +5084,71 @@
           ],
           "url": "https://api.nevobo.nl/permalink/wedstrijd/2017444",
           "won": 4
+        },
+        {
+          "date": "2026-12-11T21:15:00+01:00",
+          "home": false,
+          "lost": 3,
+          "opponent": "The Setfighters HS 1",
+          "points": 2,
+          "rally_against": 104,
+          "rally_for": 107,
+          "result": "L",
+          "scores": [
+            [
+              22,
+              25
+            ],
+            [
+              23,
+              25
+            ],
+            [
+              25,
+              17
+            ],
+            [
+              25,
+              22
+            ],
+            [
+              12,
+              15
+            ]
+          ],
+          "url": "https://api.nevobo.nl/permalink/wedstrijd/2017604",
+          "won": 2
         }
       ],
       "reconstructed_position": 3,
       "season": {
         "heavy_set_losses": 4,
-        "losses": 4,
-        "played": 8,
-        "points": 22,
-        "points_per_match": 2.75,
-        "rally_against": 736,
-        "rally_coverage": 8,
-        "rally_diff": -1,
-        "rally_for": 735,
-        "rally_win_ratio": 0.4997,
+        "losses": 5,
+        "played": 9,
+        "points": 24,
+        "points_per_match": 2.6667,
+        "rally_against": 840,
+        "rally_coverage": 9,
+        "rally_diff": 2,
+        "rally_for": 842,
+        "rally_win_ratio": 0.5006,
         "recent_form": [
+          "L",
           "W",
           "W",
           "L",
-          "W",
           "W"
         ],
-        "set_diff": 4,
-        "set_margin_sd": 6.415,
-        "set_win_ratio": 0.5588,
-        "sets_lost": 15,
-        "sets_won": 19,
+        "set_diff": 3,
+        "set_margin_sd": 6.189,
+        "set_win_ratio": 0.5385,
+        "sets_lost": 18,
+        "sets_won": 21,
         "wins": 4
       },
       "streak": {
-        "length": 2,
-        "result": "W"
+        "length": 1,
+        "result": "L"
       }
     },
     "vv Jonas HS 4": {
