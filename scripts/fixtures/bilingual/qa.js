@@ -20,10 +20,10 @@ const run = (search, saved, initialY, blocked=false) => {
   const heading=el({},()=>R.lang==="ru"?400:1200);heading.id="h";
   const near=el({},()=>R.lang==="ru"?10:40);near.id="near";
   const input=el(),out=el(),dot=el(),line=el(),prev=el(),next=el();
-  const svg=el();svg.querySelector=s=>s===".cursor"?dot:line;
-  const fig={querySelector:s=>s.startsWith("script")?{textContent:payload}:s==="svg"?svg:s===".readout"?out:input,querySelectorAll:()=>[prev,next]};
+  const svg=el();svg.parentElement=el();svg.querySelector=s=>s===".cursor"?dot:line;
+  const fig={querySelector:s=>s.startsWith("script")?{textContent:payload}:s===".flow-svg"?svg:s===".readout"?out:input,querySelectorAll:()=>[prev,next]};
   const doc={documentElement:R,
-    querySelectorAll:s=>({"h1,h2,h3,h4,section[id]":initialY<80?[heading]:[near,heading],
+    querySelectorAll:s=>({"h1,h2,h3,h4,section[id],article[id],figure[id]":initialY<80?[heading]:[near,heading],
       "[data-pair]":[],"[data-lang]":[],"[data-i18n-en]":[trans],
       "[data-i18n-label-en]":[label],"[data-set-lang]":[en,ru],"figure[data-flow]":[fig]}[s]||[]),
     getElementById:id=>id==="near"?near:heading,

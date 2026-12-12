@@ -7,7 +7,7 @@ import html as H
 import json
 import re
 
-from .i18n import i18n_text, i18n_attrs
+from .i18n import bi, i18n_text, i18n_attrs
 from .render import AWAY_COLOR as THEM, HOME_COLOR as US, PHASE_LABEL, esc
 
 
@@ -40,9 +40,9 @@ def phase_tag(r, lang="en"):
     return f"reviewed: decided in {PHASE_LABEL.get(ph, ph).lower()} ({cw})"
 
 
-def _official_end(set_obj, official_end):
-    """Explicit official_end wins; otherwise use the set's own published official_score."""
-    return official_end if official_end else set_obj.get("official_score")
+def _flow_end(set_obj, official_end):
+    """Use the explicit plot endpoint or the set's approved chronological score."""
+    return official_end or set_obj.get("observed_score") or set_obj.get("official_score")
 
 
 def _geometry(set_obj, official_end, highlights, checkpoints):
@@ -78,6 +78,84 @@ def _all_gaps(set_obj, tl, expected):
     return out
 
 
+def _segments(timeline):
+    """Split at missing rally numbers and at score discontinuities."""
+    segments = []
+    for row in timeline:
+        previous = segments[-1][-1] if segments else None
+        if previous is None or row["rally"] != previous["rally"] + 1 or row["before"] != previous["after"]:
+            segments.append([])
+        segments[-1].append(row)
+    return segments
+
+
+def _segment_points(segment):
+    first = segment[0]
+    yield first["rally"] - 1, first["before"][0] - first["before"][1]
+    for row in segment:
+        yield row["rally"], row["after"][0] - row["after"][1]
+
+
+def add_flow_overview(doc, sid, sets, detail_ids, *, home_label):
+    """Add common-scale chronological score-flow panels with links to complete set detail.
+
+    The caller adds detail_ids to the detailed chart sections in both outputs.
+    """
+    _check_sid(sid)
+    sets, detail_ids = list(sets), list(detail_ids)
+    if not sets or len(sets) != len(detail_ids):
+        raise ValueError("one detailed score-flow destination is required per set")
+    for detail_id in detail_ids:
+        _check_sid(detail_id)
+    title = ("Score flow across sets", "Ход счёта по партиям")
+    axes = (f"Rally number · {home_label} point differential", f"Номер розыгрыша · разница очков {home_label}")
+    note = (f"Positive values show a lead for {home_label}. Stripes mark unvalidated rallies. Open each set for scores and rally data.",
+            f"Положительные значения означают преимущество {home_label}. Штриховка отмечает неподтверждённые розыгрыши. Счёт и данные доступны по ссылкам на партии.")
+    text = (lambda pair: bi(esc(pair[0]), esc(pair[1]))) if doc.bilingual else (lambda pair: esc(pair[0]))
+    extents = [_geometry(item, _flow_end(item, None), (), ()) for item in sets]
+    end = max(extent[2] for extent in extents)
+    margin = max(extent[3] for extent in extents)
+    panels = []
+    links = ([], [])
+    for i, (item, detail_id, (timeline, expected, length, _)) in enumerate(zip(sets, detail_ids, extents), 1):
+        set_label = (f"Set {item['set']}", f"Партия {item['set']}")
+        label = (f"{set_label[0]} · rally detail", f"{set_label[1]} · розыгрыши")
+        endpoint = _flow_end(item, None)
+        gap_id = f"{sid}-gap-{i}"
+        x = lambda rally: 29 + 202 * rally / end
+        y = lambda diff: 5 + 77 * (margin - diff) / (2 * margin)
+        svg = ['<svg viewBox="0 0 250 104" aria-hidden="true">',
+               f'<defs><pattern id="{gap_id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+               '<rect width="5" height="5" fill="#edf1f5"/><path d="M0 0V5" stroke="#9aa9ba" stroke-width="2"/></pattern></defs>']
+        for before, after in _all_gaps(item, timeline, expected):
+            svg.append(f'<rect x="{x(before - 1):.2f}" y="5" width="{x(after)-x(before-1):.2f}" height="77" fill="url(#{gap_id})"/>')
+        for diff in (margin, 0, -margin):
+            row_y = y(diff)
+            svg.append(f'<path d="M29 {row_y:.2f}H231" stroke="{"#56677c" if diff == 0 else "#cdd7e2"}"/>'
+                       f'<text x="25" y="{max(12, row_y+4):.2f}" text-anchor="end" font-size="12" fill="#17283d">{format(diff, "+d") if diff else 0}</text>')
+        for segment in _segments(timeline):
+            points = " ".join(f"{x(n):.2f},{y(d):.2f}" for n, d in _segment_points(segment))
+            svg.append(f'<polyline points="{points}" fill="none" stroke="#17304d" stroke-width="1.8" stroke-linejoin="round"/>')
+        if endpoint and not (timeline and timeline[-1]["rally"] == length and list(timeline[-1]["after"]) == list(endpoint)):
+            svg.append(f'<circle cx="{x(length):.2f}" cy="{y(endpoint[0]-endpoint[1]):.2f}" r="3" fill="#fff" stroke="#17304d"/>')
+        for tick in sorted({0, end // 2, end}):
+            svg.append(f'<text x="{x(tick):.2f}" y="99" text-anchor="middle" font-size="12" fill="#17283d">{tick}</text>')
+        if endpoint:
+            kind = ("Reviewed final", "Итог по видео") if item.get("observed_score") else ("Official final", "Официальный итог")
+            score = f"{endpoint[0]}–{endpoint[1]}"
+            result = (f"{kind[0]} {score}", f"{kind[1]} {score}")
+        else:
+            result = ("Final score unavailable", "Итоговый счёт неизвестен")
+        panels.append(f'<div class="flow-overview-panel"><a href="#{detail_id}">{text(label)}</a>'
+                      + "".join(svg) + f'</svg><p>{text(result)}</p></div>')
+        for lang in range(2):
+            links[lang].append(f"- {set_label[lang]} · {result[lang]}.")
+    html = (f'<figure id="{sid}"><figcaption><strong>{text(title)}</strong><br>{text(axes)}'
+            f'</figcaption><div class="flow-overview">{"".join(panels)}</div><p class="small">{text(note)}</p></figure>')
+    markdown = [f"**{title[i]}** · {axes[i]}\n\n" + "\n".join(links[i]) + f"\n\n{note[i]}\n" for i in range(2)]
+    doc.add(html, *markdown)
+
+
 def flow_chart(sid, set_obj, away_label, highlights=(), title=None, sub=None, caption=None, official_end=None, home_label="Home", checkpoints=(), ru=None):
     """Point-differential worm for one set; gaps drawn as hatched bands, never bridged.
 
@@ -91,7 +169,8 @@ def flow_chart(sid, set_obj, away_label, highlights=(), title=None, sub=None, ca
     """
     _check_sid(sid)
     highlights, checkpoints = list(highlights), list(checkpoints)
-    official_end = _official_end(set_obj, official_end)
+    observed_end = official_end is None and set_obj.get("observed_score")
+    official_end = _flow_end(set_obj, official_end)
     opp_short = away_label
     bilingual = ru is not None
     ru = ru or {}
@@ -141,15 +220,8 @@ def flow_chart(sid, set_obj, away_label, highlights=(), title=None, sub=None, ca
             row += 1
         placed.append((cx, half, row))
         p.append(f'<text x="{cx:.1f}" y="{T-22+row*14:.1f}" font-size="12" font-weight="700" text-anchor="middle" fill="{"#8a4416" if h.get("side")=="them" else "#1f4f8a"}"{svgattrs(h["label"],hr)}>{svgtext(h["label"],hr)}</text>')
-    # lines only inside contiguous observed segments
-    segs, cur, prev = [], [], None
-    for r in tl:
-        if cur and (r["rally"] != prev["rally"] + 1 or r["before"] != prev["after"]):
-            segs.append(cur); cur = []
-        cur.append(r); prev = r
-    if cur: segs.append(cur)
-    for seg in segs:
-        pts = [(xs(seg[0]["rally"] - 1), ys(seg[0]["before"][0] - seg[0]["before"][1]))] + [(xs(r["rally"]), ys(r["after"][0] - r["after"][1])) for r in seg]
+    for seg in _segments(tl):
+        pts = [(xs(n), ys(diff)) for n, diff in _segment_points(seg)]
         d = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
         area = f'{pts[0][0]:.1f},{ys(0):.1f} ' + d + f' {pts[-1][0]:.1f},{ys(0):.1f}'
         p.append(f'<polygon points="{area}" fill="{US}" opacity=".16" clip-path="url(#{sid}-up)"/><polygon points="{area}" fill="{THEM}" opacity=".18" clip-path="url(#{sid}-dn)"/>')
@@ -193,23 +265,32 @@ def flow_chart(sid, set_obj, away_label, highlights=(), title=None, sub=None, ca
     legend = (f'<span><i style="background:{US};opacity:.45"></i>{txt(home_label+" ahead",rhome+": ведёт")}</span><span><i style="background:{THEM};opacity:.5"></i>{txt(opp_short+" ahead",raway+": ведёт")}</span>'
               + (f'<span><i style="background:repeating-linear-gradient(45deg,#f3f5f8 0 3px,#c6cfda 3px 5px)"></i>{txt("not validated (gap)","нет подтверждённых данных")}</span>' if gaps else "")
               + (f'<span><i style="background:#5f8fca;border-radius:50%;width:7px;height:7px"></i>{txt("technically reviewed rally","розыгрыш просмотрен")}</span>' if any(r.get("review_status") == "reviewed" for r in tl) else ""))
-    equivalent = ""
-    if bilingual:
-        # Native details/table offers keyboard access to the same observed points
-        # even when JavaScript or interactive SVG is unavailable.
-        heads = [("Rally","Розыгрыш"),("Before","До"),("After","После"),("Observation","Наблюдение")]
-        equivalent = ('<details><summary>' + txt("Observed rally data","Данные розыгрышей") +
-                      '</summary><div class="tscroll" tabindex="0" role="region" ' +
-                      attrs("Observed rally data","Данные розыгрышей") + '><table><thead><tr>' +
-                      "".join('<th scope="col">'+txt(e,r)+'</th>' for e,r in heads) +
-                      '</tr></thead><tbody>')
-        for entry in data["r"]:
-            eng = f'Point: {entry["w"]}; {entry["s"]}' + ("; "+entry["t"] if entry["t"] else "")
-            equivalent += (f'<tr><td>{entry["n"]}</td><td>{entry["b"]}</td><td>{entry["a"]}</td>'
-                           f'<td>{txt(eng,entry["ru"])}</td></tr>')
-        equivalent += '</tbody></table></div></details>'
-    return (f'<figure data-flow id="{sid}">' + (f'<p class="ftitle">{txt(title,rt)}</p>' if title else "") + (f'<p class="fsub">{txt(sub,rs)}</p>' if sub else "")
-            + f'<div class="legend">{legend}</div><div class="chartscroll" tabindex="0" role="region" {attrs("Score-flow chart, scroll sideways on small screens","График счёта, прокрутите по горизонтали на узком экране")}>' + "".join(p) + '</div>'
+    # Native details/table offers keyboard access to the same observed points
+    # even when JavaScript or interactive SVG is unavailable.
+    heads = [("Rally","Розыгрыш"),("Before","До"),("After","После"),("Observation","Наблюдение")]
+    equivalent = ('<details><summary>' + txt("Observed rally data","Данные розыгрышей") +
+                  '</summary><div class="tscroll sticky-column" tabindex="0" role="region" ' +
+                  attrs("Observed rally data","Данные розыгрышей") + '><table><thead><tr>' +
+                  "".join('<th scope="col">'+txt(e,r)+'</th>' for e,r in heads) +
+                  '</tr></thead><tbody>')
+    for entry in data["r"]:
+        eng = f'Point: {entry["w"]}; {entry["s"]}' + ("; "+entry["t"] if entry["t"] else "")
+        equivalent += (f'<tr><th scope="row">{entry["n"]}</th><td>{entry["b"]}</td><td>{entry["a"]}</td>'
+                       f'<td>{txt(eng,entry.get("ru", ""))}</td></tr>')
+    equivalent += '</tbody></table></div>'
+    if gaps:
+        missing = ", ".join(f"{a}–{b}" if a != b else str(a) for a, b in gaps)
+        equivalent += f'<p class="small">{txt("Unvalidated rallies", "Неподтверждённые розыгрыши")} · {missing}</p>'
+    for checkpoint in checkpoints:
+        h, a = checkpoint["score"]
+        equivalent += f'<p class="small">{txt("Checkpoint at rally", "Контрольный счёт в розыгрыше")} {checkpoint["rally"]} · {h}–{a}</p>'
+    if official_end:
+        end_label = ("Reviewed final score", "Итог по видео") if observed_end else ("Official final score", "Официальный итог")
+        equivalent += f'<p class="small">{txt(*end_label)} · {official_end[0]}–{official_end[1]}</p>'
+    equivalent += '</details>'
+    empty_class = ' class="empty-flow"' if not tl else ""
+    return (f'<figure data-flow{empty_class} id="{sid}">' + (f'<p class="ftitle">{txt(title,rt)}</p>' if title else "") + (f'<p class="fsub">{txt(sub,rs)}</p>' if sub else "")
+            + f'<div class="legend">{legend}</div><p class="scroll-hint">{txt("Scroll sideways for the full chart on small screens.", "На узком экране прокрутите график вбок.")}</p><div class="chartscroll" tabindex="0" role="region" {attrs("Score-flow chart, scroll sideways on small screens","График счёта, прокрутите по горизонтали на узком экране")}>' + "".join(p) + '</div>'
             + f'<script type="application/json">{payload}</script>'
             + f'<div class="scrub noprint"><button type="button" {attrs("Previous rally","Предыдущий розыгрыш")}>‹</button><input type="range" min="0" value="0" {attrs("Step through rallies of "+(title or "this set"),"Розыгрыши: "+rt)}><button type="button" {attrs("Next rally","Следующий розыгрыш")}>›</button></div><div class="readout noprint" aria-live="polite"></div>'
             + equivalent + (f"<figcaption>{txt(caption,rc)}</figcaption>" if caption else "") + "</figure>")
@@ -222,7 +303,8 @@ def _md(s):
 def flow_chart_md(set_obj, away_label, highlights=(), title=None, sub=None, caption=None, official_end=None, home_label="Home", checkpoints=(), lang="en"):
     """Markdown equivalent of flow_chart: every observed rally, gaps, checkpoints and the official end."""
     highlights, checkpoints = list(highlights), list(checkpoints)
-    official_end = _official_end(set_obj, official_end)
+    observed_end = official_end is None and set_obj.get("observed_score")
+    official_end = _flow_end(set_obj, official_end)
     tl, expected, n_max, _ = _geometry(set_obj, official_end, highlights, checkpoints)
     ru = lang == "ru"
     out = [f"**{_md(title or ('Ход счёта' if ru else 'Score flow'))}**" + (f" — {_md(sub)}" if sub else ""), "",
@@ -241,7 +323,8 @@ def flow_chart_md(set_obj, away_label, highlights=(), title=None, sub=None, capt
     for c in checkpoints:
         out.append(f'- {"Контрольный счёт, розыгрыш" if ru else "Checkpoint at rally"} {c["rally"]}: {c["score"][0]}–{c["score"][1]}')
     if official_end:
-        out.append(f"- {'Официальный итоговый счёт' if ru else 'Official final score'}: {official_end[0]}–{official_end[1]}")
+        label = ("Итог по видео" if ru else "Reviewed final score") if observed_end else ("Официальный итоговый счёт" if ru else "Official final score")
+        out.append(f"- {label}: {official_end[0]}–{official_end[1]}")
     if caption:
         out += ["", f"_{_md(caption)}_"]
     return "\n".join(out) + "\n"
@@ -250,7 +333,7 @@ def flow_chart_md(set_obj, away_label, highlights=(), title=None, sub=None, capt
 def add_flow_chart(doc, sid, set_obj, away_label, **kw):
     """Add the chart and its Markdown equivalent to a Doc together, so the two outputs stay in parity.
 
-    The set's own official_score is used as the official end unless official_end is passed."""
+    Approved observed_score takes precedence over official_score unless official_end is passed."""
     for k in ("highlights", "checkpoints"):
         if k in kw:
             kw[k] = list(kw[k])

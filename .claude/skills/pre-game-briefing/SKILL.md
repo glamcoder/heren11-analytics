@@ -3,7 +3,7 @@ name: pre-game-briefing
 description: Produce a complete evidence-backed HS11 tactical match preview for each upcoming fixture.
 ---
 
-# Pre-game briefing — v1.2
+# Pre-game briefing — v1.3
 
 Read docs/report-language-policy.md and docs/hs11-rotation-reference.md at the pinned revision. Use the team's rotation numbering and deliver equivalent English and Russian practical coaching advice.
 
@@ -30,4 +30,5 @@ Web-only: publish the briefing within the weekly HTML report. Do not generate PD
   8. a championship-point scenario table using the league points system in docs/report-depth-standard.md § Analytical patterns that proved decisive (added 10 December 2026) (Points system: 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2) with both teams' totals;
   9. a five-line courtside card.
 - Label observed opponent tendencies (for example one-server runs, blocked first attacks, transition strength) separately from hypotheses to test (rotation weaknesses, server targets).
-- Follow docs/report-style-guide.md for charts and the web layout.
+- Use the Next match anchor, starting with verified fixture facts, the challenge heuristic and the three courtside priorities surfaced in the weekly overview. Keep the full tactical plan, response triggers, targets and scenario conditions together. Use the same metric definitions when comparing new measurements, with their actual sample sizes.
+- Follow the shared charts, compact primary columns and desktop/mobile QA in docs/report-style-guide.md and use the primitives in docs/report-kit.md.

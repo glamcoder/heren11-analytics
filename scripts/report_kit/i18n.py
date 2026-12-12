@@ -68,7 +68,7 @@ const urlLang=()=>{const q=new URLSearchParams(location.search).get('lang');if(o
 const saved=()=>{try{const v=localStorage.getItem(K);return ok(v)?v:null}catch(e){return null}};
 let cur=urlLang()||saved()||'ru';R.classList.add('i18n-js');R.lang=cur;
 const vis=e=>e.getClientRects().length>0;
-const anchor=()=>{if(window.scrollY<80)return null;let best=null;for(const e of D.querySelectorAll('h1,h2,h3,h4,section[id]')){const k=e.dataset.pair||e.id;if(!k||!vis(e))continue;const t=e.getBoundingClientRect().top;if(t<=80)best={k,t};}return best};
+const anchor=()=>{if(window.scrollY<80)return null;let best=null;for(const e of D.querySelectorAll('h1,h2,h3,h4,section[id],article[id],figure[id]')){const k=e.dataset.pair||e.id;if(!k||!vis(e))continue;const t=e.getBoundingClientRect().top;if(t<=80)best={k,t};}return best};
 const find=k=>{for(const e of D.querySelectorAll('[data-pair]'))if(e.dataset.pair===k&&vis(e))return e;const e=D.getElementById(k);return e&&vis(e)?e:null};
 const apply=(lang,keep)=>{const a=keep?anchor():null;cur=lang;R.lang=lang;
  for(const e of D.querySelectorAll('[data-lang]')){const off=e.dataset.lang!==lang;e.hidden=off;if(off)e.setAttribute('aria-hidden','true');else e.removeAttribute('aria-hidden')}

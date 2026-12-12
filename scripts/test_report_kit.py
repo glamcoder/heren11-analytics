@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from report_kit import Doc, bi, i18n_attrs, i18n_text, add_flow_chart, bar_rows, bar_rows_md, flow_chart_md, phase_tag, esc, flow_chart, frac, md_from_html, md_inline, pct, phase_legend, rate, ratio_txt, stack_row  # noqa: E402
+from report_kit import Doc, bi, i18n_attrs, i18n_text, add_flow_chart, add_flow_overview, bar_rows, bar_rows_md, flow_chart_md, phase_tag, esc, flow_chart, frac, md_from_html, md_inline, pct, phase_legend, rate, ratio_txt, stack_row  # noqa: E402
 
 XSS = '<script>alert(1)</script>"\'&'
 
@@ -429,6 +429,41 @@ class R2FixTests(unittest.TestCase):
         ids = re.findall(r'\bid="([^"]+)"', d2.render())
         self.assertEqual(len(ids), len(set(ids)))
         self.assertIn('aria-labelledby="scores-h2"', d2.render())
+
+
+class MobilePresentationTests(unittest.TestCase):
+    def test_overview_and_detail_use_reviewed_chronology_and_preserve_gaps(self):
+        first = dict(synthetic_set(), set=1, official_score=[22, 25], observed_score=[19, 25])
+        second = dict(synthetic_set(), set=2, official_score=[25, 20], missing_rallies=40)
+        doc = Doc("Report", bilingual=True)
+        add_flow_overview(doc, "overview", [first, second], ["set1", "set2"], home_label="HS11")
+        out = doc.render()
+        panels = re.findall(r'<svg viewBox="0 0 250 104".*?</svg>', out)
+        self.assertEqual(len(panels), 2)
+        for panel in panels:
+            self.assertIn(">45</text>", panel)  # common rally axis
+            self.assertEqual(panel.count("<polyline"), 2)
+        self.assertIn('href="#set1"', out)
+        self.assertIn("Reviewed final 19–25", out)
+        self.assertNotIn("22–25", out)
+        self.assertIn("Reviewed final score: 19–25", flow_chart_md(first, "Away"))
+        detailed = flow_chart("set1", first, "Away")
+        self.assertIn("4–6, 9–10", detailed)
+        self.assertIn("Reviewed final score · 19–25", detailed)
+
+    def test_compact_table_and_player_anchors(self):
+        doc = Doc("Report", bilingual=True)
+        doc.table(["Team", "MP", "Pts", "PPM"], [["HS11", 7, 16, 2.29]],
+                  caption=bi("Standings", "Таблица"), compact=True, row_header=True)
+        doc.players([(112, bi("Reception", "Приём"), f'<p>{bi("Sample", "Выборка")}</p>')])
+        html = doc.render()
+        self.assertLess(html.index('class="table-caption"'), html.index('class="tscroll fit"'))
+        self.assertIn('<th scope="row">HS11</th>', html)
+        self.assertIn('href="#player-112"', html)
+        self.assertIn('id="player-112"', html)
+        self.assertIn("### #112 · Приём", doc.markdown())
+        with self.assertRaises(ValueError):
+            doc.players([(112, "Repeated", "")])
 
 
 if __name__ == "__main__":
