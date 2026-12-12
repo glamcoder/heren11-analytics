@@ -83,7 +83,7 @@ A JSON array (empty [] permitted). Each item has exactly id (unique), category, 
 
 From repo root:
     python3 scripts/analyze_recordings.py --check recordings/work/2017479/export
-This writes nothing, prints the validated per-match JSON. The local agent may redirect it to private work/stats.json. Set official scores from normalized.json, verify video identity and overlay independently. Update hashes with Python hashlib.sha256(path.read_bytes()).hexdigest() after final edits, never guess. Revalidate after setting approval true and before committing. Do not manually edit generated data/analytics/video files.
+This writes nothing, prints the validated per-match JSON. The local agent may redirect it to private work/stats.json. Set official scores from normalized.json, verify video identity and overlay independently, and follow docs/reconciliation.md for any reviewed chronological exception. Update hashes with Python hashlib.sha256(path.read_bytes()).hexdigest() after final edits, never guess. Revalidate after setting approval true and before committing. Do not manually edit generated data/analytics/video files.
 
 ## Atomic publication
 

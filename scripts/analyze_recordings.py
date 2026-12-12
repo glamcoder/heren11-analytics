@@ -176,6 +176,7 @@ def _validate(folder, data, overlay_dir, public=False):
     meta = json.loads(manifest_bytes.decode("utf-8"))
     source_version = meta["schema_version"]
     require(source_version in SUPPORTED_VERSIONS, "Unsupported schema version")
+    require("observed_chronology" not in meta or source_version == "1.2", "Observed chronology requires schema 1.2")
     review_notes = meta.get("review_notes", {})
     require(isinstance(review_notes, dict), "Invalid review notes")
     mid = meta["nevobo_match_id"]

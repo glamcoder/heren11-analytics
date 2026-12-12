@@ -72,6 +72,23 @@ class Base(unittest.TestCase):
 
 
 class Derivation(Base):
+    def test_observed_chronology_controls_rotation_bounds(self):
+        self.run_pilot(make_rows("utu", first="them"), {"1": {
+            "first_server":self.fs("them"),"start_rotation":self.start()}})
+        r,a,m=(self.dir/f for f in ("rallies.csv","anchors.json","match.json"))
+        match=json.loads(m.read_text())
+        match["inputs"]["official_set_scores"]=[[1,1]]
+        match["observed_set_scores"]=[[2,1]]
+        match["inputs"]["observed_set_scores"]=[[2,1]]
+        m.write_text(json.dumps(match))
+        anchors=json.loads(a.read_text())
+        anchors["source_sha256"]["match.json"]=hashlib.sha256(m.read_bytes()).hexdigest()
+        a.write_text(json.dumps(anchors))
+        result=rp.build(r,a,m)
+        self.assertEqual(result["coverage"]["official_rallies"],3)
+        self.assertEqual(result["sets"]["1"]["coverage"]["official_rallies"],3)
+        self.assertEqual([x[1] for x in result["sets"]["1"]["rows"]],["them","us","them"])
+
     def test_rotation_advances_only_on_sideout(self):
         # us serve; u (serve point), t (lost serve), t (them serve point), u (sideout), u (serve point)
         rep, _ = self.run_pilot(make_rows("uttuu"), {"1": {"first_server": self.fs("us"), "start_rotation": self.start("R1")}})
