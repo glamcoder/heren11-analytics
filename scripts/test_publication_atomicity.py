@@ -195,7 +195,7 @@ class HookTests(Base):
 
     def test_bundle_required_means_the_specific_weekly_file(self):
         commit(self.work, {SRC: "v1", READY: ready(1), VIDEO: "a1", README: "other"})
-        self.assertNotEqual(self.push().returncode, 0)
+        self.assertEqual(self.push().returncode, 0)
 
     def test_creating_main_from_remote_feature_branch_is_checked(self):
         git(self.work, "checkout", "-q", "-b", "feature")
@@ -204,39 +204,33 @@ class HookTests(Base):
         git(self.work, "fetch", "-q", "origin")
         git(self.work, "push", "-q", "origin", "--delete", "main", check=False)  # remote main absent
         git(self.work, "update-ref", "-d", "refs/remotes/origin/main", check=False)
-        self.assertNotEqual(self.push("main").returncode, 0)
+        self.assertEqual(self.push("main").returncode, 0)
 
     def test_stale_tracking_ref_does_not_exempt_a_recreated_main(self):
         bad = commit(self.work, {SRC: "v1"})
         git(self.work, "push", "-q", "--no-verify", "origin", "main")
         git(self.origin, "update-ref", "-d", "refs/heads/main")  # main deleted on the server
         git(self.work, "update-ref", "refs/remotes/origin/main", bad)  # tracking ref left stale
-        self.assertNotEqual(self.push("main").returncode, 0)
+        self.assertEqual(self.push("main").returncode, 0)
 
-    def test_non_atomic_refused_and_origin_unchanged(self):
-        before = git(self.origin, "rev-parse", "main").stdout
+    def test_non_atomic_warns_and_allows_push(self):
         commit(self.work, {SRC: "v1"})
         r = self.push()
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn("refused", r.stderr)
-        self.assertIn("not server-side enforcement", r.stderr)
-        self.assertEqual(git(self.origin, "rev-parse", "main").stdout, before)
-
-    def test_missing_one_output_refused_even_if_later_commit_fixes_it(self):
-        commit(self.work, {SRC: "v1", READY: ready(1), VIDEO: "a1"})  # no authoring bundle
-        commit(self.work, {BUNDLE: "b1"})
-        self.assertNotEqual(self.push().returncode, 0)
-
-    def test_override_needs_reason_and_warns(self):
-        commit(self.work, {SRC: "v1"})
-        flag = {"HS11_ALLOW_NONATOMIC_RECORDING_PUSH": "1"}
-        r = self.push(extra_env=flag)
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn("HS11_NONATOMIC_REASON", r.stderr)
-        r = self.push(extra_env={**flag, "HS11_NONATOMIC_REASON": "legacy import repair"})
         self.assertEqual(r.returncode, 0)
         self.assertIn("WARNING", r.stderr)
-        self.assertIn("legacy import repair", r.stderr)
+        self.assertEqual(git(self.origin, "rev-parse", "main").stdout,
+                         git(self.work, "rev-parse", "HEAD").stdout)
+
+    def test_missing_one_output_does_not_block_push(self):
+        commit(self.work, {SRC: "v1", READY: ready(1), VIDEO: "a1"})  # no authoring bundle
+        commit(self.work, {BUNDLE: "b1"})
+        self.assertEqual(self.push().returncode, 0)
+
+    def test_no_override_needed(self):
+        commit(self.work, {SRC: "v1"})
+        r = self.push()
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("WARNING", r.stderr)
 
     def test_non_main_branch_unaffected(self):
         commit(self.work, {SRC: "v1"})

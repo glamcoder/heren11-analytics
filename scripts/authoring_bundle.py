@@ -45,7 +45,7 @@ RECORDING_CODES = ("recording_reconciliation_attention", "recording_reconciliati
 NOTES = [
     "Use this bundle for a report only if the report cutoff is at or after knowledge_cutoff, latest_published_available_at is at or before knowledge_cutoff (every published recording was then knowable) and no input or tool path changed after the commit that last touched the bundle; otherwise request an on-demand bundle at the report cutoff or use the league-only fallback.",
     "Restricted matches (rate_eligible false) are score-flow only and are never pooled into rates.",
-    "When recording.status is blocked there is no aggregate or match_insights: write league-only content.",
+    "A reconciliation warning excludes held matches only; use the remaining verified recording evidence. If recording.status is blocked, do not use recording aggregates.",
     "Every match obeys its own available_at: a backlog match published after its match week is included only for cutoffs at or after that time.",
     "Values are copied from the deterministic tools; do not recompute or adjust them by hand.",
 ]
@@ -191,15 +191,18 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
     blocking = sorted(set(recording_blocking(ready)) | recording_stale_codes(root))
     video = root / VIDEO
     usable = None
-    if not blocking:
+    # A verified index already isolates held matches. Only structural/staleness failures block all.
+    fatal = [code for code in blocking if code != "recording_reconciliation_attention"]
+    if not fatal:
         try:
             usable = usable_ids(video)
         except (ValueError, OSError) as ex:
             raise BundleError(f"cannot read reconciliation index: {ex}")
         if usable is None:
-            blocking = ["recording_reconciliation_unavailable"]
+            blocking = sorted(set(blocking + ["recording_reconciliation_unavailable"]))
+            fatal = ["recording_reconciliation_unavailable"]
 
-    recording = {"status": "blocked" if blocking else "ok", "blocking": blocking}
+    recording = {"status": "blocked" if fatal else "ok", "blocking": blocking}
     out = {
         "schema_version": SCHEMA_VERSION, "kind": KIND, "season": season, "report_week": report_week,
         "match_date_before": monday.isoformat(), "knowledge_cutoff": cutoff.isoformat(), "cutoff_basis": cutoff_basis,
@@ -215,7 +218,7 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
     }
 
     latest = latest_text = None
-    if not blocking:
+    if not fatal:
         matches = read_matches(video / "matches")
         agg = aggregate(video, cutoff, season=season, revision=None, match_date_before=monday)
         for key in ("dirty", "snapshot", "source_revision"):

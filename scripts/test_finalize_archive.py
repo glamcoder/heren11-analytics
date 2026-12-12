@@ -166,6 +166,24 @@ class PlayerArchiveTests(Base):
         fa.finalize(self.folder, self.fields(evidence_cutoff="2099-09-02T10:00:00Z"))
         self.assertEqual(fa.check(self.folder), "match")
 
+    def test_prepare_and_finalize_without_evidence_commit(self):
+        doc = json.loads(self.actions.read_bytes())
+        doc["source_sha256"] = {}
+        self.actions.write_text(json.dumps(doc))
+        anchors = self.actions.with_name("anchors.json")
+        data = json.loads(anchors.read_bytes())
+        data["source_sha256"] = {}
+        anchors.write_text(json.dumps(data))
+        self.assertEqual(fa.main([str(self.folder), "--prepare-player-analysis", self.directory]), 0)
+        metrics = json.loads((self.folder / "metrics.json").read_bytes())
+        self.assertIsNone(metrics["player_analysis"]["evidence_revision"])
+        self.assertEqual(metrics["player_analysis"]["players"]["players"][0]["skills"]["serve"]["eligible_attempts"], 4)
+        fa.finalize(self.folder, self.fields(evidence_cutoff="2099-09-02T10:00:00Z"))
+        self.assertEqual(fa.check(self.folder), "match")
+        self.actions.write_text(self.actions.read_text() + " ")
+        with self.assertRaisesRegex(fa.FinalizeError, "differs from the deterministic"):
+            fa.finalize(self.folder, self.fields(evidence_cutoff="2099-09-02T10:00:00Z"))
+
     def test_stale_evidence_or_quarantine_blocks_preparation(self):
         with self.actions.open("a") as out:
             out.write(" ")
