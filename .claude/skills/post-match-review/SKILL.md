@@ -3,7 +3,7 @@ name: post-match-review
 description: Author a standalone recording-backed HS11 match review with tactical analysis, evidence and forward coaching priorities.
 ---
 
-# Post-match review — v1.7
+# Post-match review — v1.8
 
 Follow AGENTS.md and docs/agent-collaboration.md for budget-aware execution and incremental delivery. Reuse the parent match-analysis branch/PR if applicable; otherwise claim scoped work and start a clean branch with a draft PR at the first safe substantive increment. Consume approved deterministic evidence rather than reannotating video. Save compact private checkpoints as sections are completed; restart from those files and pinned inputs rather than replaying a long transcript. Push only complete approved public increments; keep each four-file archive atomic and preserve scheduled/remote publication contracts.
 
@@ -17,6 +17,8 @@ Read docs/match-review-contract.md, docs/briefing-agent-contract.md and docs/rec
 3. Author specific strengths, failures, alternative explanations, decisive sequences, what to repeat/change, and forward coaching plan with observable success criteria. Use phase classifications only within their actual reviewed sample and only where `technical_observations` is true. Reference video_id and absolute set/rally, with scoreboard times labelled as such. Include at least one concrete evidence reference per major claim. Explicitly abstain where evidence cannot establish technical causes. Require individual deliverable under docs/player-analytics-standard.md; use the approved match-review player_analysis results for bilingual shirt-number sections. Report missing evidence explicitly.
 4. Author self-contained HTML, equivalent Markdown and exact match analytics JSON with source_revision and recording_sha256. Apply the match review layout in docs/report-style-guide.md using docs/report-kit.md. Provide Overview, Players, Coaching and Analysis anchors, a phone-width overview plus detailed score-flow charts, and shirt-number navigation for approved assessments. Include grouped rotation comparisons and their coverage. Link to the archive and verified related reviews. Use the exact evidence and skill denominators, distinguish targeted phase reviews from individual rally surveys, and check team interpretations against approved findings on the same sequences.
 5. Archive atomically following docs/match-review-contract.md. Metadata includes skill path and pinned revision, actual generation time, hashes and the publication scope defined by the match-review contract. Verify exact UTF-8 bytes and source identity, run website checks where available and inspect deployed URLs. Report any deployment or visual verification limitations. Do not create PDFs or install PDF renderers. The website is the sole distribution medium.
+
+Routine local match release follows ADR 0003: use the parent match branch, analyst-accepted evidence and green CI; no manual approval or separate reviewer. Missing eligible rates or rotation sets must be shown as unavailable, not a report blocker.
 
 ## Output
 Return the published URL, result, key lessons, scope limitations and status. Reuse an existing review for unchanged source hashes. New reports may use knowledge available today, but identify the match date and review date separately. Do not pretend to have watched original footage.
@@ -35,7 +37,7 @@ Read docs/report-depth-standard.md. Place the substantive analysis in the main r
   Assert the figures you quote against its output.
 - **Lead with the side-out duel** (HS11 vs opponent side-out per set; rate-eligible matches only, see Restricted matches below), runs of 4+ and set starts, then the reviewed phase sequences (only where `technical_observations` is true; see docs/briefing-agent-contract.md). A review that only restates the exported observations fails the depth standard.
 - **Restricted matches.** Use burst decomposition from validated checkpoints (docs/report-depth-standard.md § Analytical patterns that proved decisive (added 10 December 2026), Restricted burst decomposition). Never use rates or `observed_subset_rates`. For any match (restricted or not) where `technical_observations` is false, never use phase or outcome counts.
-- **Presentation.** Follow docs/report-style-guide.md (page architecture including the `hs11-layout` meta, charts, scroll regions on phones). Run and record the full browser QA matrix in the guide.
+- **Presentation.** Follow docs/report-style-guide.md (page architecture including the `hs11-layout` meta, charts, scroll regions on phones). For ordinary match content using established report-kit components, check one mobile and desktop view if available; full browser matrix applies to layout/component changes. Report unavailable visual QA without blocking routine release.
 - **Orientation.** Title the review with the official orientation: home team first, scores as on the Nevobo result.
 - **Revised editions.** Add `edition`, `evidence_cutoff`, `previous_report_revision` and `editorial_reason` to metadata. Show a visible "Revised edition" callout naming the evidence cutoff.
 

@@ -48,4 +48,6 @@ The **Pull request validation** GitHub Actions workflow runs the full determinis
 
 ## Reporting work
 
+For ordinary video analysis follow ADR 0003: one invocation authorizes the analyst to calculate candidates, accept sanitized evidence, complete the match PR, merge after green CI and verify deployment. No routine human approval or independent second agent. Engineering changes still follow the normal reviewed protocol.
+
 Claim an issue before starting. Use the mandatory budget-aware execution and incremental delivery rules in `docs/agent-collaboration.md`: clean scoped branch, early draft PR at first safe diff, frequent commits/pushes of public-safe increments, local private checkpoints and fresh-session resume. Hand off with the documented comment format. Report checks you ran and their actual results, not intentions. Escalate unresolved correctness, privacy or policy questions on the issue instead of deciding them silently.

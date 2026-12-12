@@ -1,7 +1,6 @@
 # HS11 rotation pilot
 
-Status: conditional team-only single-match pilot approved under #44/#9; independent
-review and approved source evidence required before reporting. No production schema,
+Status: conditional team-only single-match pilot approved under #44/#9; analyst acceptance required before reporting (ADR 0003). No production schema,
 substitution model or opponent rotations. Conventions: hs11-rotation-reference.md.
 
 ## Definitions
@@ -70,5 +69,4 @@ python3 scripts/rotation_pilot.py --rallies recordings/matches/2026-27/<id>/rall
   --out recordings/work/<id>/pilot/rotation-statistics.json
 ```
 
-Output remains a candidate. Reconciliation and approval belong to the existing
-source workflow; do not use an unapproved candidate or overwrite source files.
+For private incremental calculation, use the local validated --check match JSON and local CSV with matching anchor hashes. Outputs remain candidates until analyst acceptance. Conflicting sets are excluded by the calculator, not a reason to block other sets or the report.

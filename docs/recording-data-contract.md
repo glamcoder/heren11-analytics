@@ -4,15 +4,15 @@ New exports use schema 1.2. Existing schema 1.0 and 1.1 exports remain supported
 
 For team-specific formation recognition and future rotation annotation, read `docs/hs11-rotation-reference.md`. The reference does not add fields to v1.x or authorize individual attribution.
 
-Every new recording assessment must also follow `docs/player-analytics-standard.md` and ADR 0002, collecting full-match player evidence and producing per-player analysis. The standing HS11 consent does not change this v1.x team-only export schema: keep the separate player deliverable local until #9 implements a reviewed compatible publication contract.
+Every new recording assessment must also follow `docs/player-analytics-standard.md` and ADR 0002, collecting full-match player evidence and producing per-player analysis. The standing HS11 consent does not change this v1.x team-only export schema: use the existing separate player-evidence directory and match-review contract for accepted public player statistics.
 
 This is a deliberately small, versioned contract. The local video agent observes; Python validates and calculates; the weekly agent interprets. No video processing on CI. Do not mix the legacy rally-log CSV format (local-only legacy analyses) with this one.
 
 ## Locations and publication
 
-Use recordings/video/ for video and recordings/work/<match-id>/ for private working data, images, detailed player notes and provisional CSVs. Both are ignored. Only an explicitly human-approved, anonymized export goes in recordings/matches/<season>/<Nevobo match ID>/. The repository is public; do not commit identifiable images, video links, local filenames or personal assessments, and keep the v1 export free of player-level data (no shirt numbers or names in rally or observation exports). The shirt-number and role policy for tracked files is in docs/public-data-policy.md. The team-facing detailed report stays local unless separately approved. The legacy analyses (recordings/analysis/) and coaching reports (recordings/reports/) were migrated to recordings/matches/ and are no longer tracked; both paths are ignored and kept only locally, with a checksummed archive in recordings/work/legacy/. Untracking does not remove them from Git history.
+Use recordings/video/ for video and recordings/work/<match-id>/ for private working data, images, detailed player notes and provisional CSVs. Both are ignored. Only an analyst-accepted, anonymized export goes in recordings/matches/<season>/<Nevobo match ID>/. The repository is public; do not commit identifiable images, video links, local filenames or personal assessments, and keep the v1 export free of player-level data (no shirt numbers or names in rally or observation exports). The shirt-number and role policy for tracked files is in docs/public-data-policy.md. The team-facing detailed report stays local unless separately approved. The legacy analyses (recordings/analysis/) and coaching reports (recordings/reports/) were migrated to recordings/matches/ and are no longer tracked; both paths are ignored and kept only locally, with a checksummed archive in recordings/work/legacy/. Untracking does not remove them from Git history.
 
-The public export contains exactly manifest.json, rallies.csv and observations.json. Optional sanitized report.md may be retained after explicit approval but is not consumed by CI or Pages. A finalized manifest is the commit marker: publish the files together in one commit, after human review.
+The public export contains exactly manifest.json, rallies.csv and observations.json. Optional sanitized report.md may be retained after explicit approval but is not consumed by CI or Pages. A finalized manifest is the commit marker: publish the files together in one commit, after the lightweight analyst check (ADR 0003).
 
 ## Manifest example (Croonenburg, 4 December 2026)
 
@@ -35,7 +35,7 @@ The following is a template, NOT a completed dataset; replace placeholders after
       "sha256": {"rallies.csv":"<actual SHA-256>","observations.json":"<actual SHA-256>"}
     }
 
-Each video ID is a non-identifying token, each duration positive from ffprobe. Use additional entries for each part. Keep original filename/video hash mapping privately in work/. Scores always HS11 perspective. Set status finalized for local validation; leave approval false until human approves export. available_at records actual analysis availability, not match date. Never backdate it.
+Each video ID is a non-identifying token, each duration positive from ffprobe. Use additional entries for each part. Keep original filename/video hash mapping privately in work/. Scores always HS11 perspective. Set status finalized for local validation; leave approval false until the analyst accepts the export. available_at records actual analysis availability, not match date. Never backdate it.
 
 ## rallies.csv
 
@@ -69,7 +69,7 @@ New manifests must declare exactly:
       "reason": "Ambiguous rally order leaves a non-representative validated subset"
     }
 
-All three flags are JSON booleans and reason is a nonempty anonymized explanation of at most 500 characters. Accepted exports must contain usable reconciled score-flow evidence, so score_flow must be true. Technical observations require reviewed rallies; false means use only factual score-flow observations, not technical hypotheses. The flag is a human-reviewed scope declaration, not a semantic verification of observation prose. Validity does not imply statistical representativeness.
+All three flags are JSON booleans and reason is a nonempty anonymized explanation of at most 500 characters. Accepted exports must contain usable reconciled score-flow evidence, so score_flow must be true. Technical observations require reviewed rallies; false means use only factual score-flow observations, not technical hypotheses. The flag is a analyst-reviewed scope declaration, not a semantic verification of observation prose. Validity does not imply statistical representativeness.
 
 Use season_rate_aggregation=false when score-source conflict or systematically missing rally order makes observed rate denominators misleading. A missing recording interval may still support qualified observed-sample rates when explicitly justified; no universal coverage threshold. An unresolved overlay/official set-score conflict cannot enter pooled rates. A reviewed observed_chronology exception under docs/reconciliation.md may retain declared eligibility for independently verified video chronology; it never alters official scores. Only export reconciled rows; do not fabricate or reshape conflicting scores. Older v1.0/v1.1 sources without a declaration retain legacy observed-sample eligibility for backward compatibility unless the overlay conflicts.
 
@@ -93,15 +93,19 @@ From repo root:
     python3 scripts/analyze_recordings.py --check recordings/work/2017479/export
 This writes nothing, prints the validated per-match JSON. The local agent may redirect it to private work/stats.json. Set official scores from normalized.json, verify video identity and overlay independently, and follow docs/reconciliation.md for any reviewed chronological exception. Update hashes with Python hashlib.sha256(path.read_bytes()).hexdigest() after final edits, never guess. Revalidate after setting approval true and before committing. Do not manually edit generated data/analytics/video files.
 
-## Atomic publication
+## Routine publication (ADR 0003)
 
-After human approval and local validation, publish an export with its regenerated outputs as one commit:
+Use the same match branch/PR as analysis. Validate local candidate inputs before acceptance, install sanitized accepted exports, regenerate with `python3 scripts/analyze_recordings.py`, and commit evidence and derived match analytics before authoring the report. CI and existing recording regeneration refresh downstream artifacts. No direct-main publisher or manual approval is required. Keep archive files together and never expose private evidence.
+
+## Optional legacy atomic publication
+
+After analyst acceptance and local validation, publish an export with its regenerated outputs as one commit:
 
     scripts/publish_recording.sh [--dry-run] recordings/matches/<season>/<id>
 
 The tool publishes only the explicitly selected export directory and refuses (nothing committed) unless: nothing else under `recordings/matches/` or `data/` differs from HEAD (staged, unstaged or untracked) and the index is empty, on `main` at `origin/main`; the export directory contains exactly `manifest.json`, `rallies.csv`, `observations.json` and optional `report.md`; the manifest has `status` `finalized`, `approved_for_publication` exactly `true` and matching `sha256`; `analyze_recordings.py --check` exits 0; and after regeneration the match is `verified` in `reconciliation.json`. It regenerates `data/analytics/video`, `data/readiness.json` and the authoring bundle `data/authoring/**` (`docs/authoring-bundle.md`) as `.github/workflows/recordings.yml` does, and commits the export (deletions included, so a removed `report.md` is removed) plus those outputs once via `scripts/publish_sync.sh` (no force; on a moved tip it resets onto the new tip, re-runs all of the validation above and recomputes the outputs, at most `PUBLISH_MAX_ATTEMPTS` times). Only the selected export, `data/analytics/video/**`, `data/readiness.json` and `data/authoring/**` are ever staged; `recordings/video`, `recordings/work` and `.private` never are. `--dry-run` validates, regenerates and lists the files that would be committed, but commits nothing; regenerated files stay in the working tree unstaged. CI regeneration remains the fallback for exports pushed without the tool.
 
-Normal path: approval, then `scripts/publish_recording.sh`. Exceptional recovery paths (legacy import, emergency repair of a published export, or any push without the tool): push with the local override (`HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<reason>'`, see `scripts/hooks/pre-push`), let `recordings.yml` regenerate analytics, readiness and the authoring bundle, then verify with `python3 scripts/check_publication_atomicity.py` (exit 0) and a ready `data/readiness.json`. Until then readiness reports `artifact_stale` and the authoring bundle is quarantined. This is detection, not prevention: GitHub does not block direct pushes here. Audit and consumer check: `docs/data-freshness.md` ("Recording publication atomicity").
+Legacy direct-main recovery paths (legacy import or emergency repair): push with the local override (`HS11_ALLOW_NONATOMIC_RECORDING_PUSH=1 HS11_NONATOMIC_REASON='<reason>'`, see `scripts/hooks/pre-push`), let `recordings.yml` regenerate analytics, readiness and the authoring bundle, then verify with `python3 scripts/check_publication_atomicity.py` (exit 0) and a ready `data/readiness.json`. Until then readiness reports `artifact_stale` and the authoring bundle is quarantined. This is detection, not prevention: GitHub does not block direct pushes here. Audit and consumer check: `docs/data-freshness.md` ("Recording publication atomicity").
 
 ## Metrics
 
