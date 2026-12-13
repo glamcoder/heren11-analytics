@@ -81,3 +81,6 @@ Browser QA (no Playwright dependency is in the repo; run by hand on a generated 
 - Tests: `python3 -m unittest discover -s scripts -p 'test_report_kit.py'`.
 
 Synthetic fixture: `python3 scripts/fixtures/bilingual/generate.py` writes the QA report and Markdown outside archives; `node scripts/fixtures/bilingual/qa.js scripts/fixtures/bilingual/report.html` exercises the actual embedded scripts with a simulated DOM (not browser layout/accessibility-tree QA).
+
+## Scorecard fallback for incomplete video sets (#78)
+When a set insight includes `scorecard`, attach that exact object to a copy of the original set passed to `add_flow_overview` and `add_flow_chart`. The overview automatically plots the board trace and links to `<detail_id>-scorecard`; the detailed section includes a full event-axis SVG, correction markers, endpoint/coverage labels and equivalent bilingual static event table followed by the unchanged video chart. The video endpoint is labelled a chronological reference, not a fully reviewed final. See docs/briefing-agent-contract.md for eligibility. Connector-only authors render equivalent output from these exact bundle values.

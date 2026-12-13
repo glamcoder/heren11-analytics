@@ -46,3 +46,6 @@ Use these instead of hand calculation (ADR 0001 decision 3). For connector-only 
 - **Score flow, runs, set starts, service turns:** `scripts/score_flow_insights.py`.
 - **Archive finalization:** `python3 scripts/finalize_archive.py <archive folder> [edition fields]` writes `metadata.json` (source revision, cutoffs, edition fields, SHA-256 of the exact bytes), verifies read-back and refuses inconsistent overwrites. Run `--check <folder>` before announcing a URL.
 - **Shared charts and page shell:** `scripts/report_kit/` (`docs/report-kit.md`). These are reusable components, not a template: composition stays yours.
+
+## Scorecard fallback for incomplete video sets (#78)
+Apply the scorecard fallback in docs/briefing-agent-contract.md § Scorecard fallback for incomplete video sets to score-flow interpretation, last-match lessons and relevant charts. Use the exact cutoff-compatible bundle `match_insights.<id>.insights.sets[].scorecard` when available. Do not limit a set's score-flow interpretation to the video prefix when a full board trace exists. Preserve the existing separate video and season-rate eligibility rules.

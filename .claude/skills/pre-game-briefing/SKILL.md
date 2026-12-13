@@ -34,3 +34,6 @@ Web-only: publish the briefing within the weekly HTML report. Do not generate PD
 - Label observed opponent tendencies (for example one-server runs, blocked first attacks, transition strength) separately from hypotheses to test (rotation weaknesses, server targets).
 - Use the Next match anchor, starting with verified fixture facts, the challenge heuristic and the three courtside priorities surfaced in the weekly overview. Keep the full tactical plan, response triggers, targets and scenario conditions together. Use the same metric definitions when comparing new measurements, with their actual sample sizes.
 - Follow the shared charts, compact primary columns and desktop/mobile QA in docs/report-style-guide.md and use the primitives in docs/report-kit.md.
+
+## Scorecard fallback for incomplete video sets (#78)
+Apply the scorecard fallback in docs/briefing-agent-contract.md § Scorecard fallback for incomplete video sets to relevant historical scoring movements and run observations; keep any conflicting endpoint, correction and video-coverage limitations explicit. A scoreboard trace can support game-management hypotheses, not technical causes.

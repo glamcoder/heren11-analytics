@@ -70,3 +70,6 @@ Use four primary destinations in this order. Translate labels and keep stable an
 - Evidence language (facts versus hypotheses, "phase" versus "cause", evidence citations) follows `docs/report-depth-standard.md` § Evidence language.
 - For restricted matches, follow `docs/briefing-agent-contract.md` § v1.2 analytical eligibility — mandatory, including its distinction by `technical_observations`. Never display restricted match-wide or diagnostic subset rates, or include them in pooled rates.
 - Derive run, start, score-phase and serve-turn figures with `scripts/score_flow_insights.py` (see `docs/report-depth-standard.md` § Analytical patterns that proved decisive (added 10 December 2026)), then assert key numbers in the authoring code before publishing.
+
+## Scorecard fallback for incomplete video sets (#78)
+Apply docs/briefing-agent-contract.md § Scorecard fallback for incomplete video sets. In mixed-source overviews identify each panel's source and axis, mark corrections, and show the scorecard and chronological reference endpoints plus video coverage. The detailed video chart retains its gaps. Use the shared renderer described in docs/report-kit.md; preserve the static bilingual event table and never relabel board event indices as rally numbers.

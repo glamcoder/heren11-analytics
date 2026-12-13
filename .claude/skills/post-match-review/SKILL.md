@@ -47,3 +47,6 @@ Use these instead of hand calculation (ADR 0001 decision 3). Connector-only auth
 - **Score flow, runs, set starts, service turns:** `scripts/score_flow_insights.py`.
 - **Archive finalization:** `python3 scripts/finalize_archive.py <archive folder> [edition fields]` writes `metadata.json` (source revision, cutoffs, edition fields, SHA-256 of the exact bytes), verifies read-back and refuses inconsistent overwrites. Run `--check <folder>` before announcing a URL.
 - **Shared charts and page shell:** `scripts/report_kit/` (`docs/report-kit.md`). These are reusable components, not a template: composition stays yours.
+
+## Scorecard fallback for incomplete video sets (#78)
+Apply the scorecard fallback in docs/briefing-agent-contract.md § Scorecard fallback for incomplete video sets. For every incomplete set with derived `scorecard` data, present the full labelled board history and its recorded scoring runs in the main analysis, alongside separate video coverage. Use the report-kit integration below its scorecard section; connector-only authors use the same bundle values. Do not treat board events as video rallies or discard a trace merely because of a conflicting endpoint.
