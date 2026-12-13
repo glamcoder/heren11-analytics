@@ -319,7 +319,22 @@ def check_match(metrics, raw, match_id, fields, repo, main_sha, line, err):
     if "player_analysis" in metrics:
         extension = metrics["player_analysis"]
         evidence_rev = extension.get("evidence_revision") if isinstance(extension, dict) else None
-        if not isinstance(evidence_rev, str) or evidence_rev not in line:
+        if isinstance(extension, dict) and "evidence_revision" in extension and evidence_rev is None:
+            # Content-bound data product comes from the recording processor/CI, not the author.
+            product_path = f"data/analytics/video/player-analysis/{match_id}.json"
+            product_raw = out(repo, "cat-file", "blob", f"{rev}:{product_path}")
+            try:
+                product = fa._exact_json(product_raw) if product_raw is not None else None
+            except ValueError:
+                product = None
+            if product is None or exact is None or not fa._same(exact.get("player_analysis"), product):
+                err("Player analysis does not match the independent data product at source_revision")
+            published = out(repo, "log", "-1", "--format=%cI", rev, "--", product_path)
+            available = published.decode().strip() if published else None
+            cut = fields.get("evidence_cutoff")
+            if not (aware(available) and aware(cut) and dt.datetime.fromisoformat(available) <= dt.datetime.fromisoformat(cut)):
+                err("Player data product was not available at evidence_cutoff")
+        elif not isinstance(evidence_rev, str) or evidence_rev not in line:
             err("Player evidence revision must be on the main branch history")
         production_dir = fa.production_evidence_directory(metrics.get("season"), match_id)
         if not isinstance(extension, dict) or extension.get("evidence_directory") != production_dir:

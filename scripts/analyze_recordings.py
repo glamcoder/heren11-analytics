@@ -574,7 +574,41 @@ def official_rows(data):
             bad += 1
     return rows, bad
 
-def build(root, out, data, overlay):
+def write_player_products(root, out, valid, *, bind_match=None):
+    """Regenerate optional independent individual/rotation data from accepted evidence.
+
+    Invalid/missing sidecars affect only their match, never team analytics or
+    other matches. Existing archived editions are untouched.
+    """
+    from player_analytics import calculate_evidence
+
+    dest = out / "player-analysis"
+    written = set()
+    for match in valid:
+        mid, season = match["match_id"], match["season"]
+        evidence = root.parent / "player-evidence" / season / mid
+        if not evidence.is_dir():
+            continue
+        try:
+            product = calculate_evidence(root / season / mid, out / "matches" / (mid + ".json"),
+                                         evidence, bind=mid == bind_match)
+        except (ValueError, KeyError, TypeError, OSError, AttributeError, IndexError, OverflowError) as exc:
+            # Never include raw evidence or exception text in public logs.
+            print(f"PLAYER_ANALYTICS_UNAVAILABLE {mid}: {type(exc).__name__}", file=sys.stderr)
+            continue
+        write(dest / (mid + ".json"), product)
+        written.add(mid)
+    if dest.exists():
+        for path in dest.glob("*.json"):
+            if path.stem not in written:
+                path.unlink()
+    if bind_match is not None and bind_match not in written:
+        print(f"PLAYER_ANALYTICS_UNAVAILABLE {bind_match}: no validated player product", file=sys.stderr)
+        return False
+    return True
+
+
+def build(root, out, data, overlay, *, bind_match=None):
     dest=out/"matches"; qdest=out/"quarantine"
     # Read all previous outputs before writing anything: they are the last-known-good evidence.
     prev_bytes={p.stem:p.read_bytes() for p in dest.glob("*.json")} if dest.exists() else {}
@@ -714,11 +748,12 @@ def build(root, out, data, overlay):
         opponents.setdefault(m["opponent"],[]).append({"match_id":m["match_id"],"season":m["season"],"match_date":m["match_date"],
                         "available_at":m["available_at"],"coverage":m["coverage"],"analytical_eligibility":m["analytical_eligibility"],"rate_scope":m["rate_scope"],"observations":m["observations"]})
     write(out/"opponents.json",{"schema_version":VERSION,"opponents":opponents})
+    player_product_ok = write_player_products(root, out, valid, bind_match=bind_match)
     print("VIDEO_ANALYTICS_CHECK",json.dumps({"accepted":len(valid),"rejected":len(rejected)},sort_keys=True))
     counts=Counter(r["state"] for r in records.values())
     print("RECONCILIATION_CHECK",json.dumps({"status":status,"verified":counts["verified"],"pending_review":counts["pending_review"],
           "invalid":counts["invalid"],"quarantined":len(quarantined),"blocking":blocking},sort_keys=True))
-    return {"status":status,"blocking":blocking,"feed_ok":feed_ok}
+    return {"status":status,"blocking":blocking,"feed_ok":feed_ok,"player_product_ok":player_product_ok}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -727,12 +762,15 @@ def main():
     p.add_argument("--data",type=Path,default=Path("data/normalized.json"))
     p.add_argument("--overlay",type=Path,default=Path("data/overlay"))
     p.add_argument("--check",type=Path,help="Validate one local directory, print JSON only")
+    p.add_argument("--bind-player-evidence", metavar="MATCH_ID", help="bind compatible accepted sidecars for this match and generate the independent data product")
     p.add_argument("--strict",action="store_true",help="Exit 3 when reconciliation status is not ok")
     a=p.parse_args()
     try:
         data=read_json(a.data)
     except (ValueError, OSError):
         data=None
+    if a.check and a.bind_player_evidence:
+        p.error("--bind-player-evidence cannot be used with --check")
     if a.check:
         require(data is not None, "Official feed unreadable")
         try:
@@ -749,8 +787,8 @@ def main():
         print(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True))
         if reasons: sys.exit(3)
     else:
-        summary=build(a.root,a.out,data,a.overlay)
-        if not summary["feed_ok"]: sys.exit(1)
+        summary=build(a.root,a.out,data,a.overlay,bind_match=a.bind_player_evidence)
+        if not summary["feed_ok"] or not summary["player_product_ok"]: sys.exit(1)
         if a.strict and summary["status"]!="ok": sys.exit(3)
 
 if __name__=="__main__":

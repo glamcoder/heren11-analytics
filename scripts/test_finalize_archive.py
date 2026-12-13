@@ -184,6 +184,37 @@ class PlayerArchiveTests(Base):
         with self.assertRaisesRegex(fa.FinalizeError, "differs from the deterministic"):
             fa.finalize(self.folder, self.fields(evidence_cutoff="2099-09-02T10:00:00Z"))
 
+    def test_independent_player_data_before_report(self):
+        from analyze_recordings import write_player_products
+        from archive_candidate import check_match
+
+        export_root = self.root / "recordings/matches"
+        team = json.loads((self.video / "matches" / (self.mid + ".json")).read_bytes())
+        self.assertTrue(write_player_products(export_root, self.video, [team]))
+        path = self.video / "player-analysis" / (self.mid + ".json")
+        extension = json.loads(path.read_bytes())
+        self.assertIsNone(extension["evidence_revision"])
+        self.assertFalse((self.folder / "metadata.json").exists())
+        self.assertEqual(extension["players"]["players"][0]["skills"]["serve"]["eligible_attempts"], 4)
+        self.git("add", "data", "recordings")
+        self.git("commit", "-q", "-m", "accepted independent data product")
+        rev = self.git("rev-parse", "HEAD")
+        metrics = {**team, "source_revision": rev, "recording_sha256": team["source_sha256"],
+                   "player_analysis": extension}
+        raw = json.dumps(metrics).encode()
+        errors = []
+        check_match(metrics, raw, self.mid, {"evidence_cutoff": "2099-09-02T10:00:00Z"},
+                    self.root, rev, {rev}, errors.append)
+        self.assertEqual(errors, [])
+        self.put(self.folder, metrics, "independent author")
+        fa.finalize(self.folder, self.fields(evidence_cutoff="2099-09-02T10:00:00Z"))
+        self.assertEqual(fa.check(self.folder), "match")
+        # A stale sidecar cannot become current data, but the report stays frozen.
+        self.actions.write_text(self.actions.read_text().replace('"match_id":', '"invalid":'))
+        self.assertTrue(write_player_products(export_root, self.video, [team]))
+        self.assertFalse(path.exists())
+        self.assertEqual(fa.check(self.folder), "match")
+
     def test_stale_evidence_or_quarantine_blocks_preparation(self):
         with self.actions.open("a") as out:
             out.write(" ")

@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'recordings/matches/**'
+      - 'recordings/player-evidence/**'
+      - 'scripts/player_analytics.py'
+      - 'scripts/rotation_pilot.py'
       - 'scripts/analyze_recordings.py'
       - 'scripts/recording_aggregate.py'
       - 'scripts/score_flow_insights.py'
