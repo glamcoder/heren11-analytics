@@ -23,7 +23,7 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Website | `scripts/build_site.py`, `site/` |
 | Reconciliation, readiness | `docs/reconciliation.md`, `docs/data-freshness.md` |
 | Recording publication atomicity | `docs/data-freshness.md`, `scripts/publish_recording.sh`, `scripts/check_publication_atomicity.py`, `scripts/hooks/pre-push` |
-| Remote archive finalization (PR candidates) | `docs/remote-archive-finalization.md`, `scripts/archive_candidate.py` |
+| Report publication | `docs/report-publication.md`, `scripts/finalize_archive.py` |
 | Privacy | `docs/public-data-policy.md`, `scripts/check_public_privacy.py` |
 | Independent review | `docs/codex-review.md`, `scripts/agent/codex_review.py` |
 

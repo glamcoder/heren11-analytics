@@ -4,50 +4,76 @@ _English version_
 
 # Croonenburg HS 2 3–2 Spaarnestad HS 11
 
-_Match review · 11 Dec 2026_
+_Revised edition · Independent ChatGPT editorial review · 13 December 2026_
 
-Protect the next first attack when a serving run ends.
+Based on accepted structured evidence and historical league data, not a new viewing of the original video. Recording evidence is unchanged; this edition replaces the interpretation and uses the independent player/rotation data product. The earlier edition remains in Git history.
+
+Competitive improvement is real. Protect the next receiving point after a lost serve and convert narrow finishes.
 
 ## Overview
 
-- **League points:** 3–2 — Croonenburg first
-- **Score ledger:** 149 / 217 — Rallies retained
-- **Player review:** 80 — Partially reviewed rallies
-- **Rotation evidence:** 4 + 145 — Observed + inferred labels
+- Official points 109–108 (+1); championship points 2.
+- Score ledger 149/217; player review 80 partial; rotation labels 4 observed + 145 inferred.
 
 **Nevobo, home first** — 25–18 · 30–28 · 18–25 · 20–25 · 15–13. [Official result](https://api.nevobo.nl/permalink/wedstrijd/2017564).
 
 **Recording order with official reference scores, home first** — 30–28 · 25–18 · 18–25 · 20–25 · 15–13. Film confirms the first two sets were played in reverse feed order. The board in sets 3 and 4 shows 19–25 and 21–25. The confirmed ledger stops at rally 10 in each, and 18–25 and 20–25 are official reference endpoints.
 
-**S1 · 22–18 · Two leads at the finish.** HS11 led 22–18 and 24–22, then lost 28–30. At 24–22 and 24–23 a serve went in and a first pass gave a second-contact option. The ending calls are unclear. Train the next ball on both sides of the net (part1, S1 r47–48, 38:28–38:49).
+### A 23-point swing, not a solved problem
 
-**S5 · 10–4 · Seven straight, then six back.** From 3–4 to 10–4, HS11 won seven in a row. The next six went to Croonenburg. The first loss came in transition on HS11 serve, then one direct reception error and five receiving rallies in all. At 10–9 HS11 still built a pin attack, and at 10–10 HS11 won the next rally after another first-attack sequence. Keep the high outside option available (part1, S5 r15–21, 2:05:52–2:08:52).
+On 4 December HS11 lost 1–3 at home, 74–96 in official rally points (−22). On 11 December it lost 2–3 away, 109–108 (+1). The team earned two championship points instead of one. This is meaningful improvement against the same opponent, but the match demonstrates why total points and set conversion are different: the two set wins added +12, while the three losses cost −11. Both the opener and decider were lost by two. The lesson is to preserve the first attack when the serve changes hands, not to conclude that the team was inferior across all phases.
 
-**S2 · 15–15 · Rebuild after the first lost rally.** Croonenburg moved from 5–5 to 5–9 and from 15–15 to 15–19. Each run began on HS11 serve and continued with three Croonenburg service points. At 5–5 the serve and subsequent defensive contact both kept play alive. The score alone leaves the decisive touches unknown (part1, S2 r11–14 and r31–34).
+At the pinned league snapshot HS11 is 7th, 18 points in eight matches (2.25 per match); Croonenburg is 4th, 24 in ten (2.40). Six points separate them, with two matches in hand for HS11, not six guaranteed points. HS11 has won one of three deciding sets. Converting narrow finishes matters to the mid-table race.
 
-- Agree who takes the seam before every late serve.
-- Call the backup setter when the first contact takes the setter out of play.
-- After a lost rally on serve, reset for the first attack immediately.
+The 4 December recording is a valid technical baseline: side-out 47/96 (49.0%), break-point 27/74 (36.5%), next side-out after losing serve 21/44 (47.7%), longest conceded run nine. The 11 December recording is restricted; there are no comparable team or rotation rates. Do not infer technical improvement from the official score swing. Re-measure those same metrics when a complete eligible ledger is available.
+
+[4 December review](../2017479/report.html)
+
+| Set | 4 Dec | 11 Dec | Retained |
+| --- | --- | --- | --- |
+| 1 | −4 | −2 | 58/58 |
+| 2 | −6 | −7 | 43/43 |
+| 3 | +4 | +7 | 10/43 |
+| 4 | −16 | +5 | 10/45 |
+| 5 | — | −2 | 28/28 |
+
+### S1 · 22–18 · Four chances to close the opener
+
+After a six-point lead at 17–11, HS11 led 22–18 and still had set points at 24–22, 24–23, 26–25 and 28–27. Croonenburg won 12 of the final 18 rallies (S1 r41–58). At r47 #117 served in play; at r48 his reception was observed but not graded. Neither clip establishes the final attack's cause. The repeatable problem is protecting the next point at a winning score, on both serve and receive.
+
+### S2 · 5–5 / 15–15 · The same failure sequence twice
+
+Both 0–4 runs began with a lost HS11 service rally, then three Croonenburg points on serve (r11–14 and r31–34). They account for eight lost points; the set finished −7, so the remaining official points had a +1 margin. This is a descriptive split, not an efficiency statistic. At r11 #121 served and made a controlled dig, yet the rally was lost. Avoid treating every receiving loss as an ace or bad pass.
+
+### S3 / S4 · +12 · The wins changed the match
+
+Officially HS11 won 25–18 and 25–20. Only the first ten rallies of each set are retained (6–4 and 5–5). The additional 68 points are unvalidated because of the board disagreement. These wins establish the comeback in the match result, not how it was achieved. A targeted follow-up should recover those sections before making claims about lineups or tactical adjustments.
+
+### S5 · 10–4 · The first lost serve matters most
+
+A seven-point run from 3–4 to 10–4 was followed by six losses. R15 was a lost transition on HS11 serve; r16–20 were five Croonenburg service points. #200's direct reception error at 10–5 and difficult reception at 10–6 are the two eligible reception examples, not evidence that all five passes were errors. At 10–9, #112 received, #243 made a playable set and #273 attacked; at 10–10, #200 received, #112 set and #273 attacked, and HS11 won. Neither attack outcome was graded. Rehearse this shared second-ball responsibility, not a blame assignment.
 
 ## Players
+
+Only 149/217 rallies are retained; 80 are partially reviewed for players, none completely reviewed overall, and 69 retained rallies were not reviewed for players. Team phase review is a different sample: 45 reviewed, nine classified phases, two classified endings. All 13 eligible serves stayed in play, but only two receptions are eligible; attack, setting, block, dig and on-court score impact have no eligible performance denominator. Zero classified kills is not zero kills in the match. Rotation labels cover all retained rows (four directly observed, 145 inferred); no rotation performance rates. A coach should measure the next eligible sample, not rank players on these clips.
 
 Nine HS11 shirt numbers are documented. The list is incomplete. The sample covers all five sets and mixes early, ordinary and late rallies. It is selective. A skill contributes to an eligible denominator only when its opportunities in that rally were fully reviewed and the contact, player and outcome could be established.
 
 ### #36 · Serve into play
 
-At 22–18 the serve started a two-way exchange. Hold the same routine at set point and cue the first defensive position (part1, S1 r41, 34:17).
+One high-confidence in-play serve at 22–18 (part1 S1 r41, 34:17); the team lost the transition. A single serve cannot establish reliability or pressure tolerance. Keep the serve routine and rehearse the first defensive position after landing.
 
 Serve — 1 observed, 1 graded, 1 eligible · in play 1 · aces 0/1, errors 0/1, in play 1/1
 
 ### #45 · Jump serve
 
-All three jump serves after the change of ends stayed in play. HS11 won the first two rallies and lost the third in transition. Carry the serve routine into the next point and set up for the return (part1, S5 r13–15, 2:04:18–2:05:52).
+Three consecutive in-play serves at 8–4, 9–4 and 10–4 (S5 r13–15, 2:04:18–2:05:52); HS11 won the first two rallies and lost the third in transition. Four eligible serves total, all in play. Repeat that serve rhythm while rehearsing block-defence on the return; no claim about ace potential.
 
 Serve — 4 observed, 4 graded, 4 eligible · in play 4 · aces 0/4, errors 0/4, in play 4/4
 
 ### #112 · First contact and backup set
 
-At 10–9 the overhead pass allowed a set and pin attack. At 10–10, #112 supplied the off-net set that reached the hitter. In practice, call early for that second ball and give the hitter time to approach (part1, S5 r20–21, 2:08:28–2:08:49).
+S3 r3 records a difficult reception (1:10:38); S5 r20 records an ungraded reception and r21 a playable backup set (2:08:28–2:08:49). This supports a role rehearsal: call the second ball early when the setter has taken first contact. The two receptions and one set are observations, not eligible efficiency rates.
 
 Reception — 2 observed, 1 graded, 0 eligible · difficult 1
 
@@ -55,7 +81,7 @@ Setting — 1 observed, 1 graded, 0 eligible · playable 1
 
 ### #117 · Serve and reception
 
-Three reviewed serves stayed in play. At 24–23 a forearm pass gave HS11 a playable second touch. Use that rally to rehearse opening space for the second contact after the pass (part1, S1 r47–48, 38:28–38:48).
+Three eligible serves stayed in play (S1 r5, r6, r47). Receptions at S1 r48 and S2 r12 are visible but ungraded. Compare the point immediately after the late serve with the next receiving position; do not infer reception quality from the score. Aim for an early seam call and clear second-ball option.
 
 Serve — 3 observed, 3 graded, 3 eligible · in play 3 · aces 0/3, errors 0/3, in play 3/3
 
@@ -63,7 +89,7 @@ Reception — 2 observed, 0 graded, 0 eligible
 
 ### #121 · Serve-to-defence transition
 
-At 5–5 an in-play serve was followed by an overhead defensive touch that kept the return playable. Repeat the quick move inside the court and get balanced before the opponent contacts the ball (part1, S2 r11, 52:02–52:07).
+S2 r11 at 5–5 shows an in-play serve and controlled dig (52:02–52:07), yet the team lost that point. This is a useful positive contact sequence inside a negative scoring sequence. Train balance after serving and a clear target for the controlled first defensive ball.
 
 Serve — 1 observed, 1 graded, 1 eligible · in play 1 · aces 0/1, errors 0/1, in play 1/1
 
@@ -71,7 +97,7 @@ Defence — 1 observed, 1 graded, 0 eligible · kept playable 1
 
 ### #200 · Reception and floor defence
 
-At 10–5 the first contact went out of reach. At 10–6 the overhead pass left a difficult but playable second ball. A later low dig stayed playable. Contrast the first two clips and practice sending the ball away from the referee stand toward the middle (part1, S5 r16–17 and r24, 2:06:18, 2:06:34, 2:10:38).
+The only two eligible receptions are consecutive: direct error at 10–5 and difficult but playable at 10–6 (S5 r16–17, 2:06:18/2:06:34). The third reception at 10–10 is ungraded and precedes a playable backup set and a won point; r24 records a controlled dig. Use these contrasting clips for seam responsibility and off-net pass height. Two graded receptions cannot rank the player.
 
 Reception — 3 observed, 2 graded, 2 eligible · difficult 1, errors 1 · positive 0/2, difficult 1/2, errors 1/2
 
@@ -79,7 +105,7 @@ Defence — 2 observed, 2 graded, 0 eligible · kept playable 2
 
 ### #243 · Serve and second ball
 
-The opening and final-set closing serves show the setter serving from R1. At 10–9 in S5, #243 set the first pass to the pin. Repeat that clear high-ball option when the pass pulls play off the net (part1, S1 r1 15:45 and S5 r20/r28 2:08:30 / 2:13:00).
+Four eligible serves stayed in play; a fifth observed serve is ungraded. Playable sets are recorded at S2 r2 and S5 r20 (2:08:30). At 10–9 a playable set did not ensure the point; at 10–10 #112 supplied the backup set. Coordinate the shared second-ball call and a predictable off-net target. Do not assign the attack outcome to the setter.
 
 Serve — 5 observed, 4 graded, 4 eligible · in play 4 · aces 0/4, errors 0/4, in play 4/4
 
@@ -89,7 +115,7 @@ Defence — 1 observed, 0 graded, 0 eligible
 
 ### #273 · First pass into an attack option
 
-The overhead first pass at 0–1 in S4 stayed in play. In the decider, #273 made the pin approach after two different second contacts. Practice holding a full approach for the high off-net set. Both attack endings remain ungraded (part1, S4 r2 1:34:32, S5 r20–21 2:08:31 / 2:08:50).
+Two ungraded receptions (S4 r2, S5 r2) and two ungraded attacks after playable sets (S5 r20–21, 2:08:31/2:08:50). One of those rallies was won, the other lost; neither terminal contact is established. Use the paired clips to rehearse a full approach and a safe attack option on a high off-net set, without claiming a kill or error rate.
 
 Reception — 2 observed, 0 graded, 0 eligible
 
@@ -97,7 +123,7 @@ Attack — 2 observed, 0 graded, 0 eligible
 
 ### #277 · Evidence limit
 
-Identified in the footage. The visible service example falls beyond the confirmed set-3 rally ledger (part1, about 1:19:09). Released metrics remain unavailable.
+The participant is documented, but no contact is released on a retained rally. There is no basis for performance feedback or a zero-attempt conclusion about the match. Prioritize a verified ordinary-rally sample in the next recording.
 
 ### Sample by skill
 
@@ -116,13 +142,23 @@ Eligible outcomes are 13/13 serves in play, 0/13 aces and 0/13 serve errors. The
 
 ## Coaching
 
-**22–18 · Close on both sides of the serve.** Start six mini-sets at 22–18. After a lost service rally, identify the reception seam and the backup setter before the whistle. Aim for both calls in at least 5/6 resets and record whether a first attack was available. Establish the baseline in the first block.
+### 1 · First side-out · Break the opponent service turn early
 
-**10–4 · Use the high ball under pressure.** Start at 10–4 and alternate seam and deep serves. On a pass away from the net, send a high ball to the pin and protect the hitter. Aim for an attackable second ball on at least 6/10 off-net passes. The reviewed 10–9 and 10–10 clips show the action to reproduce.
+Recreate six transitions from own serve to receive, starting at 5–5, 15–15 or 10–4. Before the whistle, call the seam owner and backup setter. Target both calls in 5/6 transitions; record whether an attack is available and whether the next receiving point is won. Use the first drill block to measure the training baseline. The previous match's 21/44 immediate recovery is historical match context, not a comparable drill baseline.
 
-**S5 · Keep serving, then defend the return.** Recreate the three-serve sequence late in a drill. On each live return, call line or diagonal and have the back-row defender cover the other lane. Log the first controlled dig and whether the next ball was attackable. Aim for a clear call on 8/10 live returns.
+### 2 · Off-net reception · Make the second ball predictable
 
-These are practice targets. Use the first drill block to establish a comparable training baseline.
+Ten off-net receptions with alternating seams and deep targets. If the setter takes first contact, the named backup sends a high attackable ball to the pin; the hitter preserves approach and the rest cover. Target at least 6/10 attackable second balls. Use S5 r20–21 as the clip pair, because two different players supplied playable sets; the attack outcomes are unknown.
+
+### 3 · Serve to defence · Keep the rally after a good serve
+
+Recreate #45's three in-play serves in S5 r13–15 and #121's S2 r11. A legal serve is only the first task. On the return call line/diagonal, agree block-defence responsibility and prepare a controlled first defensive touch. Target an explicit call on 8/10 live returns. Count controlled digs and attackable transitions separately; do not call either a match-wide rate.
+
+### 4 · Closing practice · Win the next point, not the scoreboard
+
+Six mini-sets from 22–18 and 10–4. After the first lost service rally, reset roles; after two consecutive conceded points, captain checks seam and backup-set call; after three, request a timeout when available or use the next legal break. Track wins of the mini-sets, length of the longest conceded run and first-side-out outcomes. Targets are illustrative: aim to prevent four-point runs, then compare actual training results with the next eligible match.
+
+Keep 55% side-out, 40% break-point and 60% immediate-recovery as illustrative historical match targets; do not claim achievement in this restricted match.
 
 ## Analysis
 
@@ -132,8 +168,8 @@ These are practice targets. Use the first drill block to establish a comparable 
 
 - Set 1 · Reviewed final 28–30.
 - Set 2 · Reviewed final 18–25.
-- Set 3 · Reviewed final 25–18.
-- Set 4 · Reviewed final 25–20.
+- Set 3 · Official reference final 25–18.
+- Set 4 · Official reference final 25–20.
 - Set 5 · Reviewed final 13–15.
 
 Positive values show a lead for HS11. Stripes mark unvalidated rallies. Open each set for scores and rally data.
@@ -292,7 +328,7 @@ Not validated rallies (gap, not connected): none.
 | 10 | 5–4 | 6–4 | HS11 | HS11 (observed) | reviewed: phase not identified |
 
 Not validated rallies (gap, not connected): 11–43.
-- Reviewed final score: 25–18
+- Official reference final score: 25–18
 
 **Set 4** — 10 confirmed rallies · HS11 first
 
@@ -310,7 +346,7 @@ Not validated rallies (gap, not connected): 11–43.
 | 10 | 4–5 | 5–5 | HS11 | Croonenburg (observed) | reviewed: decided in serve (medium confidence) |
 
 Not validated rallies (gap, not connected): 11–45.
-- Reviewed final score: 25–20
+- Official reference final score: 25–20
 
 **Set 5** — 28 confirmed rallies · HS11 first
 
@@ -364,7 +400,7 @@ S1 and S3 start with the setter serving in R1. S2 opens in a visible R6 receivin
 
 ### Sources and review scope
 
-Match played 11 December 2026. Score export available 2026-12-12T20:40:53+01:00. Review evidence cutoff 2026-12-13T07:40:22+01:00. Team review marked 45 rallies reviewed, with 9 ending phases and two classified outcomes. The separate player screen partially reviewed 80 rallies, left 69 retained rallies unreviewed and excluded 68 points without a confirmed chronology. Service side is known for all 149 retained rows, including 22 identified from footage. The S3 replay at about 1:14:00 was excluded.
+Match played 11 December 2026. Score export available 2026-12-12T20:40:53+01:00. Review evidence cutoff 2026-12-13T08:35:19+01:00. Team review marked 45 rallies reviewed, with 9 ending phases and two classified outcomes. The separate player screen partially reviewed 80 rallies, left 69 retained rallies unreviewed and excluded 68 points without a confirmed chronology. Service side is known for all 149 retained rows, including 22 identified from footage. The S3 replay at about 1:14:00 was excluded.
 
 Rally ledger SHA-256 6fd887051962b98949d9da798d4305f78a965409e11d43a591db4e4d8faf3632. Match video reference part1. Times in player notes locate the action. Chart timestamps locate scoreboard updates. [Related match review from 4 December](../2017479/report.html).
 
@@ -376,50 +412,76 @@ _Русская версия_
 
 # Croonenburg HS 2 3–2 Spaarnestad HS 11
 
-_Разбор матча · 11 декабря 2026_
+_Переработанная версия · Независимый разбор ChatGPT · 13 декабря 2026_
 
-После потери подачи сразу готовьте первую атаку.
+На основе принятой структурированной выборки и исторических данных лиги, без нового просмотра исходного видео. Материалы записи не изменены; в этой версии переработана интерпретация и использован независимый набор данных игроков и расстановок. Предыдущая версия сохранена в истории Git.
+
+Конкурентоспособность выросла. Защитите следующий мяч на приёме после потери подачи и доводите равные концовки до победы.
 
 ## Обзор
 
-- **Очки в таблице:** 3–2 — Сначала Croonenburg
-- **Подтверждённый счёт:** 149 / 217 — Розыгрышей в журнале
-- **Разбор игроков:** 80 — Частично просмотренных розыгрышей
-- **Расстановки:** 4 + 145 — Видно на видео + восстановлено
+- Официальные очки 109–108 (+1); турнирные очки 2.
+- Журнал 149/217; разбор игроков 80 частичных; расстановки 4 наблюдения + 145 восстановленных.
 
 **Nevobo, хозяева первыми** — 25–18 · 30–28 · 18–25 · 20–25 · 15–13. [Официальный результат](https://api.nevobo.nl/permalink/wedstrijd/2017564).
 
 **Порядок сетов по видео с официальными итогами, хозяева первыми** — 30–28 · 25–18 · 18–25 · 20–25 · 15–13. Видео подтверждает, что первые два сета сыграны в обратном порядке относительно протокола. В третьем и четвёртом сетах табло показывает 19–25 и 21–25. В каждом сете журнал заканчивается на десятом розыгрыше. 18–25 и 20–25 — официальные итоги для справки.
 
-**S1 · 22–18 · Два преимущества в концовке.** HS11 вёл 22–18 и 24–22, но уступил 28–30. При 24–22 подача вошла в игру, а при 24–23 приём позволил сыграть вторым касанием. Чем закончились эти розыгрыши, неясно. В тренировке отработайте продолжение и после своей подачи, и после приёма (part1, сет 1, розыгрыши 47–48, 38:28–38:49).
+### Улучшение разницы на 23 очка — но проблема не решена
 
-**S5 · 10–4 · Семь очков подряд и шесть в ответ.** От 3–4 до 10–4 HS11 выиграл семь розыгрышей подряд. Следующие шесть взял Croonenburg. Первая потеря — в доигровке на подаче HS11. Затем было пять розыгрышей на приёме, включая одну прямую ошибку. При 10–9 HS11 всё же вывел нападающего на край сетки, а при 10–10 HS11 выиграл следующий розыгрыш после ещё одной первой атаки. Сохраняйте вариант высокой передачи на край (part1, сет 5, розыгрыши 15–21, 2:05:52–2:08:52).
+4 декабря HS11 проиграл дома 1–3, 74–96 по официальным очкам розыгрышей (−22). 11 декабря — 2–3 на выезде, 109–108 (+1). Команда заработала два турнирных очка вместо одного. Это заметное улучшение против того же соперника, но матч показывает разницу между общим балансом очков и выигранными сетами: две победы в сетах дали +12, три поражения — −11. Первый и пятый сеты проиграны с разницей в два очка. Вывод — сохранить возможность первой атаки после потери подачи, а не считать, что команда уступала во всех элементах.
 
-**S2 · 15–15 · Восстановить игру после первого проигранного мяча.** Croonenburg ушёл от 5–5 к 5–9 и от 15–15 к 15–19. Обе серии начались на подаче HS11 и продолжились тремя очками на подаче Croonenburg. При 5–5 подача и следующее касание в защите сохранили мяч в игре. По счёту нельзя определить решающие касания (part1, сет 2, розыгрыши 11–14 и 31–34).
+В зафиксированном срезе таблицы HS11 занимает 7-е место: 18 очков за восемь матчей (2,25 за матч); Croonenburg — 4-е: 24 за десять (2,40). Разница — шесть очков, у HS11 две игры в запасе, но это не гарантированные шесть очков. HS11 выиграл один из трёх пятых сетов. Реализация равных концовок важна для борьбы в середине таблицы.
 
-- Перед каждой подачей в концовке договоритесь, кто берёт мяч между принимающими.
-- Заранее назовите игрока для второй передачи, если связующий принимает первый мяч.
-- После проигранного розыгрыша на своей подаче сразу перестройтесь на первую атаку.
+Запись 4 декабря даёт допустимую техническую базу: съём 47/96 (49,0%), очки на своей подаче 27/74 (36,5%), съём сразу после потери подачи 21/44 (47,7%), максимальная серия соперника — девять очков. Запись 11 декабря ограничена: сопоставимых командных показателей и показателей расстановок нет. Улучшение официального счёта не доказывает технический прогресс. Повторно измерьте те же показатели при наличии полного пригодного журнала.
+
+[Разбор 4 декабря](../2017479/report.html)
+
+| Сет | 4 дек. | 11 дек. | Сохранено |
+| --- | --- | --- | --- |
+| 1 | −4 | −2 | 58/58 |
+| 2 | −6 | −7 | 43/43 |
+| 3 | +4 | +7 | 10/43 |
+| 4 | −16 | +5 | 10/45 |
+| 5 | — | −2 | 28/28 |
+
+### S1 · 22–18 · Четыре возможности закрыть первый сет
+
+После преимущества в шесть очков при 17–11 HS11 вёл 22–18 и имел сетболы при 24–22, 24–23, 26–25 и 28–27. Croonenburg выиграл 12 из последних 18 розыгрышей (сет 1, розыгрыши 41–58). В 47-м №117 подал в игру; в 48-м его приём виден, но не оценён. Причина проигрыша в атаке не установлена. Повторяющаяся задача — защищать следующее очко при выигрышном счёте и на подаче, и на приёме.
+
+### S2 · 5–5 / 15–15 · Дважды один и тот же сценарий
+
+Обе серии 0–4 начались с проигранного розыгрыша на подаче HS11, затем Croonenburg взял три очка на своей подаче (розыгрыши 11–14 и 31–34). Эти отрезки дали восемь потерянных очков, итог сета −7, остальные официальные очки дали +1. Это описательное разложение, а не показатель эффективности. В 11-м №121 подал и сохранил мяч в защите, однако розыгрыш проигран. Не считайте каждый проигрыш на приёме эйсом или плохим приёмом.
+
+### S3 / S4 · +12 · Выигранные сеты изменили матч
+
+Официально HS11 выиграл 25–18 и 25–20. Сохранены только первые десять розыгрышей каждого сета (6–4 и 5–5). Остальные 68 очков не подтверждены из-за расхождения табло. Эти победы подтверждают возвращение в матч по результату, но не объясняют его механизм. При дополнительном просмотре восстановите эти отрезки, прежде чем делать выводы о составах или тактических изменениях.
+
+### S5 · 10–4 · Ключевой момент — первая потеря подачи
+
+После семи очков подряд от 3–4 до 10–4 последовали шесть проигранных розыгрышей. В 15-м проиграна доигровка на подаче HS11; 16–20-й — пять очков на подаче Croonenburg. Прямая ошибка №200 при 10–5 и сложный приём при 10–6 — два пригодных примера, но не доказательство пяти ошибок на приёме. При 10–9 №112 принял, №243 сделал пригодную передачу, №273 атаковал; при 10–10 №200 принял, №112 передал, №273 атаковал, HS11 выиграл. Исходы обеих атак не оценены. Отработайте распределение ответственности за второй мяч, а не поиск виноватого.
 
 ## Игроки
+
+Сохранено лишь 149 из 217 розыгрышей; для игроков частично просмотрены 80, полностью не просмотрен ни один, ещё 69 сохранённых розыгрышей не просмотрены для игроков. Командный разбор фаз — отдельная выборка: 45 просмотренных, девять классифицированных фаз, два классифицированных исхода. Все 13 пригодных подач вошли в игру, но пригодны только два приёма; для атаки, передачи, блока, защиты и влияния состава на счёт нет пригодного знаменателя. Ноль классифицированных результативных атак не означает ноль результативных атак в матче. Расстановки известны для всех сохранённых записей (четыре видны напрямую, 145 восстановлены); показатели эффективности расстановок недоступны. Тренеру следует измерить следующую пригодную выборку, а не ранжировать игроков по этим эпизодам.
 
 Подтверждены девять игровых номеров HS11. Список неполный. В выборке есть начало, середина и концовки всех пяти сетов. В расчёт показателя по элементу входят только розыгрыши, где просмотрены все возможности для этого элемента, а касание, игрок и исход подтверждены.
 
 ### #36 · Подача в игру
 
-При 22–18 подача начала обмен атаками. В концовке держите тот же ритуал подачи и заранее займите позицию в защите (part1, сет 1, розыгрыш 41, 34:17).
+Одна подача в игру с высокой уверенностью при 22–18 (part1, сет 1, розыгрыш 41, 34:17); команда проиграла доигровку. По одной подаче нельзя оценить надёжность или игру под давлением. Сохраните ритуал подачи и отработайте выход в первую позицию защиты после приземления.
 
 Подача — видно 1, оценено 1, в расчёте 1 · в игре 1 · эйсы 0/1, ошибки 0/1, в игре 1/1
 
 ### #45 · Подача в прыжке
 
-Все три подачи в прыжке после смены сторон вошли в игру. HS11 выиграл первые два розыгрыша, а третий проиграл в доигровке. Сохраните ритм подачи и сразу готовьтесь к ответной атаке (part1, сет 5, розыгрыши 13–15, 2:04:18–2:05:52).
+Три подачи подряд в игру при 8–4, 9–4 и 10–4 (сет 5, розыгрыши 13–15, 2:04:18–2:05:52); HS11 выиграл первые два розыгрыша, третий проиграл в доигровке. Всего четыре пригодные подачи, все в игре. Повторите этот ритм подачи и отработайте блок-защиту на ответе; выводов об эйсах нет.
 
 Подача — видно 4, оценено 4, в расчёте 4 · в игре 4 · эйсы 0/4, ошибки 0/4, в игре 4/4
 
 ### #112 · Первый мяч и подстраховка связующего
 
-При 10–9 приём сверху позволил сделать передачу и атаковать с края. При 10–10 №112 довёл до нападающего передачу из глубины. На тренировке заранее зовите второй мяч и давайте нападающему время на разбег (part1, сет 5, розыгрыши 20–21, 2:08:28–2:08:49).
+В 3-м розыгрыше третьего сета отмечен сложный приём (1:10:38); в 20-м розыгрыше пятого — приём без оценки, в 21-м — пригодная страхующая передача (2:08:28–2:08:49). Это основание отработать роль: заранее звать второй мяч, если связующий принял первый. Два приёма и одна передача — наблюдения, а не показатели эффективности.
 
 Приём — видно 2, оценено 1, в расчёте 0 · затруднённый приём 1
 
@@ -427,7 +489,7 @@ _Разбор матча · 11 декабря 2026_
 
 ### #117 · Подача и приём
 
-Три просмотренные подачи вошли в игру. При 24–23 приём снизу позволил сыграть вторым касанием. Используйте этот розыгрыш, чтобы отработать освобождение зоны для передачи после приёма (part1, сет 1, розыгрыши 47–48, 38:28–38:48).
+Три пригодные подачи вошли в игру (сет 1, розыгрыши 5, 6, 47). Приёмы в 48-м розыгрыше первого и 12-м второго видны, но не оценены. Сравните мяч сразу после поздней подачи со следующей позицией на приёме; по счёту нельзя вывести качество приёма. Цель — заранее договориться о стыке и втором мяче.
 
 Подача — видно 3, оценено 3, в расчёте 3 · в игре 3 · эйсы 0/3, ошибки 0/3, в игре 3/3
 
@@ -435,7 +497,7 @@ _Разбор матча · 11 декабря 2026_
 
 ### #121 · Переход от подачи к защите
 
-При 5–5 после подачи в игру №121 сохранил ответный мяч верхним касанием в защите. Повторяйте быстрый выход в площадку и принимайте устойчивую позицию до касания соперника (part1, сет 2, розыгрыш 11, 52:02–52:07).
+В 11-м розыгрыше второго сета при 5–5 видны подача в игру и контролируемый мяч в защите (52:02–52:07), но очко проиграно. Это полезный пример хороших касаний в проигранном розыгрыше. Отработайте равновесие после подачи и чёткую цель для первого контролируемого мяча в защите.
 
 Подача — видно 1, оценено 1, в расчёте 1 · в игре 1 · эйсы 0/1, ошибки 0/1, в игре 1/1
 
@@ -443,7 +505,7 @@ _Разбор матча · 11 декабря 2026_
 
 ### #200 · Приём и защита в поле
 
-При 10–5 мяч после первого касания ушёл вне досягаемости. При 10–6 приём сверху оставил сложный, но игровой второй мяч. Позже низкий мяч в защите удалось сохранить. Сравните первые два эпизода и тренируйте направление мяча от судейской вышки к центру площадки (part1, сет 5, розыгрыши 16–17 и 24, 2:06:18, 2:06:34, 2:10:38).
+Единственные два пригодных приёма идут подряд: прямая ошибка при 10–5 и сложный, но игровой приём при 10–6 (сет 5, розыгрыши 16–17, 2:06:18/2:06:34). Третий приём при 10–10 без оценки предшествует пригодной страхующей передаче и выигранному очку; в 24-м розыгрыше отмечен контролируемый мяч в защите. Используйте контрастные эпизоды для распределения стыка и высоты приёма вне сетки. По двум оценённым приёмам нельзя ранжировать игрока.
 
 Приём — видно 3, оценено 2, в расчёте 2 · затруднённый приём 1, ошибки 1 · позитивный приём 0/2, затруднённый приём 1/2, ошибки 1/2
 
@@ -451,7 +513,7 @@ _Разбор матча · 11 декабря 2026_
 
 ### #243 · Подача и вторая передача
 
-На стартовой подаче и в концовке пятого сета связующий подаёт из расстановки №1. При 10–9 в пятом сете №243 довёл приём передачей на край. Отработайте этот вариант высокой передачи, когда приём уводит мяч от сетки (part1, сет 1, розыгрыш 1, 15:45 и сет 5, розыгрыши 20/28, 2:08:30 / 2:13:00).
+Четыре пригодные подачи вошли в игру; пятая наблюдаемая подача не оценена. Пригодные передачи отмечены во 2-м розыгрыше второго сета и 20-м пятого (2:08:30). При 10–9 пригодная передача не гарантировала очко; при 10–10 страхующую передачу сделал №112. Согласуйте сигнал на второй мяч и предсказуемую цель передачи вне сетки. Не приписывайте исход атаки связующему.
 
 Подача — видно 5, оценено 4, в расчёте 4 · в игре 4 · эйсы 0/4, ошибки 0/4, в игре 4/4
 
@@ -461,7 +523,7 @@ _Разбор матча · 11 декабря 2026_
 
 ### #273 · Приём и выход на атаку
 
-При 0–1 в четвёртом сете приём сверху сохранил мяч в игре. В пятом сете №273 атаковал с края после передач от двух разных игроков. Сохраняйте полный разбег под высокую передачу из глубины. Исход обеих атак не классифицирован (part1, сет 4, розыгрыш 2, 1:34:32, сет 5, розыгрыши 20–21, 2:08:31 / 2:08:50).
+Два приёма без оценки (сет 4, розыгрыш 2; сет 5, розыгрыш 2) и две атаки без оценки после пригодных передач (сет 5, розыгрыши 20–21, 2:08:31/2:08:50). Один розыгрыш выигран, другой проигран, завершающее касание не установлено. Используйте пару эпизодов для отработки полного разбега и надёжного варианта атаки после высокой передачи вне сетки, без выводов о доле результативных атак или ошибок.
 
 Приём — видно 2, оценено 0, в расчёте 0
 
@@ -469,7 +531,7 @@ _Разбор матча · 11 декабря 2026_
 
 ### #277 · Ограничение данных
 
-Игрок опознан на видео. Видимая подача относится к отрезку третьего сета за пределами подтверждённого журнала (part1, около 1:19:09). Данных для опубликованного расчёта нет.
+Участник указан, но ни одно касание в подтверждённом розыгрыше не опубликовано. Нет оснований для оценки игры или вывода об отсутствии попыток в матче. В следующей записи соберите подтверждённую выборку обычных розыгрышей.
 
 ### Выборка по элементам
 
@@ -488,13 +550,23 @@ _Касания и попытки HS11. Оценённые — только ка
 
 ## Тренировка
 
-**22–18 · Концовка на подаче и на приёме.** Начните шесть мини-сетов при 22–18. После проигранного розыгрыша на подаче до свистка назначьте игрока на стык и страхующего связующего. Цель — оба сигнала минимум в 5 из 6 переходов. Записывайте, удалось ли выйти на первую атаку. Стартовый уровень измерьте в первой серии.
+### 1 · First side-out · Прервите серию подачи соперника в начале
 
-**10–4 · Высокая передача под давлением.** Начните при 10–4 и чередуйте подачи в стык и в глубину. На приёме вне сетки дайте высокий мяч на край и страхуйте нападающего. Цель — передача под атаку минимум в 6 из 10 приёмов вне сетки. Образец — эпизоды при 10–9 и 10–10.
+Воспроизведите шесть переходов с подачи на приём при 5–5, 15–15 или 10–4. До свистка назначьте принимающего на стыке и страхующего связующего. Цель — оба сигнала в 5 из 6 переходов; отмечайте возможность атаки и выигрыш первого мяча на приёме. Первую серию используйте для измерения тренировочного уровня. 21/44 из предыдущего матча — историческая база матча, а не сопоставимая база упражнения.
 
-**S5 · Сохранить подачу и сыграть в защите.** В конце упражнения повторите серию из трёх подач. На каждый игровой ответ блок называет линию или диагональ, а защитник задней линии закрывает второй коридор. Отмечайте первый контролируемый мяч в защите и выход на атаку. Цель — ясная команда в 8 из 10 ответов.
+### 2 · Off-net reception · Сделайте второй мяч предсказуемым
 
-Это цели для тренировки. Выборка подтверждает игровые ситуации для упражнений. Сопоставимый стартовый уровень нужно измерить на площадке.
+Десять приёмов вне сетки с чередованием подачи в стык и в глубину. Если связующий принимает первый мяч, назначенный страхующий даёт высокую передачу под атаку на край; нападающий сохраняет разбег, остальные страхуют. Цель — минимум 6 из 10 передач под атаку. Образец — 20–21-й розыгрыши пятого сета: пригодные передачи сделали два разных игрока, исходы атак неизвестны.
+
+### 3 · Serve to defence · Продолжите розыгрыш после хорошей подачи
+
+Повторите три подачи №45 в 13–15-м розыгрышах пятого сета и эпизод №121 в 11-м розыгрыше второго. Подача в игру — лишь первая задача. На ответной атаке назовите линию/диагональ, распределите блок и защиту, подготовьте контролируемое первое касание. Цель — ясная команда в 8 из 10 игровых ответов. Отдельно считайте контролируемые мячи в защите и выходы на атаку; это не показатели всего матча.
+
+### 4 · Closing practice · Играйте следующее очко, а не счёт
+
+Шесть мини-сетов от 22–18 и 10–4. После первого проигрыша на подаче — перестройка ролей; после двух очков соперника капитан проверяет договорённость на стыке и страхующего связующего; после трёх — тайм-аут, если доступен, либо следующая разрешённая пауза. Отмечайте выигранные мини-сеты, максимальную серию соперника и исход первого мяча на приёме. Цели ориентировочные: не допускать серий из четырёх очков, затем сравнить результаты тренировок со следующим пригодным матчем.
+
+Сохраните 55% съёма, 40% очков на подаче и 60% немедленного съёма как исторические ориентиры; не утверждайте, что они достигнуты в этом матче.
 
 ## Анализ
 
@@ -504,8 +576,8 @@ _Касания и попытки HS11. Оценённые — только ка
 
 - Партия 1 · Итог по видео 28–30.
 - Партия 2 · Итог по видео 18–25.
-- Партия 3 · Итог по видео 25–18.
-- Партия 4 · Итог по видео 25–20.
+- Партия 3 · Официальный итог 25–18.
+- Партия 4 · Официальный итог 25–20.
 - Партия 5 · Итог по видео 13–15.
 
 Положительные значения означают преимущество HS11. Штриховка отмечает неподтверждённые розыгрыши. Счёт и данные доступны по ссылкам на партии.
@@ -664,7 +736,7 @@ _Фаза, в которой закончился розыгрыш, если е�
 | 10 | 5–4 | 6–4 | HS11 | HS11 (наблюдение) | просмотрено: фаза не определена |
 
 Неподтверждённые розыгрыши (пропуск): 11–43.
-- Итог по видео: 25–18
+- Официальный итог: 25–18
 
 **Сет 4** — 10 подтверждённых розыгрышей · HS11 первым
 
@@ -682,7 +754,7 @@ _Фаза, в которой закончился розыгрыш, если е�
 | 10 | 4–5 | 5–5 | HS11 | Croonenburg (наблюдение) | просмотрено: подача (средняя уверенность) |
 
 Неподтверждённые розыгрыши (пропуск): 11–45.
-- Итог по видео: 25–20
+- Официальный итог: 25–20
 
 **Сет 5** — 28 подтверждённых розыгрышей · HS11 первым
 
@@ -736,6 +808,6 @@ _Расстановки указаны только для подтверждё�
 
 ### Источники и объём проверки
 
-Матч сыгран 11 декабря 2026 года. Журнал счёта доступен с 2026-12-12T20:40:53+01:00. Дата отсечения материалов разбора — 2026-12-13T07:40:22+01:00. В командном журнале просмотрено 45 розыгрышей, определены 9 завершающих фаз и два исхода по типу касания. Отдельно частично просмотрены 80 розыгрышей игроков, 69 сохранённых розыгрышей не просмотрены и 68 очков исключены из-за неподтверждённой хронологии. Сторона подачи известна для всех 149 записей, в том числе для 22 установлена по видео. Переигровка в третьем сете около 1:14:00 исключена.
+Матч сыгран 11 декабря 2026 года. Журнал счёта доступен с 2026-12-12T20:40:53+01:00. Дата отсечения материалов разбора — 2026-12-13T08:35:19+01:00. В командном журнале просмотрено 45 розыгрышей, определены 9 завершающих фаз и два исхода по типу касания. Отдельно частично просмотрены 80 розыгрышей игроков, 69 сохранённых розыгрышей не просмотрены и 68 очков исключены из-за неподтверждённой хронологии. Сторона подачи известна для всех 149 записей, в том числе для 22 установлена по видео. Переигровка в третьем сете около 1:14:00 исключена.
 
 SHA-256 журнала розыгрышей 6fd887051962b98949d9da798d4305f78a965409e11d43a591db4e4d8faf3632. Обозначение записи part1. В карточках игроков указано время касаний, на графиках — время обновления табло. [Разбор предыдущего матча от 4 декабря](../2017479/report.html).

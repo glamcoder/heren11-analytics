@@ -1,42 +1,26 @@
 {
   "match_id": "2017564",
-  "source_revision": "5d2a3758e570a31d08d53813aa1c646dfe161de6",
+  "source_revision": "bc24c5cc22612a73c3a2d5e8af9c84621e614526",
   "recording_sha256": {
     "manifest.json": "c391ab3d15c99f3f1c36aeb7478f8f25138566b66a6d88e0c7c0d63760ec58ce",
     "observations.json": "036b4ab2ef1b588abdada657882f6292eb3f0326e7dd7b3de12255013c3337d7",
     "rallies.csv": "6fd887051962b98949d9da798d4305f78a965409e11d43a591db4e4d8faf3632"
   },
   "publication_scope": "team_and_hs11_players",
-  "player_analysis_sha256": "8862744e80d427cc954ac5c7f14423110347669e8f04c7712e667200c64ff28c",
-  "generated_at": "2026-12-13T06:42:28Z",
-  "edition": "original",
-  "evidence_cutoff": "2026-12-13T07:40:22+01:00",
+  "player_analysis_sha256": "25c39a8f04dabf47fa4fecb8c025bf08f8ec9417930f9492be09c32b54026e6e",
+  "generated_at": "2026-12-13T07:35:19Z",
+  "edition": "revised",
+  "evidence_cutoff": "2026-12-13T08:35:19+01:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "4df447632f918c7535de04d5043bdac27c4fa456",
+  "authoring_skill_revision": "bc24c5cc22612a73c3a2d5e8af9c84621e614526",
+  "previous_report_revision": "291e69bb4d60252a9b7f42cf134b572b135b46bc",
+  "editorial_reason": "Owner-requested independent ChatGPT re-authoring using the accepted independent data product and December 4 historical comparison; clarify score endpoints and coverage, preserve charts and exact evidence.",
   "qa": {
-    "chrome_css_widths": [
-      360,
-      390,
-      402,
-      430,
-      1280
-    ],
-    "languages": [
-      "en",
-      "ru"
-    ],
-    "verified": [
-      "layout fit and unique IDs",
-      "section and player links",
-      "language switch",
-      "keyboard score scrubber",
-      "touch table scrolling at 360 CSS px",
-      "both languages without JavaScript"
-    ]
+    "source_check": "Pinned team and player data checked; preserved existing score-flow SVGs, scrubber and navigation; independently re-authored bilingual narrative. Browser recheck not performed in this connector-only session."
   },
   "sha256": {
-    "report.html": "e5988cedceb52b4083a437c49c2a4f0a5b46ce562078c9a6a63d3902c8d1f53b",
-    "report.md": "ab34c5aa90253778b5cde6ae22df6eeaf042809e5ef86e4bfba8b6221aa5bbba",
-    "metrics.json": "b03223184ea8604245f941fc3362e0995b21c3156d1665316dc2778e33c8b308"
+    "report.html": "139ea7345de0bf8f1587f8be617bebe5bd6b292b6649b078634e92485a8159c5",
+    "report.md": "ccca4c59ff158619c00aa9842a0bc46efbbfaed7dca6fbe57a6f4337ae81e6b6",
+    "metrics.json": "507be1bfece2163e5bb1c67c3deda92e39f636f186a7e4226764f251d713c2a7"
   }
 }
