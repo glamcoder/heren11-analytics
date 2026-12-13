@@ -452,6 +452,20 @@ def archive_folders(root):
     return found
 
 
+def same_numeric_value(a, b):
+    """Compare exact parsed JSON values, allowing equivalent numeric spellings."""
+    from decimal import Decimal
+    if type(a) in (int, Decimal) and type(b) in (int, Decimal):
+        return Decimal(a) == Decimal(b)
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same_numeric_value(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(same_numeric_value(x, y) for x, y in zip(a, b))
+    return a == b
+
+
 def validate_report_source(root, folder, fields):
     """Check a new data snapshot against main, without the retired publisher."""
     kind = kind_of(folder)
@@ -474,7 +488,7 @@ def validate_report_source(root, folder, fields):
     if kind == "week":
         expected = source(f"data/analytics/history/{folder.parent.name}/{folder.name}.json")
         if not {"teams", "cutoff_exclusive"} <= metrics.keys() or any(
-                k in metrics and not _same(metrics[k], v) for k, v in expected.items()):
+                k in metrics and not same_numeric_value(metrics[k], v) for k, v in expected.items()):
             raise FinalizeError("Weekly metrics differ from pinned league snapshot")
     else:
         mid = folder.name
@@ -492,6 +506,12 @@ def validate_report_source(root, folder, fields):
                 x.get("match_id") == mid and x.get("state") == "verified"
                 for x in recon["matches"]):
             raise FinalizeError("Pinned recording is not verified")
+        # root is the detached PR-base checkout: do not publish a new snapshot
+        # of evidence that has since been held, even when its old pin was valid.
+        from recording_aggregate import usable_ids
+        usable = usable_ids(root / "data/analytics/video")
+        if usable is None or mid not in usable:
+            raise FinalizeError("Recording is quarantined or not verified at PR base")
         extension = metrics.get("player_analysis")
         if extension is not None and extension.get("evidence_revision") is None:
             path = f"data/analytics/video/player-analysis/{mid}.json"
