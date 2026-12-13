@@ -203,9 +203,8 @@ def production_evidence_directory(season, match_id):
 
 def player_analysis(folder, metrics, evidence_dir, revision, *, bind=False):
     """Regenerate from reviewed, committed inputs using the existing calculators."""
-    from player_analytics import calculate
+    from player_analytics import calculate_evidence
     from recording_aggregate import usable_ids
-    from rotation_pilot import build
 
     top = folder.resolve().parents[2]
     if revision is not None and not is_commit(top, revision):
@@ -235,25 +234,10 @@ def player_analysis(folder, metrics, evidence_dir, revision, *, bind=False):
     for filename, expected in analytics["source_sha256"].items():
         if filename not in ("rallies.csv", "manifest.json", "observations.json") or digest(export / filename) != expected:
             raise FinalizeError("Current recording export differs from the player evidence source")
-    if bind:
-        from player_analytics import strict_json, require
-        doc = strict_json(actions.read_bytes())
-        old = doc.get("source_sha256", {})
-        require(not old or old.get("rallies.csv") == digest(rallies), "rally mapping changed; check annotations before clearing source_sha256")
-        doc["source_sha256"] = {"rallies.csv": digest(rallies), "manifest.json": digest(manifest), "match.json": digest(source)}
-        raw = (json.dumps(doc, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
-        players = calculate(raw, rallies.read_bytes(), manifest.read_bytes(), source.read_bytes())
-        rotations = build(rallies, anchors, source, bind=True)
-        actions.write_bytes(raw)
-    else:
-        players = calculate(actions.read_bytes(), rallies.read_bytes(), manifest.read_bytes(), source.read_bytes())
-        rotations = build(rallies, anchors, source)
-    # Calculators already suppress ineligible rates and void conflicting rotation sets.
-    # One uncertain set or restricted sample must not block the rest of the report.
-    return {"evidence_revision": revision, "evidence_directory": evidence_dir,
-            "calculator_sha256": {name: digest(Path(__file__).with_name(name))
-                                  for name in ("player_analytics.py", "rotation_pilot.py")},
-            "players": players, "rotations": rotations}
+    extension = calculate_evidence(export, source, top / evidence_dir, bind=bind)
+    extension["evidence_revision"] = revision
+    extension["evidence_directory"] = evidence_dir
+    return extension
 
 
 def validate_player_analysis(folder, metrics, cutoff):

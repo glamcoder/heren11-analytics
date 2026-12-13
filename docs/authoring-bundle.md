@@ -1,6 +1,6 @@
 # Authoring bundle
 
-A deterministic, precomputed file of recording evidence for one report week, for authors that can read the repository but cannot run code (the scheduled ChatGPT run reads it through the connector). It contains no calculation of its own: `scripts/authoring_bundle.py` calls `recording_aggregate.aggregate()`, `known_at()`, `usable_ids()` and `score_flow_insights.insights()` in-process and copies their results. Values must be quoted from the bundle, never recomputed or adjusted by hand.
+A deterministic, precomputed file of recording evidence for one report week, for authors that can read the repository but cannot run code (the scheduled ChatGPT run reads it through the connector). It contains no calculation of its own: `scripts/authoring_bundle.py` calls `recording_aggregate.aggregate()`, `known_at()`, `usable_ids()` and `score_flow_insights.insights()` in-process and copies their results. Values must be quoted from the bundle, never recomputed or adjusted by hand. Independent match-specific individual and rotation products are read separately from data/analytics/video/player-analysis/<id>.json at the same pinned revision (ADR 0004); no report archive is required. Check match source hashes, reconciliation and the product's last-change commit date against the reporting cutoff. Historical archived metrics are historical evidence, not a substitute for a stale current product.
 
 ## Path and lifecycle
 

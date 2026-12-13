@@ -163,6 +163,66 @@ class AcceptTests(Env):
         self.assertEqual(meta["recording_sha256"], REC)
         self.assertEqual(meta["evidence_cutoff"], CUT)
 
+    def test_independent_player_data_remote_author_without_existing_report(self):
+        import csv
+        import datetime as dt
+        from analyze_recordings import FIELDS_V11, write_player_products
+
+        fixture = Path(__file__).parent / "fixtures/player_pilot"
+        manifest = json.loads((fixture / "manifest.json").read_bytes())
+        mid, season = manifest["nevobo_match_id"], manifest["season"]
+        export = self.repo / "recordings/matches" / season / mid
+        evidence = self.repo / "recordings/player-evidence" / season / mid
+        video = self.repo / "data/analytics/video"
+        src = video / "matches" / (mid + ".json")
+        for directory in (export, evidence):
+            directory.mkdir(parents=True)
+        with (export / "rallies.csv").open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, FIELDS_V11)
+            writer.writeheader()
+            us = them = 0
+            for row in csv.DictReader((fixture / "rallies.csv").read_text().splitlines()):
+                row.update(score_us_before=us, score_them_before=them)
+                us += row["winner"] == "us"
+                them += row["winner"] == "them"
+                writer.writerow(dict(row, score_us_after=us, score_them_after=them))
+        manifest["sha256"]["rallies.csv"] = fa.digest(export / "rallies.csv")
+        (export / "manifest.json").write_text(json.dumps(manifest))
+        team = json.loads((fixture / "match.json").read_bytes())
+        team.update(official_result=[3, 0], available_at="2026-12-05T10:00:00+01:00",
+                    match_date="2026-12-04", opponent="Synthetic", home=True)
+        team["source_sha256"] = {name: fa.digest(export / name) for name in ("manifest.json", "rallies.csv")}
+        src.write_text(json.dumps(team))
+        actions = json.loads((fixture / "actions.json").read_bytes())
+        actions["source_sha256"] = {**team["source_sha256"], "match.json": fa.digest(src)}
+        (evidence / "player-actions.json").write_text(json.dumps(actions))
+        (evidence / "anchors.json").write_text(json.dumps({
+            "schema_version": "pilot-0.2", "match_id": mid, "sets": {},
+            "source_sha256": {"match.json": fa.digest(src), "rallies.csv": fa.digest(export / "rallies.csv")}}))
+        (video / "reconciliation.json").write_text(json.dumps({"matches": [{"match_id": mid, "state": "verified"}]}))
+        self.assertTrue(write_player_products(self.repo / "recordings/matches", video, [team]))
+        product = json.loads((video / "player-analysis" / (mid + ".json")).read_bytes())
+        folder = f"match-reviews/{season}/{mid}"
+        self.assertFalse((self.repo / folder).exists())
+        self.base = self.commit("processor published data only")
+        self.git(self.repo, "push", "-q", "origin", "main")
+        self.git(self.repo, "fetch", "-q", "origin")
+        metrics = {**team, "source_revision": self.base, "recording_sha256": team["source_sha256"],
+                   "player_analysis": product}
+        req = self.request(folder)
+        req["fields"]["evidence_cutoff"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        req["fields"]["generated_at"] = req["fields"]["evidence_cutoff"]
+        files = {f"{folder}/report.html": "<html>Independent review</html>",
+                 f"{folder}/report.md": "Independent review", f"{folder}/metrics.json": json.dumps(metrics)}
+        sha = self.candidate(files, req)
+        result = self.validate(sha)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(json.loads(result["metadata"])["publication_scope"], "team_and_hs11_players")
+        # A report author cannot alter the independent calculated product.
+        metrics["player_analysis"]["players"]["players"][0]["skills"]["serve"]["eligible_attempts"] = 999
+        files[f"{folder}/metrics.json"] = json.dumps(metrics)
+        self.assertRejected(self.validate(self.candidate(files, req)), "independent data product")
+
     def test_cli_validate_writes_result_and_metadata(self):
         sha = self.week_ok()
         out = self.tmp / "out"

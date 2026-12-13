@@ -387,6 +387,38 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
             "skills": skill_summary, "players": result}
 
 
+def calculate_evidence(export, source, evidence_dir, *, bind=False):
+    """Shared data-only product; existing player_analysis interchange, no report needed.
+
+    Binding is explicit on the processor's working tree only. Regeneration is
+    read-only over accepted evidence and never silently reassigns rallies.
+    """
+    from rotation_pilot import build
+
+    export, source, evidence_dir = map(Path, (export, source, evidence_dir))
+    manifest, rallies = export / "manifest.json", export / "rallies.csv"
+    actions, anchors = evidence_dir / "player-actions.json", evidence_dir / "anchors.json"
+    ab, rb, mb, sb = (p.read_bytes() for p in (actions, rallies, manifest, source))
+    if bind:
+        doc = strict_json(ab)
+        old = doc.get("source_sha256", {})
+        require(not old or old.get("rallies.csv") == digest(rb),
+                "rally mapping changed: check annotations before clearing source_sha256")
+        doc["source_sha256"] = {"rallies.csv": digest(rb), "manifest.json": digest(mb), "match.json": digest(sb)}
+        ab = (json.dumps(doc, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+    players = calculate(ab, rb, mb, sb)
+    rotations = build(rallies, anchors, source, bind=bind)
+    if bind:
+        actions.write_bytes(ab)
+    return {
+        "evidence_revision": None,
+        "evidence_directory": f"recordings/player-evidence/{players['season']}/{players['match_id']}",
+        "calculator_sha256": {name: digest(Path(__file__).with_name(name).read_bytes())
+                              for name in ("player_analytics.py", "rotation_pilot.py")},
+        "players": players, "rotations": rotations,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("actions", "rallies", "manifest", "match"):

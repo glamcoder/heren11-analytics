@@ -1,11 +1,11 @@
 ---
 name: volleyball-match-analysis
-description: Analyze a volleyball recording and deliver a published bilingual team/player match review in one invocation.
+description: Extract validated volleyball recording data and publish structured evidence and deterministic statistics, without report authoring.
 ---
 
-# Volleyball match analysis — v2.1
+# Volleyball match analysis — v3.0
 
-The owner launches this skill once. Complete analysis and release yourself under ADR 0003 and its #69 clarification. No human JSON approval, second agent, separate recording publication, local dispatcher or new infrastructure. Use the existing branch and private checkpoints when resuming. Aim for useful coaching insights, not exhaustive annotation or a measured 90% accuracy guarantee.
+The owner launches this skill once. Complete the data release yourself under ADR 0003 and ADR 0004. This is a replaceable evidence processor, not the editorial analyst. Do not write intelligence, coaching advice, report HTML/Markdown or site files. No human JSON approval, second agent, separate recording publication, local dispatcher or new infrastructure. Use the existing branch and private checkpoints when resuming. Aim for useful coaching insights, not exhaustive annotation or a measured 90% accuracy guarantee.
 
 ## 1. Identify and prepare
 
@@ -38,20 +38,12 @@ python3 scripts/rotation_pilot.py --bind --rallies "$export/rallies.csv" --ancho
 ```
 Save player stdout privately. The check can exit 3 with a full validated held snapshot (e.g. overlay conflict or stale overlay decision); in that case restrict team/rotation rates, use only supported individual contacts and resolve or restrict the score discrepancy before public release. Error-only diagnostics and hard identity/source failures are not usable calculation inputs. Binding computes hashes; if the CSV changes, check actual rally mappings before clearing old annotation source_sha256 and binding again. Prefer a stable score ledger across the survey. Do not wait for publication to calculate. Technical observations must reflect actual reviewed footage, not inferred from scoreboard.
 
-## 3. Publish
+## 3. Publish data, then stop
 
-Perform one quick evidence/privacy check yourself. Accept the exact supported public export (set approved_for_publication true; this is analyst acceptance, not a human signature). Copy only manifest.json, rallies.csv and observations.json to recordings/matches/<season>/<id>/. Run python3 scripts/analyze_recordings.py and confirm this match is verified; use restricted season eligibility for unresolved score disagreement and omit disputed rows. Unrelated held matches do not block release.
+Perform one quick evidence/privacy check. Set approved_for_publication true for accepted structured evidence. Install only manifest.json, rallies.csv and observations.json under recordings/matches/<season>/<id>/; observations are factual, evidence-linked records, not tactical interpretation or recommendations. Sanitize player-actions.json and anchors.json into recordings/player-evidence/<season>/<id>/. Never publish opponent identifiers, private notes or footage.
 
-Sanitize player-actions.json and anchors.json into recordings/player-evidence/<season>/<id>/; remove opponent identifiable attribution and private notes. Prepare report metrics directly from the working tree:
-```sh
-python3 scripts/finalize_archive.py "$archive" --prepare-player-analysis "$evidence_dir"
-```
-This binds hashes, calculates players and rotations and writes metrics.json. No intermediate evidence commit or --evidence-revision is required. If a skill or rotation is unavailable, show unknown/coverage; do not block the rest. Author bilingual report.html/report.md using post-match-review and report-kit. Finalize with:
-```sh
-python3 scripts/finalize_archive.py "$archive"
-```
-For a revised edition supply --edition revised --previous-revision <prior archive commit> --editorial-reason <reason> --evidence-cutoff <actual offset-aware cutoff>. Keep prior editions in Git. For team-only fallback when player evidence genuinely cannot be validated, use exact match JSON plus source_revision and recording_sha256, explicitly state limitation, and retain private resumable player work. Do not call incomplete individual work complete.
+Run `python3 scripts/analyze_recordings.py --bind-player-evidence <id>` to validate the match, bind compatible sidecars and generate team and individual/rotation data. The ordinary `python3 scripts/analyze_recordings.py` regenerates from already-bound accepted evidence. Confirm this match is verified and inspect `data/analytics/video/matches/<id>.json` and `data/analytics/video/player-analysis/<id>.json`. A genuinely unavailable individual product is an explicit limitation, not a reason to block valid team evidence. An empty anchors sets object is sufficient when rotations are unknown. Do not invent actions or anchors. Existing private checkpoints remain resumable.
 
-Stage only sanitized evidence, generated analytics and finalized four-file report. Run privacy tripwire locally (private denylist if present; never upload it). Commit/push, check exact-head CI, mark PR ready and merge under ADR 0003. Routine match release needs no independent reviewer; engineering changes still do. Normal rebase/squash merge is fine for new content-hash-bound reports. Existing recordings/Pages workflows regenerate and deploy; no publish_recording.sh, dry-run, readiness/bundle manual publication or atomicity override required. Verify actual jobs and URL. If access/quota fails, preserve checkpoint and report precise blocker, not a manual approval request.
+Stage only the accepted recording/player evidence and generated data, inspect privacy scope, commit/push the same scoped PR, verify exact-head CI, mark ready and merge under the existing routine authorization. Verify recording regeneration where available. Do not invoke post-match-review, finalize_archive, build_site or Pages publication; CI may build the unchanged site as a regression check. No report is a prerequisite. Do not write under reports/, match-reviews/ or site/.
 
-Return published URL, score, useful coaching conclusions and actual coverage. No PDF. Weekly historical reports stay unchanged.
+Return the merged data revision, exact data paths, coverage, unknowns, reconciliation restrictions and actual CI status. This is the complete processor deliverable. ChatGPT's independent weekly/post-match authoring skills consume these data products; no dependency on Claude/Codex or any specific vision model. No further handoff action by the owner is required for the existing scheduled weekly run.

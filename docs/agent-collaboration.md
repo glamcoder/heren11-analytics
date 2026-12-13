@@ -4,7 +4,7 @@ Status: v0.3. v0.2 adopted on #2 (10 December 2026); bounded execution and incre
 
 ## Roles
 - Project owner: priorities, material policy decisions, permissions, sensitive data and spend.
-- ChatGPT: analytical lead, requirements/ADRs, methodology, acceptance reviews, scheduled chat automation.
+- ChatGPT: independent analytical lead and bilingual report author, requirements/ADRs, methodology, acceptance reviews, scheduled chat automation.
 - Claude Opus 5.5: engineering lead, planning/delegation, complex changes, local evidence workflows.
 - Claude Sonnet 5.5: bounded implementation, tests, documentation and QA.
 - Codex: independent reviewer, strongest suitable installed model; record actual model and mode. Never assume a model ID or entitlement.
@@ -21,7 +21,7 @@ Roles are logical, not GitHub user assignments. Agents share owner credentials w
 
 ## Routine match release exception (ADR 0003)
 
-A video-analysis invocation is standing authorization for its analyst to accept and publish sanitized match evidence and its report, including merging the ordinary match PR after successful exact-head CI. No second agent, manual source approval or engineering review is required for evidence-only match work. The analyst performs one lightweight visual/privacy check and records coverage and limitations. Use the existing branch and draft PR, mark ready when complete, and verify deployment. Use ordinary reviewed engineering PRs for code/policy changes; the exception does not apply to them. Keep private candidate calculations local. The legacy direct publisher is optional, not a prerequisite. Existing sync and weekly routes remain unchanged.
+A recording-analysis invocation is standing authorization for any compatible processor to accept and publish sanitized match evidence and deterministic data only, including merging the ordinary data PR after successful exact-head CI (ADR 0004). Report authoring, editorial intelligence and deployment belong to the separate ChatGPT authoring path. No second agent, manual source approval or engineering review is required for evidence-only match work. The analyst performs one lightweight visual/privacy check and records coverage and limitations. Use the existing branch and draft PR, mark ready when complete, and verify recording regeneration. Use ordinary reviewed engineering PRs for code/policy changes; the exception does not apply to them. Keep private candidate calculations local. The legacy direct publisher is optional, not a prerequisite. Existing sync and weekly routes remain unchanged.
 
 ## Incremental delivery (mandatory for new scoped work)
 
