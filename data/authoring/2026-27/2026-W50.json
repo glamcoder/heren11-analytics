@@ -4,7 +4,7 @@
    "2017479",
    "2017651"
   ],
-  "cutoff": "2026-12-13T13:21:11.076859+00:00",
+  "cutoff": "2026-12-13T19:58:23.950049+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -235,12 +235,28 @@
    "sha256": "fbfb1630fcc0e1b97c0d7fba0457ea7ca1c2d4f4400731ca9376303d4deb5a8b"
   },
   {
+   "path": "data/overlay/game-13.json",
+   "sha256": "4257f58ab9bc1b270436d43c0a93732824110030ac693e29af6c44e6ecc7c618"
+  },
+  {
+   "path": "data/overlay/game-14.json",
+   "sha256": "622c2e6061686ffd669da34924a73bf4b1ccaae890e197a7a3007f36f8a3a6ab"
+  },
+  {
+   "path": "data/overlay/game-15.json",
+   "sha256": "706f583d790189c619e962edab24695b4bd08feedc878b44439b70c36f7861eb"
+  },
+  {
+   "path": "data/overlay/game-16.json",
+   "sha256": "31e5c60c1ae1d62ded099e99d872ab2b6005de2a6c7efaaa42eb8f4843f2935d"
+  },
+  {
    "path": "data/readiness.json",
-   "sha256": "75d6ff206d751536de95fa330efb12fcc91dd0a6b3bcb350bc7153dd8bf14dcf"
+   "sha256": "d4459bdfc541f19c0fb7ebaa3d3d4baba9b8936f142bff474547a7b8562902e3"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-13T13:21:11.076859+00:00",
+ "knowledge_cutoff": "2026-12-13T19:58:23.950049+00:00",
  "latest_published_available_at": "2026-12-12T20:40:53+01:00",
  "league": {
   "current": {
@@ -2311,17 +2327,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-13T13:21:11.076859+00:00",
+  "checked_at": "2026-12-13T19:58:23.950049+00:00",
   "fresh_until": "2026-12-14T19:21:10+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W50",
-  "sha256": "75d6ff206d751536de95fa330efb12fcc91dd0a6b3bcb350bc7153dd8bf14dcf",
+  "sha256": "d4459bdfc541f19c0fb7ebaa3d3d4baba9b8936f142bff474547a7b8562902e3",
   "snapshot": {
    "cutoff_exclusive": "2026-12-07",
    "path": "data/analytics/history/2026-27/2026-W50.json"
   },
-  "source_revision": "40d3803032ecbcf7d8f29df2437f15bb80d2118c",
+  "source_revision": "2d624a7a1e8c377de24c628b89b3f81174f22b2d",
   "warnings": []
  },
  "recording": {
@@ -2334,7 +2350,7 @@
  "tools": [
   {
    "path": "scripts/authoring_bundle.py",
-   "sha256": "4bf9290874f4c46d44c429086ffb466d18a8ad6f87859b091d2f7d049506718a"
+   "sha256": "f40f151e7a1949d24030d77a5a0cd7df3126484191422d3c990d08845696c164"
   },
   {
    "path": "scripts/recording_aggregate.py",
@@ -2342,7 +2358,7 @@
   },
   {
    "path": "scripts/score_flow_insights.py",
-   "sha256": "e868151e70415caef10aabde1c95db8c86a1677da992649b5a813868b8654ca1"
+   "sha256": "da7c3f00253439ee6a977f9010ff78da3edd82d43dd9e7d47830d57e3c25d54b"
   },
   {
    "path": "scripts/analyze_recordings.py",
