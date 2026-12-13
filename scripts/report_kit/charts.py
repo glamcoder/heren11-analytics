@@ -356,7 +356,9 @@ def flow_chart(sid, set_obj, away_label, highlights=(), title=None, sub=None, ca
         h, a = checkpoint["score"]
         equivalent += f'<p class="small">{txt("Checkpoint at rally", "Контрольный счёт в розыгрыше")} {checkpoint["rally"]} · {h}–{a}</p>'
     if official_end:
-        end_label = ("Reviewed final score", "Итог по видео") if observed_end else ("Official final score", "Официальный итог")
+        end_label = (("Chronological reference final", "Справочный итог в хронологическом порядке")
+                     if set_obj.get("scorecard") else ("Reviewed final score", "Итог по видео")
+                     if observed_end else ("Official final score", "Официальный итог"))
         equivalent += f'<p class="small">{txt(*end_label)} · {official_end[0]}–{official_end[1]}</p>'
     equivalent += '</details>'
     empty_class = ' class="empty-flow"' if not tl else ""
@@ -394,7 +396,9 @@ def flow_chart_md(set_obj, away_label, highlights=(), title=None, sub=None, capt
     for c in checkpoints:
         out.append(f'- {"Контрольный счёт, розыгрыш" if ru else "Checkpoint at rally"} {c["rally"]}: {c["score"][0]}–{c["score"][1]}')
     if official_end:
-        label = ("Итог по видео" if ru else "Reviewed final score") if observed_end else ("Официальный итоговый счёт" if ru else "Official final score")
+        label = (("Справочный итог в хронологическом порядке" if ru else "Chronological reference final")
+                 if set_obj.get("scorecard") else ("Итог по видео" if ru else "Reviewed final score")
+                 if observed_end else ("Официальный итоговый счёт" if ru else "Official final score"))
         out.append(f"- {label}: {official_end[0]}–{official_end[1]}")
     if caption:
         out += ["", f"_{_md(caption)}_"]
