@@ -155,6 +155,96 @@
         ],
         "rate_scope": "full_match",
         "season": "2026-27"
+      },
+      {
+        "analytical_eligibility": {
+          "reason": "Video confirms the first two sets were played in reverse feed order. Unresolved scoreboard totals in sets 3 and 4 restrict the export to reconciled score flow and selected technical observations.",
+          "score_flow": true,
+          "season_rate_aggregation": false,
+          "technical_observations": true
+        },
+        "available_at": "2026-12-12T20:40:53+01:00",
+        "coverage": {
+          "attempts": 217,
+          "rate": 0.6866,
+          "won": 149
+        },
+        "match_date": "2026-12-11",
+        "match_id": "2017564",
+        "observations": [
+          {
+            "category": "score_flow",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 8,
+                "set": 5
+              },
+              {
+                "rally": 14,
+                "set": 5
+              },
+              {
+                "rally": 15,
+                "set": 5
+              },
+              {
+                "rally": 16,
+                "set": 5
+              },
+              {
+                "rally": 18,
+                "set": 5
+              },
+              {
+                "rally": 19,
+                "set": 5
+              },
+              {
+                "rally": 20,
+                "set": 5
+              },
+              {
+                "rally": 28,
+                "set": 5
+              }
+            ],
+            "finding": "HS11 went from 3-4 to 10-4 and Croonenburg tied at 10-10. Two distinct Croonenburg serves and awards followed the timeout at 10-7. The 10-8 display appeared during the second of those rallies.",
+            "id": "set5-lead-lost",
+            "recommendation": "Use 10-5 and 10-9 in practice to compare a difficult first pass with a playable first pass that still produces an attack. Rehearse a clear seam call and an available second contact at 10-4."
+          },
+          {
+            "category": "score_flow",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 40,
+                "set": 1
+              },
+              {
+                "rally": 46,
+                "set": 1
+              },
+              {
+                "rally": 48,
+                "set": 1
+              },
+              {
+                "rally": 56,
+                "set": 1
+              },
+              {
+                "rally": 58,
+                "set": 1
+              }
+            ],
+            "finding": "In set 1 HS11 led 22-18 and 24-22 and lost 28-30 after the score was level at 24-24 and 28-28. From 22-18 the opponent won 12 of the last 18 rallies.",
+            "id": "set1-lead-lost",
+            "recommendation": "Use the set 1 finish together with set 5 as the closing-practice scenario: play out sets from 22-18 and 10-4 in training."
+          }
+        ],
+        "rate_scope": "restricted_sample",
+        "season": "2026-27"
       }
     ],
     "Zaanstad HS 6": [
