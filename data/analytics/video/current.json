@@ -1,8 +1,8 @@
 {
   "coverage": {
-    "attempts": 721,
-    "rate": 0.7018,
-    "won": 506
+    "attempts": 938,
+    "rate": 0.6983,
+    "won": 655
   },
   "matches": [
     {
@@ -210,12 +210,63 @@
         "unknown": 0
       },
       "warnings": []
+    },
+    {
+      "analytical_eligibility": {
+        "reason": "Video confirms the first two sets were played in reverse feed order. Unresolved scoreboard totals in sets 3 and 4 restrict the export to reconciled score flow and selected technical observations.",
+        "score_flow": true,
+        "season_rate_aggregation": false,
+        "technical_observations": true
+      },
+      "available_at": "2026-12-12T20:40:53+01:00",
+      "breakpoint": null,
+      "classified_outcomes": {
+        "attempts": 149,
+        "rate": 0.0134,
+        "won": 2
+      },
+      "coverage": {
+        "attempts": 217,
+        "rate": 0.6866,
+        "won": 149
+      },
+      "expected_rallies": 217,
+      "logged_rallies": 149,
+      "match_date": "2026-12-11",
+      "match_id": "2017564",
+      "opponent": "Croonenburg HS 2",
+      "phase_classified": {
+        "attempts": 149,
+        "rate": 0.0604,
+        "won": 9
+      },
+      "rate_scope": "restricted_sample",
+      "score_timestamp_coverage": {
+        "attempts": 149,
+        "rate": 1.0,
+        "won": 149
+      },
+      "season": "2026-27",
+      "sideout": null,
+      "technical_review": {
+        "classified": 2,
+        "logged": 149,
+        "not_reviewed": 104,
+        "reviewed": 45,
+        "unclassified": 43,
+        "unknown": 0
+      },
+      "warnings": [
+        "Overlay set scores disagree; official Nevobo scores retained",
+        "Overlay events exist; v1 does not merge them into video timelines",
+        "Reviewed chronological video scores differ from official Nevobo scores; official league result unchanged"
+      ]
     }
   ],
   "quarantined_match_ids": [],
   "quarantined_reasons": {},
   "rate_eligible_matches": 2,
-  "reviewed_matches": 4,
+  "reviewed_matches": 5,
   "schema_version": "1.2",
   "season_metrics": {
     "2026-27": {
@@ -240,7 +291,8 @@
       ],
       "excluded_match_ids": [
         "2017464",
-        "2017335"
+        "2017335",
+        "2017564"
       ],
       "late": {
         "attempts": 69,

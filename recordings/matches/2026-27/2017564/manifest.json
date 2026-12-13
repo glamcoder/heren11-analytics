@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.2",
+  "season": "2026-27",
+  "nevobo_match_id": "2017564",
+  "overlay_game_id": 17,
+  "match_date": "2026-12-11",
+  "team": "Spaarnestad HS 11",
+  "opponent": "Croonenburg HS 2",
+  "official_set_scores": [
+    [
+      18,
+      25
+    ],
+    [
+      28,
+      30
+    ],
+    [
+      25,
+      18
+    ],
+    [
+      25,
+      20
+    ],
+    [
+      13,
+      15
+    ]
+  ],
+  "available_at": "2026-12-12T20:40:53+01:00",
+  "status": "finalized",
+  "approved_for_publication": true,
+  "analytical_eligibility": {
+    "score_flow": true,
+    "season_rate_aggregation": false,
+    "technical_observations": true,
+    "reason": "Video confirms the first two sets were played in reverse feed order. Unresolved scoreboard totals in sets 3 and 4 restrict the export to reconciled score flow and selected technical observations."
+  },
+  "videos": [
+    {
+      "video_id": "part1",
+      "duration_seconds": 8222.868
+    }
+  ],
+  "sha256": {
+    "rallies.csv": "6fd887051962b98949d9da798d4305f78a965409e11d43a591db4e4d8faf3632",
+    "observations.json": "036b4ab2ef1b588abdada657882f6292eb3f0326e7dd7b3de12255013c3337d7"
+  },
+  "review_notes": {
+    "review_scope": "Retained chronological rows for sets 1, 2 and 5 and the first ten confirmed awards in sets 3 and 4. Selected technical examples are reviewed separately from the team score ledger.",
+    "reviewed_rallies": 45,
+    "reviewed_classified": 2,
+    "reviewed_unclassified": 43,
+    "not_reviewed": 104,
+    "timestamps": "Video-relative scoreboard update times can differ from actual phase and contact times. The 10-8 award in set 5 was displayed in the following live rally. On the opening rally of set 5, HS11 service is visible through ball flight and the receiving formation; serve contact is outside the frame.",
+    "chronology": "Video set order for the first two is 28-30, then 18-25, HS11 first. The overlay displays 25-19 and 25-21 at the ends of sets 3 and 4. Their actual point awards remain unresolved; the official 25-18 and 25-20 are expected references, with disputed rows withheld."
+  },
+  "observed_chronology": {
+    "set_scores": [
+      [
+        28,
+        30
+      ],
+      [
+        18,
+        25
+      ],
+      [
+        25,
+        18
+      ],
+      [
+        25,
+        20
+      ],
+      [
+        13,
+        15
+      ]
+    ],
+    "overlay_sha256": "7da245f0b5318524a7b47decb8039870cb9a7e7ee7ca81b00366a727e07f5998",
+    "rallies_sha256": "6fd887051962b98949d9da798d4305f78a965409e11d43a591db4e4d8faf3632",
+    "reason": "Independent visual review established reversed set 1/2 order and distinct set 5 awards. For sets 3/4 the actual award totals remain unresolved: the official Nevobo scores are expected reference endpoints only and the disputed portions are omitted."
+  }
+}
