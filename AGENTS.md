@@ -17,7 +17,7 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Weekly intelligence | `.claude/skills/weekly-championship-intelligence/SKILL.md`, `docs/briefing-agent-contract.md` |
 | Match reviews, briefings | `docs/match-review-contract.md`, `.claude/skills/post-match-review/`, `.claude/skills/pre-game-briefing/` |
 | HS11 rotations and playing conventions | `docs/hs11-rotation-reference.md` |
-| Rotation pilot (pending approval) | `docs/rotation-pilot.md`, `scripts/rotation_pilot.py` |
+| Rotation calculation | `docs/rotation-pilot.md`, `scripts/rotation_pilot.py` |
 | Report language and amateur audience | `docs/report-language-policy.md` |
 | Report quality and layout | `docs/authoring-rule-map.md`, `docs/report-depth-standard.md`, `docs/report-style-guide.md`, `docs/report-kit.md` |
 | Website | `scripts/build_site.py`, `site/` |
@@ -48,6 +48,6 @@ The **Pull request validation** GitHub Actions workflow runs the full determinis
 
 ## Reporting work
 
-For ordinary video analysis follow ADR 0003: one invocation authorizes the analyst to calculate candidates, accept sanitized evidence, complete the match PR, merge after green CI and verify deployment. No routine human approval or independent second agent. Engineering changes still follow the normal reviewed protocol.
+For ordinary recording processing follow ADR 0003/0004: one invocation authorizes the processor to calculate candidates, accept sanitized evidence, complete its data-only PR and merge after green CI. No report/site authoring, routine human approval or independent second agent. ChatGPT separately authors reports via the weekly/post-match/pre-game skills using independent deterministic products. Engineering changes still follow the normal reviewed protocol.
 
 Claim an issue before starting. Use the mandatory budget-aware execution and incremental delivery rules in `docs/agent-collaboration.md`: clean scoped branch, early draft PR at first safe diff, frequent commits/pushes of public-safe increments, local private checkpoints and fresh-session resume. Hand off with the documented comment format. Report checks you ran and their actual results, not intentions. Escalate unresolved correctness, privacy or policy questions on the issue instead of deciding them silently.

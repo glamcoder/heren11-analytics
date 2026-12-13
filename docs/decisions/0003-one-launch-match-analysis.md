@@ -1,5 +1,7 @@
 # ADR 0003 — One-launch match analysis
 
+**ADR 0004 supersedes the processor's report authoring and deployment responsibilities; other simplifications remain in force.**
+
 Status: accepted owner direction, 12 December 2026, ChatGPT; implementation #67.
 Supersedes ADR 0001 decisions 1, 4 and 7 and ADR 0002 only where they require human approval of routine source evidence or a separate independent release reviewer. Existing privacy, official league authority, reproducibility, historical cutoff and no-fabrication rules remain.
 

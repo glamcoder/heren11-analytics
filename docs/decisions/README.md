@@ -8,6 +8,7 @@ Accepted architecture and policy decisions. A later ADR supersedes an earlier on
 | [0002](0002-player-analytics.md) | Mandatory individual and full-match analytics | Accepted, 11 December 2026; supersedes consent gate in 0001 decision 2 and clarifies video-first work under decision 6 |
 
 | [0003](0003-one-launch-match-analysis.md) | One-launch match analysis | Accepted, 12 December 2026; supersedes routine human approval and separate evidence-review gates |
+| [0004](0004-separate-processing-and-authoring.md) | Separate data processing and independent report authoring | Accepted, 13 December 2026; supersedes report authorship in 0003 |
 
 ## Register of older instructions that conflict with ADR 0001
 

@@ -135,3 +135,6 @@ Exclusion reason codes emitted by `recording_aggregate.py` (a match may carry se
 - `no_published_match_file`: no published match file exists for this match. Its hold or quarantine status is only established when `quarantined`, a `reconciliation_<state>` reason or a well-formed quarantine index accompanies it; together with `quarantine_index_malformed` the status is unknown, and must be reported as unknown.
 - `published_match_file_missing`: a verified, unquarantined match has no published file.
 
+
+## Independent processor output (ADR 0004)
+Any processor can produce the same existing manifest/rally/observation and player-actions/anchors interchange. Public outputs are data only. Run `python3 scripts/analyze_recordings.py --bind-player-evidence <id>` after accepting and installing one match's sidecars; binding checks unchanged rally mappings. Regular regeneration is read-only over evidence. The generated team JSON in data/analytics/video/matches/<id>.json and optional independent player/rotation extension in data/analytics/video/player-analysis/<id>.json are report-independent inputs. Missing or invalid individual evidence omits that product, without blocking verified team data or other matches. Never write report archives or tactical recommendations as part of this processor. The report author uses separate skills and the existing archive publisher.
