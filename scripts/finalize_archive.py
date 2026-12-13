@@ -452,12 +452,124 @@ def archive_folders(root):
     return found
 
 
+def validate_report_source(root, folder, fields):
+    """Check a new data snapshot against main, without the retired publisher."""
+    kind = kind_of(folder)
+    metrics = _exact_json((folder / "metrics.json").read_bytes())
+    rev = metrics.get("source_revision")
+    skill = fields.get("authoring_skill_revision")
+    for value in (rev, skill):
+        if not is_commit(root, value) or subprocess.run(
+                ["git", "merge-base", "--is-ancestor", value, "HEAD"],
+                cwd=root, capture_output=True).returncode:
+            raise FinalizeError("Report source and authoring skill must be pinned to main")
+    cutoff = dt.datetime.fromisoformat(fields[CUTOFF[kind]])
+    if cutoff.utcoffset() is None:
+        raise FinalizeError("Report cutoff must have a timezone")
+    def source(path):
+        value = git(["show", f"{rev}:{path}"], root)
+        if value is None:
+            raise FinalizeError("Pinned report source is missing")
+        return _exact_json(value)
+    if kind == "week":
+        expected = source(f"data/analytics/history/{folder.parent.name}/{folder.name}.json")
+        if not {"teams", "cutoff_exclusive"} <= metrics.keys() or any(
+                k in metrics and not _same(metrics[k], v) for k, v in expected.items()):
+            raise FinalizeError("Weekly metrics differ from pinned league snapshot")
+    else:
+        mid = folder.name
+        team = source(f"data/analytics/video/matches/{mid}.json")
+        if not _same({k: v for k, v in metrics.items() if k not in
+                      ("source_revision", "recording_sha256", "player_analysis")}, team):
+            raise FinalizeError("Match metrics differ from pinned analytics")
+        if not _same(metrics.get("recording_sha256"), team.get("source_sha256")):
+            raise FinalizeError("Recording hashes differ from pinned analytics")
+        if dt.datetime.fromisoformat(team["available_at"]) > cutoff:
+            raise FinalizeError("Recording was unavailable at report cutoff")
+        recon = source("data/analytics/video/reconciliation.json")
+        current = source("data/analytics/video/current.json")
+        if mid in current.get("quarantined_match_ids", []) or not any(
+                x.get("match_id") == mid and x.get("state") == "verified"
+                for x in recon["matches"]):
+            raise FinalizeError("Pinned recording is not verified")
+        extension = metrics.get("player_analysis")
+        if extension is not None and extension.get("evidence_revision") is None:
+            path = f"data/analytics/video/player-analysis/{mid}.json"
+            if not _same(extension, source(path)):
+                raise FinalizeError("Player analysis differs from pinned independent data product")
+            changed = git(["log", "-1", "--format=%cI", rev, "--", path], root)
+            if not changed or dt.datetime.fromisoformat(changed) > cutoff:
+                raise FinalizeError("Player data product was unavailable at report cutoff")
+
+
+def check_pr(root, base):
+    """Finalize changed report archives against their prior edition in ordinary read-only CI.
+
+    Authors without a checkout supply metadata fields in metadata.json. The CI
+    log returns computed metadata; they commit it to the same PR, then normal
+    exact-head CI validates and Pages deploys after merge. No bot writes or secrets.
+    """
+    root = Path(root).resolve()
+    if not is_commit(root, base):
+        raise FinalizeError("PR base must be an available commit")
+    changes = subprocess.run(["git", "diff", "--name-only", "-z", f"{base}...HEAD"],
+                             cwd=root, check=True, capture_output=True).stdout.decode("utf-8").split("\0")
+    folders = sorted({str(Path(path).parent) for path in changes if re.fullmatch(
+        r"(?:reports/\d{4}-\d{2}/\d{4}-W\d{2}|match-reviews/\d{4}-\d{2}/\d+)/[^/]+", path)})
+    if not folders:
+        return 0
+    failed = False
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = Path(tmp) / "base"
+        subprocess.run(["git", "worktree", "add", "--detach", "--quiet", str(wt), base],
+                       cwd=root, check=True, capture_output=True)
+        try:
+            for rel in folders:
+                original = root / rel
+                folder = wt / rel
+                kind = kind_of(folder)
+                for name in (*ARCHIVE_FILES, "metadata.json"):
+                    p = original / name
+                    if p.is_symlink() or not p.is_file():
+                        raise FinalizeError(f"Missing regular archive file: {rel}/{name}")
+                proposed = json.loads((original / "metadata.json").read_bytes())
+                if not isinstance(proposed, dict):
+                    raise FinalizeError("Report metadata must be an object")
+                fields = {k: v for k, v in proposed.items() if k not in RESERVED[kind]}
+                for key in ("generated_at", "authoring_skill_revision", CUTOFF[kind]):
+                    if not fields.get(key):
+                        raise FinalizeError(f"Report metadata needs {key}")
+                prior = (folder / "metrics.json").read_bytes() if (folder / "metrics.json").is_file() else None
+                folder.mkdir(parents=True, exist_ok=True)
+                for name in ARCHIVE_FILES:
+                    (folder / name).write_bytes((original / name).read_bytes())
+                if prior != (folder / "metrics.json").read_bytes():
+                    validate_report_source(wt, folder, fields)
+                finalize(folder, fields, fields.get("edition", "original"), repo=wt)
+                computed = json.loads((folder / "metadata.json").read_bytes())
+                if not _same(proposed, computed):
+                    # Metadata is already public on this PR. Do not write to its branch from CI.
+                    print(f"FINALIZED_METADATA {rel}/metadata.json")
+                    print(serialize(computed), end="")
+                    print("END_FINALIZED_METADATA")
+                    failed = True
+                else:
+                    print(f"OK report edition {rel}")
+        finally:
+            subprocess.run(["git", "worktree", "remove", "--force", str(wt)],
+                           cwd=root, check=True, capture_output=True)
+    if failed:
+        print("Commit the computed metadata above to the same PR, then recheck.", file=sys.stderr)
+    return 1 if failed else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("folder", nargs="?", help="reports/<season>/<YYYY-Www> or match-reviews/<season>/<match_id>")
     ap.add_argument("--prepare-player-analysis", metavar="TRACKED_EVIDENCE_DIRECTORY",
                     help="write the verified player and rotation calculator outputs into this match's metrics.json")
     ap.add_argument("--evidence-revision", help="full commit of reviewed action and rotation inputs")
+    ap.add_argument("--check-pr", metavar="BASE_SHA", help="finalize and verify changed report editions in ordinary PR CI")
     ap.add_argument("--check", action="store_true", help="verify only; write nothing")
     ap.add_argument("--all", action="store_true", help="with --check, verify every archive under --root")
     ap.add_argument("--root", default=str(REPO), help="repository root for --all (default: this repository)")
@@ -477,6 +589,8 @@ def main(argv=None):
     ap.add_argument("--qa", help="QA record as a JSON object")
     args = ap.parse_args(argv)
     try:
+        if args.check_pr:
+            return check_pr(Path(args.root), args.check_pr)
         if args.prepare_player_analysis or args.evidence_revision:
             if not (args.prepare_player_analysis and args.folder) or args.check or args.all:
                 raise FinalizeError("Preparing player analysis requires a folder and evidence directory")

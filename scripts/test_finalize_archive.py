@@ -186,7 +186,6 @@ class PlayerArchiveTests(Base):
 
     def test_independent_player_data_before_report(self):
         from analyze_recordings import write_player_products
-        from archive_candidate import check_match
 
         export_root = self.root / "recordings/matches"
         team = json.loads((self.video / "matches" / (self.mid + ".json")).read_bytes())
@@ -201,12 +200,9 @@ class PlayerArchiveTests(Base):
         rev = self.git("rev-parse", "HEAD")
         metrics = {**team, "source_revision": rev, "recording_sha256": team["source_sha256"],
                    "player_analysis": extension}
-        raw = json.dumps(metrics).encode()
-        errors = []
-        check_match(metrics, raw, self.mid, {"evidence_cutoff": "2099-09-02T10:00:00Z"},
-                    self.root, rev, {rev}, errors.append)
-        self.assertEqual(errors, [])
         self.put(self.folder, metrics, "independent author")
+        fa.validate_report_source(self.root, self.folder, {"evidence_cutoff": "2099-09-02T10:00:00Z",
+                                                           "authoring_skill_revision": rev})
         fa.finalize(self.folder, self.fields(evidence_cutoff="2099-09-02T10:00:00Z"))
         self.assertEqual(fa.check(self.folder), "match")
         # A stale sidecar cannot become current data, but the report stays frozen.
@@ -226,6 +222,40 @@ class PlayerArchiveTests(Base):
 
 
 class FinalizeTests(Base):
+    def test_ordinary_pr_finalizes_original_then_revised_week(self):
+        # Keep the independent source on main before the author creates an archive.
+        for f in (self.week, self.match):
+            for file in f.iterdir():
+                file.unlink()
+        source = self.root / "data/analytics/history/2026-27/2026-W50.json"
+        source.parent.mkdir(parents=True)
+        snapshot = {k: v for k, v in self.wmetrics.items() if k not in ("source_revision", "knowledge_cutoff")}
+        source.write_text(json.dumps(snapshot))
+        base = self.commit()
+        self.wmetrics["source_revision"] = base
+        self.put(self.week, self.wmetrics, "original")
+        request = self.fields(authoring_skill_revision=base, knowledge_cutoff=self.wmetrics["knowledge_cutoff"])
+        (self.week / "metadata.json").write_text(json.dumps(request))
+        self.commit()
+        def compute(base):
+            stdout = io.StringIO()
+            with redirect_stdout(stdout), redirect_stderr(io.StringIO()):
+                self.assertEqual(fa.check_pr(self.root, base), 1)
+            metadata = stdout.getvalue().split("FINALIZED_METADATA ", 1)[1].split("\n", 1)[1].split("END_FINALIZED_METADATA")[0]
+            (self.week / "metadata.json").write_text(metadata)
+            self.commit()
+            self.assertEqual(fa.check_pr(self.root, base), 0)
+        compute(base)
+        prior = self.git("rev-parse", "HEAD")
+        (self.week / "report.html").write_text("<html>revised</html>")
+        (self.week / "report.md").write_text("revised")
+        request.update(edition="revised", previous_revision=prior, editorial_reason="Independent review")
+        (self.week / "metadata.json").write_text(json.dumps(request))
+        self.commit()
+        compute(prior)
+        self.assertEqual(self.meta(self.week)["edition"], "revised")
+        self.assertEqual(self.meta(self.week)["previous_revision"], prior)
+
     def test_fresh_original_week_and_match(self):
         self.assertEqual(fa.finalize(self.week, self.fields(checked_at="2026-12-11T09:00:00Z")), "written")
         self.assertEqual(fa.finalize(self.match, self.fields(evidence_cutoff="2026-12-10T19:00:00+01:00")), "written")
