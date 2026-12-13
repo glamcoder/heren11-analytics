@@ -193,7 +193,7 @@ def scorecard_set(raw_set, home, official_reference):
                                 "before": points[i]["before"], "after": points[j-1]["after"]})
             i = j
     return {"source": "scorecard_api", "axis": "scorecard_event", "timeline": trace,
-            "scorecard_final": expected, "official_reference_final": official_reference,
+            "scorecard_final": expected, "chronological_reference_final": official_reference,
             "endpoint_conflict": expected != official_reference, "corrections": corrections,
             "runs": sorted(streaks, key=lambda x: (-x["length"], x["from_event"])) if resolved else None,
             "corrections_resolved": resolved,

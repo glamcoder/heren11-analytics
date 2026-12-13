@@ -96,6 +96,60 @@ def _segment_points(segment):
         yield row["rally"], row["after"][0] - row["after"][1]
 
 
+def _card_label(card):
+    score = "–".join(map(str, card["scorecard_final"]))
+    ref = "–".join(map(str, card["chronological_reference_final"]))
+    return (f"Scorecard {score}; reference {ref}; video {card['video_logged']}/{card['video_expected']}",
+            f"Табло {score}; справочный итог {ref}; видео {card['video_logged']}/{card['video_expected']}")
+
+
+def _card_points(card):
+    return [(0, 0)] + [(e["event"], e["after"][0]-e["after"][1]) for e in card["timeline"]]
+
+
+def add_scorecard_flow(doc, sid, card, *, home_label="HS11"):
+    """Separate event-axis chart and accessible table; no synthetic video rows."""
+    _check_sid(sid)
+    text = (lambda en, ru: bi(esc(en), esc(ru))) if doc.bilingual else (lambda en, ru: esc(en))
+    points = _card_points(card)
+    end = max(n for n, _ in points)
+    margin = max(4, max(abs(d) for _, d in points))
+    x = lambda n: 40 + 600*n/max(1,end)
+    y = lambda d: 16 + 156*(margin-d)/(2*margin)
+    title = ("Full scorecard event history", "Полная история событий табло")
+    note = ("Scorecard events, not verified rally numbers. Orange markers indicate score corrections. "
+            "The video sample and official result are unchanged; no technical or serving statistics are derived from this trace.",
+            "События табло, а не подтверждённые номера розыгрышей. Оранжевые метки — исправления счёта. "
+            "Видеовыборка и официальный результат не меняются; технические показатели и статистика подачи из этой линии не выводятся.")
+    svg = ['<svg class="flow-svg" viewBox="0 0 680 206" aria-hidden="true">']
+    for d in (-margin, 0, margin):
+        svg.append(f'<path d="M40 {y(d):.1f}H640" stroke="#9aa9ba"/>'
+                   f'<text x="34" y="{y(d)+4:.1f}" font-size="12" text-anchor="end">{d:+d}</text>')
+    svg.append('<polyline points="' + " ".join(f"{x(n):.1f},{y(d):.1f}" for n,d in points)
+               + '" fill="none" stroke="#17304d" stroke-width="2"/>')
+    for event in card["timeline"]:
+        if event["type"] == "correction":
+            svg.append(f'<circle cx="{x(event["event"]):.1f}" cy="{y(event["after"][0]-event["after"][1]):.1f}" r="4" fill="#c8692c" stroke="#fff"/>')
+    for n in sorted({0, end//2, end}):
+        svg.append(f'<text x="{x(n):.1f}" y="193" font-size="12" text-anchor="middle">{n}</text>')
+    svg.append("</svg>")
+    labels = [("Event", "Событие"), ("Elapsed ms", "Мс от начала"), ("Type", "Тип"), ("Score", "Счёт")]
+    kinds = {"point": ("Point entry", "Ввод очка"), "correction": ("Correction", "Исправление"),
+             "side_switch": ("Side switch", "Смена сторон")}
+    rows = []
+    mdrows = [[], []]
+    for e in card["timeline"]:
+        values = [str(e["event"]), str(e["offset_ms"]), kinds[e["type"]], "–".join(map(str,e["after"]))]
+        rows.append("<tr>" + "".join("<td>" + (text(*v) if isinstance(v,tuple) else esc(v)) + "</td>" for v in values) + "</tr>")
+        for lang in range(2):
+            mdrows[lang].append("| " + " | ".join(v[lang] if isinstance(v,tuple) else v for v in values) + " |")
+    en, ru = _card_label(card)
+    table = '<details><summary>' + text("Scorecard events", "События табло") + '</summary><div class="tscroll"><table><thead><tr>' + "".join("<th scope=\"col\">" + text(*v) + "</th>" for v in labels) + "</tr></thead><tbody>" + "".join(rows) + "</tbody></table></div></details>"
+    html = f'<figure id="{sid}"><figcaption><strong>{text(*title)}</strong> · {esc(home_label)}<br>{text(en,ru)}</figcaption><div class="chartscroll">' + "".join(svg) + f'</div><p class="small">{text(*note)}</p>' + table + "</figure>"
+    md = [f"**{title[i]}** · {home_label} — {(en,ru)[i]}\n\n{note[i]}\n\n| " + " | ".join(v[i] for v in labels) + " |\n| --- | --- | --- | --- |\n" + "\n".join(mdrows[i]) for i in range(2)]
+    doc.add(html, *md) if doc.bilingual else doc.add(html, md[0])
+
+
 def add_flow_overview(doc, sid, sets, detail_ids, *, home_label):
     """Add common-scale chronological score-flow panels with links to complete set detail.
 
@@ -112,14 +166,23 @@ def add_flow_overview(doc, sid, sets, detail_ids, *, home_label):
     note = (f"Positive values show a lead for {home_label}. Stripes mark unvalidated rallies. Open each set for scores and rally data.",
             f"Положительные значения означают преимущество {home_label}. Штриховка отмечает неподтверждённые розыгрыши. Счёт и данные доступны по ссылкам на партии.")
     text = (lambda pair: bi(esc(pair[0]), esc(pair[1]))) if doc.bilingual else (lambda pair: esc(pair[0]))
+    cards = [item.get('scorecard') for item in sets]
+    if any(cards):
+        axes = (f'Rally number or scorecard event · {home_label} point differential', f'Номер розыгрыша или событие табло · разница очков {home_label}')
+        note = ('Each panel labels its source. Scorecard events include corrections (orange); they are not rally numbers. Video gaps remain in the detailed video chart.', 'В каждой панели указан источник. События табло включают исправления (оранжевые метки); это не номера розыгрышей. Пробелы видео сохранены в подробном графике.')
     extents = [_geometry(item, _flow_end(item, None), (), ()) for item in sets]
     end = max(extent[2] for extent in extents)
-    margin = max(extent[3] for extent in extents)
+    margin = max([extent[3] for extent in extents] + [abs(d) for card in cards if card for _, d in _card_points(card)])
+    end = max([end] + [len(card['timeline']) for card in cards if card])
     panels = []
     links = ([], [])
     for i, (item, detail_id, (timeline, expected, length, _)) in enumerate(zip(sets, detail_ids, extents), 1):
         set_label = (f"Set {item['set']}", f"Партия {item['set']}")
         label = (f"{set_label[0]} · rally detail", f"{set_label[1]} · розыгрыши")
+        card = item.get("scorecard")
+        if card:
+            label = (f"{set_label[0]} · scorecard events", f"{set_label[1]} · события табло")
+            detail_id += "-scorecard"
         endpoint = _flow_end(item, None)
         gap_id = f"{sid}-gap-{i}"
         x = lambda rally: 29 + 202 * rally / end
@@ -127,20 +190,28 @@ def add_flow_overview(doc, sid, sets, detail_ids, *, home_label):
         svg = ['<svg viewBox="0 0 250 104" aria-hidden="true">',
                f'<defs><pattern id="{gap_id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
                '<rect width="5" height="5" fill="#edf1f5"/><path d="M0 0V5" stroke="#9aa9ba" stroke-width="2"/></pattern></defs>']
-        for before, after in _all_gaps(item, timeline, expected):
+        for before, after in ([] if card else _all_gaps(item, timeline, expected)):
             svg.append(f'<rect x="{x(before - 1):.2f}" y="5" width="{x(after)-x(before-1):.2f}" height="77" fill="url(#{gap_id})"/>')
         for diff in (margin, 0, -margin):
             row_y = y(diff)
             svg.append(f'<path d="M29 {row_y:.2f}H231" stroke="{"#56677c" if diff == 0 else "#cdd7e2"}"/>'
                        f'<text x="25" y="{max(12, row_y+4):.2f}" text-anchor="end" font-size="12" fill="#17283d">{format(diff, "+d") if diff else 0}</text>')
-        for segment in _segments(timeline):
+        for segment in ([] if card else _segments(timeline)):
             points = " ".join(f"{x(n):.2f},{y(d):.2f}" for n, d in _segment_points(segment))
             svg.append(f'<polyline points="{points}" fill="none" stroke="#17304d" stroke-width="1.8" stroke-linejoin="round"/>')
-        if endpoint and not (timeline and timeline[-1]["rally"] == length and list(timeline[-1]["after"]) == list(endpoint)):
+        if card:
+            pts = " ".join(f"{x(n):.2f},{y(d):.2f}" for n,d in _card_points(card))
+            svg.append(f'<polyline points="{pts}" fill="none" stroke="#17304d" stroke-width="1.8"/>')
+            for e in card["timeline"]:
+                if e["type"] == "correction":
+                    svg.append(f'<circle cx="{x(e["event"]):.2f}" cy="{y(e["after"][0]-e["after"][1]):.2f}" r="2.5" fill="#c8692c"/>')
+        if not card and endpoint and not (timeline and timeline[-1]["rally"] == length and list(timeline[-1]["after"]) == list(endpoint)):
             svg.append(f'<circle cx="{x(length):.2f}" cy="{y(endpoint[0]-endpoint[1]):.2f}" r="3" fill="#fff" stroke="#17304d"/>')
         for tick in sorted({0, end // 2, end}):
             svg.append(f'<text x="{x(tick):.2f}" y="99" text-anchor="middle" font-size="12" fill="#17283d">{tick}</text>')
-        if endpoint:
+        if card:
+            result = _card_label(card)
+        elif endpoint:
             kind = ("Reviewed final", "Итог по видео") if item.get("observed_score") else ("Official final", "Официальный итог")
             score = f"{endpoint[0]}–{endpoint[1]}"
             result = (f"{kind[0]} {score}", f"{kind[1]} {score}")
@@ -334,6 +405,8 @@ def add_flow_chart(doc, sid, set_obj, away_label, **kw):
     """Add the chart and its Markdown equivalent to a Doc together, so the two outputs stay in parity.
 
     Approved observed_score takes precedence over official_score unless official_end is passed."""
+    if set_obj.get("scorecard"):
+        add_scorecard_flow(doc, sid + "-scorecard", set_obj["scorecard"], home_label=kw.get("home_label", "HS11"))
     for k in ("highlights", "checkpoints"):
         if k in kw:
             kw[k] = list(kw[k])

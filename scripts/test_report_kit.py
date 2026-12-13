@@ -451,6 +451,28 @@ class MobilePresentationTests(unittest.TestCase):
         self.assertIn("4–6, 9–10", detailed)
         self.assertIn("Reviewed final score · 19–25", detailed)
 
+    def test_scorecard_chart_has_separate_event_axis_and_video_gaps(self):
+        from score_flow_insights import scorecard_set
+        first = dict(synthetic_set(), set=1, official_score=[25, 20], missing_rallies=40)
+        raw = {"history": "full", "score": [2, 1], "events": [
+            {"type": "point", "team": "home", "score": [1, 0], "offsetMs": 1},
+            {"type": "point", "team": "home", "score": [2, 0], "offsetMs": 2},
+            {"type": "correction", "team": "home", "score": [1, 0], "offsetMs": 3},
+            {"type": "point", "team": "guest", "score": [1, 1], "offsetMs": 4},
+            {"type": "point", "team": "home", "score": [2, 1], "offsetMs": 5}]}
+        first["scorecard"] = dict(scorecard_set(raw, True, [25, 20]), video_logged=5, video_expected=45)
+        doc = Doc("Report", bilingual=True)
+        add_flow_overview(doc, "overview", [first], ["set1"], home_label="HS11")
+        add_flow_chart(doc, "set1", first, "Away")
+        out = doc.render()
+        self.assertIn('href="#set1-scorecard"', out)
+        self.assertIn('id="set1-scorecard"', out)
+        self.assertIn("Scorecard 2–1; reference 25–20; video 5/45", out)
+        self.assertIn("not verified rally numbers", out)
+        self.assertIn("Correction", doc.markdown())
+        self.assertIn("Исправление", doc.markdown())
+        self.assertIn("not validated", out)
+
     def test_compact_table_and_player_anchors(self):
         doc = Doc("Report", bilingual=True)
         doc.table(["Team", "MP", "Pts", "PPM"], [["HS11", 7, 16, 2.29]],
