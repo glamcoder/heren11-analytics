@@ -115,6 +115,29 @@ class BundleTests(unittest.TestCase):
         self.assertNotIn("by_score_phase", b["match_insights"]["2"]["insights"])
         self.assertEqual(b["aggregate"]["contributing"], ["1"])
 
+    def test_scorecard_fallback_is_bound_into_bundle(self):
+        import hashlib
+        m = make_match("1", eligible=False)
+        m.update(home=True, overlay_game_id=17)
+        m["sets"][0]["missing_rallies"] = 1
+        g = {"id": 17, "status": "finished", "end": "2026-11-20T22:00:00Z", "sets": [
+            {"number": 1, "history": "full", "score": [4, 0],
+             "events": [{"type": "point", "team": "home", "score": [n, 0], "offsetMs": n} for n in range(1, 5)]}]}
+        raw = json.dumps(g).encode()
+        m["inputs"] = {"overlay_sha256": hashlib.sha256(raw).hexdigest()}
+        root = self.repo([m])
+        path = root / "data/overlay/game-17.json"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(raw)
+        b = generate(root)
+        row = b["match_insights"]["1"]["insights"]["sets"][0]
+        self.assertEqual(row["scorecard"]["scorecard_final"], [4, 0])
+        self.assertIn({"path": "data/overlay/game-17.json", "sha256": m["inputs"]["overlay_sha256"]}, b["inputs"])
+        self.assertEqual(b["aggregate"]["contributing"], [])
+        path.write_bytes(raw + b" ")
+        self.assertEqual(run("--root", str(root), "--check", str(root / f"data/authoring/{SEASON}/{WEEK}.json"))[0], 1)
+        self.assertNotIn("scorecard", generate(root)["match_insights"]["1"]["insights"]["sets"][0])
+
     def test_quarantined_and_unverified_excluded(self):
         root = self.repo([make_match("1"), make_match("2"), make_match("3"), make_match("4")],
                          states={"2": "pending_review"}, quarantined=["3"])

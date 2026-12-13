@@ -262,7 +262,7 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
                     if isinstance(match.get("analytical_eligibility"), dict):
                         # Strict booleans, so per-match rate_eligible equals the pooled decision (insights() uses truthiness).
                         match = {**match, "analytical_eligibility": {k: (v is True if k in BOOL_FLAGS else v) for k, v in match["analytical_eligibility"].items()}}
-                    derived = insights(match)
+                    derived = insights(match, overlay_dir=root / 'data/overlay', cutoff=cutoff, inputs=inputs)
                 except (KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError):
                     reasons.append("match_file_malformed")
             if reasons:
