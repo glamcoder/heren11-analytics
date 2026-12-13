@@ -12,7 +12,7 @@ This is a deliberately small, versioned contract. The local video agent observes
 
 Use recordings/video/ for video and recordings/work/<match-id>/ for private working data, images, detailed player notes and provisional CSVs. Both are ignored. Only an analyst-accepted, anonymized export goes in recordings/matches/<season>/<Nevobo match ID>/. The repository is public; do not commit identifiable images, video links, local filenames or personal assessments, and keep the v1 export free of player-level data (no shirt numbers or names in rally or observation exports). The shirt-number and role policy for tracked files is in docs/public-data-policy.md. The team-facing detailed report stays local unless separately approved. The legacy analyses (recordings/analysis/) and coaching reports (recordings/reports/) were migrated to recordings/matches/ and are no longer tracked; both paths are ignored and kept only locally, with a checksummed archive in recordings/work/legacy/. Untracking does not remove them from Git history.
 
-The public export contains exactly manifest.json, rallies.csv and observations.json. Optional sanitized report.md may be retained after explicit approval but is not consumed by CI or Pages. A finalized manifest is the commit marker: publish the files together in one commit, after the lightweight analyst check (ADR 0003).
+The public export contains exactly manifest.json, rallies.csv and observations.json. Legacy sanitized report.md may remain as historical evidence but is not consumed by CI or Pages. New processors do not author it (ADR 0004). A finalized manifest is the commit marker: publish the files together in one commit, after the lightweight analyst check (ADR 0003).
 
 ## Manifest example (Croonenburg, 4 December 2026)
 
@@ -95,7 +95,7 @@ This writes nothing, prints the validated per-match JSON. The local agent may re
 
 ## Routine publication (ADR 0003)
 
-Use the same match branch/PR as analysis. Validate local candidate inputs before acceptance, install sanitized accepted exports, regenerate with `python3 scripts/analyze_recordings.py`, and commit evidence and derived match analytics before authoring the report. CI and existing recording regeneration refresh downstream artifacts. No direct-main publisher or manual approval is required. Keep archive files together and never expose private evidence.
+Use the same match branch/PR as analysis. Validate local candidate inputs before acceptance, install sanitized accepted exports, regenerate with `python3 scripts/analyze_recordings.py --bind-player-evidence <id>` when sidecars are available (ordinary regeneration otherwise), and merge evidence and derived data. Stop there; the independent ChatGPT author owns report archives. CI and existing recording regeneration refresh downstream artifacts. No direct-main publisher or manual approval is required. Never expose private evidence.
 
 ## Optional legacy atomic publication
 
