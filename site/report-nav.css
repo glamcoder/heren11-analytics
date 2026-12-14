@@ -1,121 +1,295 @@
-/* Compact unified top utility bar for reports with native responsive layout. */
+/* Unified app bar + shared Light/Dark theme token mapping for responsive reports. */
 @media screen {
-  .hs11-top-bar {
+  html[data-theme="light"] {
+    --bg: #f8fafc;
+    --content: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --fg: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-fg: #ffffff;
+    --secondary: #f1f5f9;
+    --secondary-fg: #0f172a;
+    --link: #2563eb;
+    --success: #16a34a;
+    --warning: #d97706;
+    --error: #dc2626;
+    --chart-1: #2563eb;
+    --chart-2: #d97706;
+    /* Map legacy report variables to unified design system */
+    --cream: var(--bg);
+    --ink: var(--fg);
+    --navy: var(--fg);
+    --blue: var(--primary);
+    --sky: color-mix(in srgb, var(--primary) 12%, transparent);
+    --sand: var(--content);
+    --line: var(--border);
+    --amber: var(--warning);
+    --amber-bg: color-mix(in srgb, var(--warning) 14%, transparent);
+    --green: var(--success);
+    --green-bg: color-mix(in srgb, var(--success) 14%, transparent);
+    --red: var(--error);
+    --red-bg: color-mix(in srgb, var(--error) 14%, transparent);
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0b1120;
+    --content: #111827;
+    --card: #161f33;
+    --border: #263248;
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-fg: #ffffff;
+    --secondary: #1e293b;
+    --secondary-fg: #f1f5f9;
+    --link: #60a5fa;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --error: #f87171;
+    --chart-1: #60a5fa;
+    --chart-2: #fbbf24;
+    /* Map legacy report variables to unified dark design system */
+    --cream: var(--bg);
+    --ink: var(--fg);
+    --navy: var(--fg);
+    --blue: var(--primary);
+    --sky: color-mix(in srgb, var(--primary) 15%, transparent);
+    --sand: var(--content);
+    --line: var(--border);
+    --amber: var(--warning);
+    --amber-bg: color-mix(in srgb, var(--warning) 15%, transparent);
+    --green: var(--success);
+    --green-bg: color-mix(in srgb, var(--success) 15%, transparent);
+    --red: var(--error);
+    --red-bg: color-mix(in srgb, var(--error) 15%, transparent);
+    color-scheme: dark;
+  }
+
+  /* Unified header bar */
+  .hs11-app-header {
     position: sticky;
     top: 0;
-    z-index: 20;
-    background: rgba(250, 246, 238, 0.94);
+    z-index: 30;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--card) 92%, transparent);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid #dfe6ee;
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
-  .hs11-top-bar-inner {
-    max-width: 1040px;
+  .hs11-header-inner {
+    max-width: 1024px;
     margin: 0 auto;
-    padding: 8px clamp(14px, 3.2vw, 34px);
+    padding: 8px 16px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 14px;
-  }
-
-  .hs11-web-nav {
-    display: flex;
-    flex-wrap: wrap;
     gap: 8px;
-    margin: 0;
-    padding: 0;
-    font: 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  .hs11-brand {
+    display: flex;
     align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--fg);
+    flex-shrink: 0;
   }
 
-  .hs11-web-nav > span {
-    color: #56677c;
-    font-weight: 650;
-  }
-
-  .hs11-web-nav a {
+  .hs11-mark {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
-    background: #fff;
-    border: 1px solid #dfe6ee;
-    color: #17304d;
-    border-radius: 999px;
-    padding: 6px 13px;
-    text-decoration: none;
-    font-weight: 650;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--primary-fg);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.02em;
   }
 
-  .hs11-web-nav a:hover {
-    border-color: #2a64a8;
-  }
-
-  .hs11-web-nav a:focus-visible {
-    outline: 3px solid #2f6fb5;
-    outline-offset: 2px;
-  }
-
-  /* Hide redundant hardcoded archive link inside report body when site bar is present */
-  main.wrap > p:has(> a[href="https://h11.glamcoder.org/"]),
-  main.wrap > p:has(> span > a[href="https://h11.glamcoder.org/"]) {
+  .hs11-brand-text {
     display: none;
   }
 
-  /* Polish native progressive-disclosure drawers */
-  details > summary {
-    transition: background-color 0.15s ease;
+  @media (min-width: 640px) {
+    .hs11-header-inner {
+      padding: 8px 24px;
+    }
+    .hs11-brand-text {
+      display: block;
+    }
   }
 
-  details > summary:hover {
-    background-color: #f7f9fb;
+  .hs11-brand-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  /* Keep the page's own sticky EN/RU switcher cleanly below the desktop sticky bar */
-  .i18n-bar {
-    top: 62px !important;
-    z-index: 15 !important;
-    padding-top: 4px;
+  .hs11-brand-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
-  .i18n-toggle {
-    box-shadow: 0 2px 8px rgba(23, 48, 77, 0.08);
+  .hs11-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
   }
 
-  @media (max-width: 640px) {
-    /* Let wrapped mobile top-bar scroll naturally so .i18n-bar never overlaps a multi-row bar */
-    .hs11-top-bar {
-      position: static;
-    }
+  .hs11-tabs::-webkit-scrollbar {
+    display: none;
+  }
 
-    .hs11-top-bar-inner {
-      padding: 8px 14px;
-      flex-direction: column;
-      align-items: stretch;
-    }
+  .hs11-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--muted);
+  }
 
-    .hs11-web-nav:first-child {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
+  .hs11-tab:hover {
+    color: var(--fg);
+    background: var(--content);
+  }
 
-    .hs11-web-nav:first-child a {
-      justify-content: center;
-      text-align: center;
-      padding: 4px 6px;
-      font-size: 13px;
-      min-height: 40px;
-    }
+  .hs11-tab[aria-current="page"] {
+    background: var(--primary);
+    color: var(--primary-fg);
+  }
 
-    .i18n-bar {
-      top: 8px !important;
-    }
+  .hs11-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hs11-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .hs11-theme-btn:hover {
+    background: var(--content);
+  }
+
+  html[data-theme="dark"] .hs11-theme-btn .icon-moon,
+  html:not([data-theme="dark"]) .hs11-theme-btn .icon-sun {
+    display: none;
+  }
+
+  .hs11-lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 2px;
+  }
+
+  .hs11-lang-toggle button {
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hs11-lang-toggle button[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--primary-fg);
+  }
+
+  /* Legacy report surface adaptation for dark/light consistency */
+  body {
+    background: var(--bg) !important;
+    color: var(--fg) !important;
+  }
+
+  .card,
+  .kpi,
+  figure,
+  details,
+  .tscroll,
+  tbody th[scope="row"],
+  .toc a,
+  .player-nav a {
+    background: var(--card) !important;
+    border-color: var(--border) !important;
+    color: var(--fg) !important;
+  }
+
+  .toc a[aria-current="location"],
+  .player-nav a[aria-current="location"] {
+    background: var(--primary) !important;
+    color: var(--primary-fg) !important;
+  }
+
+  th {
+    background: var(--content) !important;
+    color: var(--muted) !important;
+    border-bottom-color: var(--border) !important;
+  }
+
+  td {
+    border-bottom-color: var(--border) !important;
+  }
+
+  a {
+    color: var(--link);
+  }
+
+  html[data-theme="dark"] .flow-overview-panel {
+    background: var(--content) !important;
+  }
+
+  html[data-theme="dark"] svg text {
+    fill: var(--fg);
+  }
+
+  /* Hide legacy duplicate controls replaced by .hs11-app-header */
+  .i18n-bar,
+  main.wrap > p:has(> a[href="https://h11.glamcoder.org/"]),
+  main.wrap > p:has(> span > a[href="https://h11.glamcoder.org/"]) {
+    display: none !important;
   }
 }
 
 @media print {
+  .hs11-app-header,
   .hs11-top-bar,
   .hs11-web-nav {
     display: none !important;
