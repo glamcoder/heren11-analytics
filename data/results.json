@@ -1,5 +1,5 @@
 {
-  "item_count": 41,
+  "item_count": 42,
   "rss": {
     "attributes": {
       "version": "2.0"
@@ -34,7 +34,7 @@
             "children": [],
             "tag": "lastBuildDate",
             "tail": "\n    ",
-            "text": "Sat, 12 Dec 2026 01:27:39 +0100"
+            "text": "Mon, 14 Dec 2026 10:50:31 +0100"
           },
           {
             "attributes": {
@@ -191,6 +191,56 @@
                 "tag": "{https://www.api.nevobo.nl/rss/}status",
                 "tail": "\n    ",
                 "text": "gespeeld"
+              }
+            ],
+            "tag": "item",
+            "tail": "\n    ",
+            "text": "\n      "
+          },
+          {
+            "attributes": {},
+            "children": [
+              {
+                "attributes": {},
+                "children": [],
+                "tag": "title",
+                "tail": "\n      ",
+                "text": "11 dec 20:45: MOVE HS 3 - VVM'63 HS 1"
+              },
+              {
+                "attributes": {},
+                "children": [],
+                "tag": "link",
+                "tail": "\n      ",
+                "text": "https://api.nevobo.nl/permalink/wedstrijd/2017539"
+              },
+              {
+                "attributes": {},
+                "children": [],
+                "tag": "guid",
+                "tail": "\n      ",
+                "text": "https://api.nevobo.nl/permalink/wedstrijd/2017539"
+              },
+              {
+                "attributes": {},
+                "children": [],
+                "tag": "description",
+                "tail": "\n      ",
+                "text": "Wedstrijd: 3000H2C   FJ, Datum: vrijdag 11 december, 20:45, Speellocatie: 't Bolwerck, Keetzijde 22, 1135VX  Edam"
+              },
+              {
+                "attributes": {},
+                "children": [],
+                "tag": "pubDate",
+                "tail": "\n      ",
+                "text": "Fri, 11 Dec 2026 20:45:00 +0100"
+              },
+              {
+                "attributes": {},
+                "children": [],
+                "tag": "{https://www.api.nevobo.nl/rss/}status",
+                "tail": "\n    ",
+                "text": "uitgesteld"
               }
             ],
             "tag": "item",
