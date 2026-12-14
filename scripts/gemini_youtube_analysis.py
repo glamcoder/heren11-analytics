@@ -5,9 +5,17 @@ import hashlib
 import json
 import math
 import os
+import logging
 from pathlib import Path
 import time
 from urllib.parse import urlparse
+
+LOG = logging.getLogger("gemini")
+RETRYABLE = {429, 500, 502, 503, 504}
+
+def retry_delay(attempt, base, cap):
+    """Zero-based failed attempt; bounded exponential backoff."""
+    return min(cap, base * 2 ** attempt)
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_PATH = ROOT / ".claude/skills/gemini-video-evidence/prompt.md"
@@ -188,7 +196,10 @@ def parser():
     p.add_argument("--max-output-tokens", type=int)
     p.add_argument("--assemble-only", action="store_true")
     p.add_argument("--resolution", choices=["low", "medium", "high"])
-    p.add_argument("--retries", type=int, default=2)
+    p.add_argument("--retries", type=int, default=5, help="Additional attempts after the first (default: 5)")
+    p.add_argument("--retry-delay", type=float, default=15, help="Initial retry delay in seconds")
+    p.add_argument("--retry-max-delay", type=float, default=120, help="Maximum retry delay in seconds")
+    p.add_argument("--quiet", action="store_true", help="Only log warnings and errors")
     p.add_argument("--run-id", default="gemini")
     p.add_argument("--dry-run", action="store_true")
     return p
@@ -196,6 +207,10 @@ def parser():
 def main():
     p = parser()
     a = p.parse_args()
+    logging.basicConfig(level=logging.WARNING if a.quiet else logging.INFO,
+                        format="%(asctime)s %(levelname)s %(message)s",
+                        datefmt="%H:%M:%S")
+    run_started = time.monotonic()
     u = urlparse(a.url)
     if u.scheme != "https" or u.hostname not in {"youtube.com", "www.youtube.com", "youtu.be", "m.youtube.com"}:
         p.error("Expected HTTPS YouTube URL")
@@ -207,17 +222,26 @@ def main():
     if not (a.end > a.start >= 0 and math.isfinite(a.fps) and 0 < a.fps <= 30
             and math.isfinite(a.chunk_seconds) and 1 <= a.chunk_seconds <= 600
             and 0 <= a.overlap_seconds < a.chunk_seconds
-            and 0 <= a.retries <= 5):
+            and 0 <= a.retries <= 20
+            and math.isfinite(a.retry_delay) and math.isfinite(a.retry_max_delay)
+            and 0 <= a.retry_delay <= a.retry_max_delay <= 600):
         p.error("Invalid interval, fps, chunk size or retries")
     prompt_template = PROMPT_PATH.read_text()
-    plan = {k: v for k, v in vars(a).items() if k not in {"dry_run", "retries", "assemble_only"}}
+    plan = {k: v for k, v in vars(a).items() if k not in {"dry_run", "retries", "assemble_only", "retry_delay", "retry_max_delay", "quiet"}}
     plan["prompt_sha256"] = hashlib.sha256(prompt_template.encode()).hexdigest()
     plan["schema_sha256"] = hashlib.sha256(json.dumps(SCHEMA, sort_keys=True).encode()).hexdigest()
     out = ROOT / "recordings" / "work" / a.match_id / a.run_id
+    core_windows = list(windows(a.start, a.end, a.chunk_seconds))
+    LOG.info("Model=%s | interval=%g-%gs | fps=%g | thinking=%s | resolution=%s",
+             a.model, a.start, a.end, a.fps, a.thinking_level, a.resolution or "default")
+    LOG.info("Plan: %d chunks | core=%gs | overlap=%gs | up to %d attempts per chunk",
+             len(core_windows), a.chunk_seconds, a.overlap_seconds, a.retries + 1)
+    LOG.info("Private workspace: %s", out.relative_to(ROOT))
     if a.dry_run:
         print(json.dumps({"directory": str(out), "windows": list(windows(a.start, a.end, a.chunk_seconds))}, indent=2))
         return
     if not a.assemble_only:
+        LOG.info("Loading Google GenAI SDK and checking API credentials")
         from google import genai
         from google.genai import types
         key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -228,23 +252,27 @@ def main():
         p.error("Output must remain inside private work directory")
     plan_path = out / "plan.json"
     if plan_path.exists():
+        LOG.info("Checking existing run plan for resume")
         if json.loads(plan_path.read_text()) != plan:
             p.error("Run parameters/contracts changed; choose another --run-id")
     else:
         write_json(plan_path, plan)
+        LOG.info("Saved new run plan")
     client = None if a.assemble_only else genai.Client(api_key=key)
     chunks = []
-    for index, (core_start, core_end) in enumerate(windows(a.start, a.end, a.chunk_seconds)):
+    for index, (core_start, core_end) in enumerate(core_windows):
         start = max(a.start, core_start - a.overlap_seconds)
         end = min(a.end, core_end + a.overlap_seconds)
         path = out / f"chunk-{index:04d}.json"
+        LOG.info("Chunk %d/%d (index %d): core %g-%gs; requested video %g-%gs",
+                 index + 1, len(core_windows), index, core_start, core_end, start, end)
         if path.exists():
             saved = json.loads(path.read_text())
             if (saved["start"], saved["end"], saved["core_start"], saved["core_end"]) != (start, end, core_start, core_end):
                 p.error("Checkpoint interval mismatch")
             validate_candidate(saved["candidate"], start, end)
             chunks.append(saved)
-            print(f"Skipping completed chunk {index}", flush=True)
+            LOG.info("Checkpoint validated; skipping completed chunk %d", index)
             continue
         if a.assemble_only:
             p.error("Missing checkpoint; run extraction first")
@@ -262,10 +290,15 @@ def main():
         if a.resolution:
             config["media_resolution"] = "MEDIA_RESOLUTION_" + a.resolution.upper()
         for attempt in range(a.retries + 1):
+            attempt_started = time.monotonic()
+            LOG.info("Chunk %d: sending API request, attempt %d/%d (waiting for response)",
+                     index, attempt + 1, a.retries + 1)
             try:
                 response = client.models.generate_content(
                     model=a.model, contents=[types.Content(role="user", parts=[part, types.Part(text=prompt)])],
                     config=types.GenerateContentConfig(**config))
+                LOG.info("Chunk %d: response received after %.1fs; validating JSON",
+                         index, time.monotonic() - attempt_started)
                 candidate = validate_candidate(json.loads(response.text or ""), start, end)
                 usage = response.usage_metadata
                 saved = {"start": start, "end": end, "core_start": core_start,
@@ -273,17 +306,35 @@ def main():
                          "usage": usage.model_dump(mode="json") if usage else None}
                 write_json(path, saved)
                 chunks.append(saved)
-                print(f"Completed chunk {index}: {start:g}-{end:g}s", flush=True)
+                LOG.info("Chunk %d: saved %s | contacts=%d | scoreboard events=%d | rally segments=%d",
+                         index, path.name, len(candidate["ball_contacts"]),
+                         len(candidate["scoreboard_changes"]), len(candidate["rally_segments"]))
+                if usage:
+                    LOG.info("Tokens: input=%s | output=%s | thinking=%s | total=%s",
+                             getattr(usage, "prompt_token_count", None),
+                             getattr(usage, "candidates_token_count", None),
+                             getattr(usage, "thoughts_token_count", None),
+                             getattr(usage, "total_token_count", None))
                 break
             except Exception as exc:
                 code = getattr(exc, "code", None)
                 write_json(out / f"error-{index:04d}.json",
                            {"attempt": attempt + 1, "type": type(exc).__name__, "code": code})
-                if code not in (429, 500, 502, 503, 504) or attempt == a.retries:
+                LOG.warning("Chunk %d: attempt %d/%d failed after %.1fs (%s, HTTP %s)",
+                            index, attempt + 1, a.retries + 1,
+                            time.monotonic() - attempt_started, type(exc).__name__, code)
+                if code not in RETRYABLE or attempt == a.retries:
                     raise SystemExit(f"Chunk {index} failed ({type(exc).__name__}, {code}); resume same command") from None
-                time.sleep(min(30, 2 ** (attempt + 1)))
-    write_json(out / "raw-evidence.json", merge_chunks(chunks))
-    print("Raw evidence saved privately. Reconcile and validate before binding or publication.")
+                delay = retry_delay(attempt, a.retry_delay, a.retry_max_delay)
+                LOG.warning("Transient API error; retrying in %gs", delay)
+                time.sleep(delay)
+    LOG.info("Assembling %d validated chunks", len(chunks))
+    merged = merge_chunks(chunks)
+    write_json(out / "raw-evidence.json", merged)
+    LOG.info("Finished in %.1fs | contacts=%d | attributed=%d | scoreboard events=%d",
+             time.monotonic() - run_started, merged["coverage"]["contacts"],
+             merged["coverage"]["attributed"], merged["coverage"]["scoreboard_events"])
+    print("Raw evidence saved privately to raw-evidence.json. Reconcile and validate before binding or publication.", flush=True)
 
 if __name__ == "__main__":
     main()
