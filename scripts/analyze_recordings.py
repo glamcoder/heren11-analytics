@@ -609,22 +609,7 @@ def write_player_products(root, out, valid, *, bind_match=None):
 
 
 def build(root, out, data, overlay, *, bind_match=None):
-    dest=out/"matches"; qdest=out/"quarantine"
-    # Read all previous outputs before writing anything: they are the last-known-good evidence.
-    prev_bytes={p.stem:p.read_bytes() for p in dest.glob("*.json")} if dest.exists() else {}
-    prev_quarantine={}
-    blocked=set()
-    for p in (sorted(qdest.glob("*.json")) if qdest.exists() else []):
-        if p.name.endswith(".unreadable.json"): continue
-        try:
-            q=read_json(p)
-            require(isinstance(q,dict) and "last_known_good" in q and "last_known_good_sha256" in q,"Bad quarantine file")
-            prev_quarantine[p.stem]=q
-        except (ValueError, OSError):
-            # Keep the unreadable bytes aside; if that is impossible, nothing may be deleted for this match.
-            aside=qdest/(p.stem+".unreadable.json")
-            if aside.exists(): blocked.add(p.stem)
-            else: p.rename(aside)
+    dest=out/"matches"
     rejected=[]; records={}
     for f in sorted(root.glob("*/*/manifest.json")):
         rel=f.parent.relative_to(root).as_posix()
@@ -640,9 +625,6 @@ def build(root, out, data, overlay, *, bind_match=None):
             # Drafts are deliberately ignored, not published.
             if meta.get("status")!="finalized" or meta.get("approved_for_publication") is not True:
                 rejected.append({"path":rel,"reason":"Not finalized or publication not approved"})
-                if (mid in prev_bytes or mid in prev_quarantine) and mid not in records:
-                    rec.update(state="invalid",reasons=["export_invalid"],detail="Not finalized or publication not approved")
-                    records[mid]=rec
                 continue
             result,reasons,decision=_validate(f.parent,data,overlay,public=True)
             rec.update(reasons=reasons,decision_applied=decision,state="pending_review" if reasons else "verified")
@@ -669,48 +651,15 @@ def build(root, out, data, overlay, *, bind_match=None):
             records[mid].update(state="invalid",reasons=["export_invalid"],detail="Duplicate match ID")
         else:
             records[mid]=rec
-    # Unreadable quarantine history (set aside, or impossible to set aside) holds the match until a human resolves it.
-    aside={p.name[:-len(".unreadable.json")] for p in qdest.glob("*.unreadable.json")} if qdest.exists() else set()
-    held=aside|blocked
-    # Published or quarantined matches whose manifest vanished keep their history.
-    for mid in sorted((set(prev_bytes)|set(prev_quarantine)|held)-set(records)):
-        gone=mid in prev_bytes or mid in prev_quarantine
-        records[mid]=dict(describe_inputs({"nevobo_match_id":mid},data,overlay),match_id=mid,state="invalid",
-                          reasons=["export_removed"] if gone else [],decision_applied=None)
-        if gone: rejected.append({"path":mid,"reason":"export_removed"})
-    for mid in held:
-        rec=records[mid]
-        rec.pop("result",None)
-        if rec["state"]=="verified": rec["state"]="invalid"
-        rec["reasons"]=sorted(set(rec["reasons"])|{"quarantine_unreadable"})
-        rec["decision_applied"]=None
-        rejected.append({"path":mid,"reason":"quarantine_unreadable"})
     valid=[r["result"] for r in records.values() if r["state"]=="verified"]
     valid.sort(key=lambda m:(m["match_date"],m["match_id"]))
     expected_matches,bad_rows=official_rows(data)
     ids={m["match_id"] for m in valid}
     expected_matches.sort(key=lambda m:(m["date"],m["match_id"]))
     eligible_ids={m["match_id"] for m in valid if m["analytical_eligibility"]["season_rate_aggregation"]}
-    # Quarantine: keep last-known-good, never replace it with unverified output.
-    quarantined={}
-    for mid,rec in sorted(records.items()):
-        if rec["state"]=="verified" or mid in blocked: continue
-        if mid in prev_bytes:
-            raw=prev_bytes[mid]; lkg=json.loads(raw.decode("utf-8")); lkg_sha=hashlib.sha256(raw).hexdigest()
-        elif mid in prev_quarantine:
-            lkg=prev_quarantine[mid]["last_known_good"]; lkg_sha=prev_quarantine[mid]["last_known_good_sha256"]
-        else:
-            continue
-        quarantined[mid]=rec["reasons"]
-        current={k:rec[k] for k in ("current_official_set_scores","official_record_sha256","overlay_sha256","overlay_set_scores_normalized","overlay_notes","input_flags")}
-        if rec.get("detail"): current["detail"]=rec["detail"]
-        write(qdest/(mid+".json"),{"state":rec["state"],"reasons":rec["reasons"],"current_inputs":current,
-                                    "last_known_good":lkg,"last_known_good_sha256":lkg_sha})
     blocking=set()
     for mid,rec in records.items():
-        if mid in held: blocking.add(f"{mid}:quarantine_unreadable")
-        if rec["state"]=="verified": continue
-        if rec["state"]=="pending_review" or mid in quarantined or mid in blocked:
+        if rec["state"]!="verified":
             blocking.update(f"{mid}:{c}" for c in rec["reasons"])
     feed_ok=isinstance(data,dict) and isinstance(data.get("results"),list)
     if not feed_ok: blocking.add("feed_unreadable")
@@ -719,29 +668,22 @@ def build(root, out, data, overlay, *, bind_match=None):
     clean=[{k:v for k,v in sorted(r.items()) if k!="result"} for _,r in sorted(records.items())]
     notes=[f"official_rows_malformed: {bad_rows}"] if bad_rows else []
     write(out/"reconciliation.json",{"schema_version":VERSION,"status":status,"blocking":blocking,"warnings":notes,"matches":clean})
-    quarantine_fields={"quarantined_match_ids":sorted(quarantined),"quarantined_reasons":{k:quarantined[k] for k in sorted(quarantined)}}
     coverage={"schema_version":VERSION,"reviewed_matches":len(valid),"official_matches":len(expected_matches),
               "rate_eligible_matches":len(eligible_ids),
               "matches":[dict(m,has_video_analytics=m["match_id"] in ids,
                               season_rate_eligible=m["match_id"] in eligible_ids) for m in expected_matches],"rejected":rejected}
-    coverage.update(quarantine_fields)
     write(out/"coverage.json",coverage)
     index=[{k:m[k] for k in ("match_id","season","match_date","available_at","opponent","logged_rallies","expected_rallies","coverage","classified_outcomes","technical_review","phase_classified","score_timestamp_coverage","sideout","breakpoint","analytical_eligibility","rate_scope","warnings")} for m in valid]
     current={"schema_version":VERSION,"reviewed_matches":len(valid),
           "coverage":rate(sum(m["logged_rallies"] for m in valid),sum(m["expected_rallies"] for m in valid)),
           "rate_eligible_matches":len(eligible_ids),
           "matches":index,"season_metrics":{season:season_summary([m for m in valid if m["season"]==season]) for season in sorted({m["season"] for m in valid})}}
-    current.update(quarantine_fields)
     write(out/"current.json",current)
     for m in valid:
         write(dest/(m["match_id"]+".json"),m)
-        qfile=qdest/(m["match_id"]+".json")
-        if qfile.exists() and m["match_id"] not in blocked: qfile.unlink()
-    # Superseded current files are removed only once their bytes are held in a readable quarantine file.
     if dest.exists():
         for p in dest.glob("*.json"):
-            if p.stem not in ids and p.stem not in blocked:
-                require(p.stem in quarantined or p.stem not in prev_bytes,"Refusing to drop unquarantined output")
+            if p.stem not in ids:
                 p.unlink()
     opponents={}
     for m in valid:
@@ -752,7 +694,7 @@ def build(root, out, data, overlay, *, bind_match=None):
     print("VIDEO_ANALYTICS_CHECK",json.dumps({"accepted":len(valid),"rejected":len(rejected)},sort_keys=True))
     counts=Counter(r["state"] for r in records.values())
     print("RECONCILIATION_CHECK",json.dumps({"status":status,"verified":counts["verified"],"pending_review":counts["pending_review"],
-          "invalid":counts["invalid"],"quarantined":len(quarantined),"blocking":blocking},sort_keys=True))
+          "invalid":counts["invalid"],"blocking":blocking},sort_keys=True))
     return {"status":status,"blocking":blocking,"feed_ok":feed_ok,"player_product_ok":player_product_ok}
 
 def main():

@@ -10,7 +10,7 @@ score-flow facts only. Incomplete video sets may also carry a separate, source-l
     python3 scripts/score_flow_insights.py data/analytics/video/matches/2017479.json
     python3 scripts/score_flow_insights.py data/analytics/video/matches/*.json --cutoff 2026-12-01T00:00:00+01:00
 
-`--cutoff` drops matches not yet known (match date or availability after it); restricted matches stay because score flow is still valid for them. Matches held by reconciliation or quarantine are dropped (`--dir` points at the analytics directory when the files are not under its `matches/`).
+`--cutoff` drops matches not yet known (match date or availability after it); restricted matches stay because score flow is still valid for them. Matches held by reconciliation are dropped (`--dir` points at the analytics directory when the files are not under its `matches/`).
 """
 import argparse
 import hashlib
