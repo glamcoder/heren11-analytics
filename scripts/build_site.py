@@ -97,7 +97,7 @@ def nevobo_points(hs11_sets, opp_sets):
 
 
 def standings_neighborhood(metrics, next_opp=None):
-    """Return a 3-row standings slice centered on TEAM, or [] when unavailable."""
+    """Return a compact standings slice centered on TEAM (and including next_opp if nearby), or []."""
     rows = []
     official = metrics.get("official_standings")
     if isinstance(official, list) and official:
@@ -129,7 +129,12 @@ def standings_neighborhood(metrics, next_opp=None):
     if ours_idx is None:
         return []
     start = max(0, min(ours_idx - 1, len(rows) - 3))
-    sliced = rows[start:start + 3]
+    end = min(len(rows), start + 3)
+    if next_opp:
+        next_idx = next((i for i, r in enumerate(rows) if r["team"] == next_opp), None)
+        if next_idx is not None and next_idx == start - 1:
+            start = next_idx
+    sliced = rows[start:end]
     for r in sliced:
         r["is_ours"] = r["team"] == TEAM
         r["is_next"] = bool(next_opp and r["team"] == next_opp)
@@ -319,6 +324,84 @@ def _with_version(href, versions, name):
     return f"{href}?v={ver}" if ver else href
 
 
+_THEME_HEAD_SCRIPT = (
+    "<script>(()=>{const D=document,R=D.documentElement,K='hs11-theme',ok=v=>v==='light'||v==='dark';"
+    "let s=null;try{s=localStorage.getItem(K)}catch(e){}"
+    "const sys=()=>window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';"
+    "const apply=t=>{R.dataset.theme=t;for(const b of D.querySelectorAll('[data-toggle-theme]'))b.setAttribute('aria-pressed',String(t==='dark'));};"
+    "apply(ok(s)?s:sys());"
+    "D.addEventListener('DOMContentLoaded',()=>{apply(R.dataset.theme||'light');"
+    "for(const b of D.querySelectorAll('[data-toggle-theme]'))b.addEventListener('click',()=>{"
+    "const n=R.dataset.theme==='dark'?'light':'dark';apply(n);try{localStorage.setItem(K,n)}catch(e){};});});})();</script>"
+)
+
+_SUN_MOON_SVG = (
+    '<svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+    '</svg>'
+    '<svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+    '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    '</svg>'
+)
+
+
+def app_header(mode, active_tab="home", prefix="", weekly_item=None, match_item=None):
+    """Unified sticky top bar shared across homepage, weekly reports, and match reviews."""
+    e = html.escape
+
+    def label(en_txt, ru_txt):
+        if mode == "bilingual":
+            return f'<span lang="en" data-lang="en">{e(en_txt)}</span><span lang="ru" data-lang="ru">{e(ru_txt)}</span>'
+        return e(en_txt)
+
+    home_href = f"{prefix}index.html"
+    weekly_href = f"{prefix}reports/{weekly_item['season']}/{weekly_item['week']}/report.html" if weekly_item else f"{home_href}#weekly-reports"
+    wk_short = weekly_item["week"].split("-W")[1] if weekly_item else ""
+    weekly_en = f"Weekly W{wk_short}" if wk_short else "Weekly reports"
+    weekly_ru = f"Неделя {wk_short}" if wk_short else "Недели"
+
+    match_href = f"{prefix}matches/{match_item['season']}/{match_item['match_id']}/report.html" if match_item else f"{home_href}#match-reviews"
+    mid = match_item["match_id"] if match_item else ""
+    match_en = f"Match {mid}" if mid else "Match reviews"
+    match_ru = f"Матч {mid}" if mid else "Матчи"
+
+    tabs = [
+        ("home", home_href, "Overview & Archive", "Обзор и архив"),
+        ("weekly", weekly_href, weekly_en, weekly_ru),
+        ("match", match_href, match_en, match_ru),
+    ]
+    tabs_html = "".join(
+        f'<a href="{e(href)}" class="hs11-tab"{" aria-current=\"page\"" if key == active_tab else ""}>{label(en_t, ru_t)}</a>'
+        for key, href, en_t, ru_t in tabs
+    )
+    brand_title = label("Championship Intelligence", "Аналитика чемпионата")
+    lang_btns = (
+        '<div class="hs11-lang-toggle" role="group" aria-label="Language">'
+        '<button type="button" data-set-lang="en" lang="en" aria-pressed="true">EN</button>'
+        '<button type="button" data-set-lang="ru" lang="ru" aria-pressed="false">RU</button>'
+        '</div>'
+    ) if mode == "bilingual" else ""
+
+    nav_aria = "Primary navigation / Навигация" if mode == "bilingual" else "Primary navigation"
+    nav_tag = (
+        f'<nav class="hs11-tabs" aria-label="{nav_aria}">{tabs_html}</nav>'
+        if mode == "bilingual"
+        else f'<nav class="hs11-tabs" lang="en" aria-label="{nav_aria}">{tabs_html}</nav>'
+    )
+    return (
+        '<header class="hs11-app-header noprint"><div class="hs11-header-inner">'
+        f'<a class="hs11-brand" href="{e(home_href)}"><span class="hs11-mark">S11</span>'
+        '<span class="hs11-brand-text"><span class="hs11-brand-sub">Spaarnestad HS11 · Regio West</span>'
+        f'<span class="hs11-brand-title">{brand_title}</span></span></a>'
+        f'{nav_tag}'
+        '<div class="hs11-actions">'
+        f'<button type="button" class="hs11-theme-btn" data-toggle-theme aria-label="Toggle light/dark theme" title="Light / Dark">{_SUN_MOON_SVG}</button>'
+        f'{lang_btns}'
+        '</div>'
+        '</div></header>'
+    )
+
+
 def web_edition(source, dest, nav, versions=None):
     # Archive bytes are verified before this presentation-only transformation. nav is a string or a callable(mode).
     raw = source.read_text(encoding="utf-8")
@@ -326,13 +409,13 @@ def web_edition(source, dest, nav, versions=None):
         nav = nav(report_language(raw))
     viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">'
     if native_layout(raw):
-        # Responsive-native reports keep their own layout; only the site navigation is styled.
+        # Responsive-native reports keep their own layout; only the site navigation and theme are styled.
         nav_href = _with_version("../../../report-nav.css", versions, "report-nav.css")
-        extra = f'<link rel="stylesheet" href="{nav_href}" media="screen">'
+        extra = f'{_THEME_HEAD_SCRIPT}<link rel="stylesheet" href="{nav_href}" media="screen">'
     else:
         scr_css = _with_version("../../../report-screen.css", versions, "report-screen.css")
         scr_js = _with_version("../../../report-screen.js", versions, "report-screen.js")
-        extra = f'<link rel="stylesheet" href="{scr_css}" media="screen"><script src="{scr_js}" defer></script>'
+        extra = f'{_THEME_HEAD_SCRIPT}<link rel="stylesheet" href="{scr_css}" media="screen"><script src="{scr_js}" defer></script>'
     if not re.search(r'<meta\b[^>]*name=["\']viewport["\']', raw, re.I):
         extra = viewport + extra
     if re.search(r'</head\s*>', raw, re.I):
@@ -419,23 +502,35 @@ def build(root, output, assets, match_root=Path("match-reviews")):
         a, b = r["score"]
         return f'HS11 {e(str(a))}–{e(str(b))} {e(r["opponent"])}' if r["home"] else f'{e(r["opponent"])} {e(str(b))}–{e(str(a))} HS11'
 
+    latest_weekly = reports[0] if reports else None
+    latest_match = reviews[0] if reviews else None
+
     for r in reports:
         dest = output / link(r)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        related = [m for m in reviews if m["season"] == r["season"] and m["date"] < r["monday"] and m["date"] >= r["monday"] - dt.timedelta(days=7)]
-        rel = [(f'../../../matches/{m["season"]}/{m["match_id"]}/report.html', m["opponent"]) for m in related]
-        web_edition(r["folder"] / "report.html", dest, lambda mode: report_nav(mode, rel), versions=versions)
+        web_edition(
+            r["folder"] / "report.html",
+            dest,
+            lambda mode: app_header(mode, active_tab="weekly", prefix="../../../", weekly_item=latest_weekly, match_item=latest_match),
+            versions=versions,
+        )
 
     for r in reviews:
         dest = output / match_link(r)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        web_edition(r["folder"] / "report.html", dest, report_nav, versions=versions)
+        web_edition(
+            r["folder"] / "report.html",
+            dest,
+            lambda mode: app_header(mode, active_tab="match", prefix="../../../", weekly_item=latest_weekly, match_item=latest_match),
+            versions=versions,
+        )
 
-    # 2-column Bento Hero on top (Latest Weekly Intelligence + Latest Match Review)
+    # 2-column Bento Hero matching hs11-redesign-preview.html
     hero_cards = []
     if reports:
         r = reports[0]
         ed_en, ed_ru = edition(r)
+        wk_num = e(r["week"].split("-W")[1])
         pos_str = e(str(r["position"]))
         pts_str = e(str(r["points"]))
         ppm_html = f'{r["ppm"]:.2f}' if isinstance(r["ppm"], (int, float)) else e(str(r["ppm"]))
@@ -452,9 +547,9 @@ def build(root, output, assets, match_root=Path("match-reviews")):
             pts_badge = f'<em class="delta-up">+{pts_delta}</em>'
         kpis_html = (
             f'<div class="metrics">'
-            f'<div class="metric-tile"><span>{_bi("Position", "Место")}</span><strong>{pos_str}{total_html} {pos_badge}</strong></div>'
-            f'<div class="metric-tile"><span>{_bi("Points", "Очки")}</span><strong>{pts_str} {pts_badge}</strong></div>'
-            f'<div class="metric-tile"><span>{_bi("Pts / match", "О/И")}</span><strong>{ppm_html}</strong></div>'
+            f'<div class="metric-tile"><span>{_bi("Position", "Место")}</span><strong><span>{pos_str}{total_html}</span>{pos_badge}</strong></div>'
+            f'<div class="metric-tile"><span>{_bi("Points", "Очки")}</span><strong><span>{pts_str}</span>{pts_badge}</strong></div>'
+            f'<div class="metric-tile"><span>{_bi("Pts / match", "Очки / матч")}</span><strong><span>{ppm_html}</span></strong></div>'
             f'</div>'
         )
         neigh_html = ""
@@ -463,12 +558,12 @@ def build(root, output, assets, match_root=Path("match-reviews")):
             for row in r["neighborhood"]:
                 r_cls = "ours" if row["is_ours"] else ("next-opp" if row["is_next"] else "")
                 tag = f' <span class="mini-tag">{_bi("Next", "След.")}</span>' if row["is_next"] else ""
+                ours_tag = ' <span class="trend-up">▲1</span>' if row["is_ours"] and isinstance(pos_delta, int) and pos_delta > 0 else ""
                 rows_html.append(
                     f'<tr class="{r_cls}">'
-                    f'<td class="num">{e(str(row["pos"]))}</td>'
-                    f'<td>{e(row["team"])}{tag}</td>'
-                    f'<td class="num">{e(str(row["played"]))}</td>'
-                    f'<td class="num"><strong>{e(str(row["points"]))}</strong></td>'
+                    f'<td class="num pos">{e(str(row["pos"]))}</td>'
+                    f'<td>{e(row["team"])}{tag}{ours_tag}</td>'
+                    f'<td class="num">{e(str(row["played"]))} · <strong>{e(str(row["points"]))}</strong></td>'
                     f'</tr>'
                 )
             neigh_html = (
@@ -486,22 +581,19 @@ def build(root, output, assets, match_root=Path("match-reviews")):
             diff_html = f'<span class="diff-pill">{_bi("Index", "Индекс")} {nf["difficulty"]:.2f}/10</span>' if isinstance(nf.get("difficulty"), (int, float)) else ""
             next_html = (
                 f'<div class="next-strip">'
-                f'<div><span class="next-kicker">{_bi("NEXT MATCH", "СЛЕДУЮЩИЙ МАТЧ")}</span>'
+                f'<div><span class="next-kicker">{_bi("Next Match", "Следующий матч")}</span>'
                 f'<strong>{_bi(dt_en, dt_ru)} · vs {e(nf["opponent"])} ({_bi(loc_en, loc_ru)})</strong></div>'
                 f'{diff_html}'
                 f'</div>'
             )
-        wk_num = e(r["week"].split("-W")[1])
-        lede_html = f'<p class="hero-lede">{_bi(e(r["lede_en"]), e(r["lede_ru"]))}</p>' if r.get("lede_en") else ""
         hero_cards.append(
             f'<article class="hero-card hero-weekly">'
             f'<div class="hero-body">'
-            f'<div class="hero-top"><p class="eyebrow">LATEST INTELLIGENCE · {e(r["week"])} · {_bi(e(ed_en), e(ed_ru))}</p>'
+            f'<div class="hero-top"><p class="eyebrow">LATEST INTELLIGENCE · W{wk_num} · {_bi(e(ed_en), e(ed_ru))}</p>'
             f'<span class="hero-date">{e(date_range(r))}</span></div>'
-            f'<h2>{_bi(f"Week {wk_num} overview", f"Неделя {wk_num} · обзор")}</h2>'
-            f'{kpis_html}{neigh_html}{next_html}{lede_html}'
+            f'{kpis_html}{neigh_html}{next_html}'
             f'</div>'
-            f'<a class="read" href="{link(r)}">{_bi("Read latest report &rarr;", "Открыть отчёт недели &rarr;")}</a>'
+            f'<a class="read primary-cta" href="{link(r)}">{_bi(f"Open Week {wk_num} Report &rarr;", f"Открыть отчёт недели {wk_num} &rarr;")}</a>'
             f'</article>'
         )
     else:
@@ -515,24 +607,30 @@ def build(root, output, assets, match_root=Path("match-reviews")):
         pts_tag = f" (+{r['points_earned']} pts)" if r["points_earned"] is not None else ""
         res_cls = "badge-win" if is_win else "badge-loss"
         res_badge = f'<span class="status-pill {res_cls}">{_bi(venue_en, venue_ru)} · {r["score"][0]}–{r["score"][1]}{e(pts_tag)}</span>'
+        a_s, b_s = r["score"]
+        score_accent = f'<span class="score-accent">{a_s}–{b_s}</span>' if r["home"] else f'<span class="score-accent">{b_s}–{a_s}</span>'
+        title_html = f'HS11 {score_accent} {e(r["opponent"])}' if r["home"] else f'{e(r["opponent"])} {score_accent} Spaarnestad HS 11'
         set_pills_html = _format_set_pills(r.get("set_scores"), large=True)
         rally_html = ""
         if r.get("rally_for") is not None and r.get("rally_against") is not None:
             diff = r["rally_for"] - r["rally_against"]
             sign = "+" if diff > 0 else ""
-            rally_html = f'<p class="rally-line">{_bi("Rally points:", "Очки в розыгрышах:")} <strong>{r["rally_for"]}–{r["rally_against"]} ({sign}{diff})</strong></p>'
+            rally_html = f'<div class="rally-meta"><span>{_bi("Rally points:", "Очки в розыгрышах:")} <strong>{r["rally_for"]}–{r["rally_against"]} ({sign}{diff})</strong></span></div>'
         lede_html = f'<p class="hero-lede">{_bi(e(r["lede_en"]), e(r["lede_ru"]))}</p>' if r.get("lede_en") else ""
+        takeaway_box = f'<div class="takeaway-box">{rally_html}{lede_html}</div>' if (rally_html or lede_html) else ""
         ev_en = "Restricted evidence" if r["restricted"] else "Observed performance"
         ev_ru = "Ограниченная выборка" if r["restricted"] else "Полное покрытие"
+        ed_m_en, ed_m_ru = edition(r)
         hero_cards.append(
             f'<article class="hero-card hero-match latest-match">'
             f'<div class="hero-body">'
             f'<div class="hero-top"><p class="eyebrow">LATEST MATCH REVIEW · {r["date"]:%d %b %Y}</p>{res_badge}</div>'
-            f'<h2>{fixture(r)}</h2>'
-            f'{set_pills_html}{rally_html}{lede_html}'
-            f'<p class="evid-note">{e(str(r["logged"]))}/{e(str(r["expected"]))} validated rallies · {_bi(ev_en, ev_ru)}</p>'
+            f'<div><h2>{title_html}</h2>{set_pills_html}</div>'
+            f'{takeaway_box}'
+            f'<div class="evid-row"><span>{_bi("Film coverage:", "Видеопокрытие:")} {e(str(r["logged"]))}/{e(str(r["expected"]))} · {_bi(ev_en, ev_ru)}</span>'
+            f'<span>{_bi(e(ed_m_en), e(ed_m_ru))}</span></div>'
             f'</div>'
-            f'<a class="read" href="{match_link(r)}">{_bi("Read match analysis &rarr;", "Открыть разбор матча &rarr;")}</a>'
+            f'<a class="read secondary-cta" href="{match_link(r)}">{_bi("Read match analysis &rarr;", "Открыть разбор матча &rarr;")}</a>'
             f'</article>'
         )
 
@@ -613,21 +711,7 @@ def build(root, output, assets, match_root=Path("match-reviews")):
         '</section>'
     )
 
-    top_header = (
-        '<header class="site-header"><div class="site-header-inner">'
-        '<div class="brand"><div class="mark">S11</div><div><p class="eyebrow">SPAARNESTAD HS11 · REGIO WEST</p>'
-        f'<h1>{_bi("Championship intelligence", "Аналитика чемпионата")}</h1></div></div>'
-        '<nav class="jump" aria-label="Archive sections">'
-        f'<a href="#top">{_bi("Latest", "Сводка")}</a>'
-        f'<a href="#match-reviews">{_bi("Match reviews", "Матчи")}</a>'
-        f'<a href="#weekly-reports">{_bi("Weekly reports", "Недели")}</a>'
-        '</nav>'
-        '<div class="i18n-toggle" role="group" aria-label="Language">'
-        '<button type="button" data-set-lang="en" lang="en" aria-pressed="true">EN</button>'
-        '<button type="button" data-set-lang="ru" lang="ru" aria-pressed="false">RU</button>'
-        '</div>'
-        '</div></header>'
-    )
+    top_header = app_header("bilingual", active_tab="home", prefix="", weekly_item=latest_weekly, match_item=latest_match)
 
     style_href = _with_version("style.css", versions, "style.css")
     archive_src = _with_version("archive.js", versions, "archive.js")
@@ -637,7 +721,7 @@ def build(root, output, assets, match_root=Path("match-reviews")):
         '<meta name="robots" content="noindex,nofollow">'
         '<meta name="hs11-i18n" content="en ru">'
         '<title>HS11 Championship Intelligence</title>'
-        f'{_HEAD_I18N_SCRIPT}'
+        f'{_HEAD_I18N_SCRIPT}{_THEME_HEAD_SCRIPT}'
         f'<link rel="stylesheet" href="{style_href}">'
         f'<script src="{archive_src}" defer></script></head>'
         f'<body>{top_header}<main>{bento_hero}{archive_shell}'

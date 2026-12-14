@@ -109,7 +109,9 @@ class MatchArchiveTests(unittest.TestCase):
         output=self.root/"out-bi"
         build(self.root/"weekly",output,self.assets,self.reviews)
         page=(output/"matches"/"2026-27"/"123"/"report.html").read_text()
-        self.assertIn('data-lang="ru">← Архив',page)
+        self.assertIn('data-lang="ru">Обзор и архив',page)
+        self.assertIn('data-toggle-theme',page)
+        self.assertIn('class="hs11-tab" aria-current="page"',page)
         self.assertEqual((self.folder/"report.html").read_text(),original)
         self.assertEqual(collect_matches(self.reviews)[0]["match_id"],"123")
         self.assertIn('<html lang="en">',(output/"index.html").read_text())
@@ -152,7 +154,8 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertIn('5.78/10',page)
         self.assertIn('S2 25–18',page)
         self.assertIn('80–93 (-13)',page)
-        self.assertIn('Weekly RU',page)
+        self.assertIn('Неделя 51',page)
+        self.assertIn('data-toggle-theme',page)
         self.assertIn('Match RU',page)
     def test_asset_cache_busting_query_hashes(self):
         import re
