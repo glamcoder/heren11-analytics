@@ -1,8 +1,98 @@
-/* Navigation only, for reports with their own responsive layout (meta hs11-layout=responsive). */
-@media screen{
-.hs11-web-nav{display:flex;flex-wrap:wrap;gap:8px;max-width:1040px;margin:0 auto;padding:10px clamp(14px,3.2vw,34px) 0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;align-items:center}
-.hs11-web-nav>span{color:#56677c;font-weight:650}
-.hs11-web-nav a{display:inline-flex;align-items:center;min-height:44px;background:#fff;border:1px solid #dfe6ee;color:#17304d;border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:650}
-.hs11-web-nav a:focus-visible{outline:3px solid #2f6fb5;outline-offset:3px}
+/* Compact unified top utility bar for reports with native responsive layout. */
+@media screen {
+  .hs11-top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 246, 238, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #dfe6ee;
+  }
+
+  .hs11-web-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 8px clamp(14px, 3.2vw, 34px);
+    font: 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+    align-items: center;
+  }
+
+  .hs11-web-nav + .hs11-web-nav {
+    padding-top: 0;
+  }
+
+  .hs11-web-nav > span {
+    color: #56677c;
+    font-weight: 650;
+  }
+
+  .hs11-web-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    background: #fff;
+    border: 1px solid #dfe6ee;
+    color: #17304d;
+    border-radius: 999px;
+    padding: 6px 13px;
+    text-decoration: none;
+    font-weight: 650;
+  }
+
+  .hs11-web-nav a:hover {
+    border-color: #2a64a8;
+  }
+
+  .hs11-web-nav a:focus-visible {
+    outline: 3px solid #2f6fb5;
+    outline-offset: 2px;
+  }
+
+  /* Hide redundant hardcoded archive link inside report body when site bar is present */
+  main.wrap > p:has(> a[href="https://h11.glamcoder.org/"]),
+  main.wrap > p:has(> span > a[href="https://h11.glamcoder.org/"]) {
+    display: none;
+  }
+
+  /* Keep the page's own sticky EN/RU switcher cleanly below the sticky site bar */
+  .i18n-bar {
+    top: 58px !important;
+    z-index: 15 !important;
+    padding-top: 4px;
+  }
+
+  .i18n-toggle {
+    box-shadow: 0 2px 8px rgba(23, 48, 77, 0.08);
+  }
+
+  @media (max-width: 640px) {
+    .hs11-web-nav:first-child {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 14px;
+    }
+
+    .hs11-web-nav:first-child a {
+      justify-content: center;
+      text-align: center;
+      padding: 4px 6px;
+      font-size: 13px;
+      min-height: 40px;
+    }
+
+    .i18n-bar {
+      top: 56px !important;
+    }
+  }
 }
-@media print{.hs11-web-nav{display:none!important}}
+
+@media print {
+  .hs11-top-bar,
+  .hs11-web-nav {
+    display: none !important;
+  }
+}

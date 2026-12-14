@@ -21,4 +21,4 @@ For each upcoming HS11 fixture in the Monday–Sunday window (weekly runs inheri
 8. **Competition-point scenario table:** Official points system (`4–0` = 5/0, `3–1` = 4/1, `3–2` = 3/2) showing both teams' resulting totals.
 9. **Five-line courtside card** highlighting the top three priorities surfaced in `Overview`.
 
-Follow `docs/report-guide.md` for bilingual layout, charts, responsive phone tables, and web-only delivery (no PDFs).
+Follow `docs/report-guide.md` for bilingual layout, two-layer progressive disclosure (summary visual + courtside card open on top, heavy reference/scenario tables inside `<details>`), responsive phone tables (`.tscroll.fit` for compact 2–4 column tables), and web-only delivery (no PDFs).

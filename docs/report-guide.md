@@ -19,21 +19,25 @@ Authoritative specification for weekly championship intelligence, pre-game brief
   - `Scoring run` / `Серия выигранных очков`
   - `Setter` / `Связующий`, `Opposite` / `Диагональный`, `Outside hitter` / `Доигровщик`, `Middle blocker` / `Центральный блокирующий`, `Libero` / `Либеро`.
 
-## 2. Visual & Layout Standard
+## 2. Visual, Chrome & Two-Layer Progressive-Disclosure Standard
 
-- **Self-contained web-only HTML:** Inline CSS, SVG, and optional JS only — no external fetches, no PDF generation, no paper pagination. Include `<meta name="viewport" content="width=device-width, initial-scale=1">` and `<meta name="hs11-layout" content="responsive">`.
+- **Self-contained web-only HTML:** Inline CSS, SVG, and optional JS only — no external fetches, no PDF generation, no paper pagination. Include `<meta name="viewport" content="width=device-width, initial-scale=1">` and `<meta name="hs11-layout" content="responsive">`. Do **not** hardcode a duplicate `HS11 archive` link at the top of `<main>` — `scripts/build_site.py` injects the compact sticky `.hs11-top-bar`.
+- **Two-layer information hierarchy:** Every report must serve both a 30-second casual reader on top and a deep researcher below:
+  1. Keep the top summary strip clean: lead with the outcome, deltas, standings snapshot, and 3 concrete priorities — never put pipeline timestamps, freshness windows, or audit hashes above the fold or between `Overview` and key takeaways.
+  2. Collapse secondary deep-dive tables, per-set detailed SVG charts, raw scorecard/rally tables, and edition provenance inside native `<details>` / `<summary>` drawers (no heading tags inside `<summary>`; style `.chevron` cleanly with `prefers-reduced-motion` respected).
+  3. Apply `.tscroll.fit` on narrow 2–4 column tables so phones never force horizontal table scrolling unnecessarily.
 - **Colour system:** Page `#faf6ee`, ink `#17283d`, navy `#17304d`, HS11 blue `#2a64a8`, opponent amber `#c8692c`, status green `#187653` / red `#b43e48`, ordinal phase ramp in blues (unknown = grey). Minimum 12 px rendered text (17 px body), at least 44 px touch targets for primary controls, and no horizontal document overflow at desktop or 360 / 390 / 402 / 430 CSS px.
-- **Weekly report destinations (5):**
-  1. `Overview` (official position, next fixture with time/venue, heuristic challenge label, 3 courtside priorities, link to latest match review)
-  2. `Next match` (complete pre-game briefing — never just a link)
-  3. `League` (compact Nevobo standings + normalized PPM rank, mid-table race, chronological result cards)
+- **Weekly report destination order (5):**
+  1. `Overview` (Hero + 4 KPIs with week-over-week deltas + 2-card *Past Week Recap* / *Next Match Focus* strip with venue, time, 3 courtside priorities, and link to latest match review; omit operational retrieval timestamps here)
+  2. `League` (placed ahead of the deep playbook: compact Nevobo standings + normalized PPM rank, mid-table race, and last week's completed results)
+  3. `Next match` (complete pre-game briefing — set-comparison visual + *Why difficult / Why winnable* + 5-line courtside card visible on top; heavy comparison matrices, 6-phase plan, captain triggers, and point scenario tables inside `<details>` drawers)
   4. `Team performance` (zero-centred official rally-differential chart, cutoff-eligible pooled recording summary, match evidence cards)
-  5. `Opponents` (all 9 opponents with current/previous challenge score, rationale, confidence, upcoming fixture)
-- **Match review destinations (4):**
-  1. `Overview` (official result strip, eligible side-out duel, decisive sequences, 3 priorities)
-  2. `Players` (addressable `#player-<number>` cards for all documented HS11 participants from `player-analysis/<id>.json`, exact counts/denominators, film references, limitations; opponent scouting stays team/role-level)
-  3. `Coaching` (priorities, phase action plan, decision triggers, baseline-to-target objectives, drills)
-  4. `Analysis` (common-scale score-flow overview, detailed set SVGs with gaps hatched/unbridged + rally scrubber + static table, rate/phase bars, rotation comparisons, provenance)
+  5. `Opponents` (spotlight next opponent and direct mid-table rivals on top; collapse remaining league opponents into `<details>`) + footer `<details>` for data freshness, cutoffs, and verification logs.
+- **Match review destination order (4):**
+  1. `Overview` (Hero with official score, `.hero .sets` set-score pills highlighting HS11 wins, 1-sentence takeaway, and a muted revision/coverage pill linking to the footer drawer; Match-Story KPIs such as table points, rally balance, rematch swing, and key leads + 2×2 key moments + single-line evidence caveat)
+  2. `Coaching` (placed directly after `Overview`: 3 priorities, phase action plan, decision triggers, baseline-to-target objectives, drills)
+  3. `Players` (scannable summary table + `.player-nav` chips + addressable `#player-<number>` cards/drawers for all documented HS11 participants from `player-analysis/<id>.json`, exact counts/denominators, film references, limitations; opponent scouting stays team/role-level)
+  4. `Analysis` (common-scale multi-set score-flow overview SVG visible on top; detailed per-set SVGs with unbridged gaps hatched + rally scrubber, static tables, grouped rotation bars, and edition history/audit methodology collapsed inside `<details>` drawers)
 - **Scorecard fallback (`#78`):** When a set has incomplete verified video and a `scorecard` object in the authoring bundle, plot the full board trace with explicit source labels, corrections, board endpoint, chronological reference, and official Nevobo score separately; never relabel board events as video rallies.
 
 ## 3. Analytical Depth & Evidence Rules
