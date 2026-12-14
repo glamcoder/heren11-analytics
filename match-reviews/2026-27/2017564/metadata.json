@@ -8,19 +8,24 @@
   },
   "publication_scope": "team_and_hs11_players",
   "player_analysis_sha256": "25c39a8f04dabf47fa4fecb8c025bf08f8ec9417930f9492be09c32b54026e6e",
-  "generated_at": "2026-12-13T07:35:19Z",
+  "generated_at": "2026-12-14T12:06:00Z",
   "edition": "revised",
-  "evidence_cutoff": "2026-12-13T08:35:19+01:00",
+  "evidence_cutoff": "2026-12-14T09:50:35.298986+00:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "bc24c5cc22612a73c3a2d5e8af9c84621e614526",
-  "previous_report_revision": "291e69bb4d60252a9b7f42cf134b572b135b46bc",
-  "editorial_reason": "Owner-requested independent ChatGPT re-authoring using the accepted independent data product and December 4 historical comparison; clarify score endpoints and coverage, preserve charts and exact evidence.",
+  "authoring_skill_revision": "852175193d1b0167623ad410e68a21951ef50fc5",
+  "previous_report_revision": "40d3803032ecbcf7d8f29df2437f15bb80d2118c",
+  "editorial_reason": "Owner-authorized PR #79 scorecard fallback; add full set 3/4 board traces, correction/endpoint labels and recovery analysis. Preserve frozen match metrics, video and player/rotation evidence.",
+  "scorecard_provenance": {
+    "bundle_revision": "852175193d1b0167623ad410e68a21951ef50fc5",
+    "bundle_path": "data/authoring/2026-27/2026-W51.json",
+    "overlay_sha256": "7da245f0b5318524a7b47decb8039870cb9a7e7ee7ca81b00366a727e07f5998"
+  },
   "qa": {
-    "source_check": "Pinned team and player data checked; preserved existing score-flow SVGs, scrubber and navigation; independently re-authored bilingual narrative. Browser recheck not performed in this connector-only session."
+    "source_check": "Exact pinned bundle trace rendered with event axes and correction markers, existing video charts and player cards retained; browser QA unavailable."
   },
   "sha256": {
-    "report.html": "139ea7345de0bf8f1587f8be617bebe5bd6b292b6649b078634e92485a8159c5",
-    "report.md": "ccca4c59ff158619c00aa9842a0bc46efbbfaed7dca6fbe57a6f4337ae81e6b6",
+    "report.html": "dbb3e98ef69b34c7f234083f41ae182d84ea89de1a12c532318ce0b12e9e4683",
+    "report.md": "54e60518f63645a7074c5e6b7e260e98c67a52593fb0c0665dc1f2549c5e3544",
     "metrics.json": "507be1bfece2163e5bb1c67c3deda92e39f636f186a7e4226764f251d713c2a7"
   }
 }

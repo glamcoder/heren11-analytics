@@ -1,14 +1,8 @@
 _English version_
 
-[HS11 archive](https://h11.glamcoder.org/)
+_Revised edition · 14 December 2026 · complete scorecard histories for sets 3 and 4_
 
-# Croonenburg HS 2 3–2 Spaarnestad HS 11
-
-_Revised edition · Independent ChatGPT editorial review · 13 December 2026_
-
-Based on accepted structured evidence and historical league data, not a new viewing of the original video. Recording evidence is unchanged; this edition replaces the interpretation and uses the independent player/rotation data product. The earlier edition remains in Git history.
-
-Competitive improvement is real. Protect the next receiving point after a lost serve and convert narrow finishes.
+Evidence cutoff 2026-12-14T09:50:35.298986+00:00. Added the linked, hash-verified scorecard event histories and recovery analysis. Existing video evidence, player and rotation statistics, official results and eligibility remain unchanged. Prior editions are in Git history.
 
 ## Overview
 
@@ -47,7 +41,8 @@ Both 0–4 runs began with a lost HS11 service rally, then three Croonenburg poi
 
 ### S3 / S4 · +12 · The wins changed the match
 
-Officially HS11 won 25–18 and 25–20. Only the first ten rallies of each set are retained (6–4 and 5–5). The additional 68 points are unvalidated because of the board disagreement. These wins establish the comeback in the match result, not how it was achieved. A targeted follow-up should recover those sections before making claims about lineups or tactical adjustments.
+Official wins 25–18 and 25–20. The complete scorecard traces show recoveries from four-point deficits in both sets. Set 3 moved from 9–13 to 14–13 and later 19–17 to 23–17; a nonlocal correction prevents a reliable consecutive-point count. Set 4 records four consecutive entries from 12–16 to 16–16 and three from 22–21 to 25–21. These describe board movement, not verified video rallies. Board endpoints 25–19 and 25–21 differ by one from Nevobo; video coverage stays 10/43 and 10/45. The contrast with the lost leads in sets 1 and 5 suggests practicing both recovery and closure. No new technical or player attribution is supported.
+
 
 ### S5 · 10–4 · The first lost serve matters most
 
@@ -384,6 +379,122 @@ Not validated rallies (gap, not connected): 11–45.
 Not validated rallies (gap, not connected): none.
 - Reviewed final score: 13–15
 
+#### Set 3 · complete scorecard event history
+
+Board 25–19; chronological reference 25–18; video 10/43. 3 corrections. Event number, not rally number; orange markers show corrections.
+
+Exact run counts withheld because a correction cannot be resolved locally. Displayed checkpoints and lead/deficit remain usable.
+
+| Event | Elapsed ms | Type | Score |
+| --- | --- | --- | --- |
+| 1 | 105821 | Point entry | 1–0 |
+| 2 | 125769 | Point entry | 1–1 |
+| 3 | 166758 | Point entry | 1–2 |
+| 4 | 184854 | Point entry | 2–2 |
+| 5 | 212522 | Point entry | 3–2 |
+| 6 | 240499 | Point entry | 3–3 |
+| 7 | 254923 | Point entry | 4–3 |
+| 8 | 282492 | Point entry | 4–4 |
+| 9 | 331579 | Point entry | 5–4 |
+| 10 | 334363 | Point entry | 5–5 |
+| 11 | 341122 | Correction | 5–4 |
+| 12 | 392303 | Point entry | 6–4 |
+| 13 | 406595 | Point entry | 6–5 |
+| 14 | 426645 | Point entry | 6–6 |
+| 15 | 444062 | Point entry | 6–7 |
+| 16 | 474952 | Point entry | 7–7 |
+| 17 | 492698 | Point entry | 8–7 |
+| 18 | 504095 | Point entry | 8–8 |
+| 19 | 522653 | Point entry | 8–9 |
+| 20 | 544433 | Point entry | 8–10 |
+| 21 | 552259 | Point entry | 8–11 |
+| 22 | 641005 | Point entry | 9–11 |
+| 23 | 656947 | Point entry | 9–12 |
+| 24 | 676249 | Point entry | 9–13 |
+| 25 | 724818 | Point entry | 10–13 |
+| 26 | 754358 | Point entry | 11–13 |
+| 27 | 791777 | Point entry | 12–13 |
+| 28 | 812645 | Point entry | 13–13 |
+| 29 | 830904 | Point entry | 14–13 |
+| 30 | 863813 | Point entry | 14–14 |
+| 31 | 886282 | Point entry | 15–14 |
+| 32 | 925492 | Point entry | 15–15 |
+| 33 | 950231 | Point entry | 16–15 |
+| 34 | 968827 | Point entry | 17–15 |
+| 35 | 987237 | Point entry | 17–16 |
+| 36 | 1013632 | Point entry | 18–16 |
+| 37 | 1025475 | Point entry | 19–16 |
+| 38 | 1039418 | Point entry | 19–17 |
+| 39 | 1066355 | Point entry | 20–17 |
+| 40 | 1107269 | Point entry | 21–17 |
+| 41 | 1127274 | Point entry | 22–17 |
+| 42 | 1139992 | Correction | 21–17 |
+| 43 | 1208690 | Point entry | 22–17 |
+| 44 | 1212175 | Point entry | 23–17 |
+| 45 | 1234571 | Point entry | 23–18 |
+| 46 | 1250743 | Point entry | 23–19 |
+| 47 | 1284174 | Point entry | 23–20 |
+| 48 | 1296671 | Point entry | 24–20 |
+| 49 | 1308014 | Correction | 24–19 |
+| 50 | 1342735 | Point entry | 25–19 |
+
+#### Set 4 · complete scorecard event history
+
+Board 25–21; chronological reference 25–20; video 10/45. 1 corrections. Event number, not rally number; orange markers show corrections.
+
+Correction-resolved recorded runs: Croonenburg 4 (8–7→8–11); HS11 4 (12–16→16–16); Croonenburg 3 (2–1→2–4); HS11 3 (22–21→25–21). These are board entries, not verified rallies.
+
+| Event | Elapsed ms | Type | Score |
+| --- | --- | --- | --- |
+| 1 | 10285 | Point entry | 0–1 |
+| 2 | 27984 | Point entry | 1–1 |
+| 3 | 52279 | Point entry | 2–1 |
+| 4 | 74105 | Point entry | 2–2 |
+| 5 | 90435 | Point entry | 2–3 |
+| 6 | 111401 | Point entry | 2–4 |
+| 7 | 132908 | Point entry | 3–4 |
+| 8 | 154999 | Point entry | 4–4 |
+| 9 | 161658 | Point entry | 5–4 |
+| 10 | 167192 | Correction | 4–4 |
+| 11 | 177560 | Point entry | 4–5 |
+| 12 | 190572 | Point entry | 5–5 |
+| 13 | 240240 | Point entry | 5–6 |
+| 14 | 264587 | Point entry | 6–6 |
+| 15 | 303662 | Point entry | 7–6 |
+| 16 | 341045 | Point entry | 7–7 |
+| 17 | 366521 | Point entry | 8–7 |
+| 18 | 379237 | Point entry | 8–8 |
+| 19 | 414680 | Point entry | 8–9 |
+| 20 | 425220 | Point entry | 8–10 |
+| 21 | 506714 | Point entry | 8–11 |
+| 22 | 530000 | Point entry | 9–11 |
+| 23 | 556275 | Point entry | 9–12 |
+| 24 | 588228 | Point entry | 10–12 |
+| 25 | 618134 | Point entry | 10–13 |
+| 26 | 654133 | Point entry | 11–13 |
+| 27 | 663001 | Point entry | 11–14 |
+| 28 | 686876 | Point entry | 11–15 |
+| 29 | 728756 | Point entry | 12–15 |
+| 30 | 796550 | Point entry | 12–16 |
+| 31 | 809130 | Point entry | 13–16 |
+| 32 | 823085 | Point entry | 14–16 |
+| 33 | 840913 | Point entry | 15–16 |
+| 34 | 853569 | Point entry | 16–16 |
+| 35 | 915411 | Point entry | 16–17 |
+| 36 | 930921 | Point entry | 17–17 |
+| 37 | 955583 | Point entry | 17–18 |
+| 38 | 971138 | Point entry | 18–18 |
+| 39 | 993685 | Point entry | 18–19 |
+| 40 | 1009275 | Point entry | 19–19 |
+| 41 | 1051440 | Point entry | 20–19 |
+| 42 | 1087239 | Point entry | 20–20 |
+| 43 | 1123527 | Point entry | 21–20 |
+| 44 | 1159324 | Point entry | 22–20 |
+| 45 | 1235757 | Point entry | 22–21 |
+| 46 | 1256753 | Point entry | 23–21 |
+| 47 | 1298297 | Point entry | 24–21 |
+| 48 | 1314057 | Point entry | 25–21 |
+
 ### Rotation coverage
 
 | Set | First serve | Opening rotation | Observed | Inferred | Known / expected |
@@ -400,23 +511,16 @@ S1 and S3 start with the setter serving in R1. S2 opens in a visible R6 receivin
 
 ### Sources and review scope
 
-Match played 11 December 2026. Score export available 2026-12-12T20:40:53+01:00. Review evidence cutoff 2026-12-13T08:35:19+01:00. Team review marked 45 rallies reviewed, with 9 ending phases and two classified outcomes. The separate player screen partially reviewed 80 rallies, left 69 retained rallies unreviewed and excluded 68 points without a confirmed chronology. Service side is known for all 149 retained rows, including 22 identified from footage. The S3 replay at about 1:14:00 was excluded.
+Match played 11 December 2026. Score export available 2026-12-12T20:40:53+01:00. Review evidence cutoff 2026-12-14T09:50:35.298986+00:00. Team review marked 45 rallies reviewed, with 9 ending phases and two classified outcomes. The separate player screen partially reviewed 80 rallies, left 69 retained rallies unreviewed and excluded 68 points without a confirmed chronology. Service side is known for all 149 retained rows, including 22 identified from footage. The S3 replay at about 1:14:00 was excluded.
 
 Rally ledger SHA-256 6fd887051962b98949d9da798d4305f78a965409e11d43a591db4e4d8faf3632. Match video reference part1. Times in player notes locate the action. Chart timestamps locate scoreboard updates. [Related match review from 4 December](../2017479/report.html).
 
 ---
 
-_Русская версия_
 
-[Архив HS11](https://h11.glamcoder.org/)
+_Переработанная версия · 14 декабря 2026 · полная история табло для 3-го и 4-го сетов_
 
-# Croonenburg HS 2 3–2 Spaarnestad HS 11
-
-_Переработанная версия · Независимый разбор ChatGPT · 13 декабря 2026_
-
-На основе принятой структурированной выборки и исторических данных лиги, без нового просмотра исходного видео. Материалы записи не изменены; в этой версии переработана интерпретация и использован независимый набор данных игроков и расстановок. Предыдущая версия сохранена в истории Git.
-
-Конкурентоспособность выросла. Защитите следующий мяч на приёме после потери подачи и доводите равные концовки до победы.
+Граница знаний 2026-12-14T09:50:35.298986+00:00. Добавлены связанные проверенные по хешу истории табло и анализ восстановления. Видеоданные, показатели игроков и расстановок, официальные результаты и ограничения не изменились. Предыдущие версии сохранены в Git.
 
 ## Обзор
 
@@ -455,7 +559,8 @@ _Переработанная версия · Независимый разбо�
 
 ### S3 / S4 · +12 · Выигранные сеты изменили матч
 
-Официально HS11 выиграл 25–18 и 25–20. Сохранены только первые десять розыгрышей каждого сета (6–4 и 5–5). Остальные 68 очков не подтверждены из-за расхождения табло. Эти победы подтверждают возвращение в матч по результату, но не объясняют его механизм. При дополнительном просмотре восстановите эти отрезки, прежде чем делать выводы о составах или тактических изменениях.
+Официальные победы 25–18 и 25–20. Полные истории табло показывают восстановление после отставания в четыре очка в обоих сетах. В третьем счёт менялся от 9–13 до 14–13, затем от 19–17 до 23–17; нелокальное исправление не позволяет надёжно посчитать серию подряд. В четвёртом четыре последовательные записи от 12–16 до 16–16 и три от 22–21 до 25–21. Это движение табло, а не подтверждённые видеорозыгрыши. Итоги табло 25–19 и 25–21 отличаются на очко от Nevobo; покрытие видео остаётся 10/43 и 10/45. Контраст с упущенным преимуществом в первом и пятом сетах подсказывает тренировать и восстановление, и завершение. Новых технических выводов или атрибуции игрокам нет.
+
 
 ### S5 · 10–4 · Ключевой момент — первая потеря подачи
 
@@ -792,6 +897,122 @@ _Фаза, в которой закончился розыгрыш, если е�
 Неподтверждённые розыгрыши (пропуск): нет.
 - Итог по видео: 13–15
 
+#### Сет 3 · полная история событий табло
+
+Табло 25–19; справочный итог 25–18; видео 10/43. Исправлений: 3. Номер события, не розыгрыша; оранжевые метки — исправления.
+
+Точные серии не рассчитаны из-за нелокального исправления. Показания табло и разница счёта остаются пригодными.
+
+| Событие | Мс от начала | Тип | Счёт |
+| --- | --- | --- | --- |
+| 1 | 105821 | Ввод очка | 1–0 |
+| 2 | 125769 | Ввод очка | 1–1 |
+| 3 | 166758 | Ввод очка | 1–2 |
+| 4 | 184854 | Ввод очка | 2–2 |
+| 5 | 212522 | Ввод очка | 3–2 |
+| 6 | 240499 | Ввод очка | 3–3 |
+| 7 | 254923 | Ввод очка | 4–3 |
+| 8 | 282492 | Ввод очка | 4–4 |
+| 9 | 331579 | Ввод очка | 5–4 |
+| 10 | 334363 | Ввод очка | 5–5 |
+| 11 | 341122 | Исправление | 5–4 |
+| 12 | 392303 | Ввод очка | 6–4 |
+| 13 | 406595 | Ввод очка | 6–5 |
+| 14 | 426645 | Ввод очка | 6–6 |
+| 15 | 444062 | Ввод очка | 6–7 |
+| 16 | 474952 | Ввод очка | 7–7 |
+| 17 | 492698 | Ввод очка | 8–7 |
+| 18 | 504095 | Ввод очка | 8–8 |
+| 19 | 522653 | Ввод очка | 8–9 |
+| 20 | 544433 | Ввод очка | 8–10 |
+| 21 | 552259 | Ввод очка | 8–11 |
+| 22 | 641005 | Ввод очка | 9–11 |
+| 23 | 656947 | Ввод очка | 9–12 |
+| 24 | 676249 | Ввод очка | 9–13 |
+| 25 | 724818 | Ввод очка | 10–13 |
+| 26 | 754358 | Ввод очка | 11–13 |
+| 27 | 791777 | Ввод очка | 12–13 |
+| 28 | 812645 | Ввод очка | 13–13 |
+| 29 | 830904 | Ввод очка | 14–13 |
+| 30 | 863813 | Ввод очка | 14–14 |
+| 31 | 886282 | Ввод очка | 15–14 |
+| 32 | 925492 | Ввод очка | 15–15 |
+| 33 | 950231 | Ввод очка | 16–15 |
+| 34 | 968827 | Ввод очка | 17–15 |
+| 35 | 987237 | Ввод очка | 17–16 |
+| 36 | 1013632 | Ввод очка | 18–16 |
+| 37 | 1025475 | Ввод очка | 19–16 |
+| 38 | 1039418 | Ввод очка | 19–17 |
+| 39 | 1066355 | Ввод очка | 20–17 |
+| 40 | 1107269 | Ввод очка | 21–17 |
+| 41 | 1127274 | Ввод очка | 22–17 |
+| 42 | 1139992 | Исправление | 21–17 |
+| 43 | 1208690 | Ввод очка | 22–17 |
+| 44 | 1212175 | Ввод очка | 23–17 |
+| 45 | 1234571 | Ввод очка | 23–18 |
+| 46 | 1250743 | Ввод очка | 23–19 |
+| 47 | 1284174 | Ввод очка | 23–20 |
+| 48 | 1296671 | Ввод очка | 24–20 |
+| 49 | 1308014 | Исправление | 24–19 |
+| 50 | 1342735 | Ввод очка | 25–19 |
+
+#### Сет 4 · полная история событий табло
+
+Табло 25–21; справочный итог 25–20; видео 10/45. Исправлений: 1. Номер события, не розыгрыша; оранжевые метки — исправления.
+
+Серии записей с учётом исправлений: Croonenburg 4 (8–7→8–11); HS11 4 (12–16→16–16); Croonenburg 3 (2–1→2–4); HS11 3 (22–21→25–21). Это записи табло, не подтверждённые розыгрыши.
+
+| Событие | Мс от начала | Тип | Счёт |
+| --- | --- | --- | --- |
+| 1 | 10285 | Ввод очка | 0–1 |
+| 2 | 27984 | Ввод очка | 1–1 |
+| 3 | 52279 | Ввод очка | 2–1 |
+| 4 | 74105 | Ввод очка | 2–2 |
+| 5 | 90435 | Ввод очка | 2–3 |
+| 6 | 111401 | Ввод очка | 2–4 |
+| 7 | 132908 | Ввод очка | 3–4 |
+| 8 | 154999 | Ввод очка | 4–4 |
+| 9 | 161658 | Ввод очка | 5–4 |
+| 10 | 167192 | Исправление | 4–4 |
+| 11 | 177560 | Ввод очка | 4–5 |
+| 12 | 190572 | Ввод очка | 5–5 |
+| 13 | 240240 | Ввод очка | 5–6 |
+| 14 | 264587 | Ввод очка | 6–6 |
+| 15 | 303662 | Ввод очка | 7–6 |
+| 16 | 341045 | Ввод очка | 7–7 |
+| 17 | 366521 | Ввод очка | 8–7 |
+| 18 | 379237 | Ввод очка | 8–8 |
+| 19 | 414680 | Ввод очка | 8–9 |
+| 20 | 425220 | Ввод очка | 8–10 |
+| 21 | 506714 | Ввод очка | 8–11 |
+| 22 | 530000 | Ввод очка | 9–11 |
+| 23 | 556275 | Ввод очка | 9–12 |
+| 24 | 588228 | Ввод очка | 10–12 |
+| 25 | 618134 | Ввод очка | 10–13 |
+| 26 | 654133 | Ввод очка | 11–13 |
+| 27 | 663001 | Ввод очка | 11–14 |
+| 28 | 686876 | Ввод очка | 11–15 |
+| 29 | 728756 | Ввод очка | 12–15 |
+| 30 | 796550 | Ввод очка | 12–16 |
+| 31 | 809130 | Ввод очка | 13–16 |
+| 32 | 823085 | Ввод очка | 14–16 |
+| 33 | 840913 | Ввод очка | 15–16 |
+| 34 | 853569 | Ввод очка | 16–16 |
+| 35 | 915411 | Ввод очка | 16–17 |
+| 36 | 930921 | Ввод очка | 17–17 |
+| 37 | 955583 | Ввод очка | 17–18 |
+| 38 | 971138 | Ввод очка | 18–18 |
+| 39 | 993685 | Ввод очка | 18–19 |
+| 40 | 1009275 | Ввод очка | 19–19 |
+| 41 | 1051440 | Ввод очка | 20–19 |
+| 42 | 1087239 | Ввод очка | 20–20 |
+| 43 | 1123527 | Ввод очка | 21–20 |
+| 44 | 1159324 | Ввод очка | 22–20 |
+| 45 | 1235757 | Ввод очка | 22–21 |
+| 46 | 1256753 | Ввод очка | 23–21 |
+| 47 | 1298297 | Ввод очка | 24–21 |
+| 48 | 1314057 | Ввод очка | 25–21 |
+
 ### Покрытие расстановок
 
 | Сет | Первая подача | Начальная расстановка | Видно | Восстановлено | Известно / ожидалось |
@@ -808,6 +1029,6 @@ _Расстановки указаны только для подтверждё�
 
 ### Источники и объём проверки
 
-Матч сыгран 11 декабря 2026 года. Журнал счёта доступен с 2026-12-12T20:40:53+01:00. Дата отсечения материалов разбора — 2026-12-13T08:35:19+01:00. В командном журнале просмотрено 45 розыгрышей, определены 9 завершающих фаз и два исхода по типу касания. Отдельно частично просмотрены 80 розыгрышей игроков, 69 сохранённых розыгрышей не просмотрены и 68 очков исключены из-за неподтверждённой хронологии. Сторона подачи известна для всех 149 записей, в том числе для 22 установлена по видео. Переигровка в третьем сете около 1:14:00 исключена.
+Матч сыгран 11 декабря 2026 года. Журнал счёта доступен с 2026-12-12T20:40:53+01:00. Дата отсечения материалов разбора — 2026-12-14T09:50:35.298986+00:00. В командном журнале просмотрено 45 розыгрышей, определены 9 завершающих фаз и два исхода по типу касания. Отдельно частично просмотрены 80 розыгрышей игроков, 69 сохранённых розыгрышей не просмотрены и 68 очков исключены из-за неподтверждённой хронологии. Сторона подачи известна для всех 149 записей, в том числе для 22 установлена по видео. Переигровка в третьем сете около 1:14:00 исключена.
 
 SHA-256 журнала розыгрышей 6fd887051962b98949d9da798d4305f78a965409e11d43a591db4e4d8faf3632. Обозначение записи part1. В карточках игроков указано время касаний, на графиках — время обновления табло. [Разбор предыдущего матча от 4 декабря](../2017479/report.html).
