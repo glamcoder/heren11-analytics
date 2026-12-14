@@ -9,19 +9,25 @@
     border-bottom: 1px solid #dfe6ee;
   }
 
+  .hs11-top-bar-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 8px clamp(14px, 3.2vw, 34px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+  }
+
   .hs11-web-nav {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 8px clamp(14px, 3.2vw, 34px);
+    margin: 0;
+    padding: 0;
     font: 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
     align-items: center;
-  }
-
-  .hs11-web-nav + .hs11-web-nav {
-    padding-top: 0;
   }
 
   .hs11-web-nav > span {
@@ -57,9 +63,18 @@
     display: none;
   }
 
-  /* Keep the page's own sticky EN/RU switcher cleanly below the sticky site bar */
+  /* Polish native progressive-disclosure drawers */
+  details > summary {
+    transition: background-color 0.15s ease;
+  }
+
+  details > summary:hover {
+    background-color: #f7f9fb;
+  }
+
+  /* Keep the page's own sticky EN/RU switcher cleanly below the desktop sticky bar */
   .i18n-bar {
-    top: 58px !important;
+    top: 62px !important;
     z-index: 15 !important;
     padding-top: 4px;
   }
@@ -69,11 +84,21 @@
   }
 
   @media (max-width: 640px) {
+    /* Let wrapped mobile top-bar scroll naturally so .i18n-bar never overlaps a multi-row bar */
+    .hs11-top-bar {
+      position: static;
+    }
+
+    .hs11-top-bar-inner {
+      padding: 8px 14px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
     .hs11-web-nav:first-child {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
-      padding: 8px 14px;
     }
 
     .hs11-web-nav:first-child a {
@@ -85,7 +110,7 @@
     }
 
     .i18n-bar {
-      top: 56px !important;
+      top: 8px !important;
     }
   }
 }
