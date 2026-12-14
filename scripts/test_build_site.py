@@ -1,4 +1,3 @@
-import hashlib
 import json
 import tempfile
 import unittest
@@ -28,8 +27,6 @@ class MatchArchiveTests(unittest.TestCase):
     def save(self):
         (self.folder/"metrics.json").write_text(json.dumps(self.metrics))
         (self.folder/"report.html").write_text(getattr(self,"report_html","<html>Review</html>"))
-        (self.folder/"report.md").write_text("Review")
-        self.meta["sha256"]={n:hashlib.sha256((self.folder/n).read_bytes()).hexdigest() for n in ("metrics.json","report.html","report.md")}
         (self.folder/"metadata.json").write_text(json.dumps(self.meta))
     def test_weekly_homepage_values_are_escaped(self):
         weekly=self.root/"weekly"/"2026-27"/"2026-W50"
@@ -38,9 +35,7 @@ class MatchArchiveTests(unittest.TestCase):
             "teams":{"Spaarnestad HS 11":{"reconstructed_position":"<b>1</b>","season":{"points":"<i>x</i>","points_per_match":2.0}}}}
         (weekly/"metrics.json").write_text(json.dumps(metrics))
         (weekly/"report.html").write_text("<html>W</html>")
-        (weekly/"report.md").write_text("W")
-        meta={"week":"2026-W50","source_revision":"a"*40,
-              "sha256":{n:hashlib.sha256((weekly/n).read_bytes()).hexdigest() for n in ("metrics.json","report.html","report.md")}}
+        meta={"week":"2026-W50","source_revision":"a"*40}
         (weekly/"metadata.json").write_text(json.dumps(meta))
         output=self.root/"out"
         build(self.root/"weekly",output,self.assets,self.reviews)
@@ -66,11 +61,11 @@ class MatchArchiveTests(unittest.TestCase):
         src=self.root/"source.html"; dest=self.root/"page.html"
         original="<html><meta charset=\"utf-8\"><title>Weekly</title><body><table><tr><td>Data</td></tr></table></body></html>"
         src.write_text(original)
-        web_edition(src,dest,"<nav>Archive</nav>")
+        web_edition(src,dest,'<div class="hs11-top-bar"><nav>Archive</nav></div>')
         self.assertEqual(src.read_text(),original)
         self.assertIn('name="viewport"',dest.read_text())
         self.assertIn("report-screen.css",dest.read_text())
-        self.assertIn("<body><nav>Archive</nav>",dest.read_text())
+        self.assertIn('<body><div class="hs11-top-bar"><nav>Archive</nav></div>',dest.read_text())
     def test_native_layout_skips_override_layer(self):
         src=self.root/"native.html"; dest=self.root/"native-out.html"
         src.write_text('<html><head><meta name="hs11-layout" content="responsive"><title>R</title></head><body><main>R</main></body></html>')
@@ -97,6 +92,7 @@ class MatchArchiveTests(unittest.TestCase):
             web_edition(src,dest,lambda m:report_nav(m,[("../m/report.html","Opp & Co")]))
             self.assertEqual(src.read_text(),html_)
             out=dest.read_text()
+            self.assertIn('<div class="hs11-top-bar">',out)
             if mode=="bilingual":
                 self.assertIn('<span lang="en" data-lang="en">← Archive</span><span lang="ru" data-lang="ru">← Архив</span>',out)
                 self.assertIn('data-i18n-label-ru="Навигация по отчёту"',out)
@@ -117,9 +113,55 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertEqual((self.folder/"report.html").read_text(),original)
         self.assertEqual(collect_matches(self.reviews)[0]["match_id"],"123")
         self.assertIn('<html lang="en">',(output/"index.html").read_text())
-    def test_hash_rejected(self):
-        (self.folder/"report.html").write_text("changed")
-        with self.assertRaisesRegex(ValueError,"changed archived"): collect_matches(self.reviews)
+    def test_bento_hero_precedes_collapsed_filters_and_supports_i18n(self):
+        weekly=self.root/"weekly"/"2026-27"/"2026-W51"
+        weekly.mkdir(parents=True)
+        metrics={
+            "source_revision":"a"*40,"cutoff_exclusive":"2026-12-14",
+            "official_standings":[
+                {"position":6,"team":"MOVE HS 3","played":7,"points":19},
+                {"position":7,"team":"Spaarnestad HS 11","played":8,"points":18},
+                {"position":8,"team":"vc De Where HS 3","played":8,"points":17},
+            ],
+            "weekly_changes":{"Spaarnestad HS 11":{"position_delta":1,"points_delta":2}},
+            "hs11_fixtures":[{"home":"Spaarnestad HS 11","away":"MOVE HS 3","date":"2026-12-18T19:15:00+01:00","venue":"Hall"}],
+            "difficulty":{"MOVE HS 3":{"score":5.78}},
+            "teams":{"Spaarnestad HS 11":{
+                "reconstructed_position":7,
+                "season":{"points":18,"points_per_match":2.25},
+                "matches":[{"date":"2026-12-11T21:15:00+01:00","opponent":"Croonenburg HS 2","won":2,"lost":3,"home":False}],
+            }},
+        }
+        (weekly/"metrics.json").write_text(json.dumps(metrics))
+        (weekly/"report.html").write_text('<p class="lede"><span lang="en" data-lang="en">Weekly EN</span><span lang="ru" data-lang="ru">Weekly RU</span></p>')
+        (weekly/"metadata.json").write_text(json.dumps({"week":"2026-W51","source_revision":"a"*40}))
+        self.metrics["observed_set_scores"]=[[21,25],[25,18],[19,25],[15,25]]
+        self.report_html='<p class="lede"><span lang="en" data-lang="en">Match EN</span><span lang="ru" data-lang="ru">Match RU</span></p>'
+        self.save()
+        output=self.root/"out-bento"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        page=(output/"index.html").read_text()
+        self.assertLess(page.index("LATEST INTELLIGENCE"),page.index('id="filters"'))
+        self.assertLess(page.index("LATEST MATCH REVIEW"),page.index('id="filters"'))
+        self.assertIn('<section id="filters" class="filter-panel" hidden>',page)
+        self.assertIn('id="filters-toggle"',page)
+        self.assertIn('data-set-lang="ru"',page)
+        self.assertIn('Mid-table snapshot',page)
+        self.assertIn('MOVE HS 3',page)
+        self.assertIn('Index</span>',page)
+        self.assertIn('5.78/10',page)
+        self.assertIn('S2 25–18',page)
+        self.assertIn('80–93 (-13)',page)
+        self.assertIn('Weekly RU',page)
+        self.assertIn('Match RU',page)
+    def test_missing_report_rejected_and_optional_md_allowed(self):
+        (self.folder/"report.html").unlink()
+        with self.assertRaisesRegex(ValueError,"Missing archived"): collect_matches(self.reviews)
+        self.save()
+        (self.folder/"report.md").write_text("Legacy md")
+        self.meta["sha256"]={"report.html":"0"*64}
+        self.save()
+        self.assertEqual(collect_matches(self.reviews)[0]["match_id"],"123")
     def test_private_scope_rejected(self):
         self.meta["publication_scope"]="private"
         self.save()

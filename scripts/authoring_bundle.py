@@ -12,7 +12,7 @@ Read-only over the evidence. It calls `recording_aggregate.aggregate()` / `known
     python3 scripts/authoring_bundle.py --check-latest                # check the bundle readiness points at
 
 Exit codes: 0 ok (or pipeline skip: readiness has no usable snapshot, nothing written); 1 bundle stale/different;
-2 usage error, malformed input or internal error. Standard library only. See docs/authoring-bundle.md.
+2 usage error, malformed input or internal error. Standard library only. See docs/data-contract.md.
 """
 import argparse
 import datetime as dt
@@ -187,7 +187,7 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
     snapshot = ready.get("snapshot") if isinstance(ready.get("snapshot"), dict) else {}
 
     # Live check, independent of the (possibly older) readiness.json: published recording sources that
-    # data/analytics/video does not reflect (a direct push without regeneration) quarantine the bundle.
+    # data/analytics/video does not reflect (a direct push without regeneration) block the bundle.
     blocking = sorted(set(recording_blocking(ready)) | recording_stale_codes(root))
     video = root / VIDEO
     usable = None
@@ -252,7 +252,7 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
                 continue
             reasons = [r for r in known_at(match, cutoff, monday) if r != "not_eligible_for_season_rate_aggregation"]
             if mid not in usable:
-                reasons.append("reconciliation_not_verified_or_quarantined")
+                reasons.append("reconciliation_not_verified")
             eligible = isinstance(match.get("analytical_eligibility"), dict) and \
                 match["analytical_eligibility"].get("season_rate_aggregation") is True
             if not reasons and eligible and not well_formed(match):

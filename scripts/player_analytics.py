@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Private, deterministic scored-rally player pilot; see docs/player-action-pilot.md."""
+"""Deterministic scored-rally player analytics; see docs/data-contract.md."""
 import argparse
 import csv
 import hashlib

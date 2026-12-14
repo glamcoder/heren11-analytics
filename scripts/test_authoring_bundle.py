@@ -33,7 +33,7 @@ def make_match(mid, date="2026-11-20", available="2026-11-21T10:00:00+01:00", el
             "sideout": ratio(won, attempts), "breakpoint": ratio(won, attempts)}
 
 
-def make_repo(tmp, matches, states=None, quarantined=(), recording_blocking=(), snapshot=True, checked_at=CUTOFF):
+def make_repo(tmp, matches, states=None, recording_blocking=(), snapshot=True, checked_at=CUTOFF):
     root = Path(tmp)
     video = root / "data/analytics/video"
     (video / "matches").mkdir(parents=True)
@@ -42,7 +42,7 @@ def make_repo(tmp, matches, states=None, quarantined=(), recording_blocking=(), 
     states = states or {}
     (video / "reconciliation.json").write_text(json.dumps({"status": "ok", "matches": [
         {"match_id": m["match_id"], "state": states.get(m["match_id"], "verified")} for m in matches]}))
-    (video / "current.json").write_text(json.dumps({"quarantined_match_ids": list(quarantined), "season_metrics": {}}))
+    (video / "current.json").write_text(json.dumps({"season_metrics": {}}))
     (root / "data/analytics/current.json").write_text(json.dumps({"completed_matches": 1}))
     snap = f"data/analytics/history/{SEASON}/{WEEK}.json"
     if snapshot:
@@ -138,13 +138,13 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(run("--root", str(root), "--check", str(root / f"data/authoring/{SEASON}/{WEEK}.json"))[0], 1)
         self.assertNotIn("scorecard", generate(root)["match_insights"]["1"]["insights"]["sets"][0])
 
-    def test_quarantined_and_unverified_excluded(self):
+    def test_unverified_excluded(self):
         root = self.repo([make_match("1"), make_match("2"), make_match("3"), make_match("4")],
-                         states={"2": "pending_review"}, quarantined=["3"])
+                         states={"2": "pending_review", "3": "invalid"})
         b = generate(root)
         self.assertEqual(list(b["match_insights"]), ["1", "4"])
         for mid in ("2", "3"):
-            self.assertEqual(b["excluded"][mid], ["reconciliation_not_verified_or_quarantined"])
+            self.assertEqual(b["excluded"][mid], ["reconciliation_not_verified"])
 
     def test_malformed_inputs_excluded_never_crash(self):
         root = self.repo([make_match("1"), make_match("2"), make_match("3", eligible=False), make_match("4")])
@@ -185,7 +185,7 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(b["recording"], {"status": "ok", "blocking": ["recording_reconciliation_attention"]})
         self.assertEqual(b["aggregate"]["contributing"], ["1"])
         self.assertEqual(list(b["match_insights"]), ["1"])
-        self.assertEqual(b["excluded"]["2"], ["reconciliation_not_verified_or_quarantined"])
+        self.assertEqual(b["excluded"]["2"], ["reconciliation_not_verified"])
 
     def test_artifact_codes_block_recording(self):
         root = self.repo([make_match("1")], recording_blocking=["artifact_stale:data/analytics/video/matches/1.json"])

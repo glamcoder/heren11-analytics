@@ -31,7 +31,7 @@ def make_match(mid, date="2026-11-01", available="2026-11-02T10:00:00+01:00", el
     return m
 
 
-def build(tmp, matches, states=None, quarantined=()):
+def build(tmp, matches, states=None):
     d = Path(tmp)
     (d / "matches").mkdir()
     for m in matches:
@@ -39,7 +39,7 @@ def build(tmp, matches, states=None, quarantined=()):
     states = states or {}
     recon = {"status": "ok", "matches": [{"match_id": m["match_id"], "state": states.get(m["match_id"], "verified")} for m in matches]}
     (d / "reconciliation.json").write_text(json.dumps(recon))
-    (d / "current.json").write_text(json.dumps({"quarantined_match_ids": list(quarantined), "season_metrics": {}}))
+    (d / "current.json").write_text(json.dumps({"season_metrics": {}}))
     return d
 
 
@@ -81,10 +81,6 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(self.reasons(out, "1"), ["reconciliation_pending_review"])
         self.assertEqual(self.reasons(out, "2"), ["reconciliation_invalid"])
 
-    def test_quarantined_excluded(self):
-        out = self.run_agg([make_match("1")], quarantined=["1"])
-        self.assertEqual(self.reasons(out, "1"), ["quarantined"])
-
     def test_missing_available_at_excluded(self):
         out = self.run_agg([make_match("1", available=None), make_match("2", available="not a time")])
         self.assertEqual(self.reasons(out, "1"), ["available_at_missing_or_invalid"])
@@ -98,11 +94,11 @@ class AggregateTests(unittest.TestCase):
 
     def test_held_match_absent_from_matches_dir_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
-            d = build(tmp, [make_match("1"), make_match("2")], states={"2": "pending_review"}, quarantined=["2"])
+            d = build(tmp, [make_match("1"), make_match("2")], states={"2": "pending_review"})
             (d / "matches" / "2.json").unlink()
             out = aggregate(d, CUT)
         self.assertEqual(out["contributing"], ["1"])
-        self.assertEqual(self.reasons(out, "2"), ["reconciliation_pending_review", "quarantined", "no_published_match_file"])
+        self.assertEqual(self.reasons(out, "2"), ["reconciliation_pending_review", "no_published_match_file"])
 
     def test_restricted_only_season_gets_zero_summary_and_matches_current(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -269,14 +265,14 @@ class AggregateTests(unittest.TestCase):
             self.assertTrue(ok.exists())
             self.assertEqual([p.name for p in root.iterdir() if p.name.endswith(".tmp")], [])
 
-    def test_score_flow_cutoff_drops_held_and_quarantined(self):
+    def test_score_flow_cutoff_drops_held_matches(self):
         script = Path(__file__).resolve().parent / "score_flow_insights.py"
         with tempfile.TemporaryDirectory() as tmp:
             ms = [make_match(str(i)) for i in (1, 2, 3)]
             for m in ms:
                 m.update(opponent="X", sets=[])
                 m["sideout"] = m["breakpoint"] = r(1, 2)
-            d = build(tmp, ms, states={"2": "invalid"}, quarantined=["3"])
+            d = build(tmp, ms, states={"2": "invalid", "3": "pending_review"})
             files = [str(d / "matches" / f"{i}.json") for i in (1, 2, 3)]
             run = lambda *extra: subprocess.run([sys.executable, str(script), *files, *extra], capture_output=True, text=True)
             res = run("--cutoff", "2999-01-01T00:00:00+00:00")
@@ -363,18 +359,6 @@ class AggregateTests(unittest.TestCase):
         for i in range(7):
             self.assertEqual(self.reasons(out, f"c{i}"), ["match_file_malformed"], i)
 
-    def test_malformed_quarantine_data_fails_closed(self):
-        for bad in ([{}], [["1"]], [1], "1", None, {"1": True}, 7):
-            with tempfile.TemporaryDirectory() as tmp:
-                d = build(tmp, [make_match("1"), make_match("2")])
-                (d / "current.json").write_text(json.dumps({"quarantined_match_ids": bad, "season_metrics": {}}))
-                out = aggregate(d, CUT)
-            self.assertEqual(out["contributing"], [], bad)
-            self.assertEqual(self.reasons(out, "1"), ["quarantine_index_malformed"], bad)
-        with tempfile.TemporaryDirectory() as tmp:  # a list of strings still works
-            d = build(tmp, [make_match("1"), make_match("2")], quarantined=["2"])
-            self.assertEqual(aggregate(d, CUT)["contributing"], ["1"])
-
     def test_malformed_reconciliation_rows_do_not_abort_and_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = build(tmp, [make_match("1"), make_match("2")])
@@ -386,23 +370,18 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(out["contributing"], ["1"])
         self.assertEqual(self.reasons(out, "2"), ["reconciliation_state_missing"])
 
-    def test_score_flow_cutoff_survives_malformed_reconciliation_and_quarantine(self):
+    def test_score_flow_cutoff_survives_malformed_reconciliation(self):
         script = Path(__file__).resolve().parent / "score_flow_insights.py"
         with tempfile.TemporaryDirectory() as tmp:
             m = make_match("1"); m.update(opponent="X", sets=[]); m["sideout"] = m["breakpoint"] = r(1, 2)
             d = build(tmp, [m])
             f = str(d / "matches" / "1.json")
-            run = lambda: subprocess.run([sys.executable, str(script), f, "--cutoff", "2999-01-01T00:00:00+00:00"], capture_output=True, text=True)
             recon = json.loads((d / "reconciliation.json").read_text())
             recon["matches"].append({"match_id": [], "state": "verified"})
             (d / "reconciliation.json").write_text(json.dumps(recon))
-            res = run()
+            res = subprocess.run([sys.executable, str(script), f, "--cutoff", "2999-01-01T00:00:00+00:00"], capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertEqual(json.loads(res.stdout)["match_id"], "1")
-            (d / "current.json").write_text(json.dumps({"quarantined_match_ids": "1", "season_metrics": {}}))
-            res = run()
-            self.assertEqual(res.returncode, 0, res.stderr)
-            self.assertEqual(json.loads(res.stdout) if res.stdout.strip() else [], [])
 
     def test_maximum_utc_cutoff_is_a_clean_error(self):
         with self.assertRaises(Exception) as cm:

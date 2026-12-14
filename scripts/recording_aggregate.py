@@ -9,7 +9,7 @@ Exact historical reproduction needs `--revision <the report's pinned source_revi
 A revision older than `reconciliation.json` yields no contributing matches: every match is excluded with `reconciliation_index_absent_at_revision`.
 A match contributes only if its `match_date` is on or before the cutoff's Europe/Amsterdam date, its `available_at` is
 at or before the cutoff (the knowledge deadline), its `match_date` is before `--match-date-before` when given (exclusive report-week bound), `analytical_eligibility.season_rate_aggregation` is true
-and its `reconciliation.json` state is `verified` (not quarantined). Anything
+and its `reconciliation.json` state is `verified`. Anything
 missing or malformed is excluded with a reason, never included. Standard library only.
 
     python3 scripts/recording_aggregate.py --cutoff 2026-12-11T12:00:00+01:00 [--match-date-before 2026-12-07] [--season 2026-27]
@@ -166,31 +166,15 @@ def source_state(snap):
         return None, "working_tree", None
 
 
-def quarantine_ids(current):
-    """(set of quarantined IDs, True) or (empty set, False) when the data cannot be trusted (fail closed)."""
-    if not isinstance(current, dict):
-        return set(), False
-    ids = current.get("quarantined_match_ids", [])
-    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
-        return set(), False
-    return set(ids), True
-
-
 def usable_ids(video_dir):
-    """IDs whose reconciliation state is verified and not quarantined; None if the index is absent."""
+    """IDs whose reconciliation state is verified; None if the index is absent."""
     snap = Snapshot(video_dir)
     if not snap.exists("reconciliation.json"):
         return None
     recon = json.loads(snap.read("reconciliation.json"))
     rows = recon.get("matches", []) if isinstance(recon, dict) else []
-    ok = {r["match_id"] for r in (rows if isinstance(rows, list) else [])
-          if isinstance(r, dict) and r.get("state") == "verified" and isinstance(r.get("match_id"), str)}
-    if snap.exists("current.json"):
-        quarantined, trusted = quarantine_ids(json.loads(snap.read("current.json")))
-        if not trusted:
-            return set()  # quarantine status undeterminable: nothing is usable
-        ok -= quarantined
-    return ok
+    return {r["match_id"] for r in (rows if isinstance(rows, list) else [])
+            if isinstance(r, dict) and r.get("state") == "verified" and isinstance(r.get("match_id"), str)}
 
 
 def aggregate(video_dir, cutoff, season=None, revision=None, match_date_before=None):
@@ -198,7 +182,7 @@ def aggregate(video_dir, cutoff, season=None, revision=None, match_date_before=N
 
 
 def _aggregate(snap, cutoff, season=None, match_date_before=None):
-    """(result, parsed current.json or None); the same parsed bytes feed hashes, quarantine and --check-current."""
+    """(result, parsed current.json or None); the same parsed bytes feed hashes and --check-current."""
     inputs = {}
 
     def load(name):
@@ -213,10 +197,7 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
     rows = recon.get("matches", [])
     states = {r["match_id"]: r for r in (rows if isinstance(rows, list) else [])
               if isinstance(r, dict) and isinstance(r.get("match_id"), str)}
-    quarantined, current, quarantine_ok = set(), None, True
-    if snap.exists("current.json"):
-        current = load("current.json")
-        quarantined, quarantine_ok = quarantine_ids(current)
+    current = load("current.json") if snap.exists("current.json") else None
 
     contributing, excluded, by_season, known_seasons, seen, restricted = [], [], {}, set(), set(), {}
     for name in snap.names("matches"):
@@ -244,10 +225,6 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
             reasons.append("reconciliation_state_missing")
         elif state != "verified":
             reasons.append(f"reconciliation_{state}")
-        if mid in quarantined:
-            reasons.append("quarantined")
-        if not quarantine_ok:
-            reasons.append("quarantine_index_malformed")
         pooled_ok = not [x for x in reasons if x != "not_eligible_for_season_rate_aggregation"]
         if pooled_ok and isinstance(match.get("season"), str):
             known_seasons.add(match["season"])  # the publisher emits a summary for every season with a verified match
@@ -260,16 +237,12 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
             by_season.setdefault(match["season"], []).append(match)
 
     # Held matches are normally removed from matches/; still report them.
-    for mid in sorted((set(states) | quarantined) - seen):
+    for mid in sorted(set(states) - seen):
         reasons = []
         state = states.get(mid, {}).get("state")
         if state is not None and state != "verified":
             reasons.append(f"reconciliation_{state}")
-        if mid in quarantined:
-            reasons.append("quarantined")
-        if state == "verified" and not reasons and not quarantine_ok:
-            reasons.append("quarantine_index_malformed")
-        if state == "verified" and not reasons:
+        if state == "verified":
             reasons.append("published_match_file_missing")
         elif reasons:
             reasons.append("no_published_match_file")

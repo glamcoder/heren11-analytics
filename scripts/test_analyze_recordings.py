@@ -102,7 +102,7 @@ class RecordingTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             status = build(self.root/"matches",self.root/"out",self.data,overlay)
         self.assertIn("2017651:decision_stale",status["blocking"])
-        self.assertTrue((self.root/"out"/"quarantine"/"2017651.json").exists())
+        self.assertFalse((self.root/"out"/"matches"/"2017651.json").exists())
 
     def test_chronology_cannot_change_match_winner(self):
         self.upgrade()
@@ -139,7 +139,7 @@ class RecordingTests(unittest.TestCase):
     def test_gap_cannot_reverse_score(self):
         self.rows[-1]=self.row(4,47,"part2",23,23,"them","unknown");self.rows[-1]["score_them_after"]=24;self.save()
         with self.assertRaises(ValueError): self.check()
-    def test_idempotent_and_quarantine(self):
+    def test_idempotent_and_unapproved_removed(self):
         out=self.root/"out"
         build(self.root/"matches",out,self.data,self.root/"overlay")
         before={str(p.relative_to(out)):p.read_bytes() for p in out.rglob("*.json")}
@@ -348,32 +348,22 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(m["overlay_status"], "score_conflict")
         self.assertTrue(m["analytical_eligibility"]["reason"].endswith("; unresolved overlay/official set-score conflict"))
         self.assertEqual(m["inputs"]["official_set_scores"], m["official_set_scores"])
-        self.assertEqual(self.load("current.json")["quarantined_match_ids"], [])
 
     def test_idempotent_rerun_byte_identical(self):
         self.run_build()
         self.assertEqual(self.snapshot(), self.base)
 
-    def test_official_correction_quarantines_not_deletes(self):
-        prev = (self.out/"matches"/"2017464.json").read_bytes()
+    def test_official_correction_holds_match_not_publishes(self):
         self.correct_official("2017464")
         res = self.run_build()
         self.assertFalse((self.out/"matches"/"2017464.json").exists())
-        q = self.load("quarantine/2017464.json")
-        self.assertEqual((q["state"], q["reasons"]), ("pending_review", ["official_changed"]))
-        self.assertEqual(q["last_known_good"], json.loads(prev))
-        self.assertEqual(q["last_known_good_sha256"], hashlib.sha256(prev).hexdigest())
         r = self.rec("2017464")
+        self.assertEqual((r["state"], r["reasons"]), ("pending_review", ["official_changed"]))
         self.assertNotEqual(r["approved_official_set_scores"], r["current_official_set_scores"])
         self.assertEqual(res["status"], "attention")
         self.assertEqual(self.load("reconciliation.json")["blocking"], ["2017464:official_changed"])
-        self.assertEqual(self.load("current.json")["quarantined_reasons"], {"2017464": ["official_changed"]})
-        self.assertEqual(self.load("coverage.json")["quarantined_match_ids"], ["2017464"])
         self.assertNotIn("2017464", [m["match_id"] for m in self.load("current.json")["matches"]])
         self.assertOthersIdentical({"2017464"})
-        # A second run must not replace last-known-good.
-        self.run_build()
-        self.assertEqual(self.load("quarantine/2017464.json")["last_known_good_sha256"], hashlib.sha256(prev).hexdigest())
 
     def test_strict_exit_code(self):
         data = self.dir/"data.json"
@@ -395,10 +385,9 @@ class ReconciliationTests(unittest.TestCase):
         original = json.loads(json.dumps(self.data))
         self.correct_official("2017464")
         self.run_build()
-        self.assertTrue((self.out/"quarantine"/"2017464.json").exists())
+        self.assertFalse((self.out/"matches"/"2017464.json").exists())
         self.data = original
         self.run_build()
-        self.assertFalse((self.out/"quarantine"/"2017464.json").exists())
         self.assertEqual(self.snapshot(), self.base)
 
     def test_trailing_placeholder_set_ignored(self):
@@ -415,7 +404,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual((so["won"], so["attempts"]), (86, 167))
         self.assertEqual(self.load("reconciliation.json")["status"], "ok")
         self.assertEqual(self.rec("2017479")["overlay_notes"], ["placeholder_sets_ignored: 1"])
-        self.assertFalse((self.out/"quarantine").exists())
 
     def conflict_2017479(self):
         def f(g): g["sets"][0]["score"] = [g["sets"][0]["score"][0] + 1, g["sets"][0]["score"][1]]
@@ -429,13 +417,10 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual((r["state"], r["reasons"]), ("pending_review", ["overlay_conflict"]))
         self.assertEqual(r["overlay_sha256"], self.overlay_sha(16))
         self.assertFalse((self.out/"matches"/"2017479.json").exists())
-        q = self.load("quarantine/2017479.json")
-        self.assertEqual(q["last_known_good"], json.loads(self.base["matches/2017479.json"]))
         cur = self.load("current.json")
         sm = cur["season_metrics"]["2026-27"]
         self.assertNotIn("2017479", sm["contributing_match_ids"])
         self.assertNotIn("2017479", sm["excluded_match_ids"])
-        self.assertEqual(cur["quarantined_reasons"], {"2017479": ["overlay_conflict"]})
         self.assertEqual(self.load("reconciliation.json")["blocking"], ["2017479:overlay_conflict"])
         self.assertNotIn("2017479", [m["match_id"] for m in cur["matches"]])
         self.assertOthersIdentical({"2017479"})
@@ -460,7 +445,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertFalse(m["analytical_eligibility"]["season_rate_aggregation"])
         self.assertIsNone(m["sideout"])
         self.assertIn("2017479", self.load("current.json")["season_metrics"]["2026-27"]["excluded_match_ids"])
-        self.assertFalse((self.out/"quarantine"/"2017479.json").exists())
         self.assertEqual(self.load("reconciliation.json")["status"], "ok")
 
     def test_decision_retain_eligibility(self):
@@ -479,7 +463,7 @@ class ReconciliationTests(unittest.TestCase):
         self.run_build()
         self.assertEqual(self.rec("2017479")["reasons"], ["decision_stale", "overlay_conflict"])
         self.assertEqual(self.rec("2017479")["state"], "pending_review")
-        self.assertTrue((self.out/"quarantine"/"2017479.json").exists())
+        self.assertFalse((self.out/"matches"/"2017479.json").exists())
 
     def test_invalid_decisions_are_rejected(self):
         good = dict(self.decision_body("restrict_rates"), overlay_sha256="a"*64, reason="ok")
@@ -491,7 +475,7 @@ class ReconciliationTests(unittest.TestCase):
                 self.run_build()
                 r = self.rec("2017479")
                 self.assertEqual((r["state"], r["reasons"]), ("invalid", ["export_invalid"]))
-                self.assertTrue((self.out/"quarantine"/"2017479.json").exists())
+                self.assertFalse((self.out/"matches"/"2017479.json").exists())
 
     def test_official_match_missing(self):
         self.data["results"] = [m for m in self.data["results"] if not m["url"].rstrip("/").endswith("2017479")]
@@ -499,7 +483,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(self.rec("2017479")["reasons"], ["official_missing"])
         self.assertEqual(self.rec("2017479")["state"], "pending_review")
         self.assertEqual(res["status"], "attention")
-        self.assertEqual(self.load("quarantine/2017479.json")["last_known_good"], json.loads(self.base["matches/2017479.json"]))
         self.assertFalse((self.out/"matches"/"2017479.json").exists())
         self.assertOthersIdentical({"2017479"})
 
@@ -508,29 +491,19 @@ class ReconciliationTests(unittest.TestCase):
         self.edit_overlay(16, f)
         self.run_build()
         self.assertEqual(self.rec("2017479")["reasons"], ["overlay_identity_mismatch"])
-        self.assertTrue((self.out/"quarantine"/"2017479.json").exists())
+        self.assertFalse((self.out/"matches"/"2017479.json").exists())
         self.assertEqual(self.load("reconciliation.json")["status"], "attention")
 
-    def test_malformed_export_of_published_match_is_invalid_and_quarantined(self):
+    def test_malformed_export_of_published_match_is_invalid_and_removed(self):
         obs = next((self.dir/"matches").glob("*/2017651/observations.json"))
         obs.write_text("[ ]\n")
         res = self.run_build()
         r = self.rec("2017651")
         self.assertEqual((r["state"], r["reasons"]), ("invalid", ["export_invalid"]))
         self.assertIn("hash mismatch", r["detail"])
-        self.assertEqual(self.load("quarantine/2017651.json")["last_known_good"], json.loads(self.base["matches/2017651.json"]))
         self.assertFalse((self.out/"matches"/"2017651.json").exists())
         self.assertEqual(res["blocking"], ["2017651:export_invalid"])
         self.assertOthersIdentical({"2017651"})
-
-    def test_removed_export_is_quarantined(self):
-        shutil.rmtree(next((self.dir/"matches").glob("*/2017651")))
-        res = self.run_build()
-        r = self.rec("2017651")
-        self.assertEqual((r["state"], r["reasons"]), ("invalid", ["export_removed"]))
-        self.assertEqual(self.load("quarantine/2017651.json")["last_known_good"], json.loads(self.base["matches/2017651.json"]))
-        self.assertFalse((self.out/"matches"/"2017651.json").exists())
-        self.assertEqual(res["status"], "attention")
 
     def test_decision_does_not_survive_rally_or_official_change(self):
         self.conflict_2017479()
@@ -552,7 +525,6 @@ class ReconciliationTests(unittest.TestCase):
         res = self.run_build()
         r = self.rec("2017479")
         self.assertEqual((r["state"], r["reasons"], r["overlay_sha256"]), ("pending_review", ["overlay_missing"], None))
-        self.assertTrue((self.out/"quarantine"/"2017479.json").exists())
         self.assertFalse((self.out/"matches"/"2017479.json").exists())
         self.assertEqual(res["status"], "attention")
 
@@ -589,34 +561,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(r["detail"], "Malformed export (ValueError)")
         for raw in self.snapshot().values(): self.assertNotIn(marker.encode(), raw)
 
-    def test_unreadable_quarantine_is_set_aside_not_lost(self):
-        self.correct_official("2017464")
-        self.run_build()
-        q = self.out/"quarantine"/"2017464.json"
-        q.write_text("{not json", encoding="utf-8")
-        prev = (self.out/"matches"/"2017651.json").read_bytes()
-        self.data = json.loads((FIXTURE/"normalized.json").read_text(encoding="utf-8"))
-        # Fresh fault on a match that has a current output but a corrupt quarantine file.
-        (self.out/"matches"/"2017464.json").write_bytes(self.base["matches/2017464.json"])
-        self.correct_official("2017464")
-        self.run_build()
-        self.assertEqual((self.out/"quarantine"/"2017464.unreadable.json").read_text(encoding="utf-8"), "{not json")
-        qq = self.load("quarantine/2017464.json")
-        self.assertEqual(qq["last_known_good_sha256"], hashlib.sha256(self.base["matches/2017464.json"]).hexdigest())
-        self.assertFalse((self.out/"matches"/"2017464.json").exists())
-        self.assertEqual((self.out/"matches"/"2017651.json").read_bytes(), prev)
-
-    def test_unreadable_quarantine_blocks_when_aside_taken(self):
-        self.correct_official("2017464")
-        (self.out/"quarantine").mkdir()
-        (self.out/"quarantine"/"2017464.json").write_text("{bad", encoding="utf-8")
-        (self.out/"quarantine"/"2017464.unreadable.json").write_text("older", encoding="utf-8")
-        res = self.run_build()
-        self.assertTrue((self.out/"matches"/"2017464.json").exists())
-        self.assertEqual((self.out/"quarantine"/"2017464.json").read_text(encoding="utf-8"), "{bad")
-        self.assertIn("2017464:quarantine_unreadable", res["blocking"])
-        self.assertEqual(res["status"], "attention")
-
     def test_malformed_official_rows_do_not_crash_build(self):
         self.data["results"].append({"url": "https://api.nevobo.nl/permalink/wedstrijd/999", "home": TEAM_NAME})
         self.data["results"].append({"home": TEAM_NAME, "away": "x"})
@@ -634,7 +578,7 @@ class ReconciliationTests(unittest.TestCase):
         res = self.run_build()
         self.assertEqual(res["status"], "attention")
         self.assertEqual({r["reasons"][0] for r in self.load("reconciliation.json")["matches"]}, {"official_missing"})
-        self.assertEqual(len(list((self.out/"quarantine").glob("*.json"))), 4)
+        self.assertEqual(len(list((self.out/"matches").glob("*.json"))), 0)
 
     def test_official_record_hash_recorded(self):
         row = self.official("2017479")
@@ -646,15 +590,12 @@ class ReconciliationTests(unittest.TestCase):
         original = self.overlay_file(16).read_bytes()
         self.conflict_2017479(); self.decide("restrict_rates")
         self.run_build()
-        restricted = (self.out/"matches"/"2017479.json").read_bytes()
         self.assertEqual(self.rec("2017479")["state"], "verified")
         self.overlay_file(16).write_bytes(original)  # overlay now agrees again
         res = self.run_build()
         r = self.rec("2017479")
         self.assertEqual((r["state"], r["reasons"]), ("pending_review", ["decision_stale"]))
         self.assertEqual(res["blocking"], ["2017479:decision_stale"])
-        q = self.load("quarantine/2017479.json")
-        self.assertEqual(q["last_known_good_sha256"], hashlib.sha256(restricted).hexdigest())
         self.assertFalse((self.out/"matches"/"2017479.json").exists())
 
     def test_malformed_overlay_scores_are_pending(self):
@@ -705,38 +646,6 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(applied["reason_sha256"], hashlib.sha256(marker.encode()).hexdigest())
         for rel, raw in self.snapshot().items(): self.assertNotIn(marker.encode(), raw, rel)
 
-    def test_unreadable_quarantine_keeps_match_held_until_resolved(self):
-        self.correct_official("2017464")
-        self.run_build()
-        (self.out/"quarantine"/"2017464.json").write_text("{bad", encoding="utf-8")
-        res = self.run_build()
-        self.assertTrue((self.out/"quarantine"/"2017464.unreadable.json").exists())
-        self.assertIn("2017464:quarantine_unreadable", res["blocking"])
-        # Even after the official data is corrected back, the match stays held while the aside file exists.
-        self.data = json.loads((FIXTURE/"normalized.json").read_text(encoding="utf-8"))
-        res = self.run_build()
-        r = self.rec("2017464")
-        self.assertEqual((r["state"], r["reasons"]), ("invalid", ["quarantine_unreadable"]))
-        self.assertEqual(res["status"], "attention")
-        self.assertNotIn("2017464", [m["match_id"] for m in self.load("current.json")["matches"]])
-        # A human removes the aside file: the match verifies again.
-        (self.out/"quarantine"/"2017464.unreadable.json").unlink()
-        self.run_build()
-        self.assertEqual(self.rec("2017464")["state"], "verified")
-
-    def test_aside_name_taken_excludes_match_from_outputs(self):
-        (self.out/"quarantine").mkdir()
-        (self.out/"quarantine"/"2017464.json").write_text("{bad", encoding="utf-8")
-        (self.out/"quarantine"/"2017464.unreadable.json").write_text("older", encoding="utf-8")
-        res = self.run_build()
-        r = self.rec("2017464")
-        self.assertEqual((r["state"], r["reasons"]), ("invalid", ["quarantine_unreadable"]))
-        self.assertNotIn("2017464", [m["match_id"] for m in self.load("current.json")["matches"]])
-        self.assertNotIn("2017464", self.load("current.json")["season_metrics"]["2026-27"]["excluded_match_ids"])
-        self.assertEqual((self.out/"quarantine"/"2017464.json").read_text(encoding="utf-8"), "{bad")
-        self.assertEqual((self.out/"matches"/"2017464.json").read_bytes(), self.base["matches/2017464.json"])
-        self.assertEqual(res["status"], "attention")
-
     def test_unreadable_feed_still_publishes_status(self):
         for content in (None, "{not json", "[]"):
             with self.subTest(content=content):
@@ -752,7 +661,7 @@ class ReconciliationTests(unittest.TestCase):
                 self.assertEqual(rec["status"], "attention")
                 self.assertIn("feed_unreadable", rec["blocking"])
                 self.assertEqual({m["reasons"][0] for m in rec["matches"]}, {"official_missing"})
-                self.assertEqual(len(list((self.out/"quarantine").glob("*.json"))), 4)
+                self.assertEqual(len(list((self.out/"matches").glob("*.json"))), 0)
                 # Restore for the next sub-case.
                 (self.dir/"data.json").write_text(json.dumps(self.data))
                 good = self.run_cli("--root", str(self.dir/"matches"), "--out", str(self.out))

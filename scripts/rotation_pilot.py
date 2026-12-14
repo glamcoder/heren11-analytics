@@ -5,7 +5,7 @@ rallies.csv, a sanitized anchors file (rotation labels and evidence
 references, no player identifiers) and the validated analytics match file
 (for analytical_eligibility). Writes a candidate JSON artefact for authoring
 only; it changes no published export and models no substitutions and no
-opponent rotation. See docs/rotation-pilot.md. Standard library only.
+opponent rotation. See docs/data-contract.md. Standard library only.
 
     python3 scripts/rotation_pilot.py --rallies recordings/matches/2026-27/ID/rallies.csv \
         --anchors anchors.json --match-json data/analytics/video/matches/ID.json --out out.json

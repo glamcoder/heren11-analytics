@@ -5,7 +5,6 @@ on:
     paths:
       - 'reports/**/metadata.json'
       - 'reports/**/report.html'
-      - 'reports/**/report.md'
       - 'reports/**/metrics.json'
       - 'match-reviews/**'
       - 'site/**'
