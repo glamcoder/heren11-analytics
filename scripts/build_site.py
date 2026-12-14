@@ -1,5 +1,6 @@
 """Publish only completed HTML reports. Standard library only."""
 import argparse
+import csv
 import datetime as dt
 import hashlib
 import html
@@ -226,7 +227,7 @@ def collect(root):
             pts_delta=changes.get("points_delta") if isinstance(changes, dict) else None,
             neighborhood=standings_neighborhood(metrics, next_fix["opponent"] if next_fix else None),
             next_fixture=next_fix, last_match=last_hs11_match(metrics, monday),
-            lede_en=lede_en, lede_ru=lede_ru,
+            lede_en=lede_en, lede_ru=lede_ru, metrics=metrics,
         ))
     return sorted(reports, key=lambda r: r["monday"], reverse=True)
 
@@ -259,7 +260,7 @@ def collect_matches(root):
             edition=meta.get("edition", "original"), set_scores=set_scores,
             rally_for=rally_for, rally_against=rally_against,
             points_earned=nevobo_points(score[0], score[1]),
-            lede_en=lede_en, lede_ru=lede_ru,
+            lede_en=lede_en, lede_ru=lede_ru, metrics=metrics,
         ))
     return sorted(reviews, key=lambda r: (r["date"], r["match_id"]), reverse=True)
 
@@ -367,6 +368,7 @@ def app_header(mode, active_tab="home", prefix="", weekly_item=None, match_item=
 
     tabs = [
         ("home", home_href, "Overview & Archive", "Обзор и архив"),
+        ("studio", f"{prefix}studio.html", "Studio", "Студия"),
         ("weekly", weekly_href, weekly_en, weekly_ru),
         ("match", match_href, match_en, match_ru),
     ]
@@ -465,14 +467,557 @@ _HEAD_I18N_SCRIPT = (
 )
 
 
-def build(root, output, assets, match_root=Path("match-reviews")):
+STUDIO_ROTATION_FORMATIONS = {
+    "R1": {
+        "receive": [{"r": "OPP", "x": 20, "y": 14}, {"r": "MB2", "x": 25, "y": 26}, {"r": "OH2", "x": 20, "y": 60}, {"r": "L", "x": 50, "y": 74}, {"r": "OH1", "x": 78, "y": 61}, {"r": "S", "x": 81, "y": 83}],
+        "serve": [{"r": "OH1", "x": 18, "y": 9}, {"r": "MB2", "x": 50, "y": 9}, {"r": "OPP", "x": 78, "y": 9}, {"r": "L", "x": 22, "y": 72}, {"r": "OH2", "x": 50, "y": 72}, {"r": "S", "x": 80, "y": 104}],
+    },
+    "R2": {
+        "receive": [{"r": "OPP", "x": 72, "y": 14}, {"r": "S", "x": 60, "y": 22}, {"r": "MB2", "x": 72, "y": 32}, {"r": "OH2", "x": 20, "y": 61}, {"r": "L", "x": 50, "y": 74}, {"r": "OH1", "x": 78, "y": 74}],
+        "serve": [{"r": "OH2", "x": 22, "y": 9}, {"r": "MB2", "x": 50, "y": 9}, {"r": "OPP", "x": 78, "y": 9}, {"r": "S", "x": 70, "y": 37}, {"r": "L", "x": 25, "y": 70}, {"r": "OH1", "x": 80, "y": 104}],
+    },
+    "R3": {
+        "receive": [{"r": "MB1", "x": 20, "y": 14}, {"r": "OPP", "x": 76, "y": 14}, {"r": "S", "x": 40, "y": 32}, {"r": "OH2", "x": 28, "y": 62}, {"r": "OH1", "x": 50, "y": 76}, {"r": "L", "x": 77, "y": 76}],
+        "serve": [{"r": "OH2", "x": 22, "y": 9}, {"r": "MB1", "x": 50, "y": 9}, {"r": "OPP", "x": 78, "y": 9}, {"r": "S", "x": 70, "y": 36}, {"r": "OH1", "x": 50, "y": 70}, {"r": "MB2", "x": 80, "y": 104}],
+    },
+    "R4": {
+        "receive": [{"r": "S", "x": 15, "y": 8}, {"r": "MB1", "x": 23, "y": 19}, {"r": "OH2", "x": 30, "y": 62}, {"r": "OH1", "x": 50, "y": 72}, {"r": "L", "x": 77, "y": 72}, {"r": "OPP", "x": 83, "y": 90}],
+        "serve": [{"r": "OH2", "x": 22, "y": 9}, {"r": "MB1", "x": 50, "y": 9}, {"r": "S", "x": 78, "y": 9}, {"r": "L", "x": 20, "y": 73}, {"r": "OH1", "x": 50, "y": 73}, {"r": "OPP", "x": 80, "y": 104}],
+    },
+    "R5": {
+        "receive": [{"r": "S", "x": 70, "y": 8}, {"r": "MB1", "x": 83, "y": 19}, {"r": "OH1", "x": 20, "y": 61}, {"r": "OH2", "x": 78, "y": 62}, {"r": "L", "x": 50, "y": 72}, {"r": "OPP", "x": 62, "y": 86}],
+        "serve": [{"r": "OH1", "x": 20, "y": 9}, {"r": "MB1", "x": 50, "y": 9}, {"r": "S", "x": 78, "y": 9}, {"r": "L", "x": 20, "y": 74}, {"r": "OPP", "x": 78, "y": 74}, {"r": "OH2", "x": 80, "y": 104}],
+    },
+    "R6": {
+        "receive": [{"r": "MB2", "x": 20, "y": 14}, {"r": "S", "x": 78, "y": 14}, {"r": "OH1", "x": 30, "y": 50}, {"r": "OH2", "x": 50, "y": 61}, {"r": "L", "x": 78, "y": 61}, {"r": "OPP", "x": 40, "y": 86}],
+        "serve": [{"r": "OH1", "x": 19, "y": 9}, {"r": "MB2", "x": 50, "y": 9}, {"r": "S", "x": 78, "y": 9}, {"r": "OH2", "x": 50, "y": 61}, {"r": "OPP", "x": 78, "y": 61}, {"r": "MB1", "x": 80, "y": 104}],
+    },
+}
+
+
+def _safe_json_script(data):
+    """Serialize JSON safely for embedding inside an HTML <script type='application/json'> tag."""
+    return (
+        json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        .replace("</", "<\\/")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def parse_public_roles(profile_path):
+    """Parse shirt-number -> public role from team-profile.md without reading private files."""
+    if not profile_path:
+        return {}
+    path = Path(profile_path)
+    if not path.is_file():
+        return {}
+    roles = {}
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|$", line.strip())
+        if not m:
+            continue
+        num = int(m.group(1))
+        desc = m.group(2).lower()
+        if "setter" in desc:
+            roles[num] = "Setter"
+        elif "libero" in desc and "outside" not in desc and "mid" not in desc:
+            roles[num] = "Libero"
+        elif "diagonal" in desc or "opposite" in desc:
+            roles[num] = "Opposite"
+        elif "outside" in desc:
+            roles[num] = "Outside"
+        elif "mid" in desc:
+            roles[num] = "Middle"
+        else:
+            roles[num] = "Squad"
+    return roles
+
+
+def _record_str(split_dict, matches_list=None, is_home=True):
+    if isinstance(split_dict, dict) and isinstance(split_dict.get("wins"), int) and isinstance(split_dict.get("losses"), int):
+        return f"{split_dict['wins']}-{split_dict['losses']}"
+    if isinstance(matches_list, list):
+        sub = [m for m in matches_list if isinstance(m, dict) and bool(m.get("home")) is is_home]
+        wins = sum(1 for m in sub if (m.get("won") or 0) > (m.get("lost") or 0))
+        return f"{wins}-{len(sub) - wins}"
+    return "—"
+
+
+def _read_rally_diffs(csv_path):
+    """Read per-set score differentials [0, us-them, ...] from a validated rallies.csv."""
+    if not csv_path or not csv_path.is_file():
+        return {}
+    by_set = {}
+    with csv_path.open(encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            try:
+                s = int(row["set"])
+                diff = int(row["score_us_after"]) - int(row["score_them_after"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            by_set.setdefault(s, [0]).append(diff)
+    return by_set
+
+
+def _read_observations(obs_path):
+    """Read public-safe turning-point observations from observations.json."""
+    if not obs_path or not obs_path.is_file():
+        return []
+    try:
+        items = json.loads(obs_path.read_text(encoding="utf-8"))
+    except ValueError:
+        return []
+    out = []
+    for item in items if isinstance(items, list) else []:
+        ev = item.get("evidence") or []
+        first = ev[0] if ev and isinstance(ev[0], dict) else {}
+        if type(first.get("set")) is not int or type(first.get("rally")) is not int:
+            continue
+        out.append({
+            "id": str(item.get("id") or ""),
+            "set": first["set"],
+            "rally": first["rally"],
+            "category": str(item.get("category") or ""),
+            "confidence": str(item.get("confidence") or ""),
+            "finding": str(item.get("finding") or ""),
+            "recommendation": str(item.get("recommendation") or ""),
+        })
+    return out
+
+
+def build_studio_payload(reports, reviews, data_root=None, recordings_root=None, profile_path=None):
+    """Assemble verified, privacy-safe JSON payload for studio.html."""
+    latest_weekly = reports[0] if reports else None
+    latest_match = reviews[0] if reviews else None
+    w_metrics = latest_weekly.get("metrics", {}) if latest_weekly else {}
+    teams_map = w_metrics.get("teams") if isinstance(w_metrics.get("teams"), dict) else {}
+    diff_map = w_metrics.get("difficulty") if isinstance(w_metrics.get("difficulty"), dict) else {}
+    changes_map = w_metrics.get("weekly_changes") if isinstance(w_metrics.get("weekly_changes"), dict) else {}
+    hs11_changes = changes_map.get(TEAM, {}) if isinstance(changes_map.get(TEAM), dict) else {}
+
+    normalized = {}
+    if data_root:
+        norm_path = Path(data_root) / "normalized.json"
+        if norm_path.is_file():
+            try:
+                normalized = json.loads(norm_path.read_text(encoding="utf-8"))
+            except ValueError:
+                normalized = {}
+
+    authoring = {}
+    if data_root and latest_weekly:
+        auth_path = Path(data_root) / "authoring" / latest_weekly["season"] / f"{latest_weekly['week']}.json"
+        if auth_path.is_file():
+            try:
+                authoring = json.loads(auth_path.read_text(encoding="utf-8"))
+            except ValueError:
+                authoring = {}
+
+    # Upcoming HS11 fixtures index by opponent for standings table + war room
+    raw_hs11_fix = w_metrics.get("hs11_fixtures")
+    if not isinstance(raw_hs11_fix, list) or not raw_hs11_fix:
+        raw_hs11_fix = [
+            f for f in (w_metrics.get("fixtures") or [])
+            if isinstance(f, dict) and TEAM in (f.get("home"), f.get("away"))
+        ]
+
+    next_vs_opp = {}
+    for f in raw_hs11_fix:
+        if not isinstance(f, dict):
+            continue
+        is_home = f.get("home") == TEAM
+        opp = f.get("away") if is_home else f.get("home")
+        if opp and opp not in next_vs_opp:
+            next_vs_opp[opp] = f"{str(f.get('date', ''))[:10]} ({'H' if is_home else 'A'})"
+
+    next_opponent_name = None
+    if latest_weekly and latest_weekly.get("next_fixture"):
+        next_opponent_name = latest_weekly["next_fixture"].get("opponent")
+
+    # Standings list
+    standings = []
+    official = w_metrics.get("official_standings")
+    if isinstance(official, list) and official:
+        raw_rows = official
+    else:
+        raw_rows = []
+        for idx, name in enumerate(w_metrics.get("reconstructed_ranking") or list(teams_map.keys()), start=1):
+            t_info = teams_map.get(name, {})
+            s_info = t_info.get("season", {}) if isinstance(t_info, dict) else {}
+            raw_rows.append({
+                "position": t_info.get("reconstructed_position", idx),
+                "team": name,
+                "played": s_info.get("played", 0),
+                "wins": s_info.get("wins", 0),
+                "losses": s_info.get("losses", 0),
+                "points": s_info.get("points", 0),
+                "sets_won": s_info.get("sets_won", 0),
+                "sets_lost": s_info.get("sets_lost", 0),
+                "rally_for": s_info.get("rally_for", 0),
+                "rally_against": s_info.get("rally_against", 0),
+                "recent_form": s_info.get("recent_form", []),
+            })
+
+    for entry in raw_rows:
+        if not isinstance(entry, dict) or "team" not in entry:
+            continue
+        name = str(entry["team"])
+        t_info = teams_map.get(name, {}) if isinstance(teams_map.get(name), dict) else {}
+        t_matches = t_info.get("matches") if isinstance(t_info.get("matches"), list) else []
+        d_info = diff_map.get(name, {}) if isinstance(diff_map.get(name), dict) else {}
+        mp = entry.get("played") or 0
+        pts = entry.get("points") or 0
+        standings.append({
+            "pos": entry.get("position"),
+            "team": name,
+            "mp": mp,
+            "w": entry.get("wins", 0),
+            "l": entry.get("losses", 0),
+            "pts": pts,
+            "ppm": round(pts / mp, 2) if mp else 0.0,
+            "sw": entry.get("sets_won", 0),
+            "sl": entry.get("sets_lost", 0),
+            "rf": entry.get("rally_for", 0),
+            "ra": entry.get("rally_against", 0),
+            "home_record": _record_str(t_info.get("home"), t_matches, True),
+            "away_record": _record_str(t_info.get("away"), t_matches, False),
+            "form": list(entry.get("recent_form") or (t_info.get("season", {}).get("recent_form") if isinstance(t_info.get("season"), dict) else []) or []),
+            "difficulty": d_info.get("score"),
+            "components": d_info.get("components"),
+            "h2h": d_info.get("head_to_head"),
+            "next_vs_hs11": "Us" if name == TEAM else next_vs_opp.get(name, "Done"),
+            "is_ours": name == TEAM,
+            "is_next": name == next_opponent_name,
+        })
+
+    # This week's fixtures for What-If simulator
+    this_week_fixtures = []
+    if latest_weekly:
+        wk_start = latest_weekly["monday"].isoformat()
+        wk_end = (latest_weekly["monday"] + dt.timedelta(days=7)).isoformat()
+        for f in w_metrics.get("fixtures") or []:
+            if not isinstance(f, dict):
+                continue
+            d_str = str(f.get("date", ""))[:10]
+            if wk_start <= d_str < wk_end:
+                this_week_fixtures.append({
+                    "home": str(f.get("home") or ""),
+                    "away": str(f.get("away") or ""),
+                    "date": str(f.get("date") or ""),
+                    "venue": str(f.get("venue") or ""),
+                })
+        if not this_week_fixtures:
+            for f in (w_metrics.get("fixtures") or [])[:2]:
+                if isinstance(f, dict):
+                    this_week_fixtures.append({
+                        "home": str(f.get("home") or ""),
+                        "away": str(f.get("away") or ""),
+                        "date": str(f.get("date") or ""),
+                        "venue": str(f.get("venue") or ""),
+                    })
+
+    # Recent league results from previous week
+    recent_results = []
+    if latest_weekly:
+        prev_start = (latest_weekly["monday"] - dt.timedelta(days=7)).isoformat()
+        prev_end = latest_weekly["monday"].isoformat()
+        for res in normalized.get("results") or []:
+            if not isinstance(res, dict):
+                continue
+            d_str = str(res.get("date") or "")[:10]
+            if prev_start <= d_str < prev_end:
+                recent_results.append({
+                    "date": str(res.get("date") or ""),
+                    "home": str(res.get("home") or ""),
+                    "away": str(res.get("away") or ""),
+                    "home_sets": res.get("home_sets"),
+                    "away_sets": res.get("away_sets"),
+                    "set_scores": res.get("set_scores") or [],
+                    "is_ours": TEAM in (res.get("home"), res.get("away")),
+                })
+
+    # Index completed HS11 league matches (with set_scores from normalized if available)
+    norm_hs11_by_key = {}
+    for res in normalized.get("hs11_results") or []:
+        if not isinstance(res, dict):
+            continue
+        is_h = res.get("home") == TEAM
+        opp = res.get("away") if is_h else res.get("home")
+        if opp:
+            norm_hs11_by_key[(str(res.get("date") or "")[:10], opp)] = res
+
+    hs11_played_by_opp = {}
+    hs11_team_matches = (teams_map.get(TEAM, {}) or {}).get("matches") or []
+    for m in hs11_team_matches:
+        if not isinstance(m, dict):
+            continue
+        opp = str(m.get("opponent") or "")
+        d10 = str(m.get("date") or "")[:10]
+        nres = norm_hs11_by_key.get((d10, opp), {})
+        set_scores = nres.get("set_scores") or []
+        hs11_played_by_opp.setdefault(opp, []).append({
+            "date": d10,
+            "home": bool(m.get("home", True)),
+            "won": m.get("won"),
+            "lost": m.get("lost"),
+            "points": m.get("points"),
+            "rally_for": m.get("rally_for"),
+            "rally_against": m.get("rally_against"),
+            "set_scores": set_scores,
+        })
+
+    review_by_opp = {}
+    for rv in reviews:
+        review_by_opp.setdefault(rv["opponent"], []).append(rv)
+
+    upcoming_fixtures = []
+    for idx, f in enumerate(raw_hs11_fix):
+        if not isinstance(f, dict):
+            continue
+        is_home = f.get("home") == TEAM
+        opp = str(f.get("away") if is_home else f.get("home") or "")
+        if not opp:
+            continue
+        t_info = teams_map.get(opp, {}) if isinstance(teams_map.get(opp), dict) else {}
+        t_season = t_info.get("season", {}) if isinstance(t_info.get("season"), dict) else {}
+        t_matches = t_info.get("matches") if isinstance(t_info.get("matches"), list) else []
+        d_info = diff_map.get(opp, {}) if isinstance(diff_map.get(opp), dict) else {}
+        prev_list = hs11_played_by_opp.get(opp, [])
+        rev_list = review_by_opp.get(opp, [])
+        upcoming_fixtures.append({
+            "id": f"fix-{idx}",
+            "date": str(f.get("date") or ""),
+            "opponent": opp,
+            "home": is_home,
+            "venue": str(f.get("venue") or ""),
+            "difficulty": d_info.get("score"),
+            "opp_home": _record_str(t_info.get("home"), t_matches, True),
+            "opp_away": _record_str(t_info.get("away"), t_matches, False),
+            "opp_rally_for": t_season.get("rally_for"),
+            "opp_rally_against": t_season.get("rally_against"),
+            "opp_form": list(t_season.get("recent_form") or []),
+            "opp_by_set": t_info.get("by_set") or [],
+            "kind": "REMATCH" if prev_list else "FIRST MEETING",
+            "is_next": idx == 0,
+            "leg1": prev_list[-1] if prev_list else None,
+            "leg1_review_href": f"matches/{rev_list[0]['season']}/{rev_list[0]['match_id']}/report.html" if rev_list else None,
+        })
+
+    # Matches (Momentum Studio) + Rotations + Players
+    match_insights = authoring.get("match_insights") if isinstance(authoring.get("match_insights"), dict) else {}
+    matches_payload = []
+    rot_source = None
+    rot_withheld = []
+    players_by_num = {}
+    public_roles = parse_public_roles(profile_path)
+
+    for rv in reviews:
+        mid = rv["match_id"]
+        season = rv["season"]
+        mm = rv.get("metrics", {})
+        rec_dir = Path(recordings_root) / "matches" / season / mid if recordings_root else None
+        diffs_by_set = _read_rally_diffs(rec_dir / "rallies.csv") if rec_dir else {}
+        obs_pins = _read_observations(rec_dir / "observations.json") if rec_dir else []
+        mi_sets = ((match_insights.get(mid) or {}).get("insights") or {}).get("sets") or []
+        mi_by_set = {s.get("set"): s for s in mi_sets if isinstance(s, dict) and type(s.get("set")) is int}
+
+        set_scores = rv.get("set_scores") or []
+        sets_out = []
+        for s_num in range(1, max(len(set_scores), max(diffs_by_set.keys(), default=0), max(mi_by_set.keys(), default=0)) + 1):
+            sc_pair = set_scores[s_num - 1] if s_num - 1 < len(set_scores) else None
+            mi_s = mi_by_set.get(s_num, {})
+            scorecard = mi_s.get("scorecard") if isinstance(mi_s, dict) else None
+            v_diffs = diffs_by_set.get(s_num)
+            if scorecard and isinstance(scorecard.get("timeline"), list) and scorecard.get("video_logged", 0) < scorecard.get("video_expected", 0):
+                sc_diffs = [0] + [
+                    (pt["after"][0] - pt["after"][1])
+                    for pt in scorecard["timeline"]
+                    if isinstance(pt, dict) and isinstance(pt.get("after"), list) and len(pt["after"]) == 2
+                ]
+                diffs = sc_diffs
+                source = "scorecard"
+                sc_final = scorecard.get("scorecard_final")
+            elif v_diffs:
+                diffs = v_diffs
+                source = "video"
+                sc_final = None
+            else:
+                continue
+            pins = [p for p in obs_pins if p["set"] == s_num]
+            sets_out.append({
+                "set": s_num,
+                "score": list(sc_pair) if sc_pair else None,
+                "source": source,
+                "scorecard_final": sc_final,
+                "diffs": diffs,
+                "pins": pins,
+            })
+
+        matches_payload.append({
+            "match_id": mid,
+            "season": season,
+            "date": rv["date"].isoformat(),
+            "opponent": rv["opponent"],
+            "home": rv["home"],
+            "score": rv["score"],
+            "set_scores": [list(s) for s in set_scores],
+            "rally_for": rv.get("rally_for"),
+            "rally_against": rv.get("rally_against"),
+            "logged": rv["logged"],
+            "expected": rv["expected"],
+            "restricted": rv["restricted"],
+            "report_href": f"matches/{season}/{mid}/report.html",
+            "sets": sets_out,
+            "observations": obs_pins,
+        })
+
+        pa = mm.get("player_analysis")
+        if isinstance(pa, dict):
+            rot = pa.get("rotations") or {}
+            elig = rot.get("eligibility") or {}
+            if elig.get("rates_allowed") is True and rot_source is None:
+                rot_source = {
+                    "match_id": mid,
+                    "match_date": rv["date"].isoformat(),
+                    "opponent": rv["opponent"],
+                    "per_rotation": rot.get("per_rotation") or {},
+                }
+            elif elig.get("rates_allowed") is False:
+                rot_withheld.append(mid)
+
+            pl = pa.get("players") or {}
+            perf_allowed = bool(pl.get("performance_allowed"))
+            for p_entry in pl.get("players") or []:
+                if not isinstance(p_entry, dict) or type(p_entry.get("number")) is not int:
+                    continue
+                num = p_entry["number"]
+                prec = players_by_num.setdefault(num, {
+                    "number": num,
+                    "role": public_roles.get(num, "Squad"),
+                    "matches": [],
+                })
+                skills_clean = {}
+                for sk_name, sk_val in (p_entry.get("skills") or {}).items():
+                    if not isinstance(sk_val, dict):
+                        continue
+                    el = sk_val.get("eligible_attempts")
+                    ob = sk_val.get("observed_attempts")
+                    if (el or 0) == 0 and (ob or 0) == 0:
+                        continue
+                    outcomes = {k: v for k, v in (sk_val.get("outcomes") or {}).items() if v}
+                    skills_clean[sk_name] = {
+                        "eligible": el,
+                        "observed": ob,
+                        "outcomes": outcomes,
+                    }
+                prec["matches"].append({
+                    "match_id": mid,
+                    "match_date": rv["date"].isoformat(),
+                    "opponent": rv["opponent"],
+                    "restricted": rv["restricted"],
+                    "performance_allowed": perf_allowed,
+                    "on_court": p_entry.get("on_court"),
+                    "skills": skills_clean,
+                })
+
+    # Season recording benchmarks
+    season_bench = None
+    rec_ana = w_metrics.get("recording_analytics")
+    if isinstance(rec_ana, dict) and latest_weekly:
+        s_map = rec_ana.get("seasons") or {}
+        s_data = s_map.get(latest_weekly["season"])
+        if isinstance(s_data, dict):
+            season_bench = {
+                "sideout": s_data.get("sideout"),
+                "breakpoint": s_data.get("breakpoint"),
+                "late": s_data.get("late"),
+                "close_late": s_data.get("close_late"),
+                "next_sideout_after_lost_serve": s_data.get("next_sideout_after_lost_serve"),
+                "contributing_match_ids": rec_ana.get("contributing") or [],
+                "excluded_match_ids": [x.get("match_id") for x in (rec_ana.get("excluded") or []) if isinstance(x, dict)],
+            }
+
+    hs11_st = next((s for s in standings if s["is_ours"]), None)
+    meta_out = {
+        "week": latest_weekly["week"] if latest_weekly else "",
+        "season": latest_weekly["season"] if latest_weekly else "",
+        "date_range": f"{latest_weekly['monday']:%d %b %Y} – {latest_weekly['monday'] + dt.timedelta(days=6):%d %b %Y}" if latest_weekly else "",
+        "latest_weekly_href": f"reports/{latest_weekly['season']}/{latest_weekly['week']}/report.html" if latest_weekly else "index.html",
+        "latest_match_href": f"matches/{latest_match['season']}/{latest_match['match_id']}/report.html" if latest_match else "index.html",
+        "hs11_pos": hs11_st["pos"] if hs11_st else (latest_weekly["position"] if latest_weekly else None),
+        "hs11_total": len(standings) or (latest_weekly.get("total_teams") if latest_weekly else None),
+        "hs11_pts": hs11_st["pts"] if hs11_st else (latest_weekly["points"] if latest_weekly else None),
+        "hs11_ppm": hs11_st["ppm"] if hs11_st else (round(latest_weekly["ppm"], 2) if latest_weekly else None),
+        "hs11_rf": hs11_st["rf"] if hs11_st else None,
+        "hs11_ra": hs11_st["ra"] if hs11_st else None,
+        "pos_delta": hs11_changes.get("position_delta"),
+        "pts_delta": hs11_changes.get("points_delta"),
+        "rally_diff_delta": hs11_changes.get("rally_diff_delta"),
+    }
+
+    return {
+        "meta": meta_out,
+        "standings": standings,
+        "this_week_fixtures": this_week_fixtures,
+        "recent_results": recent_results,
+        "upcoming_fixtures": upcoming_fixtures,
+        "rotations": {
+            "formations": STUDIO_ROTATION_FORMATIONS,
+            "source": rot_source,
+            "withheld_match_ids": rot_withheld,
+        },
+        "matches": matches_payload,
+        "season_benchmarks": season_bench,
+        "players": sorted(players_by_num.values(), key=lambda p: p["number"]),
+    }
+
+
+def render_studio_page(payload, versions, top_header):
+    """Render the self-contained Interactive Analytics Studio page."""
+    style_href = _with_version("style.css", versions, "style.css")
+    studio_css = _with_version("studio.css", versions, "studio.css")
+    studio_js = _with_version("studio.js", versions, "studio.js")
+    data_json = _safe_json_script(payload)
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<meta name="robots" content="noindex,nofollow">'
+        '<meta name="hs11-i18n" content="en ru">'
+        '<title>HS11 Interactive Analytics Studio</title>'
+        f'{_HEAD_I18N_SCRIPT}{_THEME_HEAD_SCRIPT}'
+        f'<link rel="stylesheet" href="{style_href}">'
+        f'<link rel="stylesheet" href="{studio_css}">'
+        f'<script src="{studio_js}" defer></script></head>'
+        f'<body>{top_header}'
+        '<main id="studio-root" class="studio-main">'
+        '<p class="studio-noscript">'
+        '<span lang="en" data-lang="en">Enable JavaScript to use the interactive standings simulator, rotation court lab, and player dossiers, or browse the static weekly and match reports above.</span>'
+        '<span lang="ru" data-lang="ru">Включите JavaScript для работы с интерактивным симулятором таблицы, площадкой расстановок и карточками игроков.</span>'
+        '</p>'
+        '</main>'
+        '<div id="studio-drawer-backdrop" class="studio-drawer-backdrop" hidden></div>'
+        '<aside id="studio-drawer" class="studio-drawer" role="dialog" aria-modal="true" aria-labelledby="studio-drawer-title" hidden>'
+        '<div class="studio-drawer-head">'
+        '<div class="studio-drawer-head-text"><div id="studio-drawer-kicker" class="studio-drawer-kicker"></div>'
+        '<h2 id="studio-drawer-title" class="studio-drawer-title"></h2></div>'
+        '<button type="button" id="studio-drawer-close" class="studio-drawer-close">Esc · Close</button>'
+        '</div>'
+        '<div id="studio-drawer-body" class="studio-drawer-body"></div>'
+        '</aside>'
+        f'<script id="hs11-studio-data" type="application/json">{data_json}</script>'
+        '</body></html>'
+    )
+
+
+def build(root, output, assets, match_root=Path("match-reviews"), data_root=None, recordings_root=None, profile_path=None):
     reports = collect(root)
     reviews = collect_matches(match_root)
     if output.exists():
         raise ValueError("Output directory must not already exist")
     output.mkdir(parents=True)
     versions = {}
-    for name in ("style.css", "archive.js", "report-screen.css", "report-screen.js", "report-nav.css"):
+    for name in ("style.css", "archive.js", "report-screen.css", "report-screen.js", "report-nav.css", "studio.css", "studio.js"):
         src = assets / name
         if src.is_file():
             shutil.copyfile(src, output / name)
@@ -636,6 +1181,28 @@ def build(root, output, assets, match_root=Path("match-reviews")):
 
     bento_hero = f'<section id="top" class="bento-hero" aria-label="Latest summaries">{"".join(hero_cards)}</section>'
 
+    studio_links = [
+        ("studio.html#locker", "60-Sec Locker Room", "Раздевалка 60 сек", True),
+        ("studio.html#hub", "What-If Standings", "Симулятор таблицы", False),
+        ("studio.html#warroom", "Rematch War Room", "План и реванши", False),
+        ("studio.html#court", "R1–R6 Court Lab", "Площадка №1–6", False),
+        ("studio.html#momentum", "Match Momentum", "Ход матчей", False),
+        ("studio.html#squad", "Squad Dossiers", "Карточки игроков", False),
+    ]
+    studio_strip = (
+        '<section class="studio-strip" aria-label="Interactive Analytics Studio">'
+        '<div class="studio-strip-copy">'
+        f'<span class="studio-strip-kicker">{_bi("INTERACTIVE WORKBENCH", "ИНТЕРАКТИВНАЯ СТУДИЯ")}</span>'
+        f'<strong>{_bi("Explore live simulators, R1–R6 court formations, rematch plans &amp; player dossiers", "Симулятор таблицы, расстановки на площадке, план реваншей и карточки игроков")}</strong>'
+        '</div>'
+        '<div class="studio-strip-links">'
+        + "".join(
+            f'<a class="studio-pill{" is-primary" if primary else ""}" href="{href}">{_bi(en_lbl, ru_lbl)}</a>'
+            for href, en_lbl, ru_lbl, primary in studio_links
+        )
+        + '</div></section>'
+    )
+
     # Archive lists + collapsible filters BELOW the Bento Hero
     match_entries = []
     if not reviews:
@@ -724,11 +1291,16 @@ def build(root, output, assets, match_root=Path("match-reviews")):
         f'{_HEAD_I18N_SCRIPT}{_THEME_HEAD_SCRIPT}'
         f'<link rel="stylesheet" href="{style_href}">'
         f'<script src="{archive_src}" defer></script></head>'
-        f'<body>{top_header}<main>{bento_hero}{archive_shell}'
+        f'<body>{top_header}<main>{bento_hero}{studio_strip}{archive_shell}'
         f'<footer>{_bi("Weekly report archive · HTML editions · Positions reflect each archived snapshot.", "Архив отчётов · HTML-версии · Места соответствуют зафиксированному срезу недели.")}</footer>'
         '</main></body></html>'
     )
     (output / "index.html").write_text(page, encoding="utf-8")
+
+    studio_header = app_header("bilingual", active_tab="studio", prefix="", weekly_item=latest_weekly, match_item=latest_match)
+    studio_payload = build_studio_payload(reports, reviews, data_root=data_root, recordings_root=recordings_root, profile_path=profile_path)
+    (output / "studio.html").write_text(render_studio_page(studio_payload, versions, studio_header), encoding="utf-8")
+
     (output / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     print(f"PAGES_BUILD: {len(reports)} verified weekly reports, {len(reviews)} verified match reviews")
 
@@ -738,4 +1310,7 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,default=Path("_site"))
     p.add_argument("--assets",type=Path,default=Path("site"))
     p.add_argument("--match-reviews",type=Path,default=Path("match-reviews"))
-    a=p.parse_args();build(a.reports,a.output,a.assets,a.match_reviews)
+    p.add_argument("--data",type=Path,default=Path("data"))
+    p.add_argument("--recordings",type=Path,default=Path("recordings"))
+    p.add_argument("--profile",type=Path,default=Path("team-profile.md"))
+    a=p.parse_args();build(a.reports,a.output,a.assets,a.match_reviews,a.data,a.recordings,a.profile)

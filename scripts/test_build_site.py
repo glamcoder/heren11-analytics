@@ -201,5 +201,84 @@ class MatchArchiveTests(unittest.TestCase):
     def test_incomplete_ignored(self):
         (self.folder/"metadata.json").unlink()
         self.assertEqual(collect_matches(self.reviews),[])
+    def test_studio_page_built_linked_and_safely_escaped(self):
+        import re
+        (self.assets/"studio.css").write_text(".studio-main{}")
+        (self.assets/"studio.js").write_text("// studio")
+        weekly=self.root/"weekly"/"2026-27"/"2026-W51"
+        weekly.mkdir(parents=True)
+        metrics={
+            "source_revision":"a"*40,"cutoff_exclusive":"2026-12-14",
+            "official_standings":[
+                {"position":1,"team":"MOVE </script><b>HS3</b>","played":7,"wins":4,"losses":3,"points":19,"sets_won":16,"sets_lost":14,"rally_for":651,"rally_against":611,"recent_form":["W","L"]},
+                {"position":2,"team":"Spaarnestad HS 11","played":8,"wins":3,"losses":5,"points":18,"sets_won":16,"sets_lost":19,"rally_for":739,"rally_against":747,"recent_form":["L","W"]},
+            ],
+            "hs11_fixtures":[{"home":"Spaarnestad HS 11","away":"MOVE </script><b>HS3</b>","date":"2026-12-18T19:15:00+01:00","venue":"Hall"}],
+            "fixtures":[{"home":"Spaarnestad HS 11","away":"MOVE </script><b>HS3</b>","date":"2026-12-18T19:15:00+01:00","venue":"Hall"}],
+            "teams":{
+                "Spaarnestad HS 11":{"reconstructed_position":2,"season":{"points":18,"points_per_match":2.25},"matches":[]},
+                "MOVE </script><b>HS3</b>":{"season":{"points":19,"points_per_match":2.71},"home":{"wins":4,"losses":1},"away":{"wins":0,"losses":2},"matches":[]},
+            },
+        }
+        (weekly/"metrics.json").write_text(json.dumps(metrics))
+        (weekly/"report.html").write_text("<html>W51</html>")
+        (weekly/"metadata.json").write_text(json.dumps({"week":"2026-W51","source_revision":"a"*40}))
+        output=self.root/"out-studio"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        idx=(output/"index.html").read_text()
+        self.assertIn('href="studio.html"',idx)
+        self.assertIn("studio-strip",idx)
+        self.assertIn('href="studio.html#locker"',idx)
+        studio=(output/"studio.html").read_text()
+        self.assertRegex(studio,r'href="studio\.css\?v=[0-9a-f]{8}"')
+        self.assertRegex(studio,r'src="studio\.js\?v=[0-9a-f]{8}"')
+        self.assertIn('class="hs11-tab" aria-current="page"',studio)
+        self.assertIn("Studio",studio)
+        self.assertIn("Студия",studio)
+        m=re.search(r'<script id="hs11-studio-data" type="application/json">(.*?)</script>',studio,re.S)
+        self.assertIsNotNone(m)
+        payload=json.loads(m.group(1))
+        self.assertEqual(payload["standings"][0]["home_record"],"4-1")
+        self.assertEqual(payload["standings"][0]["away_record"],"0-2")
+        self.assertEqual(payload["upcoming_fixtures"][0]["kind"],"FIRST MEETING")
+    def test_studio_payload_from_rematch_and_player_evidence(self):
+        weekly=self.root/"weekly"/"2026-27"/"2026-W51"
+        weekly.mkdir(parents=True)
+        metrics={
+            "source_revision":"a"*40,"cutoff_exclusive":"2026-12-14",
+            "official_standings":[
+                {"position":1,"team":"Test & opponent","played":8,"wins":5,"losses":3,"points":24,"sets_won":20,"sets_lost":15,"rally_for":800,"rally_against":760,"recent_form":["W"]},
+                {"position":2,"team":"Spaarnestad HS 11","played":8,"wins":3,"losses":5,"points":18,"sets_won":16,"sets_lost":19,"rally_for":739,"rally_against":747,"recent_form":["L"]},
+            ],
+            "hs11_fixtures":[{"home":"Test & opponent","away":"Spaarnestad HS 11","date":"2027-01-15T20:00:00+01:00","venue":"Away Hall"}],
+            "teams":{
+                "Spaarnestad HS 11":{"season":{"points":18,"points_per_match":2.25},"matches":[{"date":"2026-12-04","opponent":"Test & opponent","won":1,"lost":3,"home":True,"points":1,"rally_for":74,"rally_against":96}]},
+                "Test & opponent":{"season":{"points":24,"points_per_match":3.0},"home":{"wins":3,"losses":1},"away":{"wins":2,"losses":2},"matches":[]},
+            },
+        }
+        (weekly/"metrics.json").write_text(json.dumps(metrics))
+        (weekly/"report.html").write_text("<html>W51</html>")
+        (weekly/"metadata.json").write_text(json.dumps({"week":"2026-W51","source_revision":"a"*40}))
+        profile=self.root/"team-profile.md"
+        profile.write_text("| # | Role |\n|---|---|\n| 243 | setter |\n")
+        self.metrics["analytical_eligibility"]={"score_flow":True,"technical_observations":True,"season_rate_aggregation":True}
+        self.metrics["recording_sha256"]={"manifest.json":"b"*64,"rallies.csv":"c"*64}
+        self.meta["recording_sha256"]=self.metrics["recording_sha256"]
+        self.metrics["player_analysis"]={
+            "players":{"match_id":"123","season":"2026-27","team":"Spaarnestad HS 11","scope":"private_scored_rally_observed_sample","performance_allowed":True,"source_sha256":{"manifest.json":"b"*64,"rallies.csv":"c"*64,"match.json":"d"*64},"players":[{"number":243,"on_court":{"points_for":6,"points_against":6,"rallies":12},"skills":{"serve":{"eligible_attempts":9,"observed_attempts":10,"outcomes":{"in_play":9}}}}]},
+            "rotations":{"match_id":"123","eligibility":{"rates_allowed":True},"inputs":{"rallies_sha256":"c"*64,"match_json_sha256":"d"*64},"per_rotation":{"R1":{"receive_won":9,"receive_attempts":26,"receive_rate":0.3462,"serve_won":5,"serve_attempts":14,"serve_rate":0.3571}}},
+            "calculator_sha256":"e"*64,"evidence_directory":"x","evidence_revision":"a"*40,
+        }
+        self.meta["publication_scope"]="team_and_hs11_players"
+        self.save()
+        output=self.root/"out-rematch"
+        build(self.root/"weekly",output,self.assets,self.reviews,profile_path=profile)
+        studio=(output/"studio.html").read_text()
+        import re
+        payload=json.loads(re.search(r'<script id="hs11-studio-data" type="application/json">(.*?)</script>',studio,re.S).group(1))
+        self.assertEqual(payload["upcoming_fixtures"][0]["kind"],"REMATCH")
+        self.assertEqual(payload["upcoming_fixtures"][0]["leg1"]["won"],1)
+        self.assertEqual(payload["players"][0]["role"],"Setter")
+        self.assertEqual(payload["rotations"]["source"]["match_id"],"123")
 
 if __name__=="__main__": unittest.main()
