@@ -1,16 +1,16 @@
 {
   "blocking": [],
-  "checked_at": "2026-12-14T09:50:35.298986+00:00",
+  "checked_at": "2026-12-14T13:57:56.344904+00:00",
   "data_last_changed_at": "2026-12-14T09:50:32.052496+00:00",
   "fetch_age_hours": 0.0,
-  "fresh_until": "2026-12-14T15:50:34+00:00",
+  "fresh_until": "2026-12-14T19:57:56+00:00",
   "freshness_target_hours": 6.0,
-  "last_successful_fetch_at": "2026-12-14T09:50:34+00:00",
+  "last_successful_fetch_at": "2026-12-14T13:57:56+00:00",
   "league": {
     "completed_matches": 41,
     "warnings": []
   },
-  "now_local": "2026-12-14T10:50:35.298986+01:00",
+  "now_local": "2026-12-14T14:57:56.344904+01:00",
   "ready": true,
   "recording": {
     "blocking": [],
@@ -37,8 +37,8 @@
   ],
   "run": {
     "attempt": "1",
-    "event": "workflow_dispatch",
-    "id": "49258331417",
+    "event": "schedule",
+    "id": "49302853652",
     "workflow": "Sync Nevobo"
   },
   "schema_version": "1.0",
@@ -47,6 +47,6 @@
     "exists": true,
     "path": "data/analytics/history/2026-27/2026-W51.json"
   },
-  "source_revision": "163501d6486f5aafdbbc263faef36d1a383f158f",
+  "source_revision": "d280ad7c35c9439ee57588f2d00c126b2b94a21e",
   "warnings": []
 }
