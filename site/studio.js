@@ -15,7 +15,9 @@
     return;
   }
 
-  const VALID_TABS = new Set(["hub", "warroom", "court", "momentum", "squad"]);
+  const VALID_TABS = new Set(["hub", "warroom", "court", "momentum", "squad", "practice"]);
+  const PTS_MAP = { "4-0": [5, 0, 4, 0], "3-1": [4, 1, 3, 1], "3-2": [3, 2, 3, 2], "2-3": [2, 3, 2, 3], "1-3": [1, 4, 1, 3], "0-4": [0, 5, 0, 4] };
+
   const GAMEPLAN_PHASES = [
     {
       id: "serve",
@@ -57,7 +59,7 @@
       ruleEn: "Middle closes the pin late after reading setter shoulders; wings hold disciplined hands over the net without reaching laterally.",
       ruleRu: "Центральный закрывает край по плечам связующего; крайние держат жёсткие кисти над сеткой.",
       triggerEn: "If opponent hits cross freely -> shift Zone 5 defender 2 steps inside.",
-      triggerRu: "Если соперник легко бьёт по ходу/диагонали -> защитник зоны 5 на 2 шага внутрь.",
+      triggerRu: "Если соперник легко бьёт по диагонали -> защитник зоны 5 на 2 шага внутрь.",
       drillEn: "Read-and-close pin-to-pin middle block footwork.",
       drillRu: "Перемещение центрального блокирующего по чтению связующего."
     },
@@ -122,21 +124,76 @@
     Squad: { en: "Squad", ru: "Состав" }
   };
 
+  const OUTCOME_LABELS = {
+    in_play: { en: "in play", ru: "в игре" },
+    ace: { en: "ace", ru: "эйс" },
+    error: { en: "err", ru: "ошиб." },
+    positive: { en: "pos", ru: "поз." },
+    difficult: { en: "diff", ru: "сложн." },
+    kill: { en: "kill", ru: "очко" },
+    blocked_terminal: { en: "blk", ru: "блок" },
+    continued: { en: "cont", ru: "в игре" },
+    playable: { en: "play", ru: "игр." },
+    limited: { en: "lim", ru: "огр." },
+    controlled: { en: "ctrl", ru: "контр." },
+    point: { en: "pt", ru: "очко" },
+    touch: { en: "touch", ru: "касан." },
+    no_touch: { en: "no touch", ru: "без кас." }
+  };
+
+  function defaultProjectScore(fix, preset) {
+    const diff = typeof fix.difficulty === "number" ? fix.difficulty : 5.5;
+    if (preset === "conservative") {
+      if (fix.leg1 && typeof fix.leg1.won === "number") return `${fix.leg1.won}-${fix.leg1.lost}`;
+      if (diff >= 8.0) return "0-4";
+      if (diff >= 6.8) return "1-3";
+      if (diff <= 3.5) return "4-0";
+      return "2-3";
+    }
+    if (preset === "hot") {
+      if (diff >= 8.5) return "1-3";
+      if (diff >= 6.8) return fix.home ? "3-2" : "2-3";
+      if (diff <= 4.0) return "4-0";
+      return fix.home ? "4-0" : "3-1";
+    }
+    // target preset: convert close mid-table rematches
+    if (diff >= 8.5) return "1-3";
+    if (diff >= 6.8) return fix.home ? "2-3" : "1-3";
+    if (diff <= 4.0) return "4-0";
+    return fix.home ? "3-1" : "3-2";
+  }
+
+  function buildInitialProjection(preset) {
+    const map = {};
+    (DATA.upcoming_fixtures || []).forEach(f => {
+      map[f.id] = defaultProjectScore(f, preset);
+    });
+    return map;
+  }
+
+  const initialMatch = (DATA.matches || [])[0];
+  const initialSet = initialMatch?.sets?.[0];
+  const initialPinRally = initialSet?.pins?.[0]?.rally;
+
   const state = {
     lang: R.lang === "ru" ? "ru" : "en",
     mode: "analyst", // analyst | locker
     tab: "hub",
+    hubSimMode: "week", // week | season
     standingsSort: "pos", // pos | ppm | rdiff
-    simScores: {}, // fixtureIdx -> "4-0"|"3-1"|...
+    simScores: {}, // fixtureIdx -> "4-0"|...
+    projScores: buildInitialProjection("target"),
     selectedFixtureId: (DATA.upcoming_fixtures && DATA.upcoming_fixtures[0]?.id) || "",
     selectedPhaseId: "receive",
     selectedRot: "R1",
     courtMode: "receive",
-    momMatchId: (DATA.matches && DATA.matches[0]?.match_id) || "",
+    momMatchId: initialMatch?.match_id || "",
     momSetIdx: 0,
     momPinIdx: 0,
+    momRallyIdx: initialPinRally != null ? initialPinRally : Math.max(0, (initialSet?.diffs?.length || 1) - 1),
     squadRole: "All",
-    squadSearch: ""
+    squadSearch: "",
+    checkedDrills: { d1: true, d2: true, d3: true, d4: false }
   };
 
   function esc(v) {
@@ -152,6 +209,17 @@
   function roleLabel(role) {
     const r = ROLE_LABELS[role];
     return r ? bi(r.en, r.ru) : role;
+  }
+
+  function kindLabel(kind) {
+    if (kind === "REMATCH") return bi("REMATCH", "РЕВАНШ");
+    if (kind === "FIRST MEETING") return bi("FIRST MEETING", "ПЕРВАЯ ВСТРЕЧА");
+    return kind;
+  }
+
+  function outcomeLabel(key) {
+    const o = OUTCOME_LABELS[key];
+    return o ? bi(o.en, o.ru) : key.replace(/_/g, " ");
   }
 
   function fmtDateShort(iso) {
@@ -193,6 +261,8 @@
     for (const btn of D.querySelectorAll("[data-set-lang]")) {
       btn.setAttribute("aria-pressed", String(btn.dataset.setLang === state.lang));
     }
+    const closeBtn = D.getElementById("studio-drawer-close");
+    if (closeBtn) closeBtn.textContent = bi("Esc · Close", "Esc · Закрыть");
   }
 
   for (const btn of D.querySelectorAll("[data-set-lang]")) {
@@ -278,9 +348,13 @@
     const h2h = t.h2h;
     const h2hHtml = h2h ? `
       <div class="drawer-list-box">
-        <div class="studio-kicker">${bi("HS11 Head-to-Head (from Team perspective)", "Личные встречи с HS11")}</div>
-        <div><strong>${h2h.played ? `${h2h.wins}W–${h2h.losses}L · ${bi("Sets", "Сеты")} ${h2h.sets_won}–${h2h.sets_lost} · ${bi("Rallies", "Мячи")} ${h2h.rally_for}–${h2h.rally_against}` : bi("First league meeting upcoming", "Первая встреча впереди")}</strong></div>
+        <div class="studio-kicker">${bi("Head-to-Head vs HS11", "Личные встречи с HS11")}</div>
+        <div><strong>${h2h.played ? `${h2h.wins}–${h2h.losses} · ${bi("Sets", "Сеты")} ${h2h.sets_won}–${h2h.sets_lost} · ${bi("Rallies", "Мячи")} ${h2h.rally_for}–${h2h.rally_against}` : bi("First league meeting upcoming", "Первая встреча впереди")}</strong></div>
       </div>` : "";
+
+    const nextTxt = t.next_vs_hs11 === "Us" ? bi("Our team", "Наша команда")
+      : t.next_vs_hs11 === "Done" ? bi("Season H2H done", "Матчи сыграны")
+      : t.next_vs_hs11;
 
     openDrawer(
       bi("Team Scouting Dossier", "Досье команды"),
@@ -292,10 +366,10 @@
           <div class="drawer-stat"><span>${bi("Rally +/-", "Мячи +/-")}</span><strong>${rdiff >= 0 ? "+" + rdiff : rdiff}</strong></div>
         </div>
         <div class="drawer-list-box">
-          <div class="drawer-row"><span>${bi("Home / Away", "Дома / Гости")}</span><strong class="tabular-nums">H ${esc(t.home_record)} · A ${esc(t.away_record)}</strong></div>
+          <div class="drawer-row"><span>${bi("Home / Away", "Дома / Гости")}</span><strong class="tabular-nums">${bi("H", "Д")} ${esc(t.home_record)} · ${bi("A", "Г")} ${esc(t.away_record)}</strong></div>
           <div class="drawer-row"><span>${bi("Sets Won–Lost", "Партии")}</span><strong class="tabular-nums">${esc(t.sw)}–${esc(t.sl)}</strong></div>
           <div class="drawer-row"><span>${bi("Recent Form", "Форма")}</span><div class="form-pills">${formBadges || "—"}</div></div>
-          <div class="drawer-row"><span>${bi("Next vs HS11", "След. с HS11")}</span><strong>${esc(t.next_vs_hs11)}</strong></div>
+          <div class="drawer-row"><span>${bi("Next vs HS11", "След. с HS11")}</span><strong>${esc(nextTxt)}</strong></div>
         </div>
         ${h2hHtml}
         <div class="drawer-list-box">
@@ -314,9 +388,11 @@
     const o = sk.outcomes || {};
     const bits = [];
     for (const [k, v] of Object.entries(o)) {
-      bits.push(`${v} ${k.replace("_", " ")}`);
+      bits.push(`${v} ${outcomeLabel(k)}`);
     }
-    const base = sk.eligible != null ? `${sk.eligible} el` : `${sk.observed || 0} obs`;
+    const elUnit = bi("el", "пр.");
+    const obsUnit = bi("obs", "набл.");
+    const base = sk.eligible != null ? `${sk.eligible} ${elUnit}` : `${sk.observed || 0} ${obsUnit}`;
     return bits.length ? `${base} (${bits.join(", ")})` : base;
   }
 
@@ -345,7 +421,7 @@
       return `
         <div class="drawer-list-box">
           <div class="drawer-row" style="border:0;padding:0">
-            <strong>${esc(m.match_date)} · vs ${esc(m.opponent)} (${esc(m.match_id)})</strong>
+            <strong>${esc(fmtDateShort(m.match_date))} · ${esc(m.opponent)} (${esc(m.match_id)})</strong>
             ${badge}
           </div>
           ${ocLine}
@@ -368,11 +444,12 @@
   // =========================================================================
   function renderSubbar() {
     const tabs = [
-      ["hub", bi("1. Week Hub & What-If", "1. Таблица и симулятор")],
-      ["warroom", bi("2. Next Match & Rematches", "2. След. матч и реванши")],
-      ["court", bi("3. Court & Rotations", "3. Площадка №1–6")],
-      ["momentum", bi("4. Match Momentum", "4. Ход матчей")],
-      ["squad", bi("5. Squad Dossiers", "5. Карточки игроков")]
+      ["hub", bi("1. Hub & Season", "1. Таблица и сезон")],
+      ["warroom", bi("2. Tale of Tape", "2. Сравнение и реванши")],
+      ["court", bi("3. Court R1–R6", "3. Площадка №1–6")],
+      ["momentum", bi("4. Rally Scrubber", "4. Ход матчей")],
+      ["squad", bi("5. Squad", "5. Состав")],
+      ["practice", bi("6. Practice", "6. Тренировка")]
     ];
     const tabHtml = tabs.map(([id, lbl]) =>
       `<button type="button" class="studio-subtab" data-st-tab="${id}" aria-selected="${String(state.mode === "analyst" && state.tab === id)}">${esc(lbl)}</button>`
@@ -443,15 +520,14 @@
   }
 
   // =========================================================================
-  // MODULE 2: WEEK HUB & LIVE WHAT-IF STANDINGS SIMULATOR
+  // MODULE 2: WEEK HUB + WHAT-IF SIMULATOR + 10-MATCH SEASON PROJECTOR
   // =========================================================================
   function computeSimulatedStandings() {
     const rows = (DATA.standings || []).map(r => ({ ...r, simPos: r.pos, deltaPos: 0, deltaPts: 0 }));
-    const ptsMap = { "4-0": [5, 0, 4, 0], "3-1": [4, 1, 3, 1], "3-2": [3, 2, 3, 2], "2-3": [2, 3, 2, 3], "1-3": [1, 4, 1, 3], "0-4": [0, 5, 0, 4] };
     (DATA.this_week_fixtures || []).forEach((fx, idx) => {
       const sc = state.simScores[idx];
-      if (!sc || !ptsMap[sc]) return;
-      const [p1, p2, s1, s2] = ptsMap[sc];
+      if (!sc || !PTS_MAP[sc]) return;
+      const [p1, p2, s1, s2] = PTS_MAP[sc];
       const hRow = rows.find(r => r.team === fx.home);
       const aRow = rows.find(r => r.team === fx.away);
       if (hRow) { hRow.pts += p1; hRow.mp += 1; hRow.sw += s1; hRow.sl += s2; hRow.deltaPts += p1; hRow.ppm = hRow.mp ? hRow.pts / hRow.mp : 0; }
@@ -472,10 +548,71 @@
     return rows;
   }
 
+  function renderSeasonProjectorCard() {
+    const fixtures = DATA.upcoming_fixtures || [];
+    const curPts = DATA.meta?.hs11_pts || 0;
+    const curMp = ((DATA.standings || []).find(s => s.is_ours)?.mp) || 8;
+    const totalMp = curMp + fixtures.length;
+    let added = 0;
+    fixtures.forEach(f => {
+      const sc = state.projScores[f.id] || "3-2";
+      added += (PTS_MAP[sc]?.[0] ?? 0);
+    });
+    const finalPts = curPts + added;
+    const finalPpm = totalMp ? (finalPts / totalMp).toFixed(2) : "0.00";
+    // Estimate rank vs other teams projected at current PPM across 18 matches
+    const rivalProjections = (DATA.standings || []).filter(s => !s.is_ours).map(s => Math.round((s.ppm || 0) * totalMp));
+    const aheadCount = rivalProjections.filter(p => p > finalPts).length;
+    const projRank = aheadCount + 1;
+
+    const rowsHtml = fixtures.map(f => {
+      const sc = state.projScores[f.id] || "3-2";
+      const pts = PTS_MAP[sc]?.[0] ?? 0;
+      const oppRow = (DATA.standings || []).find(s => s.team === f.opponent);
+      const isSwing = oppRow && Math.abs((oppRow.pts || 0) - curPts) <= 7;
+      const btns = ["4-0", "3-1", "3-2", "2-3", "1-3", "0-4"].map(opt =>
+        `<button type="button" class="score-btn" style="min-width:42px;min-height:32px;padding:3px 7px" data-proj-id="${esc(f.id)}" data-proj-sc="${opt}" aria-pressed="${String(sc === opt)}">${opt}</button>`
+      ).join("");
+      return `
+        <div class="proj-row ${isSwing ? "is-swing" : ""}">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <strong>${esc(fmtDateShort(f.date).split(" · ")[0])} · ${esc(f.opponent)} (${f.home ? bi("H", "Д") : bi("A", "Г")})</strong>
+            <span class="st-badge st-badge-muted">${esc(kindLabel(f.kind))}</span>
+            ${isSwing ? `<span class="st-badge st-badge-primary">${bi("SWING", "КЛЮЧЕВОЙ")}</span>` : ""}
+          </div>
+          <div class="proj-score-btns">${btns}<span class="proj-pts">+${pts}</span></div>
+        </div>`;
+    }).join("");
+
+    return `
+      <div class="studio-card stack-sm">
+        <div class="studio-card-head">
+          <div>
+            <div class="studio-kicker">${bi(`SECOND-HALF PROJECTOR · ${fixtures.length} FIXTURES LEFT`, `ПРОГНОЗ 2-ГО КРУГА · ОСТАЛОСЬ ${fixtures.length} МАТЧЕЙ`)}</div>
+            <h2 class="studio-title">${bi("Full Season-End Finish Simulator", "Симулятор итогового места в сезоне")}</h2>
+          </div>
+          <div class="pill-strip">
+            <button type="button" class="pill-btn" data-proj-preset="conservative">${bi("Leg 1 Pace", "Темп 1-го круга")}</button>
+            <button type="button" class="pill-btn" data-proj-preset="target">${bi("Convert Rematches", "Цель: реванши")}</button>
+            <button type="button" class="pill-btn" data-proj-preset="hot">${bi("Top-4 Push", "Рывок в Топ-4")}</button>
+          </div>
+        </div>
+
+        <div class="proj-kpis">
+          <div class="studio-kpi"><div class="studio-kpi-label">${bi(`Projected Points (${totalMp} MP)`, `Итого очков (${totalMp} игр)`)}</div><div class="studio-kpi-val">${finalPts} <span class="st-badge st-badge-win">+${added}</span></div></div>
+          <div class="studio-kpi"><div class="studio-kpi-label">${bi("Projected Final PPM", "Итоговый темп PPM")}</div><div class="studio-kpi-val">${finalPpm}</div></div>
+          <div class="studio-kpi"><div class="studio-kpi-label">${bi("Projected Rank vs Current Pace", "Прогноз места (при текущем темпе лиги)")}</div><div class="studio-kpi-val" style="color:var(--primary)">#${projRank}<small>/${(DATA.standings || []).length || 10}</small></div></div>
+        </div>
+
+        <div class="stack-xs">${rowsHtml}</div>
+      </div>`;
+  }
+
   function renderHub() {
     const m = DATA.meta || {};
     const rows = computeSimulatedStandings();
     const rdiffTeam = (m.hs11_rf != null && m.hs11_ra != null) ? (m.hs11_rf - m.hs11_ra) : 0;
+    const dateRangeTxt = state.lang === "ru" && m.date_range_ru ? m.date_range_ru : (m.date_range || "");
 
     const posDeltaHtml = m.pos_delta ? `<span class="st-badge ${m.pos_delta > 0 ? "st-badge-win" : "st-badge-err"}">${m.pos_delta > 0 ? "+" : ""}${m.pos_delta}</span>` : "";
     const ptsDeltaHtml = m.pts_delta ? `<span class="st-badge st-badge-win">+${m.pts_delta} ${bi("pts", "очк.")}</span>` : "";
@@ -526,21 +663,13 @@
         </div>`;
     }).join("");
 
-    return `
-      ${renderSubbar()}
-      <div class="studio-kpis">
-        <div class="studio-kpi"><div class="studio-kpi-label">${bi("Official Position", "Место в таблице")}</div><div class="studio-kpi-val">#${esc(m.hs11_pos)}<small>/${esc(m.hs11_total)}</small> ${posDeltaHtml}</div></div>
-        <div class="studio-kpi"><div class="studio-kpi-label">${bi("League Points", "Очки в сезоне")}</div><div class="studio-kpi-val">${esc(m.hs11_pts)} ${ptsDeltaHtml}</div></div>
-        <div class="studio-kpi"><div class="studio-kpi-label">${bi("Pace (Pts / Match)", "Темп (очки / матч)")}</div><div class="studio-kpi-val">${Number(m.hs11_ppm || 0).toFixed(2)}</div></div>
-        <div class="studio-kpi"><div class="studio-kpi-label">${bi("Rally Diff", "Разница мячей")} (${esc(m.hs11_rf)}–${esc(m.hs11_ra)})</div><div class="studio-kpi-val">${rdiffTeam >= 0 ? "+" + rdiffTeam : rdiffTeam} ${rDeltaHtml}</div></div>
-      </div>
-
+    const weekGrid = `
       <div class="studio-grid-12">
         <div class="col-8 studio-card-flush">
           <div class="studio-card-head studio-card-head-pad">
             <div>
               <h2 class="studio-title">${bi("Interactive Standings · Click any row for Team Dossier", "Интерактивная таблица · Нажмите на команду для досье")}</h2>
-              <p class="studio-sub">${esc(m.week)} (${esc(m.date_range)}) · ${bi("Sort by Points, PPM pace, or Rally +/-", "Сортировка по очкам, темпу О/И и разнице мячей")}</p>
+              <p class="studio-sub">${esc(m.week)} (${esc(dateRangeTxt)}) · ${bi("Sort by Points, PPM pace, or Rally +/-", "Сортировка по очкам, темпу О/И и разнице мячей")}</p>
             </div>
             <div class="seg-group">
               <button type="button" class="seg-btn" data-sort="pos" aria-pressed="${String(state.standingsSort === "pos")}">${bi("Points", "Очки")}</button>
@@ -578,15 +707,90 @@
           <p class="studio-sub" style="margin:0">${bi("Nevobo scale: 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2. Tap outcomes to re-rank the table live:", "Шкала Nevobo: 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2. Выберите счёт для пересчёта таблицы:")}</p>
           ${simBoxes || `<p class="studio-sub">${bi("No upcoming fixtures in current week window.", "На этой неделе нет запланированных матчей.")}</p>`}
         </div>
+      </div>`;
+
+    return `
+      ${renderSubbar()}
+      <div class="studio-kpis">
+        <div class="studio-kpi"><div class="studio-kpi-label">${bi("Official Position", "Место в таблице")}</div><div class="studio-kpi-val">#${esc(m.hs11_pos)}<small>/${esc(m.hs11_total)}</small> ${posDeltaHtml}</div></div>
+        <div class="studio-kpi"><div class="studio-kpi-label">${bi("League Points", "Очки в сезоне")}</div><div class="studio-kpi-val">${esc(m.hs11_pts)} ${ptsDeltaHtml}</div></div>
+        <div class="studio-kpi"><div class="studio-kpi-label">${bi("Pace (Pts / Match)", "Темп (очки / матч)")}</div><div class="studio-kpi-val">${Number(m.hs11_ppm || 0).toFixed(2)}</div></div>
+        <div class="studio-kpi"><div class="studio-kpi-label">${bi("Rally Diff", "Разница мячей")} (${esc(m.hs11_rf)}–${esc(m.hs11_ra)})</div><div class="studio-kpi-val">${rdiffTeam >= 0 ? "+" + rdiffTeam : rdiffTeam} ${rDeltaHtml}</div></div>
       </div>
+
+      <div class="studio-card-head">
+        <div class="seg-group" role="group" aria-label="${esc(bi("Simulator scope", "Режим симулятора"))}">
+          <button type="button" class="seg-btn" data-hub-mode="week" aria-pressed="${String(state.hubSimMode === "week")}">${bi("Standings & This Week", "Таблица и эта неделя")}</button>
+          <button type="button" class="seg-btn" data-hub-mode="season" aria-pressed="${String(state.hubSimMode === "season")}">${bi(`Season Finish Projector (${(DATA.upcoming_fixtures || []).length})`, `Прогноз сезона (${(DATA.upcoming_fixtures || []).length})`)}</button>
+        </div>
+      </div>
+
+      ${state.hubSimMode === "season" ? renderSeasonProjectorCard() : weekGrid}
 
       ${recapHtml ? `<div class="stack-xs"><div class="studio-kicker">${bi("Last Week's League Results", "Результаты лиги за прошлую неделю")}</div><div class="recap-grid">${recapHtml}</div></div>` : ""}
     `;
   }
 
   // =========================================================================
-  // MODULE 3: NEXT MATCH & REMATCH WAR ROOM
+  // MODULE 3: TALE OF THE TAPE, SET 1–5 BUTTERFLY, COMMON OPPONENTS & WAR ROOM
   // =========================================================================
+  function renderButterfly(fix) {
+    const hsMap = Object.fromEntries((DATA.hs11_by_set || []).map(x => [x.number, x]));
+    const oppMap = Object.fromEntries((fix.opp_by_set || []).map(x => [x.number, x]));
+    const rows = [1, 2, 3, 4, 5].map(num => {
+      const a = hsMap[num];
+      const b = oppMap[num];
+      const aPct = a && a.win_ratio != null ? Math.round(a.win_ratio * 100) : 0;
+      const bPct = b && b.win_ratio != null ? Math.round(b.win_ratio * 100) : 0;
+      const aLbl = a && a.played ? `${aPct}% (${a.wins}/${a.played})` : "—";
+      const bLbl = b && b.played ? `${bPct}% (${b.wins}/${b.played})` : "—";
+      return `
+        <div class="butterfly-row">
+          <div class="bf-side bf-side-left">
+            <span><strong>${esc(aLbl)}</strong></span>
+            <div class="bf-track bf-track-left"><div class="meter-fill-so" style="width:${aPct}%"></div></div>
+          </div>
+          <div class="bf-center">S${num}</div>
+          <div class="bf-side">
+            <div class="bf-track"><div class="meter-fill-bp" style="width:${bPct}%"></div></div>
+            <span><strong>${esc(bLbl)}</strong></span>
+          </div>
+        </div>`;
+    }).join("");
+
+    // Dynamic mirror callout if S1 and S4 invert strongly
+    const hsS1 = hsMap[1]?.win_ratio ?? null;
+    const oppS1 = oppMap[1]?.win_ratio ?? null;
+    const hsS4 = hsMap[4]?.win_ratio ?? null;
+    const oppS4 = oppMap[4]?.win_ratio ?? null;
+    let insight = "";
+    if (hsS1 != null && oppS1 != null && hsS4 != null && oppS4 != null && (oppS1 - hsS1 >= 0.2) && (hsS4 - oppS4 >= 0.2)) {
+      insight = `
+        <div class="callout-box is-warn">
+          <strong>${bi("Set-Profile Mirror:", "Зеркальный профиль по сетам:")}</strong>
+          ${bi(`${fix.opponent} starts fast (${Math.round(oppS1 * 100)}% S1) and fades in Set 4 (${Math.round(oppS4 * 100)}%), while HS11 climbs from ${Math.round(hsS1 * 100)}% in S1 to ${Math.round(hsS4 * 100)}% in S4. Stay level through the first 10 rallies of Set 1!`, `${fix.opponent} мощно начинает (${Math.round(oppS1 * 100)}% в 1-м) и проседает в 4-м (${Math.round(oppS4 * 100)}%), а HS11 прибавляет с ${Math.round(hsS1 * 100)}% до ${Math.round(hsS4 * 100)}%. Ключ — не отдать старт 1-го сета!`)}
+        </div>`;
+    }
+
+    return `
+      <div class="butterfly-box">
+        <div class="butterfly-head">
+          <span style="color:var(--chart-1)">◀ Spaarnestad HS 11</span>
+          <span style="color:var(--chart-2)">${esc(fix.opponent)} ▶</span>
+        </div>
+        ${rows}
+      </div>
+      ${insight}`;
+  }
+
+  function formatMatchChipList(list) {
+    return (list || []).map(x => {
+      const ha = x.home ? bi("H", "Д") : bi("A", "Г");
+      const r = (x.rally_for != null && x.rally_against != null) ? ` (${x.rally_for}–${x.rally_against})` : "";
+      return `${ha} ${x.won}–${x.lost}${r}`;
+    }).join(", ");
+  }
+
   function renderWarroom() {
     const fixtures = DATA.upcoming_fixtures || [];
     const fix = fixtures.find(f => f.id === state.selectedFixtureId) || fixtures[0];
@@ -612,19 +816,43 @@
     const leg1Sets = (leg1?.set_scores || []).map(s => `${s[0]}–${s[1]}`).join(", ");
     const leg1Card = leg1 ? `
       <div class="callout-box is-warn stack-xs">
-        <div class="studio-kicker" style="color:var(--warning)">${bi("Leg 1 Rematch Baseline", "База первого круга для реванша")} · ${esc(leg1.date)}</div>
+        <div class="studio-kicker" style="color:var(--warning)">${bi("Leg 1 Rematch Baseline", "База первого круга для реванша")} · ${esc(fmtDateShort(leg1.date))}</div>
         <div><strong>${leg1.home ? `HS11 ${leg1.won}–${leg1.lost} ${esc(fix.opponent)}` : `${esc(fix.opponent)} ${leg1.lost}–${leg1.won} HS11`}</strong> (${esc(leg1.points)} ${bi("pts", "очк.")})</div>
         <div class="studio-sub tabular-nums" style="margin:0;color:var(--fg)">${leg1Sets ? `${bi("Sets:", "Сеты:")} ${esc(leg1Sets)} · ` : ""}${bi("Rallies:", "Мячи:")} ${esc(leg1.rally_for)}–${esc(leg1.rally_against)}</div>
         ${fix.leg1_review_href ? `<div><a href="${esc(fix.leg1_review_href)}">${bi("Open Leg 1 Match Review →", "Открыть разбор 1-го матча →")}</a></div>` : ""}
       </div>` : `
       <div class="callout-box is-primary">
-        <strong>${bi("First League Meeting:", "Первая встреча в сезоне:")}</strong> ${bi("No direct H2H match yet; prepare using Home/Away form and set-by-set split below.", "Очных встреч ещё не было — ориентируйтесь на баланс Дома/Гости и статистику по сетам ниже.")}
+        <strong>${bi("First League Meeting:", "Первая встреча в сезоне:")}</strong> ${bi("Compare Set 1–5 profiles and common opponents below.", "Сравните профиль по сетам 1–5 и общих соперников ниже.")}
       </div>`;
 
-    const setSplitHtml = (fix.opp_by_set || []).length ? `
-      <div class="drawer-list-box">
-        <div class="studio-kicker">${bi("Opponent Win Rate by Set", "Процент побед соперника по сетам")}</div>
-        <div class="pill-strip">${fix.opp_by_set.map(s => `<span class="st-badge st-badge-muted">S${s.number}: ${s.wins}/${s.played} (${Math.round((s.win_ratio || 0) * 100)}%)</span>`).join("")}</div>
+    const common = fix.common_opponents || [];
+    const commonCard = common.length ? `
+      <div class="studio-card-flush">
+        <div class="studio-card-head studio-card-head-pad">
+          <div>
+            <div class="studio-kicker">${bi("COMMON-OPPONENT COMPARATOR", "СРАВНЕНИЕ ПО ОБЩИМ СОПЕРНИКАМ")}</div>
+            <h3 class="studio-title">HS11 vs ${esc(fix.opponent)} (${common.length})</h3>
+          </div>
+        </div>
+        <div class="studio-table-wrap">
+          <table class="studio-table">
+            <thead>
+              <tr>
+                <th>${bi("Shared Rival", "Общий соперник")}</th>
+                <th>HS11</th>
+                <th>${esc(fix.opponent)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${common.map(c => `
+                <tr style="cursor:default">
+                  <td><strong>${esc(c.opponent)}</strong></td>
+                  <td class="tabular-nums">${esc(formatMatchChipList(c.hs11))}</td>
+                  <td class="tabular-nums">${esc(formatMatchChipList(c.opp))}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
       </div>` : "";
 
     const r6 = DATA.rotations?.source?.per_rotation?.R6;
@@ -643,7 +871,7 @@
         <div class="col-5 studio-card stack-sm">
           <div class="studio-card-head">
             <div>
-              <div class="studio-kicker">${esc(fix.kind)} · ${fix.home ? bi("HOME", "ДОМА") : bi("AWAY", "ГОСТИ")}</div>
+              <div class="studio-kicker">${esc(kindLabel(fix.kind))} · ${fix.home ? bi("HOME", "ДОМА") : bi("AWAY", "ГОСТИ")}</div>
               <h2 class="studio-title" style="font-size:18px;margin-top:2px">${esc(fix.opponent)}</h2>
               <p class="studio-sub">${esc(fmtDateShort(fix.date))} · ${esc(fix.venue)}</p>
             </div>
@@ -651,13 +879,17 @@
           </div>
 
           <div class="drawer-list-box">
-            <div class="drawer-row"><span>${bi("Opponent Home / Away", "Соперник Дома / Гости")}</span><strong class="tabular-nums">H ${esc(fix.opp_home)} · A ${esc(fix.opp_away)}</strong></div>
+            <div class="drawer-row"><span>${bi("Opponent Home / Away", "Соперник Дома / Гости")}</span><strong class="tabular-nums">${bi("H", "Д")} ${esc(fix.opp_home)} · ${bi("A", "Г")} ${esc(fix.opp_away)}</strong></div>
             <div class="drawer-row"><span>${bi("Season Rally Totals", "Мячи в сезоне")}</span><strong class="tabular-nums">${esc(fix.opp_rally_for)}–${esc(fix.opp_rally_against)}</strong></div>
             <div class="drawer-row"><span>${bi("Recent 5 Form", "Последние 5 игр")}</span><strong class="tabular-nums">${esc((fix.opp_form || []).join("") || "—")}</strong></div>
           </div>
 
           ${leg1Card}
-          ${setSplitHtml}
+
+          <div class="stack-xs">
+            <div class="studio-kicker">${bi("TALE OF THE TAPE · SET 1–5 WIN RATE", "СРАВНЕНИЕ ПО СЕТАМ 1–5")}</div>
+            ${renderButterfly(fix)}
+          </div>
         </div>
 
         <div class="col-7 stack-md">
@@ -689,6 +921,8 @@
               </div>
             </div>
           </div>
+
+          ${commonCard}
         </div>
       </div>`;
   }
@@ -730,7 +964,7 @@
         <button type="button" class="rot-bar-btn" data-rot="${rk}" aria-pressed="${String(state.selectedRot === rk)}">
           <div class="rot-bar-head">
             <strong>${rk}${rk === "R6" ? " · " + bi("Receive start", "Старт приём") : rk === "R1" ? " · " + bi("Serve start", "Старт подача") : ""}</strong>
-            <span class="tabular-nums studio-sub" style="margin:0">SO ${esc(soStr)} · BP ${esc(bpStr)}</span>
+            <span class="tabular-nums studio-sub" style="margin:0">${bi("SO", "Съём")} ${esc(soStr)} · ${bi("BP", "Брейк")} ${esc(bpStr)}</span>
           </div>
           <div class="rot-meters">
             <div class="meter-track"><div class="meter-fill-so" style="width:${soPct}%"></div></div>
@@ -757,7 +991,7 @@
           <div class="court-svg-wrap">
             <svg viewBox="0 0 320 336" class="court-svg" role="img" aria-label="Volleyball half-court formation">
               <line x1="16" y1="24" x2="304" y2="24" stroke="var(--primary)" stroke-width="4" />
-              <text x="160" y="15" text-anchor="middle" fill="var(--muted)" font-weight="700">NET / СЕТКА</text>
+              <text x="160" y="15" text-anchor="middle" fill="var(--muted)" font-weight="700">${bi("NET", "СЕТКА")}</text>
               <rect x="20" y="24" width="280" height="260" fill="var(--content)" stroke="var(--border)" stroke-width="2" />
               <line x1="20" y1="110" x2="300" y2="110" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" />
               ${svgNodes}
@@ -778,7 +1012,7 @@
   }
 
   // =========================================================================
-  // MODULE 5: MATCH MOMENTUM STUDIO & TURNING-POINT PINS
+  // MODULE 5: MATCH MOMENTUM STUDIO & RESPONSIVE RALLY SCRUBBER
   // =========================================================================
   function renderMomentum() {
     const matches = DATA.matches || [];
@@ -788,51 +1022,81 @@
     }
 
     const matchPills = matches.map(x =>
-      `<button type="button" class="pill-btn" data-mom-match="${esc(x.match_id)}" aria-pressed="${String(x.match_id === m.match_id)}">${esc(x.date)} · ${esc(x.opponent)} (${x.score[0]}–${x.score[1]})</button>`
+      `<button type="button" class="pill-btn" data-mom-match="${esc(x.match_id)}" aria-pressed="${String(x.match_id === m.match_id)}">${esc(fmtDateShort(x.date))} · ${esc(x.opponent)} (${x.score[0]}–${x.score[1]})</button>`
     ).join("");
 
     const sets = m.sets || [];
     const sObj = sets[state.momSetIdx] || sets[0];
-    let chartHtml = `<p class="studio-sub">${bi("No rally timeline exported for this match.", "Для этого матча нет поминутной ленты розыгрышей.")}</p>`;
+    let chartHtml = `<p class="studio-sub">${bi("No rally timeline exported for this match.", "Для этого матча нет ленты розыгрышей.")}</p>`;
+    let scrubberHtml = "";
     let pinHtml = "";
 
     if (sObj && sObj.diffs && sObj.diffs.length > 1) {
       const diffs = sObj.diffs;
+      const maxIdx = diffs.length - 1;
+      const rIdx = Math.min(maxIdx, Math.max(0, state.momRallyIdx));
+      const diffVal = diffs[rIdx];
       const maxAbs = Math.max(8, ...diffs.map(Math.abs));
-      const W = 640, H = 220, padL = 38, padR = 16, padT = 18, padB = 28;
+      const W = 560, H = 200, padL = 36, padR = 16, padT = 18, padB = 26;
       const cw = W - padL - padR, ch = H - padT - padB;
       const midY = padT + ch / 2;
-      const xOf = i => padL + (i / Math.max(1, diffs.length - 1)) * cw;
+      const xOf = i => padL + (i / Math.max(1, maxIdx)) * cw;
       const yOf = d => midY - (d / maxAbs) * (ch / 2);
 
       const pts = diffs.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d).toFixed(1)}`).join(" ");
-      const areaPts = `${padL},${midY} ${pts} ${xOf(diffs.length - 1).toFixed(1)},${midY}`;
+      const areaPts = `${padL},${midY} ${pts} ${xOf(maxIdx).toFixed(1)},${midY}`;
       const strokeVar = sObj.source === "scorecard" ? "var(--warning)" : "var(--chart-1)";
 
       const pins = sObj.pins || [];
       const pinsSvg = pins.map((pin, idx) => {
-        const i = Math.min(diffs.length - 1, pin.rally);
+        const i = Math.min(maxIdx, pin.rally);
         const px = xOf(i).toFixed(1), py = yOf(diffs[i]).toFixed(1);
         const selected = idx === state.momPinIdx;
         return `
           <g data-mom-pin="${idx}" style="cursor:pointer">
-            <circle cx="${px}" cy="${py}" r="${selected ? 9 : 7}" fill="var(--warning)" stroke="var(--card)" stroke-width="2" />
-            <text x="${px}" y="${Math.max(14, parseFloat(py) - 11).toFixed(1)}" text-anchor="middle" fill="var(--warning)" font-weight="800">R${pin.rally}</text>
+            <circle cx="${px}" cy="${py}" r="${selected ? 8 : 6}" fill="var(--warning)" stroke="var(--card)" stroke-width="2" />
+            <text x="${px}" y="${Math.max(14, parseFloat(py) - 10).toFixed(1)}" text-anchor="middle" fill="var(--warning)" font-weight="800">R${pin.rally}</text>
           </g>`;
       }).join("");
+
+      const cx = xOf(rIdx).toFixed(1);
+      const cy = yOf(diffVal).toFixed(1);
 
       chartHtml = `
         <div class="mom-svg-wrap">
           <svg viewBox="0 0 ${W} ${H}" class="mom-svg" role="img" aria-label="Score differential progression">
             <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" stroke="var(--muted)" stroke-dasharray="4 3" />
-            <text x="6" y="${padT + 8}" fill="var(--success)" font-weight="700">+${maxAbs}</text>
+            <text x="4" y="${padT + 8}" fill="var(--success)" font-weight="700">+${maxAbs}</text>
             <text x="6" y="${midY + 4}" fill="var(--muted)">0</text>
-            <text x="6" y="${H - padB}" fill="var(--error)" font-weight="700">-${maxAbs}</text>
+            <text x="4" y="${H - padB}" fill="var(--error)" font-weight="700">-${maxAbs}</text>
             <polygon points="${areaPts}" fill="${strokeVar}" fill-opacity="0.14" />
             <polyline fill="none" stroke="${strokeVar}" stroke-width="2.5" stroke-linejoin="round" points="${pts}" />
+            <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${H - padB}" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="3 2" />
             ${pinsSvg}
+            <circle cx="${cx}" cy="${cy}" r="6" fill="var(--primary)" stroke="var(--card)" stroke-width="2" />
             <text x="${W / 2}" y="${H - 6}" text-anchor="middle" fill="var(--muted)">${sObj.source === "scorecard" ? bi("Scorecard Board Events (Fallback Trace)", "События табло (резервная лента)") : bi("Validated Video Rally Index", "Проверенные розыгрыши по видео")}</text>
           </svg>
+        </div>`;
+
+      const scoreReadout = sObj.source === "video"
+        ? (() => {
+            const us = Math.round((rIdx + diffVal) / 2);
+            const them = rIdx - us;
+            return `HS11 ${us} – ${them} ${esc(m.opponent)} (${diffVal >= 0 ? "+" + diffVal : diffVal})`;
+          })()
+        : `${bi("Board event", "Событие табло")} #${rIdx} · ${bi("Margin", "Разница")} ${diffVal >= 0 ? "+" + diffVal : diffVal}`;
+
+      scrubberHtml = `
+        <div class="scrubber-box">
+          <div class="scrubber-top">
+            <span><strong>${sObj.source === "video" ? bi("Rally", "Розыгрыш") : bi("Event", "Событие")} #${rIdx}</strong> / ${maxIdx}</span>
+            <strong style="color:var(--primary)">${scoreReadout}</strong>
+          </div>
+          <div class="scrubber-controls">
+            <button type="button" class="scrubber-step-btn" data-scrub-step="-1" aria-label="${esc(bi("Previous rally", "Предыдущий"))}">◀</button>
+            <input id="mom-scrubber" class="scrubber-range" type="range" min="0" max="${maxIdx}" value="${rIdx}" aria-label="${esc(bi("Scrub rally timeline", "Прокрутка розыгрышей"))}">
+            <button type="button" class="scrubber-step-btn" data-scrub-step="1" aria-label="${esc(bi("Next rally", "Следующий"))}">▶</button>
+          </div>
         </div>`;
 
       const activePin = pins[state.momPinIdx] || pins[0];
@@ -840,7 +1104,7 @@
         pinHtml = `
           <div class="callout-box is-warn stack-xs">
             <div class="drawer-row" style="border:0;padding:0">
-              <strong style="color:var(--warning)">${bi("Turning Point", "Ключевой эпизод")} · Set ${activePin.set} R${activePin.rally} (${esc(activePin.category)})</strong>
+              <strong style="color:var(--warning)">${bi("Turning Point", "Ключевой эпизод")} · S${activePin.set} R${activePin.rally}</strong>
               <span class="st-badge st-badge-muted">${esc(activePin.confidence)}</span>
             </div>
             <div>${esc(activePin.finding)}</div>
@@ -855,7 +1119,6 @@
       return `<button type="button" class="pill-btn" data-mom-set="${idx}" aria-pressed="${String(idx === state.momSetIdx)}">S${s.set} ${scLbl}${tag}</button>`;
     }).join("");
 
-    // Detect rematch pairs against same opponent
     const sameOpp = matches.filter(x => x.opponent === m.opponent && x.rally_for != null && x.rally_against != null);
     let swingCard = "";
     if (sameOpp.length >= 2) {
@@ -868,8 +1131,8 @@
         <div class="studio-card stack-xs">
           <div class="studio-kicker">${bi("Rematch Swing vs", "Сравнение матчей против")} ${esc(m.opponent)}</div>
           <div class="drawer-list-box" style="padding:10px 12px">
-            <div class="drawer-row"><span>${esc(older.date)} (${older.score[0]}–${older.score[1]})</span><strong class="tabular-nums">${older.rally_for}–${older.rally_against} (${dOld >= 0 ? "+" + dOld : dOld})</strong></div>
-            <div class="drawer-row"><span>${esc(newer.date)} (${newer.score[0]}–${newer.score[1]})</span><strong class="tabular-nums">${newer.rally_for}–${newer.rally_against} (${dNew >= 0 ? "+" + dNew : dNew})</strong></div>
+            <div class="drawer-row"><span>${esc(fmtDateShort(older.date))} (${older.score[0]}–${older.score[1]})</span><strong class="tabular-nums">${older.rally_for}–${older.rally_against} (${dOld >= 0 ? "+" + dOld : dOld})</strong></div>
+            <div class="drawer-row"><span>${esc(fmtDateShort(newer.date))} (${newer.score[0]}–${newer.score[1]})</span><strong class="tabular-nums">${newer.rally_for}–${newer.rally_against} (${dNew >= 0 ? "+" + dNew : dNew})</strong></div>
             <div class="drawer-row"><span>${bi("Net Rally Swing", "Прогресс")}</span><strong style="color:${swing >= 0 ? "var(--success)" : "var(--error)"}">${swing >= 0 ? "+" + swing : swing}</strong></div>
           </div>
         </div>`;
@@ -881,10 +1144,10 @@
       <div class="studio-card stack-sm">
         <div class="studio-kicker">${bi("Season Eligible Benchmarks", "Эталоны сезона (полные матчи)")}</div>
         <div class="bench-grid">
-          <div class="bench-tile"><span>Side-out</span>${fmtRate(sb.sideout)}</div>
-          <div class="bench-tile"><span>Break-point</span>${fmtRate(sb.breakpoint)}</div>
-          <div class="bench-tile"><span>Late 16+</span>${fmtRate(sb.late)}</div>
-          <div class="bench-tile"><span>Close Late</span>${fmtRate(sb.close_late)}</div>
+          <div class="bench-tile"><span>${bi("Side-out", "Съём")}</span>${fmtRate(sb.sideout)}</div>
+          <div class="bench-tile"><span>${bi("Break-point", "Брейк")}</span>${fmtRate(sb.breakpoint)}</div>
+          <div class="bench-tile"><span>${bi("Late 16+", "Концовка 16+")}</span>${fmtRate(sb.late)}</div>
+          <div class="bench-tile"><span>${bi("Close Late", "Равная концовка")}</span>${fmtRate(sb.close_late)}</div>
         </div>
         <p class="studio-sub" style="margin:0">${bi("Included:", "Включены:")} ${esc((sb.contributing_match_ids || []).join(", "))}. ${bi("Excluded:", "Исключены:")} ${esc((sb.excluded_match_ids || []).join(", "))}.</p>
       </div>` : "";
@@ -897,12 +1160,13 @@
           <div class="studio-card-head">
             <div>
               <h2 class="studio-title">${m.home ? `HS11 ${m.score[0]}–${m.score[1]} ${esc(m.opponent)}` : `${esc(m.opponent)} ${m.score[1]}–${m.score[0]} HS11`}</h2>
-              <p class="studio-sub tabular-nums">${esc(m.date)} · ${esc(m.logged)}/${esc(m.expected)} ${bi("rallies", "розыгрышей")} · ${m.restricted ? bi("Restricted sample", "Ограниченная выборка") : bi("Performance eligible", "Полный расчёт")}</p>
+              <p class="studio-sub tabular-nums">${esc(fmtDateShort(m.date))} · ${esc(m.logged)}/${esc(m.expected)} ${bi("rallies", "розыгрышей")} · ${m.restricted ? bi("Restricted sample", "Ограниченная выборка") : bi("Performance eligible", "Полный расчёт")}</p>
             </div>
             <a class="studio-pill" href="${esc(m.report_href)}">${bi("Full Match Review →", "Полный разбор →")}</a>
           </div>
           <div class="pill-strip">${setBtns}</div>
           ${chartHtml}
+          ${scrubberHtml}
           ${pinHtml}
         </div>
         <div class="col-4 stack-md">
@@ -913,7 +1177,7 @@
   }
 
   // =========================================================================
-  // MODULE 6: FILTERABLE SQUAD TABLE + SIDE-PANEL DOSSIERS
+  // MODULE 6: FILTERABLE SQUAD TABLE (DESKTOP) + PLAYER CARDS (MOBILE)
   // =========================================================================
   function latestSkillSummary(player, skillKey) {
     const parts = [];
@@ -921,7 +1185,11 @@
       const sk = m.skills?.[skillKey];
       if (!sk) continue;
       const o = sk.outcomes || {};
-      const keyStat = o.kill ? `${o.kill}k` : o.positive ? `${o.positive}pos` : o.playable ? `${o.playable}pl` : o.controlled ? `${o.controlled}ctrl` : "";
+      const keyStat = o.kill ? `${o.kill} ${outcomeLabel("kill")}`
+        : o.positive ? `${o.positive} ${outcomeLabel("positive")}`
+        : o.playable ? `${o.playable} ${outcomeLabel("playable")}`
+        : o.controlled ? `${o.controlled} ${outcomeLabel("controlled")}`
+        : "";
       const denom = sk.eligible != null ? sk.eligible : sk.observed;
       parts.push(`${denom}${keyStat ? " (" + keyStat + ")" : ""} [${m.match_id.slice(-3)}]`);
     }
@@ -957,18 +1225,40 @@
         </tr>`;
     }).join("");
 
+    const mobileCardsHtml = filtered.map(p => {
+      const ocMatch = (p.matches || []).find(m => m.on_court);
+      const ocStr = ocMatch ? `${ocMatch.on_court.points_for}–${ocMatch.on_court.points_against}/${ocMatch.on_court.rallies}` : "—";
+      const srv = latestSkillSummary(p, "serve");
+      const rec = latestSkillSummary(p, "reception");
+      const att = latestSkillSummary(p, "attack");
+      const chips = [
+        ocStr !== "—" ? `${bi("OC", "Баланс")}: ${ocStr}` : "",
+        srv !== "—" ? `${bi("Srv", "Под.")}: ${srv}` : "",
+        rec !== "—" ? `${bi("Rec", "Пр.")}: ${rec}` : "",
+        att !== "—" ? `${bi("Att", "Ат.")}: ${att}` : ""
+      ].filter(Boolean).map(c => `<span class="st-badge st-badge-muted">${esc(c)}</span>`).join("");
+      return `
+        <button type="button" class="squad-card-btn" data-pnum="${p.number}">
+          <div class="squad-card-top">
+            <strong>#${p.number} · ${esc(roleLabel(p.role))}</strong>
+            <span style="color:var(--primary);font-weight:700">${bi("Dossier →", "Карточка →")}</span>
+          </div>
+          <div class="squad-card-chips">${chips || `<span class="studio-sub">${bi("Tap to inspect", "Нажмите для деталей")}</span>`}</div>
+        </button>`;
+    }).join("");
+
     return `
       ${renderSubbar()}
       <div class="studio-card-flush">
         <div class="studio-card-head studio-card-head-pad">
           <div>
             <h2 class="studio-title">${bi("Privacy-Safe HS11 Squad Explorer · Shirt Numbers Only", "Состав HS11 · По номерам (без имён)")}</h2>
-            <p class="studio-sub">${bi("Filter by role and click any row to inspect per-match skill counts in the side panel.", "Фильтруйте по амплуа и нажмите строку для подробной карточки игрока.")}</p>
+            <p class="studio-sub">${bi("Filter by role and tap any player to inspect per-match skill counts in the side panel.", "Фильтруйте по амплуа и нажмите на игрока для подробной карточки.")}</p>
           </div>
           <input id="squad-search" class="squad-search" type="search" value="${esc(state.squadSearch)}" placeholder="${esc(bi("Filter # or role...", "Поиск # или амплуа..."))}">
         </div>
         <div style="padding:10px 18px;border-bottom:1px solid var(--border);background:var(--content)" class="pill-strip">${rolePills}</div>
-        <div class="studio-table-wrap">
+        <div class="studio-table-wrap squad-desktop-table">
           <table class="studio-table">
             <thead>
               <tr>
@@ -984,6 +1274,103 @@
             <tbody>${rowsHtml || `<tr><td colspan="7" class="studio-sub">${bi("No matching players.", "Игроки не найдены.")}</td></tr>`}</tbody>
           </table>
         </div>
+        <div class="squad-cards-mobile">
+          ${mobileCardsHtml || `<p class="studio-sub">${bi("No matching players.", "Игроки не найдены.")}</p>`}
+        </div>
+      </div>`;
+  }
+
+  // =========================================================================
+  // MODULE 7: DATA-DRIVEN TUESDAY PRACTICE SESSION BUILDER
+  // =========================================================================
+  function buildPracticeDrills() {
+    const r = DATA.rotations?.source?.per_rotation || {};
+    const r1 = r.R1, r2 = r.R2;
+    const r12Won = (r1?.receive_won || 0) + (r2?.receive_won || 0);
+    const r12Att = (r1?.receive_attempts || 0) + (r2?.receive_attempts || 0);
+    const r12Pct = r12Att ? Math.round((r12Won / r12Att) * 100) : 38;
+
+    const next = (DATA.upcoming_fixtures || [])[0];
+    const hsS1 = (DATA.hs11_by_set || []).find(s => s.number === 1);
+    const oppS1 = (next?.opp_by_set || []).find(s => s.number === 1);
+    const hsS1Pct = hsS1?.win_ratio != null ? Math.round(hsS1.win_ratio * 100) : 38;
+    const oppS1Pct = oppS1?.win_ratio != null ? Math.round(oppS1.win_ratio * 100) : 86;
+
+    return [
+      {
+        id: "d1",
+        mins: 20,
+        kpiEn: `R1 + R2 Side-out: ${r12Pct}% (${r12Won}/${r12Att}) -> Target 52%`,
+        kpiRu: `Съём №1 + №2: ${r12Pct}% (${r12Won}/${r12Att}) -> Цель 52%`,
+        titleEn: "R1/R2 Pressure Serve-Receive & Switch Lane",
+        titleRu: "Приём под давлением и смена в №1/№2",
+        descEn: "Start every mini-game in R1 and R2 down 0–2. Libero (#200) and Outside call seam early; rehearse R1 OPP-in-4 / OH1-in-2 release.",
+        descRu: "Начинаем каждую серию в №1 и №2 со счёта 0–2. Ранняя команда в стыке от #200, отработка смены в №1 (диаг. в 4, доигр. 1 в 2)."
+      },
+      {
+        id: "d2",
+        mins: 20,
+        kpiEn: "Transition 2nd-Ball Continuity (2017479 S4 & 2017564 S5)",
+        kpiRu: "Второй мяч в доигровке (2017479 С4 и 2017564 С5)",
+        titleEn: "10–5 / 10–9 Set-5 Transition & Backup Set",
+        titleRu: "Доигровка и 2-й мяч по сценарию 10–5 / 10–9",
+        descEn: "Coach sends free/down ball directly at setter (#243) so #243 digs first contact; partner shouts 'Second ball!' and sets high Zone 4.",
+        descRu: "Тренер посылает мяч в связующего (#243); партнёр громко берёт 2-й мяч и отдаёт высокую передачу в зону 4."
+      },
+      {
+        id: "d3",
+        mins: 25,
+        kpiEn: "Close Late 20+ & Set 5 Conversion",
+        kpiRu: "Реализация концовок 20+ и 5-х партий",
+        titleEn: "22–18 & 10–4 Closing Wash Game",
+        titleRu: "Игровые концовки с 22–18 и 10–4",
+        descEn: "Play 4 closing mini-sets from 22–18 and 10–4. Rules: zero hero serve errors; mandatory captain huddle after ANY 2-point opponent run.",
+        descRu: "4 мини-сета со счёта 22–18 и 10–4. Правила: без лишнего риска на подаче и обязательная пауза после 2 проигранных мячей подряд."
+      },
+      {
+        id: "d4",
+        mins: 15,
+        kpiEn: next ? `Set 1 Start: HS11 ${hsS1Pct}% vs ${next.opponent} ${oppS1Pct}%` : `Set 1 Start: HS11 ${hsS1Pct}%`,
+        kpiRu: next ? `Старт 1-го сета: HS11 ${hsS1Pct}% против ${next.opponent} ${oppS1Pct}%` : `Старт 1-го сета: HS11 ${hsS1Pct}%`,
+        titleEn: "First-10-Rallies Sharp Start Sprint",
+        titleRu: "Спринт старта сета: первые 10 розыгрышей",
+        descEn: "First team to 6 points wins; bonus point for reaching 5–5 without conceding a 3-point opponent service run.",
+        descRu: "Короткие партии до 6 очков; бонус за выход на 5–5 без серии соперника 3+ на подаче."
+      }
+    ];
+  }
+
+  function renderPractice() {
+    const drills = buildPracticeDrills();
+    const totalMins = drills.filter(d => state.checkedDrills[d.id]).reduce((sum, d) => sum + d.mins, 0);
+    const cardsHtml = drills.map(d => {
+      const checked = Boolean(state.checkedDrills[d.id]);
+      return `
+        <label class="drill-card ${checked ? "is-checked" : ""}">
+          <input type="checkbox" data-drill-id="${d.id}" ${checked ? "checked" : ""}>
+          <div class="drill-body">
+            <div class="drill-head">
+              <strong>${esc(bi(d.titleEn, d.titleRu))}</strong>
+              <span class="st-badge st-badge-primary">${d.mins} ${bi("min", "мин")}</span>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--primary)">KPI: ${esc(bi(d.kpiEn, d.kpiRu))}</div>
+            <div class="studio-sub" style="margin:0;color:var(--fg);line-height:1.45">${esc(bi(d.descEn, d.descRu))}</div>
+          </div>
+        </label>`;
+    }).join("");
+
+    return `
+      ${renderSubbar()}
+      <div class="studio-card stack-md">
+        <div class="studio-card-head">
+          <div>
+            <div class="studio-kicker">${bi("DATA-DRIVEN PRACTICE BUILDER", "КОНСТРУКТОР ТРЕНИРОВКИ ПО ДАННЫМ")}</div>
+            <h2 class="studio-title" style="font-size:18px;margin-top:2px">${bi("Tuesday Night Practice Session Plan", "План тренировки во вторник")}</h2>
+            <p class="studio-sub">${bi("Generated directly from HS11's verified rotation rates, Set 1 splits, and late-set turning points.", "Собран автоматически по проверенным расстановкам, статистике 1-го сета и ключевым концовкам.")}</p>
+          </div>
+          <span class="st-badge st-badge-solid" style="padding:6px 12px;font-size:13px">${totalMins} ${bi("min selected", "мин выбрано")}</span>
+        </div>
+        <div class="stack-sm">${cardsHtml}</div>
       </div>`;
   }
 
@@ -1001,6 +1388,8 @@
       root.innerHTML = renderMomentum();
     } else if (state.tab === "squad") {
       root.innerHTML = renderSquad();
+    } else if (state.tab === "practice") {
+      root.innerHTML = renderPractice();
     } else {
       root.innerHTML = renderHub();
     }
@@ -1018,7 +1407,11 @@
       render();
     }));
 
-    // Wire Hub
+    // Wire Hub & Season Projector
+    root.querySelectorAll("[data-hub-mode]").forEach(b => b.addEventListener("click", () => {
+      state.hubSimMode = b.dataset.hubMode;
+      render();
+    }));
     root.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => {
       state.standingsSort = b.dataset.sort;
       render();
@@ -1033,6 +1426,14 @@
       state.simScores = {};
       render();
     });
+    root.querySelectorAll("[data-proj-id]").forEach(b => b.addEventListener("click", () => {
+      state.projScores[b.dataset.projId] = b.dataset.projSc;
+      render();
+    }));
+    root.querySelectorAll("[data-proj-preset]").forEach(b => b.addEventListener("click", () => {
+      state.projScores = buildInitialProjection(b.dataset.projPreset);
+      render();
+    }));
     root.querySelectorAll("tr[data-team]").forEach(tr => tr.addEventListener("click", () => openTeamDrawer(tr.dataset.team)));
 
     // Wire War Room
@@ -1055,19 +1456,45 @@
       render();
     }));
 
-    // Wire Momentum
+    // Wire Momentum & Rally Scrubber
     root.querySelectorAll("[data-mom-match]").forEach(b => b.addEventListener("click", () => {
       state.momMatchId = b.dataset.momMatch;
       state.momSetIdx = 0;
       state.momPinIdx = 0;
+      const mm = (DATA.matches || []).find(x => x.match_id === state.momMatchId);
+      const s0 = mm?.sets?.[0];
+      state.momRallyIdx = s0?.pins?.[0]?.rally ?? Math.max(0, (s0?.diffs?.length || 1) - 1);
       render();
     }));
     root.querySelectorAll("[data-mom-set]").forEach(b => b.addEventListener("click", () => {
       state.momSetIdx = parseInt(b.dataset.momSet, 10);
       state.momPinIdx = 0;
+      const mm = (DATA.matches || []).find(x => x.match_id === state.momMatchId);
+      const sCur = mm?.sets?.[state.momSetIdx];
+      state.momRallyIdx = sCur?.pins?.[0]?.rally ?? Math.max(0, (sCur?.diffs?.length || 1) - 1);
       render();
     }));
-    root.querySelectorAll("[data-mom-pin]").forEach(g => bBindPin(g));
+    root.querySelectorAll("[data-mom-pin]").forEach(g => g.addEventListener("click", () => {
+      state.momPinIdx = parseInt(g.dataset.momPin, 10);
+      const mm = (DATA.matches || []).find(x => x.match_id === state.momMatchId);
+      const pin = mm?.sets?.[state.momSetIdx]?.pins?.[state.momPinIdx];
+      if (pin && typeof pin.rally === "number") state.momRallyIdx = pin.rally;
+      render();
+    }));
+    const scrub = D.getElementById("mom-scrubber");
+    if (scrub) {
+      scrub.addEventListener("input", e => {
+        state.momRallyIdx = parseInt(e.target.value, 10);
+        render();
+      });
+    }
+    root.querySelectorAll("[data-scrub-step]").forEach(b => b.addEventListener("click", () => {
+      const step = parseInt(b.dataset.scrubStep, 10);
+      const mm = (DATA.matches || []).find(x => x.match_id === state.momMatchId);
+      const maxIdx = Math.max(0, (mm?.sets?.[state.momSetIdx]?.diffs?.length || 1) - 1);
+      state.momRallyIdx = Math.min(maxIdx, Math.max(0, state.momRallyIdx + step));
+      render();
+    }));
 
     // Wire Squad
     root.querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => {
@@ -1087,16 +1514,15 @@
         }
       });
     }
-    root.querySelectorAll("tr[data-pnum]").forEach(tr => tr.addEventListener("click", () => {
-      openPlayerDrawer(parseInt(tr.dataset.pnum, 10));
+    root.querySelectorAll("[data-pnum]").forEach(el => el.addEventListener("click", () => {
+      openPlayerDrawer(parseInt(el.dataset.pnum, 10));
     }));
-  }
 
-  function bBindPin(g) {
-    g.addEventListener("click", () => {
-      state.momPinIdx = parseInt(g.dataset.momPin, 10);
+    // Wire Practice Builder
+    root.querySelectorAll("[data-drill-id]").forEach(cb => cb.addEventListener("change", () => {
+      state.checkedDrills[cb.dataset.drillId] = cb.checked;
       render();
-    });
+    }));
   }
 
   applyHash();
