@@ -84,9 +84,30 @@
     margin: 0 auto;
     padding: 8px 16px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  @media (max-width: 639px) {
+    .hs11-tabs {
+      order: 3;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      overflow-x: visible;
+    }
+    .hs11-tab {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
   }
 
   .hs11-brand {

@@ -205,6 +205,7 @@ class MatchArchiveTests(unittest.TestCase):
         import re
         (self.assets/"studio.css").write_text(".studio-main{}")
         (self.assets/"studio.js").write_text("// studio")
+        (self.assets/"favicon.svg").write_text("<svg/>")
         weekly=self.root/"weekly"/"2026-27"/"2026-W51"
         weekly.mkdir(parents=True)
         metrics={
@@ -216,8 +217,16 @@ class MatchArchiveTests(unittest.TestCase):
             "hs11_fixtures":[{"home":"Spaarnestad HS 11","away":"MOVE </script><b>HS3</b>","date":"2026-12-18T19:15:00+01:00","venue":"Hall"}],
             "fixtures":[{"home":"Spaarnestad HS 11","away":"MOVE </script><b>HS3</b>","date":"2026-12-18T19:15:00+01:00","venue":"Hall"}],
             "teams":{
-                "Spaarnestad HS 11":{"reconstructed_position":2,"season":{"points":18,"points_per_match":2.25},"matches":[]},
-                "MOVE </script><b>HS3</b>":{"season":{"points":19,"points_per_match":2.71},"home":{"wins":4,"losses":1},"away":{"wins":0,"losses":2},"matches":[]},
+                "Spaarnestad HS 11":{
+                    "reconstructed_position":2,"season":{"points":18,"points_per_match":2.25},
+                    "by_set":[{"number":1,"wins":3,"played":8,"win_ratio":0.375}],
+                    "matches":[{"date":"2026-11-20","opponent":"Shared Rival","won":3,"lost":1,"home":False,"points":4,"rally_for":93,"rally_against":88}],
+                },
+                "MOVE </script><b>HS3</b>":{
+                    "season":{"points":19,"points_per_match":2.71},"home":{"wins":4,"losses":1},"away":{"wins":0,"losses":2},
+                    "by_set":[{"number":1,"wins":6,"played":7,"win_ratio":0.8571}],
+                    "matches":[{"date":"2026-11-13","opponent":"Shared Rival","won":3,"lost":1,"home":True,"points":4,"rally_for":100,"rally_against":86}],
+                },
             },
         }
         (weekly/"metrics.json").write_text(json.dumps(metrics))
@@ -229,9 +238,12 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertIn('href="studio.html"',idx)
         self.assertIn("studio-strip",idx)
         self.assertIn('href="studio.html#locker"',idx)
+        self.assertIn('href="studio.html#practice"',idx)
+        self.assertRegex(idx,r'href="favicon\.svg\?v=[0-9a-f]{8}"')
         studio=(output/"studio.html").read_text()
         self.assertRegex(studio,r'href="studio\.css\?v=[0-9a-f]{8}"')
         self.assertRegex(studio,r'src="studio\.js\?v=[0-9a-f]{8}"')
+        self.assertRegex(studio,r'href="favicon\.svg\?v=[0-9a-f]{8}"')
         self.assertIn('class="hs11-tab" aria-current="page"',studio)
         self.assertIn("Studio",studio)
         self.assertIn("Студия",studio)
@@ -241,6 +253,9 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertEqual(payload["standings"][0]["home_record"],"4-1")
         self.assertEqual(payload["standings"][0]["away_record"],"0-2")
         self.assertEqual(payload["upcoming_fixtures"][0]["kind"],"FIRST MEETING")
+        self.assertEqual(payload["hs11_by_set"][0]["wins"],3)
+        self.assertEqual(payload["upcoming_fixtures"][0]["common_opponents"][0]["opponent"],"Shared Rival")
+        self.assertIn("дек",payload["meta"]["date_range_ru"])
     def test_studio_payload_from_rematch_and_player_evidence(self):
         weekly=self.root/"weekly"/"2026-27"/"2026-W51"
         weekly.mkdir(parents=True)

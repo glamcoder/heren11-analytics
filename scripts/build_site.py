@@ -404,20 +404,34 @@ def app_header(mode, active_tab="home", prefix="", weekly_item=None, match_item=
     )
 
 
+def _favicon_tag(prefix, versions):
+    if not (versions or {}).get("favicon.svg"):
+        return ""
+    href = _with_version(f"{prefix}favicon.svg", versions, "favicon.svg")
+    return f'<link rel="icon" type="image/svg+xml" href="{href}">'
+
+
+def _date_range_ru(monday):
+    ru_months = ("янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек")
+    end = monday + dt.timedelta(days=6)
+    return f"{monday.day} {ru_months[monday.month - 1]} – {end.day} {ru_months[end.month - 1]} {end.year}"
+
+
 def web_edition(source, dest, nav, versions=None):
     # Archive bytes are verified before this presentation-only transformation. nav is a string or a callable(mode).
     raw = source.read_text(encoding="utf-8")
     if callable(nav):
         nav = nav(report_language(raw))
     viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    fav = _favicon_tag("../../../", versions)
     if native_layout(raw):
         # Responsive-native reports keep their own layout; only the site navigation and theme are styled.
         nav_href = _with_version("../../../report-nav.css", versions, "report-nav.css")
-        extra = f'{_THEME_HEAD_SCRIPT}<link rel="stylesheet" href="{nav_href}" media="screen">'
+        extra = f'{fav}{_THEME_HEAD_SCRIPT}<link rel="stylesheet" href="{nav_href}" media="screen">'
     else:
         scr_css = _with_version("../../../report-screen.css", versions, "report-screen.css")
         scr_js = _with_version("../../../report-screen.js", versions, "report-screen.js")
-        extra = f'{_THEME_HEAD_SCRIPT}<link rel="stylesheet" href="{scr_css}" media="screen"><script src="{scr_js}" defer></script>'
+        extra = f'{fav}{_THEME_HEAD_SCRIPT}<link rel="stylesheet" href="{scr_css}" media="screen"><script src="{scr_js}" defer></script>'
     if not re.search(r'<meta\b[^>]*name=["\']viewport["\']', raw, re.I):
         extra = viewport + extra
     if re.search(r'</head\s*>', raw, re.I):
@@ -785,6 +799,37 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
         d_info = diff_map.get(opp, {}) if isinstance(diff_map.get(opp), dict) else {}
         prev_list = hs11_played_by_opp.get(opp, [])
         rev_list = review_by_opp.get(opp, [])
+
+        opp_played_by_rival = {}
+        for om in t_matches:
+            if not isinstance(om, dict):
+                continue
+            r_name = str(om.get("opponent") or "")
+            if r_name and r_name != TEAM:
+                opp_played_by_rival.setdefault(r_name, []).append({
+                    "home": bool(om.get("home", True)),
+                    "won": om.get("won"),
+                    "lost": om.get("lost"),
+                    "rally_for": om.get("rally_for"),
+                    "rally_against": om.get("rally_against"),
+                })
+        common_opps = []
+        for shared in sorted(set(hs11_played_by_opp.keys()) & set(opp_played_by_rival.keys())):
+            common_opps.append({
+                "opponent": shared,
+                "hs11": [
+                    {
+                        "home": x["home"],
+                        "won": x["won"],
+                        "lost": x["lost"],
+                        "rally_for": x["rally_for"],
+                        "rally_against": x["rally_against"],
+                    }
+                    for x in hs11_played_by_opp[shared]
+                ],
+                "opp": opp_played_by_rival[shared],
+            })
+
         upcoming_fixtures.append({
             "id": f"fix-{idx}",
             "date": str(f.get("date") or ""),
@@ -798,6 +843,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
             "opp_rally_against": t_season.get("rally_against"),
             "opp_form": list(t_season.get("recent_form") or []),
             "opp_by_set": t_info.get("by_set") or [],
+            "common_opponents": common_opps,
             "kind": "REMATCH" if prev_list else "FIRST MEETING",
             "is_next": idx == 0,
             "leg1": prev_list[-1] if prev_list else None,
@@ -939,10 +985,12 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
             }
 
     hs11_st = next((s for s in standings if s["is_ours"]), None)
+    hs11_by_set = (teams_map.get(TEAM, {}) or {}).get("by_set") or []
     meta_out = {
         "week": latest_weekly["week"] if latest_weekly else "",
         "season": latest_weekly["season"] if latest_weekly else "",
         "date_range": f"{latest_weekly['monday']:%d %b %Y} – {latest_weekly['monday'] + dt.timedelta(days=6):%d %b %Y}" if latest_weekly else "",
+        "date_range_ru": _date_range_ru(latest_weekly["monday"]) if latest_weekly else "",
         "latest_weekly_href": f"reports/{latest_weekly['season']}/{latest_weekly['week']}/report.html" if latest_weekly else "index.html",
         "latest_match_href": f"matches/{latest_match['season']}/{latest_match['match_id']}/report.html" if latest_match else "index.html",
         "hs11_pos": hs11_st["pos"] if hs11_st else (latest_weekly["position"] if latest_weekly else None),
@@ -958,6 +1006,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
 
     return {
         "meta": meta_out,
+        "hs11_by_set": hs11_by_set,
         "standings": standings,
         "this_week_fixtures": this_week_fixtures,
         "recent_results": recent_results,
@@ -978,6 +1027,7 @@ def render_studio_page(payload, versions, top_header):
     style_href = _with_version("style.css", versions, "style.css")
     studio_css = _with_version("studio.css", versions, "studio.css")
     studio_js = _with_version("studio.js", versions, "studio.js")
+    fav_tag = _favicon_tag("", versions)
     data_json = _safe_json_script(payload)
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
@@ -985,7 +1035,7 @@ def render_studio_page(payload, versions, top_header):
         '<meta name="robots" content="noindex,nofollow">'
         '<meta name="hs11-i18n" content="en ru">'
         '<title>HS11 Interactive Analytics Studio</title>'
-        f'{_HEAD_I18N_SCRIPT}{_THEME_HEAD_SCRIPT}'
+        f'{fav_tag}{_HEAD_I18N_SCRIPT}{_THEME_HEAD_SCRIPT}'
         f'<link rel="stylesheet" href="{style_href}">'
         f'<link rel="stylesheet" href="{studio_css}">'
         f'<script src="{studio_js}" defer></script></head>'
@@ -1017,7 +1067,7 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
         raise ValueError("Output directory must not already exist")
     output.mkdir(parents=True)
     versions = {}
-    for name in ("style.css", "archive.js", "report-screen.css", "report-screen.js", "report-nav.css", "studio.css", "studio.js"):
+    for name in ("style.css", "archive.js", "report-screen.css", "report-screen.js", "report-nav.css", "studio.css", "studio.js", "favicon.svg"):
         src = assets / name
         if src.is_file():
             shutil.copyfile(src, output / name)
@@ -1183,11 +1233,12 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
 
     studio_links = [
         ("studio.html#locker", "60-Sec Locker Room", "Раздевалка 60 сек", True),
-        ("studio.html#hub", "What-If Standings", "Симулятор таблицы", False),
-        ("studio.html#warroom", "Rematch War Room", "План и реванши", False),
+        ("studio.html#hub", "What-If & Season", "Таблица и сезон", False),
+        ("studio.html#warroom", "Tale of the Tape", "Сравнение и реванши", False),
         ("studio.html#court", "R1–R6 Court Lab", "Площадка №1–6", False),
-        ("studio.html#momentum", "Match Momentum", "Ход матчей", False),
+        ("studio.html#momentum", "Rally Scrubber", "Ход матчей", False),
         ("studio.html#squad", "Squad Dossiers", "Карточки игроков", False),
+        ("studio.html#practice", "Practice Builder", "План тренировки", False),
     ]
     studio_strip = (
         '<section class="studio-strip" aria-label="Interactive Analytics Studio">'
@@ -1282,13 +1333,14 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
 
     style_href = _with_version("style.css", versions, "style.css")
     archive_src = _with_version("archive.js", versions, "archive.js")
+    fav_tag = _favicon_tag("", versions)
     page = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="robots" content="noindex,nofollow">'
         '<meta name="hs11-i18n" content="en ru">'
         '<title>HS11 Championship Intelligence</title>'
-        f'{_HEAD_I18N_SCRIPT}{_THEME_HEAD_SCRIPT}'
+        f'{fav_tag}{_HEAD_I18N_SCRIPT}{_THEME_HEAD_SCRIPT}'
         f'<link rel="stylesheet" href="{style_href}">'
         f'<script src="{archive_src}" defer></script></head>'
         f'<body>{top_header}<main>{bento_hero}{studio_strip}{archive_shell}'

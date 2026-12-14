@@ -616,17 +616,255 @@
   background: var(--chart-2);
 }
 
-/* Momentum Chart */
+/* Momentum Chart — responsive down to 320px without right-edge clipping */
 .mom-svg-wrap {
   width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
 }
 
 .mom-svg {
   width: 100%;
-  min-width: 460px;
+  min-width: 0;
   height: auto;
   display: block;
+}
+
+/* Interactive Rally Scrubber */
+.scrubber-box {
+  background: var(--content);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scrubber-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scrubber-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scrubber-step-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scrubber-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--primary);
+}
+
+/* Set 1–5 Butterfly Mirror Chart */
+.butterfly-box {
+  background: var(--content);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.butterfly-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.butterfly-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bf-side-left {
+  justify-content: flex-end;
+}
+
+.bf-track {
+  flex: 1;
+  max-width: 140px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+}
+
+.bf-track-left {
+  justify-content: flex-end;
+}
+
+.bf-center {
+  text-align: center;
+  font-weight: 800;
+}
+
+/* Full 10-Match Season Finish Projector */
+.proj-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .proj-kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+.proj-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 12px;
+}
+
+.proj-row.is-swing {
+  border-color: color-mix(in srgb, var(--primary) 42%, transparent);
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+
+.proj-score-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.proj-pts {
+  min-width: 34px;
+  text-align: right;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile Squad Cards (<640px) vs Desktop Table (>=640px) */
+.squad-cards-mobile {
+  display: none;
+  padding: 12px;
+  gap: 10px;
+  flex-direction: column;
+}
+
+@media (max-width: 639px) {
+  .squad-desktop-table {
+    display: none;
+  }
+  .squad-cards-mobile {
+    display: flex;
+  }
+}
+
+.squad-card-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--content);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.squad-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.squad-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Practice Session Builder */
+.drill-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--content);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.drill-card.is-checked {
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.drill-card input[type="checkbox"] {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+
+.drill-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .bench-grid {
