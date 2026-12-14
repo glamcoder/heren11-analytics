@@ -1,6 +1,7 @@
 """Publish only completed HTML reports. Standard library only."""
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import re
@@ -305,10 +306,20 @@ def report_nav(mode, related=()):
     if related:
         links = "".join(f'<a href="{e(href)}">{text("review", name)}</a>' for href, name in related)
         out += nav("related", f'<span>{text("later")}</span>{links}')
-    return f'<div class="hs11-top-bar">{out}</div>'
+    return f'<div class="hs11-top-bar"><div class="hs11-top-bar-inner">{out}</div></div>'
 
 
-def web_edition(source, dest, nav):
+def asset_version(path):
+    """Short content hash for cache-busting site CSS/JS assets."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8] if path.is_file() else ""
+
+
+def _with_version(href, versions, name):
+    ver = (versions or {}).get(name)
+    return f"{href}?v={ver}" if ver else href
+
+
+def web_edition(source, dest, nav, versions=None):
     # Archive bytes are verified before this presentation-only transformation. nav is a string or a callable(mode).
     raw = source.read_text(encoding="utf-8")
     if callable(nav):
@@ -316,9 +327,12 @@ def web_edition(source, dest, nav):
     viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">'
     if native_layout(raw):
         # Responsive-native reports keep their own layout; only the site navigation is styled.
-        extra = '<link rel="stylesheet" href="../../../report-nav.css" media="screen">'
+        nav_href = _with_version("../../../report-nav.css", versions, "report-nav.css")
+        extra = f'<link rel="stylesheet" href="{nav_href}" media="screen">'
     else:
-        extra = '<link rel="stylesheet" href="../../../report-screen.css" media="screen"><script src="../../../report-screen.js" defer></script>'
+        scr_css = _with_version("../../../report-screen.css", versions, "report-screen.css")
+        scr_js = _with_version("../../../report-screen.js", versions, "report-screen.js")
+        extra = f'<link rel="stylesheet" href="{scr_css}" media="screen"><script src="{scr_js}" defer></script>'
     if not re.search(r'<meta\b[^>]*name=["\']viewport["\']', raw, re.I):
         extra = viewport + extra
     if re.search(r'</head\s*>', raw, re.I):
@@ -374,12 +388,12 @@ def build(root, output, assets, match_root=Path("match-reviews")):
     if output.exists():
         raise ValueError("Output directory must not already exist")
     output.mkdir(parents=True)
-    shutil.copyfile(assets / "style.css", output / "style.css")
-    if (assets / "archive.js").is_file():
-        shutil.copyfile(assets / "archive.js", output / "archive.js")
-    for name in ("report-screen.css", "report-screen.js", "report-nav.css"):
-        if (assets / name).is_file():
-            shutil.copyfile(assets / name, output / name)
+    versions = {}
+    for name in ("style.css", "archive.js", "report-screen.css", "report-screen.js", "report-nav.css"):
+        src = assets / name
+        if src.is_file():
+            shutil.copyfile(src, output / name)
+            versions[name] = asset_version(src)
     (output / ".nojekyll").touch()
     e = html.escape
 
@@ -410,12 +424,12 @@ def build(root, output, assets, match_root=Path("match-reviews")):
         dest.parent.mkdir(parents=True, exist_ok=True)
         related = [m for m in reviews if m["season"] == r["season"] and m["date"] < r["monday"] and m["date"] >= r["monday"] - dt.timedelta(days=7)]
         rel = [(f'../../../matches/{m["season"]}/{m["match_id"]}/report.html', m["opponent"]) for m in related]
-        web_edition(r["folder"] / "report.html", dest, lambda mode: report_nav(mode, rel))
+        web_edition(r["folder"] / "report.html", dest, lambda mode: report_nav(mode, rel), versions=versions)
 
     for r in reviews:
         dest = output / match_link(r)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        web_edition(r["folder"] / "report.html", dest, report_nav)
+        web_edition(r["folder"] / "report.html", dest, report_nav, versions=versions)
 
     # 2-column Bento Hero on top (Latest Weekly Intelligence + Latest Match Review)
     hero_cards = []
@@ -615,6 +629,8 @@ def build(root, output, assets, match_root=Path("match-reviews")):
         '</div></header>'
     )
 
+    style_href = _with_version("style.css", versions, "style.css")
+    archive_src = _with_version("archive.js", versions, "archive.js")
     page = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -622,8 +638,8 @@ def build(root, output, assets, match_root=Path("match-reviews")):
         '<meta name="hs11-i18n" content="en ru">'
         '<title>HS11 Championship Intelligence</title>'
         f'{_HEAD_I18N_SCRIPT}'
-        '<link rel="stylesheet" href="style.css">'
-        '<script src="archive.js" defer></script></head>'
+        f'<link rel="stylesheet" href="{style_href}">'
+        f'<script src="{archive_src}" defer></script></head>'
         f'<body>{top_header}<main>{bento_hero}{archive_shell}'
         f'<footer>{_bi("Weekly report archive · HTML editions · Positions reflect each archived snapshot.", "Архив отчётов · HTML-версии · Места соответствуют зафиксированному срезу недели.")}</footer>'
         '</main></body></html>'

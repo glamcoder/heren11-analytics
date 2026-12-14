@@ -92,7 +92,7 @@ class MatchArchiveTests(unittest.TestCase):
             web_edition(src,dest,lambda m:report_nav(m,[("../m/report.html","Opp & Co")]))
             self.assertEqual(src.read_text(),html_)
             out=dest.read_text()
-            self.assertIn('<div class="hs11-top-bar">',out)
+            self.assertIn('<div class="hs11-top-bar"><div class="hs11-top-bar-inner">',out)
             if mode=="bilingual":
                 self.assertIn('<span lang="en" data-lang="en">← Archive</span><span lang="ru" data-lang="ru">← Архив</span>',out)
                 self.assertIn('data-i18n-label-ru="Навигация по отчёту"',out)
@@ -154,6 +154,31 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertIn('80–93 (-13)',page)
         self.assertIn('Weekly RU',page)
         self.assertIn('Match RU',page)
+    def test_asset_cache_busting_query_hashes(self):
+        import re
+        (self.assets/"report-nav.css").write_text(".hs11-top-bar{}")
+        (self.assets/"report-screen.css").write_text("body{color:black}")
+        (self.assets/"report-screen.js").write_text("// screen")
+        self.report_html='<html><head><meta name="hs11-layout" content="responsive"></head><body>R</body></html>'
+        self.save()
+        legacy=self.root/"weekly"/"2026-27"/"2026-W49"
+        legacy.mkdir(parents=True)
+        (legacy/"metrics.json").write_text(json.dumps({
+            "source_revision":"a"*40,"cutoff_exclusive":"2026-11-30",
+            "teams":{"Spaarnestad HS 11":{"reconstructed_position":8,"season":{"points":15,"points_per_match":2.14}}}
+        }))
+        (legacy/"report.html").write_text("<html><head></head><body>Legacy</body></html>")
+        (legacy/"metadata.json").write_text(json.dumps({"week":"2026-W49","source_revision":"a"*40}))
+        output=self.root/"out-ver"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        idx=(output/"index.html").read_text()
+        self.assertRegex(idx,r'href="style\.css\?v=[0-9a-f]{8}"')
+        self.assertRegex(idx,r'src="archive\.js\?v=[0-9a-f]{8}"')
+        match_out=(output/"matches"/"2026-27"/"123"/"report.html").read_text()
+        self.assertRegex(match_out,r'href="\.\./\.\./\.\./report-nav\.css\?v=[0-9a-f]{8}"')
+        legacy_out=(output/"reports"/"2026-27"/"2026-W49"/"report.html").read_text()
+        self.assertRegex(legacy_out,r'href="\.\./\.\./\.\./report-screen\.css\?v=[0-9a-f]{8}"')
+        self.assertRegex(legacy_out,r'src="\.\./\.\./\.\./report-screen\.js\?v=[0-9a-f]{8}"')
     def test_missing_report_rejected_and_optional_md_allowed(self):
         (self.folder/"report.html").unlink()
         with self.assertRaisesRegex(ValueError,"Missing archived"): collect_matches(self.reviews)

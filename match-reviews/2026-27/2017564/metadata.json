@@ -8,13 +8,13 @@
   },
   "publication_scope": "team_and_hs11_players",
   "player_analysis_sha256": "25c39a8f04dabf47fa4fecb8c025bf08f8ec9417930f9492be09c32b54026e6e",
-  "generated_at": "2026-12-14T12:06:00Z",
+  "generated_at": "2026-12-14T19:38:00Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-14T09:50:35.298986+00:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "852175193d1b0167623ad410e68a21951ef50fc5",
-  "previous_report_revision": "40d3803032ecbcf7d8f29df2437f15bb80d2118c",
-  "editorial_reason": "Owner-authorized PR #79 scorecard fallback; add full set 3/4 board traces, correction/endpoint labels and recovery analysis. Preserve frozen match metrics, video and player/rotation evidence.",
+  "authoring_skill_revision": "6c50f7bd096d80f2948226521aa74a06fd47ca81",
+  "previous_report_revision": "170662aeea4ca2455a4e5a0cb9ecc091d896f10c",
+  "editorial_reason": "Owner-authorized layout upgrade to two-layer progressive disclosure (hero set pills, match-story KPIs, Coaching before Players, collapsible per-set charts and footer edition history). Metrics, scorecard traces, video and player/rotation evidence unchanged.",
   "scorecard_provenance": {
     "bundle_revision": "852175193d1b0167623ad410e68a21951ef50fc5",
     "bundle_path": "data/authoring/2026-27/2026-W51.json",
@@ -23,9 +23,5 @@
   "qa": {
     "source_check": "Exact pinned bundle trace rendered with event axes and correction markers, existing video charts and player cards retained; browser QA unavailable."
   },
-  "sha256": {
-    "report.html": "dbb3e98ef69b34c7f234083f41ae182d84ea89de1a12c532318ce0b12e9e4683",
-    "report.md": "54e60518f63645a7074c5e6b7e260e98c67a52593fb0c0665dc1f2549c5e3544",
-    "metrics.json": "507be1bfece2163e5bb1c67c3deda92e39f636f186a7e4226764f251d713c2a7"
-  }
+  "original_revision": "40d3803032ecbcf7d8f29df2437f15bb80d2118c"
 }
