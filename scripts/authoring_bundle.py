@@ -12,7 +12,7 @@ Read-only over the evidence. It calls `recording_aggregate.aggregate()` / `known
     python3 scripts/authoring_bundle.py --check-latest                # check the bundle readiness points at
 
 Exit codes: 0 ok (or pipeline skip: readiness has no usable snapshot, nothing written); 1 bundle stale/different;
-2 usage error, malformed input or internal error. Standard library only. See docs/authoring-bundle.md.
+2 usage error, malformed input or internal error. Standard library only. See docs/data-contract.md.
 """
 import argparse
 import datetime as dt

@@ -1,53 +1,31 @@
 # Agent entrypoint
 
-Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any other) working in this repository, and it works without conversation history. `CLAUDE.md` imports it.
+Read this file first before working in this repository (`CLAUDE.md` imports it).
 
-## Read before you act
+## Reference docs
 
-1. The parent epic, [#1](https://github.com/glamcoder/heren11-analytics/issues/1), and the issue you are working on, including its comments.
-2. The accepted decision records in [`docs/decisions/`](docs/decisions/). Where an older instruction conflicts with an accepted ADR, the ADR wins (see the register in [`docs/decisions/README.md`](docs/decisions/README.md)).
-3. The collaboration protocol, [`docs/agent-collaboration.md`](docs/agent-collaboration.md): roles, claiming, branches, review and merge.
-4. The contracts and skills for the area you touch:
-
-| Area | Read |
-|---|---|
-| Nevobo sync, league analytics | `README.md`, `scripts/sync.py`, `scripts/analyze.py` |
-| Recording exports and analytics | `.claude/skills/volleyball-match-analysis/SKILL.md`, `docs/recording-data-contract.md`, `docs/player-analytics-standard.md`, `scripts/analyze_recordings.py` |
-| Precomputed authoring bundle (recording evidence for a report week) | `docs/authoring-bundle.md`, `scripts/authoring_bundle.py` |
-| Weekly intelligence | `.claude/skills/weekly-championship-intelligence/SKILL.md`, `docs/briefing-agent-contract.md` |
-| Match reviews, briefings | `docs/match-review-contract.md`, `.claude/skills/post-match-review/`, `.claude/skills/pre-game-briefing/` |
-| HS11 rotations and playing conventions | `docs/hs11-rotation-reference.md` |
-| Rotation calculation | `docs/rotation-pilot.md`, `scripts/rotation_pilot.py` |
-| Report language and amateur audience | `docs/report-language-policy.md` |
-| Report quality and layout | `docs/authoring-rule-map.md`, `docs/report-depth-standard.md`, `docs/report-style-guide.md`, `docs/report-kit.md` |
-| Website | `scripts/build_site.py`, `site/` |
-| Reconciliation, readiness | `docs/reconciliation.md`, `docs/data-freshness.md` |
-| Recording publication atomicity | `docs/data-freshness.md`, `scripts/publish_recording.sh`, `scripts/check_publication_atomicity.py`, `scripts/hooks/pre-push` |
-| Report publication | `docs/report-publication.md`, `scripts/finalize_archive.py` |
-| Privacy | `docs/public-data-policy.md`, `scripts/check_public_privacy.py` |
-| Independent review | `docs/codex-review.md`, `scripts/agent/codex_review.py` |
+- [`docs/data-contract.md`](docs/data-contract.md): Nevobo/overlay sources, video discovery, recording & player/rotation schemas, reconciliation, readiness, and authoring bundles.
+- [`docs/report-guide.md`](docs/report-guide.md): Bilingual EN/RU policy, visual/layout rules, analytical depth standards, and single-pass PR publication.
+- [`docs/hs11-rotation-reference.md`](docs/hs11-rotation-reference.md): HS11 rotation numbering (`R1`–`R6`) and formation conventions.
+- [`docs/public-data-policy.md`](docs/public-data-policy.md): Public privacy boundaries and denylist tripwire.
+- [`docs/decisions/`](docs/decisions/README.md): Accepted architecture decisions (ADR 0001–0004).
+- Skills in `.claude/skills/`: `volleyball-match-analysis` (local data extraction), `weekly-championship-intelligence`, `post-match-review`, `pre-game-briefing` (independent report authoring).
 
 ## Non-negotiable boundaries
 
-- **Public repository.** Every tracked file, issue, PR, commit message and review log is public. Never write player names, name-to-number mappings, health or injury details, private notes, credentials, raw footage, identifiable images or private logs there. Do not copy a sensitive detail into an issue to describe an exposure. Private material stays in ignored paths (`recordings/video/`, `recordings/work/`).
-- **Evidence.** Nevobo is authoritative for official results. The scoreboard API and video overlay are one observational source. Never change official scores, fabricate rallies or bridge gaps. Preserve raw evidence and provenance; derived artifacts may be regenerated.
-- **Git.** Work on a scoped branch or worktree, one writer per issue or overlapping file set. Never force-push `main`, rewrite history or change repository visibility. Leave unrelated local changes intact.
-- **No unbounded automation.** No autonomous merges outside the recorded merge policy, no agent-to-agent loops, no credential or billing changes, no automatic external posting.
-- **Delivery is web-only.** No PDF generation.
+- **Public repository.** Every tracked file, commit, issue, and PR is public. Never commit or post player names, name-to-number mappings, health/injury details, private notes, credentials, raw footage, or identifiable images. Private material stays in gitignored paths (`recordings/video/`, `recordings/work/`, `team-profile.local.md`, `.private/`).
+- **Evidence integrity.** Nevobo is authoritative for official results. The scoreboard API and video overlay are one observational source. Never change official scores, fabricate rallies, or bridge gaps.
+- **Git hygiene.** Work on a scoped branch/PR; never force-push `main` or rewrite history. Leave unrelated local changes intact.
+- **Role separation (ADR 0004).** Recording processors output validated public-safe data only (`recordings/matches/`, `recordings/player-evidence/`, `data/analytics/video/`). Report authors consume pinned deterministic products and publish web-only HTML archives (no PDF generation).
 
 ## Commands
 
-Requires Python 3.11 or newer (CI uses the `ubuntu-latest` Python 3); some reconciliation tests fail on 3.9.
+Requires Python 3.11+ (CI uses `ubuntu-latest`).
 
 ```sh
 python3 -m unittest discover -s scripts -p 'test_*.py'   # full regression suite
+python3 scripts/regenerate.py --mode recordings           # regenerate video analytics, readiness & bundle
+python3 scripts/finalize_archive.py --check --all         # verify all report & match archives
 python3 scripts/build_site.py                             # build _site/ from verified archives
+python3 scripts/check_public_privacy.py --rev HEAD        # public privacy scan
 ```
-
-The **Pull request validation** GitHub Actions workflow runs the full deterministic suite on every PR update, including drafts. A successful run on the exact current PR head substitutes for identical local regression execution; see the collaboration protocol for remaining private evidence, privacy and review checks.
-
-## Reporting work
-
-For ordinary recording processing follow ADR 0003/0004: one invocation authorizes the processor to calculate candidates, accept sanitized evidence, complete its data-only PR and merge after green CI. No report/site authoring, routine human approval or independent second agent. ChatGPT separately authors reports via the weekly/post-match/pre-game skills using independent deterministic products. Engineering changes still follow the normal reviewed protocol.
-
-Claim an issue before starting. Use the mandatory budget-aware execution and incremental delivery rules in `docs/agent-collaboration.md`: clean scoped branch, early draft PR at first safe diff, frequent commits/pushes of public-safe increments, local private checkpoints and fresh-session resume. Hand off with the documented comment format. Report checks you ran and their actual results, not intentions. Escalate unresolved correctness, privacy or policy questions on the issue instead of deciding them silently.
