@@ -26,6 +26,7 @@ Read this file first. It applies to every agent (Claude, Codex, ChatGPT or any o
 | Report publication | `docs/report-publication.md`, `scripts/finalize_archive.py` |
 | Privacy | `docs/public-data-policy.md`, `scripts/check_public_privacy.py` |
 | Independent review | `docs/codex-review.md`, `scripts/agent/codex_review.py` |
+| Local task dispatcher | `docs/local-dispatcher.md`, `scripts/agent/dispatch.py` |
 
 ## Non-negotiable boundaries
 
