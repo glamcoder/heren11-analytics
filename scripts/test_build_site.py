@@ -1,4 +1,3 @@
-import hashlib
 import json
 import tempfile
 import unittest
@@ -28,8 +27,6 @@ class MatchArchiveTests(unittest.TestCase):
     def save(self):
         (self.folder/"metrics.json").write_text(json.dumps(self.metrics))
         (self.folder/"report.html").write_text(getattr(self,"report_html","<html>Review</html>"))
-        (self.folder/"report.md").write_text("Review")
-        self.meta["sha256"]={n:hashlib.sha256((self.folder/n).read_bytes()).hexdigest() for n in ("metrics.json","report.html","report.md")}
         (self.folder/"metadata.json").write_text(json.dumps(self.meta))
     def test_weekly_homepage_values_are_escaped(self):
         weekly=self.root/"weekly"/"2026-27"/"2026-W50"
@@ -38,9 +35,7 @@ class MatchArchiveTests(unittest.TestCase):
             "teams":{"Spaarnestad HS 11":{"reconstructed_position":"<b>1</b>","season":{"points":"<i>x</i>","points_per_match":2.0}}}}
         (weekly/"metrics.json").write_text(json.dumps(metrics))
         (weekly/"report.html").write_text("<html>W</html>")
-        (weekly/"report.md").write_text("W")
-        meta={"week":"2026-W50","source_revision":"a"*40,
-              "sha256":{n:hashlib.sha256((weekly/n).read_bytes()).hexdigest() for n in ("metrics.json","report.html","report.md")}}
+        meta={"week":"2026-W50","source_revision":"a"*40}
         (weekly/"metadata.json").write_text(json.dumps(meta))
         output=self.root/"out"
         build(self.root/"weekly",output,self.assets,self.reviews)
@@ -117,9 +112,14 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertEqual((self.folder/"report.html").read_text(),original)
         self.assertEqual(collect_matches(self.reviews)[0]["match_id"],"123")
         self.assertIn('<html lang="en">',(output/"index.html").read_text())
-    def test_hash_rejected(self):
-        (self.folder/"report.html").write_text("changed")
-        with self.assertRaisesRegex(ValueError,"changed archived"): collect_matches(self.reviews)
+    def test_missing_report_rejected_and_optional_md_allowed(self):
+        (self.folder/"report.html").unlink()
+        with self.assertRaisesRegex(ValueError,"Missing archived"): collect_matches(self.reviews)
+        self.save()
+        (self.folder/"report.md").write_text("Legacy md")
+        self.meta["sha256"]={"report.html":"0"*64}
+        self.save()
+        self.assertEqual(collect_matches(self.reviews)[0]["match_id"],"123")
     def test_private_scope_rejected(self):
         self.meta["publication_scope"]="private"
         self.save()

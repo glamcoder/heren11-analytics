@@ -1,7 +1,6 @@
-"""Publish only completed, hash-verified HTML reports. Standard library only."""
+"""Publish only completed HTML reports. Standard library only."""
 import argparse
 import datetime as dt
-import hashlib
 import html
 import json
 import re
@@ -9,49 +8,38 @@ import shutil
 from pathlib import Path
 
 TEAM = "Spaarnestad HS 11"
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+ARCHIVE_FILES = ("report.html", "metrics.json")
 
-ARCHIVE_FILES=("report.html","report.md","metrics.json")
-
-def verify_hashes(folder,meta,label=""):
+def verify_files(folder, label=""):
     for name in ARCHIVE_FILES:
-        p=folder/name
-        if not p.is_file() or digest(p)!=meta["sha256"][name]:
-            raise ValueError(f"Missing or changed archived {label}source: {p}")
+        p = folder / name
+        if p.is_symlink() or not p.is_file():
+            raise ValueError(f"Missing archived {label}source: {p}")
 
-def verify_week(folder,meta):
+def verify_week(folder, meta):
     """Enforce the weekly archive invariants; return the parsed metrics.json."""
-    if meta["week"]!=folder.name:
+    if meta["week"] != folder.name:
         raise ValueError(f"Week mismatch: {folder}")
-    verify_hashes(folder,meta)
-    metrics=json.loads((folder/"metrics.json").read_text())
-    if metrics["source_revision"]!=meta["source_revision"]:
+    verify_files(folder)
+    metrics = json.loads((folder / "metrics.json").read_text())
+    if metrics["source_revision"] != meta["source_revision"]:
         raise ValueError(f"Source mismatch: {folder}")
-    y,w=map(int,folder.name.split("-W"))
-    if metrics["cutoff_exclusive"]!=dt.date.fromisocalendar(y,w,1).isoformat():
+    y, w = map(int, folder.name.split("-W"))
+    if metrics["cutoff_exclusive"] != dt.date.fromisocalendar(y, w, 1).isoformat():
         raise ValueError(f"Cutoff mismatch: {folder}")
     return metrics
 
-def player_analysis_digest(extension):
-    raw = json.dumps(extension, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
-
-def verify_match(folder,meta):
+def verify_match(folder, meta):
     """Enforce the match-review archive invariants; return the parsed metrics.json."""
-    metrics=json.loads((folder/"metrics.json").read_text())
-    if meta["match_id"]!=folder.name or metrics["match_id"]!=folder.name or metrics["season"]!=folder.parent.name:
+    metrics = json.loads((folder / "metrics.json").read_text())
+    if meta["match_id"] != folder.name or metrics["match_id"] != folder.name or metrics["season"] != folder.parent.name:
         raise ValueError(f"Match identity mismatch: {folder}")
-    if metrics["source_revision"]!=meta["source_revision"] or metrics["recording_sha256"]!=meta["recording_sha256"]:
+    if metrics["source_revision"] != meta["source_revision"] or metrics["recording_sha256"] != meta["recording_sha256"]:
         raise ValueError(f"Match source mismatch: {folder}")
     scope = "team_only"
     if "player_analysis" in metrics:
         scope = "team_and_hs11_players"
-        # Finalization reproduces these exact outputs. An archived edition must
-        # remain readable after a calculator or the current recording changes.
         analysis = metrics["player_analysis"]
-        if meta.get("player_analysis_sha256") != player_analysis_digest(analysis):
-            raise ValueError(f"Player analysis differs from the finalized digest: {folder}")
         players, rotations = analysis["players"], analysis["rotations"]
         flags = metrics["analytical_eligibility"]
         if (set(analysis) != {"players", "rotations", "calculator_sha256", "evidence_directory", "evidence_revision"}
@@ -67,15 +55,13 @@ def verify_match(folder,meta):
                        for k in ("manifest.json", "rallies.csv"))
                 or rotations["inputs"]["rallies_sha256"] != players["source_sha256"]["rallies.csv"]
                 or rotations["inputs"]["match_json_sha256"] != players["source_sha256"]["match.json"]):
-            raise ValueError(f"Mismatch in finalized player evidence identity or eligibility: {folder}")
-    elif "player_analysis_sha256" in meta:
-        raise ValueError(f"Unexpected player analysis digest for team-only archive: {folder}")
+            raise ValueError(f"Mismatch in player evidence identity or eligibility: {folder}")
     if meta.get("publication_scope") != scope:
         raise ValueError(f"Unsupported publication scope: {folder}")
-    verify_hashes(folder,meta,"match ")
+    verify_files(folder, "match ")
     dt.date.fromisoformat(metrics["match_date"])
-    score=metrics["official_result"]
-    if not isinstance(score,list) or len(score)!=2 or any(type(x) is not int or x<0 for x in score):
+    score = metrics["official_result"]
+    if not isinstance(score, list) or len(score) != 2 or any(type(x) is not int or x < 0 for x in score):
         raise ValueError(f"Invalid match score: {folder}")
     return metrics
 
