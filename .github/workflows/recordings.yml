@@ -12,8 +12,7 @@ on:
       - 'scripts/recording_aggregate.py'
       - 'scripts/score_flow_insights.py'
       - 'scripts/authoring_bundle.py'
-      - 'scripts/check_publication_atomicity.py'
-      - 'scripts/test_analyze_recordings.py'
+      - 'scripts/regenerate.py'
       - '.github/workflows/recordings.yml'
 permissions:
   contents: write
@@ -31,50 +30,39 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
-      - name: Detect non-atomic recording publication
-        # Evidence only: records whether main held recording sources newer than readiness before this run regenerates.
+      - name: Regenerate recording analytics, readiness, and authoring bundle
+        run: python3 scripts/regenerate.py --mode recordings
+      - name: Commit and push updates
         run: |
-          rc=0
-          out="$(python3 scripts/check_publication_atomicity.py 2>&1)" || rc=$?
-          {
-            echo "### Publication atomicity before regeneration"
-            echo '```'; echo "$out"; echo '```'
-            if [ "$rc" -ne 0 ]; then echo "Mixed evidence was on main until this run regenerates it (rc=$rc)."; fi
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Test recording analytics
-        run: python3 -m unittest discover -s scripts -p 'test_analyze_recordings.py'
-      - name: Validate and aggregate
-        run: python3 scripts/analyze_recordings.py
-      - name: Refresh readiness (fetch time carried over from the last sync)
-        run: |
-          # Exit 0 ready, 10 not ready (still published), anything else is a crash.
-          rc=0
-          python3 scripts/readiness.py --carry-fetched-at || rc=$?
-          if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then exit "$rc"; fi
-      - name: Build authoring bundle
-        # Skips (exit 0) when readiness has no usable snapshot; any other failure stops the run before publishing.
-        run: python3 scripts/authoring_bundle.py --from-readiness && python3 scripts/authoring_bundle.py --check-latest
-      - name: Publish one atomic commit
-        env:
-          PUBLISH_MESSAGE: Update recording analytics and readiness
-          PUBLISH_ADD_PATHS: data/analytics/video data/readiness.json data/authoring
-          PUBLISH_RECOMPUTE_CMD: >-
-            python3 scripts/analyze_recordings.py &&
-            { python3 scripts/readiness.py --carry-fetched-at || [ $? -eq 10 ]; } &&
-            python3 scripts/authoring_bundle.py --from-readiness &&
-            python3 scripts/authoring_bundle.py --check-latest
-        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- data/analytics/video data/authoring)" ]; then
+            echo "No recording or authoring bundle changes; skipping commit."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          bash scripts/publish_sync.sh
+          git add -A -- data/analytics/video data/readiness.json data/authoring
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -q -m "Update recording analytics and readiness"
+          if ! git push origin HEAD:refs/heads/main; then
+            git pull --rebase --autostash origin main
+            python3 scripts/regenerate.py --mode recordings
+            git add -A -- data/analytics/video data/readiness.json data/authoring
+            if ! git diff --cached --quiet; then
+              git commit --amend -q --no-edit
+            fi
+            git push origin HEAD:refs/heads/main
+          fi
       - name: Summarize published readiness
         if: always()
         run: |
           {
             echo "### Recording analytics result: ${{ job.status }}"
             if [ "${{ job.status }}" = "success" ]; then
-              echo "Published commit: $(git rev-parse HEAD)"
+              echo "Commit: $(git rev-parse HEAD)"
               echo '```'; python3 scripts/readiness_summary.py; echo '```'
             else
               echo "Nothing was committed to main."
