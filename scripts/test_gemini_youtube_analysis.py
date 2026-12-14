@@ -1,7 +1,7 @@
 import argparse
 import unittest
 from gemini_youtube_analysis import (
-    SCHEMA, timestamp, windows, validate_candidate, merge_chunks,
+    SCHEMA, timestamp, windows, validate_candidate, merge_chunks, retry_delay,
 )
 
 def empty():
@@ -21,6 +21,11 @@ class GeminiRunnerTests(unittest.TestCase):
         for bad in ("nan", "-1", "invalid", "1:2:3:4"):
             with self.assertRaises(argparse.ArgumentTypeError):
                 timestamp(bad)
+
+    def test_retry_backoff(self):
+        self.assertEqual([retry_delay(i, 15, 120) for i in range(5)],
+                         [15, 30, 60, 120, 120])
+        self.assertEqual(retry_delay(0, 0, 120), 0)
 
     def test_windows(self):
         self.assertEqual(list(windows(1480, 1660, 70)),
