@@ -39,7 +39,7 @@ python3 -m http.server 8000 --directory _site
 
 ## Local video discovery & processing (ADR 0004)
 
-Local recording processors follow `.claude/skills/volleyball-match-analysis/SKILL.md` and [`docs/data-contract.md`](docs/data-contract.md):
+Local recording processors follow [`.agents/skills/volleyball-match-analysis/SKILL.md`](.agents/skills/volleyball-match-analysis/SKILL.md) (symlinked at `.claude/skills/volleyball-match-analysis`) and [`docs/data-contract.md`](docs/data-contract.md):
 
 - Name new recordings `YYYYMMDD-Home Team Name-vs-Guest Team Name.mp4` (suffix split parts `-part-1`, `-part-2`, ...).
 - Discover sibling parts or match directories locally via `python3 scripts/discover_videos.py --match-id <id>`.

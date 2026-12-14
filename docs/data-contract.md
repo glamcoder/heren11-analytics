@@ -66,6 +66,8 @@ Standalone HS11 individual and rotation analytics (`data/analytics/video/player-
 - **`anchors.json` (schema `"pilot-0.2"`):** `{schema_version, match_id, source_sha256: {rallies.csv, match.json}, sets: {"1": {first_server, start_rotation, checkpoints}}}` using HS11 rotations `R1`–`R6` (`docs/hs11-rotation-reference.md`). Serving/rotation contradictions void that set's rotation rates.
 - **Commands:**
   ```sh
+  python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py validate recordings/work/<id>
+  python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py install recordings/work/<id>
   python3 scripts/player_analytics.py --candidate --bind --actions ... --rallies ... --manifest ... --match ...
   python3 scripts/rotation_pilot.py --bind --rallies ... --anchors ... --match-json ... --out ...
   python3 scripts/analyze_recordings.py --bind-player-evidence <match_id>

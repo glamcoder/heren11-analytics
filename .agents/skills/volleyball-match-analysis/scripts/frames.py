@@ -31,9 +31,10 @@ def main():
     g.add_argument("--fps", type=float, help="frames per second to sample")
     g.add_argument("--every", type=float, help="seconds between samples")
     ap.add_argument("--crop", help="x:y:w:h region of the source frame")
-    ap.add_argument("--width", type=int, default=640, help="width of each tile in px (default 640)")
-    ap.add_argument("--cols", type=int, default=3)
+    ap.add_argument("--width", type=int, default=480, help="width of each tile in px (default 480)")
+    ap.add_argument("--cols", type=int, default=4)
     ap.add_argument("--rows", type=int, default=3)
+    ap.add_argument("--quality", type=int, default=5, help="JPEG quality 2..31, lower is sharper (default 5)")
     ap.add_argument("--keep-frames", action="store_true", help="keep the individual frames")
     a = ap.parse_args()
 
@@ -56,13 +57,13 @@ def main():
         vf.append(f"crop={w}:{h}:{x}:{y}")
     vf.append(f"scale={a.width}:-2")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{end - start:.3f}",
-                    "-i", a.video, "-an", "-vf", ",".join(vf), "-q:v", "3", "-start_number", "0",
+                    "-i", a.video, "-an", "-vf", ",".join(vf), "-q:v", str(a.quality), "-start_number", "0",
                     os.path.join(fdir, "f_%05d.jpg")], check=True)
     n = len([f for f in os.listdir(fdir) if f.endswith(".jpg")])
     if n == 0:
         sys.exit("error: no frames extracted")
     times = [start + i * period for i in range(n)]
-    sheets = vbutil.tile_images(fdir, "f", a.cols, a.rows, os.path.join(a.out, "sheet"), n)
+    sheets = vbutil.tile_images(fdir, "f", a.cols, a.rows, os.path.join(a.out, "sheet"), n, quality=a.quality)
     vbutil.write_index(os.path.join(a.out, "index.txt"), sheets, times, a.cols, a.rows)
     if not a.keep_frames:
         shutil.rmtree(fdir)

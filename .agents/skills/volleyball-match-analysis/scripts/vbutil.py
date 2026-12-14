@@ -50,16 +50,16 @@ def parse_crop(c):
     return x, y, w, h
 
 
-def grab_frame(video, t, out_path, vf=None):
+def grab_frame(video, t, out_path, vf=None, quality=3):
     """Extract one frame at time t (fast seek). vf: optional ffmpeg filter string."""
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", video, "-frames:v", "1"]
     if vf:
         cmd += ["-vf", vf]
-    cmd += ["-q:v", "3", out_path]
+    cmd += ["-q:v", str(quality), out_path]
     subprocess.run(cmd, check=True)
 
 
-def tile_images(pattern_dir, prefix, cols, rows, out_prefix, count):
+def tile_images(pattern_dir, prefix, cols, rows, out_prefix, count, quality=3):
     """Tile prefix_%05d.jpg images (all the same size) into sheets of cols x rows.
     Returns the list of sheet paths. Sheet k holds images k*cols*rows ... (k+1)*cols*rows-1, row-major."""
     per = cols * rows
@@ -70,7 +70,7 @@ def tile_images(pattern_dir, prefix, cols, rows, out_prefix, count):
             ["ffmpeg", "-v", "error", "-y", "-start_number", str(k * per),
              "-i", os.path.join(pattern_dir, f"{prefix}_%05d.jpg"),
              "-frames:v", "1", "-vf", f"tile={cols}x{rows}:padding=4:color=white",
-             "-q:v", "3", out], check=True)
+             "-q:v", str(quality), out], check=True)
         sheets.append(out)
     return sheets
 

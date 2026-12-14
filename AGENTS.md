@@ -9,7 +9,7 @@ Read this file first before working in this repository (`CLAUDE.md` imports it).
 - [`docs/hs11-rotation-reference.md`](docs/hs11-rotation-reference.md): HS11 rotation numbering (`R1`–`R6`) and formation conventions.
 - [`docs/public-data-policy.md`](docs/public-data-policy.md): Public privacy boundaries and denylist tripwire.
 - [`docs/decisions/`](docs/decisions/README.md): Accepted architecture decisions (ADR 0001–0004).
-- Skills in `.claude/skills/`: `volleyball-match-analysis` (local data extraction), `weekly-championship-intelligence`, `post-match-review`, `pre-game-briefing` (independent report authoring).
+- Skills: `.agents/skills/volleyball-match-analysis/` (agent-agnostic local data extraction; symlinked at `.claude/skills/volleyball-match-analysis`), and `.claude/skills/` (`weekly-championship-intelligence`, `post-match-review`, `pre-game-briefing` for independent report authoring).
 
 ## Non-negotiable boundaries
 
