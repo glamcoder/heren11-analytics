@@ -19,7 +19,7 @@ Canonical execution procedure for scheduled and on-demand Spaarnestad HS 11 week
    - If only recording-specific blockers exist, proceed with verified league data and unaffected verified recordings while disclosing held matches.
 3. **Audit recordings & author archives:**
    - Inspect all verified recordings eligible by the cutoff (`match_date < match_date_before`, `available_at <= knowledge_cutoff`), including backlog `data/analytics/video/player-analysis/<id>.json` updates (contract upgrades or refreshed hashes). Author or update `match-reviews/2026-27/<id>/` (`report.html`, `metrics.json`, `metadata.json`) per `post-match-review/SKILL.md`; reuse truly unchanged reviews.
-   - Author `reports/2026-27/<report_week>/` (`report.html`, `metrics.json`, `metadata.json`) per `weekly-championship-intelligence/SKILL.md`, `pre-game-briefing/SKILL.md`, and `docs/report-guide.md`.
+   - Author `reports/2026-27/<report_week>/` (`report.html`, `metrics.json`, `metadata.json`) per `weekly-championship-intelligence/SKILL.md`, `pre-game-briefing/SKILL.md`, and `docs/report-guide.md`, emitting clean semantic HTML using the `site/report-base.css` + `site/report-base.js` contract (no custom inline `<style>` or boilerplate `<script>` blocks).
    - Use exact deterministic figures from pinned JSON products; do not hand-compute rates or per-file SHA-256 hashes; obey `docs/public-data-policy.md` strictly.
 4. **Validate, open one scoped PR, and publish:**
    - Open a single scoped branch and PR containing the weekly archive and any new/updated match reviews (running local `finalize_archive.py`, unit tests, `build_site.py`, `check_public_privacy.py`, and browser QA when shell/browser tools are available).

@@ -425,9 +425,16 @@ def web_edition(source, dest, nav, versions=None):
     viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">'
     fav = _favicon_tag("../../../", versions)
     if native_layout(raw):
-        # Responsive-native reports keep their own layout; only the site navigation and theme are styled.
+        # Responsive-native reports inherit the canonical base design system, shared behaviors, and site header.
+        base_href = _with_version("../../../report-base.css", versions, "report-base.css")
         nav_href = _with_version("../../../report-nav.css", versions, "report-nav.css")
-        extra = f'{fav}{_THEME_HEAD_SCRIPT}<link rel="stylesheet" href="{nav_href}" media="screen">'
+        base_js_href = _with_version("../../../report-base.js", versions, "report-base.js")
+        extra = (
+            f'{fav}{_THEME_HEAD_SCRIPT}'
+            f'<link rel="stylesheet" href="{base_href}">'
+            f'<link rel="stylesheet" href="{nav_href}" media="screen">'
+            f'<script src="{base_js_href}" defer></script>'
+        )
     else:
         scr_css = _with_version("../../../report-screen.css", versions, "report-screen.css")
         scr_js = _with_version("../../../report-screen.js", versions, "report-screen.js")
@@ -1067,7 +1074,7 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
         raise ValueError("Output directory must not already exist")
     output.mkdir(parents=True)
     versions = {}
-    for name in ("style.css", "archive.js", "report-screen.css", "report-screen.js", "report-nav.css", "studio.css", "studio.js", "favicon.svg"):
+    for name in ("style.css", "archive.js", "report-base.css", "report-base.js", "report-screen.css", "report-screen.js", "report-nav.css", "studio.css", "studio.js", "favicon.svg"):
         src = assets / name
         if src.is_file():
             shutil.copyfile(src, output / name)
