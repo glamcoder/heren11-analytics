@@ -7,16 +7,15 @@
     "rallies.csv": "237f3f9d3cd7c50ddcb27efb1b8106e5fdde56ce60d6012d4a10caa49c8ac376"
   },
   "publication_scope": "team_and_hs11_players",
-  "player_analysis_sha256": "474ceb58e9eb4a8eb3232826cdad51a849f8ce828b24d68526130c35688c2c99",
-  "generated_at": "2026-12-15T13:41:49Z",
+  "generated_at": "2026-12-15T15:42:24Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-15T03:35:38.733195+00:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
   "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
-  "previous_report_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
-  "editorial_reason": "Backlog player-evidence contract upgrade (conditional pilot to accepted player-evidence/2026-27/2017479) and light/dark responsive chrome parity during W51 pipeline verification test",
+  "previous_report_revision": "f9e5649dfdf7626870b68986aa1c878f1f5d4a2b",
+  "editorial_reason": "Pipeline authoring verification test",
   "qa": {
-    "source_check": "Pinned main b5acb67b122772133cbcc4fe164c88da3a574b25, matches/2017479.json, and accepted player-evidence/2026-27/2017479 contract verified.",
+    "source_check": "Pinned main f9e5649dfdf7626870b68986aa1c878f1f5d4a2b; recording and player-analysis SHA-256 unchanged from the previous edition.",
     "viewports_css_px": [
       1280,
       360,
@@ -25,9 +24,9 @@
       430
     ],
     "checked": [
-      "Zero horizontal overflow across 1280, 360, 390, 402, 430 CSS px.",
-      "Light and dark [data-theme=dark] SVG contrast across score-overview and per-set charts; fixed phase bar text contrast post-QA.",
-      "RU/EN toggle, Expand/Collapse all, player filter chips (10 rows), Set 1 scrubber readout, and #edition-history / #player-200 auto-open; localized RU R-range labels post-QA."
+      "Zero horizontal document overflow at 1280, 360, 390, 402 and 430 CSS px.",
+      "#edition-history drawer auto-opens from the deep link without script errors."
     ]
-  }
+  },
+  "player_analysis_sha256": "474ceb58e9eb4a8eb3232826cdad51a849f8ce828b24d68526130c35688c2c99"
 }
