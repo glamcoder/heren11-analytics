@@ -8,8 +8,9 @@ Read this file first before working in this repository (`CLAUDE.md` imports it).
 - [`docs/report-guide.md`](docs/report-guide.md): Bilingual EN/RU policy, visual/layout rules, analytical depth standards, and single-pass PR publication.
 - [`docs/hs11-rotation-reference.md`](docs/hs11-rotation-reference.md): HS11 rotation numbering (`R1`–`R6`) and formation conventions.
 - [`docs/public-data-policy.md`](docs/public-data-policy.md): Public privacy boundaries and denylist tripwire.
+- [`docs/weekly-run-prompt.md`](docs/weekly-run-prompt.md): Canonical weekly authoring launcher and thin trigger prompt for ChatGPT and other agents.
 - [`docs/decisions/`](docs/decisions/README.md): Accepted architecture decisions (ADR 0001–0004).
-- Skills: `.agents/skills/volleyball-match-analysis/` (agent-agnostic local data extraction; symlinked at `.claude/skills/volleyball-match-analysis`), and `.claude/skills/` (`weekly-championship-intelligence`, `post-match-review`, `pre-game-briefing` for independent report authoring).
+- Skills: `.agents/skills/volleyball-match-analysis/` (agent-agnostic local data extraction; symlinked at `.claude/skills/volleyball-match-analysis`), and `.claude/skills/` (`weekly-championship-intelligence`, `post-match-review`, `pre-game-briefing` for independent report authoring; symlinked into `.agents/skills/` for agent-agnostic discovery).
 
 ## Non-negotiable boundaries
 
