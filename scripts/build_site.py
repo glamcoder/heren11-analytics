@@ -392,7 +392,7 @@ def app_header(mode, active_tab="home", prefix="", weekly_item=None, match_item=
     )
     return (
         '<header class="hs11-app-header noprint"><div class="hs11-header-inner">'
-        f'<a class="hs11-brand" href="{e(home_href)}"><span class="hs11-mark">S11</span>'
+        f'<a class="hs11-brand" href="{e(home_href)}"><span class="hs11-mark">HS11</span>'
         '<span class="hs11-brand-text"><span class="hs11-brand-sub">Spaarnestad HS11 · Regio West</span>'
         f'<span class="hs11-brand-title">{brand_title}</span></span></a>'
         f'{nav_tag}'
