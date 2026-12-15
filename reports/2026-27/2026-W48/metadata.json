@@ -2,27 +2,14 @@
   "week": "2026-W48",
   "edition": "revised",
   "source_revision": "636b17738eff130dfe7a35815255d2585d8150b6",
-  "knowledge_cutoff": "2026-12-15T03:35:38.733195+00:00",
-  "checked_at": "2026-12-15T03:35:38.733195+00:00",
-  "generated_at": "2026-12-15T16:50:00Z",
-  "previous_revision": "45f54b015d838382c3026ddc1198c554d1b6875b",
-  "editorial_reason": "Pipeline authoring verification test",
+  "knowledge_cutoff": "2026-11-23T00:00:00+01:00",
+  "generated_at": "2026-12-15T19:03:44Z",
+  "previous_revision": "ba761a263b722a2c6117b92834eba9ab46b4dea3",
+  "editorial_reason": "Upgrade 2026-W48 historical report to updated authoring skills and light/dark responsive standard (with theme-safe rally and set-rate SVGs)",
   "original_revision": "4299b8ee149131d89376f8fa1cd754b1b7f1c489",
   "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
   "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
   "qa": {
-    "browser": "Chromium via Playwright against the local report.html",
-    "viewports_css_px": [
-      1280,
-      360,
-      390,
-      402,
-      430
-    ],
-    "checked": [
-      "Zero horizontal document overflow at all five widths in light and dark themes, EN and RU (40 runs).",
-      "No script errors; #edition-history and #set4 deep links auto-open their drawers; set 4 scrubber readout updates.",
-      "No visible text below 12 px; no text in the inactive language visible."
-    ]
+    "source_check": "Historical 2026-W48 metrics.json kept byte-identical on top of ba761a26 (cutoff 2026-11-23, zero future leakage); upgraded to 5-section light/dark layout with 11 theme-safe SVGs, PPM rank, min-width:0 mobile safety, and EN/RU parity."
   }
 }

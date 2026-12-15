@@ -3,35 +3,13 @@
   "edition": "revised",
   "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "knowledge_cutoff": "2026-12-10T19:00:00+01:00",
-  "generated_at": "2026-12-15T15:42:24Z",
-  "previous_revision": "f9e5649dfdf7626870b68986aa1c878f1f5d4a2b",
-  "editorial_reason": "Pipeline authoring verification test",
+  "generated_at": "2026-12-15T19:03:44Z",
+  "previous_revision": "ba761a263b722a2c6117b92834eba9ab46b4dea3",
+  "editorial_reason": "Upgrade 2026-W50 weekly report to updated authoring skills and light/dark responsive standard",
   "original_revision": "b4c489bcdf64e2551f7c8adfafeebe6cb3e1b472",
   "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
   "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
   "qa": {
-    "browser": "Chromium via Playwright against the local report.html at 1280, 360, 390, 402 and 430 CSS px.",
-    "viewports_css_px": [
-      1280,
-      360,
-      390,
-      402,
-      430
-    ],
-    "checked": [
-      "Zero horizontal document overflow at all five widths.",
-      "#edition-history drawer auto-opens from the deep link and the page throws no script errors."
-    ]
-  },
-  "checked_at": "2026-12-10T14:24:05.160945+00:00",
-  "approved_source_commit": "846f1b9fd1328af5434ba1571ecb4a3d37b125c5",
-  "corrections": [
-    "Scenario table: 3-1 win gives 20 vs 22 (gap two); scoring rule stated as 4-0=5/0, 3-1=4/1, 3-2=3/2",
-    "Slow-start pattern restated: lowest in 0-7 on both rates at Croonenburg, only on break-point at Jonas; Croonenburg opening side-out includes a 0/7 start in set 4",
-    "De Where HS3: official set scores sum to 99-94, conflicting recording scoreboard 88-107; on-court differential disputed",
-    "Serve-error counts described as classified outcomes, not minimums; set-3 closing side-out stated correctly (22-20)",
-    "Transition phase label described neutrally (not as a defended first attack)",
-    "Causal and small-sample language qualified; Zaanstad burst split labelled retrospectively selected",
-    "Seven days between the Croonenburg matches; De Where HS3 points per match 2.12 in text"
-  ]
+    "source_check": "Pinned W50 metrics.json kept byte-identical on top of ba761a26; full [data-theme=dark] tokens, 13 theme-safe SVGs, 0 hardcoded light hex, min-width:0 mobile layout, EN/RU parity, and zero post-Dec-10 leakage audited."
+  }
 }
