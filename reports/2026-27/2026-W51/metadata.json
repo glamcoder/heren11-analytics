@@ -3,14 +3,17 @@
   "edition": "revised",
   "source_revision": "852175193d1b0167623ad410e68a21951ef50fc5",
   "knowledge_cutoff": "2026-12-14T09:50:35.298986+00:00",
-  "checked_at": "2026-12-14T09:50:35.298986+00:00",
-  "generated_at": "2026-12-14T19:38:00Z",
-  "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
-  "authoring_skill_revision": "880f255aed638ddaec34912f341fe428b347545e",
-  "qa": {
-    "source_check": "Pinned snapshot, bundle and readiness verified; paired narratives and shared figures, links and static tables; browser access unavailable."
-  },
-  "previous_revision": "880f255aed638ddaec34912f341fe428b347545e",
+  "checked_at": "2026-12-15T03:35:38.733195+00:00",
+  "generated_at": "2026-12-15T05:16:01Z",
+  "previous_revision": "fad43950759dfa1de982f5a7c9b1fb84acc27a42",
+  "editorial_reason": "Pipeline authoring verification test: re-verified at pinned main fccfe71 (readiness 2026-12-15T03:35:38Z, fresh until 2026-12-16T09:35:38Z); league snapshot byte-identical; why/winnable and five-line courtside card made visible, Team performance and Opponents promoted to standalone sections; additive revision_verification metrics block. Archived source pin and knowledge cutoff retained as required for additive weekly revisions.",
   "original_revision": "d280ad7c35c9439ee57588f2d00c126b2b94a21e",
-  "editorial_reason": "Visual and structural alignment with the redesigned website preview (light/dark design system, embedded hero KPIs, side-by-side standings and last-week matches, set win-rate SVG and expandable drawers)."
+  "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
+  "authoring_skill_revision": "6c50f7bd096d80f2948226521aa74a06fd47ca81",
+  "revision_source_revision": "fccfe7133aea5628af2da915b027fd0caeaa2046",
+  "revision_knowledge_cutoff": "2026-12-15T03:35:38.733195+00:00",
+  "qa": {
+    "source_check": "Readiness, snapshot, bundle and current analytics verified at fccfe7133aea5628af2da915b027fd0caeaa2046; all figures carried over unchanged.",
+    "validation": "Local: finalize_archive --check-pr/--check --all, unit tests, build_site and privacy tripwire (with private denylist) run before push; browser QA not performed."
+  }
 }
