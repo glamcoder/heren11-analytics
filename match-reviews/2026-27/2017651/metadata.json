@@ -7,22 +7,26 @@
     "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-10T21:14:00Z",
+  "generated_at": "2026-12-15T16:50:00Z",
   "edition": "revised",
-  "evidence_cutoff": "2026-12-10T19:00:00+01:00",
+  "evidence_cutoff": "2026-12-15T03:35:38.733195+00:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "4eea9bac7d460735a7e98fd11691b47ff18fef73",
-  "previous_report_revision": "4fb5134d090c2e3724cff7888bc7afbd338422da",
-  "editorial_reason": "Explicitly requested correction edition (issue #5): corrects the score-phase claim and qualifies causal and small-sample language; recording evidence, eligibility and evidence cutoff unchanged.",
-  "corrections": [
-    "Score-phase profile: opening side-out 52.2% is not the lowest (middle 50.0%); only break-point was lowest in the opening (42.9%)",
-    "Removed claims that HS11 improved steadily and that slow starts are a recurring pattern; Croonenburg comparison qualified",
-    "Serve-error counts described as classified outcomes (low confidence for most), not minimums",
-    "Qualified causal wording (finishes, set 2, serve errors, blocks); break-point comparison framed as two-match comparison; season-wide superlative removed"
-  ],
-  "sha256": {
-    "report.html": "3aa8e89b38a836ebffeb4d36656d8ff25834202a0d46a70f78208584699ba5eb",
-    "report.md": "577e9669c215f5c80b24f383e78118e89aff9f828d4b8db115f8e43c78a8e338",
-    "metrics.json": "1e637300a79db61efc2e34b8494b69d7090bd4fa911dff7f366bcb8da3ba579e"
+  "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
+  "previous_report_revision": "45f54b015d838382c3026ddc1198c554d1b6875b",
+  "editorial_reason": "Pipeline authoring verification test",
+  "qa": {
+    "browser": "Chromium via Playwright against the local report.html",
+    "viewports_css_px": [
+      1280,
+      360,
+      390,
+      402,
+      430
+    ],
+    "checked": [
+      "Zero horizontal document overflow at all five widths in light and dark themes, EN and RU (40 runs).",
+      "No script errors; #edition-history and #set4 deep links auto-open their drawers; set 4 scrubber readout updates.",
+      "No visible text below 12 px; no text in the inactive language visible."
+    ]
   }
 }
