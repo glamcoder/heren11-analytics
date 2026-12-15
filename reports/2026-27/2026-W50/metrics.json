@@ -5075,5 +5075,29 @@
       "position_delta": 0,
       "rally_diff_delta": 1
     }
+  },
+  "revision_verification": {
+    "pinned_main_revision": "f9e5649dfdf7626870b68986aa1c878f1f5d4a2b",
+    "checked_at": "2026-12-15T03:35:38.733195+00:00",
+    "verified_at": "2026-12-15T15:41:09Z",
+    "readiness": {
+      "report_week": "2026-W51",
+      "ready": true,
+      "blocking": [],
+      "fresh_until": "2026-12-16T09:35:38+00:00",
+      "league_completed_matches": 41,
+      "recording_status": "ok",
+      "note": "Current readiness belongs to W51; this W50 archive keeps its frozen source_revision and knowledge_cutoff."
+    },
+    "authoring_bundle": {
+      "path": "data/authoring/2026-27/2026-W50.json",
+      "recording_status": "ok",
+      "match_date_before": "2026-12-07"
+    },
+    "revised_match_reviews": [
+      "2017479"
+    ],
+    "run_type": "dry-run pipeline authoring verification test",
+    "editorial_reason": "Pipeline authoring verification test"
   }
 }

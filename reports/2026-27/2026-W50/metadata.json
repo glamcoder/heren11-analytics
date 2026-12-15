@@ -3,30 +3,14 @@
   "edition": "revised",
   "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "knowledge_cutoff": "2026-12-10T19:00:00+01:00",
-  "checked_at": "2026-12-10T14:24:05.160945+00:00",
-  "generated_at": "2026-12-12T09:07:22Z",
-  "previous_revision": "27f7aef1ae85c39990debe16b8a7fdc39bd072b5",
-  "approved_source_commit": "846f1b9fd1328af5434ba1571ecb4a3d37b125c5",
-  "editorial_reason": "Issue #58 presentation upgrade: responsive navigation, tables and charts using the merged report kit. Historical metrics, evidence cutoff and conclusions are preserved.",
+  "generated_at": "2026-12-15T15:42:24Z",
+  "previous_revision": "f9e5649dfdf7626870b68986aa1c878f1f5d4a2b",
+  "editorial_reason": "Pipeline authoring verification test",
   "original_revision": "b4c489bcdf64e2551f7c8adfafeebe6cb3e1b472",
-  "corrections": [
-    "Scenario table: 3-1 win gives 20 vs 22 (gap two); scoring rule stated as 4-0=5/0, 3-1=4/1, 3-2=3/2",
-    "Slow-start pattern restated: lowest in 0-7 on both rates at Croonenburg, only on break-point at Jonas; Croonenburg opening side-out includes a 0/7 start in set 4",
-    "De Where HS3: official set scores sum to 99-94, conflicting recording scoreboard 88-107; on-court differential disputed",
-    "Serve-error counts described as classified outcomes, not minimums; set-3 closing side-out stated correctly (22-20)",
-    "Transition phase label described neutrally (not as a defended first attack)",
-    "Causal and small-sample language qualified; Zaanstad burst split labelled retrospectively selected",
-    "Seven days between the Croonenburg matches; De Where HS3 points per match 2.12 in text"
-  ],
   "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
-  "authoring_skill_revision": "27f7aef1ae85c39990debe16b8a7fdc39bd072b5",
-  "sha256": {
-    "report.html": "11dd48ee86caea9d71a30482efd4114156b58ddbedbc09dcb74773ab1719f7d0",
-    "report.md": "12a097cad0142fa566a8ac4e081ee1526b0d6bc86d9724bffbe21a50c40337b3",
-    "metrics.json": "a9032d42fee6fd19c94abe4168816b0f78a57bfbf4ffbb80ae406ec08b6cc3fb"
-  },
+  "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
   "qa": {
-    "browser": "Chrome 158 against the local Pages presentation at 1280, 360, 390, 402 and 430 CSS px.",
+    "browser": "Chromium via Playwright against the local report.html at 1280, 360, 390, 402 and 430 CSS px.",
     "viewports_css_px": [
       1280,
       360,
@@ -35,8 +19,19 @@
       430
     ],
     "checked": [
-      "Section anchors, visible focus, scrollable evidence tables, chart scrubber and no horizontal document overflow.",
-      "Frozen English weekly edition, compact standings, scenario table, signed league rally chart and fixture links."
+      "Zero horizontal document overflow at all five widths.",
+      "#edition-history drawer auto-opens from the deep link and the page throws no script errors."
     ]
-  }
+  },
+  "checked_at": "2026-12-10T14:24:05.160945+00:00",
+  "approved_source_commit": "846f1b9fd1328af5434ba1571ecb4a3d37b125c5",
+  "corrections": [
+    "Scenario table: 3-1 win gives 20 vs 22 (gap two); scoring rule stated as 4-0=5/0, 3-1=4/1, 3-2=3/2",
+    "Slow-start pattern restated: lowest in 0-7 on both rates at Croonenburg, only on break-point at Jonas; Croonenburg opening side-out includes a 0/7 start in set 4",
+    "De Where HS3: official set scores sum to 99-94, conflicting recording scoreboard 88-107; on-court differential disputed",
+    "Serve-error counts described as classified outcomes, not minimums; set-3 closing side-out stated correctly (22-20)",
+    "Transition phase label described neutrally (not as a defended first attack)",
+    "Causal and small-sample language qualified; Zaanstad burst split labelled retrospectively selected",
+    "Seven days between the Croonenburg matches; De Where HS3 points per match 2.12 in text"
+  ]
 }
