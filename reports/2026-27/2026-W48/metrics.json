@@ -4278,5 +4278,39 @@
   "warnings": [
     "Historical official standings not archived; provisional reconstructed ranking.",
     "Historical fixture schedule unverified; no future outcomes included."
-  ]
+  ],
+  "revision_verification": {
+    "pinned_main_revision": "45f54b015d838382c3026ddc1198c554d1b6875b",
+    "checked_at": "2026-12-15T03:35:38.733195+00:00",
+    "verified_at": "2026-12-15T16:40:00Z",
+    "readiness": {
+      "report_week": "2026-W51",
+      "ready": true,
+      "blocking": [],
+      "fresh_until": "2026-12-16T09:35:38+00:00",
+      "league_completed_matches": 41,
+      "recording_status": "ok",
+      "note": "Current readiness belongs to W51; this W48 archive keeps its frozen source_revision and league snapshot (cutoff_exclusive 2026-11-23)."
+    },
+    "authoring_bundle": {
+      "path": "on-demand (not committed)",
+      "command": "python3 scripts/authoring_bundle.py --season 2026-27 --report-week 2026-W48 --match-date-before 2026-11-23 --cutoff 2026-12-15T03:35:38.733195+00:00",
+      "recording_status": "ok",
+      "match_date_before": "2026-11-23",
+      "knowledge_cutoff": "2026-12-15T03:35:38.733195+00:00",
+      "contributing_matches": [
+        "2017651"
+      ],
+      "restricted_matches": [
+        "2017335",
+        "2017464"
+      ],
+      "league_snapshot_sha256": "335e475c6b446ebe24f42eeb1f08a804a6cd20e449b8b1a3708d3527c3cc20bb"
+    },
+    "revised_match_reviews": [
+      "2017651"
+    ],
+    "run_type": "dry-run pipeline authoring verification test",
+    "editorial_reason": "Pipeline authoring verification test"
+  }
 }
