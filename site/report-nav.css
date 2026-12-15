@@ -254,51 +254,10 @@
     color: var(--primary-fg);
   }
 
-  /* Legacy report surface adaptation for dark/light consistency */
+  /* Surface base colors for app header + responsive documents without overriding component tints */
   body {
-    background: var(--bg) !important;
-    color: var(--fg) !important;
-  }
-
-  .card,
-  .kpi,
-  figure,
-  details,
-  .tscroll,
-  tbody th[scope="row"],
-  .toc a,
-  .player-nav a {
-    background: var(--card) !important;
-    border-color: var(--border) !important;
-    color: var(--fg) !important;
-  }
-
-  .toc a[aria-current="location"],
-  .player-nav a[aria-current="location"] {
-    background: var(--primary) !important;
-    color: var(--primary-fg) !important;
-  }
-
-  th {
-    background: var(--content) !important;
-    color: var(--muted) !important;
-    border-bottom-color: var(--border) !important;
-  }
-
-  td {
-    border-bottom-color: var(--border) !important;
-  }
-
-  a {
-    color: var(--link);
-  }
-
-  html[data-theme="dark"] .flow-overview-panel {
-    background: var(--content) !important;
-  }
-
-  html[data-theme="dark"] svg text {
-    fill: var(--fg);
+    background: var(--bg);
+    color: var(--fg);
   }
 
   /* Hide legacy duplicate controls replaced by .hs11-app-header */

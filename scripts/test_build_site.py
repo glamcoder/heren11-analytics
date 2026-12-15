@@ -65,13 +65,17 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertEqual(src.read_text(),original)
         self.assertIn('name="viewport"',dest.read_text())
         self.assertIn("report-screen.css",dest.read_text())
+        self.assertNotIn("report-base.css",dest.read_text())
+        self.assertNotIn("report-base.js",dest.read_text())
         self.assertIn('<body><div class="hs11-top-bar"><nav>Archive</nav></div>',dest.read_text())
     def test_native_layout_skips_override_layer(self):
         src=self.root/"native.html"; dest=self.root/"native-out.html"
         src.write_text('<html><head><meta name="hs11-layout" content="responsive"><title>R</title></head><body><main>R</main></body></html>')
         web_edition(src,dest,"<nav>Archive</nav>")
         out=dest.read_text()
+        self.assertIn("report-base.css",out)
         self.assertIn("report-nav.css",out)
+        self.assertIn("report-base.js",out)
         self.assertNotIn("report-screen.css",out)
         self.assertNotIn("report-screen.js",out)
     def test_fixture_orientation(self):
@@ -295,5 +299,35 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertEqual(payload["upcoming_fixtures"][0]["leg1"]["won"],1)
         self.assertEqual(payload["players"][0]["role"],"Setter")
         self.assertEqual(payload["rotations"]["source"]["match_id"],"123")
+    def test_responsive_report_receives_cache_busted_base_assets(self):
+        import re
+        (self.assets/"report-base.css").write_text(":root{--bg:#f8fafc}")
+        (self.assets/"report-base.js").write_text("// base")
+        (self.assets/"report-nav.css").write_text(".hs11-app-header{}")
+        weekly=self.root/"weekly"/"2026-27"/"2026-W51"
+        weekly.mkdir(parents=True)
+        (weekly/"metrics.json").write_text(json.dumps({
+            "source_revision":"a"*40,"cutoff_exclusive":"2026-12-14",
+            "teams":{"Spaarnestad HS 11":{"reconstructed_position":7,"season":{"points":18,"points_per_match":2.25}}}
+        }))
+        minimal_weekly='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="hs11-layout" content="responsive"><meta name="hs11-i18n" content="en ru"><title>W51</title></head><body><main class="wrap"><section class="hero-card"><h1>W51</h1></section></main></body></html>'
+        minimal_match='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="hs11-layout" content="responsive"><meta name="hs11-i18n" content="en ru"><title>M123</title></head><body><main class="wrap"><section class="hero-card"><h1>M123</h1></section></main></body></html>'
+        (weekly/"report.html").write_text(minimal_weekly)
+        (weekly/"metadata.json").write_text(json.dumps({"week":"2026-W51","source_revision":"a"*40}))
+        self.report_html=minimal_match
+        self.save()
+        output=self.root/"out-base"
+        build(self.root/"weekly",output,self.assets,self.reviews)
+        self.assertTrue((output/"report-base.css").is_file())
+        self.assertTrue((output/"report-base.js").is_file())
+        for rel in ("reports/2026-27/2026-W51/report.html","matches/2026-27/123/report.html"):
+            page=(output/rel).read_text()
+            self.assertRegex(page,r'<link rel="stylesheet" href="\.\./\.\./\.\./report-base\.css\?v=[0-9a-f]{8}">')
+            self.assertRegex(page,r'<link rel="stylesheet" href="\.\./\.\./\.\./report-nav\.css\?v=[0-9a-f]{8}" media="screen">')
+            self.assertRegex(page,r'<script src="\.\./\.\./\.\./report-base\.js\?v=[0-9a-f]{8}" defer></script>')
+            self.assertLess(page.index("report-base.css"),page.index("report-nav.css"))
+            self.assertNotIn("report-screen.css",page)
+        self.assertEqual((weekly/"report.html").read_text(),minimal_weekly)
+        self.assertEqual((self.folder/"report.html").read_text(),minimal_match)
 
 if __name__=="__main__": unittest.main()
