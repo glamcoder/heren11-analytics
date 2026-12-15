@@ -1,22 +1,22 @@
 {
   "match_id": "2017479",
-  "source_revision": "0449aacc42513b6cf2d659b6b1ad308974a09e96",
+  "source_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
   "recording_sha256": {
     "manifest.json": "0f04188601ab96b15b4d0256c5e1538ca97b38fb7d4485862aa7a85d2a15c0a5",
     "observations.json": "4dc3c81ce7962743ebfa83bbca45d8af0bab8f480f940eb7b08ebed5613d28c4",
     "rallies.csv": "237f3f9d3cd7c50ddcb27efb1b8106e5fdde56ce60d6012d4a10caa49c8ac376"
   },
   "publication_scope": "team_and_hs11_players",
-  "player_analysis_sha256": "2a2f7bf9ae206ddb5b6b05a5d9aa3da9bddbf5ade23b61d93b9bdf098a0be107",
-  "generated_at": "2026-12-12T09:07:23Z",
+  "player_analysis_sha256": "474ceb58e9eb4a8eb3232826cdad51a849f8ce828b24d68526130c35688c2c99",
+  "generated_at": "2026-12-15T13:41:49Z",
   "edition": "revised",
-  "evidence_cutoff": "2026-12-11T22:50:56Z",
+  "evidence_cutoff": "2026-12-15T03:35:38.733195+00:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "27f7aef1ae85c39990debe16b8a7fdc39bd072b5",
-  "previous_report_revision": "27f7aef1ae85c39990debe16b8a7fdc39bd072b5",
-  "editorial_reason": "Issue #58 presentation upgrade: responsive navigation, tables and charts using the merged report kit. Historical metrics, evidence cutoff and conclusions are preserved.",
+  "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
+  "previous_report_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
+  "editorial_reason": "Backlog player-evidence contract upgrade (conditional pilot to accepted player-evidence/2026-27/2017479) and light/dark responsive chrome parity during W51 pipeline verification test",
   "qa": {
-    "browser": "Chrome 158 against the local Pages presentation at 1280, 360, 390, 402 and 430 CSS px.",
+    "source_check": "Pinned main b5acb67b122772133cbcc4fe164c88da3a574b25, matches/2017479.json, and accepted player-evidence/2026-27/2017479 contract verified.",
     "viewports_css_px": [
       1280,
       360,
@@ -25,14 +25,9 @@
       430
     ],
     "checked": [
-      "Section anchors, visible focus, scrollable evidence tables, chart scrubber and no horizontal document overflow.",
-      "EN/RU switching, ten player links, and static details and rally data without JavaScript."
-    ],
-    "evidence": "Independent scoped visual review at 69f806a. Public-only consumer recovered both calculator samples."
-  },
-  "sha256": {
-    "report.html": "74f4f9e51cb6dc47aa53877825865e4f7d08efe158ff47d0ab7fcdea3abe4007",
-    "report.md": "1d8b470f45d0e2e40f13fdbd81066e5ab56c1f46f10d2f01c1f06f9a6cfa4c8f",
-    "metrics.json": "7dbe2111e4e8fc3a28ec1f293dd9eab69a316ac78249f402b8453a5b96d678d4"
+      "Zero horizontal overflow across 1280, 360, 390, 402, 430 CSS px.",
+      "Light and dark [data-theme=dark] SVG contrast across score-overview and per-set charts; fixed phase bar text contrast post-QA.",
+      "RU/EN toggle, Expand/Collapse all, player filter chips (10 rows), Set 1 scrubber readout, and #edition-history / #player-200 auto-open; localized RU R-range labels post-QA."
+    ]
   }
 }

@@ -3,14 +3,26 @@
   "edition": "revised",
   "source_revision": "852175193d1b0167623ad410e68a21951ef50fc5",
   "knowledge_cutoff": "2026-12-14T09:50:35.298986+00:00",
-  "checked_at": "2026-12-14T09:50:35.298986+00:00",
-  "generated_at": "2026-12-14T19:38:00Z",
-  "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
-  "authoring_skill_revision": "880f255aed638ddaec34912f341fe428b347545e",
-  "qa": {
-    "source_check": "Pinned snapshot, bundle and readiness verified; paired narratives and shared figures, links and static tables; browser access unavailable."
-  },
-  "previous_revision": "880f255aed638ddaec34912f341fe428b347545e",
+  "checked_at": "2026-12-15T03:35:38.733195+00:00",
+  "generated_at": "2026-12-15T13:41:49Z",
+  "previous_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
   "original_revision": "d280ad7c35c9439ee57588f2d00c126b2b94a21e",
-  "editorial_reason": "Visual and structural alignment with the redesigned website preview (light/dark design system, embedded hero KPIs, side-by-side standings and last-week matches, set win-rate SVG and expandable drawers)."
+  "editorial_reason": "Pipeline authoring verification test",
+  "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
+  "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
+  "qa": {
+    "source_check": "Pinned main b5acb67b122772133cbcc4fe164c88da3a574b25, readiness (ready=true, fresh_until 2026-12-16T09:35:38Z), frozen W51 league snapshot, and W51 bundle verified.",
+    "viewports_css_px": [
+      1280,
+      360,
+      390,
+      402,
+      430
+    ],
+    "checked": [
+      "Zero horizontal overflow across 1280, 360, 390, 402, 430 CSS px (default and expanded drawers).",
+      "Light and dark [data-theme=dark] SVG contrast (Set win-rate, 10-team rally differential, S3/S4 scorecard traces).",
+      "RU/EN toggle, Expand/Collapse all, and #edition-history anchor auto-open; fixed minor RU labels (PPM/Dec/S5) post-QA."
+    ]
+  }
 }
