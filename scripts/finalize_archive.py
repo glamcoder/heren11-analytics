@@ -15,7 +15,7 @@ import tempfile
 from decimal import Decimal
 from pathlib import Path
 
-from build_site import ARCHIVE_FILES, verify_match, verify_week
+from build_site import ARCHIVE_FILES, verify_files, verify_match, verify_week
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = {"week": ".claude/skills/weekly-championship-intelligence/SKILL.md",
@@ -293,9 +293,10 @@ def finalize(folder, fields, edition="original", repo=REPO):
     for alias, name in (("previous_revision", PREVIOUS[kind]), ("knowledge_cutoff", CUTOFF[kind])):
         if alias in fields and alias != name:
             fields = {(name if k == alias else k): v for k, v in fields.items()}
-    for name in ARCHIVE_FILES:
-        if not (folder / name).is_file():
-            raise FinalizeError(f"Missing archive file: {folder / name}")
+    try:
+        verify_files(folder, "" if kind == "week" else "match ", allow_editorial=(kind == "week"))
+    except ValueError as exc:
+        raise FinalizeError(str(exc)) from exc
     metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
     check_metrics_shape(metrics, kind)
 
@@ -396,10 +397,13 @@ def check_pr(root, base):
     for rel in folders:
         folder = root / rel
         kind = kind_of(folder)
-        for name in (*ARCHIVE_FILES, "metadata.json"):
-            p = folder / name
-            if p.is_symlink() or not p.is_file():
-                raise FinalizeError(f"Missing regular archive file: {rel}/{name}")
+        meta_p = folder / "metadata.json"
+        if meta_p.is_symlink() or not meta_p.is_file():
+            raise FinalizeError(f"Missing regular archive file: {rel}/metadata.json")
+        try:
+            verify_files(folder, "" if kind == "week" else "match ", allow_editorial=(kind == "week"))
+        except ValueError as exc:
+            raise FinalizeError(str(exc)) from exc
         meta = json.loads((folder / "metadata.json").read_bytes())
         if not isinstance(meta, dict):
             raise FinalizeError("Report metadata must be an object")

@@ -1,0 +1,172 @@
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+import finalize_archive as fa
+from build_site import build, collect
+from render_weekly import render_weekly_report, validate_weekly_editorial
+from report_blocks import EditorialError, MAX_DRAWER_DEPTH, render_blocks, render_inline, validate_blocks
+
+REPO = Path(__file__).resolve().parent.parent
+W51_FIXTURE = REPO / "scripts" / "fixtures" / "weekly-editorial-2026-W51.json"
+
+
+class ReportBlocksUnitTests(unittest.TestCase):
+    def test_inline_markdown_escapes_html_and_rejects_unsafe_href(self):
+        out = render_inline('Hello **<script>alert(1)</script>** & `a < b` + [Site](https://h11.glamcoder.org/)')
+        self.assertIn("<strong>&lt;script&gt;alert(1)&lt;/script&gt;</strong>", out)
+        self.assertIn("<code>a &lt; b</code>", out)
+        self.assertIn('<a href="https://h11.glamcoder.org/">Site</a>', out)
+        with self.assertRaisesRegex(EditorialError, "Unsafe href"):
+            render_inline("[bad](javascript:alert(1))")
+
+    def test_validate_blocks_enforces_bilingual_safety_and_depth(self):
+        with self.assertRaisesRegex(EditorialError, "expected bilingual"):
+            validate_blocks([{"type": "prose", "text": "English only"}], allowed_widgets={"rally_diff_chart"})
+        with self.assertRaisesRegex(EditorialError, "unsafe"):
+            validate_blocks(
+                [{"type": "prose", "text": {"en": "[x](javascript:alert(1))", "ru": "[x](https://example.com)"}}],
+                allowed_widgets=set(),
+            )
+        with self.assertRaisesRegex(EditorialError, "unsupported widget"):
+            validate_blocks([{"type": "widget", "widget": "nonexistent"}], allowed_widgets={"rally_diff_chart"})
+
+        deep = {"type": "prose", "text": {"en": "Leaf", "ru": "Лист"}}
+        node = deep
+        for _ in range(MAX_DRAWER_DEPTH + 1):
+            node = {"type": "drawer", "summary": {"en": "S", "ru": "С"}, "blocks": [node]}
+        with self.assertRaisesRegex(EditorialError, "maximum depth"):
+            validate_blocks([node], allowed_widgets=set())
+
+    def test_all_block_primitives_render_clean_semantic_html(self):
+        blocks = [
+            {"type": "prose", "text": {"en": "Body **text**", "ru": "Текст"}, "tone": "muted"},
+            {"type": "callout", "tone": "key", "title": {"en": "Key", "ru": "Ключ"}, "body": {"en": "Takeaway", "ru": "Вывод"}},
+            {"type": "priority_list", "ordered": True, "title": {"en": "Order", "ru": "Порядок"}, "items": [{"en": "First", "ru": "Первый"}]},
+            {"type": "courtside_card", "items": [{"en": "Rule 1", "ru": "Правило 1"}]},
+            {"type": "bar_chart", "title": {"en": "Bars", "ru": "Полосы"}, "max": 100, "rows": [{"label": "R1", "value": 60, "display": "60%", "ref": 50, "tone": "us"}]},
+            {"type": "phase_stack", "title": {"en": "Phases", "ru": "Фазы"}, "rows": [{"label": "S4", "segments": [{"kind": "tr", "count": 6, "label": "6 tr"}, {"kind": "rec", "count": 2}]}]},
+            {"type": "drawer", "id": "deep-box", "summary": {"en": "More", "ru": "Ещё"}, "meta": {"en": "1 item", "ru": "1 блок"}, "blocks": [{"type": "prose", "text": {"en": "Inside", "ru": "Внутри"}}]},
+        ]
+        validate_blocks(blocks, allowed_widgets=set())
+        out = render_blocks(blocks, lambda b: "")
+        for cls in ('class="muted"', 'class="callout key"', 'class="prio-list"', 'class="courtside-card"', 'class="bars"', 'class="stack"', 'id="deep-box"'):
+            self.assertIn(cls, out)
+        self.assertNotIn("<style", out)
+        self.assertNotIn("<script", out)
+
+
+class WeeklyRendererIntegrationTests(unittest.TestCase):
+    def test_renders_w51_fixture_from_pinned_metrics_and_bundle(self):
+        editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
+        metrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
+        meta = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metadata.json").read_text(encoding="utf-8"))
+        validate_weekly_editorial(editorial, metrics)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            wdir = Path(tmpdir) / "2026-27" / "2026-W51"
+            wdir.mkdir(parents=True)
+            (wdir / "editorial.json").write_text(json.dumps(editorial), encoding="utf-8")
+            (wdir / "metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
+            (wdir / "metadata.json").write_text(json.dumps(meta), encoding="utf-8")
+            html_out = render_weekly_report(wdir, metrics, meta, data_root=REPO / "data")
+
+        self.assertNotIn("<style", html_out)
+        self.assertNotIn("<script", html_out)
+        self.assertIsNone(re.search(r'<svg\b.*?(?:fill|stroke)=["\']#[0-9a-fA-F]{3,6}', html_out, re.S))
+        for sid in ('id="overview"', 'id="league"', 'id="next-match"', 'id="team-performance"', 'id="opponents"', 'id="edition-history"'):
+            self.assertIn(sid, html_out)
+        self.assertIn('<tr class="ours"><th scope="row">7</th><td>+1</td><td>Spaarnestad HS 11</td>', html_out)
+        self.assertIn('<tr class="row-opp"><th scope="row">5</th><td>0</td><td>MOVE HS 3</td>', html_out)
+        self.assertIn("Croonenburg HS 2 — Spaarnestad HS 11", html_out)
+        self.assertIn("The Setfighters HS 1 — vc De Where HS 4", html_out)
+        self.assertIn("Spaarnestad HS 8 — Zaanstad HS 6", html_out)
+        self.assertIn("85.7%", html_out)
+        self.assertIn("62.5%", html_out)
+        self.assertIn("+256", html_out)
+        self.assertIn("-202", html_out)
+        self.assertIn("25/52 · 48.1%", html_out)
+        self.assertIn("scorecard 25–19; reference 25–18", html_out)
+        self.assertIn("scorecard 25–21; reference 25–20", html_out)
+        self.assertIn('fill="var(--chart-2)"', html_out)
+        self.assertIn("9.14", html_out)
+
+    def test_editorial_only_weekly_archive_passes_finalize_check_pr_and_build_site(self):
+        wmetrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
+        snapshot = json.loads((REPO / "data" / "analytics" / "history" / "2026-27" / "2026-W51.json").read_text(encoding="utf-8"))
+        editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            snap_file = root / "data" / "analytics" / "history" / "2026-27" / "2026-W51.json"
+            snap_file.parent.mkdir(parents=True)
+            snap_file.write_text(json.dumps(snapshot), encoding="utf-8")
+            bundle_src = REPO / "data" / "authoring" / "2026-27" / "2026-W51.json"
+            bundle_dst = root / "data" / "authoring" / "2026-27" / "2026-W51.json"
+            bundle_dst.parent.mkdir(parents=True)
+            shutil.copyfile(bundle_src, bundle_dst)
+
+            skill = root / ".claude" / "skills" / "weekly-championship-intelligence" / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text("# skill\n")
+
+            def git(*args):
+                r = subprocess.run(
+                    ["git", "-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                    cwd=root, capture_output=True, text=True, check=True,
+                )
+                return r.stdout.strip()
+
+            git("init", "-q")
+            git("add", "-A")
+            git("commit", "-q", "-m", "base")
+            base = git("rev-parse", "HEAD")
+
+            wdir = root / "reports" / "2026-27" / "2026-W51"
+            wdir.mkdir(parents=True)
+            wmetrics["source_revision"] = base
+            (wdir / "metrics.json").write_text(json.dumps(wmetrics), encoding="utf-8")
+            (wdir / "editorial.json").write_text(json.dumps(editorial), encoding="utf-8")
+            meta = {
+                "week": "2026-W51",
+                "edition": "original",
+                "source_revision": base,
+                "authoring_skill_revision": base,
+                "generated_at": "2026-12-16T09:00:00Z",
+                "knowledge_cutoff": wmetrics["knowledge_cutoff"],
+            }
+            (wdir / "metadata.json").write_text(json.dumps(meta), encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-q", "-m", "add editorial week")
+
+            self.assertEqual(fa.check(wdir), "week")
+            self.assertEqual(fa.check_pr(root, base), 0)
+
+            collected = collect(root / "reports")
+            self.assertEqual(len(collected), 1)
+            self.assertIn("Croonenburg", collected[0]["lede_en"])
+            self.assertIn("Croonenburg", collected[0]["lede_ru"])
+
+            out = root / "_site_out"
+            build(root / "reports", out, REPO / "site", root / "match-reviews", data_root=root / "data")
+            built = (out / "reports" / "2026-27" / "2026-W51" / "report.html").read_text(encoding="utf-8")
+            self.assertRegex(built, r'report-base\.css\?v=[0-9a-f]{8}')
+            self.assertRegex(built, r'report-nav\.css\?v=[0-9a-f]{8}')
+            self.assertRegex(built, r'report-base\.js\?v=[0-9a-f]{8}')
+            self.assertIn('class="hs11-app-header noprint"', built)
+            self.assertIn("Week 51 · Convert the opening phase", built)
+
+            # Corrupting editorial.json fails check_pr cleanly
+            bad = json.loads(json.dumps(editorial))
+            del bad["hero"]["title"]["ru"]
+            (wdir / "editorial.json").write_text(json.dumps(bad), encoding="utf-8")
+            with self.assertRaises(fa.FinalizeError):
+                fa.check_pr(root, base)
+
+
+if __name__ == "__main__":
+    unittest.main()

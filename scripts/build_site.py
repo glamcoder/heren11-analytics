@@ -12,23 +12,41 @@ from pathlib import Path
 TEAM = "Spaarnestad HS 11"
 ARCHIVE_FILES = ("report.html", "metrics.json")
 
-def verify_files(folder, label=""):
-    for name in ARCHIVE_FILES:
-        p = folder / name
-        if p.is_symlink() or not p.is_file():
-            raise ValueError(f"Missing archived {label}source: {p}")
+def verify_files(folder, label="", allow_editorial=False):
+    m = folder / "metrics.json"
+    if m.is_symlink() or not m.is_file():
+        raise ValueError(f"Missing archived {label}source: {m}")
+    html_p = folder / "report.html"
+    ed_p = folder / "editorial.json"
+    if allow_editorial:
+        has_html = html_p.is_file() and not html_p.is_symlink()
+        has_ed = ed_p.is_file() and not ed_p.is_symlink()
+        if html_p.is_symlink():
+            raise ValueError(f"Missing archived {label}source: {html_p}")
+        if ed_p.is_symlink():
+            raise ValueError(f"Missing archived {label}source: {ed_p}")
+        if not has_html and not has_ed:
+            raise ValueError(f"Missing archived {label}source: {html_p}")
+    else:
+        if html_p.is_symlink() or not html_p.is_file():
+            raise ValueError(f"Missing archived {label}source: {html_p}")
 
 def verify_week(folder, meta):
     """Enforce the weekly archive invariants; return the parsed metrics.json."""
     if meta["week"] != folder.name:
         raise ValueError(f"Week mismatch: {folder}")
-    verify_files(folder)
+    verify_files(folder, allow_editorial=True)
     metrics = json.loads((folder / "metrics.json").read_text())
     if metrics["source_revision"] != meta["source_revision"]:
         raise ValueError(f"Source mismatch: {folder}")
     y, w = map(int, folder.name.split("-W"))
     if metrics["cutoff_exclusive"] != dt.date.fromisocalendar(y, w, 1).isoformat():
         raise ValueError(f"Cutoff mismatch: {folder}")
+    ed_path = folder / "editorial.json"
+    if ed_path.is_file():
+        from render_weekly import validate_weekly_editorial
+        editorial = json.loads(ed_path.read_text(encoding="utf-8"))
+        validate_weekly_editorial(editorial, metrics)
     return metrics
 
 def verify_match(folder, meta):
@@ -73,7 +91,21 @@ def _clean_text(fragment):
 
 
 def extract_lede(folder):
-    """Extract optional (en, ru) hero lede strings from an archived report.html."""
+    """Extract optional (en, ru) hero lede strings from editorial.json or report.html."""
+    ed_path = folder / "editorial.json"
+    if ed_path.is_file():
+        try:
+            editorial = json.loads(ed_path.read_text(encoding="utf-8"))
+            lede = (editorial.get("hero") or {}).get("lede")
+            if isinstance(lede, dict):
+                en_txt = _clean_text(str(lede.get("en") or ""))
+                ru_txt = _clean_text(str(lede.get("ru") or ""))
+                return en_txt or ru_txt, ru_txt or en_txt
+            if isinstance(lede, str):
+                plain = _clean_text(lede)
+                return plain, plain
+        except (ValueError, TypeError, AttributeError):
+            pass
     path = folder / "report.html"
     if not path.is_file():
         return "", ""
@@ -220,7 +252,7 @@ def collect(root):
         next_fix = next_hs11_fixture(metrics)
         lede_en, lede_ru = extract_lede(folder)
         reports.append(dict(
-            season=folder.parent.name, week=folder.name, monday=monday, folder=folder,
+            season=folder.parent.name, week=folder.name, monday=monday, folder=folder, meta=meta,
             edition=meta.get("edition", "original"), position=pos, total_teams=total_teams or None,
             points=season["points"], ppm=season["points_per_match"],
             pos_delta=changes.get("position_delta") if isinstance(changes, dict) else None,
@@ -417,9 +449,8 @@ def _date_range_ru(monday):
     return f"{monday.day} {ru_months[monday.month - 1]} – {end.day} {ru_months[end.month - 1]} {end.year}"
 
 
-def web_edition(source, dest, nav, versions=None):
-    # Archive bytes are verified before this presentation-only transformation. nav is a string or a callable(mode).
-    raw = source.read_text(encoding="utf-8")
+def web_edition_html(raw, dest, nav, versions=None):
+    # Presentation-only asset/header injection on verified or rendered HTML text. nav is a string or a callable(mode).
     if callable(nav):
         nav = nav(report_language(raw))
     viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -447,6 +478,11 @@ def web_edition(source, dest, nav, versions=None):
         raw = re.sub(r'<body\b', lambda m: extra + m.group(), raw, count=1, flags=re.I)
     raw = re.sub(r'<body\b[^>]*>', lambda m: m.group() + nav, raw, count=1, flags=re.I)
     dest.write_text(raw, encoding="utf-8")
+
+
+def web_edition(source, dest, nav, versions=None):
+    # Archive bytes are verified before this presentation-only transformation. nav is a string or a callable(mode).
+    web_edition_html(source.read_text(encoding="utf-8"), dest, nav, versions=versions)
 
 
 def _bi(en_html, ru_html):
@@ -1110,12 +1146,13 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
     for r in reports:
         dest = output / link(r)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        web_edition(
-            r["folder"] / "report.html",
-            dest,
-            lambda mode: app_header(mode, active_tab="weekly", prefix="../../../", weekly_item=latest_weekly, match_item=latest_match),
-            versions=versions,
-        )
+        nav_fn = lambda mode: app_header(mode, active_tab="weekly", prefix="../../../", weekly_item=latest_weekly, match_item=latest_match)
+        if (r["folder"] / "editorial.json").is_file():
+            from render_weekly import render_weekly_report
+            rendered = render_weekly_report(r["folder"], r["metrics"], r["meta"], data_root=data_root, reviews=reviews)
+            web_edition_html(rendered, dest, nav_fn, versions=versions)
+        else:
+            web_edition(r["folder"] / "report.html", dest, nav_fn, versions=versions)
 
     for r in reviews:
         dest = output / match_link(r)
