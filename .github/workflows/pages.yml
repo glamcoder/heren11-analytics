@@ -5,11 +5,18 @@ on:
     paths:
       - 'reports/**/metadata.json'
       - 'reports/**/report.html'
+      - 'reports/**/editorial.json'
       - 'reports/**/metrics.json'
       - 'match-reviews/**'
       - 'site/**'
+      - 'team-profile.md'
       - 'scripts/test_build_site.py'
+      - 'scripts/test_report_blocks.py'
       - 'scripts/build_site.py'
+      - 'scripts/report_blocks.py'
+      - 'scripts/render_weekly.py'
+      - 'scripts/render_match.py'
+      - 'scripts/score_flow_insights.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -25,7 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Test archive builder
-        run: python3 -m unittest discover -s scripts -p test_build_site.py
+        run: |
+          python3 -m unittest discover -s scripts -p test_build_site.py
+          python3 -m unittest discover -s scripts -p test_report_blocks.py
       - name: Build verified archive
         run: python3 scripts/build_site.py
       - uses: actions/upload-pages-artifact@v3
