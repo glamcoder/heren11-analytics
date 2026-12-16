@@ -78,11 +78,16 @@ def verify_match(folder, meta):
             raise ValueError(f"Mismatch in player evidence identity or eligibility: {folder}")
     if meta.get("publication_scope") != scope:
         raise ValueError(f"Unsupported publication scope: {folder}")
-    verify_files(folder, "match ")
+    verify_files(folder, "match ", allow_editorial=True)
     dt.date.fromisoformat(metrics["match_date"])
     score = metrics["official_result"]
     if not isinstance(score, list) or len(score) != 2 or any(type(x) is not int or x < 0 for x in score):
         raise ValueError(f"Invalid match score: {folder}")
+    ed_path = folder / "editorial.json"
+    if ed_path.is_file():
+        from render_match import validate_match_editorial
+        editorial = json.loads(ed_path.read_text(encoding="utf-8"))
+        validate_match_editorial(editorial, metrics)
     return metrics
 
 def _clean_text(fragment):
@@ -285,7 +290,7 @@ def collect_matches(root):
         rally_against = sum(b for _, b in set_scores) if set_scores else None
         lede_en, lede_ru = extract_lede(folder)
         reviews.append(dict(
-            folder=folder, season=folder.parent.name, match_id=folder.name, date=date,
+            folder=folder, season=folder.parent.name, match_id=folder.name, date=date, meta=meta,
             opponent=metrics["opponent"], score=score, home=metrics["home"],
             logged=metrics["logged_rallies"], expected=metrics["expected_rallies"],
             restricted=not metrics["analytical_eligibility"]["season_rate_aggregation"],
@@ -1157,12 +1162,13 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
     for r in reviews:
         dest = output / match_link(r)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        web_edition(
-            r["folder"] / "report.html",
-            dest,
-            lambda mode: app_header(mode, active_tab="match", prefix="../../../", weekly_item=latest_weekly, match_item=latest_match),
-            versions=versions,
-        )
+        nav_fn = lambda mode: app_header(mode, active_tab="match", prefix="../../../", weekly_item=latest_weekly, match_item=latest_match)
+        if (r["folder"] / "editorial.json").is_file():
+            from render_match import render_match_report
+            rendered = render_match_report(r["folder"], r["metrics"], r["meta"], data_root=data_root, profile_path=profile_path or Path("team-profile.md"))
+            web_edition_html(rendered, dest, nav_fn, versions=versions)
+        else:
+            web_edition(r["folder"] / "report.html", dest, nav_fn, versions=versions)
 
     # 2-column Bento Hero matching hs11-redesign-preview.html
     hero_cards = []

@@ -7,12 +7,15 @@ import unittest
 from pathlib import Path
 
 import finalize_archive as fa
-from build_site import build, collect
+from build_site import build, collect, collect_matches
+from render_match import render_match_report, validate_match_editorial
 from render_weekly import render_weekly_report, validate_weekly_editorial
 from report_blocks import EditorialError, MAX_DRAWER_DEPTH, render_blocks, render_inline, validate_blocks
 
 REPO = Path(__file__).resolve().parent.parent
 W51_FIXTURE = REPO / "scripts" / "fixtures" / "weekly-editorial-2026-W51.json"
+M479_FIXTURE = REPO / "scripts" / "fixtures" / "match-editorial-2017479.json"
+M564_FIXTURE = REPO / "scripts" / "fixtures" / "match-editorial-2017564.json"
 
 
 class ReportBlocksUnitTests(unittest.TestCase):
@@ -166,6 +169,149 @@ class WeeklyRendererIntegrationTests(unittest.TestCase):
             (wdir / "editorial.json").write_text(json.dumps(bad), encoding="utf-8")
             with self.assertRaises(fa.FinalizeError):
                 fa.check_pr(root, base)
+
+
+class MatchRendererIntegrationTests(unittest.TestCase):
+    def test_restricted_match_rejects_rate_kpis_and_rate_widgets(self):
+        restricted_metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017564" / "metrics.json").read_text(encoding="utf-8"))
+        valid_ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
+        validate_match_editorial(valid_ed, restricted_metrics)
+
+        bad_kpi = json.loads(json.dumps(valid_ed))
+        bad_kpi["hero"]["kpis"][1] = {"metric": "side_out"}
+        with self.assertRaisesRegex(EditorialError, "Rate-gated KPI"):
+            validate_match_editorial(bad_kpi, restricted_metrics)
+
+        bad_widget = json.loads(json.dumps(valid_ed))
+        bad_widget["analysis"]["blocks"].append({
+            "type": "drawer",
+            "summary": {"en": "Nested", "ru": "Внутри"},
+            "blocks": [{"type": "widget", "widget": "sideout_duel"}],
+        })
+        with self.assertRaisesRegex(EditorialError, "Rate-gated widget"):
+            validate_match_editorial(bad_widget, restricted_metrics)
+
+    def test_renders_eligible_match_2017479_fixture(self):
+        ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
+        metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metrics.json").read_text(encoding="utf-8"))
+        meta = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metadata.json").read_text(encoding="utf-8"))
+        validate_match_editorial(ed, metrics)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mdir = Path(tmpdir) / "2026-27" / "2017479"
+            mdir.mkdir(parents=True)
+            (mdir / "editorial.json").write_text(json.dumps(ed), encoding="utf-8")
+            out = render_match_report(mdir, metrics, meta, data_root=REPO / "data", profile_path=REPO / "team-profile.md")
+
+        self.assertNotIn("<style", out)
+        # Only JSON scrubber payloads are allowed; zero inline executable JS
+        self.assertIsNone(re.search(r"<script(?![^>]*type=[\"']application/json[\"'])", out, re.I))
+        self.assertIsNone(re.search(r'<svg\b.*?(?:fill|stroke)=["\']#[0-9a-fA-F]{3,6}', out, re.S))
+        for sid in ('id="overview"', 'id="coaching"', 'id="players"', 'id="analysis"', 'id="edition-history"'):
+            self.assertIn(sid, out)
+        self.assertIn("49.0%", out)
+        self.assertIn("9/26 (34.6%)", out)
+        self.assertIn('data-player-filter="serve"', out)
+        self.assertIn('data-flow id="set1"', out)
+        self.assertIn('<script type="application/json">', out)
+
+    def test_renders_restricted_match_2017564_fixture(self):
+        ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
+        metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017564" / "metrics.json").read_text(encoding="utf-8"))
+        meta = json.loads((REPO / "match-reviews" / "2026-27" / "2017564" / "metadata.json").read_text(encoding="utf-8"))
+        validate_match_editorial(ed, metrics)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mdir = Path(tmpdir) / "2026-27" / "2017564"
+            mdir.mkdir(parents=True)
+            (mdir / "editorial.json").write_text(json.dumps(ed), encoding="utf-8")
+            out = render_match_report(mdir, metrics, meta, data_root=REPO / "data", profile_path=REPO / "team-profile.md")
+
+        self.assertNotIn("<style", out)
+        self.assertIsNone(re.search(r"<script(?![^>]*type=[\"']application/json[\"'])", out, re.I))
+        self.assertIn("Croonenburg HS 2 <span class=\"score-accent\">3–2</span> Spaarnestad HS 11", out)
+        self.assertIn("S1 28–30", out)
+        self.assertIn("#277", out)
+        self.assertIn("scorecard 25–19; reference 25–18", out)
+        self.assertIn("scorecard 25–21; reference 25–20", out)
+        self.assertIn('fill="var(--chart-2)"', out)
+        self.assertIn('data-flow id="set1"', out)
+        self.assertIn("Descriptive rotation alignment only", out)
+        self.assertNotIn("34.6%", out)
+
+    def test_editorial_only_match_archive_passes_finalize_check_pr_and_build_site(self):
+        mmetrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metrics.json").read_text(encoding="utf-8"))
+        ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
+        mid = "2017479"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            for rel in (
+                f"data/analytics/video/matches/{mid}.json",
+                f"data/analytics/video/player-analysis/{mid}.json",
+                "data/analytics/video/reconciliation.json",
+                "team-profile.md",
+            ):
+                src = REPO / rel
+                dst = root / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+
+            skill = root / ".claude" / "skills" / "post-match-review" / "SKILL.md"
+            skill.parent.mkdir(parents=True, exist_ok=True)
+            skill.write_text("# skill\n")
+
+            def git(*args):
+                r = subprocess.run(
+                    ["git", "-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                    cwd=root, capture_output=True, text=True, check=True,
+                )
+                return r.stdout.strip()
+
+            git("init", "-q")
+            git("add", "-A")
+            git("commit", "-q", "-m", "base")
+            base = git("rev-parse", "HEAD")
+
+            # Use exact video source JSONs so validate_report_source matches byte-for-byte
+            team_v = json.loads((root / f"data/analytics/video/matches/{mid}.json").read_text(encoding="utf-8"))
+            pa_v = json.loads((root / f"data/analytics/video/player-analysis/{mid}.json").read_text(encoding="utf-8"))
+            clean_metrics = {**team_v, "source_revision": base, "recording_sha256": team_v["source_sha256"], "player_analysis": pa_v}
+
+            mdir = root / "match-reviews" / "2026-27" / mid
+            mdir.mkdir(parents=True)
+            (mdir / "metrics.json").write_text(json.dumps(clean_metrics), encoding="utf-8")
+            (mdir / "editorial.json").write_text(json.dumps(ed), encoding="utf-8")
+            meta = {
+                "match_id": mid,
+                "source_revision": base,
+                "recording_sha256": clean_metrics["recording_sha256"],
+                "publication_scope": "team_and_hs11_players",
+                "edition": "original",
+                "evidence_cutoff": "2099-01-01T00:00:00+01:00",
+                "generated_at": "2026-12-16T12:00:00Z",
+                "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
+                "authoring_skill_revision": base,
+            }
+            (mdir / "metadata.json").write_text(json.dumps(meta), encoding="utf-8")
+            git("add", "-A")
+            git("commit", "-q", "-m", "add editorial match")
+
+            self.assertEqual(fa.check(mdir), "match")
+            self.assertEqual(fa.check_pr(root, base), 0)
+
+            reviews = collect_matches(root / "match-reviews")
+            self.assertEqual(len(reviews), 1)
+            self.assertIn("Set 3", reviews[0]["lede_en"])
+
+            out = root / "_site_out"
+            build(root / "reports", out, REPO / "site", root / "match-reviews", data_root=root / "data", profile_path=root / "team-profile.md")
+            built = (out / "matches" / "2026-27" / mid / "report.html").read_text(encoding="utf-8")
+            self.assertRegex(built, r'report-base\.css\?v=[0-9a-f]{8}')
+            self.assertRegex(built, r'report-nav\.css\?v=[0-9a-f]{8}')
+            self.assertRegex(built, r'report-base\.js\?v=[0-9a-f]{8}')
+            self.assertIn('class="hs11-app-header noprint"', built)
+            self.assertIn("Spaarnestad HS 11", built)
 
 
 if __name__ == "__main__":

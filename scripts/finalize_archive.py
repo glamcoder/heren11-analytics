@@ -294,7 +294,7 @@ def finalize(folder, fields, edition="original", repo=REPO):
         if alias in fields and alias != name:
             fields = {(name if k == alias else k): v for k, v in fields.items()}
     try:
-        verify_files(folder, "" if kind == "week" else "match ", allow_editorial=(kind == "week"))
+        verify_files(folder, "" if kind == "week" else "match ", allow_editorial=True)
     except ValueError as exc:
         raise FinalizeError(str(exc)) from exc
     metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
@@ -401,7 +401,7 @@ def check_pr(root, base):
         if meta_p.is_symlink() or not meta_p.is_file():
             raise FinalizeError(f"Missing regular archive file: {rel}/metadata.json")
         try:
-            verify_files(folder, "" if kind == "week" else "match ", allow_editorial=(kind == "week"))
+            verify_files(folder, "" if kind == "week" else "match ", allow_editorial=True)
         except ValueError as exc:
             raise FinalizeError(str(exc)) from exc
         meta = json.loads((folder / "metadata.json").read_bytes())
