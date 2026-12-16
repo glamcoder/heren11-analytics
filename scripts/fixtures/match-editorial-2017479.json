@@ -23,8 +23,8 @@
           "tag": { "en": "Set 4 · 0–9 open", "ru": "Сет 4 · старт 0–9" },
           "title": { "en": "Transition broke before reception", "ru": "Проблема возникла в доигровке, а не на приёме" },
           "body": {
-            "en": "In 8 reviewed rallies of Set 4's 0–9 start (r1–9), 6 points were lost in transition after HS11 had already received and attacked at least once, 1 on first attack rebound, and only 1 directly on reception. A 0–5 huddle did not break Croonenburg's service turn.",
-            "ru": "Из 8 разобранных розыгрышей старта 0–9 в четвёртом сете (1–9) 6 очков проиграно в доигровке после уже состоявшейся первой атаки HS11, 1 — в первой атаке и лишь 1 — напрямую на приёме. Пауза при 0–5 серию не прервала."
+            "en": "In 8 reviewed rallies of Set 4's 0–9 start (r1–9), 6 points were lost in transition after HS11 had already received and attacked at least once, 1 on first-attack block rebound, and only 1 directly on reception. A 0–5 team huddle did not break Croonenburg's service turn.",
+            "ru": "Из 8 разобранных розыгрышей старта 0–9 в четвёртом сете (р1–9) 6 очков проиграно в доигровке после уже состоявшейся первой атаки HS11, 1 — в первой атаке и лишь 1 — напрямую на приёме. Пауза при 0–5 серию не прервала."
           }
         },
         {
@@ -32,8 +32,8 @@
           "tag": { "en": "Set 3 · 25–21 win", "ru": "Сет 3 · победа 25–21" },
           "title": { "en": "Clean side-out beat Croonenburg head-to-head", "ru": "Чистый съём переиграл Croonenburg" },
           "body": {
-            "en": "HS11 converted 16/22 side-out chances (72.7%) against Croonenburg's 15/24 (62.5%) in Set 3 and closed late rallies efficiently. That baseline shows how HS11 scores when first-ball receive stays in-system.",
-            "ru": "В третьем сете HS11 реализовал 16/22 съёмов (72,7%) против 15/24 (62,5%) у Croonenburg и уверенно довёл концовку. Эта партия показывает уровень команды при точном первом мяче."
+            "en": "HS11 converted 16/22 side-out chances (72.7%) against Croonenburg's 15/24 (62.5%) in Set 3 and closed late rallies efficiently (`+6` lead, `73.3%` immediate recovery). That baseline shows how HS11 scores when first-ball receive stays in-system.",
+            "ru": "В третьем сете HS11 реализовал 16/22 съёмов (72,7%) против 15/24 (62,5%) у Croonenburg (`+6` по счёту, `73,3%` возврата подачи сразу). Эта партия показывает уровень команды при точном первом мяче."
           }
         },
         {
@@ -41,17 +41,17 @@
           "tag": { "en": "After lost serve · 47.7%", "ru": "После потери подачи · 47,7%" },
           "title": { "en": "23 of 44 first receives lost immediately", "ru": "Потеряны 23 из 44 первых приёмов после подачи" },
           "body": {
-            "en": "Immediate recovery after losing serve dropped to 21/44 (47.7%, vs Croonenburg turning server turns into 14 multi-point runs of 2+). Stopping serve-turn momentum early is the highest-leverage fix.",
-            "ru": "Первый съём сразу после потери своей подачи составил 21/44 (47,7%). Соперник набрал 14 серий из 2+ очков на подаче. Раннее прерывание этих серий даёт максимальный эффект."
+            "en": "Immediate recovery after losing serve dropped to 21/44 overall (`11/15` in Set 3 vs `10/29`, `34.5%` combined across Sets 1, 2, and 4). Stopping opponent server momentum after losing serve is the highest-leverage fix.",
+            "ru": "Первый съём сразу после потери своей подачи составил 21/44 (`11/15` в 3-м сете против `10/29`, `34,5%` в сетах 1, 2 и 4 вместе). Раннее прерывание серий соперника даёт максимальный эффект."
           }
         },
         {
           "accent": "plan",
           "tag": { "en": "Rotations · R1 / R2 vs R3–R6", "ru": "Расстановки · R1 / R2 против R3–R6" },
-          "title": { "en": "R1/R2 receive leaked; R3–R6 held 55%+", "ru": "Провал приёма в R1/R2; в R3–R6 — от 55%" },
+          "title": { "en": "R1/R2 absorbed 48/96 serves and lagged", "ru": "На R1/R2 пришлось 48 из 96 подач и просадка" },
           "body": {
-            "en": "Receive side-out landed at 9/26 (34.6%) in R1 and 7/18 (38.9%) in R2, compared with 7/10 in R3 (70.0%) and 7/11 in R5 (63.6%). Fixing R1/R2 alignment before Friday matters more than generic hitting volume.",
-            "ru": "Съём на приёме составил 9/26 (34,6%) в R1 и 7/18 (38,9%) в R2 против 7/10 в R3 (70,0%) и 7/11 в R5 (63,6%). Настройка R1/R2 важнее обычного объёма атаки."
+            "en": "Receive side-out landed at `9/26` (`34.6%`) in R1 and `9/22` (`40.9%`) in R2, compared with `8/12` (`66.7%`) in R3, `6/9` (`66.7%`) in R5, and `8/12` (`66.7%`) in R6. Fixing R1/R2 seam alignment matters most.",
+            "ru": "Съём на приёме составил `9/26` (`34,6%`) в R1 и `9/22` (`40,9%`) в R2 против `8/12` (`66,7%`) в R3, `6/9` (`66,7%`) в R5 и `8/12` (`66,7%`) в R6. Настройка стыков в R1/R2 — главный резерв."
           }
         }
       ]
@@ -60,40 +60,48 @@
       "type": "callout",
       "tone": "muted",
       "body": {
-        "en": "**Evidence scope:** Complete 170/170 rally log across all 4 official sets (`season_rate_aggregation: true`). Reviewed player actions cover 12 complete + 158 partial rallies and 170/170 known rotation labels; rates reflect observed film opportunities only.",
+        "en": "**Evidence scope:** Complete 170/170 rally log across all 4 official sets (`season_rate_aggregation: true`). Reviewed player actions cover 12 complete + 158 partial rallies and 170/170 known rotation labels; individual skill denominators cover only completely observed film opportunities.",
         "ru": "**Границы данных:** полный журнал 170/170 розыгрышей по всем 4 официальным сетам (`season_rate_aggregation: true`). Наблюдения по игрокам охватывают 12 полностью и 158 частично просмотренных розыгрышей; расстановки определены на 170/170 мячей."
       }
     }
   ],
   "coaching": {
-    "subtitle": { "en": "Actionable drills built directly from eligible 170-rally data", "ru": "Тренировочные акценты по полной 170-мячевой выборке" },
+    "subtitle": { "en": "Actionable habits from 170 verified rallies", "ru": "Прикладные задачи по итогам 170 розыгрышей" },
     "blocks": [
       {
         "type": "card_grid",
         "columns": 2,
         "cards": [
           {
-            "tag": { "en": "1 · Transition defense → attack", "ru": "1 · Защита в доигровку" },
-            "title": { "en": "Rehearse long rallies past the first swing", "ru": "Отрабатывать длинные розыгрыши после первой атаки" },
+            "tag": { "en": "1 · R1 / R2 side-out", "ru": "1 · Съём в R1 и R2" },
+            "title": { "en": "Drill R1 and R2 receive formations first", "ru": "Отработать приём в расстановках R1 и R2" },
             "body": {
-              "en": "Run opponent-serve 6v6 blocks where HS11 must win a defended rally after the first swing (`part2` Set 4 r1–9 pattern). Target ≥55% won out-of-system transitions across 12 rally reps.",
-              "ru": "Играйте серии на подаче соперника, где очко нужно доигрывать после смягчённой первой атаки (сценарий С4 р1–9). Цель — ≥55% выигранных доигровок за 12 повторений."
+              "en": "`R1` (`9/26`, `34.6%`) and `R2` (`9/22`, `40.9%`) absorbed half of all opponent serves. Run 12 side-out reps starting from R1 (`#243` in zone 1) and R2 receive shapes with pre-called seams before moving to R3–R6. Target `7/12` clean side-outs and track first-attack availability.",
+              "ru": "На `R1` (`9/26`, `34,6%`) и `R2` (`9/22`, `40,9%`) пришлась половина всех приёмов. Проведите 12 розыгрышей из приёма R1 (`№243` в зоне 1) и R2 с заранее названными стыками до перехода к R3–R6. Цель — `7/12` съёмов с контролем первой атаки."
             }
           },
           {
-            "tag": { "en": "2 · R1 & R2 side-out lock", "ru": "2 · Приём в R1 и R2" },
-            "title": { "en": "Fix R1 (34.6%) and R2 (38.9%) opening seams", "ru": "Закрыть стыки на приёме в R1 (34,6%) и R2 (38,9%)" },
+            "tag": { "en": "2 · Attack cover & transition", "ru": "2 · Страховка и доигровка" },
+            "title": { "en": "Win the second ball after attack coverage", "ru": "Доигрывать второй мяч после страховки атаки" },
             "body": {
-              "en": "Rep 10 live float/jump serves specifically in R1 and R2 alignments with pre-called seam owner before whistle. Target 6/10 clean side-outs to lift both rotations toward the 55% team benchmark.",
-              "ru": "Выполните по 10 подач в расстановках R1 и R2 с заранее названным принимающим стыка. Цель — 6/10 съёмов, чтобы подтянуть обе расстановки к командному ориентиру 55%."
+              "en": "S4 r2–3, r5, r7–9 (`6/8` reviewed rallies in the 0–9 run) ended in transition after HS11's first attack was dug or rebounded. Practice live hitter-coverage → high wide set → controlled second swing for 10 rallies per rotation (target `6/10` playable transition swings).",
+              "ru": "В С4 р2–3, р5, р7–9 (`6/8` разобранных мячей серии 0–9) проиграны в доигровке после первой атаки. Тренируйте связку «страховка нападающего → высокий мяч на край → управляемый второй удар» по 10 мячей в расстановке (цель `6/10` качественных доигровок)."
             }
           },
           {
-            "tag": { "en": "3 · Immediate recovery", "ru": "3 · Первый съём" },
-            "title": { "en": "Lift immediate side-out above 60%", "ru": "Поднять съём после потери подачи выше 60%" },
+            "tag": { "en": "3 · Serve & immediate recovery", "ru": "3 · Подача и первый возврат" },
+            "title": { "en": "Protect the first receiving point after losing serve", "ru": "Защищать первый приём сразу после потери подачи" },
             "body": {
-              "en": "Score bonus points only when winning the very first receive rally after losing own serve (`21/44`, `47.7%`). Reset reception seams aloud immediately on every lost service point.",
-              "ru": "Начисляйте бонус только за выигрыш первого же приёма после потери своей подачи (`21/44`, `47,7%`). Проговаривайте стыки сразу после ошибки на подаче."
+              "en": "HS11 recovered serve immediately `11/15` (`73.3%`) in Set 3 vs `10/29` (`34.5%`) combined across Sets 1, 2, and 4. Play 6 serve-lose-to-receive transitions per rotation with pre-called seams and deep-target serves (avoiding S1 r33 opening error). Target `≥4/6` immediate recoveries.",
+              "ru": "В С3 HS11 сразу возвращал подачу в `11/15` (`73,3%`) против `10/29` (`34,5%`) в С1, С2 и С4 вместе. Сыграйте по 6 переходов «потеря подачи → приём» с заранее названными стыками и надёжной подачей (без ошибки как в С1 р33). Цель — `≥4/6` возвратов."
+            }
+          },
+          {
+            "tag": { "en": "4 · Block-defence & late resets", "ru": "4 · Блок-защита и концовки" },
+            "title": { "en": "Call line/diagonal and break runs at 2–3 points", "ru": "Называть линию/диагональ и сбивать серии на 2–3 очках" },
+            "body": {
+              "en": "S1 r36–37 and S4 r6 (~1.5 s rebounds) show fast block pressure, while S1 r33–37 (`16–16 → 16–21`) and S3 r39–42 (`22–16 → 22–20`) show late wobbles. Rehearse 6 late-set games from `16–16` and `22–18` with explicit seam/coverage calls and a rule to burn timeout/legal break after 3 conceded points.",
+              "ru": "В С1 р36–37 и С4 р6 (~1,5 с на отскоке) видна нагрузка на блок, а отрезки С1 р33–37 (`16–16 → 16–21`) и С3 р39–42 (`22–16 → 22–20`) показали сбои в концовке. Сыграйте 6 концовок с `16–16` и `22–18` с явными командами страховки и правилом паузы после 3 проигранных мячей."
             }
           }
         ]
@@ -110,36 +118,42 @@
         "rows": [
           [
             { "en": "R1 / R2 receive stall", "ru": "Застой в R1 / R2" },
-            { "en": "2 points conceded on receive in R1 or R2", "ru": "2 очка подряд на приёме в R1/R2" },
-            { "en": "Narrow seam assignment; call high pin safety set if pass goes off-net.", "ru": "Сузить стыки приёма; на выбитом мяче сразу просить высокий крайний пас." }
+            { "en": "2 consecutive points conceded on receive in R1 or R2", "ru": "2 очка подряд на приёме в R1/R2" },
+            { "en": "Explicitly call middle seam owner before whistle; fallback to high pin out-of-system set.", "ru": "Чётко назвать ответственного за центр стыка до свистка; запас — высокий пас на край." }
           ],
           [
-            { "en": "Post-attack rebound", "ru": "Мяч возвращён защитой" },
-            { "en": "First swing blocked back or dug cleanly", "ru": "Первая атака смягчена или поднята" },
-            { "en": "Hitter calls cover & resets approach; setter stays off net for predictable second ball.", "ru": "Бьющий включает страховку и разбег заново; связующий даёт удобный высокий пас." }
+            { "en": "First attack rebounded / dug", "ru": "Первая атака смягчена / поднята" },
+            { "en": "Ball returns off opponent block or dig within ~1.5 s", "ru": "Мяч возвращается от блока или защиты за ~1,5 с" },
+            { "en": "Nearest pin/libero shouts 'cover!' and sends high playable transition ball.", "ru": "Ближний крайний/либеро кричит «страховка!» и даёт высокий игровой мяч в доигровку." }
           ],
           [
-            { "en": "Lost own serve", "ru": "Потеря своей подачи" },
-            { "en": "Immediate transition to receive", "ru": "Первый розыгрыш на приёме" },
-            { "en": "Captain verifies receiver & backup caller before referee whistle.", "ru": "Капитан подтверждает стык и страхующего до свистка судьи." }
+            { "en": "Transition from own serve to receive", "ru": "Переход со своей подачи на приём" },
+            { "en": "HS11 loses service rally (prevent 2+ opponent run)", "ru": "Потеря своей подачи (не пустить серию 2+)" },
+            { "en": "Pre-call receiver & backup setter before next serve; reset huddle after 3 conceded.", "ru": "До свистка назвать принимающего и страхующего; пауза/тайм-аут после 3 проигранных." }
+          ],
+          [
+            { "en": "Late-set close / lead", "ru": "Концовка партии / удержание отрыва" },
+            { "en": "Score reaches 16–16 or 22–18 lead", "ru": "Счёт 16–16 или преимущество 22–18" },
+            { "en": "Hold in-play serve priority and block line/diagonal call instead of chasing risky aces.", "ru": "Держать подачу в игру и чёткую команду блока по линии/диагонали без лишнего риска." }
           ]
         ]
       },
       {
         "type": "table",
         "title": { "en": "Baseline → target table", "ru": "Таблица «База → Ориентир»" },
-        "caption": { "en": "Verified 4 Dec baseline rates vs illustrative training targets.", "ru": "Базовые показатели матча 4 декабря и тренировочные ориентиры." },
+        "caption": { "en": "Verified 4 Dec baseline rates vs illustrative training targets (not forecasts).", "ru": "Базовые показатели матча 4 декабря и ориентировочные тренировочные цели (не прогноз)." },
         "fit": true,
         "columns": [
           { "en": "Metric", "ru": "Показатель" },
-          { "en": "4 Dec baseline", "ru": "База 4 дек." },
+          { "en": "4 Dec eligible baseline", "ru": "База 4 дек." },
           { "en": "Target", "ru": "Ориентир" }
         ],
         "rows": [
           [{ "en": "Side-out", "ru": "Съём" }, "47/96 (49.0%)", "55%"],
-          [{ "en": "Break-point", "ru": "Очки на подаче" }, "27/74 (36.5%)", "42%"],
-          [{ "en": "Immediate recovery", "ru": "Первый съём" }, "21/44 (47.7%)", "60%"],
-          [{ "en": "R1 / R2 receive", "ru": "Приём R1 / R2" }, "34.6% / 38.9%", "≥50%"]
+          [{ "en": "Break-point", "ru": "Очки на подаче" }, "27/74 (36.5%)", "40%"],
+          [{ "en": "Immediate recovery after lost serve", "ru": "Съём сразу после потери подачи" }, "21/44 (47.7%)", "60%"],
+          [{ "en": "R1 / R2 receive side-out", "ru": "Съём на приёме в R1 / R2" }, "34.6% (9/26) / 40.9% (9/22)", "≥50%"],
+          [{ "en": "Longest conceded run", "ru": "Макс. серия соперника" }, "9 (S4 0–0 → 0–9)", "≤3"]
         ]
       }
     ]
@@ -204,9 +218,33 @@
     }
   },
   "analysis": {
-    "subtitle": { "en": "Common-scale 4-set overview stays open; per-set scrubbers, duel bars, and R1–R6 rotations below.", "ru": "Общий ход 4 сетов виден сразу; скрабберы по сетам, дуэль на приёме и R1–R6 ниже." },
+    "subtitle": { "en": "Common-scale 4-set overview stays open; per-set scrubbers, rally logs, duel bars, and R1–R6 rotations below.", "ru": "Общий ход 4 сетов виден сразу; скрабберы по сетам, таблицы розыгрышей, дуэль на приёме и R1–R6 ниже." },
     "blocks": [
       { "type": "widget", "widget": "score_flow_overview" },
+      {
+        "type": "widget",
+        "widget": "set_flow_scrubbers",
+        "params": {
+          "set_notes": {
+            "1": {
+              "en": "HS11 stayed level at 16–16 after losing an early 3-point lead, before conceding a decisive 0–5 run from r33–37 (`16–16 → 16–21`) despite a 4-point push later (`16–21 → 20–21`).",
+              "ru": "HS11 держал счёт ровно до 16–16, после чего проиграл решающую серию 0–5 (р33–37, `16–16 → 16–21`), несмотря на ответный рывок `16–21 → 20–21`."
+            },
+            "2": {
+              "en": "Opened behind cleanly and never led (`largest deficit −9`), with 50.0% side-out (`12/24`) offset by Croonenburg's 65.0% implied side-out (`13/20`).",
+              "ru": "Соперник ушёл в отрыв со старта (`макс. −9`), и съём HS11 50,0% (`12/24`) не компенсировал 65,0% съёма у Croonenburg (`13/20`)."
+            },
+            "3": {
+              "en": "HS11 controlled from start (`6–4` after 10) to finish (`25–21`): `72.7%` side-out (`16/22`), `73.3%` immediate recovery (`11/15`), and only one 4-point run conceded late (`22–16 → 22–20`).",
+              "ru": "HS11 контролировал партию со старта (`6–4` к 10-му мячу) до победы `25–21`: `72,7%` съёма (`16/22`), `73,3%` возврата подачи и лишь одна серия 0–4 в концовке (`22–16 → 22–20`)."
+            },
+            "4": {
+              "en": "Decided immediately by a 0–9 opening run (`r1–9`: 6/8 reviewed rallies lost in transition after HS11's first attack); `32.0%` side-out (`8/25`) and `11.1%` break-point (`1/9`).",
+              "ru": "Исход решился на старте 0–9 (`р1–9`: 6 из 8 разобранных мячей проиграны в доигровке после первой атаки HS11); `32,0%` съёма (`8/25`) и `11,1%` на подаче (`1/9`)."
+            }
+          }
+        }
+      },
       { "type": "widget", "widget": "sideout_duel" },
       { "type": "widget", "widget": "rotation_analysis" },
       {
@@ -217,8 +255,7 @@
           { "type": "widget", "widget": "score_phase_rates" },
           { "type": "widget", "widget": "opponent_serve_turns" }
         ]
-      },
-      { "type": "widget", "widget": "set_flow_scrubbers" }
+      }
     ]
   }
 }

@@ -117,12 +117,17 @@ def _load_role_map(profile_path):
     return roles
 
 
-def _iter_widgets(blocks):
+def _iter_widget_blocks(blocks):
     for b in blocks:
         if b.get("type") == "widget":
-            yield b["widget"]
+            yield b
         elif b.get("type") == "drawer":
-            yield from _iter_widgets(b.get("blocks") or [])
+            yield from _iter_widget_blocks(b.get("blocks") or [])
+
+
+def _iter_widgets(blocks):
+    for b in _iter_widget_blocks(blocks):
+        yield b["widget"]
 
 
 def validate_match_editorial(editorial, metrics=None):
@@ -227,15 +232,28 @@ def validate_match_editorial(editorial, metrics=None):
         for i, note in enumerate(enotes):
             validate_bi_text(note, f"edition_notes[{i}]", require_bilingual=True)
 
+    all_widget_blocks = (
+        list(_iter_widget_blocks(editorial["overview_blocks"]))
+        + list(_iter_widget_blocks(coaching["blocks"]))
+        + (list(_iter_widget_blocks(editorial["players"]["extra_blocks"])) if "players" in editorial and "extra_blocks" in editorial["players"] else [])
+        + list(_iter_widget_blocks(an["blocks"]))
+    )
+    for wb in all_widget_blocks:
+        if wb["widget"] == "set_flow_scrubbers":
+            snotes = (wb.get("params") or {}).get("set_notes")
+            if snotes is not None:
+                if not isinstance(snotes, dict):
+                    raise EditorialError("set_flow_scrubbers.params.set_notes must be an object keyed by set number")
+                for skey, sval in snotes.items():
+                    if not re.fullmatch(r"\d+", str(skey)):
+                        raise EditorialError(f"set_notes key {skey!r} must be a numeric set number")
+                    validate_bi_text(sval, f"set_flow_scrubbers.params.set_notes[{skey!r}]", require_bilingual=True)
+
     # Enforce hard eligibility gating against metrics.json when provided
     if isinstance(metrics, dict):
         elig = metrics.get("analytical_eligibility") or {}
         eligible = bool(elig.get("season_rate_aggregation"))
-        all_widgets = list(_iter_widgets(editorial["overview_blocks"]))
-        all_widgets.extend(_iter_widgets(coaching["blocks"]))
-        if "players" in editorial and "extra_blocks" in editorial["players"]:
-            all_widgets.extend(_iter_widgets(editorial["players"]["extra_blocks"]))
-        all_widgets.extend(_iter_widgets(an["blocks"]))
+        all_widgets = [wb["widget"] for wb in all_widget_blocks]
 
         if not eligible:
             bad_kpis = [k for k in used_kpi_metrics if k in RATE_GATED_KPIS]
@@ -695,8 +713,9 @@ def _widget_score_flow_overview(ctx, params, caption):
     )
 
 
-def _render_single_scrubber(raw_set, s_ins, opponent):
+def _render_single_scrubber(raw_set, s_ins, opponent, set_note=None):
     snum = int(raw_set["set"])
+    opp_short = opponent.split()[0]
     tl = raw_set.get("score_timeline") or []
     expected = int(s_ins.get("expected") or len(tl) or 1)
     logged = int(s_ins.get("logged") or len(tl))
@@ -708,37 +727,50 @@ def _render_single_scrubber(raw_set, s_ins, opponent):
     denom = max(expected, 1)
 
     polys = []
+    area_polys = []
     cur_pts = []
+    cur_first_x = None
+    cur_last_x = None
     last_rally = 0
     json_points = []
     review_dots = []
+    rally_rows = []
+    reviewed_cnt = 0
 
     for r in tl:
         rnum = int(r["rally"])
         if cur_pts and rnum != last_rally + 1:
             polys.append(" ".join(cur_pts))
+            if cur_first_x is not None and cur_last_x is not None:
+                area_polys.append(f"{cur_first_x:.1f},{ymid:.1f} " + " ".join(cur_pts) + f" {cur_last_x:.1f},{ymid:.1f}")
             cur_pts = []
+            cur_first_x = None
         if not cur_pts:
             if rnum == 1:
+                cur_first_x = x0
                 cur_pts.append(f"{x0:.1f},{ymid:.1f}")
             else:
                 m0 = int(r["before"][0]) - int(r["before"][1])
-                cur_pts.append(f"{x0 + ((rnum - 1) / denom) * (x1 - x0):.1f},{ymid - (m0 / limit) * yspan:.1f}")
+                cur_first_x = x0 + ((rnum - 1) / denom) * (x1 - x0)
+                cur_pts.append(f"{cur_first_x:.1f},{ymid - (m0 / limit) * yspan:.1f}")
         m1 = int(r["after"][0]) - int(r["after"][1])
         px = x0 + (rnum / denom) * (x1 - x0)
         py = ymid - (m1 / limit) * yspan
         cur_pts.append(f"{px:.1f},{py:.1f}")
+        cur_last_x = px
         last_rally = rnum
 
         b_str = f"{r['before'][0]}–{r['before'][1]}"
         a_str = f"{r['after'][0]}–{r['after'][1]}"
         w_side = "us" if r["after"][0] > r["before"][0] else "them"
-        w_en = "HS11" if w_side == "us" else opponent.split()[0]
+        w_en = "HS11" if w_side == "us" else opp_short
         s_code = r.get("serving") or "unknown"
-        s_en = "HS11 serving" if s_code == "us" else (f"{opponent.split()[0]} serving" if s_code == "them" else "serve unknown")
-        s_ru = "Подача HS11" if s_code == "us" else (f"Подача {opponent.split()[0]}" if s_code == "them" else "подача незв.")
+        s_en = "HS11 serving" if s_code == "us" else (f"{opp_short} serving" if s_code == "them" else "serve unknown")
+        s_ru = "Подача HS11" if s_code == "us" else (f"Подача {opp_short}" if s_code == "them" else "подача незв.")
         t_str = _format_clock(r.get("t_score_change") or r.get("t_serve"))
-        if r.get("review_status") == "reviewed":
+        is_rev = r.get("review_status") == "reviewed"
+        if is_rev:
+            reviewed_cnt += 1
             review_dots.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3" fill="var(--chart-1)"/>')
         ru_txt = f"Розыгрыш {rnum} · {b_str} → {a_str} · очко: {w_en} · {s_ru}" + (f" · {t_str}" if t_str else "")
         json_points.append({
@@ -752,20 +784,49 @@ def _render_single_scrubber(raw_set, s_ins, opponent):
             "y": round(py, 1),
             "ru": ru_txt,
         })
+        ph = r.get("phase") or "unknown"
+        oc = r.get("outcome") or "unknown"
+        if is_rev and (ph != "unknown" or oc != "unknown"):
+            det_bi = {"en": f"{ph} / {oc}", "ru": f"{ph} / {oc}"}
+        elif is_rev:
+            det_bi = {"en": "reviewed", "ru": "просмотрен"}
+        else:
+            det_bi = {"en": "score log", "ru": "ход счёта"}
+        rally_rows.append([
+            str(rnum),
+            f"{b_str} → {a_str}",
+            w_en,
+            {"en": s_en, "ru": s_ru},
+            t_str or "—",
+            det_bi,
+        ])
     if cur_pts:
         polys.append(" ".join(cur_pts))
+        if cur_first_x is not None and cur_last_x is not None:
+            area_polys.append(f"{cur_first_x:.1f},{ymid:.1f} " + " ".join(cur_pts) + f" {cur_last_x:.1f},{ymid:.1f}")
 
+    gaps = s_ins.get("gaps") or []
     gap_rects = []
-    for g in s_ins.get("gaps") or []:
+    for g in gaps:
         gx0 = x0 + ((int(g[0]) - 1) / denom) * (x1 - x0)
         gx1 = x0 + (int(g[1]) / denom) * (x1 - x0)
         gap_rects.append(f'<rect x="{gx0:.1f}" y="20" width="{max(2.0, gx1 - gx0):.1f}" height="180" fill="url(#set{snum}-gap)"/>')
 
+    area_fills = []
+    for apoly in area_polys:
+        area_fills.append(f'<polygon points="{apoly}" fill="var(--chart-1)" opacity=".20" clip-path="url(#set{snum}-up)"/>')
+        area_fills.append(f'<polygon points="{apoly}" fill="var(--chart-2)" opacity=".22" clip-path="url(#set{snum}-dn)"/>')
+
     svg = (
         f'<svg class="flow-svg" viewBox="0 0 680 235" role="img" aria-label="Set {snum} score flow">'
-        f'<defs><pattern id="set{snum}-gap" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-        f'<rect width="6" height="6" fill="var(--content)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="2"/></pattern></defs>'
+        f'<defs>'
+        f'<pattern id="set{snum}-gap" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+        f'<rect width="6" height="6" fill="var(--content)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="2"/></pattern>'
+        f'<clipPath id="set{snum}-up"><rect x="0" y="0" width="680" height="{ymid:.1f}"/></clipPath>'
+        f'<clipPath id="set{snum}-dn"><rect x="0" y="{ymid:.1f}" width="680" height="{235 - ymid:.1f}"/></clipPath>'
+        f'</defs>'
         f'{"".join(gap_rects)}'
+        f'{"".join(area_fills)}'
         f'<line x1="{x0}" y1="{ymid - yspan}" x2="{x1}" y2="{ymid - yspan}" stroke="var(--border)" stroke-dasharray="3 3"/>'
         f'<line x1="{x0}" y1="{ymid}" x2="{x1}" y2="{ymid}" stroke="var(--muted)"/>'
         f'<line x1="{x0}" y1="{ymid + yspan}" x2="{x1}" y2="{ymid + yspan}" stroke="var(--border)" stroke-dasharray="3 3"/>'
@@ -782,12 +843,33 @@ def _render_single_scrubber(raw_set, s_ins, opponent):
         "</svg>"
     )
 
+    legend_items = [
+        f'<span><i style="background:var(--chart-1);opacity:.5"></i> {bi_html({"en": "HS11 ahead", "ru": "HS11 ведёт"})}</span>',
+        f'<span><i style="background:var(--chart-2);opacity:.5"></i> {bi_html({"en": f"{opp_short} ahead", "ru": f"{opp_short} ведёт"})}</span>',
+        f'<span><i style="background:var(--chart-1);border-radius:50%;width:8px;height:8px"></i> {bi_html({"en": "technically reviewed rally", "ru": "розыгрыш просмотрен"})}</span>',
+    ]
+    if gaps:
+        legend_items.append(f'<span><i style="background:var(--muted);opacity:.6"></i> {bi_html({"en": "unrecorded gap", "ru": "нет видео"})}</span>')
+    legend_html = f'<div class="legend">{"".join(legend_items)}</div>'
+
+    f10 = s_ins.get("first_10") or {}
+    f10_sc = f10.get("score_after")
+    f10_en = f"First 10: {f10_sc[0]}–{f10_sc[1]} · " if f10_sc else ""
+    f10_ru = f"Первые 10: {f10_sc[0]}–{f10_sc[1]} · " if f10_sc else ""
+    lead_v = int(raw_set.get("largest_observed_lead") or 0)
+    def_v = int(raw_set.get("largest_observed_deficit") or 0)
+    lc_v = int(raw_set.get("observed_lead_changes") or 0)
+    stats_line = bi_html({
+        "en": f"{f10_en}Lead +{lead_v} · Deficit −{def_v} · Lead changes {lc_v} · Reviewed {reviewed_cnt}/{logged}",
+        "ru": f"{f10_ru}Макс. отрыв +{lead_v} · Отставание −{def_v} · Смены лидера {lc_v} · Просмотрено {reviewed_cnt}/{logged}",
+    })
+
     runs_list = s_ins.get("runs") or []
     runs_html = ""
     if runs_list:
         rrows = []
         for r in runs_list:
-            side_bi = "HS11" if r["side"] == "us" else opponent.split()[0]
+            side_bi = "HS11" if r["side"] == "us" else opp_short
             b, a = r["before"], r["after"]
             lb = "+" if r.get("lower_bound") else ""
             rrows.append([side_bi, f"{r['length']}{lb}", f"r{r['from_rally']}–{r['to_rally']}", f"{b[0]}–{b[1]} → {a[0]}–{a[1]}"])
@@ -798,9 +880,32 @@ def _render_single_scrubber(raw_set, s_ins, opponent):
             aria_label={"en": f"Set {snum} scoring runs", "ru": f"Серии в сете {snum}"},
         )
 
+    rally_drawer = ""
+    if rally_rows:
+        rtbl = render_table_html(
+            [
+                {"en": "#", "ru": "№"},
+                {"en": "Score", "ru": "Счёт"},
+                {"en": "Point", "ru": "Очко"},
+                {"en": "Serve", "ru": "Подача"},
+                {"en": "Time", "ru": "Время"},
+                {"en": "Detail", "ru": "Детали"},
+            ],
+            rally_rows,
+            fit=True,
+            aria_label={"en": f"Observed rally data set {snum}", "ru": f"Данные розыгрышей сет {snum}"},
+        )
+        rally_drawer = (
+            "<details><summary>"
+            f'<span>{bi_html({"en": "Observed rally data", "ru": "Данные розыгрышей"})}</span>'
+            f'<span class="summary-meta">{len(rally_rows)}</span>'
+            f'</summary><div class="drawer-body">{rtbl}</div></details>'
+        )
+
     obs = raw_set.get("observed_score") or raw_set.get("official_score") or [0, 0]
     fin_note = f"{obs[0]}–{obs[1]}"
     sub = {"en": f"{logged}/{expected} confirmed rallies · HS11 first", "ru": f"{logged}/{expected} подтверждённых розыгрышей · HS11 первым"}
+    note_html = f"<p>{bi_html(set_note)}</p>" if set_note else ""
     scrub_html = (
         '<div class="scrub noprint">'
         '<button type="button" aria-label="Previous rally">◀</button>'
@@ -810,30 +915,42 @@ def _render_single_scrubber(raw_set, s_ins, opponent):
         f'<script type="application/json">{_json_script_payload({"r": json_points})}</script>'
     )
     fig = (
+        f"{note_html}"
         f'<figure data-flow id="set{snum}">'
         f'<p class="ftitle">{bi_html({"en": f"Set {snum}", "ru": f"Сет {snum}"})}</p>'
         f'<p class="fsub">{bi_html(sub)}</p>'
+        f'<p class="muted">{stats_line}</p>'
+        f"{legend_html}"
         f'<div class="chartscroll" tabindex="0" role="region" aria-label="Set {snum} score flow">{svg}</div>'
-        f"{scrub_html}{runs_html}"
+        f"{scrub_html}{runs_html}{rally_drawer}"
         f'<figcaption>{bi_html({"en": f"Reviewed score {fin_note}", "ru": f"Счёт по видео {fin_note}"})}</figcaption>'
         "</figure>"
     )
     return fig, len(runs_list)
 
 
-def _render_scorecard_detail(snum, s_ins, opponent):
+def _render_scorecard_detail(snum, s_ins, opponent, set_note=None):
     sc = s_ins["scorecard"]
     tl = sc.get("timeline") or []
     margins = [0] + [int(ev["after"][0]) - int(ev["after"][1]) for ev in tl]
     limit = max(8, max(abs(x) for x in margins))
     total_ev = max(len(tl), 1)
     pts, dots = [], []
+    ev_rows = []
     for idx, m in enumerate(margins):
         x = 38.0 + (idx / total_ev) * 580.0
         y = 100.0 - (m / limit) * 80.0
         pts.append(f"{x:.1f},{y:.1f}")
-        if idx > 0 and tl[idx - 1].get("type") == "correction":
-            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="var(--chart-2)"/>')
+        if idx > 0:
+            ev = tl[idx - 1]
+            etype = ev.get("type") or "point"
+            if etype == "correction":
+                dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="var(--chart-2)"/>')
+            eb, ea = ev["before"], ev["after"]
+            t_lbl = {"en": "Correction", "ru": "Исправление"} if etype == "correction" else {"en": "Point", "ru": "Очко"}
+            oms = ev.get("offset_ms")
+            clk = _format_clock(oms / 1000.0) if isinstance(oms, (int, float)) else "—"
+            ev_rows.append([str(ev.get("event") or idx), t_lbl, f"{eb[0]}–{eb[1]} → {ea[0]}–{ea[1]}", clk])
     sc_fin = sc.get("scorecard_final") or [0, 0]
     ref_fin = sc.get("chronological_reference_final") or [0, 0]
     svg = (
@@ -876,11 +993,27 @@ def _render_scorecard_detail(snum, s_ins, opponent):
             aria_label={"en": f"Set {snum} scorecard runs", "ru": f"Записи табло Сет {snum}"},
             caption={"en": "Correction-resolved scoring entries, not verified video rallies", "ru": "Записи очков с учётом исправлений, не подтверждённые видео розыгрыши"},
         )
+    ev_drawer = ""
+    if ev_rows:
+        etbl = render_table_html(
+            [{"en": "Event", "ru": "Событие"}, {"en": "Type", "ru": "Тип"}, {"en": "Board score", "ru": "Счёт табло"}, {"en": "Clock", "ru": "Таймер"}],
+            ev_rows,
+            fit=True,
+            aria_label={"en": f"Scorecard event table set {snum}", "ru": f"Таблица событий табло сет {snum}"},
+        )
+        ev_drawer = (
+            "<details><summary>"
+            f'<span>{bi_html({"en": "Scorecard event table", "ru": "Таблица событий табло"})}</span>'
+            f'<span class="summary-meta">{len(ev_rows)}</span>'
+            f'</summary><div class="drawer-body">{etbl}</div></details>'
+        )
+    note_html = f"<p>{bi_html(set_note)}</p>" if set_note else ""
     fig = (
+        f"{note_html}"
         f'<figure id="set{snum}-scorecard">'
         f'<figcaption>{bi_html({"en": f"Set {snum} · scorecard {sc_fin[0]}–{sc_fin[1]}; reference {ref_fin[0]}–{ref_fin[1]}", "ru": f"Сет {snum} · табло {sc_fin[0]}–{sc_fin[1]}; справочно {ref_fin[0]}–{ref_fin[1]}"})}</figcaption>'
         f'<div class="tscroll" tabindex="0">{svg}</div>'
-        f"<p>{desc}</p>{runs_html}</figure>"
+        f"<p>{desc}</p>{runs_html}{ev_drawer}</figure>"
     )
     return fig
 
@@ -890,6 +1023,7 @@ def _widget_set_flow_scrubbers(ctx, params, caption):
     ins_map = {int(s["set"]): s for s in (ctx["insights"].get("sets") or [])}
     req_sets = set(int(s) for s in params["sets"]) if "sets" in params else None
     as_drawers = bool(params.get("as_drawers", True))
+    set_notes = params.get("set_notes") or {}
     opp = str(metrics.get("opponent") or "Opponent")
     blocks = []
 
@@ -898,20 +1032,26 @@ def _widget_set_flow_scrubbers(ctx, params, caption):
         if req_sets and snum not in req_sets:
             continue
         s_ins = ins_map.get(snum, {})
+        snote = set_notes.get(str(snum))
         parts = []
         if raw_s.get("score_timeline"):
-            fig, nruns = _render_single_scrubber(raw_s, s_ins, opp)
+            fig, nruns = _render_single_scrubber(raw_s, s_ins, opp, set_note=snote)
             parts.append(fig)
+            snote = None  # Avoid repeating note if both video scrubber and scorecard appear in same set
         if isinstance(s_ins.get("scorecard"), dict):
-            parts.append(_render_scorecard_detail(snum, s_ins, opp))
+            parts.append(_render_scorecard_detail(snum, s_ins, opp, set_note=snote))
         if not parts:
             continue
         content = "".join(parts)
         if as_drawers:
             obs = s_ins.get("observed_score") or s_ins.get("official_score") or [0, 0]
             meta_txt = f"{obs[0]}–{obs[1]} · {s_ins.get('logged', 0)}/{s_ins.get('expected', 0)}"
+            if isinstance(s_ins.get("scorecard"), dict):
+                title_bi = {"en": f"Set {snum} · {obs[0]}–{obs[1]} · Scorecard trace & {s_ins.get('logged', 0)}-rally log", "ru": f"Сет {snum} · {obs[0]}–{obs[1]} · История табло и {s_ins.get('logged', 0)} видеорозыгрышей"}
+            else:
+                title_bi = {"en": f"Set {snum} · {obs[0]}–{obs[1]} · Detailed score flow & {s_ins.get('logged', 0)} rallies", "ru": f"Сет {snum} · {obs[0]}–{obs[1]} · График хода счёта и {s_ins.get('logged', 0)} розыгрышей"}
             blocks.append(
-                f"<details><summary><span>{bi_html({'en': f'Set {snum} rally flow & runs', 'ru': f'Партия {snum} · ход счёта и серии'})}</span>"
+                f"<details><summary><span>{bi_html(title_bi)}</span>"
                 f'<span class="summary-meta">{meta_txt}</span></summary>'
                 f'<div class="drawer-body">{content}</div></details>'
             )
@@ -924,7 +1064,9 @@ def _widget_set_flow_scrubbers(ctx, params, caption):
 
 def _widget_sideout_duel(ctx, params, caption):
     metrics = ctx["metrics"]
+    ins_map = {int(s["set"]): s for s in (ctx["insights"].get("sets") or [])}
     brows = []
+    trows = []
     for raw_s in metrics.get("sets") or []:
         snum = int(raw_s["set"])
         so = raw_s.get("sideout") or {}
@@ -935,6 +1077,7 @@ def _widget_sideout_duel(ctx, params, caption):
         opp_won = int(bp.get("attempts") or 0) - int(bp.get("won") or 0)
         opp_att = int(bp.get("attempts") or 0)
         opp_r = (opp_won / opp_att * 100.0) if opp_att else 0.0
+        bp_r = float(bp.get("rate") or 0.0) * 100.0
         brows.append(
             f'<div class="brow"><span class="bl">{bi_html({"en": f"Set {snum} · HS11 SO", "ru": f"Сет {snum} · Съём HS11"})}</span>'
             f'<span class="bt"><i class="bf us" style="width:{us_r:.1f}%"></i></span>'
@@ -943,6 +1086,22 @@ def _widget_sideout_duel(ctx, params, caption):
             f'<span class="bt"><i class="bf them" style="width:{opp_r:.1f}%"></i></span>'
             f'<span class="bv">{opp_won}/{opp_att} ({opp_r:.1f}%)</span></div>'
         )
+        sc = raw_s.get("observed_score") or raw_s.get("official_score") or [0, 0]
+        f10 = ((ins_map.get(snum) or {}).get("first_10") or {}).get("score_after")
+        f10_txt = f"{f10[0]}–{f10[1]}" if f10 else "—"
+        runs = raw_s.get("longest_observed_runs") or {}
+        runs_txt = f"+{runs.get('us', 0)} / −{runs.get('them', 0)}"
+        lc_txt = str(raw_s.get("observed_lead_changes") if raw_s.get("observed_lead_changes") is not None else "—")
+        trows.append([
+            {"en": f"Set {snum}", "ru": f"Сет {snum}"},
+            f"{sc[0]}–{sc[1]}",
+            f10_txt,
+            f"{so.get('won', 0)}/{so.get('attempts', 0)} ({us_r:.1f}%)",
+            f"{opp_won}/{opp_att} ({opp_r:.1f}%)",
+            f"{bp.get('won', 0)}/{bp.get('attempts', 0)} ({bp_r:.1f}%)",
+            runs_txt,
+            lc_txt,
+        ])
     so_all = metrics.get("sideout") or {}
     opp_all = ctx["insights"].get("opponent_sideout_implied") or {}
     if so_all and opp_all:
@@ -956,11 +1115,28 @@ def _widget_sideout_duel(ctx, params, caption):
             f'<span class="bt"><i class="bf them" style="width:{o_tot:.1f}%"></i></span>'
             f'<span class="bv"><strong>{opp_all.get("won", 0)}/{opp_all.get("attempts", 0)} ({o_tot:.1f}%)</strong></span></div>'
         )
+    summary_tbl = ""
+    if trows:
+        summary_tbl = render_table_html(
+            [
+                {"en": "Set", "ru": "Сет"},
+                {"en": "Score", "ru": "Счёт"},
+                {"en": "First 10", "ru": "Первые 10"},
+                {"en": "HS11 SO", "ru": "Съём HS11"},
+                {"en": "Opp SO", "ru": "Съём соп."},
+                {"en": "HS11 BP", "ru": "Подача HS11"},
+                {"en": "Max runs", "ru": "Серии"},
+                {"en": "Lead chg", "ru": "Смены"},
+            ],
+            trows,
+            fit=True,
+            aria_label={"en": "Set-by-set side-out and run summary", "ru": "Сводная таблица по партиям"},
+        )
     cap_html = f'<figcaption>{bi_html(caption)}</figcaption>' if caption else ""
     return (
         '<figure><p class="ftitle">'
-        f'{bi_html({"en": "Side-out duel by set", "ru": "Дуэль на приёме по сетам"})}</p>'
-        f'<div class="bars">{"".join(brows)}</div>{cap_html}</figure>'
+        f'{bi_html({"en": "Side-out duel & set summary", "ru": "Дуэль на приёме и сводка по сетам"})}</p>'
+        f'<div class="bars">{"".join(brows)}</div>{summary_tbl}{cap_html}</figure>'
     )
 
 

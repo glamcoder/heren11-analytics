@@ -191,6 +191,13 @@ class MatchRendererIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(EditorialError, "Rate-gated widget"):
             validate_match_editorial(bad_widget, restricted_metrics)
 
+        bad_notes = json.loads(json.dumps(valid_ed))
+        for b in bad_notes["analysis"]["blocks"]:
+            if b.get("widget") == "set_flow_scrubbers":
+                b["params"]["set_notes"]["1"] = "EN only"
+        with self.assertRaisesRegex(EditorialError, "expected bilingual"):
+            validate_match_editorial(bad_notes, restricted_metrics)
+
     def test_renders_eligible_match_2017479_fixture(self):
         ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
         metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metrics.json").read_text(encoding="utf-8"))
@@ -214,6 +221,11 @@ class MatchRendererIntegrationTests(unittest.TestCase):
         self.assertIn('data-player-filter="serve"', out)
         self.assertIn('data-flow id="set1"', out)
         self.assertIn('<script type="application/json">', out)
+        self.assertIn('<clipPath id="set1-up">', out)
+        self.assertIn('class="legend"', out)
+        self.assertIn("Observed rally data", out)
+        self.assertIn("Side-out duel &amp; set summary", out)
+        self.assertIn("HS11 stayed level at 16–16", out)
 
     def test_renders_restricted_match_2017564_fixture(self):
         ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
@@ -236,6 +248,9 @@ class MatchRendererIntegrationTests(unittest.TestCase):
         self.assertIn("scorecard 25–21; reference 25–20", out)
         self.assertIn('fill="var(--chart-2)"', out)
         self.assertIn('data-flow id="set1"', out)
+        self.assertIn("Observed rally data", out)
+        self.assertIn("Scorecard event table", out)
+        self.assertIn("Selected burst decomposition table", out)
         self.assertIn("Descriptive rotation alignment only", out)
         self.assertNotIn("34.6%", out)
 
