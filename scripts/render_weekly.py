@@ -7,6 +7,7 @@ import argparse
 import datetime as dt
 import html
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -754,6 +755,19 @@ def _widget_scorecard_fallback(ctx, params, caption):
     bundle = ctx["bundle"]
     if not isinstance(bundle, dict):
         raise EditorialError("scorecard_fallback requires authoring bundle under data/authoring/<season>/<week>.json")
+    if not ctx.get("bundle_pinned"):
+        # Unpinned (working-tree) bundle: refuse when it carries knowledge newer
+        # than the report's pinned cutoff, which would silently change an
+        # already published report on the next site build.
+        bcut = str(bundle.get("knowledge_cutoff") or "")
+        mcut = str((ctx.get("meta") or {}).get("knowledge_cutoff") or "")
+        if bcut and mcut and bcut > mcut:
+            raise EditorialError(
+                "scorecard_fallback: the working-tree authoring bundle (knowledge_cutoff "
+                f"{bcut}) is newer than this report's pinned cutoff {mcut}; rendering it "
+                "would change an already published report. Read the bundle at the archive's "
+                "source_revision (full git history) or archive the exact bundle used."
+            )
     mi = bundle.get("match_insights") or {}
     req_mid = str(params.get("match_id") or "")
     req_sets = set(int(s) for s in params["sets"]) if "sets" in params else None
@@ -1117,10 +1131,34 @@ def render_weekly_report(folder, metrics, meta, *, data_root=None, reviews=None)
     rows = _standings_rows(metrics, next_fix["opponent"] if next_fix else None)
 
     bundle = None
-    if data_root:
-        bpath = Path(data_root) / "authoring" / season / f"{week_str}.json"
-        if bpath.is_file():
-            bundle = json.loads(bpath.read_text(encoding="utf-8"))
+    bundle_pinned = False
+    bpath = (Path(data_root) / "authoring" / season / f"{week_str}.json") if data_root else None
+    src_rev = str(meta.get("source_revision") or "")
+    if src_rev:
+        # Pin the authoring bundle to the archive's source revision so a later
+        # `authoring_bundle.py --from-readiness` regeneration of the same weekly
+        # path can never silently change an already published report.
+        pinned_bytes = None
+        bundle_rel = f"data/authoring/{season}/{week_str}.json"
+        # Prefer the repository that owns the rendered archive; fall back to the
+        # repository this renderer ships in (same project in practice).
+        for git_cwd in (Path(folder).resolve(), Path(__file__).resolve().parent.parent):
+            probe = subprocess.run(
+                ["git", "show", f"{src_rev}:{bundle_rel}"],
+                capture_output=True,
+                cwd=git_cwd,
+            )
+            if probe.returncode == 0:
+                pinned_bytes = probe.stdout
+                break
+        if pinned_bytes is not None:
+            try:
+                bundle = json.loads(pinned_bytes)
+                bundle_pinned = True
+            except ValueError as exc:
+                raise EditorialError(f"Pinned authoring bundle at {src_rev} is unreadable: {exc}")
+    if bundle is None and bpath is not None and bpath.is_file():
+        bundle = json.loads(bpath.read_text(encoding="utf-8"))
 
     ctx = {
         "metrics": metrics,
@@ -1132,6 +1170,7 @@ def render_weekly_report(folder, metrics, meta, *, data_root=None, reviews=None)
         "next_fix": next_fix,
         "rows": rows,
         "bundle": bundle,
+        "bundle_pinned": bundle_pinned,
         "reviews": reviews or [],
     }
     w_renderer = lambda b: _render_widget(b, ctx)

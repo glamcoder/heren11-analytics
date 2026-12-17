@@ -184,7 +184,10 @@
         for (const b of D.querySelectorAll('.pfilter,[data-player-filter]')) {
           b.setAttribute('aria-pressed', String(b === pf));
         }
-        for (const tr of D.querySelectorAll('#players tbody tr,[data-roles]')) {
+        // Only rows explicitly tagged with data-roles (player summary rows)
+        // participate in filtering; untagged tables nested in #players (e.g.
+        // the skill audit table) must stay visible under every filter.
+        for (const tr of D.querySelectorAll('[data-roles]')) {
           if (tr.tagName !== 'TR') continue;
           const roles = (tr.dataset.roles || '').split(/\s+/);
           tr.hidden = !(role === 'all' || roles.includes(role));

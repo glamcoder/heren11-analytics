@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import finalize_archive as fa
+import render_weekly
 from build_site import build, collect, collect_matches
 from render_match import render_match_report, validate_match_editorial
 from render_weekly import render_weekly_report, validate_weekly_editorial
@@ -224,6 +225,147 @@ class WeeklyRendererIntegrationTests(unittest.TestCase):
             (wdir / "editorial.json").write_text(json.dumps(bad), encoding="utf-8")
             with self.assertRaises(fa.FinalizeError):
                 fa.check_pr(root, base)
+
+
+class ReviewFixRegressionTests(unittest.TestCase):
+    """Regression tests for PR #97 review findings."""
+
+    def test_skill_sample_badge_uses_eligible_rate_numerator(self):
+        from render_match import _skill_sample_badge
+        skills = {
+            "serve": {
+                "observed_attempts": 4,
+                "eligible_attempts": 3,
+                "outcomes": {"in_play": 4},
+                "rates": {"in_play": {"numerator": 3, "denominator": 3, "rate": 1.0}},
+            },
+        }
+        out = _skill_sample_badge(skills)
+        self.assertIn("3/3", out["en"])
+        self.assertIn("3/3", out["ru"])
+        self.assertNotIn("4/3", out["en"])
+
+        # Without a deterministic rate, observed counts stay separate (no fake ratio).
+        out2 = _skill_sample_badge({
+            "serve": {
+                "observed_attempts": 4,
+                "eligible_attempts": 3,
+                "outcomes": {"in_play": 4},
+                "rates": {},
+            },
+        })
+        self.assertIn("4 sv (4 in play)", out2["en"])
+
+    def test_score_flow_overview_shares_vertical_scale_across_sets(self):
+        from render_match import _widget_score_flow_overview
+
+        def timeline(winners):
+            tl = []
+            us = them = 0
+            for i, w in enumerate(winners, 1):
+                b = [us, them]
+                if w:
+                    us += 1
+                else:
+                    them += 1
+                tl.append({"rally": i, "before": b, "after": [us, them]})
+            return tl
+
+        # Set 1 stays balanced (max margin 1); set 2 opens on a 16-0 HS11 run.
+        set1_winners = [i % 2 for i in range(30)]
+        set2_winners = [1] * 16 + [0] * 14
+        sets_ins = [
+            {"set": 1, "expected": 30, "logged": 30, "official_score": [15, 15],
+             "observed_score": [15, 15], "gaps": []},
+            {"set": 2, "expected": 30, "logged": 30, "official_score": [30, 14],
+             "observed_score": [30, 14], "gaps": []},
+        ]
+        raw_sets = [
+            {"set": 1, "score_timeline": timeline(set1_winners)},
+            {"set": 2, "score_timeline": timeline(set2_winners)},
+        ]
+        ctx = {
+            "insights": {"sets": sets_ins},
+            "metrics": {"sets": raw_sets},
+        }
+        out = _widget_score_flow_overview(ctx, {}, None)
+        axis = [m for m in re.findall(r'font-size="12"[^>]*>([+-]\d+)</text>', out)]
+        self.assertGreaterEqual(len(axis), 4)
+        self.assertEqual({m.lstrip("+-") for m in axis}, {"16"}, f"panels use different scales: {axis}")
+
+    def test_scrubber_suppresses_classifications_when_technical_observations_false(self):
+        ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
+        metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metrics.json").read_text(encoding="utf-8"))
+        meta = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metadata.json").read_text(encoding="utf-8"))
+        self.assertTrue(metrics["analytical_eligibility"]["technical_observations"])
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mdir = Path(tmpdir) / "2026-27" / "2017479"
+            mdir.mkdir(parents=True)
+            (mdir / "editorial.json").write_text(json.dumps(ed), encoding="utf-8")
+            allowed = render_match_report(mdir, metrics, meta, data_root=REPO / "data", profile_path=REPO / "team-profile.md")
+            self.assertIn("serve / serve_error", allowed)
+            restricted = json.loads(json.dumps(metrics))
+            restricted["analytical_eligibility"]["technical_observations"] = False
+            out = render_match_report(mdir, restricted, meta, data_root=REPO / "data", profile_path=REPO / "team-profile.md")
+        self.assertNotIn("serve / serve_error", out)
+        self.assertIn("score log", out)
+
+    def test_weekly_scorecard_fallback_refuses_unpinned_newer_bundle(self):
+        editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
+        metrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
+        meta = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metadata.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            wdir = Path(tmpdir) / "2026-27" / "2026-W51"
+            wdir.mkdir(parents=True)
+            (wdir / "editorial.json").write_text(json.dumps(editorial), encoding="utf-8")
+            data_root = Path(tmpdir) / "data"
+            (data_root / "authoring" / "2026-27").mkdir(parents=True)
+            # Simulate a shallow checkout: git show cannot read the pinned revision.
+            real_run = subprocess.run
+
+            def fake_run(cmd, **kwargs):
+                if cmd[:2] == ["git", "show"]:
+                    return subprocess.CompletedProcess(cmd, 128, b"", b"shallow")
+                return real_run(cmd, **kwargs)
+
+            newer = json.loads((REPO / "data" / "authoring" / "2026-27" / "2026-W51.json").read_text(encoding="utf-8"))
+            newer["knowledge_cutoff"] = "2999-01-01T00:00:00+00:00"
+            (data_root / "authoring" / "2026-27" / "2026-W51.json").write_text(json.dumps(newer), encoding="utf-8")
+            render_weekly.subprocess.run = fake_run
+            try:
+                with self.assertRaisesRegex(EditorialError, "newer than this report's pinned cutoff"):
+                    render_weekly_report(wdir, metrics, meta, data_root=data_root)
+            finally:
+                render_weekly.subprocess.run = real_run
+
+    def test_weekly_prefers_bundle_pinned_at_source_revision(self):
+        editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
+        metrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
+        meta = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metadata.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            wdir = Path(tmpdir) / "2026-27" / "2026-W51"
+            wdir.mkdir(parents=True)
+            (wdir / "editorial.json").write_text(json.dumps(editorial), encoding="utf-8")
+            data_root = Path(tmpdir) / "data"
+            (data_root / "authoring" / "2026-27").mkdir(parents=True)
+            # Working tree holds a drifted bundle; git show returns the pinned one.
+            drifted = json.loads((REPO / "data" / "authoring" / "2026-27" / "2026-W51.json").read_text(encoding="utf-8"))
+            drifted["knowledge_cutoff"] = "2999-01-01T00:00:00+00:00"
+            (data_root / "authoring" / "2026-27" / "2026-W51.json").write_text(json.dumps(drifted), encoding="utf-8")
+            pinned = (REPO / "data" / "authoring" / "2026-27" / "2026-W51.json").read_bytes()
+            real_run = subprocess.run
+
+            def fake_run(cmd, **kwargs):
+                if cmd[:2] == ["git", "show"]:
+                    return subprocess.CompletedProcess(cmd, 0, pinned, b"")
+                return real_run(cmd, **kwargs)
+
+            render_weekly.subprocess.run = fake_run
+            try:
+                out = render_weekly_report(wdir, metrics, meta, data_root=data_root)
+            finally:
+                render_weekly.subprocess.run = real_run
+        self.assertIn("id=\"edition-history\"", out)
 
 
 class MatchRendererIntegrationTests(unittest.TestCase):

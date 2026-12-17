@@ -395,13 +395,25 @@ def _skill_sample_badge(skills):
     sv_obs = sv.get("observed_attempts") or 0
     sv_el = sv.get("eligible_attempts") or 0
     if sv_obs:
-        in_play = ((sv.get("outcomes") or {}).get("in_play")) or 0
-        if sv_el:
-            parts_en.append(f"{in_play}/{sv_el} in play" if sv_obs == sv_el else f"{sv_obs} sv ({in_play}/{sv_el})")
-            parts_ru.append(f"{in_play}/{sv_el} в игру" if sv_obs == sv_el else f"{sv_obs} под. ({in_play}/{sv_el})")
+        rate_ip = ((sv.get("rates") or {}).get("in_play") or {})
+        num = rate_ip.get("numerator")
+        den = rate_ip.get("denominator")
+        has_rate = (isinstance(num, int) and not isinstance(num, bool)
+                    and isinstance(den, int) and not isinstance(den, bool) and den > 0)
+        if has_rate:
+            parts_en.append(f"{num}/{den} in play" if sv_obs == sv_el else f"{sv_obs} sv ({num}/{den} in play)")
+            parts_ru.append(f"{num}/{den} в игру" if sv_obs == sv_el else f"{sv_obs} под. ({num}/{den} в игру)")
+        elif sv_el and sv_obs == sv_el:
+            in_play = ((sv.get("outcomes") or {}).get("in_play")) or 0
+            parts_en.append(f"{in_play}/{sv_el} in play")
+            parts_ru.append(f"{in_play}/{sv_el} в игру")
         else:
-            parts_en.append(f"{sv_obs} sv")
-            parts_ru.append(f"{sv_obs} под.")
+            in_play = ((sv.get("outcomes") or {}).get("in_play")) or 0
+            # Observed and eligible counts differ and no deterministic rate
+            # covers the gap: present the raw observed counts without
+            # implying an eligible-contact ratio.
+            parts_en.append(f"{sv_obs} sv ({in_play} in play)")
+            parts_ru.append(f"{sv_obs} под. ({in_play} в игру)")
 
     rc = skills.get("reception") or {}
     rc_obs = rc.get("observed_attempts") or 0
@@ -612,15 +624,31 @@ def _render_players_section(editorial, metrics, role_map, widget_renderer):
 def _widget_score_flow_overview(ctx, params, caption):
     ins = ctx["insights"]
     sets = ins.get("sets") or []
-    panels = []
+    # Shared vertical scale: one common limit across all panels so equal
+    # heights represent equal point swings in adjacent overview panels
+    # (docs/report-guide.md common-scale multi-set overview requirement).
+    per_set = []
+    all_margins = []
     for s in sets:
-        snum = int(s["set"])
         sc = s.get("scorecard")
-        expected = int(s.get("expected") or 1)
         if sc and sc.get("timeline"):
             tl = sc["timeline"]
             margins = [0] + [int(ev["after"][0]) - int(ev["after"][1]) for ev in tl]
-            limit = max(8, max(abs(x) for x in margins))
+            per_set.append(("scorecard", s, margins))
+        else:
+            raw_set = next(x for x in ctx["metrics"]["sets"] if int(x["set"]) == int(s["set"]))
+            tl = raw_set.get("score_timeline") or []
+            margins = [0] + [int(r["after"][0]) - int(r["after"][1]) for r in tl]
+            per_set.append(("rally", s, margins))
+        all_margins.extend(abs(x) for x in per_set[-1][2])
+    limit = max(8, max(all_margins)) if all_margins else 8
+    panels = []
+    for kind, s, margins in per_set:
+        snum = int(s["set"])
+        sc = s.get("scorecard")
+        expected = int(s.get("expected") or 1)
+        if kind == "scorecard":
+            tl = sc["timeline"]
             total_ev = max(len(tl), 1)
             pts = " ".join(
                 f"{29.0 + (idx / total_ev) * 202.0:.2f},{43.5 - (m / limit) * 38.5:.2f}"
@@ -653,7 +681,6 @@ def _widget_score_flow_overview(ctx, params, caption):
         raw_set = next(x for x in ctx["metrics"]["sets"] if int(x["set"]) == snum)
         tl = raw_set.get("score_timeline") or []
         margins = [0] + [int(r["after"][0]) - int(r["after"][1]) for r in tl]
-        limit = max(8, max(abs(x) for x in margins)) if margins else 8
         denom = max(expected, 1)
 
         # Build contiguous polylines across segments (0..N)
@@ -713,7 +740,7 @@ def _widget_score_flow_overview(ctx, params, caption):
     )
 
 
-def _render_single_scrubber(raw_set, s_ins, opponent, set_note=None):
+def _render_single_scrubber(raw_set, s_ins, opponent, set_note=None, tech_ok=True):
     snum = int(raw_set["set"])
     opp_short = opponent.split()[0]
     tl = raw_set.get("score_timeline") or []
@@ -786,7 +813,7 @@ def _render_single_scrubber(raw_set, s_ins, opponent, set_note=None):
         })
         ph = r.get("phase") or "unknown"
         oc = r.get("outcome") or "unknown"
-        if is_rev and (ph != "unknown" or oc != "unknown"):
+        if is_rev and tech_ok and (ph != "unknown" or oc != "unknown"):
             det_bi = {"en": f"{ph} / {oc}", "ru": f"{ph} / {oc}"}
         elif is_rev:
             det_bi = {"en": "reviewed", "ru": "просмотрен"}
@@ -846,7 +873,7 @@ def _render_single_scrubber(raw_set, s_ins, opponent, set_note=None):
     legend_items = [
         f'<span><i style="background:var(--chart-1);opacity:.5"></i> {bi_html({"en": "HS11 ahead", "ru": "HS11 ведёт"})}</span>',
         f'<span><i style="background:var(--chart-2);opacity:.5"></i> {bi_html({"en": f"{opp_short} ahead", "ru": f"{opp_short} ведёт"})}</span>',
-        f'<span><i style="background:var(--chart-1);border-radius:50%;width:8px;height:8px"></i> {bi_html({"en": "technically reviewed rally", "ru": "розыгрыш просмотрен"})}</span>',
+        f'<span><i style="background:var(--chart-1);border-radius:50%;width:8px;height:8px"></i> {bi_html({"en": "technically reviewed rally" if tech_ok else "reviewed rally", "ru": "розыгрыш просмотрен"})}</span>',
     ]
     if gaps:
         legend_items.append(f'<span><i style="background:var(--muted);opacity:.6"></i> {bi_html({"en": "unrecorded gap", "ru": "нет видео"})}</span>')
@@ -1025,6 +1052,7 @@ def _widget_set_flow_scrubbers(ctx, params, caption):
     as_drawers = bool(params.get("as_drawers", True))
     set_notes = params.get("set_notes") or {}
     opp = str(metrics.get("opponent") or "Opponent")
+    tech_ok = bool((metrics.get("analytical_eligibility") or {}).get("technical_observations"))
     blocks = []
 
     for raw_s in metrics.get("sets") or []:
@@ -1035,7 +1063,7 @@ def _widget_set_flow_scrubbers(ctx, params, caption):
         snote = set_notes.get(str(snum))
         parts = []
         if raw_s.get("score_timeline"):
-            fig, nruns = _render_single_scrubber(raw_s, s_ins, opp, set_note=snote)
+            fig, nruns = _render_single_scrubber(raw_s, s_ins, opp, set_note=snote, tech_ok=tech_ok)
             parts.append(fig)
             snote = None  # Avoid repeating note if both video scrubber and scorecard appear in same set
         if isinstance(s_ins.get("scorecard"), dict):
