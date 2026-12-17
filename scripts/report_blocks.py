@@ -5,6 +5,7 @@ site/report-base.css components without inline <style> or <script>.
 """
 import html
 import re
+from urllib.parse import parse_qs, urlsplit
 
 
 class EditorialError(ValueError):
@@ -29,7 +30,11 @@ _VALID_BLOCK_TYPES = frozenset({
     "phase_stack",
     "drawer",
     "widget",
+    "video_embed",
 })
+_WEEKLY_BLOCK_TYPES = _VALID_BLOCK_TYPES - {"video_embed"}
+_YOUTUBE_HOSTS = frozenset({"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"})
+_YOUTUBE_ID_RE = re.compile(r"[A-Za-z0-9_-]{11}")
 _CALLOUT_TONES = frozenset({"muted", "info", "key", "warn"})
 _CARD_ACCENTS = frozenset({"none", "warn", "bad", "good", "plan"})
 _PILL_TONES = frozenset({"neutral", "primary", "good", "warn"})
@@ -60,6 +65,31 @@ def is_safe_href(href):
 def _validate_safe_href(href, path):
     if not is_safe_href(href):
         raise EditorialError(f"{path}: unsafe or empty link href: {href!r}")
+
+
+def youtube_video_id(url):
+    """Return the 11-character YouTube video id for a public watch/short/live URL, else None."""
+    if not isinstance(url, str) or not is_safe_href(url):
+        return None
+    parts = urlsplit(url.strip())
+    if parts.scheme.lower() != "https":
+        return None
+    host = parts.netloc.lower()
+    if host not in _YOUTUBE_HOSTS:
+        return None
+    path = parts.path.rstrip("/")
+    segments = [seg for seg in path.split("/") if seg]
+    if host in ("youtu.be", "www.youtu.be"):
+        if len(segments) == 1 and _YOUTUBE_ID_RE.fullmatch(segments[0]):
+            return segments[0]
+        return None
+    if len(segments) == 2 and segments[0] in ("watch", "shorts", "live", "embed") and _YOUTUBE_ID_RE.fullmatch(segments[1]):
+        return segments[1]
+    if len(segments) == 1 and segments[0] == "watch":
+        vid = (parse_qs(parts.query).get("v") or [""])[0]
+        if _YOUTUBE_ID_RE.fullmatch(vid):
+            return vid
+    return None
 
 
 def _validate_inline_links(text, path):
@@ -148,21 +178,29 @@ def _validate_link(link, path):
     _validate_safe_href(link["href"], f"{path}.href")
 
 
-def validate_blocks(blocks, *, allowed_widgets, path="blocks", depth=0):
+def validate_blocks(blocks, *, allowed_widgets, path="blocks", depth=0, allowed_types=None):
     """Validate a list of composable report blocks recursively."""
     if depth > MAX_DRAWER_DEPTH:
         raise EditorialError(f"{path}: drawer nesting exceeds maximum depth {MAX_DRAWER_DEPTH}")
     if not isinstance(blocks, list):
         raise EditorialError(f"{path}: expected list of blocks")
+    valid_types = _VALID_BLOCK_TYPES if allowed_types is None else frozenset(allowed_types)
     for idx, block in enumerate(blocks):
         bpath = f"{path}[{idx}]"
         if not isinstance(block, dict):
             raise EditorialError(f"{bpath}: expected block object")
         btype = block.get("type")
-        if btype not in _VALID_BLOCK_TYPES:
+        if btype not in valid_types:
             raise EditorialError(f"{bpath}: unsupported block type {btype!r}")
 
-        if btype == "prose":
+        if btype == "video_embed":
+            _check_keys(block, ("type", "url"), ("title",), bpath)
+            if youtube_video_id(block["url"]) is None:
+                raise EditorialError(f"{bpath}.url: expected a public https YouTube video URL, got {block['url']!r}")
+            if "title" in block:
+                validate_bi_text(block["title"], f"{bpath}.title", require_bilingual=True)
+
+        elif btype == "prose":
             _check_keys(block, ("type", "text"), ("tone",), bpath)
             validate_bi_text(block["text"], f"{bpath}.text", require_bilingual=True)
             tone = block.get("tone", "body")
@@ -333,7 +371,13 @@ def validate_blocks(blocks, *, allowed_widgets, path="blocks", depth=0):
                 raise EditorialError(f"{bpath}.open: must be boolean")
             if not block["blocks"]:
                 raise EditorialError(f"{bpath}.blocks: drawer cannot be empty")
-            validate_blocks(block["blocks"], allowed_widgets=allowed_widgets, path=f"{bpath}.blocks", depth=depth + 1)
+            validate_blocks(
+                block["blocks"],
+                allowed_widgets=allowed_widgets,
+                path=f"{bpath}.blocks",
+                depth=depth + 1,
+                allowed_types=allowed_types,
+            )
 
         elif btype == "widget":
             _check_keys(block, ("type", "widget"), ("caption", "params"), bpath)
@@ -499,6 +543,26 @@ def render_block(block, widget_renderer):
             f"<summary><span>{bi_html(block['summary'])}</span>{meta_html}</summary>"
             f'<div class="drawer-body">{body_html}</div>'
             f"</details>"
+        )
+
+    if btype == "video_embed":
+        vid = youtube_video_id(block["url"])
+        title = block.get("title") or {"en": "Match video", "ru": "Видео матча"}
+        embed_src = f"https://www.youtube-nocookie.com/embed/{vid}?rel=0"
+        iframe = (
+            f'<iframe src="{html.escape(embed_src, quote=True)}" '
+            f'title="{bi_plain_label(title)}" loading="lazy" '
+            f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+            f'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
+        )
+        watch_label = {"en": "Watch on YouTube", "ru": "Смотреть на YouTube"}
+        watch_href = html.escape(block["url"].strip(), quote=True)
+        return (
+            '<figure class="video-embed">'
+            f"{iframe}"
+            f'<figcaption><a href="{watch_href}" rel="noopener" target="_blank">{bi_html(watch_label)}</a>'
+            f'<span class="video-title">{bi_html(title)}</span></figcaption>'
+            "</figure>"
         )
 
     if btype == "widget":

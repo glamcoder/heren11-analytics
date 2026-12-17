@@ -130,6 +130,15 @@ class RecordingTests(unittest.TestCase):
         with (self.folder/"rallies.csv").open("a") as f: f.write(",".join(str(self.rows[-1][k]) for k in FIELDS)+",extra\n")
         self.rehash()
         with self.assertRaisesRegex(ValueError,"Malformed CSV"): self.check()
+    def test_optional_youtube_url_accepted(self):
+        self.meta["youtube_url"]="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        self.rehash()
+        self.check()
+    def test_invalid_youtube_url_rejected(self):
+        for bad in ("http://www.youtube.com/watch?v=dQw4w9WgXcQ","https://vimeo.com/123456789"):
+            self.meta["youtube_url"]=bad
+            self.rehash()
+            with self.assertRaisesRegex(ValueError,"youtube_url"): self.check()
     def test_hash_mismatch(self):
         (self.folder/"observations.json").write_text("[ ]")
         with self.assertRaisesRegex(ValueError,"hash mismatch"): self.check()

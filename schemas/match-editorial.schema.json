@@ -404,6 +404,19 @@
               "additionalProperties": true
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "url"],
+          "properties": {
+            "type": { "const": "video_embed" },
+            "url": {
+              "type": "string",
+              "pattern": "^https://(www\\.|m\\.)?(youtube\\.com/(watch\\?|shorts/|live/|embed/)|youtu\\.be/)[A-Za-z0-9_-]"
+            },
+            "title": { "$ref": "#/$defs/BiTextRequired" }
+          }
         }
       ]
     }

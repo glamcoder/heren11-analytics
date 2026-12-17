@@ -19,6 +19,8 @@ This discovers sibling video parts via `scripts/discover_videos.py`, probes dura
 
 Inspect `context.json`, `team-profile.md` (and `team-profile.local.md` if present), and `overlay-hint.json` before inspecting any video frames.
 
+**YouTube recording link:** If the user provides the YouTube URL of the match's live stream or uploaded recording, add it to the work manifest (`recordings/work/<id>/export/manifest.json`) as a top-level `youtube_url` string before Stage 4. It is public game metadata: it must be a public `https://` YouTube video URL (`youtube.com/watch`, `youtu.be`, `/shorts/`, `/live/`), it is validated by `export_helper.py validate` / `analyze_recordings.py --check`, and it flows into `recordings/matches/<season>/<id>/manifest.json` on install. Never invent or guess a URL; omit the field when none is provided.
+
 ## Stage 1 — Coarse timeline via CPU first
 
 Use local scripts under `.agents/skills/volleyball-match-analysis/scripts/` before loading dense imagery:

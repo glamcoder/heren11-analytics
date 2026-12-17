@@ -63,6 +63,61 @@ class ReportBlocksUnitTests(unittest.TestCase):
         self.assertNotIn("<script", out)
 
 
+    def test_youtube_video_id_parsing(self):
+        from report_blocks import youtube_video_id
+        self.assertEqual(youtube_video_id("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "dQw4w9WgXcQ")
+        self.assertEqual(youtube_video_id("https://youtube.com/watch?v=dQw4w9WgXcQ&t=90s"), "dQw4w9WgXcQ")
+        self.assertEqual(youtube_video_id("https://youtu.be/dQw4w9WgXcQ"), "dQw4w9WgXcQ")
+        self.assertEqual(youtube_video_id("https://www.youtube.com/live/dQw4w9WgXcQ?feature=share"), "dQw4w9WgXcQ")
+        self.assertEqual(youtube_video_id("https://www.youtube.com/shorts/dQw4w9WgXcQ"), "dQw4w9WgXcQ")
+        self.assertIsNone(youtube_video_id("http://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+        self.assertIsNone(youtube_video_id("https://vimeo.com/123456789"))
+        self.assertIsNone(youtube_video_id("https://www.youtube.com/watch?v=tooshort"))
+        self.assertIsNone(youtube_video_id("javascript:alert(1)"))
+        self.assertIsNone(youtube_video_id(None))
+
+    def test_video_embed_block_validates_and_renders_youtube_nocookie_iframe(self):
+        block = {
+            "type": "video_embed",
+            "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "title": {"en": "Full match recording", "ru": "Полная запись матча"},
+        }
+        validate_blocks([block], allowed_widgets=set())
+        out = render_blocks([block], lambda b: "")
+        self.assertIn('class="video-embed"', out)
+        self.assertIn('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0"', out)
+        self.assertIn('href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"', out)
+        self.assertIn("Watch on YouTube", out)
+        self.assertIn("Смотреть на YouTube", out)
+        self.assertIn('loading="lazy"', out)
+        self.assertIn("allowfullscreen", out)
+        self.assertNotIn("<script", out)
+        self.assertNotIn("<style", out)
+
+        # Defaults: no title needed; bilingual fallback labels render.
+        out_default = render_blocks([{"type": "video_embed", "url": "https://youtu.be/dQw4w9WgXcQ"}], lambda b: "")
+        self.assertIn("Видео матча", out_default)
+
+    def test_video_embed_rejects_non_youtube_and_unsafe_urls(self):
+        for bad in ("http://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://example.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/watch?v=short"):
+            with self.assertRaisesRegex(EditorialError, "expected a public https YouTube"):
+                validate_blocks([{"type": "video_embed", "url": bad}], allowed_widgets=set())
+        with self.assertRaisesRegex(EditorialError, "expected bilingual"):
+            validate_blocks(
+                [{"type": "video_embed", "url": "https://youtu.be/dQw4w9WgXcQ", "title": "Plain string"}],
+                allowed_widgets=set(),
+            )
+
+    def test_weekly_pages_reject_video_embed(self):
+        from report_blocks import _WEEKLY_BLOCK_TYPES
+        with self.assertRaisesRegex(EditorialError, "unsupported block type 'video_embed'"):
+            validate_blocks(
+                [{"type": "video_embed", "url": "https://youtu.be/dQw4w9WgXcQ"}],
+                allowed_widgets=set(),
+                allowed_types=_WEEKLY_BLOCK_TYPES,
+            )
+
+
 class WeeklyRendererIntegrationTests(unittest.TestCase):
     def test_renders_w51_fixture_from_pinned_metrics_and_bundle(self):
         editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))

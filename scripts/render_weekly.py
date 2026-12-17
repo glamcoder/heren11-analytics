@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from report_blocks import (
+    _WEEKLY_BLOCK_TYPES,
     EditorialError,
     bi_html,
     bi_plain_label,
@@ -167,7 +168,7 @@ def validate_weekly_editorial(editorial, metrics=None):
             if item.get("note_tone", "neutral") not in NOTE_TONES:
                 raise EditorialError(f"{kpath}.note_tone: invalid value {item['note_tone']!r}")
 
-    validate_blocks(editorial["overview_blocks"], allowed_widgets=WEEKLY_WIDGETS, path="overview_blocks")
+    validate_blocks(editorial["overview_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="overview_blocks")
 
     league = editorial["league"]
     if not isinstance(league, dict):
@@ -186,7 +187,7 @@ def validate_weekly_editorial(editorial, metrics=None):
     if "schedule_note" in league:
         validate_bi_text(league["schedule_note"], "league.schedule_note", require_bilingual=True)
     if "extra_blocks" in league:
-        validate_blocks(league["extra_blocks"], allowed_widgets=WEEKLY_WIDGETS, path="league.extra_blocks")
+        validate_blocks(league["extra_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="league.extra_blocks")
 
     nm = editorial["next_match"]
     if not isinstance(nm, dict):
@@ -199,10 +200,10 @@ def validate_weekly_editorial(editorial, metrics=None):
         validate_bi_text(nm["title"], "next_match.title", require_bilingual=True)
     if "subtitle" in nm:
         validate_bi_text(nm["subtitle"], "next_match.subtitle", require_bilingual=True)
-    validate_blocks(nm["blocks"], allowed_widgets=WEEKLY_WIDGETS, path="next_match.blocks")
+    validate_blocks(nm["blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="next_match.blocks")
 
-    validate_blocks(editorial["team_performance_blocks"], allowed_widgets=WEEKLY_WIDGETS, path="team_performance_blocks")
-    validate_blocks(editorial["opponents_blocks"], allowed_widgets=WEEKLY_WIDGETS, path="opponents_blocks")
+    validate_blocks(editorial["team_performance_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="team_performance_blocks")
+    validate_blocks(editorial["opponents_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="opponents_blocks")
 
     if "edition_notes" in editorial:
         notes = editorial["edition_notes"]
