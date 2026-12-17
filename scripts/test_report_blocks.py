@@ -310,6 +310,36 @@ class ReviewFixRegressionTests(unittest.TestCase):
         self.assertNotIn("serve / serve_error", out)
         self.assertIn("score log", out)
 
+    def test_set_flow_scrubbers_render_note_only_sets(self):
+        from render_match import _widget_set_flow_scrubbers
+        # Set 1 has a trace; set 2 has neither rallies nor a scorecard, but the
+        # author supplied a bilingual set note explaining the board conflict.
+        tl = [{"rally": 1, "before": [0, 0], "after": [1, 0]}, {"rally": 2, "before": [1, 0], "after": [1, 1]}]
+        ctx = {
+            "metrics": {
+                "opponent": "Test HS 2",
+                "analytical_eligibility": {"technical_observations": True},
+                "sets": [
+                    {"set": 1, "score_timeline": tl},
+                    {"set": 2, "score_timeline": []},
+                ],
+            },
+            "insights": {
+                "sets": [
+                    {"set": 1, "expected": 2, "logged": 2, "gaps": []},
+                    {"set": 2, "expected": 43, "logged": 0, "gaps": [], "official_score": [18, 25]},
+                ],
+            },
+        }
+        note = {"en": "Board totals unresolved; official score retained.", "ru": "Итоги табло не сверены; сохранён официальный счёт."}
+        out = _widget_set_flow_scrubbers(ctx, {"set_notes": {"2": note}}, None)
+        self.assertIn("Board totals unresolved", out)
+        self.assertIn("Итоги табло не сверены", out)
+        self.assertIn('id="set2"', out)
+        self.assertIn("No retained rally trace", out)
+        # Set 1 keeps its full trace with the scrubber anchor.
+        self.assertIn('id="set1"', out)
+
     def test_weekly_scorecard_fallback_refuses_unpinned_newer_bundle(self):
         editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
         metrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))

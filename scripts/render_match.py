@@ -1069,6 +1069,26 @@ def _widget_set_flow_scrubbers(ctx, params, caption):
         if isinstance(s_ins.get("scorecard"), dict):
             parts.append(_render_scorecard_detail(snum, s_ins, opp, set_note=snote))
         if not parts:
+            if not snote:
+                continue
+            # No retained rally trace and no scorecard for this set: still
+            # render the authored set note (conflict explanations, coverage
+            # limits) and keep the #set<snum> overview destination alive.
+            obs = s_ins.get("observed_score") or s_ins.get("official_score") or [0, 0]
+            meta_txt = f"{obs[0]}–{obs[1]} · {s_ins.get('logged', 0)}/{s_ins.get('expected', 0)}"
+            title_bi = {
+                "en": f"Set {snum} · {obs[0]}–{obs[1]} · No retained rally trace",
+                "ru": f"Сет {snum} · {obs[0]}–{obs[1]} · Нет сохранённых розыгрышей",
+            }
+            body = f"<p>{bi_html(snote)}</p>"
+            if as_drawers:
+                blocks.append(
+                    f'<details id="set{snum}"><summary><span>{bi_html(title_bi)}</span>'
+                    f'<span class="summary-meta">{meta_txt}</span></summary>'
+                    f'<div class="drawer-body">{body}</div></details>'
+                )
+            else:
+                blocks.append(f'<div id="set{snum}">{body}</div>')
             continue
         content = "".join(parts)
         if as_drawers:
