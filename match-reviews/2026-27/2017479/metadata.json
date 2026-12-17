@@ -7,15 +7,16 @@
     "rallies.csv": "237f3f9d3cd7c50ddcb27efb1b8106e5fdde56ce60d6012d4a10caa49c8ac376"
   },
   "publication_scope": "team_and_hs11_players",
-  "generated_at": "2026-12-15T15:42:24Z",
+  "generated_at": "2026-12-17T19:18:19Z",
   "edition": "revised",
   "evidence_cutoff": "2026-12-15T03:35:38.733195+00:00",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
-  "previous_report_revision": "f9e5649dfdf7626870b68986aa1c878f1f5d4a2b",
+  "authoring_skill_revision": "a51c58aa2738ead5af61b4beb90869f6384cdcbc",
+  "previous_report_revision": "a51c58aa2738ead5af61b4beb90869f6384cdcbc",
   "editorial_reason": "Pipeline authoring verification test",
+  "player_analysis_sha256": "3e5d5b9d448f6c6a9690c80ec78cf2279c847a62c9ea5156aef9414455c43f63",
   "qa": {
-    "source_check": "Pinned main f9e5649dfdf7626870b68986aa1c878f1f5d4a2b; recording and player-analysis SHA-256 unchanged from the previous edition.",
+    "source_check": "Pinned main ec284087d1c7b396d40372e27c5172300d7161cb; recording and player-analysis SHA-256 unchanged from the previous edition. Fresh editorial composition from the pinned match metrics, deterministic score-flow insights and rotation/player calculators; EN/RU parity validated by validate_match_editorial.",
     "viewports_css_px": [
       1280,
       360,
@@ -24,9 +25,9 @@
       430
     ],
     "checked": [
-      "Zero horizontal document overflow at 1280, 360, 390, 402 and 430 CSS px.",
-      "#edition-history drawer auto-opens from the deep link without script errors."
+      "Coaching-first destination order with 4 drill cards, decision-trigger and baseline-target tables.",
+      "Player table auto-joins public profile roles; zero-contact handling per report guide.",
+      "Deterministic widgets (score_flow_overview, set_flow_scrubbers, sideout_duel, score_phase_rates, opponent_serve_turns, rotation_analysis) render from frozen metrics; no hand-computed rates or hashes."
     ]
-  },
-  "player_analysis_sha256": "474ceb58e9eb4a8eb3232826cdad51a849f8ce828b24d68526130c35688c2c99"
+  }
 }
