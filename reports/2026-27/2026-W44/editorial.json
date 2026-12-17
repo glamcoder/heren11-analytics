@@ -1,0 +1,568 @@
+{
+  "schema_version": 1,
+  "kind": "weekly",
+  "hero": {
+    "title": {
+      "en": "Week 44 · Derby sweep lifts HS11 to second",
+      "ru": "Неделя 44 · Победа в дерби поднимает HS11 на 2-е место"
+    },
+    "lede": {
+      "en": "HS11 swept Spaarnestad HS 8 4–0 (100–67, +33) on 23 Oct and banked 5 points, jumping five places to 2nd on the provisional table. On Friday 30 Oct HS11 hosts vc De Where HS 3 — a direct clash between three teams level on 9 points.",
+      "ru": "23 октября HS11 разгромил Spaarnestad HS 8 — 4–0 (100–67, +33) и забрал 5 очков, поднявшись сразу на пять строк предварительной таблицы. В пятницу 30 октября HS11 принимает vc De Where HS 3 — прямой матч трёх команд с 9 очками."
+    },
+    "kpis": [
+      { "metric": "position" },
+      { "metric": "points" },
+      { "metric": "rally_margin" },
+      { "metric": "next_match", "tone": "primary" }
+    ]
+  },
+  "overview_blocks": [
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "title": { "en": "Past Week Recap", "ru": "Итоги прошлой недели" },
+          "pill": {
+            "text": { "en": "23 Oct · 4–0", "ru": "23 окт. · 4–0" },
+            "tone": "good"
+          },
+          "body": {
+            "en": "The 4–0 derby win (25–22, 25–14, 25–21, 25–10) earned the maximum 5 points and lifted HS11 from 7th to 2nd. The +33 rally margin (100–67) outweighs the entire +26 season balance: without the derby HS11 sits at −7 (187–194). Two sets stayed competitive (25–22, 25–21), so the sweep is earned, not automatic — closing tight sets cleanly is the habit to keep on Friday.",
+            "ru": "Победа в дерби 4–0 (25–22, 25–14, 25–21, 25–10) принесла максимум 5 очков и подняла HS11 с 7-го на 2-е место. Разница мячей +33 (100–67) перевешивает весь сезонный баланс +26: без дерби у HS11 −7 (187–194). Два сета держались конкурентными (25–22, 25–21), то есть победа заслужена, а не дана автоматически — привычку закрывать равные сеты нужно сохранить и в пятницу."
+          }
+        },
+        {
+          "title": { "en": "Friday Night Focus (vs De Where HS 3)", "ru": "Фокус на пятницу (против De Where HS 3)" },
+          "pill": {
+            "text": { "en": "Fri 30 Oct · 19:15 · Home", "ru": "Пт 30 окт. · 19:15 · Дома" },
+            "tone": "primary"
+          },
+          "body": {
+            "en": "Three habits to carry from rally 1:",
+            "ru": "Три привычки с первого розыгрыша:"
+          },
+          "bullets": [
+            {
+              "en": "**Take Set 1:** HS11 wins 2/3 opening sets, De Where HS 3 only 1/3 — early pressure is the cheapest edge available.",
+              "ru": "**Забрать 1-й сет:** HS11 берёт 2/3 первых партий, De Where HS 3 — лишь 1/3; давление в старте — самый дешёвый козырь."
+            },
+            {
+              "en": "**Attack their Set 3 dip:** De Where HS 3 wins 1/3 third sets vs HS11's 2/3 — keep tempo through the middle of the match.",
+              "ru": "**Дожать 3-й сет:** De Where HS 3 берёт 1/3 третьих партий против 2/3 у HS11 — держать темп в середине матча."
+            },
+            {
+              "en": "**Break runs at 2–3 points:** reset reception seams after 2 conceded; timeout or legal break at 3 — never allow a 4+ run.",
+              "ru": "**Гасить серии на 2–3 очках:** перестраивать приём после 2 проигранных мячей подряд, тайм-аут/пауза на 3-м — не отдавать серии 4+."
+            }
+          ],
+          "link": {
+            "label": { "en": "Jump to De Where HS 3 playbook ↓", "ru": "К разбору De Where HS 3 ↓" },
+            "href": "#next-match"
+          }
+        }
+      ]
+    }
+  ],
+  "league": {
+    "commentary": {
+      "en": "**Three-way tie on 9 points:** HS11 (2nd, set Δ +3, rallies +26) sits above MOVE HS 3 (3rd, +23) and vc De Where HS 3 (4th, +10) purely on tiebreakers, with VVM'63 HS 1 — 3.50 PPM from only 2 matches — right behind on games in hand. Zaanstad HS 6 leads with a perfect 15/3 (12–0 sets, +110); the bottom three (vc De Where HS 4, Spaarnestad HS 8, vv Jonas HS 4) hold 11 points combined. Provisional reconstructed order: ties are provisional and early-season samples are small.",
+      "ru": "**Тройка с 9 очками:** HS11 (2-й, Δ сетов +3, мячи +26) стоит выше MOVE HS 3 (3-й, +23) и vc De Where HS 3 (4-й, +10) только за счёт дополнительных показателей, а VVM'63 HS 1 — 3,50 О/И всего в 2 матчах — дышит в спину за счёт игр в запасе. Zaanstad HS 6 возглавляет таблицу с идеальными 15 очками в 3 играх (сеты 12–0, +110); у трёх последних команд (vc De Where HS 4, Spaarnestad HS 8, vv Jonas HS 4) в сумме 11 очков. Порядок предварительный: равные показатели не разрешены окончательно, выборка начала сезона мала."
+    },
+    "fixture_notes": {
+      "2017672": {
+        "en": "Concurrent Monday fixture · VVM (3.50 PPM from 2 MP) can stretch its games-in-hand advantage over the 9-point trio",
+        "ru": "Параллельный матч в понедельник · VVM (3,50 О/И в 2 играх) может увеличить запас игр против тройки с 9 очками"
+      },
+      "2017464": {
+        "en": "HS11's match · direct 9-point clash; the winner holds 2nd place on provisional tiebreakers",
+        "ru": "Матч HS11 · прямая борьба команд с 9 очками; победитель удержит 2-е место по дополнительным показателям"
+      },
+      "2017504": {
+        "en": "Leader Zaanstad (15/3, +110) away at MOVE — the result reshuffles the chasing pack behind the 9-point trio",
+        "ru": "Лидер Zaanstad (15 из 3, +110) в гостях у MOVE — результат перестроит погоню позади тройки с 9 очками"
+      },
+      "2017544": {
+        "en": "Bottom-half fixture · HS8 (0–4) chases its first points at Croonenburg",
+        "ru": "Матч нижней части таблицы · HS8 (0–4) ищет первые очки в игре с Croonenburg"
+      },
+      "2017624": {
+        "en": "Setfighters (2.50 PPM) vs Jonas (1.50 PPM) · both within reach of the 9-point trio",
+        "ru": "Setfighters (2,50 О/И) против Jonas (1,50 О/И) · обе команды в пределах досягаемости тройки с 9 очками"
+      }
+    },
+    "schedule_note": {
+      "en": "Fixture dates are retrospective proxies from eventual recorded match dates; the original published schedule and venues are unverified for this historical week.",
+      "ru": "Даты матчей — ретроспективные ориентиры по фактическим датам сыгранных встреч; исходное расписание и залы для этой исторической недели не подтверждены."
+    }
+  },
+  "next_match": {
+    "title": {
+      "en": "Next Match Briefing · vc De Where HS 3 (Home)",
+      "ru": "Подготовка к матчу · vc De Where HS 3 (дома)"
+    },
+    "blocks": [
+      {
+        "type": "callout",
+        "tone": "muted",
+        "title": {
+          "en": "Competitive rhythm & evidence scope",
+          "ru": "Игровой ритм и рамки данных"
+        },
+        "body": {
+          "en": "No prior 2026–27 meeting exists (head-to-head 0–0 at the 26 Oct cutoff) and no verified video of De Where HS 3 is available, so the tactical notes below are hypotheses to test in Rotation 1. The fixture date/time is a retrospective proxy. Rhythm edge: HS11 played 7 days before Friday (23 Oct), while De Where HS 3 is on a 14-day layoff (last match 16 Oct, 2–3 at MOVE).",
+          "ru": "Очных встреч сезона 2026–27 не было (очные 0–0 на срез 26 окт.), видеозаписей De Where HS 3 нет, поэтому тактические пункты ниже — гипотезы для проверки в первом круге расстановок. Дата и время матча — ретроспективный ориентир. Ритм: HS11 играл за 7 дней до пятницы (23 окт.), тогда как De Where HS 3 не играет уже 14 дней (последний матч 16 окт., 2–3 с MOVE)."
+        }
+      },
+      {
+        "type": "widget",
+        "widget": "set_win_curve",
+        "params": { "opponent": "vc De Where HS 3" },
+        "caption": {
+          "en": "Match-arc plan: HS11 takes 2/3 of Set 1 vs 1/3 — start fast; De Where HS 3 has won every Set 4 it played (3/3), so build the cushion before the fourth; in deciding sets HS11 is 1/1 and De Where HS 3 1/2.",
+          "ru": "План по сетам: HS11 берёт 2/3 первых партий против 1/3 — стартовать агрессивно; De Where HS 3 выиграл все сыгранные четвёртые сеты (3/3), поэтому запас нужно создавать до 4-го; в решающих партиях HS11 1/1, соперник 1/2."
+        }
+      },
+      {
+        "type": "card_grid",
+        "columns": 2,
+        "cards": [
+          {
+            "accent": "warn",
+            "tag": { "en": "Why difficult", "ru": "Почему трудно" },
+            "title": { "en": "Match-tough: both MOVE duels went the distance", "ru": "Матчевый характер: оба матча с MOVE дошли до 5-го сета" },
+            "body": {
+              "en": "De Where HS 3 is 2–1 with 9 points and a +10 rally margin (307–297), level with HS11 on PPM (3.00). Both meetings with MOVE HS 3 went to five sets — 3–2 at home (8 Oct) and 2–3 away (16 Oct) — and the team has won every Set 4 it played (3/3, including 25–19 in both MOVE matches). Closing phases will not be given away.",
+              "ru": "De Where HS 3 идёт 2–1 с 9 очками и разницей мячей +10 (307–297), по О/И равен HS11 (3,00). Оба матча с MOVE HS 3 дошли до пятого сета — 3–2 дома (8 окт.) и 2–3 в гостях (16 окт.), а все сыгранные четвёртые сеты выиграны (3/3, включая 25–19 в обоих матчах с MOVE). Концовки отдавать не будут."
+            }
+          },
+          {
+            "accent": "good",
+            "tag": { "en": "Why winnable", "ru": "Почему можно выиграть" },
+            "title": { "en": "Slow starts (1/3 in Sets 1 & 3) and a 14-day layoff", "ru": "Медленные старты (1/3 в 1-м и 3-м сетах) и пауза 14 дней" },
+            "body": {
+              "en": "De Where HS 3 lost its last match (2–3 at MOVE, 16 Oct, 13–15 in the fifth) and drops opening sets (1/3) and third sets (1/3). HS11 brings the better season margin (+26 vs +10), a 2-match win streak and a 1/1 record in deciding sets (15–11 at De Where HS 4). Pair the layoff with an early HS11 lead and the tiebreak math (set Δ +3 vs +2) stays with the home side.",
+              "ru": "De Where HS 3 проиграл последний матч (2–3 с MOVE, 16 окт., 13–15 в пятой партии), отдаёт первые сеты (1/3) и третьи (1/3). У HS11 лучше сезонный баланс (+26 против +10), серия из двух побед и 1/1 в решающих сетах (15–11 с De Where HS 4). Пауза соперника плюс ранняя преимущество HS11 оставляют дополнительные показатели (Δ сетов +3 против +2) на стороне хозяев."
+            }
+          }
+        ]
+      },
+      {
+        "type": "courtside_card",
+        "items": [
+          {
+            "en": "**First 10 rallies ≥5–5:** De Where HS 3 gives up opening sets (1/3) — make the early phase count.",
+            "ru": "**Первые 10 мячей ≥5–5:** De Where HS 3 отдаёт первые сеты (1/3) — забрать старт."
+          },
+          {
+            "en": "**Before every whistle:** call seam owner + backup second-ball caller, especially in R3/R4.",
+            "ru": "**До каждого свистка:** назвать принимающего на стыке и страхующего связующего, особенно в R3/R4."
+          },
+          {
+            "en": "**Set 4 wall:** De Where HS 3 is 3/3 in fourth sets — enter Set 4 with a lead, or reset point-by-point instead of protecting the score.",
+            "ru": "**Стена 4-го сета:** De Where HS 3 берёт 3/3 четвёртых партий — входить в 4-й с запасом или играть каждый мяч заново, не защищая счёт."
+          },
+          {
+            "en": "**Run breaker:** reset seams after 2 conceded points; timeout/legal break at 3 (never allow 4+).",
+            "ru": "**Стоп сериям:** перестройка приёма после 2 проигранных мячей; тайм-аут/пауза на 3-м (не пускать 4+)."
+          },
+          {
+            "en": "**Deciding-set habit:** HS11 is 1/1 in Set 5 (15–11 at De Where HS 4) — play the next point, not the score.",
+            "ru": "**Привычка 5-го сета:** HS11 1/1 в пятых партиях (15–11 с De Where HS 4) — играть следующий мяч, а не счёт."
+          }
+        ]
+      },
+      {
+        "type": "drawer",
+        "summary": {
+          "en": "Team comparison, set conversion & competition-point scenarios (9 vs 9)",
+          "ru": "Сравнение команд, конверсия сетов и сценарии турнирных очков (9 против 9)"
+        },
+        "meta": { "en": "3 tables", "ru": "3 таблицы" },
+        "blocks": [
+          {
+            "type": "widget",
+            "widget": "team_comparison",
+            "params": { "opponent": "vc De Where HS 3" },
+            "caption": {
+              "en": "Official Nevobo figures · form newest first. Days since last match measured to Fri 30 Oct 2026.",
+              "ru": "Официальные данные Nevobo · форма от свежих игр к старым. Пауза рассчитана к пятнице 30 окт. 2026."
+            }
+          },
+          {
+            "type": "widget",
+            "widget": "set_conversion_table",
+            "params": { "opponent": "vc De Where HS 3" }
+          },
+          {
+            "type": "widget",
+            "widget": "point_scenarios",
+            "params": { "opponent": "vc De Where HS 3" },
+            "caption": {
+              "en": "Starting 9 vs 9; points system 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2. A 3–2 win ties both teams at 12 points — only 3–1 or better opens a real gap in the provisional table.",
+              "ru": "Старт 9 против 9; очки: 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2. Победа 3–2 сравняет команды по 12 очков — реальный отрыв в предварительной таблице даёт только 3–1 или лучше."
+            }
+          }
+        ]
+      },
+      {
+        "type": "drawer",
+        "summary": {
+          "en": "Six-phase tactical matrix (R1–R6), captain triggers & Friday targets",
+          "ru": "Тактика по шести фазам (R1–R6), решения капитана и ориентиры на пятницу"
+        },
+        "meta": { "en": "3 tables", "ru": "3 таблицы" },
+        "blocks": [
+          {
+            "type": "table",
+            "caption": {
+              "en": "Opponent-specific items are hypotheses to test during Rotation 1; no De Where HS 3 recording exists in the repository.",
+              "ru": "Пункты по сопернику — гипотезы для проверки в первом круге расстановок; видеозаписей De Where HS 3 в репозитории нет."
+            },
+            "fit": true,
+            "columns": [
+              { "en": "Phase", "ru": "Элемент" },
+              { "en": "Plan & fallback", "ru": "План и запасной вариант" }
+            ],
+            "rows": [
+              [
+                { "en": "Serve", "ru": "Подача" },
+                { "en": "Open with controlled depth and seams rather than max risk; identify repeatable reception patterns. Switch target after 2 clean passes in a row.", "ru": "Начать с контролируемой глубины и стыков вместо максимального риска; считать повторяющиеся схемы приёма. Менять цель после 2 чистых приёмов подряд." }
+              ],
+              [
+                { "en": "Receive", "ru": "Приём" },
+                { "en": "Start in confirmed R1 (serve) / R6 (receive) alignments; pre-call seam owner and backup second ball before every whistle.", "ru": "Начать в подтверждённых R1 (подача) / R6 (приём); заранее звать принимающего на стыке и страхующего связующего до каждого свистка." }
+              ],
+              [
+                { "en": "Attack", "ru": "Атака" },
+                { "en": "Keep normal tempo on a positive pass; on off-net balls call a high pin set with full approach and coverage behind the hit.", "ru": "На хорошем приёме — обычный темп; на выбитом мяче — высокая передача на край под полный разбег со страховкой за атакой." }
+              ],
+              [
+                { "en": "Block / defence", "ru": "Блок / защита" },
+                { "en": "Scout setter release and main hitter routes in Rotation 1; call line/diagonal early and keep the first defensive touch controlled.", "ru": "В первом круге считать направление связующего и основных нападающих; заранее называть линию/диагональ и держать первую защиту подконтрольно." }
+              ],
+              [
+                { "en": "Transition", "ru": "Доигровка" },
+                { "en": "Protect the second touch after a dig so every transition creates a swing; avoid risky off-system hits in long rallies.", "ru": "Обеспечить надёжный второй мяч после защиты, чтобы каждая доигровка заканчивалась атакой; в долгих розыгрышах не рисковать вне системы." }
+              ],
+              [
+                { "en": "Mindset / late sets", "ru": "Настрой / концовки" },
+                { "en": "Track the first-10 checkpoint (≥5–5) every set; at 15 points behind by 3+, agree on one controlled adjustment; at 20+, prioritise first-contact stability.", "ru": "Контролировать отметку первых 10 мячей (≥5–5) в каждом сете; при 15 очках и отставании в 3+ договориться об одной контролируемой корректировке; от 20 — приоритет стабильности первого касания." }
+              ]
+            ]
+          },
+          {
+            "type": "table",
+            "fit": true,
+            "columns": [
+              { "en": "Situation", "ru": "Ситуация" },
+              { "en": "Trigger", "ru": "Сигнал" },
+              { "en": "Response", "ru": "Действие" }
+            ],
+            "rows": [
+              [
+                { "en": "Slow start", "ru": "Слабый старт" },
+                "0–3 / 2–5",
+                { "en": "Call seam & backup explicitly; force a high attackable set for two rallies.", "ru": "Назвать стык и страховку явно; два розыгрыша играть высокий пас под атаку." }
+              ],
+              [
+                { "en": "Lost serve", "ru": "Потеря подачи" },
+                { "en": "First receive rally", "ru": "Первый приём после потери" },
+                { "en": "Pre-call receiver & second-ball owner before the whistle.", "ru": "Назвать принимающего и владельца 2-го мяча до свистка." }
+              ],
+              [
+                { "en": "Opponent run", "ru": "Серия соперника" },
+                { "en": "2 conceded (3 → timeout)", "ru": "2 очка подряд (3 → пауза)" },
+                { "en": "Reset seams at 2; timeout / legal break at 3 to prevent a 4+ run.", "ru": "Сдвиг приёма на 2; тайм-аут/пауза на 3, не пускать серию 4+." }
+              ],
+              [
+                { "en": "Serve plan fails", "ru": "Подача не давит" },
+                { "en": "2 clean passes", "ru": "2 чистых приёма" },
+                { "en": "Switch depth or seam while keeping the serve-in-play floor.", "ru": "Сменить глубину или стык, сохраняя подачу в игре." }
+              ],
+              [
+                { "en": "Close / lead", "ru": "Концовка / отрыв" },
+                { "en": "≥20 or Set 5 10+", "ru": "От 20 или 10+ в 5-м" },
+                { "en": "Stable second ball and coverage; no risky experiments.", "ru": "Стабильный второй мяч и страховка; без рискованных экспериментов." }
+              ]
+            ]
+          },
+          {
+            "type": "table",
+            "caption": {
+              "en": "Illustrative targets based on official 3-match figures, not forecasts; no recording-backed rates exist at this cutoff.",
+              "ru": "Ориентиры на основе официальных цифр 3 матчей, а не прогнозы; подтверждённых видео-показателей на этот срез нет."
+            },
+            "fit": true,
+            "columns": [
+              { "en": "Metric", "ru": "Показатель" },
+              { "en": "Season baseline", "ru": "Сезонная база" },
+              { "en": "Friday target", "ru": "Ориентир на пятницу" }
+            ],
+            "rows": [
+              [
+                { "en": "Set 1 win", "ru": "Победа в 1-м сете" },
+                "2/3 · 66.7%",
+                { "en": "Take Set 1", "ru": "Забрать 1-й сет" }
+              ],
+              [
+                { "en": "Set 2 win", "ru": "Победа во 2-м сете" },
+                "1/3 · 33.3%",
+                { "en": "Win at least one of Sets 2–3", "ru": "Взять минимум один из сетов 2–3" }
+              ],
+              [
+                { "en": "Worst set loss", "ru": "Худший проигранный сет" },
+                { "en": "16–25 (9-point margin)", "ru": "16–25 (разрыв 9 мячей)" },
+                { "en": "No set lost by more than 6", "ru": "Не отдавать сет крупнее 6 мячей" }
+              ],
+              [
+                { "en": "Rally share per match", "ru": "Доля мячей за матч" },
+                "52.4% (287–261)",
+                { "en": "≥50% in every set", "ru": "≥50% в каждом сете" }
+              ],
+              [
+                { "en": "Deciding sets", "ru": "Решающие сеты" },
+                "1/1 (15–11)",
+                { "en": "Stay composed point-by-point", "ru": "Держать игру мяч за мячом" }
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "team_performance_blocks": [
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "tag": { "en": "Season profile · Nevobo", "ru": "Сезонный профиль · Nevobo" },
+          "title": { "en": "9 points from 3 matches with zero heavy set losses", "ru": "9 очков в 3 матчах без единого разгромного сета" },
+          "body": {
+            "en": "HS11 sits 2nd on the provisional table (9 pts, 2–1) with an 8–5 set record (61.5%) and a +26 rally margin (287–261, 52.4% share) — 3rd best in the league behind Zaanstad (+110) and level with VVM (+26). No set was lost by more than 9 points, and the only deciding set was won 15–11. Split: 1–1 at home (+20, 183–163) and 1–0 away (+6, 104–98).",
+            "ru": "HS11 идёт 2-м в предварительной таблице (9 очков, 2–1) с сетами 8–5 (61,5%) и разницей мячей +26 (287–261, доля 52,4%) — 3-й показатель лиги после Zaanstad (+110) и на уровне VVM (+26). Ни один проигранный сет не оказался крупнее 9 мячей, а единственная решающая партия выиграна 15–11. Сплит: дома 1–1 (+20, 183–163), в гостях 1–0 (+6, 104–98)."
+          }
+        },
+        {
+          "tag": { "en": "Set-by-set conversion · 3 matches", "ru": "Конверсия по сетам · 3 матча" },
+          "title": { "en": "Set 2 is the leak (1/3); the opener and deciders are banked", "ru": "Проблема — 2-й сет (1/3); старт и решающие партии взяты" },
+          "body": {
+            "en": "Set 1: 2/3 · Set 2: 1/3 · Set 3: 2/3 · Set 4: 2/3 · Set 5: 1/1. The single Set 2 loss (20–25 at De Where HS 4 on 9 Oct) came inside the only lost match; protecting the second set would have turned that 3–2 escape into a calmer 3–1 and is the cheapest visible gain for Friday.",
+            "ru": "Сет 1: 2/3 · Сет 2: 1/3 · Сет 3: 2/3 · Сет 4: 2/3 · Сет 5: 1/1. Единственная потеря 2-го сета (20–25 с De Where HS 4, 9 окт.) случилась в единственном проигранном матче; удержи HS11 второй сет, победа 3–2 превратилась бы в спокойные 3–1 — это самый очевидный резерв на пятницу."
+          }
+        }
+      ]
+    },
+    {
+      "type": "widget",
+      "widget": "rally_diff_chart"
+    },
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "title": "23 Oct · Spaarnestad HS 8 (4–0)",
+          "pill": { "text": { "en": "Home · Won", "ru": "Дома · Победа" }, "tone": "good" },
+          "body": {
+            "en": "25–22 · 25–14 · 25–21 · 25–10 · rallies 100–67 (+33). The season's biggest margin and the only match where HS11 closed every set; two tight sets (25–22, 25–21) still demanded full focus.",
+            "ru": "25–22 · 25–14 · 25–21 · 25–10 · мячи 100–67 (+33). Самая крупная победа сезона и единственный матч, где HS11 закрыл все сеты; два равных сета (25–22, 25–21) всё же потребовали полной концентрации."
+          }
+        },
+        {
+          "title": "9 Oct · vc De Where HS 4 (3–2)",
+          "pill": { "text": { "en": "Away · Won", "ru": "В гостях · Победа" }, "tone": "good" },
+          "body": {
+            "en": "25–15 · 20–25 · 19–25 · 25–22 · 15–11 · rallies 104–98 (+6). Recovered from 1–2 down to win the fourth 25–22 and the decider 15–11 — so far HS11's only deciding-set evidence.",
+            "ru": "25–15 · 20–25 · 19–25 · 25–22 · 15–11 · мячи 104–98 (+6). После 1–2 выиграли 4-й сет 25–22 и пятый 15–11 — пока единственное подтверждение характера в решающих партиях."
+          }
+        },
+        {
+          "title": "2 Oct · VVM'63 HS 1 (1–3)",
+          "pill": { "text": { "en": "Home · Lost", "ru": "Дома · Поражение" }, "tone": "warn" },
+          "body": {
+            "en": "16–25 · 23–25 · 25–21 · 19–25 · rallies 83–96 (−13). The only loss came against the league's most efficient early side (3.50 PPM from 2 MP); Set 3 (25–21) shows the side-out game works when serve pressure lands.",
+            "ru": "16–25 · 23–25 · 25–21 · 19–25 · мячи 83–96 (−13). Единственное поражение — от самой результативной на старте команды лиги (3,50 О/И в 2 играх); 3-й сет (25–21) показывает, что съём работает, когда давит подача."
+          }
+        },
+        {
+          "title": { "en": "Evidence scope for this week", "ru": "Рамки данных недели" },
+          "pill": { "text": { "en": "No verified video", "ru": "Нет видеозаписей" }, "tone": "warn" },
+          "body": {
+            "en": "None of HS11's three matches has a verified recording at this cutoff, so analysis stays at official Nevobo scoreboard level: set scores, rally totals and standings. Rate-gated KPIs, pooled phase tables and scorecard fallbacks are withheld until recording-backed evidence exists.",
+            "ru": "Ни один из трёх матчей HS11 не имеет подтверждённой видеозаписи на этот срез, поэтому анализ держится на уровне официального табло Nevobo: счёт по сетам, мячи и таблица. Показатели, требующие видеоданных, сводные фазы и табло-фолбэки не публикуются до появления записей."
+          }
+        }
+      ]
+    },
+    {
+      "type": "drawer",
+      "summary": {
+        "en": "Full match log with set scores (3 completed matches)",
+        "ru": "Полный журнал матчей со счётом по сетам (3 сыгранных матча)"
+      },
+      "meta": { "en": "1 table", "ru": "1 таблица" },
+      "blocks": [
+        {
+          "type": "table",
+          "caption": {
+            "en": "Official Nevobo results · rallies are official set-score totals · newest first.",
+            "ru": "Официальные результаты Nevobo · мячи — суммы официального счёта по сетам · от свежих к старым."
+          },
+          "fit": true,
+          "columns": [
+            { "en": "Date", "ru": "Дата" },
+            { "en": "Opponent", "ru": "Соперник" },
+            { "en": "Result", "ru": "Итог" },
+            { "en": "Rallies", "ru": "Мячи" },
+            { "en": "Set scores", "ru": "Счёт по сетам" }
+          ],
+          "rows": [
+            [
+              { "en": "23 Oct", "ru": "23 окт." },
+              { "en": "Spaarnestad HS 8 (H)", "ru": "Spaarnestad HS 8 (Д)" },
+              "4–0",
+              "100–67",
+              "25–22 · 25–14 · 25–21 · 25–10"
+            ],
+            [
+              { "en": "9 Oct", "ru": "9 окт." },
+              { "en": "vc De Where HS 4 (A)", "ru": "vc De Where HS 4 (Г)" },
+              "3–2",
+              "104–98",
+              "25–15 · 20–25 · 19–25 · 25–22 · 15–11"
+            ],
+            [
+              { "en": "2 Oct", "ru": "2 окт." },
+              { "en": "VVM'63 HS 1 (H)", "ru": "VVM'63 HS 1 (Д)" },
+              "1–3",
+              "83–96",
+              "16–25 · 23–25 · 25–21 · 19–25"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "opponents_blocks": [
+    {
+      "type": "widget",
+      "widget": "opponent_challenge_table",
+      "caption": {
+        "en": "Challenge is a 1–10 heuristic (40% PPM, 25% form, 20% rally, 15% H2H), not a win probability; early-season scores are unstable. Spaarnestad HS 8 drops −1.11 after the derby.",
+        "ru": "Сложность — эвристика 1–10 (40% О/И, 25% форма, 20% мячи, 15% очные), а не вероятность исхода; в начале сезона значения нестабильны. Spaarnestad HS 8 упал на −1,11 после дерби."
+      }
+    },
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "accent": "plan",
+          "tag": { "en": "Next Opponent · Fri 30 Oct", "ru": "Следующий соперник · Пт 30 окт." },
+          "title": "vc De Where HS 3",
+          "body": {
+            "en": "Challenge 6.13 (0.00); 9 pts / 3 MP (PPM 3.00); +10 rallies (307–297); form L W W (newest first). No prior H2H. Both MOVE meetings went to five sets; 3/3 in Set 4 but 1/3 in Sets 1 and 3; 14 days since the last match.",
+            "ru": "Сложность 6,13 (0,00); 9 очков / 3 игры (О/И 3,00); +10 мячей (307–297); форма П В В (от свежих). Очных встреч нет. Оба матча с MOVE дошли до пятого сета; 3/3 в 4-м сете, но 1/3 в 1-м и 3-м; пауза 14 дней."
+          }
+        },
+        {
+          "tag": { "en": "Direct Mid-Table Rival · 9 points", "ru": "Прямой конкурент · 9 очков" },
+          "title": "MOVE HS 3",
+          "body": {
+            "en": "Challenge 6.19 (0.00); 9 pts / 3 MP (PPM 3.00); +23 rallies (298–275); form W L W. Won 3–2 at home against De Where HS 3 (16 Oct) after losing 2–3 there (8 Oct); hosts unbeaten leader Zaanstad on 30 Oct.",
+            "ru": "Сложность 6,19 (0,00); 9 очков / 3 игры (О/И 3,00); +23 мяча (298–275); форма В П В. Выиграл дома 3–2 у De Where HS 3 (16 окт.) после поражения 2–3 там же (8 окт.); 30 окт. принимает непобеждённого лидера Zaanstad."
+          }
+        },
+        {
+          "tag": { "en": "Unbeaten Leader", "ru": "Непобеждённый лидер" },
+          "title": "Zaanstad HS 6",
+          "body": {
+            "en": "Challenge 9.03 (0.00); 15 pts / 3 MP (PPM 5.00, sets 12–0, +110). No league match lost a set; visits MOVE HS 3 on 30 Oct. HS11's first meeting with Zaanstad comes later in the season.",
+            "ru": "Сложность 9,03 (0,00); 15 очков / 3 игры (О/И 5,00, сеты 12–0, +110). Ни одного потерянного сета; 30 окт. играет в гостях с MOVE HS 3. Первая встреча Zaanstad с HS11 состоится позже в сезоне."
+          }
+        },
+        {
+          "tag": { "en": "Recent Opponent · 23 Oct", "ru": "Недавний соперник · 23 окт." },
+          "title": "Spaarnestad HS 8",
+          "body": {
+            "en": "Challenge 2.71 (−1.11 after the derby); newly formed young team, 4 pts / 4 MP (PPM 1.00, −99, 5 heavy set losses). HS11 swept them 4–0 (100–67); they visit Croonenburg HS 2 on 30 Oct chasing a first win.",
+            "ru": "Сложность 2,71 (−1,11 после дерби); молодая новая команда, 4 очка / 4 игры (О/И 1,00, −99, 5 разгромных сетов). HS11 выиграл 4–0 (100–67); 30 окт. они играют в гостях с Croonenburg HS 2 в поисках первой победы."
+          }
+        }
+      ]
+    },
+    {
+      "type": "drawer",
+      "summary": {
+        "en": "Remaining 4 league opponents (VVM'63, Setfighters, Croonenburg, De Where HS 4, Jonas)",
+        "ru": "Остальные команды лиги (VVM'63, Setfighters, Croonenburg, De Where HS 4, Jonas)"
+      },
+      "meta": { "en": "5 profiles", "ru": "5 команд" },
+      "blocks": [
+        {
+          "type": "card_grid",
+          "columns": 2,
+          "cards": [
+            {
+              "tag": { "en": "Played · beat HS11 3–1", "ru": "Сыграно · победа над HS11 3–1" },
+              "title": "VVM'63 HS 1",
+              "body": {
+                "en": "Challenge 7.19 (0.00); 7 pts / 2 MP (PPM 3.50, +26); beat HS11 3–1 on 2 Oct (96–83 rallies). Plays De Where HS 4 on 26 Oct; a win stretches its games-in-hand edge over the 9-point trio.",
+                "ru": "Сложность 7,19 (0,00); 7 очков / 2 игры (О/И 3,50, +26); победил HS11 3–1 (2 окт., мячи 96–83). 26 окт. играет с De Where HS 4; победа увеличит запас игр против тройки с 9 очками."
+              }
+            },
+            {
+              "tag": { "en": "Swept HS8 away", "ru": "Разгром HS8 в гостях" },
+              "title": "The Setfighters HS 1",
+              "body": {
+                "en": "Challenge 5.58 (0.00); 5 pts / 2 MP (PPM 2.50, +10). Won 4–0 at Spaarnestad HS 8 on 9 Oct (100–58); hosts vv Jonas HS 4 on 30 Oct.",
+                "ru": "Сложность 5,58 (0,00); 5 очков / 2 игры (О/И 2,50, +10). Выиграл 4–0 у Spaarnestad HS 8 (9 окт., 100–58); 30 окт. принимает vv Jonas HS 4."
+              }
+            },
+            {
+              "tag": { "en": "Slumping", "ru": "Спад формы" },
+              "title": "Croonenburg HS 2",
+              "body": {
+                "en": "Challenge 4.40 (0.00); 5 pts / 3 MP (PPM 1.67, −25); lost 0–4 to Zaanstad (9 Oct, 71–100) after opening with a win. Hosts Spaarnestad HS 8 on 30 Oct.",
+                "ru": "Сложность 4,40 (0,00); 5 очков / 3 игры (О/И 1,67, −25); после победы на старте проиграл 0–4 Zaanstad (9 окт., 71–100). 30 окт. принимает Spaarnestad HS 8."
+              }
+            },
+            {
+              "tag": { "en": "Taken to five by HS11", "ru": "Пятый сет с HS11" },
+              "title": "vc De Where HS 4",
+              "body": {
+                "en": "Challenge 3.79 (0.00); 4 pts / 3 MP (PPM 1.33, −43, 3 heavy set losses); lost 2–3 to HS11 on 9 Oct despite taking Sets 2–3. Plays at VVM'63 HS 1 on 26 Oct.",
+                "ru": "Сложность 3,79 (0,00); 4 очка / 3 игры (О/И 1,33, −43, 3 разгромных сета); проиграл HS11 2–3 (9 окт.), хотя взял сеты 2–3. 26 окт. играет в гостях у VVM'63 HS 1."
+              }
+            },
+            {
+              "tag": { "en": "Deciding-set winner", "ru": "Победитель решающих сетов" },
+              "title": "vv Jonas HS 4",
+              "body": {
+                "en": "Challenge 4.05 (0.00); 3 pts / 2 MP (PPM 1.50, −38); won 3–2 vs Spaarnestad HS 8 on 2 Oct (15–9 in the fifth). Plays at The Setfighters HS 1 on 30 Oct.",
+                "ru": "Сложность 4,05 (0,00); 3 очка / 2 игры (О/И 1,50, −38); победил Spaarnestad HS 8 3–2 (2 окт., 15–9 в пятой партии). 30 окт. играет в гостях у The Setfighters HS 1."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edition_notes": [
+    {
+      "en": "**Reconstructed historical edition:** provisional tie order; fixture dates are retrospective proxies from eventual recorded match dates (original schedule unverified); no future results or later opponent trends are used.",
+      "ru": "**Восстановленная историческая версия:** порядок при равенстве показателей предварительный; даты матчей — ретроспективные ориентиры по фактическим датам сыгранных встреч (исходное расписание не подтверждено); будущие результаты и более поздние тенденции соперников не используются."
+    },
+    {
+      "en": "**No recording pool at this cutoff:** none of HS11's matches has verified video in the archive for this week, so rate-gated KPIs, pooled score-phase tables and scorecard fallbacks are withheld; all figures come from the official Nevobo snapshot.",
+      "ru": "**Нет видеопула на этот срез:** у матчей HS11 этой недели нет подтверждённых видеозаписей в архиве, поэтому показатели, требующие видео, сводные фазы по счёту и табло-фолбэки не публикуются; все цифры взяты из официального среза Nevobo."
+    },
+    {
+      "en": "**Block renderer verification:** Generated deterministically from `editorial.json` + `metrics.json` via `scripts/render_weekly.py`.",
+      "ru": "**Проверка блочного генератора:** собрано детерминированно из `editorial.json` + `metrics.json` через `scripts/render_weekly.py`."
+    }
+  ]
+}

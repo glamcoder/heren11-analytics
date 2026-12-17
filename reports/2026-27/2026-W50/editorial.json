@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "kind": "weekly",
+  "hero": {
+    "title": {
+      "en": "Week 50 · Win the receiving rally",
+      "ru": "Неделя 50 · Выигрывать мяч на приёме"
+    },
+    "lede": {
+      "en": "HS11 slipped to 8th on 16 points (−9 rally margin, 630–639) after the 1–3 home loss to Croonenburg. Friday brings the rematch in Castricum against 4th-placed Croonenburg (21 pts): a 4–0 win draws HS11 level with two matches in hand. Target one from the 4 Dec evidence: lift the receiving rally from 49.0% (47/96) toward ≥55%.",
+      "ru": "После домашнего поражения 1–3 от Croonenburg HS11 опустился на 8-е место (16 очков, −9 по мячам, 630–639). В пятницу — реванш в Кастрикуме с 4-й командой таблицы Croonenburg (21 очко): победа 4–0 сравняет команды при двух играх в запасе. Задача №1 по данным матча 4 дек.: поднять съём с 49,0% (47/96) к ≥55%."
+    },
+    "kpis": [
+      { "metric": "position" },
+      { "metric": "points" },
+      { "metric": "rally_margin" },
+      { "metric": "next_match", "tone": "primary" }
+    ]
+  },
+  "overview_blocks": [
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "title": { "en": "Past Week Recap", "ru": "Итоги прошлой недели" },
+          "pill": {
+            "text": { "en": "4 Dec · 1–3", "ru": "4 дек. · 1–3" },
+            "tone": "warn"
+          },
+          "body": {
+            "en": "The 1–3 home loss to Croonenburg HS 2 (21–25, 19–25, 25–21, 9–25) cost HS11 a place: +1 point for the week but −1 to 8th, and the season rally balance dropped from +13 to −9 (74–96 on the night). Only two league matches were played in the window: VVM'63 HS 1 also won 3–1 at vv Jonas HS 4 and jumped two places to 6th. Friday's rematch in Castricum is a direct duel with 4th place — five points separate 4th from 8th.",
+            "ru": "Домашнее поражение 1–3 от Croonenburg HS 2 (21–25, 19–25, 25–21, 9–25) стоило HS11 строчки: +1 очко за неделю, но −1 место — 8-е, а сезонная разница мячей упала с +13 до −9 (74–96 в тот вечер). В игровом окне состоялись лишь два матча лиги: VVM'63 HS 1 выиграл 3–1 у vv Jonas HS 4 и поднялся сразу на две строчки на 6-е место. Реванш в пятницу в Кастрикуме — прямой бой за 4-е место: между 4-й и 8-й строчками всего пять очков."
+          },
+          "link": {
+            "label": { "en": "Open the 4 Dec match review →", "ru": "Открыть разбор матча 4 дек. →" },
+            "href": "../../../matches/2026-27/2017479/report.html"
+          }
+        },
+        {
+          "title": { "en": "Friday Focus (at Croonenburg)", "ru": "Фокус на пятницу (в гостях у Croonenburg)" },
+          "pill": {
+            "text": { "en": "De Bloemen, Castricum", "ru": "De Bloemen, Кастрикум" },
+            "tone": "primary"
+          },
+          "body": {
+            "en": "Three courtside habits carried over from the 4 Dec recording:",
+            "ru": "Три ключевых действия с первого свистка — по записи матча 4 дек.:"
+          },
+          "bullets": [
+            {
+              "en": "**Win the receiving rally, not only the first ball:** Croonenburg sided out 63.5% (47/74) on 4 Dec vs HS11's 49.0% (47/96) — target ≥55%.",
+              "ru": "**Выигрывать весь розыгрыш на приёме, а не только первый мяч:** 4 дек. Croonenburg снимал 63,5% (47/74) против 49,0% (47/96) у HS11 — ориентир ≥55%."
+            },
+            {
+              "en": "**Win the first ten rallies of every set:** two of four sets on 4 Dec started 3–7 and 1–9 after ten rallies — both were lost.",
+              "ru": "**Брать первые десять розыгрышей каждого сета:** 4 дек. два сета из четырёх начались со счёта 3–7 и 1–9 после десяти розыгрышей — оба проиграны."
+            },
+            {
+              "en": "**Stop runs at two:** Croonenburg produced six runs of 4+ points (incl. the 0–9 start of Set 4) against one for HS11 — name the change after two conceded, timeout at three.",
+              "ru": "**Гасить серии на двух:** у Croonenburg шесть серий из 4+ очков (включая старт 0–9 в 4-м сете) против одной у HS11 — смена после двух проигранных мячей, тайм-аут на третьем."
+            }
+          ],
+          "link": {
+            "label": { "en": "Jump to the Croonenburg playbook ↓", "ru": "К разбору Croonenburg ↓" },
+            "href": "#next-match"
+          }
+        }
+      ]
+    }
+  ],
+  "league": {
+    "commentary": {
+      "en": "**Compressed mid-table:** five points separate 4th (Croonenburg, 21 pts / 9 MP) from 8th (HS11, 16 pts / 7 MP), and HS11 has two matches in hand on Croonenburg and one on VVM'63 and De Where HS 3. Zaanstad HS 6 remain unbeaten (8–0, 37 pts), with The Setfighters HS 1 and vc De Where HS 4 both on 22. Bottom two vv Jonas (9) and HS8 (8) are adrift. Last week's only other result: VVM'63 won 3–1 at vv Jonas and climbed two places to 6th, past MOVE (19, −1 place) and De Where HS 3 (17, −1 to 7th).",
+      "ru": "**Плотная середина:** между 4-м местом (Croonenburg, 21 очко / 9 игр) и 8-м (HS11, 16 очков / 7 игр) всего пять очков, при этом у HS11 на две игры меньше, чем у Croonenburg, и на одну меньше, чем у VVM'63 и De Where HS 3. Zaanstad HS 6 по-прежнему без поражений (8–0, 37 очков), The Setfighters HS 1 и vc De Where HS 4 — по 22. Нижняя пара vv Jonas (9) и HS8 (8) отстала. Единственный другой результат недели: VVM'63 выиграл 3–1 у vv Jonas и поднялся на две строчки на 6-е место, обойдя MOVE (19, −1 место) и De Where HS 3 (17, −1 на 7-е)."
+    },
+    "fixture_notes": {
+      "2017539": {
+        "en": "Direct 5th/6th duel — both HS11 mid-table rivals · 't Bolwerck, Edam",
+        "ru": "Прямая дуэль за 5–6-е места — оба соперника HS11 в середине таблицы · 't Bolwerck, Эдам"
+      },
+      "2017282": {
+        "en": "Unbeaten leader (37 pts) visits newly formed young HS8 · Yvonne van Gennip Sporthal, Haarlem",
+        "ru": "Лидер без поражений (37 очков) в гостях у молодой HS8 · Yvonne van Gennip Sporthal, Харлем"
+      },
+      "2017564": {
+        "en": "HS11 match · direct duel for 4th–8th, worth up to 5 points each way · De Bloemen, Castricum",
+        "ru": "Матч HS11 · прямая дуэль за 4–8-е места, цена — до 5 очков в обе стороны · De Bloemen, Кастрикум"
+      },
+      "2017604": {
+        "en": "2nd vs 3rd, both on 22 points · Zaanlands West, Zaandam",
+        "ru": "2-я против 3-й, у обеих по 22 очка · Zaanlands West, Зандам"
+      }
+    },
+    "schedule_note": {
+      "en": "After Friday, HS11 hosts MOVE HS 3 on Friday 18 December (19:15, Yvonne van Gennip Sporthal, Haarlem) — the second of back-to-back mid-table fixtures.",
+      "ru": "После пятницы HS11 принимает MOVE HS 3 в пятницу 18 декабря (19:15, Yvonne van Gennip Sporthal, Харлем) — второй из двух подряд матчей в середине таблицы."
+    }
+  },
+  "next_match": {
+    "title": {
+      "en": "Next Match Briefing · at Croonenburg HS 2",
+      "ru": "Подготовка к следующему матчу · в гостях у Croonenburg HS 2"
+    },
+    "blocks": [
+      {
+        "type": "callout",
+        "tone": "muted",
+        "title": { "en": "H2H scope & competitive rhythm", "ru": "Очные встречи и игровой ритм" },
+        "body": {
+          "en": "One prior 2026–27 meeting: 4 December, HS11 lost 1–3 at home (rallies 74–96). In that match Croonenburg's implied side-out was 63.5% (47/74) against HS11's 49.0% (47/96), and HS11's opening 0–7 phase was the weakest of the night (side-out 13/29 · 44.8%, break-point 5/18 · 27.8%). Both teams last played on 4 December — an equal 7-day rhythm. The challenge index in the subtitle is a heuristic, not a win probability.",
+          "ru": "Единственная очная встреча сезона 2026–27: 4 декабря, дома HS11 проиграл 1–3 (мячи 74–96). В том матче условный съём Croonenburg составил 63,5% (47/74) против 49,0% (47/96) у HS11, а стартовая фаза 0–7 стала самой слабой в матче (съём 13/29 · 44,8%, очки на подаче 5/18 · 27,8%). Обе команды последний раз играли 4 декабря — одинаковый ритм, 7 дней. Индекс сложности в подзаголовке — эвристика, а не вероятность исхода."
+        }
+      },
+      {
+        "type": "widget",
+        "widget": "set_win_curve",
+        "params": { "opponent": "Croonenburg HS 2" },
+        "caption": {
+          "en": "Match-arc strategy: Croonenburg holds the early sets (Set 2: 5/9 vs 3/7), so plan to survive Set 1–2 close rather than dominate; HS11's edge is Set 4 (4/7 · 57.1% vs 4/9 · 44.4%) and both are 1/2 in deciding sets. Drag every set past 16+ with the game tied.",
+          "ru": "Стратегия по сетам: Croonenburg сильнее в ранних партиях (2-й сет: 5/9 против 3/7), поэтому задача в 1–2-м сетах — держаться вблизи счёта, а не доминировать; козырь HS11 — 4-й сет (4/7 · 57,1% против 4/9 · 44,4%), в решающих сетах команды равны (1/2). Дотягивать каждую партию за отметку 16+ при равном счёте."
+        }
+      },
+      {
+        "type": "card_grid",
+        "columns": 2,
+        "cards": [
+          {
+            "accent": "warn",
+            "tag": { "en": "Why difficult", "ru": "Почему трудно" },
+            "title": { "en": "4th place (21 pts) that beat HS11 3–1 seven days ago", "ru": "4-е место (21 очко) и победа 3–1 над HS11 семь дней назад" },
+            "body": {
+              "en": "Croonenburg took the 4 Dec meeting 3–1 with a +22 rally margin (96–74), a 63.5% implied side-out against 49.0%, and six scoring runs of 4+ points to HS11's one — including the 0–9 opening of Set 4 (nine straight points on their serve) and a 5-point burst at 16–16 in Set 1. They are on a 1-match win streak (W L L L W) and average 2.33 points per match.",
+              "ru": "Croonenburg выиграл матч 4 дек. 3–1 с разницей мячей +22 (96–74), условным съёмом 63,5% против 49,0% и шестью сериями из 4+ очков против одной у HS11 — включая старт 0–9 в 4-м сете (девять мячей подряд на их подаче) и серию из 5 очков при 16–16 в 1-м. Команда на серии из одной победы (В П П П В) со средним 2,33 очка за матч."
+            }
+          },
+          {
+            "accent": "good",
+            "tag": { "en": "Why winnable", "ru": "Почему можно выиграть" },
+            "title": { "en": "1–3 at home for Croonenburg · 2–1 away for HS11 · 2 matches in hand", "ru": "Croonenburg дома 1–3 · HS11 в гостях 2–1 · две игры в запасе" },
+            "body": {
+              "en": "Friday's venue flips a real weakness: Croonenburg is only 1–3 at home this season (9 pts in 4, rallies 374–379) while HS11 is 2–1 on the road (7 pts in 3). A 4–0 win draws HS11 level on 21 points with two matches in hand; even a 3–2 loss keeps the gap at five. Croonenburg lost three of their last five and carries a volatile 7.762 set-margin SD, while HS11's floor is the league's 2nd-fewest heavy set losses (1).",
+              "ru": "Пятница меняет площадку — и обнажает слабость: у Croonenburg дома всего 1–3 в сезоне (9 очков в 4 играх, мячи 374–379), тогда как HS11 в гостях 2–1 (7 очков в 3 играх). Победа 4–0 сравняет команды по 21 очку при двух играх в запасе у HS11; даже поражение 2–3 сохранит отрыв в пять очков. Croonenburg проиграл три из последних пяти матчей и волатилен (разброс разниц сетов 7,762), а «пол» HS11 — второе место лиги по минимуму разгромных сетов (1)."
+            }
+          }
+        ]
+      },
+      {
+        "type": "courtside_card",
+        "items": [
+          { "en": "**First 10 rallies ≥5–5 every set:** on 4 Dec the two sets that started 3–7 and 1–9 were both lost; no unforced opening serve gifts.", "ru": "**Первые 10 розыгрышей ≥5–5 в каждом сете:** 4 дек. оба сета, начавшиеся с 3–7 и 1–9, были проиграны; никаких подарков на подаче в начале партии." },
+          { "en": "**Reception first:** call the seam owner and the backup second-ball caller before every whistle; Croonenburg scored 27/74 on their serve (36.5%) — keep that number down.", "ru": "**Приём прежде всего:** до каждого свистка назначать принимающего на стыке и страхующего на 2-й мяч; Croonenburg взял 27/74 на своей подаче (36,5%) — снижать эту цифру." },
+          { "en": "**Serve target check:** after two clean Croonenburg passes in a row, change depth or seam immediately.", "ru": "**Коррекция подачи:** после двух чистых приёмов Croonenburg подряд сразу менять глубину или стык." },
+          { "en": "**Run breaker:** name the change after 2 conceded points, timeout/legal break at 3 — on 4 Dec one 9-point and one 5-point run decided two sets.", "ru": "**Стоп-серии:** смена после 2 проигранных мячей, тайм-аут/пауза на 3-м — 4 дек. одна серия из 9 и одна из 5 очков решили два сета." },
+          { "en": "**Trust the Set 4 pattern:** HS11 wins 4/7 fourth sets (57.1%) vs 4/9 (44.4%) — protect the second touch in transition to reach that set level.", "ru": "**Держать рисунок 4-го сета:** HS11 берёт 4/7 четвёртых партий (57,1%) против 4/9 (44,4%) — беречь второй мяч в доигровке, чтобы дожить до этой фазы." }
+        ]
+      },
+      {
+        "type": "drawer",
+        "summary": { "en": "Team comparison, set conversion & competition-point scenarios (16 vs 21)", "ru": "Сравнение команд, конверсия сетов и сценарии турнирных очков (16 против 21)" },
+        "meta": { "en": "3 tables", "ru": "3 таблицы" },
+        "blocks": [
+          {
+            "type": "widget",
+            "widget": "team_comparison",
+            "params": { "opponent": "Croonenburg HS 2" },
+            "caption": {
+              "en": "Official Nevobo figures · form newest first. Days since last match measured to Fri 11 Dec 2026 (both teams: 4 Dec).",
+              "ru": "Официальные данные Nevobo · форма от свежих игр к старым. Пауза рассчитана к пятнице 11 дек. 2026 (обе команды играли 4 дек.)."
+            }
+          },
+          {
+            "type": "widget",
+            "widget": "set_conversion_table",
+            "params": { "opponent": "Croonenburg HS 2" }
+          },
+          {
+            "type": "widget",
+            "widget": "point_scenarios",
+            "params": { "opponent": "Croonenburg HS 2" },
+            "caption": {
+              "en": "Starting 16 vs 21; points system 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2 (including a deciding fifth set). A 4–0 win levels the season series at 21 points with HS11 holding two matches in hand.",
+              "ru": "Старт 16 против 21; очки: 4–0 = 5/0, 3–1 = 4/1, 3–2 = 3/2 (включая решающую 5-ю партию). Победа 4–0 сравняет команды по 21 очку, а HS11 сохранит две игры в запасе."
+            }
+          }
+        ]
+      },
+      {
+        "type": "drawer",
+        "summary": { "en": "Six-phase tactical matrix (R1–R6), captain triggers & target dashboard", "ru": "Тактика по шести фазам (R1–R6), решения капитана и ориентиры" },
+        "meta": { "en": "3 tables", "ru": "3 таблицы" },
+        "blocks": [
+          {
+            "type": "table",
+            "caption": {
+              "en": "Phase observations come from the verified 4 Dec recording (2017479, 170/170 rallies) plus official results; they describe phases, not causes.",
+              "ru": "Наблюдения по фазам — из подтверждённой записи матча 4 дек. (2017479, 170/170 розыгрышей) и официальных результатов; они описывают фазы игры, а не причины."
+            },
+            "fit": true,
+            "columns": [
+              { "en": "Phase", "ru": "Элемент" },
+              { "en": "Plan & fallback", "ru": "План и запасной вариант" }
+            ],
+            "rows": [
+              [
+                { "en": "Serve", "ru": "Подача" },
+                { "en": "Target the seam and depth changes that produced 12 opponent serve turns scoring 0 in Set 3 on 4 Dec; switch target after two clean passes in a row and never trade aces for misses at 16+.", "ru": "Целиться в стык и менять глубину — как в 3-м сете 4 дек., когда 12 подач соперника подряд закончились без очка; менять цель после двух чистых приёмов и не менять эйсы на ошибки при счёте 16+." }
+              ],
+              [
+                { "en": "Receive", "ru": "Приём" },
+                { "en": "This is the priority phase: lift side-out from 49.0% (47/96) toward ≥55%; pre-call seam owner and backup second-ball caller every rally, especially in the 0–7 opening where HS11 went 13/29 (44.8%).", "ru": "Приоритетная фаза: поднять съём с 49,0% (47/96) к ≥55%; заранее называть принимающего на стыке и страхующего 2-й мяч в каждом розыгрыше, особенно в старте 0–7, где HS11 снял лишь 13/29 (44,8%)." }
+              ],
+              [
+                { "en": "Attack", "ru": "Атака" },
+                { "en": "On a clean pass keep normal tempo through the pins; on an off-net ball call the high pin set with a full approach and keep attacker coverage behind every swing.", "ru": "На чистом приёме — обычный темп через край; на выбитом мяче — высокая передача на край под полный разбег со страховкой за каждым ударом." }
+              ],
+              [
+                { "en": "Block / defence", "ru": "Блок / защита" },
+                { "en": "Scout Croonenburg's serve-run patterns in Rotation 1 (their 0–9 Set 4 start came entirely on serve); call line/diagonal early and keep the first defensive touch controlled.", "ru": "В первом круге расстановок считать серии на подаче Croonenburg (старт 0–9 в 4-м сете сделан полностью с подачи); заранее называть линию/диагональ и контролировать первый защитный касание." }
+              ],
+              [
+                { "en": "Transition", "ru": "Доигровка" },
+                { "en": "The 4 Dec Set 4 collapse ran through transition (six of eight identified points in the 0–9 start); make the second touch after a dig playable every time so each transition creates a swing.", "ru": "Провал 4-го сета 4 дек. прошёл через доигровку (шесть из восьми размеченных очков в отрезке 0–9); второй мяч после защиты должен быть играбельным всегда, чтобы каждая доигровка заканчивалась ударом." }
+              ],
+              [
+                { "en": "Mindset / late sets", "ru": "Настрой / концовки" },
+                { "en": "HS11 is stronger late (13/21 close-late rallies · 61.9% pooled): track the ≥5–5 checkpoint every set, reset next-point focus at 16+ rather than protecting the score, and use the Set 4 edge (4/7) as the anchor.", "ru": "HS11 сильнее в концовках (13/21 розыгрышей равной концовки · 61,9% в пуле): держать отметку ≥5–5 в каждом сете, при счёте 16+ играть следующий мяч, а не счёт, и опираться на силу 4-го сета (4/7)." }
+              ]
+            ]
+          },
+          {
+            "type": "table",
+            "fit": true,
+            "columns": [
+              { "en": "Situation", "ru": "Ситуация" },
+              { "en": "Trigger", "ru": "Сигнал" },
+              { "en": "Response", "ru": "Действие" }
+            ],
+            "rows": [
+              [
+                { "en": "Slow start", "ru": "Слабый старт" },
+                "0–3 / 2–5",
+                { "en": "Call seam & backup second ball explicitly; force a high attackable set for two rallies.", "ru": "Назвать стык и страховку 2-го мяча; два розыгрыша играть через высокий пас под атаку." }
+              ],
+              [
+                { "en": "Lost serve", "ru": "Потеря подачи" },
+                { "en": "First receive rally", "ru": "Первый приём после потери" },
+                { "en": "Immediate recovery baseline is 40/82 (48.8%) — pre-call the receiver and second-ball owner before the whistle.", "ru": "База возврата подачи — 40/82 (48,8%): назвать принимающего и хозяина 2-го мяча до свистка." }
+              ],
+              [
+                { "en": "Opponent run", "ru": "Серия соперника" },
+                { "en": "2 conceded (3 → timeout)", "ru": "2 очка подряд (3 → пауза)" },
+                { "en": "Reset seams at 2; timeout / legal break at 3 — never allow a repeat of the 9-point Set 4 run.", "ru": "Сдвиг приёма на 2; тайм-аут/пауза на 3 — не допускать повторения серии из 9 очков, как в 4-м сете." }
+              ],
+              [
+                { "en": "Serve plan fails", "ru": "Подача не давит" },
+                { "en": "2 clean passes", "ru": "2 чистых приёма" },
+                { "en": "Switch depth or seam while keeping the serve in play; Croonenburg scored 27/74 on serve (36.5%) — keep their serve pressure under 40%.", "ru": "Сменить глубину или стык, сохраняя подачу в игре; Croonenburg взял 27/74 на подаче (36,5%) — держать их давление на подаче ниже 40%." }
+              ],
+              [
+                { "en": "Close / lead", "ru": "Концовка / отрыв" },
+                { "en": "≥20 or Set 5 10+", "ru": "От 20 или 10+ в 5-м" },
+                { "en": "Keep stable rotations, call coverage after every swing, no experimental serves or lineups.", "ru": "Стабильные расстановки, страховка после каждого удара, без экспериментов на подаче и в составе." }
+              ]
+            ]
+          },
+          {
+            "type": "table",
+            "caption": {
+              "en": "Illustrative targets, not forecasts; the first three baselines pool only the 2 rate-eligible matches (2017479 · 4 Dec & 2017651 · 20 Nov). One- and two-match samples are baselines, not trends.",
+              "ru": "Ориентиры, а не прогнозы; первые три базы объединяют только 2 пригодных матча (2017479 · 4 дек. и 2017651 · 20 нояб.). Выборки в один и два матча — база, а не тренд."
+            },
+            "fit": true,
+            "columns": [
+              { "en": "Metric", "ru": "Показатель" },
+              { "en": "Eligible baseline", "ru": "База" },
+              { "en": "Target", "ru": "Ориентир" }
+            ],
+            "rows": [
+              [{ "en": "Side-out", "ru": "Съём" }, "86/167 · 51.5%", "55%"],
+              [{ "en": "Break-point", "ru": "Очки на подаче" }, "65/150 · 43.3%", "45%"],
+              [{ "en": "Immediate recovery", "ru": "Возврат подачи" }, "40/82 · 48.8%", "60%"],
+              [{ "en": "First ten rallies", "ru": "Первые десять" }, { "en": "2/4 sets at ≥5–5 (4 Dec)", "ru": "2/4 сета ≥5–5 (4 дек.)" }, "4/4"],
+              [{ "en": "Max conceded run", "ru": "Макс. серия соп." }, { "en": "9 (4 Dec S4); 6 (20 Nov S4)", "ru": "9 (4 дек., С4); 6 (20 нояб., С4)" }, "≤3"]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "team_performance_blocks": [
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "tag": { "en": "Season floor · Nevobo", "ru": "База сезона · Nevobo" },
+          "title": { "en": "−9 rally margin, only 1 heavy set loss — close sets decide, not volume", "ru": "−9 по мячам и лишь 1 разгромный сет — решают концовки, а не объём" },
+          "body": {
+            "en": "HS11 sits 8th on 16 points (3–4, 7 MP) but holds a near-even 49.6% rally share (630–639) and the league's 2nd-fewest heavy set losses (1, behind Zaanstad's 0). HS11 outscored its opponent in both five-set matches (+6 · 104–98 at De Where HS 4, +5 · 99–94 vs De Where HS 3) yet split them 1–1 — closing efficiency, not rally volume, is the mid-table lever. Home (1–3) and away (2–1) splits are within one win of each other.",
+            "ru": "HS11 — 8-е место, 16 очков (3–4, 7 игр), но доля розыгрышей почти равная — 49,6% (630–639) — и второе место лиги по минимуму разгромных сетов (1, после нуля у Zaanstad). В обоих пятисетовых матчах HS11 набрал больше мячей, чем соперник (+6 · 104–98 у De Where HS 4 и +5 · 99–94 с De Where HS 3), но разделил их 1–1, — рычаг в середине таблицы — реализация концовок, а не объём. Дома (1–3) и в гостях (2–1) — разница в одну победу."
+          }
+        },
+        {
+          "tag": { "en": "Eligible video pool · 2017479 + 2017651", "ru": "Пригодный видеопул · 2017479 + 2017651" },
+          "title": { "en": "320/351 rallies logged (91.2%) · opening phase lags middle & closing", "ru": "320/351 розыгрышей записано (91,2%) · старт уступает середине и концовке" },
+          "body": {
+            "en": "Pooled across the 2 rate-eligible matches (4 Dec & 20 Nov): **side-out 86/167 (51.5%)**, **break-point 65/150 (43.3%)**, **immediate recovery 40/82 (48.8%)**, with late phases stronger: **late 37/69 (53.6%)** and **close late 13/21 (61.9%)**. The opening 0–7 phase is the weak spot in both matches — at Croonenburg side-out 13/29 (44.8%) and break-point 5/18 (27.8%); at Jonas side-out 12/23 (52.2%) and break-point 9/21 (42.9%). Across all 4 reviewed recordings 506 of 721 expected rallies are logged (70.2%).",
+            "ru": "В двух пригодных матчах (4 дек. и 20 нояб.): **съём 86/167 (51,5%)**, **очки на подаче 65/150 (43,3%)**, **возврат подачи 40/82 (48,8%)**, при этом концовки сильнее: **поздние мячи 37/69 (53,6%)** и **равная концовка 13/21 (61,9%)**. Слабое место в обоих матчах — старт 0–7: у Croonenburg съём 13/29 (44,8%) и подача 5/18 (27,8%); у Jonas съём 12/23 (52,2%) и подача 9/21 (42,9%). По всем 4 разобранным записям записано 506 из 721 ожидаемых розыгрышей (70,2%)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "widget",
+      "widget": "rally_diff_chart"
+    },
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "title": "2017479 · Croonenburg HS 2 (1–3)",
+          "pill": { "text": { "en": "4 Dec · Eligible", "ru": "4 дек. · Пригоден" }, "tone": "warn" },
+          "body": {
+            "en": "170/170 rallies. Side-out 47/96 (49.0%) vs opponent 63.5% (47/74); break-point 27/74 (36.5%). Set 4 opened 0–9 (nine straight on their serve; first ten 1–9) and HS11's only 4+ run all night was 4 points in Set 1 (7–8 → 11–8).",
+            "ru": "170/170 розыгрышей. Съём 47/96 (49,0%) против 63,5% (47/74) у соперника; очки на подаче 27/74 (36,5%). 4-й сет начался с 0–9 (девять мячей подряд на их подаче; после десяти розыгрышей 1–9), а единственная серия HS11 из 4+ за матч — 4 очка в 1-м сете (7–8 → 11–8)."
+          },
+          "link": { "label": { "en": "Open match review →", "ru": "Открыть разбор →" }, "href": "../../../matches/2026-27/2017479/report.html" }
+        },
+        {
+          "title": "2017651 · vv Jonas HS 4 (3–1)",
+          "pill": { "text": { "en": "20 Nov · Eligible", "ru": "20 нояб. · Пригоден" }, "tone": "good" },
+          "body": {
+            "en": "Phase match above the pooled baseline: side-out 40/73 (54.8%), break-point 38/76 (50.0%). Set 1 comeback 22–24 → 26–24 on a 4-point closing run; Set 2 swung by a 5-point run 8–9 → 13–9; Set 4 conceded 6 straight (19–16 → 19–22) before closing 25–23.",
+            "ru": "Фазы выше базовых по пулу: съём 40/73 (54,8%), очки на подаче 38/76 (50,0%). Камбэк в 1-м сете 22–24 → 26–24 серией из 4 очков; 2-й сет переломила серия из 5 очков 8–9 → 13–9; в 4-м отдали 6 подряд (19–16 → 19–22), но дожали 25–23."
+          },
+          "link": { "label": { "en": "Open match review →", "ru": "Открыть разбор →" }, "href": "../../../matches/2026-27/2017651/report.html" }
+        },
+        {
+          "title": "2017464 · vc De Where HS 3 (2–3) & 2017335 · Zaanstad HS 6 (0–4)",
+          "pill": { "text": { "en": "Score flow only", "ru": "Только ход счёта" }, "tone": "warn" },
+          "body": {
+            "en": "Team rates withheld for both. 2017464 (30 Oct): Set 1 run 8–10 → 8–15; official set scores sum to 99–94 for HS11 while the recording board conflicts. 2017335 (6 Nov): opening run 2–1 → 2–10 in Set 1 and 9–11 → 9–17 in Set 4 vs the unbeaten leader; 145 of 177 rallies validated.",
+            "ru": "Командные проценты для обоих матчей скрыты. 2017464 (30 окт.): серия в 1-м сете 8–10 → 8–15; официальные партии в сумме 99–94 в пользу HS11 при конфликтующем табло записи. 2017335 (6 нояб.): стартовая серия 2–1 → 2–10 в 1-м сете и 9–11 → 9–17 в 4-м против лидера без поражений; валидировано 145 из 177 розыгрышей."
+          },
+          "links": [
+            { "label": { "en": "2017464 review →", "ru": "Разбор 2017464 →" }, "href": "../../../matches/2026-27/2017464/report.html" },
+            { "label": { "en": "2017335 review →", "ru": "Разбор 2017335 →" }, "href": "../../../matches/2026-27/2017335/report.html" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "drawer",
+      "summary": { "en": "Restricted-match score-flow detail (descriptive, no team rates)", "ru": "Ход счёта в ограниченных матчах (описательно, без командных процентов)" },
+      "meta": { "en": "1 table", "ru": "1 таблица" },
+      "blocks": [
+        {
+          "type": "table",
+          "caption": {
+            "en": "Runs of 4+ from the two restricted recordings, shown descriptively (post hoc score-flow); these matches are excluded from season rate aggregation and no team percentages are derived from them.",
+            "ru": "Серии из 4+ очков в двух ограниченных записях — только описательно (выборочный разбор задним числом); эти матчи исключены из сезонного пула процентов, и никаких командных показателей из них не выводится."
+          },
+          "fit": true,
+          "columns": [
+            { "en": "Match", "ru": "Матч" },
+            { "en": "Set", "ru": "Сет" },
+            { "en": "Side", "ru": "Сторона" },
+            { "en": "From → to", "ru": "От → до" },
+            { "en": "Points", "ru": "Очков" }
+          ],
+          "rows": [
+            ["2017335 · Zaanstad HS 6", "1", { "en": "Zaanstad", "ru": "Zaanstad" }, "2–1 → 2–10", "9"],
+            ["2017335 · Zaanstad HS 6", "1", "HS11", "12–21 → 16–21", "≥4"],
+            ["2017335 · Zaanstad HS 6", "2", { "en": "Zaanstad", "ru": "Zaanstad" }, "1–1 → 1–6", "5"],
+            ["2017335 · Zaanstad HS 6", "3", "HS11", "0–2 → 5–2", "5"],
+            ["2017335 · Zaanstad HS 6", "3", "HS11", "7–6 → 12–6", "≥5"],
+            ["2017335 · Zaanstad HS 6", "4", { "en": "Zaanstad", "ru": "Zaanstad" }, "9–11 → 9–17", "6"],
+            ["2017335 · Zaanstad HS 6", "4", "HS11", "14–24 → 18–24", "4"],
+            ["2017335 · Zaanstad HS 6", "4", { "en": "Zaanstad", "ru": "Zaanstad" }, "6–3 → 6–7", "4"],
+            ["2017335 · Zaanstad HS 6", "4", { "en": "Zaanstad", "ru": "Zaanstad" }, "8–7 → 8–11", "4"],
+            ["2017464 · vc De Where HS 3", "1", { "en": "De Where HS 3", "ru": "De Where HS 3" }, "8–10 → 8–15", "5"]
+          ]
+        }
+      ]
+    }
+  ],
+  "opponents_blocks": [
+    {
+      "type": "widget",
+      "widget": "opponent_challenge_table"
+    },
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "accent": "plan",
+          "tag": { "en": "Next Opponent · Fri 11 Dec", "ru": "Следующий соперник · Пт 11 дек." },
+          "title": "Croonenburg HS 2",
+          "body": {
+            "en": "Challenge 5.56 (+0.44); 21 pts / 9 MP (PPM #6, 2.33); −16 rallies; form W L L L W. Beat HS11 3–1 on 4 Dec (96–74 rallies) with a 63.5% implied side-out and six 4+ runs — but only 1–3 at home this season (374–379) vs 3–2 away. This is the only scheduled 2026–27 meeting.",
+            "ru": "Сложность 5,56 (+0,44); 21 очко / 9 игр (№6 О/И, 2,33); −16 мячей; форма В П П П В. Выиграл у HS11 3–1 4 дек. (мячи 96–74) с условным съёмом 63,5% и шестью сериями 4+, но дома в сезоне лишь 1–3 (374–379) против 3–2 в гостях. Единственная запланированная встреча сезона 2026–27."
+          }
+        },
+        {
+          "tag": { "en": "Direct Mid-Table Rival · Fri 11 Dec", "ru": "Прямой конкурент · Пт 11 дек." },
+          "title": "MOVE HS 3 & VVM'63 HS 1",
+          "body": {
+            "en": "**MOVE HS 3** (challenge 5.78): 19 pts / 7 MP, +40 rallies, +65 at home (4–1); hosts VVM'63 in a direct 5th/6th duel. **VVM'63 HS 1** (challenge 5.47): 19 pts / 8 MP, −28, fresh off a 3–1 win at Jonas (+2 places to 6th); road-heavy (3–1 away vs 1–3 home) and hosts HS11 on 11 Jan 2027. Both sit one win-circle above HS11's 16 points — Friday's MOVE–VVM result moves the mid-table race regardless of Castricum.",
+            "ru": "**MOVE HS 3** (сложность 5,78): 19 очков / 7 игр, +40 мячей, дома +65 (4–1); принимает VVM'63 в прямой дуэли за 5–6-е места. **VVM'63 HS 1** (сложность 5,47): 19 очков / 8 игр, −28, после победы 3–1 у Jonas (+2 строчки, 6-е место); сильнее в гостях (3–1 против 1–3 дома) и принимает HS11 11 янв. 2027. Обе — на одно победное очко выше 16 очков HS11; результат MOVE–VVM в пятницу двигает середину таблицы независимо от игры в Кастрикуме."
+          }
+        },
+        {
+          "tag": { "en": "Direct Mid-Table Rival · 1 pt behind", "ru": "Прямой конкурент · на 1 очко позади" },
+          "title": "vc De Where HS 3",
+          "body": {
+            "en": "Challenge 4.90 (0.00); 17 pts / 8 MP (PPM #8, 2.12); −34 rallies; form L L W L W on a 2-match losing streak. Beat HS11 3–2 on 30 Oct despite a −5 rally margin that night (94–99). Away-strong (3–2, 12 pts) vs 1–2 at home; HS11 visits Purmerend on 4 Feb 2027.",
+            "ru": "Сложность 4,90 (0,00); 17 очков / 8 игр (№8 О/И, 2,12); −34 мяча; форма П П В П В — на серии из двух поражений. Выиграл у HS11 3–2 30 окт., уступив по мячам (94–99). Сильнее в гостях (3–2, 12 очков) против 1–2 дома; HS11 едет в Пюрмеренд 4 фев. 2027."
+          }
+        },
+        {
+          "tag": { "en": "Direct Mid-Table Rival · ahead on points", "ru": "Прямой конкурент · впереди по очкам" },
+          "title": "vc De Where HS 4",
+          "body": {
+            "en": "Challenge 6.04 (0.00); 22 pts / 8 MP (PPM #3, 2.75); −1 rallies; form W W L W W with +42 over the last five (17 pts). HS11 won the only meeting 3–2 (9 Oct, 104–98). Plays The Setfighters HS 1 concurrently on Friday — a 2nd vs 3rd clash that reshapes the top half while HS11 fights in the middle.",
+            "ru": "Сложность 6,04 (0,00); 22 очка / 8 игр (№3 О/И, 2,75); −1 мяч; форма В В П В В, +42 за последние пять игр (17 очков). HS11 выиграл единственную встречу 3–2 (9 окт., 104–98). В пятницу параллельно играет с The Setfighters HS 1 — дуэль 2-й против 3-й, которая перекроит верхнюю половину таблицы, пока HS11 бьётся в середине."
+          }
+        }
+      ]
+    },
+    {
+      "type": "drawer",
+      "summary": { "en": "Remaining 4 league opponents (Zaanstad, Setfighters, Jonas, Spaarnestad HS 8)", "ru": "Остальные 4 команды лиги (Zaanstad, Setfighters, Jonas, Spaarnestad HS 8)" },
+      "meta": { "en": "4 profiles", "ru": "4 команды" },
+      "blocks": [
+        {
+          "type": "card_grid",
+          "columns": 2,
+          "cards": [
+            {
+              "tag": { "en": "#1 · Leader", "ru": "#1 · Лидер" },
+              "title": "Zaanstad HS 6",
+              "body": {
+                "en": "Challenge 9.00 (0.00); 37 pts / 8 MP (PPM 4.63, 8–0, +216, 0 heavy set losses, home 16–0 in sets). Beat HS11 4–0 on 6 Nov (the restricted 2017335 recording still shows the 2–10 opening run). Hosts HS8 on Friday; next vs HS11: 13 Feb 2027 (Home).",
+                "ru": "Сложность 9,00 (0,00); 37 очков / 8 игр (О/И 4,63, 8–0, +216, 0 разгромных сетов, дома 16–0 по сетам). Выиграл у HS11 4–0 6 нояб. (ограниченная запись 2017335 фиксирует стартовую серию 2–10). В пятницу принимает HS8; следующий матч с HS11: 13 фев. 2027 (дома)."
+              }
+            },
+            {
+              "tag": { "en": "#2 · Contender", "ru": "#2 · Претендент" },
+              "title": "The Setfighters HS 1",
+              "body": {
+                "en": "Challenge 7.49 (0.00); 22 pts / 6 MP (PPM #2, 3.67, +109, 5-match win streak, 4.40 PPM over last five). No H2H yet; hosts vc De Where HS 4 on Friday and HS11 on 22 Jan 2027 (Home).",
+                "ru": "Сложность 7,49 (0,00); 22 очка / 6 игр (№2 О/И, 3,67, +109, серия из 5 побед, 4,40 О/И за последние пять). Очных встреч ещё не было; в пятницу принимает vc De Where HS 4, а HS11 — 22 янв. 2027 (дома)."
+              }
+            },
+            {
+              "tag": { "en": "#9 · On a skid", "ru": "#9 · Серия поражений" },
+              "title": "vv Jonas HS 4",
+              "body": {
+                "en": "Challenge 3.28 (+0.01); 9 pts / 8 MP (PPM 1.13, −115, 6-match losing streak). HS11 won 3–1 there on 20 Nov (eligible recording 2017651) despite the 6-point Set 4 run. Next vs HS11: 20 Mar 2027 (Home).",
+                "ru": "Сложность 3,28 (+0,01); 9 очков / 8 игр (О/И 1,13, −115, серия из 6 поражений). HS11 выиграл там 3–1 20 нояб. (пригодная запись 2017651), несмотря на серию из 6 очков в 4-м сете. Следующий матч с HS11: 20 мар. 2027 (дома)."
+              }
+            },
+            {
+              "tag": { "en": "#10 · Young roster", "ru": "#10 · Молодой состав" },
+              "title": "Spaarnestad HS 8",
+              "body": {
+                "en": "Challenge 2.74 (0.00); 8 pts / 7 MP (PPM 1.14, −162). Newly formed young team; won its first away points at De Where HS 3 on 26 Nov (3–2). HS11 won 4–0 on 23 Oct; hosts Zaanstad on Friday. Next vs HS11: 19 Feb 2027 (Away).",
+                "ru": "Сложность 2,74 (0,00); 8 очков / 7 игр (О/И 1,14, −162). Молодая новая команда; первые выездные очки взяла у De Where HS 3 26 нояб. (3–2). HS11 выиграл 4–0 23 окт.; в пятницу принимает Zaanstad. Следующий матч с HS11: 19 фев. 2027 (в гостях)."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edition_notes": [
+    {
+      "en": "**Block-renderer edition:** composed in `editorial.json` and rendered deterministically from the pinned `metrics.json` + authoring bundle by `scripts/render_weekly.py`; widget inputs are limited to the week's rate-eligible recordings (2017479, 2017651) and restricted matches contribute score-flow only.",
+      "ru": "**Блочная версия:** отчёт собран в `editorial.json` и детерминированно отрисован из закреплённых `metrics.json` и авторского набора через `scripts/render_weekly.py`; виджеты используют только пригодные для процентов матчи недели (2017479, 2017651), а ограниченные матчи дают лишь ход счёта."
+    }
+  ]
+}
