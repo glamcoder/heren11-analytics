@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "kind": "match",
+  "hero": {
+    "lede": {
+      "en": "A 3–1 away win at Jonas HS 4 was decided in the closing rallies: HS11 saved two set points at 22–24 in set 1, turned 19–22 into 25–23 in set 4 and won 19 of 29 logged rallies with either team on 20+. The overall margin was thin — 93–88 in rallies.",
+      "ru": "Выездная победа 3–1 над Jonas HS 4 решилась в концовках: HS11 отыграла два сетбола при 22–24 в первом сете, превратила 19–22 в 25–23 в четвёртом и взяла 19 из 29 записанных розыгрышей при счёте 20+ у любой из команд. Общий перевес минимальный — 93–88 по мячам."
+    },
+    "kpis": [
+      {
+        "metric": "table_points",
+        "tone": "primary"
+      },
+      {
+        "metric": "rally_balance",
+        "tone": "good"
+      },
+      {
+        "metric": "side_out",
+        "tone": "good"
+      },
+      {
+        "label": {
+          "en": "Late rallies (20+)",
+          "ru": "Мячи при 20+"
+        },
+        "value": "19/29",
+        "note": {
+          "en": "65.5% of logged rallies · close (margin ≤2): 12/19",
+          "ru": "65,5% записанных розыгрышей · при разнице ≤2: 12/19"
+        },
+        "tone": "good"
+      }
+    ]
+  },
+  "overview_blocks": [
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "accent": "good",
+          "tag": {
+            "en": "S1 · 26–24",
+            "ru": "С1 · 26–24"
+          },
+          "title": {
+            "en": "Two set points saved, four rallies to close",
+            "ru": "Два сетбола отыграны — четыре мяча до победы в сете"
+          },
+          "body": {
+            "en": "HS11 led `3–0` and `6–2`, but every Jonas run of 3+ (`r9–11`, `r14–16`, `r25–28`, `r34–36`) started with a rally lost on HS11's own serve. At `22–24` HS11 won a receiving rally and took the last four rallies (`r47–50`, three on own serve). Reference clips: `part1` 36:42, 37:19, 37:50, 39:03 (scoreboard-update times).",
+            "ru": "HS11 вела `3–0` и `6–2`, но каждая серия Jonas 3+ (`р9–11`, `р14–16`, `р25–28`, `р34–36`) начиналась с потерянного мяча на своей подаче. При `22–24` HS11 выиграла очко на приёме и взяла четыре последних розыгрыша (`р47–50`, три на своей подаче). Референсы: `part1` 36:42, 37:19, 37:50, 39:03 (время обновления табло)."
+          }
+        },
+        {
+          "accent": "good",
+          "tag": {
+            "en": "S2 · 25–16",
+            "ru": "С2 · 25–16"
+          },
+          "title": {
+            "en": "The one clear side-out set",
+            "ru": "Единственный ясный сет на приёме"
+          },
+          "body": {
+            "en": "Level at `8–8` after 16 rallies, then a five-point run (`8–9 → 13–9`, `r18–22`, four on HS11 serve) and a four-point run (`13–11 → 17–11`, `r25–28`). Side-out `13/17` (76.5%) and 10 of 13 Jonas service turns ended without a point. One set is a small sample.",
+            "ru": "Равенство `8–8` после 16 розыгрышей, затем серия из пяти очков (`8–9 → 13–9`, `р18–22`, четыре на своей подаче) и из четырёх (`13–11 → 17–11`, `р25–28`). Съём `13/17` (76,5%), 10 из 13 подходов Jonas на подаче — без очков. Один сет — малая выборка."
+          }
+        },
+        {
+          "accent": "warn",
+          "tag": {
+            "en": "S4 · 25–23",
+            "ru": "С4 · 25–23"
+          },
+          "title": {
+            "en": "A six-point punch answered",
+            "ru": "Ответ на серию из шести очков"
+          },
+          "body": {
+            "en": "Recorded from `6–3` (`part2`, own clock). Jonas took six straight from `19–16 → 19–22` (`r36–41`, five on their serve); HS11 sided out and won the next three on its own serve (`19–22 → 23–22`, `r42–45`), missed a serve at `23–22` (`r46`), sided out again at `23–23` and closed 25–23 with a block (`r48`).",
+            "ru": "Запись с `6–3` (`part2`, свои часы). Jonas взяла шесть мячей подряд `19–16 → 19–22` (`р36–41`, пять на своей подаче); HS11 выиграла очко на приёме и три подряд на своей подаче (`19–22 → 23–22`, `р42–45`), ошиблась на подаче при `23–22` (`р46`), снова выиграла приём при `23–23` и закрыла матч блоком (`р48`)."
+          }
+        },
+        {
+          "accent": "warn",
+          "tag": {
+            "en": "S3 · 17–25",
+            "ru": "С3 · 17–25"
+          },
+          "title": {
+            "en": "Lost beyond the recording",
+            "ru": "Проигран за кадром записи"
+          },
+          "body": {
+            "en": "The video covers only rallies 1–20, ending at `8–12`; rallies 21–42 are missing, so nothing is claimed about how the set was lost. In the recorded part Jonas blocked three HS11 attacks (`r1`, `r7`, `r11`) and sided out `6/8`; HS11 break-point was `2/8`.",
+            "ru": "Видео покрывает только розыгрыши 1–20 до счёта `8–12`; розыгрыши 21–42 отсутствуют, поэтому о том, как был проигран сет, ничего не утверждается. В записанной части Jonas поставила три блока на атаки HS11 (`р1`, `р7`, `р11`) и выиграла приём `6/8`; подача HS11 дала `2/8` очков."
+          }
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": {
+        "en": "Coverage & evidence scope",
+        "ru": "Покрытие и границы данных"
+      },
+      "body": {
+        "en": "150 of 181 official rallies are validated (82.9%): set 3 is recorded only to `8–12` and set 4 only from `6–3` (separate video part). Runs and lead changes around the gaps are observed lower bounds; outcome counts (55 of 150 endings classified, 27 medium / 28 low confidence) are minimums for the logged sample. Serving is observed for 41 rallies and inferred for 108. Rates are an observed sample under the legacy contract, eligible for season aggregation. Evidence cutoff: 10 December 2026, 19:00 CET.",
+        "ru": "Проверено 150 из 181 официальных розыгрышей (82,9%): сет 3 записан только до `8–12`, сет 4 — только с `6–3` (отдельная часть видео). Серии и смены лидера вокруг пропусков — наблюдаемые нижние границы; подсчёты завершений (классифицировано 55 из 150, 27 средней / 28 низкой уверенности) — минимумы по записанной выборке. Подача наблюдается в 41 розыгрыше и выведена логически в 108. Проценты — наблюдаемая выборка по legacy-контракту, пригодная для сезонной агрегации. Срез данных: 10 декабря 2026, 19:00 CET."
+      }
+    },
+    {
+      "type": "video_embed",
+      "url": "https://www.youtube.com/watch?v=xqdA3kAk3IY",
+      "title": {
+        "en": "Match recording · Jonas HS 4 — HS11 (20 Nov 2026)",
+        "ru": "Запись матча · Jonas HS 4 — HS11 (20 нояб. 2026 г.)"
+      }
+    }
+  ],
+  "coaching": {
+    "subtitle": {
+      "en": "Four drills before the return match (20 March 2027, at home)",
+      "ru": "Четыре упражнения к ответному матчу (20 марта 2027, дома)"
+    },
+    "blocks": [
+      {
+        "type": "card_grid",
+        "columns": 2,
+        "cards": [
+          {
+            "tag": {
+              "en": "1 · First serve after side-out",
+              "ru": "1 · Первая подача после съёма"
+            },
+            "title": {
+              "en": "The 'must-be-in' serve",
+              "ru": "Подача «обязательно в игре»"
+            },
+            "body": {
+              "en": "Evidence: 4 of 7 classified HS11 serve errors came on the first serve after regaining serve, one at `23–22` in set 4 (`r46`, `part2`); 7 serve errors vs 1 by Jonas in the classified sample. Reps: 10 serves, each starting from a just-won side-out at exactly `22–24` (set-1 state) or `19–22` (set-4 state). Aloud rule: before every serve the server calls the target half and says 'must be in'; the coach counts every serve in/out aloud and tracks the first serve after side-out separately. Target: `≥9/10` in play in the drill and 0 first-serve-after-side-out errors in the next recorded match.",
+              "ru": "Данные: 4 из 7 классифицированных ошибок на подаче HS11 пришлись на первую подачу после возврата подачи, одна — при `23–22` в четвёртом сете (`р46`, `part2`); 7 ошибок на подаче против 1 у Jonas по классифицированной выборке. Повторения: 10 подач, каждая начинается сразу после выигранного приёма ровно со счёта `22–24` (состояние сета 1) или `19–22` (состояние сета 4). Правило вслух: перед каждой подачей подающий называет половину цели и говорит «обязательно в игре»; тренер вслух считает каждую подачу (в игре/аут) и отдельно учитывает первую подачу после съёма. Ориентир: `≥9/10` в игре в упражнении и 0 таких ошибок в следующем записанном матче."
+            }
+          },
+          {
+            "tag": {
+              "en": "2 · Side out, then run",
+              "ru": "2 · Съём — затем серия"
+            },
+            "title": {
+              "en": "Rebuild the comeback sequence",
+              "ru": "Повторите сценарий камбэка"
+            },
+            "body": {
+              "en": "Evidence: both narrow-set finishes began with a receiving rally and then repeated own-serve points — the last four rallies from `22–24` in set 1 (three on serve, `r47–50`) and `19–22 → 23–22` in set 4 (three on serve, `r42–45`). Reps: six mini-sets, three starting exactly at `22–24` and three at `19–22`. Aloud rule: the receiving team shouts 'side-out!' on the won receive, then the server counts consecutive serve points aloud ('one!', 'two!'); the captain logs each mini-set result. Target: win `4/6` mini-sets and score at least two consecutive points on serve after every side-out.",
+              "ru": "Данные: обе концовки начались с выигранного приёма и серии очков на своей подаче — последние четыре мяча с `22–24` в сете 1 (три на подаче, `р47–50`) и `19–22 → 23–22` в сете 4 (три на подаче, `р42–45`). Повторения: шесть мини-сетов, три ровно со счёта `22–24` и три с `19–22`. Правило вслух: принимающие кричат «съём!» после выигранного приёма, затем подающий вслух считает очки подряд на подаче («раз!», «два!»); капитан фиксирует результат каждого мини-сета. Ориентир: победа в `4/6` мини-сетах и минимум два очка подряд на подаче после каждого съёма."
+            }
+          },
+          {
+            "tag": {
+              "en": "3 · Attack vs block",
+              "ru": "3 · Атака против блока"
+            },
+            "title": {
+              "en": "Options instead of blocked swings",
+              "ru": "Варианты вместо заблокированных ударов"
+            },
+            "body": {
+              "en": "Evidence: six Jonas block points were classified — three in the recorded part of set 3 (`r1`, `r7`, `r11`) and three in set 4, two of them consecutive at `8–7 → 8–9` (`r15–17`). Reps: 12 attacks after a received pass, starting at exactly `8–7` (the set-4 state of the consecutive blocks). Aloud rule: the attacker calls the chosen option before the approach ('tool', 'roll', 'high hands') and the whole team calls 'cover!' on every attack; the coach counts block touches aloud. Target: `≥7/12` attacks scored or played past the block and a cover call on `12/12` attacks.",
+              "ru": "Данные: классифицировано шесть очков на блоке Jonas — три в записанной части сета 3 (`р1`, `р7`, `р11`) и три в сете 4, из них два подряд при `8–7 → 8–9` (`р15–17`). Повторения: 12 атак после приёма, старт ровно со счёта `8–7` (состояние сета 4 с двумя блоками подряд). Правило вслух: атакующий называет выбранный вариант до разбега («обводка», «накат», «по рукам»), вся команда кричит «страховка!» на каждой атаке; тренер вслух считает касания блока. Ориентир: `≥7/12` атак выиграно или переведено через блок и команда «страховка» в `12/12` атак."
+            }
+          },
+          {
+            "tag": {
+              "en": "4 · Opening test",
+              "ru": "4 · Тест старта"
+            },
+            "title": {
+              "en": "Test the slow-start hypothesis",
+              "ru": "Проверьте гипотезу медленного старта"
+            },
+            "body": {
+              "en": "Evidence: the opening phase (0–7) had the lowest break-point of the match — `9/21` (42.9%) against 53.8% middle and 51.7% closing; set 2 trailed `4–6` after 10 rallies. This is a hypothesis to test, not an established pattern. Reps: 10-rally start races from three different starting rotations, scoreboard starting at `0–0`. Aloud rule: the captain calls the serve target and the reception seam owner before every rally, the score is announced aloud after each rally, and opening side-out and break-point are tallied separately on the sheet. Target: win `≥6/10` opening rallies in at least 8 of 10 races.",
+              "ru": "Данные: начальная фаза (0–7) показала худший в матче процент на подаче — `9/21` (42,9%) против 53,8% в середине и 51,7% в концовке; во втором сете после 10 розыгрышей было `4–6`. Это гипотеза для проверки, а не установленный факт. Повторения: спринты на 10 розыгрышей с трёх разных стартовых расстановок, счёт с `0–0`. Правило вслух: капитан перед каждым розыгрышем называет цель подачи и принимающего на стыке, счёт объявляется вслух после каждого розыгрыша, съём и очки на подаче учитываются на листе раздельно. Ориентир: победа минимум в `6/10` стартовых розыгрышей минимум в 8 из 10 спринтов."
+            }
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "tone": "muted",
+        "text": {
+          "en": "Baseline figures come from this 20 November observed sample (150/181 rallies); targets are practice goals, not predictions. Winning the late rallies in one match is a baseline, not a trend.",
+          "ru": "Базовые цифры взяты из наблюдаемой выборки матча 20 ноября (150/181 розыгрышей); ориентиры — цели на тренировки, а не прогнозы. Выигранные концовки одного матча — база, а не тренд."
+        }
+      },
+      {
+        "type": "table",
+        "title": {
+          "en": "Decision-trigger table (courtside)",
+          "ru": "Таблица решений на площадке (ситуация → сигнал → действие)"
+        },
+        "fit": true,
+        "columns": [
+          {
+            "en": "Situation",
+            "ru": "Ситуация"
+          },
+          {
+            "en": "Trigger",
+            "ru": "Сигнал"
+          },
+          {
+            "en": "Response & fallback",
+            "ru": "Действие и запасной вариант"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "First serve after winning back the serve",
+              "ru": "Первая подача после возврата подачи"
+            },
+            {
+              "en": "Just won a receiving rally (4 of 7 classified serve errors; 23–22, S4 r46)",
+              "ru": "Только что выигран приём (4 из 7 классифицированных ошибок на подаче; 23–22, С4 р46)"
+            },
+            {
+              "en": "Serve to the called target half with 'must be in' said aloud; riskier serving only with a 2+ point cushion.",
+              "ru": "Подача в названную половину со словами «обязательно в игре»; рискованная подача — только при преимуществе 2+ очка."
+            }
+          ],
+          [
+            {
+              "en": "Opponent run building on their serve",
+              "ru": "Соперник набирает серию на своей подаче"
+            },
+            {
+              "en": "2 consecutive points conceded (S1: Jonas runs r9–11, r14–16, r25–28, r34–36 all started with a lost HS11 serve; S4: 19–16 → 19–22)",
+              "ru": "2 очка подряд (С1: серии Jonas р9–11, р14–16, р25–28, р34–36 все начались с потери подачи HS11; С4: 19–16 → 19–22)"
+            },
+            {
+              "en": "Captain resets reception seams at two conceded points; timeout or legal break before a fourth to prevent a 4+ run.",
+              "ru": "Капитан сдвигает стыки приёма после двух очков; тайм-аут или разрешённая пауза до четвёртого, чтобы не допустить серию 4+."
+            }
+          ],
+          [
+            {
+              "en": "Set point against or trailing late",
+              "ru": "Сетбол соперника или отставание в концовке"
+            },
+            {
+              "en": "22–24 in set 1 or 19–22 in set 4 (6 of the last 7 rallies won)",
+              "ru": "22–24 в сете 1 или 19–22 в сете 4 (выиграны 6 из последних 7 розыгрышей)"
+            },
+            {
+              "en": "First job is one side-out; then steady in-play serves to build the run — play the next point, not the scoreboard.",
+              "ru": "Первая задача — один съём; затем надёжные подачи в игру для серии — играйте следующее очко, а не счёт."
+            }
+          ],
+          [
+            {
+              "en": "Opponent blocks consecutive attacks",
+              "ru": "Соперник блокирует атаки подряд"
+            },
+            {
+              "en": "2 consecutive block points conceded (8–7 → 8–9, S4 r15–17; 3 blocks in the recorded part of S3)",
+              "ru": "2 очка с блока подряд (8–7 → 8–9, С4 р15–17; 3 блока в записанной части С3)"
+            },
+            {
+              "en": "Next attacker calls an alternate option (tool, roll, high hands) and the full team covers behind every swing.",
+              "ru": "Следующий атакующий называет запасной вариант (обводка, накат, по рукам), вся команда страхует за каждым ударом."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "table",
+        "title": {
+          "en": "Baseline → target",
+          "ru": "База → ориентир"
+        },
+        "caption": {
+          "en": "Baseline: 20 November 2026 observed sample (150/181 rallies) vs Jonas HS 4. Targets are coaching goals for the return match, not predictions.",
+          "ru": "База: наблюдаемая выборка матча 20 ноября 2026 (150/181 розыгрышей) с Jonas HS 4. Ориентиры — тренерские цели к ответному матчу, а не прогнозы."
+        },
+        "fit": true,
+        "columns": [
+          {
+            "en": "Metric / pattern",
+            "ru": "Показатель / сценарий"
+          },
+          {
+            "en": "20 Nov baseline",
+            "ru": "База 20 нояб."
+          },
+          {
+            "en": "Target",
+            "ru": "Ориентир"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Side-out",
+              "ru": "Съём"
+            },
+            "40/73 (54.8%)",
+            "≥55%"
+          ],
+          [
+            {
+              "en": "Break-point",
+              "ru": "Очки на подаче"
+            },
+            "38/76 (50.0%)",
+            "≥52%"
+          ],
+          [
+            {
+              "en": "Immediate recovery after lost serve",
+              "ru": "Первый съём после потери подачи"
+            },
+            "19/38 (50.0%)",
+            "≥60%"
+          ],
+          [
+            {
+              "en": "Serve errors on the first serve after side-out",
+              "ru": "Ошибки на первой подаче после съёма"
+            },
+            {
+              "en": "4 of 7 classified serve errors",
+              "ru": "4 из 7 классифицированных ошибок на подаче"
+            },
+            {
+              "en": "0 in next recorded match",
+              "ru": "0 в следующем записанном матче"
+            }
+          ],
+          [
+            {
+              "en": "Longest conceded run",
+              "ru": "Макс. серия соперника"
+            },
+            {
+              "en": "6 (S4 19–16 → 19–22, observed lower bound)",
+              "ru": "6 (С4 19–16 → 19–22, нижняя граница)"
+            },
+            "≤4"
+          ]
+        ]
+      }
+    ]
+  },
+  "analysis": {
+    "subtitle": {
+      "en": "Deterministic score flow & phase evidence",
+      "ru": "Детерминированный ход счёта и фазовые данные"
+    },
+    "blocks": [
+      {
+        "type": "widget",
+        "widget": "score_flow_overview",
+        "caption": {
+          "en": "Multi-set score flow at common scale; hatched areas mark unrecorded rallies; official final scores are shown separately and are never relabelled as video rallies.",
+          "ru": "Ход счёта всех сетов в одном масштабе; штриховка — незаписанные розыгрыши; официальные итоговые счёта показаны отдельно и не выдаются за видеорозыгрыши."
+        }
+      },
+      {
+        "type": "widget",
+        "widget": "sideout_duel",
+        "caption": {
+          "en": "Side-out duel by set. Sets 3 and 4 cover only the recorded rallies (observed sample); serving is observed for 41 rallies and inferred for 108.",
+          "ru": "Дуэль на приёме по сетам. Сеты 3 и 4 покрывают только записанные розыгрыши (наблюдаемая выборка); подача наблюдается в 41 розыгрыше и выведена логически в 108."
+        }
+      },
+      {
+        "type": "widget",
+        "widget": "score_phase_rates",
+        "caption": {
+          "en": "Rates by score phase (phase chosen by the higher score before the rally); observed sample, phase cells hold 21–29 rallies.",
+          "ru": "Проценты по фазам счёта (фаза — по большему счёту до розыгрыша); наблюдаемая выборка, ячейки содержат 21–29 розыгрышей."
+        }
+      },
+      {
+        "type": "drawer",
+        "id": "runs-and-turns",
+        "summary": {
+          "en": "All runs of 3+ points & opponent service turns",
+          "ru": "Все серии 3+ очков и подходы соперника на подаче"
+        },
+        "meta": {
+          "en": "score_flow_insights · cutoff 10 Dec 2026, 19:00 CET",
+          "ru": "score_flow_insights · срез 10 дек. 2026, 19:00 CET"
+        },
+        "blocks": [
+          {
+            "type": "table",
+            "title": {
+              "en": "Runs of 3+ points (deterministic output)",
+              "ru": "Серии 3+ очков (детерминированный расчёт)"
+            },
+            "caption": {
+              "en": "Quoted from scripts/score_flow_insights.py at the evidence cutoff; in sets 3 and 4 runs around the gaps are observed lower bounds. 'Own serve' = points won by the serving side inside the run.",
+              "ru": "Данные из scripts/score_flow_insights.py на срезе доказательств; в сетах 3 и 4 серии вокруг пропусков — наблюдаемые нижние границы. «Своя подача» = очки внутри серии, взятые подающим."
+            },
+            "fit": true,
+            "columns": [
+              {
+                "en": "Set",
+                "ru": "Сет"
+              },
+              {
+                "en": "Side",
+                "ru": "Сторона"
+              },
+              {
+                "en": "Rallies",
+                "ru": "Розыгрыши"
+              },
+              {
+                "en": "Score path",
+                "ru": "Счёт"
+              },
+              {
+                "en": "On own serve",
+                "ru": "На своей подаче"
+              }
+            ],
+            "rows": [
+              ["S1", "HS11", "r1–3", "0–0 → 3–0", "3/3"],
+              ["S1", "HS11", "r6–8", "3–2 → 6–2", "2/3"],
+              ["S1", "Jonas", "r9–11", "6–2 → 6–5", "2/3"],
+              ["S1", "Jonas", "r14–16", "8–5 → 8–8", "2/3"],
+              ["S1", "Jonas", "r25–28", "13–11 → 13–15", "3/4"],
+              ["S1", "HS11", "r31–33", "14–16 → 17–16", "2/3"],
+              ["S1", "Jonas", "r34–36", "17–16 → 17–19", "2/3"],
+              ["S1", "HS11", "r47–50", "22–24 → 26–24", "3/4"],
+              ["S2", "Jonas", "r9–11", "4–4 → 4–7", "2/3"],
+              ["S2", "HS11", "r18–22", "8–9 → 13–9", "4/5"],
+              ["S2", "HS11", "r25–28", "13–11 → 17–11", "3/4"],
+              ["S2", "HS11", "r39–41", "22–16 → 25–16", "2/3"],
+              ["S3", "HS11", "r2–4", "0–1 → 3–1", "2/3"],
+              ["S3", "Jonas", "r5–7", "3–1 → 3–4", "2/3"],
+              ["S3", "Jonas", "r11–13", "5–5 → 5–8", "2/3"],
+              ["S4", "Jonas", "r15–17", "8–6 → 8–9", "2/3"],
+              ["S4", "HS11", "r21–25", "9–11 → 14–11", "4/5"],
+              ["S4", "Jonas", "r36–41", "19–16 → 19–22", "5/6"],
+              ["S4", "HS11", "r42–45", "19–22 → 23–22", "3/4"]
+            ]
+          },
+          {
+            "type": "widget",
+            "widget": "opponent_serve_turns",
+            "caption": {
+              "en": "How Jonas service turns ended, by set: turns with 0, 1 or 2+ points and the longest single turn. Set 2 is the model — 10 of 13 turns ended at zero.",
+              "ru": "Чем заканчивались подходы Jonas на подаче по сетам: подходы с 0, 1 или 2+ очками и самый длинный подход. Сет 2 — образец: 10 из 13 подходов без очков."
+            }
+          }
+        ]
+      },
+      {
+        "type": "widget",
+        "widget": "set_flow_scrubbers",
+        "params": {
+          "set_notes": {
+            "1": {
+              "en": "Led `6–4` after 10 rallies and `13–11` mid-set, but every Jonas run of 3+ (`r9–11`, `r14–16`, `r25–28`, `r34–36`) began with a lost HS11 serve; two set points saved and the last four rallies won from `22–24` (`r47–50`, three on own serve) across 50 rallies (`part1`).",
+              "ru": "Ведение `6–4` после 10 розыгрышей и `13–11` в середине сета, но каждая серия Jonas 3+ (`р9–11`, `р14–16`, `р25–28`, `р34–36`) начиналась с потери подачи HS11; два отыгранных сетбола и четыре последних мяча с `22–24` (`р47–50`, три на своей подаче) за 50 розыгрышей (`part1`)."
+            },
+            "2": {
+              "en": "Trailed `4–6` at 10 rallies, level at `8–8`, then the decisive bursts: `8–9 → 13–9` (`r18–22`, five points, four on serve) and `13–11 → 17–11` (`r25–28`); side-out `13/17` (76.5%) and 10 of 13 Jonas service turns ended at zero.",
+              "ru": "После 10 розыгрышей `4–6`, равенство `8–8`, затем решающие рывки: `8–9 → 13–9` (`р18–22`, пять очков, четыре на подаче) и `13–11 → 17–11` (`р25–28`); съём `13/17` (76,5%) и 10 из 13 подходов Jonas на подаче без очков."
+            },
+            "3": {
+              "en": "Video covers only rallies 1–20 to `8–12`; rallies 21–42 are missing (hatched). Jonas blocked three HS11 attacks (`r1`, `r7`, `r11`) and sided out `6/8`; all runs are observed lower bounds.",
+              "ru": "Видео покрывает только розыгрыши 1–20 до `8–12`; розыгрыши 21–42 отсутствуют (штриховка). Jonas поставила три блока (`р1`, `р7`, `р11`) и выиграла приём `6/8`; все серии — наблюдаемые нижние границы."
+            },
+            "4": {
+              "en": "Recorded from `6–3` (`part2`, own clock): Jonas ran six straight `19–16 → 19–22` (`r36–41`, five on serve), HS11 answered with a side-out and three serve points (`19–22 → 23–22`, `r42–45`), a serve error at `23–22` (`r46`), another side-out at `23–23` and the match-point block (`r48`).",
+              "ru": "Запись с `6–3` (`part2`, свои часы): серия Jonas из шести очков `19–16 → 19–22` (`р36–41`, пять на подаче), ответ HS11 — съём и три очка на подаче (`19–22 → 23–22`, `р42–45`), ошибка на подаче при `23–22` (`р46`), снова съём при `23–23` и блок на матчболе (`р48`)."
+            }
+          }
+        }
+      },
+      {
+        "type": "drawer",
+        "id": "chronology-coverage",
+        "summary": {
+          "en": "Official result & recorded coverage",
+          "ru": "Официальный результат и записанное покрытие"
+        },
+        "meta": {
+          "en": "Nevobo is authoritative for official results",
+          "ru": "Nevobo — источник официальных результатов"
+        },
+        "blocks": [
+          {
+            "type": "widget",
+            "widget": "chronology_summary",
+            "caption": {
+              "en": "Set scores as HS11 sees them away (opponent first per Nevobo home-first order) and rallies retained per set.",
+              "ru": "Счёт по сетам с позиции гостевой HS11 (порядок «хозяева первыми» по Nevobo) и сохранённые розыгрыши по сетам."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "edition_notes": [
+    {
+      "en": "Block edition (10 December 2026): the revised match review is restructured into composable editorial blocks for the site renderer. Evidence, evidence cutoff and pinned metrics are unchanged; no new video review was performed.",
+      "ru": "Блочная редакция (10 декабря 2026): исправленная версия обзора переструктурирована в компонуемые блоки для рендера сайта. Данные, срез доказательств и закреплённые метрики не менялись; новая видеоразборка не проводилась."
+    }
+  ]
+}

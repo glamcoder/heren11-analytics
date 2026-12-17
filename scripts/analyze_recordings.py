@@ -15,6 +15,8 @@ from collections import Counter
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import report_blocks
+
 TEAM = "Spaarnestad HS 11"
 VERSION = "1.2"
 SUPPORTED_VERSIONS = {"1.0", "1.1", "1.2"}
@@ -215,6 +217,12 @@ def _validate(folder, data, overlay_dir, public=False):
         require(type(length) in (float,int) and math.isfinite(length) and length > 0, "Invalid video duration")
         segments[vid] = length
     require(segments, "No video segments")
+    youtube_url = meta.get("youtube_url")
+    if youtube_url is not None:
+        require(
+            isinstance(youtube_url, str) and report_blocks.youtube_video_id(youtube_url) is not None,
+            "Invalid youtube_url: expected a public https YouTube video URL",
+        )
     warnings = []
     overlay_id = meta.get("overlay_game_id")
     overlay_status = "not_linked"

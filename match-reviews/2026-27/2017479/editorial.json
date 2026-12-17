@@ -1,0 +1,567 @@
+{
+  "schema_version": 1,
+  "kind": "match",
+  "hero": {
+    "lede": {
+      "en": "The 1–3 home loss was decided on reception: HS11 won only 47/96 side-outs (49.0%) against Croonenburg's 47/74 (63.5%), and two receive-side collapses (S1 `16–16 → 16–21`, S4 `0–9`) outweighed a convincing set-3 win (25–21).",
+      "ru": "Домашнее поражение 1–3 решилось на приёме: HS11 взял лишь 47/96 съёмов (49,0%) против 47/74 (63,5%) у Croonenburg, а два провала на приёме (С1 `16–16 → 16–21`, С4 `0–9`) перечеркнули убедительную третью партию (25–21)."
+    },
+    "kpis": [
+      { "metric": "table_points" },
+      { "metric": "rally_balance", "tone": "warn" },
+      {
+        "label": { "en": "Receive leak R1/R2", "ru": "Провал на приёме R1/R2" },
+        "value": { "en": "18/48 (37.5%)", "ru": "18/48 (37,5%)" },
+        "note": { "en": "R1 9/26 · R2 9/22 side-out", "ru": "съём: R1 9/26 · R2 9/22" },
+        "tone": "warn"
+      },
+      { "metric": "longest_conceded_run", "tone": "warn" }
+    ]
+  },
+  "overview_blocks": [
+    {
+      "type": "video_embed",
+      "url": "https://www.youtube.com/watch?v=BGarfIeemiU",
+      "title": {
+        "en": "Match recording — Spaarnestad HS 11 vs Croonenburg HS 2, 4 December 2026",
+        "ru": "Запись матча — Spaarnestad HS 11 — Croonenburg HS 2, 4 декабря 2026"
+      }
+    },
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "accent": "bad",
+          "tag": { "en": "S4 · 0–9", "ru": "С4 · 0–9" },
+          "title": { "en": "The run that decided the match", "ru": "Серия, решившая матч" },
+          "body": {
+            "en": "Croonenburg scored nine straight points from `0–0` (`part1`, S4 r1–9), all nine on their own serve, while HS11 received in `R1`. The opening side-out rate of the set was `0/8`. Of the 9 reviewed rallies, 6 were lost in transition after HS11 had received and attacked at least once; a team huddle at `0–5` did not stop the run. A second burst `7–17 → 7–22` (r25–29) sealed `9–25`.",
+            "ru": "Croonenburg взял девять очков подряд с `0–0` (`part1`, С4 р1–9), все девять на своей подаче, при приёме HS11 в `расстановке №1`. Съём в начале сета — `0/8`. Из 9 разобранных розыгрышей 6 проиграны в доигровке после того, как HS11 уже принял и атаковал; командный сбор при `0–5` серию не остановил. Вторая серия `7–17 → 7–22` (р25–29) закрыла партию `9–25`."
+          }
+        },
+        {
+          "accent": "bad",
+          "tag": { "en": "S1 · 16–16", "ru": "С1 · 16–16" },
+          "title": { "en": "Five points, four ways to lose them", "ru": "Пять очков, четыре сценария потери" },
+          "body": {
+            "en": "Set 1 was level through `16–16` (four lead changes, HS11 ahead `15–12`), then five consecutive Croonenburg points (`r33–37`, `16–16 → 16–21`, scoreboard updates 2360–2481 s): one HS11 serve error, two points lost on reception (ace vs reception error not confirmed) and two first attacks returned within ~1.5 s (a Croonenburg block is likely). None was an extended rally; final `21–25`.",
+            "ru": "Первый сет шёл на равных до `16–16` (четыре смены лидера, HS11 вёл `15–12`), затем пять очков подряд Croonenburg (`р33–37`, `16–16 → 16–21`, обновления табло 2360–2481 с): одна ошибка на подаче HS11, две потери на приёме (эйс или ошибка приёма — не подтверждено) и две первой атаки, после которых мяч вернулся за ~1,5 с (вероятен блок Croonenburg). Ни одна из атакующих серий не была затяжной; итог `21–25`."
+          }
+        },
+        {
+          "accent": "good",
+          "tag": { "en": "S3 · 25–21", "ru": "С3 · 25–21" },
+          "title": { "en": "The blueprint that worked", "ru": "Рабочий сценарий вечера" },
+          "body": {
+            "en": "The only set won: `6–4` after 10 rallies, side-out `16/22` (72.7%) with a perfect `6/6` in the opening phase, and `12` of `16` Croonenburg service turns scored `0`. Even when a `22–16` lead was cut to `22–20` (r39–42), HS11 closed `25–21`. This is the profile to reproduce: clean first ball, short opponent turns.",
+            "ru": "Единственный выигранный сет: старт `6–4`, съём `16/22` (72,7%) при идеальных `6/6` в начале партии, и `12` из `16` подходов Croonenburg на подаче дали им `0` очков. Даже когда преимущество `22–16` сжалось до `22–20` (р39–42), HS11 довёл сет до `25–21`. Именно этот профиль нужно повторять: чистый первый мяч, короткие серии соперника."
+          }
+        },
+        {
+          "accent": "warn",
+          "tag": { "en": "S2 · 3–10", "ru": "С2 · 3–10" },
+          "title": { "en": "Slow start, late push", "ru": "Медленный старт, поздний спурт" },
+          "body": {
+            "en": "The worst start of the match: `3–7` after 10 rallies. Three consecutive three-point Croonenburg bursts (`r3–5`, `r7–9`, `r11–13`) stretched `1–1` to `3–10`. HS11 actually won the closing phase on serve (`6/11` break-points) and played level at the end, but the early hole and only `3/12` immediate side-outs after lost serves kept the set away (`19–25`).",
+            "ru": "Худший старт в матче: `3–7` после десяти розыгрышей. Три подряд серии по три очка Croonenburg (`р3–5`, `р7–9`, `р11–13`) растянули `1–1` до `3–10`. HS11 выиграл концовку на своей подаче (`6/11` очков) и сравнял игру в конце, но ранняя яма и лишь `3/12` первых съёмов после потери подачи оставили сет за соперником (`19–25`)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "muted",
+      "body": {
+        "en": "**Evidence scope:** The single-camera recording (`part1`) covers all 170 official rallies (score flow complete, serving known `170/170`, no gaps). Point-ending phases were reviewed only for `29/170` rallies (9 outcome-classified); team rates are published under the legacy eligibility contract. Rotation and player figures come from the deterministic pilot calculators; samples are small.",
+        "ru": "**Границы данных:** запись с одной камеры (`part1`) покрывает все 170 официальных розыгрышей (ход счёта полный, подающие известны в `170/170`, пропусков нет). Завершающие фазы разобраны только для `29/170` розыгрышей (9 классифицированных исходов); командные проценты публикуются в рамках legacy-допуска. Данные по расстановкам и игрокам получены детерминированными калькуляторами; выборки малы."
+      }
+    },
+    {
+      "type": "drawer",
+      "summary": {
+        "en": "Match result, table points & rally balance",
+        "ru": "Результат, турнирные очки и баланс розыгрышей"
+      },
+      "meta": { "en": "1 table", "ru": "1 таблица" },
+      "blocks": [
+        {
+          "type": "table",
+          "caption": {
+            "en": "Official Nevobo result (authoritative); rally balance counts all logged rallies.",
+            "ru": "Официальный результат Nevobo (авторитетный источник); баланс розыгрышей посчитан по всем зафиксированным мячам."
+          },
+          "fit": true,
+          "columns": [
+            { "en": "Item", "ru": "Показатель" },
+            { "en": "HS11", "ru": "HS11" },
+            { "en": "Croonenburg HS 2", "ru": "Croonenburg HS 2" }
+          ],
+          "rows": [
+            [
+              { "en": "Sets", "ru": "Сеты" },
+              "1",
+              "3"
+            ],
+            [
+              { "en": "Set scores", "ru": "Счёт по сетам" },
+              { "en": "21, 19, 25, 9", "ru": "21, 19, 25, 9" },
+              { "en": "25, 25, 21, 25", "ru": "25, 25, 21, 25" }
+            ],
+            [
+              { "en": "Table points", "ru": "Турнирные очки" },
+              "1",
+              "4"
+            ],
+            [
+              { "en": "Rally balance", "ru": "Баланс розыгрышей" },
+              "74",
+              "96"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "coaching": {
+    "subtitle": {
+      "en": "Four habits before the next match — built from this match's receive collapses",
+      "ru": "Четыре привычки к следующему матчу — из провалов на приёме этой игры"
+    },
+    "blocks": [
+      {
+        "type": "card_grid",
+        "columns": 2,
+        "cards": [
+          {
+            "tag": { "en": "1 · R1/R2 side-out", "ru": "1 · Съём из R1/R2" },
+            "title": { "en": "Rebuild the two weakest receive alignments", "ru": "Восстановите две слабейшие расстановки приёма" },
+            "body": {
+              "en": "Evidence: `R1` receive side-out `9/26` (34.6%) and `R2` `9/22` (40.9%) vs `8/12`–`8/12` (66.7%) in R3/R5/R6; set 4 opened `0/8` with HS11 in R1.",
+              "ru": "Доказательная база: съём на приёме в `R1` — `9/26` (34,6%), в `R2` — `9/22` (40,9%) против `8/12`–`8/12` (66,7%) в R3/R5/R6; четвёртый сет начался с `0/8` при приёме в R1."
+            },
+            "bullets": [
+              {
+                "en": "Setup: 8 live-serve reps starting at `0–4`, four through the R1 alignment and four through R2.",
+                "ru": "Формат: 8 повторов с живой подачей от счёта `0–4`, четыре через расстановку R1 и четыре через R2."
+              },
+              {
+                "en": "Aloud rule: before every serve the two receivers name the seam owner and the set target out loud; after the point they call «won/lost» plus the phase where it was lost.",
+                "ru": "Правило проговаривания: перед каждой подачей принимающие вслух называют ответственного за стык и цель передачи; после розыгрыша — «взяли/отдали» и фазу потери."
+              },
+              {
+                "en": "Target: at least `6/8` side-outs in each alignment.",
+                "ru": "Цель: не менее `6/8` съёмов в каждой расстановке."
+              }
+            ]
+          },
+          {
+            "tag": { "en": "2 · Transition survival", "ru": "2 · Живучесть в доигровке" },
+            "title": { "en": "Keep winning after your first attack is defended", "ru": "Продолжайте розыгрыш после защищённой первой атаки" },
+            "body": {
+              "en": "Evidence: in set 4, 6 of the 9 reviewed rallies of the `0–9` run were lost in transition after HS11 had received and attacked at least once (one on the first attack, one on reception); the phase of loss could not be identified in the other rallies.",
+              "ru": "Доказательная база: в четвёртом сете 6 из 9 разобранных розыгрышей серии `0–9` проиграны в доигровке после приёма и как минимум одной атаки HS11 (один — на первой атаке, один — на приёме); в остальных фазу потери установить не удалось."
+            },
+            "bullets": [
+              {
+                "en": "Setup: 10 reps from `0–4` — coach-initiated free ball, HS11 attacks once, then the rally plays out against active defence.",
+                "ru": "Формат: 10 повторов от `0–4` — свободный мяч от тренера, HS11 атакует один раз, затем розыгрыш доигрывается против активной защиты."
+              },
+              {
+                "en": "Aloud rule: the attacker calls «covered!» on every swing, and the back-court names the first defensive touch target before the attack lands.",
+                "ru": "Правило проговаривания: атакующий кричит «страхую!» на каждом ударе, а игроки задней линии до приземления мяча называют, кто играет первое касание в защите."
+              },
+              {
+                "en": "Target: win `5/10` reps; controlled first defensive touch on at least `7/10`.",
+                "ru": "Цель: выиграть `5/10` повторов; контролируемое первое касание в защите минимум в `7/10`."
+              }
+            ]
+          },
+          {
+            "tag": { "en": "3 · Serve discipline", "ru": "3 · Дисциплина подачи" },
+            "title": { "en": "Cut serve errors in R2 and R6", "ru": "Сократите ошибки на подаче в R2 и R6" },
+            "body": {
+              "en": "Evidence: serve break-point `3/12` (25.0%) in `R2` with 2 classified serve errors and `2/8` (25.0%) in `R6`; the set-1 collapse at `16–16` started with an HS11 serve error (r33).",
+              "ru": "Доказательная база: очки на подаче `3/12` (25,0%) в `R2` при 2 классифицированных ошибках и `2/8` (25,0%) в `R6`; провал первого сета при `16–16` начался с ошибки на подаче HS11 (р33)."
+            },
+            "bullets": [
+              {
+                "en": "Setup: 10 serves in the R2 alignment and 10 in R6, always starting from `16–16`.",
+                "ru": "Формат: 10 подач через расстановку R2 и 10 через R6, всегда со старта `16–16`."
+              },
+              {
+                "en": "Aloud rule: the server announces the zone target and the «safe/deep» choice before each toss, and counts serve errors out loud with the team.",
+                "ru": "Правило проговаривания: подающий перед каждым подбросом называет зону и выбор «надёжно/глубоко», а команда вслух считает ошибки на подаче."
+              },
+              {
+                "en": "Target: at least `8/10` serves in play per alignment and no more than 1 error per 10.",
+                "ru": "Цель: минимум `8/10` подач в игре в каждой расстановке и не более 1 ошибки на 10."
+              }
+            ]
+          },
+          {
+            "tag": { "en": "4 · Closing scenarios", "ru": "4 · Концовки" },
+            "title": { "en": "Win the first receiving point at a winning score", "ru": "Забирайте первый мяч на приёме при выигрышном счёте" },
+            "body": {
+              "en": "Evidence: HS11 held `22–16` in set 3 and closed `25–21` (positive model), but set 1 slipped `16–16 → 16–21` in five points; immediate recovery after lost serve was `21/44` (47.7%) for the match.",
+              "ru": "Доказательная база: HS11 удержал `22–16` в третьем сете и выиграл `25–21` (позитивный образец), но первый сет утёк за пять очков (`16–16 → 16–21`); первый съём после потери подачи за матч — `21/44` (47,7%)."
+            },
+            "bullets": [
+              {
+                "en": "Setup: 6 mini-sets — three from `22–16` (HS11 serving) and three from `16–16` (HS11 receiving).",
+                "ru": "Формат: 6 мини-сетов — три от `22–16` (подача HS11) и три от `16–16` (приём HS11)."
+              },
+              {
+                "en": "Aloud rule: after every conceded point the captain states the current rotation and the next serve target out loud before the next whistle.",
+                "ru": "Правило проговаривания: после каждого проигранного очка капитан до следующего свистка вслух называет текущую расстановку и цель следующей подачи."
+              },
+              {
+                "en": "Target: win `4/6` mini-sets, concede no run longer than 3, and take the first receiving point in at least `4/6`.",
+                "ru": "Цель: выиграть `4/6` мини-сетов, не отдать серию длиннее 3 очков и взять первый мяч на приёме минимум в `4/6`."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "tone": "muted",
+        "text": {
+          "en": "All figures above are quoted from the pinned match metrics and the deterministic score-flow/rotation calculators at the evidence cutoff; they describe this match only. Targets are coaching goals for practice measurement, not predictions.",
+          "ru": "Все цифры взяты из зафиксированной аналитики матча и детерминированных калькуляторов хода счёта и расстановок на дату среза данных; они описывают только этот матч. Цели — ориентиры для измерения на тренировках, а не прогнозы."
+        }
+      },
+      {
+        "type": "table",
+        "title": {
+          "en": "Decision-trigger table (courtside)",
+          "ru": "Таблица решений на площадке (ситуация → сигнал → действие)"
+        },
+        "fit": true,
+        "columns": [
+          { "en": "Situation", "ru": "Ситуация" },
+          { "en": "Trigger", "ru": "Сигнал" },
+          { "en": "Response & fallback", "ru": "Действие и запасной вариант" }
+        ],
+        "rows": [
+          [
+            { "en": "Opponent service turn building", "ru": "Растёт серия соперника на подаче" },
+            { "en": "2 points conceded on opponent serve (S4 opened `0–9`; three 3-point turns in S2)", "ru": "2 очка подряд на подаче соперника (С4 начался с `0–9`; три серии по 3 очка в С2)" },
+            { "en": "Receivers call seam owner aloud at 2; captain calls timeout or the next legal break at 3 before a 4+ run forms.", "ru": "На 2 очках принимающие вслух делят стык; на 3-м капитан берёт тайм-аут или разрешённую паузу, не дожидаясь серии 4+." }
+          ],
+          [
+            { "en": "Own first attack defended", "ru": "Первая атака отражена соперником" },
+            { "en": "Ball back on HS11 court after an HS11 attack (6 of 9 reviewed S4 rallies)", "ru": "Мяч вернулся на сторону HS11 после её атаки (6 из 9 разобранных розыгрышей С4)" },
+            { "en": "Attacker calls «covered!», setters and back row pre-call the first defensive touch; play the ball high and safe rather than fast.", "ru": "Атакующий кричит «страхую!», связующие и задняя линия заранее называют первое касание; играть высоким и надёжным мячом, а не быстрым." }
+          ],
+          [
+            { "en": "Serving in the closing phase", "ru": "Подача в концовке партии" },
+            { "en": "Score at `16+` on HS11 serve (S1 r33 serve error at `16–16` opened the collapse; R2 serve `3/12`)", "ru": "Счёт от `16` на подаче HS11 (ошибка в р33 при `16–16` в С1 открыла провал; подача R2 — `3/12`)" },
+            { "en": "Server announces a safe zone target before the toss; after any serve error, next server switches to the agreed safe serve.", "ru": "Подающий до подброса называет надёжную зону; после любой ошибки следующий подающий переходит на договорённую безопасную подачу." }
+          ],
+          [
+            { "en": "Late-set lead under pressure", "ru": "Лидерство в концовке под давлением" },
+            { "en": "Lead cut to ≤4 after `20` or a 3-point opponent run (S3 `22–16 → 22–20`)", "ru": "Отрыв сжался до ≤4 после `20` или серия соперника из 3 очков (С3 `22–16 → 22–20`)" },
+            { "en": "Repeat the S3 recipe: stable reception, first attack to a called zone, no emergency plays; captain resets rotation and serve target aloud.", "ru": "Повторить рецепт С3: надёжный приём, первая атака в названную зону, без аварийных решений; капитан вслух называет расстановку и цель подачи." }
+          ]
+        ]
+      },
+      {
+        "type": "table",
+        "title": { "en": "Baseline → target table", "ru": "Таблица «База → Ориентир»" },
+        "caption": {
+          "en": "Baseline rates are from this match's pinned metrics (legacy-eligible, 170/170 coverage); targets are practice goals for the next matches.",
+          "ru": "Базовые проценты — из зафиксированной аналитики этого матча (legacy-допуск, покрытие 170/170); ориентиры — цели на тренировках к следующим играм."
+        },
+        "fit": true,
+        "columns": [
+          { "en": "Metric / pattern", "ru": "Показатель / сценарий" },
+          { "en": "This match", "ru": "Этот матч" },
+          { "en": "Main evidence", "ru": "Ключевое доказательство" },
+          { "en": "Target", "ru": "Ориентир" }
+        ],
+        "rows": [
+          [
+            { "en": "Side-out", "ru": "Съём" },
+            "47/96 (49.0%)",
+            { "en": "vs opponent 47/74 (63.5%)", "ru": "у соперника 47/74 (63,5%)" },
+            "≥55%"
+          ],
+          [
+            { "en": "Break-point", "ru": "Очки на подаче" },
+            "27/74 (36.5%)",
+            { "en": "S4 `1/9`; S2 closing `6/11` shows the ceiling", "ru": "в С4 `1/9`; `6/11` в концовке С2 показывает потолок" },
+            "≥40%"
+          ],
+          [
+            { "en": "Immediate recovery after lost serve", "ru": "Первый съём после потери подачи" },
+            "21/44 (47.7%)",
+            { "en": "S2 only `3/12`", "ru": "в С2 лишь `3/12`" },
+            "≥60%"
+          ],
+          [
+            { "en": "R1/R2 receive side-out", "ru": "Съём на приёме в R1/R2" },
+            { "en": "R1 9/26 + R2 9/22 (18/48, 37.5%)", "ru": "R1 9/26 + R2 9/22 (18/48, 37,5%)" },
+            { "en": "S4 `0/8` opening while in R1", "ru": "старт С4 `0/8` при приёме в R1" },
+            "≥50%"
+          ],
+          [
+            { "en": "Longest conceded run", "ru": "Макс. серия соперника" },
+            "9 (S4 `0–0 → 0–9`)",
+            { "en": "also 5 (S4 r25–29) and 5 (S1 r33–37)", "ru": "также 5 (С4 р25–29) и 5 (С1 р33–37)" },
+            "≤3"
+          ]
+        ]
+      }
+    ]
+  },
+  "players": {
+    "subtitle": {
+      "en": "10 documented participants — observed contacts paired with team-profile.md roles; small samples, no efficiency ranking.",
+      "ru": "10 задокументированных участников — наблюдаемые касания с ролями из team-profile.md; выборки малы, без ранжирования эффективности."
+    },
+    "caveat": {
+      "en": "Player evidence covers 170/170 logged rallies with 12 verified lineups, but point-ending review exists for only 29/170 rallies (12 complete and 158 partial evidence windows); the participant list may be incomplete. Counts are shown as observed/eligible per skill; a figure is quoted only where the deterministic calculator graded it, and small samples are not ranked.",
+      "ru": "Игроки оценены на 170/170 зафиксированных розыгрышах при 12 подтверждённых расстановках, но разбор завершающих фаз есть лишь для 29/170 розыгрышей (12 полных и 158 частичных окон); список участников может быть неполным. Числа даны как «наблюдено/в расчёте» по каждому элементу; приводятся только оценки детерминированного калькулятора, малые выборки не ранжируются."
+    },
+    "notes": {
+      "36": {
+        "focus": { "en": "Mid blocker · block & serve", "ru": "Центральный блокирующий · блок и подача" },
+        "takeaway": {
+          "en": "2/2 eligible serves in play; 10 block attempts observed but 0 yet graded.",
+          "ru": "Обе подачи в расчёте (2/2) в игре; 10 наблюдаемых блоков, но ни один пока не оценён."
+        },
+        "detail": {
+          "en": "Serve: 2/2 eligible in play (4 observed). Attack: 3 observed, 1 eligible, all 3 continued (no terminal outcome graded). Block: 10 observed attempts, 0 eligible — the block grading sample needs ordinary-rally footage next recording.",
+          "ru": "Подача: 2/2 в расчёте в игре (наблюдено 4). Атака: наблюдено 3, в расчёте 1, все 3 продолжены (итог не оценён). Блок: 10 наблюдаемых попыток, 0 в расчёте — нужны обычные розыгрыши в следующей записи для оценки блока."
+        },
+        "filter_roles": ["serve", "set"]
+      },
+      "54": {
+        "focus": { "en": "Diagonal · terminal attack", "ru": "Диагональный · атака" },
+        "takeaway": {
+          "en": "4 kills on 11 eligible attacks with 0 errors, but 2 blocked terminal; raise first-ball quality against a set block.",
+          "ru": "4 выигрыша на 11 атак в расчёте без ошибок, но 2 атаки закрыты блоком; повышать качество первого мяча против собранного блока."
+        },
+        "detail": {
+          "en": "Attack: 11 eligible of 16 observed — 4 kill, 8 continued, 2 blocked_terminal, 0 error (efficiency 2/11). By phase: 2 kills on first ball, 2 in transition, 1 blocked in each. Defence: 8 controlled digs observed (2 eligible).",
+          "ru": "Атака: 11 в расчёте из 16 наблюдаемых — 4 выигрыша, 8 продолжены, 2 закрыты блоком, 0 ошибок (эффективность 2/11). По фазам: 2 выигрыша с первой линии, 2 в доигровке, по 1 заблокировано. Защита: 8 наблюдаемых, все контролируемые (2 в расчёте)."
+        },
+        "filter_roles": ["serve", "set"]
+      },
+      "63": {
+        "focus": { "en": "Mid blocker · serve & first attack", "ru": "Центральный блокирующий · подача и первая атака" },
+        "takeaway": {
+          "en": "3 kills on 5 eligible attacks; cut the 2 serve errors (7/8 in play).",
+          "ru": "3 выигрыша на 5 атак в расчёте; сократить 2 ошибки на подаче (7/8 в игре)."
+        },
+        "detail": {
+          "en": "Serve: 8 eligible of 9 observed — 7 in play, 2 error. Attack: 5/5 eligible — 3 kill, 2 continued. Defence: 1 controlled dig observed (0 eligible).",
+          "ru": "Подача: 8 в расчёте из 9 наблюдаемых — 7 в игре, 2 ошибки. Атака: 5/5 в расчёте — 3 выигрыша, 2 продолжены. Защита: 1 наблюдаемое касание (0 в расчёте)."
+        },
+        "filter_roles": ["serve"]
+      },
+      "112": {
+        "focus": { "en": "Outside hitter · reception & out-of-system", "ru": "Доигровщик · приём и атака со второго темпа" },
+        "takeaway": {
+          "en": "Clean first ball (5 of 10 observed receptions positive) and 2/2 eligible attacks won; keep the deep serve target after the 1 serve error.",
+          "ru": "Чистый первый мяч (5 из 10 наблюдаемых приёмов — положительные) и 2/2 выигранных атак в расчёте; после 1 ошибки на подаче держать глубокую зону."
+        },
+        "detail": {
+          "en": "Reception: 10 observed (6 eligible) — 5 positive, 5 difficult. Attack: 2/2 eligible, both kill. Serve: 5 eligible of 7 observed — 6 in play, 1 error. Defence: 8 observed — 7 controlled, 1 error (3 eligible).",
+          "ru": "Приём: наблюдено 10 (6 в расчёте) — 5 положительных, 5 сложных. Атака: 2/2 в расчёте, обе — выигрыш. Подача: 5 в расчёте из 7 наблюдаемых — 6 в игре, 1 ошибка. Защита: наблюдено 8 — 7 контролируемых, 1 ошибка (3 в расчёте)."
+        },
+        "filter_roles": ["receive", "serve"]
+      },
+      "117": {
+        "focus": { "en": "Outside hitter · serve & seam reception", "ru": "Доигровщик · подача и приём на стыке" },
+        "takeaway": {
+          "en": "2 serve errors in 4 eligible serves (3 in play) and 3 of 4 observed receptions difficult — protect the first ball in the seam.",
+          "ru": "2 ошибки на 4 подачи в расчёте (3 в игре) и 3 из 4 наблюдаемых приёмов — сложные; беречь первый мяч на стыке."
+        },
+        "detail": {
+          "en": "Serve: 4 eligible of 5 observed — 3 in play, 2 error. Reception: 4 observed (2 eligible) — 1 positive, 3 difficult. Attack: 4 eligible of 7 observed — 2 kill, 5 continued. Setting: 5 observed (1 eligible) — 2 playable, 3 limited. Defence: 5 observed — 4 controlled, 1 error (0 eligible).",
+          "ru": "Подача: 4 в расчёте из 5 наблюдаемых — 3 в игре, 2 ошибки. Приём: наблюдено 4 (2 в расчёте) — 1 положительный, 3 сложных. Атака: 4 в расчёте из 7 наблюдаемых — 2 выигрыша, 5 продолжены. Передача: наблюдено 5 (1 в расчёте) — 2 игровые, 3 ограниченные. Защита: наблюдено 5 — 4 контролируемые, 1 ошибка (0 в расчёте)."
+        },
+        "filter_roles": ["serve", "receive"]
+      },
+      "200": {
+        "focus": { "en": "Libero · reception backbone", "ru": "Либеро · основа приёма" },
+        "takeaway": {
+          "en": "Largest reception sample of the team: 20 eligible of 21 observed — 14 positive, 5 difficult, 2 error; and 11/11 controlled digs.",
+          "ru": "Крупнейшая выборка приёма в команде: 20 в расчёте из 21 наблюдаемого — 14 положительных, 5 сложных, 2 ошибки; и 11/11 контролируемых мячей в защите."
+        },
+        "detail": {
+          "en": "Reception: 21 observed, 20 eligible — 14 positive, 5 difficult, 2 error. Defence: 11 observed, 11 controlled (1 eligible). Setting: 5 observed (2 eligible) — 4 playable, 1 limited. Keep this platform as the R1/R2 rebuild reference point from the coaching plan.",
+          "ru": "Приём: наблюдено 21, 20 в расчёте — 14 положительных, 5 сложных, 2 ошибки. Защита: 11 наблюдаемых, 11 контролируемых (1 в расчёте). Передача: наблюдено 5 (2 в расчёте) — 4 игровые, 1 ограниченная. Использовать эту платформу как точку опоры при восстановлении приёма в R1/R2 из плана тренировок."
+        },
+        "filter_roles": ["receive"]
+      },
+      "241": {
+        "focus": { "en": "Outside hitter · serve reliability", "ru": "Доигровщик · надёжность подачи" },
+        "takeaway": {
+          "en": "9/9 observed serves in play (5 eligible) — the serve floor to copy; 4 of 6 observed receptions positive.",
+          "ru": "9/9 наблюдаемых подач в игре (5 в расчёте) — образец надёжной подачи; 4 из 6 наблюдаемых приёмов — положительные."
+        },
+        "detail": {
+          "en": "Serve: 9 observed, 5 eligible, all in play, 0 error. Reception: 6 observed (6 eligible) — 4 positive, 2 difficult. Attack: 4 observed, 2 eligible — 1 kill, 1 blocked_terminal. Defence: 6 controlled digs observed (0 eligible).",
+          "ru": "Подача: наблюдено 9, 5 в расчёте, все в игре, 0 ошибок. Приём: наблюдено 6 (6 в расчёте) — 4 положительных, 2 сложных. Атака: наблюдено 4, 2 в расчёте — 1 выигрыш, 1 закрыта блоком. Защита: 6 наблюдаемых контролируемых касаний (0 в расчёте)."
+        },
+        "filter_roles": ["serve", "receive"]
+      },
+      "243": {
+        "focus": { "en": "Setter · distribution & serve", "ru": "Связующий · распределение и подача" },
+        "takeaway": {
+          "en": "45 playable sets of 46 observed (24 eligible, 1 limited) and 10/10 observed serves in play — the match's consistency benchmark.",
+          "ru": "45 игровых передач из 46 наблюдаемых (24 в расчёте, 1 ограниченная) и 10/10 наблюдаемых подач в игре — эталон стабильности в матче."
+        },
+        "detail": {
+          "en": "Setting: 46 observed, 24 eligible — 45 playable, 1 limited. Serve: 10 observed, 9 eligible, all in play. Defence: 5 observed — 4 controlled, 1 error (0 eligible). Attack: 1 observed, 1 eligible, continued. Protect this level while the R2/R6 serve-error work runs with other servers.",
+          "ru": "Передача: наблюдено 46, 24 в расчёте — 45 игровых, 1 ограниченная. Подача: наблюдено 10, 9 в расчёте, все в игре. Защита: наблюдено 5 — 4 контролируемые, 1 ошибка (0 в расчёте). Атака: 1 наблюдаемая, 1 в расчёте, продолжена. Сохранить этот уровень, пока работа над ошибками подачи в R2/R6 идёт с другими подающими."
+        },
+        "filter_roles": ["set", "serve"]
+      },
+      "273": {
+        "focus": { "en": "Outside hitter · serve & first ball", "ru": "Доигровщик · подача и первый мяч" },
+        "takeaway": {
+          "en": "4 of 5 observed serves in play (1 error); 2 of 5 observed receptions positive with 1 error — smooth the reception streak.",
+          "ru": "4 из 5 наблюдаемых подач в игре (1 ошибка); 2 из 5 наблюдаемых приёмов — положительные при 1 ошибке — выровнять серию приёма."
+        },
+        "detail": {
+          "en": "Serve: 3 eligible of 5 observed — 4 in play, 1 error. Reception: 5 observed (5 eligible) — 2 positive, 2 difficult, 1 error. Attack: 1/1 eligible, blocked_terminal. Defence: 2 controlled digs observed (0 eligible).",
+          "ru": "Подача: 3 в расчёте из 5 наблюдаемых — 4 в игре, 1 ошибка. Приём: наблюдено 5 (5 в расчёте) — 2 положительных, 2 сложных, 1 ошибка. Атака: 1/1 в расчёте, закрыта блоком. Защита: 2 наблюдаемых контролируемых касания (0 в расчёте)."
+        },
+        "filter_roles": ["serve", "receive"]
+      },
+      "277": {
+        "focus": { "en": "Mid blocker · safe serve & attack", "ru": "Центральный блокирующий · надёжная подача и атака" },
+        "takeaway": {
+          "en": "8/8 observed serves in play (7 eligible) and 3 kills on 8 eligible attacks with 0 errors — a model of error-free attacking under pressure.",
+          "ru": "8/8 наблюдаемых подач в игре (7 в расчёте) и 3 выигрыша на 8 атак в расчёте без ошибок — образец атаки без брака под давлением."
+        },
+        "detail": {
+          "en": "Serve: 8 observed, 7 eligible, all in play, 0 error. Attack: 8 eligible of 11 observed — 3 kill, 8 continued, 0 error, 0 blocked. Block: 1 observed attempt (no touch, 0 eligible).",
+          "ru": "Подача: наблюдено 8, 7 в расчёте, все в игре, 0 ошибок. Атака: 8 в расчёте из 11 наблюдаемых — 3 выигрыша, 8 продолжены, 0 ошибок, 0 закрытых блоком. Блок: 1 наблюдаемая попытка (без касания, 0 в расчёте)."
+        },
+        "filter_roles": ["serve"]
+      }
+    }
+  },
+  "analysis": {
+    "subtitle": {
+      "en": "Full-match score flow on top; per-set scrubbers, rate-eligible duel tables, deterministic runs and rotation rates below.",
+      "ru": "Общий ход счёта виден сразу; далее — скрубберы по сетам, таблицы дуэли (проценты разрешены), детерминированные серии и показатели расстановок."
+    },
+    "blocks": [
+      { "type": "widget", "widget": "score_flow_overview" },
+      {
+        "type": "widget",
+        "widget": "set_flow_scrubbers",
+        "params": {
+          "set_notes": {
+            "1": {
+              "en": "HS11 opened `6–4` and led `15–12`; four lead changes and level at `16–16`. Five consecutive Croonenburg points (`r33–37`, `16–16 → 16–21`) — a serve error, two reception losses, two likely blocks — decided the `21–25` set.",
+              "ru": "HS11 начал с `6–4` и вёл `15–12`; четыре смены лидера, равенство `16–16`. Пять очков подряд Croonenburg (`р33–37`, `16–16 → 16–21`) — ошибка подачи, две потери на приёме, два вероятных блока — решили партию `21–25`."
+            },
+            "2": {
+              "en": "Worst start: `3–7` after 10 rallies. Three three-point bursts (`r3–5`, `r7–9`, `r11–13`) stretched `1–1` to `3–10`; HS11 recovered to play level late (`6/11` break-points in the closing phase) but only `3/12` immediate side-outs kept the set away, `19–25`.",
+              "ru": "Худший старт: `3–7` после 10 розыгрышей. Три серии по три очка (`р3–5`, `р7–9`, `р11–13`) сделали из `1–1` счёт `3–10`; в концовке HS11 сравнял игру (`6/11` очков на подаче), но лишь `3/12` первых съёмов оставили партию сопернику, `19–25`."
+            },
+            "3": {
+              "en": "The won set: `6–4` start, side-out `16/22` (72.7%) with `6/6` in the opening phase, and `12` of `16` opponent service turns scored `0`. The `22–16` lead dipped to `22–20` (`r39–42`) before the `25–21` close.",
+              "ru": "Выигранный сет: старт `6–4`, съём `16/22` (72,7%) при `6/6` в начале партии, и `12` из `16` подходов соперника на подаче — без очков. Преимущество `22–16` сжалось до `22–20` (`р39–42`), но сет доведён до `25–21`."
+            },
+            "4": {
+              "en": "Decided at the reception: a `9–0` Croonenburg run from `0–0` (`r1–9`, all on opponent serve) while HS11 received in `R1`; opening side-out `0/8`, and 6 of the 9 reviewed rallies were lost in transition after an HS11 attack. A second run `7–17 → 7–22` (`r25–29`) sealed `9–25`.",
+              "ru": "Партия решена на приёме: серия Croonenburg `9–0` с `0–0` (`р1–9`, все очки на их подаче) при приёме HS11 в `расстановке №1`; съём в начале `0/8`, из 9 разобранных розыгрышей 6 проиграны в доигровке после атаки HS11. Вторая серия `7–17 → 7–22` (`р25–29`) закрыла партию `9–25`."
+            }
+          }
+        }
+      },
+      {
+        "type": "drawer",
+        "summary": {
+          "en": "Side-out duel, score-phase rates & opponent service turns (rate-eligible)",
+          "ru": "Дуэль на приёме, показатели по фазам счёта и подходы соперника (проценты разрешены)"
+        },
+        "meta": { "en": "3 deterministic widgets", "ru": "3 детерминированных виджета" },
+        "blocks": [
+          {
+            "type": "prose",
+            "tone": "muted",
+            "text": {
+              "en": "The duel: HS11 side-out `47/96` (49.0%) vs Croonenburg `47/74` (63.5%); break-point HS11 `27/74` (36.5%) vs opponent implied `49/96` (51.0%). Match-wide score phases: opening side-out `13/29` (44.8%) / break-point `5/18` (27.8%); middle `15/30` (50.0%) / `11/26` (42.3%); closing `19/37` (51.4%) / `11/30` (36.7%).",
+              "ru": "Дуэль: съём HS11 `47/96` (49,0%) против `47/74` (63,5%) у Croonenburg; очки на подаче HS11 `27/74` (36,5%) против `49/96` (51,0%) у соперника. Фазы счёта за матч: начало — съём `13/29` (44,8%) / подача `5/18` (27,8%); середина — `15/30` (50,0%) / `11/26` (42,3%); концовка — `19/37` (51,4%) / `11/30` (36,7%)."
+            }
+          },
+          { "type": "widget", "widget": "sideout_duel" },
+          { "type": "widget", "widget": "score_phase_rates" },
+          { "type": "widget", "widget": "opponent_serve_turns" }
+        ]
+      },
+      {
+        "type": "drawer",
+        "summary": { "en": "Deterministic runs of 4+ points", "ru": "Детерминированные серии из 4+ очков" },
+        "meta": { "en": "1 table", "ru": "1 таблица" },
+        "blocks": [
+          {
+            "type": "prose",
+            "tone": "muted",
+            "text": {
+              "en": "Seven runs of 4+ were detected (computed by `scripts/score_flow_insights.py` at the evidence cutoff; serving counts include inferred serving order). Set 2 had no run of 4+ — its deficit came from three 3-point bursts instead.",
+              "ru": "Обнаружено семь серий из 4+ очков (расчёт `scripts/score_flow_insights.py` на дату среза; счёт подач включает восстановленную очередность). В сете 2 серий 4+ не было — отставание создали три серии по 3 очка."
+            }
+          },
+          {
+            "type": "table",
+            "caption": {
+              "en": "Runs of 4+ points; «on own serve» = points scored by the run winner on its own serve.",
+              "ru": "Серии из 4+ очков; «на своей подаче» — очки автора серии на собственной подаче."
+            },
+            "fit": true,
+            "columns": [
+              { "en": "Set · rallies", "ru": "Сет · розыгр." },
+              { "en": "Scoring team", "ru": "Команда" },
+              { "en": "Score", "ru": "Счёт" },
+              { "en": "On own serve", "ru": "На своей подаче" }
+            ],
+            "rows": [
+              ["1 · 33–37", "Croonenburg", "16–16 → 16–21", "4/5"],
+              ["1 · 12–15", "Croonenburg", "7–4 → 7–8", "3/4"],
+              ["1 · 16–19", "HS11", "7–8 → 11–8", "3/4"],
+              ["1 · 28–31", "Croonenburg", "15–12 → 15–16", "3/4"],
+              ["3 · 39–42", "Croonenburg", "22–16 → 22–20", "3/4"],
+              ["4 · 1–9", "Croonenburg", "0–0 → 0–9", "9/9"],
+              ["4 · 25–29", "Croonenburg", "7–17 → 7–22", "4/5"]
+            ]
+          }
+        ]
+      },
+      {
+        "type": "drawer",
+        "summary": {
+          "en": "Rotation rates R1–R6 (rates allowed for this legacy-eligible match)",
+          "ru": "Показатели расстановок R1–R6 (проценты разрешены для этого legacy-допуска)"
+        },
+        "meta": { "en": "170/170 rallies rotation-labelled", "ru": "170/170 розыгрышей с расстановкой" },
+        "blocks": [
+          { "type": "widget", "widget": "rotation_analysis" },
+          {
+            "type": "prose",
+            "tone": "muted",
+            "text": {
+              "en": "Reception is the divide: side-out in `R1` `9/26` (34.6%) and `R2` `9/22` (40.9%) against `8/12` (66.7%) in `R3`, `6/9` (66.7%) in `R5` and `8/12` (66.7%) in `R6`. On serve, `R2` `3/12` (25.0%) and `R6` `2/8` (25.0%) are the weak turns; `R5` leads at `7/14` (50.0%). Both decisive set-4 runs (`0–9`, `7–17 → 7–22`) came with HS11 receiving in `R1`; the set-1 collapse (`16–16 → 16–21`) ran through `R2`. Alignments are from the pilot rotation calculator (12 verified lineups, mostly inferred between checkpoints).",
+              "ru": "Приём делит команды: съём в `R1` — `9/26` (34,6%) и `R2` — `9/22` (40,9%) против `8/12` (66,7%) в `R3`, `6/9` (66,7%) в `R5` и `8/12` (66,7%) в `R6`. На подаче слабые подходы — `R2` `3/12` (25,0%) и `R6` `2/8` (25,0%); лучший — `R5` `7/14` (50,0%). Обе решающие серии четвёртого сета (`0–9` и `7–17 → 7–22`) пришлись на приём в `R1`; провал первого сета (`16–16 → 16–21`) прошёл через `R2`. Привязка расстановок — из пилотного калькулятора (12 подтверждённых составов, между контрольными точками преимущественно выведено)."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "edition_notes": [
+    {
+      "en": "Fresh editorial composition for the revised edition: all figures quoted from the pinned match metrics, the deterministic score-flow insights (cutoff 2026-12-15T03:35:38.733195+00:00) and the pilot rotation/player calculators; no narrative text was copied from earlier reports.",
+      "ru": "Свежая редакционная сборка для revised-издания: все цифры взяты из зафиксированной аналитики матча, детерминированного расчёта хода счёта (срез 2026-12-15T03:35:38.733195+00:00) и пилотных калькуляторов расстановок и игроков; нарратив из прежних отчётов не копировался."
+    }
+  ]
+}

@@ -769,6 +769,28 @@ figcaption {
   margin-top: 6px;
 }
 
+/* Embedded YouTube video block (post-match reviews) */
+.video-embed iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+  border-radius: 10px;
+  background: var(--secondary);
+}
+
+.video-embed figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+
+.video-embed figcaption .video-title {
+  color: var(--muted);
+}
+
 figure .ftitle {
   font-weight: 700;
   font-size: 15px;
