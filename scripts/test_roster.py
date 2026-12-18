@@ -161,6 +161,34 @@ class RosterWiringTests(unittest.TestCase):
         called.assert_not_called()
         self.assertIn("PLAYER_ANALYTICS_UNAVAILABLE 999999999: roster 999999999", err.getvalue())
 
+    def test_roster_only_shirts_are_not_shown_as_observed(self):
+        import render_match
+        metrics = {"player_analysis": {"players": {"coverage": {}, "players": [
+            {"number": 91, "skills": {"serve": {"observed_attempts": 2}}, "roster": {"observed_participant": True}},
+            {"number": 99, "skills": {}, "roster": {"observed_participant": False}}]}}}
+        html = render_match._render_players_section({"players": {"notes": {}}}, metrics, {}, lambda b: "")
+        self.assertIn('id="player-91"', html)
+        self.assertNotIn("#99", html)
+
+    def test_studio_payload_keeps_roster_only_shirts_out_of_match_entries(self):
+        import datetime as dt
+        import build_site
+        with tempfile.TemporaryDirectory() as tmp:
+            path = roster.roster_path(Path(tmp) / "rosters", "2099-00", "999999999")
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(make_roster([91, 99])))
+            review = {"match_id": "999999999", "season": "2099-00", "date": dt.date(2099, 9, 1),
+                      "opponent": "Opponent HS 1", "home": True, "score": [3, 0], "set_scores": [],
+                      "logged": 0, "expected": 0, "restricted": False,
+                      "metrics": {"player_analysis": {"players": {"performance_allowed": True, "players": [
+                          {"number": 91, "skills": {}, "roster": {"observed_participant": True}},
+                          {"number": 99, "skills": {}, "roster": {"observed_participant": False}}]}}}}
+            payload = build_site.build_studio_payload([], [review], data_root=tmp)
+        by = {p["number"]: p for p in payload["players"]}
+        self.assertEqual(len(by[91]["matches"]), 1)
+        self.assertEqual(by[99]["matches"], [])
+        self.assertEqual(len(by[99]["rostered"]), 1)
+
     def test_match_page_roster_section(self):
         import render_match
         r = make_roster([91, 99, 200], libero=(200,), captain=99)

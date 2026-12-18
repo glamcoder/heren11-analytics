@@ -495,7 +495,10 @@ def _render_players_section(editorial, metrics, role_map, widget_renderer):
     if not pl_ed or not isinstance(pa, dict):
         return ""
     pdata = (pa.get("players") or {})
-    plist = pdata.get("players") or []
+    # Roster-only shirts (registered, never observed) belong in the roster
+    # section, not among observed participants.
+    plist = [p for p in pdata.get("players") or []
+             if (p.get("roster") or {}).get("observed_participant", True)]
     if not plist:
         return ""
 

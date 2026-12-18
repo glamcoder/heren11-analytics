@@ -1009,6 +1009,8 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
             for p_entry in pl.get("players") or []:
                 if not isinstance(p_entry, dict) or type(p_entry.get("number")) is not int:
                     continue
+                if not (p_entry.get("roster") or {}).get("observed_participant", True):
+                    continue  # registered only; shown via "rostered", not as observed
                 num = p_entry["number"]
                 prec = player_record(num)
                 skills_clean = {}
