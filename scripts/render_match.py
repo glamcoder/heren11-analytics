@@ -495,7 +495,10 @@ def _render_players_section(editorial, metrics, role_map, widget_renderer):
     if not pl_ed or not isinstance(pa, dict):
         return ""
     pdata = (pa.get("players") or {})
-    plist = pdata.get("players") or []
+    # Roster-only shirts (registered, never observed) belong in the roster
+    # section, not among observed participants.
+    plist = [p for p in pdata.get("players") or []
+             if (p.get("roster") or {}).get("observed_participant", True)]
     if not plist:
         return ""
 
@@ -617,6 +620,79 @@ def _render_players_section(editorial, metrics, role_map, widget_renderer):
         f'<p class="muted" style="margin:2px 0 0">{bi_html(subtitle)}</p>'
         f"</div>{filter_chips}</div>"
         f"{summary_tbl}{zero_banner}{detail_drawer}{extra_html}"
+        "</section>"
+    )
+
+
+def _load_match_roster(data_root, season, match_id):
+    """Public DWF roster for this match, or None (never fails the page)."""
+    if not data_root:
+        return None
+    import roster as roster_mod
+    try:
+        return roster_mod.load(Path(data_root) / "rosters", season, match_id)
+    except roster_mod.RosterError:
+        return None
+
+
+def _render_roster_section(roster, metrics, role_map):
+    """Official match-form roster: HS11 shirt numbers & public roles only."""
+    if not roster:
+        return ""
+    import roster as roster_mod
+    listed = roster_mod.by_number(roster)
+    pa = metrics.get("player_analysis")
+    pdata = (pa or {}).get("players") or {} if isinstance(pa, dict) else {}
+    observed = set()
+    for p in pdata.get("players") or []:
+        if not isinstance(p, dict) or type(p.get("number")) is not int:
+            continue
+        flag = p.get("roster")
+        if flag is None or flag.get("observed_participant"):
+            observed.add(p["number"])
+    has_video = bool(observed)
+
+    chips = []
+    for num in sorted(listed):
+        entry = listed[num]
+        badge = role_map.get(num, {"en": "(role unlisted)", "ru": "(роль не указана)"})
+        marks = []
+        if entry["captain"]:
+            marks.append(f'<span class="pill primary" title="Captain / Капитан">{bi_html({"en": "C", "ru": "К"})}</span>')
+        if entry["libero"]:
+            marks.append(f'<span class="pill good" title="Libero / Либеро">{bi_html({"en": "L", "ru": "Л"})}</span>')
+        status = ""
+        if has_video and num not in observed:
+            status = f'<span class="roster-note">{bi_html({"en": "no video contacts", "ru": "нет касаний на видео"})}</span>'
+        elif not entry["marked_played"]:
+            status = f'<span class="roster-note">{bi_html({"en": "not marked as played", "ru": "не отмечен как игравший"})}</span>'
+        link = f'<a href="#player-{num}">#{num}</a>' if num in observed else f"<strong>#{num}</strong>"
+        chips.append(
+            f'<li class="roster-chip">{link} <span class="muted">{bi_html(badge)}</span>'
+            f'{"".join(marks)}{status}</li>'
+        )
+
+    unlisted = sorted(observed - set(listed))
+    warn = ""
+    if unlisted:
+        nums = ", ".join(f"#{n}" for n in unlisted)
+        warn = (f'<div class="callout warn"><p>{bi_html({"en": f"Video evidence in this edition lists {nums}, which is not on the official match form; treat those contacts as misread shirts.", "ru": f"В видеоданных этой версии указаны {nums}, которых нет в официальном протоколе; считайте эти касания ошибкой чтения номера."})}</p></div>')
+
+    opp_size = (roster.get("opponent") or {}).get("roster_size")
+    n = len(listed)
+    sub = {"en": f"{n} HS11 shirts registered on the Nevobo match form (DWF)", "ru": f"{n} номеров HS11 в официальном протоколе Nevobo (DWF)"}
+    if type(opp_size) is int:
+        sub = {"en": sub["en"] + f" · opponent listed {opp_size}", "ru": sub["ru"] + f" · у соперника {opp_size}"}
+    legend = {"en": "C captain · L libero. The match form is the authority for who was registered; video evidence supplies contacts.",
+              "ru": "К капитан · Л либеро. Протокол определяет заявленных игроков; видео даёт касания."}
+    return (
+        '<section class="section-card" id="roster" aria-labelledby="roster-h">'
+        '<div class="section-bar"><div>'
+        f'<h2 id="roster-h">{bi_html({"en": "Official Match Roster", "ru": "Официальная заявка на матч"})}</h2>'
+        f'<p class="muted" style="margin:2px 0 0">{bi_html(sub)}</p>'
+        "</div></div>"
+        f'<ul class="roster-grid" aria-label="HS11 roster">{"".join(chips)}</ul>'
+        f'{warn}<p class="muted" style="margin:0;font-size:12px">{bi_html(legend)}</p>'
         "</section>"
     )
 
@@ -1538,6 +1614,8 @@ def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=N
     )
 
     players_html = _render_players_section(editorial, metrics, role_map, w_renderer)
+    roster_html = _render_roster_section(
+        _load_match_roster(data_root, metrics.get("season"), metrics.get("match_id")), metrics, role_map)
 
     an = editorial["analysis"]
     an_sub = an.get("subtitle") or {"en": "Score overview stays visible; set charts, scrubbers & methodology open on demand.", "ru": "Общий ход счёта виден сразу; детальные графики, расстановки и методика открываются по клику."}
@@ -1571,7 +1649,7 @@ def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=N
         f"<title>{page_title}</title></head>"
         f'<body><main class="wrap" id="report-content" tabindex="-1">'
         f'<a href="#report-content" class="skip-link">{skip}</a>'
-        f"{overview_html}{coaching_html}{players_html}{analysis_html}{footer_html}"
+        f"{overview_html}{coaching_html}{roster_html}{players_html}{analysis_html}{footer_html}"
         "</main></body></html>\n"
     )
 

@@ -8,6 +8,8 @@ on:
       - 'reports/**/editorial.json'
       - 'reports/**/metrics.json'
       - 'match-reviews/**'
+      - 'data/rosters/**'
+      - 'scripts/roster.py'
       - 'site/**'
       - 'team-profile.md'
       - 'scripts/test_build_site.py'

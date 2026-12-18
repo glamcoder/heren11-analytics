@@ -19,6 +19,13 @@ This discovers sibling video parts via `scripts/discover_videos.py`, probes dura
 
 Inspect `context.json`, `team-profile.md` (and `team-profile.local.md` if present), and `overlay-hint.json` before inspecting any video frames.
 
+**Official roster (`context.json.roster`):** When the nightly sync has fetched the Nevobo DWF match form (`data/rosters/<season>/<id>.json`), `context.json` lists the registered HS11 shirt `numbers`, `liberos` and `captain`. Treat it as reliable data whenever a read is in doubt:
+- Only rostered shirts can appear in `participants`, `actor`, `on_court.players` or `set_destination`. `validate` rejects any other number.
+- A partially readable shirt (e.g. `1?7`) may be resolved to the single rostered number it fits; if several fit, record `null`. Never add a number that is not on the roster.
+- A libero shirt cannot serve, attack above the net or block; contacts that look like it are a misread.
+- The roster says who was registered, not who played or touched the ball: it never fills `participants_complete`, lineups or contacts on its own.
+- `roster: null` means no DWF form was fetched; shirt numbers then stay video-only and `validate` reports them as unverified.
+
 **YouTube recording link:** If the user provides the YouTube URL of the match's live stream or uploaded recording, add it to the work manifest (`recordings/work/<id>/export/manifest.json`) as a top-level `youtube_url` string before Stage 4. It is public game metadata: it must be a public `https://` YouTube video URL (`youtube.com/watch`, `youtu.be`, `/shorts/`, `/live/`), it is validated by `export_helper.py validate` / `analyze_recordings.py --check`, and it flows into `recordings/matches/<season>/<id>/manifest.json` on install. Never invent or guess a URL; omit the field when none is provided.
 
 ## Stage 1 — Coarse timeline via CPU first
