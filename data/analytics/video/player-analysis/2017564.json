@@ -1,6 +1,6 @@
 {
   "calculator_sha256": {
-    "player_analytics.py": "94bcedfaf35adb59a4e84a62fb494fdd02da161282ffe4580daa13798c40a19c",
+    "player_analytics.py": "7303c679a89b2d63d3e4c5399e3c0ebcc99e4106e820448d61085c58c7b7cb0d",
     "rotation_pilot.py": "42bc5cb7f3827873b7060aa4f06f783c02f52562666fdf86e26f5d8b69530689"
   },
   "evidence_directory": "recordings/player-evidence/2026-27/2017564",
@@ -26,6 +26,12 @@
       {
         "number": 36,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": null,
@@ -118,6 +124,12 @@
       {
         "number": 45,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": null,
@@ -211,6 +223,12 @@
       {
         "number": 112,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": null,
@@ -294,6 +312,12 @@
       {
         "number": 117,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": null,
@@ -392,6 +416,12 @@
       {
         "number": 121,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": null,
@@ -489,6 +519,12 @@
       {
         "number": 200,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": true,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": null,
@@ -583,6 +619,12 @@
       {
         "number": 243,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": null,
@@ -689,8 +731,86 @@
         }
       },
       {
+        "number": 262,
+        "on_court": null,
+        "roster": {
+          "captain": true,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": false
+        },
+        "skills": {
+          "attack": {
+            "classified_attempts": null,
+            "confidence": {},
+            "context": null,
+            "eligible_attempts": null,
+            "observed_attempts": null,
+            "outcomes": null,
+            "rates": null,
+            "unknown_outcome": null
+          },
+          "block": {
+            "classified_attempts": null,
+            "confidence": {},
+            "context": null,
+            "eligible_attempts": null,
+            "observed_attempts": null,
+            "outcomes": null,
+            "rates": null,
+            "unknown_outcome": null
+          },
+          "dig": {
+            "classified_attempts": null,
+            "confidence": {},
+            "context": null,
+            "eligible_attempts": null,
+            "observed_attempts": null,
+            "outcomes": null,
+            "rates": null,
+            "unknown_outcome": null
+          },
+          "reception": {
+            "classified_attempts": null,
+            "confidence": {},
+            "context": null,
+            "eligible_attempts": null,
+            "observed_attempts": null,
+            "outcomes": null,
+            "rates": null,
+            "unknown_outcome": null
+          },
+          "serve": {
+            "classified_attempts": null,
+            "confidence": {},
+            "context": null,
+            "eligible_attempts": null,
+            "observed_attempts": null,
+            "outcomes": null,
+            "rates": null,
+            "unknown_outcome": null
+          },
+          "set": {
+            "classified_attempts": null,
+            "confidence": {},
+            "context": null,
+            "eligible_attempts": null,
+            "observed_attempts": null,
+            "outcomes": null,
+            "rates": null,
+            "unknown_outcome": null
+          }
+        }
+      },
+      {
         "number": 273,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": 0,
@@ -781,6 +901,12 @@
       {
         "number": 277,
         "on_court": null,
+        "roster": {
+          "captain": false,
+          "libero": false,
+          "marked_played": true,
+          "observed_participant": true
+        },
         "skills": {
           "attack": {
             "classified_attempts": null,
@@ -845,6 +971,25 @@
         }
       }
     ],
+    "roster": {
+      "dwf_reference": "H2C-GE",
+      "not_observed": [
+        262
+      ],
+      "numbers": [
+        36,
+        45,
+        112,
+        117,
+        121,
+        200,
+        243,
+        262,
+        273,
+        277
+      ],
+      "source": "nevobo-dwf"
+    },
     "schema_version": "1.0",
     "scope": "private_scored_rally_observed_sample",
     "season": "2026-27",
