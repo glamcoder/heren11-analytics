@@ -1,0 +1,102 @@
+{
+  "away": "Spaarnestad HS 11",
+  "dwf_reference": "H2C-GE",
+  "home": "Croonenburg HS 2",
+  "hs11": {
+    "numbers": [
+      36,
+      45,
+      112,
+      117,
+      121,
+      200,
+      243,
+      262,
+      273,
+      277
+    ],
+    "players": [
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 36
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 45
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 112
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 117
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 121
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": true,
+        "marked_played": true,
+        "number": 200
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 243
+      },
+      {
+        "approval": "approved",
+        "captain": true,
+        "libero": false,
+        "marked_played": true,
+        "number": 262
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 273
+      },
+      {
+        "approval": "delayed",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 277
+      }
+    ],
+    "roster_size": 10,
+    "team": "Spaarnestad HS 11"
+  },
+  "kickoff": "2026-12-11T20:15:00+00:00",
+  "match_id": "2017564",
+  "opponent": {
+    "libero_count": 0,
+    "roster_size": 7,
+    "team": "Croonenburg HS 2"
+  },
+  "schema_version": 1,
+  "source": "nevobo-dwf"
+}

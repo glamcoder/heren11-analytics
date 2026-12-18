@@ -59,7 +59,7 @@ python3 scripts/analyze_recordings.py --check recordings/work/<id>/export
 Standalone HS11 individual and rotation analytics (`data/analytics/video/player-analysis/<id>.json`) are optional per match; invalid or missing sidecars omit that product without blocking team analytics.
 
 - **`player-actions.json` (schema `"1.0"`):**
-  - Root: `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `schema_version`, `source_sha256` (`match.json`, `manifest.json`, `rallies.csv`), `participants` (observed HS11 shirt numbers `0..999`), `participants_complete` (bool), `rallies`, `replay_windows`.
+  - Root: `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `schema_version`, `source_sha256` (`match.json`, `manifest.json`, `rallies.csv`), `participants` (observed HS11 shirt numbers `0..999`; must be a subset of the DWF roster when `data/rosters/<season>/<id>.json` exists, section 5a), `participants_complete` (bool), `rallies`, `replay_windows`.
   - Per-rally: `set`, `rally`, `review` (`not_reviewed`/`partial`/`complete`), `coverage` (all 6 skills: `serve`, `reception`, `attack`, `set`, `block`, `dig`), `actions`, `on_court` (null or `{players: [6 distinct ints], video_id, time, observation, confidence}`).
   - Per-action: `contact` (1-based), `side` (`us`/`them`), `skill`, `actor` (int shirt number or null), `outcome` (null if unknown), `video_id`, `time`, `visibility` (`full`/`partial`), `observation` (`observed`/`inferred`), `confidence` (`high`/`medium`/`low`/`unknown`), plus optional `attack_phase` (`first`/`transition`/null), `target_zone` (1–6/null), `set_destination` (int/null).
   - **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `error`).
@@ -84,6 +84,11 @@ Standalone HS11 individual and rotation analytics (`data/analytics/video/player-
 - `opponent`: `team`, `roster_size`, `libero_count` only. No opponent shirt numbers or per-player roles (public-data-policy: no opponent player attribution).
 - Never written: names or any other person field. Built from an allowlist, so new DWF fields cannot leak in. Local runs may add `--private-out .private/rosters` for the full name roster; the script refuses any directory that is not gitignored.
 - Scope: DWF serves a match only to its scoresheet owner or members of one of the playing clubs, so there is no third-party scouting. Opponent rosters on planned matches stay empty until match day.
+- Use in recording analysis (authoritative for HS11 identity, never for scores or contacts; loader `scripts/roster.py`):
+  - `export_helper.py init` copies the roster summary (numbers, liberos, captain) into `recordings/work/<id>/context.json` so extraction resolves doubtful shirt reads against it.
+  - `player_analytics.py --roster` (used by `export_helper.py validate`) and `analyze_recordings.py --rosters data/rosters` (CI regeneration) reject evidence whose `participants` include a shirt that is not on the roster; the match's player product is withheld (`PLAYER_ANALYTICS_UNAVAILABLE <id>: participant not on official DWF roster: #n`) until the evidence is corrected.
+  - With a roster, `player-analysis/<id>.json` gets a record for every rostered shirt (unobserved ones carry `null` skills unless coverage proves zero) plus `players.roster` (`numbers`, `not_observed`) and per-player `roster` flags (`observed_participant`, `libero`, `captain`, `marked_played`). Without a roster the product is unchanged byte-for-byte.
+  - Website: match pages show an "Official Match Roster" section and the studio squad counts rostered matches per shirt. Both read `data/rosters` at build time; archived `metrics.json` editions are not changed.
 - Not used: DWF set/point logs, `servingPlayerId`, lineups, substitutions. Observed scoresheets carry post-match set scores or batch-entered points (sub-second taps, 20+ point runs), which are not rally evidence. Scores stay with Nevobo RSS and the scoreboard API (section 1).
 
 ## 6. Freshness, Readiness & Authoring Bundle

@@ -71,7 +71,12 @@ def reliable(a):
     return a["observation"] == "observed" and a["confidence"] in GOOD
 
 
-def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, candidate=False):
+def roster_numbers(roster):
+    """Numbered HS11 entries of a validated DWF roster (see scripts/roster.py)."""
+    return {p["number"]: p for p in roster["hs11"]["players"] if p["number"] is not None}
+
+
+def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, candidate=False, roster=None):
     doc, manifest, match = map(strict_json, (actions_bytes, manifest_bytes, match_bytes))
     exact(doc, "schema_version season match_id team source_sha256 participants participants_complete rallies replay_windows", "action document fields")
     require(doc["schema_version"] == "1.0" and doc["team"] == TEAM, "schema/team")
@@ -142,6 +147,15 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
             and len(set(participants)) == len(participants)
             and type(doc["participants_complete"]) is bool, "participants")
     people = set(participants)
+    listed = None
+    if roster is not None:
+        # The official match form is the authority on who could play: a shirt
+        # read from video that is not on it is a misread, never a new player.
+        require(roster.get("match_id") == doc["match_id"], "roster identity")
+        listed = roster_numbers(roster)
+        unlisted = sorted(people - set(listed))
+        require(not unlisted, "participant not on official DWF roster: "
+                + ", ".join(f"#{n}" for n in unlisted))
     replays = doc["replay_windows"]
     require(isinstance(replays, list), "replay windows")
     replay_by_video = {}
@@ -252,6 +266,8 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
             require(a["actor"] is None or a["observation"] == "observed", al + ": inferred actor")
             if a["side"] == "us" and a["actor"] is not None:
                 require(a["actor"] in people and (players is None or a["actor"] in players), al + ": participant")
+                if listed is not None and s in ("serve", "block"):
+                    require(not listed[a["actor"]]["libero"], al + f": rostered libero #{a['actor']} cannot {s}")
             timestamp(a["video_id"], a["time"], al)
             require(a["video_id"] == source["video_id"], al + ": source video")
             require(a["time"] >= last_times.get(a["video_id"], -1), al + ": chronology")
@@ -326,7 +342,9 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
         }
 
     result = []
-    for p in sorted(people):
+    # With a roster, every registered shirt gets a record so per-player
+    # products share one identity set across the season.
+    for p in sorted(people | set(listed or ())):
         skills = {}
         for s in OUTCOMES:
             acts = [a for a in skill_actions[s] if a["actor"] == p and reliable(a)]
@@ -360,16 +378,21 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
                          "outcomes": {o: classified[o] for o in OUTCOMES[s]} if known and allowed else None,
                          "confidence": dict(sorted(Counter(a["confidence"] for a in acts).items())) if allowed else None,
                          "rates": metrics or None, "context": detail}
-        context = lineup[p]
-        result.append({"number": p, "skills": skills,
+        context = lineup.get(p, Counter())
+        record = {"number": p, "skills": skills,
                        "on_court": {k: context[k] for k in
                          ("rallies", "points_for", "points_against", "serve", "receive", "unknown_serving",
                           "serve_won", "serve_lost", "receive_won", "receive_lost",
                           "unknown_serving_won", "unknown_serving_lost")}
                        if allowed and flags["season_rate_aggregation"] and
                        (not candidate or match["reconciliation"]["state"] == "verified") and
-                       (context or verified_lineups == expected) else None})
-    return {"schema_version": "1.0", "scope": ("private_unaccepted_candidate" if candidate else "private_scored_rally_observed_sample"),
+                       (context or verified_lineups == expected) else None}
+        if listed is not None:
+            entry = listed[p]
+            record["roster"] = {"observed_participant": p in people, "libero": entry["libero"],
+                                "captain": entry["captain"], "marked_played": entry["marked_played"]}
+        result.append(record)
+    output = {"schema_version": "1.0", "scope": ("private_unaccepted_candidate" if candidate else "private_scored_rally_observed_sample"),
             "season": doc["season"], "match_id": doc["match_id"], "team": TEAM,
             "source_sha256": hashes, "action_sha256": digest(actions_bytes),
             "performance_allowed": allowed, "participants_complete": doc["participants_complete"],
@@ -385,9 +408,14 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
                          for s in OUTCOMES}}
                      for i, c in sets.items()],
             "skills": skill_summary, "players": result}
+    if listed is not None:
+        output["roster"] = {"source": "nevobo-dwf", "dwf_reference": roster.get("dwf_reference"),
+                            "numbers": sorted(listed),
+                            "not_observed": sorted(set(listed) - people)}
+    return output
 
 
-def calculate_evidence(export, source, evidence_dir, *, bind=False):
+def calculate_evidence(export, source, evidence_dir, *, bind=False, roster=None):
     """Shared data-only product; existing player_analysis interchange, no report needed.
 
     Binding is explicit on the processor's working tree only. Regeneration is
@@ -406,7 +434,7 @@ def calculate_evidence(export, source, evidence_dir, *, bind=False):
                 "rally mapping changed: check annotations before clearing source_sha256")
         doc["source_sha256"] = {"rallies.csv": digest(rb), "manifest.json": digest(mb), "match.json": digest(sb)}
         ab = (json.dumps(doc, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
-    players = calculate(ab, rb, mb, sb)
+    players = calculate(ab, rb, mb, sb, roster=roster)
     rotations = build(rallies, anchors, source, bind=bind)
     if bind:
         actions.write_bytes(ab)
@@ -425,6 +453,7 @@ def main():
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--bind", action="store_true", help="bind annotation hashes to current source after validating unchanged rally mapping")
     parser.add_argument("--candidate", action="store_true", help="calculate privately from a validated, not-yet-accepted local export")
+    parser.add_argument("--roster", type=Path, help="public DWF roster (data/rosters/<season>/<id>.json); evidence must agree with it")
     args = parser.parse_args()
     try:
         ab, rb, mb, sb = (getattr(args, name).read_bytes() for name in ("actions", "rallies", "manifest", "match"))
@@ -434,7 +463,14 @@ def main():
             require(not old or old.get("rallies.csv") == digest(rb), "rally mapping changed: check annotations against new rows before clearing source_sha256 and binding")
             doc["source_sha256"] = {"rallies.csv": digest(rb), "manifest.json": digest(mb), "match.json": digest(sb)}
             ab = (json.dumps(doc, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
-        output = calculate(ab, rb, mb, sb, candidate=args.candidate)
+        roster = None
+        if args.roster:
+            from roster import RosterError, validate
+            try:
+                roster = validate(strict_json(args.roster.read_bytes()))
+            except RosterError as exc:
+                raise Invalid(str(exc)) from exc
+        output = calculate(ab, rb, mb, sb, candidate=args.candidate, roster=roster)
         if args.bind:
             args.actions.write_bytes(ab)
     except (Invalid, ValueError, KeyError, TypeError, OSError, AttributeError, OverflowError) as exc:

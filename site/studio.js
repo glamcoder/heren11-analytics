@@ -429,10 +429,18 @@
         </div>`;
     }).join("");
 
+    const rostered = p.rostered || [];
+    const rosterBox = rostered.length ? `
+        <div class="drawer-list-box">
+          <div class="drawer-row" style="border:0;padding:0"><strong>${bi("Official match forms (DWF)", "Официальные заявки (DWF)")}</strong><span class="tabular-nums">${esc(rosteredStr(p))}</span></div>
+          ${rostered.map(r => `<div class="drawer-row"><span>${esc(fmtDateShort(r.match_date))} · ${esc(r.opponent)}</span><strong>${r.captain ? bi("Captain", "Капитан") : ""}${r.captain && r.libero ? " · " : ""}${r.libero ? bi("Libero", "Либеро") : ""}${!r.captain && !r.libero ? bi("Listed", "В заявке") : ""}</strong></div>`).join("")}
+        </div>` : "";
+
     openDrawer(
       bi("Privacy-Safe Player Dossier", "Карточка игрока (по номеру)"),
       `#${p.number} · ${roleLabel(p.role)}`,
       `
+        ${rosterBox}
         <p class="studio-sub" style="margin:0">${bi("Counts show directly observed actions in reviewed rallies; small samples (n < 10) carry high variance.", "Указаны наблюдаемые действия в проверенных розыгрышах; малые выборки (n < 10) носят ориентировочный характер.")}</p>
         ${matchBlocks}
       `
@@ -1196,6 +1204,12 @@
     return parts.length ? parts.join(" · ") : "—";
   }
 
+  function rosteredStr(p) {
+    const r = p.rostered || [];
+    const withRoster = (DATA.matches || []).filter(m => m.roster).length;
+    return withRoster ? `${r.length}/${withRoster}` : "—";
+  }
+
   function renderSquad() {
     const roles = ["All", "Setter", "Libero", "Opposite", "Outside", "Middle"];
     const q = state.squadSearch.trim().toLowerCase();
@@ -1217,6 +1231,7 @@
         <tr data-pnum="${p.number}">
           <td><strong>#${p.number}</strong></td>
           <td>${esc(roleLabel(p.role))}</td>
+          <td class="tabular-nums">${esc(rosteredStr(p))}</td>
           <td class="tabular-nums">${esc(ocStr)}</td>
           <td class="tabular-nums">${esc(latestSkillSummary(p, "serve"))}</td>
           <td class="tabular-nums">${esc(latestSkillSummary(p, "reception"))}</td>
@@ -1232,6 +1247,7 @@
       const rec = latestSkillSummary(p, "reception");
       const att = latestSkillSummary(p, "attack");
       const chips = [
+        (p.rostered || []).length ? `${bi("Rostered", "В заявке")}: ${rosteredStr(p)}` : "",
         ocStr !== "—" ? `${bi("OC", "Баланс")}: ${ocStr}` : "",
         srv !== "—" ? `${bi("Srv", "Под.")}: ${srv}` : "",
         rec !== "—" ? `${bi("Rec", "Пр.")}: ${rec}` : "",
@@ -1264,6 +1280,7 @@
               <tr>
                 <th>#</th>
                 <th>${bi("Role", "Амплуа")}</th>
+                <th title="${esc(bi("Matches on the official Nevobo match form (DWF)", "Матчи в официальной заявке Nevobo (DWF)"))}">${bi("Rostered", "В заявке")}</th>
                 <th>${bi("On-Court", "Баланс")}</th>
                 <th>${bi("Serve", "Подача")}</th>
                 <th>${bi("Receive", "Приём")}</th>
@@ -1271,7 +1288,7 @@
                 <th class="num">${bi("Details", "Детали")}</th>
               </tr>
             </thead>
-            <tbody>${rowsHtml || `<tr><td colspan="7" class="studio-sub">${bi("No matching players.", "Игроки не найдены.")}</td></tr>`}</tbody>
+            <tbody>${rowsHtml || `<tr><td colspan="8" class="studio-sub">${bi("No matching players.", "Игроки не найдены.")}</td></tr>`}</tbody>
           </table>
         </div>
         <div class="squad-cards-mobile">

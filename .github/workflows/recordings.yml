@@ -6,6 +6,8 @@ on:
     paths:
       - 'recordings/matches/**'
       - 'recordings/player-evidence/**'
+      - 'data/rosters/**'
+      - 'scripts/roster.py'
       - 'scripts/player_analytics.py'
       - 'scripts/rotation_pilot.py'
       - 'scripts/analyze_recordings.py'

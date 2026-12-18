@@ -24,7 +24,7 @@ class ExportHelperTests(unittest.TestCase):
         self.root = Path(tmp.name)
         (self.root / "scripts").mkdir()
         for name in ("analyze_recordings.py", "discover_videos.py", "player_analytics.py",
-                     "rotation_pilot.py", "score_flow_insights.py"):
+                     "rotation_pilot.py", "score_flow_insights.py", "roster.py"):
             (self.root / "scripts" / name).symlink_to(REPO / "scripts" / name)
         (self.root / "data/overlay").mkdir(parents=True)
         norm = {
@@ -78,6 +78,19 @@ class ExportHelperTests(unittest.TestCase):
         manifest = json.loads((work / "export/manifest.json").read_text())
         self.assertFalse(manifest["approved_for_publication"])
         self.assertEqual(manifest["overlay_game_id"], 77)
+        self.assertIsNone(json.loads((work / "context.json").read_text())["roster"])
+
+    def test_init_exposes_official_roster_in_context(self):
+        from test_roster import make_roster
+        path = self.root / "data/rosters/2026-27/999999999.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(make_roster([7, 112, 200], libero=(200,), captain=112)))
+        work = self.root / "work/999999999"
+        rc, out, err = self.run_helper("init", "--match-id", "999999999", "--work", str(work), "--allow-no-video")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out)["roster_numbers"], [7, 112, 200])
+        context = json.loads((work / "context.json").read_text())
+        self.assertEqual((context["roster"]["liberos"], context["roster"]["captain"]), ([200], 112))
         self.assertTrue((work / "player-evidence/player-actions.json").is_file())
         self.assertTrue((work / "player-evidence/anchors.json").is_file())
         self.assertTrue((work / "checkpoint.json").is_file())

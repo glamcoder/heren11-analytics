@@ -905,11 +905,34 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
     rot_withheld = []
     players_by_num = {}
     public_roles = parse_public_roles(profile_path)
+    import roster as roster_mod
+
+    def player_record(num):
+        return players_by_num.setdefault(num, {
+            "number": num,
+            "role": public_roles.get(num, "Squad"),
+            "rostered": [],
+            "matches": [],
+        })
 
     for rv in reviews:
         mid = rv["match_id"]
         season = rv["season"]
         mm = rv.get("metrics", {})
+        match_roster = None
+        if data_root:
+            try:
+                match_roster = roster_mod.load(Path(data_root) / "rosters", season, mid)
+            except roster_mod.RosterError:
+                match_roster = None
+        if match_roster:
+            # The official match form fixes the season identity set: every
+            # registered shirt counts as an appearance, filmed or not.
+            for num, entry in sorted(roster_mod.by_number(match_roster).items()):
+                player_record(num)["rostered"].append({
+                    "match_id": mid, "match_date": rv["date"].isoformat(), "opponent": rv["opponent"],
+                    "libero": entry["libero"], "captain": entry["captain"],
+                })
         rec_dir = Path(recordings_root) / "matches" / season / mid if recordings_root else None
         diffs_by_set = _read_rally_diffs(rec_dir / "rallies.csv") if rec_dir else {}
         obs_pins = _read_observations(rec_dir / "observations.json") if rec_dir else []
@@ -964,6 +987,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
             "report_href": f"matches/{season}/{mid}/report.html",
             "sets": sets_out,
             "observations": obs_pins,
+            "roster": roster_mod.summary(match_roster) if match_roster else None,
         })
 
         pa = mm.get("player_analysis")
@@ -986,11 +1010,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
                 if not isinstance(p_entry, dict) or type(p_entry.get("number")) is not int:
                     continue
                 num = p_entry["number"]
-                prec = players_by_num.setdefault(num, {
-                    "number": num,
-                    "role": public_roles.get(num, "Squad"),
-                    "matches": [],
-                })
+                prec = player_record(num)
                 skills_clean = {}
                 for sk_name, sk_val in (p_entry.get("skills") or {}).items():
                     if not isinstance(sk_val, dict):

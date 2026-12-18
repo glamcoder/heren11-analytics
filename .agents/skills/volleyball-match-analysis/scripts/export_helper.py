@@ -155,12 +155,16 @@ def cmd_init(args):
     export_dir.mkdir(parents=True, exist_ok=True)
     pe_dir.mkdir(parents=True, exist_ok=True)
 
+    import roster as roster_mod
+    match_roster = roster_mod.load(repo / roster_mod.DEFAULT_DIR, args.season, args.match_id)
     context = {
         "match_id": args.match_id, "season": args.season, "match_date": match_date,
         "team": TEAM, "opponent": opponent, "home": home,
         "official_set_scores": official_scores,
         "expected_rallies": sum(sum(s) for s in official_scores),
         "overlay_game_id": overlay_id,
+        # Official DWF match form: the only shirt numbers HS11 may have used.
+        "roster": roster_mod.summary(match_roster) if match_roster else None,
         "videos": videos,
     }
     write_json(work / "context.json", context)
@@ -230,6 +234,7 @@ def cmd_init(args):
         "opponent": opponent, "home": home, "official_set_scores": official_scores,
         "overlay_game_id": overlay_id, "video_parts": len(videos),
         "overlay_hint": (work / "overlay-hint.json").is_file(),
+        "roster_numbers": context["roster"]["numbers"] if context["roster"] else None,
     }, ensure_ascii=False))
     return 0
 
@@ -286,8 +291,17 @@ def cmd_rehash(args):
     return 0
 
 
+def _roster_path(repo, work):
+    _import_scripts(repo)
+    import roster as roster_mod
+    manifest = json.loads((work / "export/manifest.json").read_text(encoding="utf-8"))
+    path = roster_mod.roster_path(repo / roster_mod.DEFAULT_DIR, manifest["season"], manifest["nevobo_match_id"])
+    return path if path.is_file() else None
+
+
 def _run_validate(repo, work):
     _rehash_work(repo, work, approve=False)
+    roster_path = _roster_path(repo, work)
     export_dir = work / "export"
     pe_dir = work / "player-evidence"
     stats_path = work / "stats.json"
@@ -318,7 +332,8 @@ def _run_validate(repo, work):
         r2 = subprocess.run(
             [sys.executable, str(repo / "scripts/player_analytics.py"), "--candidate", "--bind",
              "--actions", str(actions), "--rallies", str(export_dir / "rallies.csv"),
-             "--manifest", str(export_dir / "manifest.json"), "--match", str(stats_path)],
+             "--manifest", str(export_dir / "manifest.json"), "--match", str(stats_path),
+             *(["--roster", str(roster_path)] if roster_path else [])],
             cwd=repo, capture_output=True, text=True,
         )
         if r2.returncode != 0:
@@ -329,7 +344,10 @@ def _run_validate(repo, work):
             sk: {"eligible": v.get("eligible"), "observed": v.get("observed")}
             for sk, v in (pstats.get("skills") or {}).items()
         }
-        summary["participants"] = len(pstats.get("players") or [])
+        summary["participants"] = sum(1 for pl in pstats.get("players") or []
+                                      if (pl.get("roster") or {}).get("observed_participant", True))
+        summary["roster"] = ({"numbers": pstats["roster"]["numbers"], "not_observed": pstats["roster"]["not_observed"]}
+                             if pstats.get("roster") else "no DWF roster for this match; shirt numbers unverified")
 
     anchors = pe_dir / "anchors.json"
     if anchors.is_file():
