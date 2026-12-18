@@ -603,8 +603,10 @@ def write_player_products(root, out, valid, *, bind_match=None, rosters=None):
         try:
             match_roster = roster_mod.load(rosters, season, mid) if rosters else None
         except roster_mod.RosterError as exc:
-            print(f"PLAYER_ROSTER_INVALID {mid}: {exc}", file=sys.stderr)
-            match_roster = None
+            # A roster that exists but cannot be trusted must not silently
+            # disable the identity checks: withhold this match's product.
+            print(f"PLAYER_ANALYTICS_UNAVAILABLE {mid}: {exc}", file=sys.stderr)
+            continue
         try:
             product = calculate_evidence(root / season / mid, out / "matches" / (mid + ".json"),
                                          evidence, bind=mid == bind_match, roster=match_roster)

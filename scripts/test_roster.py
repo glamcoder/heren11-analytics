@@ -134,6 +134,33 @@ class RosterWiringTests(unittest.TestCase):
         self.assertEqual(seen["roster"]["hs11"]["numbers"], [91])
         self.assertIn("PLAYER_ANALYTICS_UNAVAILABLE 999999999: participant not on official DWF roster: #97", err.getvalue())
 
+    def test_ci_regeneration_withholds_product_when_roster_invalid(self):
+        import contextlib
+        import io
+        from unittest import mock
+        import analyze_recordings
+        import player_analytics
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            root, out, rosters = tmp / "recordings/matches", tmp / "out", tmp / "rosters"
+            (tmp / "recordings/player-evidence/2099-00/999999999").mkdir(parents=True)
+            dest = out / "player-analysis/999999999.json"
+            dest.parent.mkdir(parents=True)
+            dest.write_text("{}")
+            path = roster.roster_path(rosters, "2099-00", "999999999")
+            path.parent.mkdir(parents=True)
+            bad = make_roster([91, 92])
+            bad["hs11"]["players"][1]["number"] = 91  # duplicate shirt
+            path.write_text(json.dumps(bad))
+            called = mock.Mock()
+            err = io.StringIO()
+            with mock.patch.object(player_analytics, "calculate_evidence", called), contextlib.redirect_stderr(err):
+                analyze_recordings.write_player_products(
+                    root, out, [{"match_id": "999999999", "season": "2099-00"}], rosters=rosters)
+            self.assertFalse(dest.exists())
+        called.assert_not_called()
+        self.assertIn("PLAYER_ANALYTICS_UNAVAILABLE 999999999: roster 999999999", err.getvalue())
+
     def test_match_page_roster_section(self):
         import render_match
         r = make_roster([91, 99, 200], libero=(200,), captain=99)
