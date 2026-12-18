@@ -29,6 +29,13 @@ jobs:
         run: |
           python3 scripts/sync.py
           echo "FETCHED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
+      - name: Fetch DWF match rosters (public-safe)
+        # Rosters are additive: a DWF outage or login change must not block the Nevobo sync.
+        continue-on-error: true
+        env:
+          DWF_USERNAME: ${{ secrets.DWF_USERNAME }}
+          DWF_PASSWORD: ${{ secrets.DWF_PASSWORD }}
+        run: python3 scripts/dwf_rosters.py
       - name: Regenerate analytics, readiness, and authoring bundle
         run: python3 scripts/regenerate.py --mode sync --fetched-at "$FETCHED_AT"
       - name: Keep fetched inputs on failure
@@ -47,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           data_changed=0
-          if [ -n "$(git status --porcelain -- raw data/normalized.json data/fixtures.json data/results.json data/standings.json data/hs11-fixtures.json data/hs11-results.json data/metadata.json data/overlay data/analytics data/authoring)" ]; then
+          if [ -n "$(git status --porcelain -- raw data/normalized.json data/fixtures.json data/results.json data/standings.json data/hs11-fixtures.json data/hs11-results.json data/metadata.json data/overlay data/rosters data/analytics data/authoring)" ]; then
             data_changed=1
           fi
           if [ "$data_changed" -eq 0 ] && [ "$(date -u +%u)" != "1" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then

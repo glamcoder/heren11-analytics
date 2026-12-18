@@ -10,6 +10,7 @@ Authoritative contract for Nevobo league sync, match recordings, player/rotation
 | Scoreboard API & video overlay | **One** observational source (same app); never independent confirmation of each other. | `data/overlay/game-<id>.json` |
 | Recording export | Analyst-accepted team-level evidence and rally timeline. | `recordings/matches/<season>/<id>/` |
 | Player & rotation evidence | Analyst-accepted HS11 shirt-number actions and rotation anchors. | `recordings/player-evidence/<season>/<id>/` |
+| Nevobo DWF match form | Authoritative for who was on each team's official match form (shirt numbers, libero, captain). **Not** a score source: DWF scoresheets are usually filled in after the match. | `data/rosters/<season>/<id>.json` |
 
 Never edit official scores, fabricate rallies, or bridge gaps. Keep raw footage (`recordings/video/`), working files (`recordings/work/`), `team-profile.local.md`, and `.private/` strictly local and gitignored.
 
@@ -72,6 +73,18 @@ Standalone HS11 individual and rotation analytics (`data/analytics/video/player-
   python3 scripts/rotation_pilot.py --bind --rallies ... --anchors ... --match-json ... --out ...
   python3 scripts/analyze_recordings.py --bind-player-evidence <match_id>
   ```
+
+## 5a. DWF Match Rosters (`data/rosters/<season>/<id>.json`)
+
+`scripts/dwf_rosters.py` (nightly sync step, `DWF_USERNAME`/`DWF_PASSWORD` repository secrets) logs in to the Nevobo DWF (`dwf.nevobo.nl/graphql` via `login.nevobo.nl`) and writes one public-safe file per **finished** HS11 match. Without credentials it is a no-op; a DWF failure never blocks the Nevobo sync.
+
+- Matching: DWF matches are tied to Nevobo match IDs by exact (home, away, kickoff instant) against `data/normalized.json` HS11 results/fixtures. Unmatched matches are skipped, never guessed.
+- Root: `schema_version` (1), `source` (`"nevobo-dwf"`), `match_id`, `dwf_reference` (e.g. `H2C-GE`, Nevobo code without the `3000` prefix), `kickoff` (UTC), `home`, `away`.
+- `hs11`: `team`, `roster_size`, `numbers` (sorted shirt numbers), `players[]` with `number`, `libero`, `captain`, `marked_played` (DWF `hasPlayed`, scorer-maintained and often left at its default), `approval` (`approved`/`delayed`/...).
+- `opponent`: `team`, `roster_size`, `libero_count` only. No opponent shirt numbers or per-player roles (public-data-policy: no opponent player attribution).
+- Never written: names or any other person field. Built from an allowlist, so new DWF fields cannot leak in. Local runs may add `--private-out .private/rosters` for the full name roster; the script refuses any directory that is not gitignored.
+- Scope: DWF serves a match only to its scoresheet owner or members of one of the playing clubs, so there is no third-party scouting. Opponent rosters on planned matches stay empty until match day.
+- Not used: DWF set/point logs, `servingPlayerId`, lineups, substitutions. Observed scoresheets carry post-match set scores or batch-entered points (sub-second taps, 20+ point runs), which are not rally evidence. Scores stay with Nevobo RSS and the scoreboard API (section 1).
 
 ## 6. Freshness, Readiness & Authoring Bundle
 

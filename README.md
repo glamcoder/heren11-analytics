@@ -6,7 +6,7 @@ Start with [`AGENTS.md`](AGENTS.md) and [`docs/decisions/README.md`](docs/decisi
 
 ## Nightly & recording data pipelines
 
-- **Sync Nevobo** ([`.github/workflows/sync.yml`](.github/workflows/sync.yml)): Scheduled daily at 00:10 UTC plus extra Monday slots (and manual `workflow_dispatch`). Fetches and validates five official Nevobo RSS feeds and scoreboard API logs (`scripts/sync.py`), then runs `scripts/regenerate.py --mode sync` to update `data/analytics/`, `data/readiness.json`, and `data/authoring/`. Commits when data changes, on Mondays, or on manual dispatch (skipping no-op non-Monday heartbeats).
+- **Sync Nevobo** ([`.github/workflows/sync.yml`](.github/workflows/sync.yml)): Scheduled daily at 00:10 UTC plus extra Monday slots (and manual `workflow_dispatch`). Fetches and validates five official Nevobo RSS feeds and scoreboard API logs (`scripts/sync.py`), fetches public-safe HS11 match rosters from the Nevobo DWF (`scripts/dwf_rosters.py`, secrets `DWF_USERNAME`/`DWF_PASSWORD`, non-blocking), then runs `scripts/regenerate.py --mode sync` to update `data/analytics/`, `data/readiness.json`, and `data/authoring/`. Commits when data changes, on Mondays, or on manual dispatch (skipping no-op non-Monday heartbeats).
 - **Analyze recordings** ([`.github/workflows/recordings.yml`](.github/workflows/recordings.yml)): Runs `scripts/regenerate.py --mode recordings` whenever accepted exports or recording scripts change on `main`, updating `data/analytics/video/`, `data/readiness.json`, and `data/authoring/`.
 - **Freshness:** `data/metadata.json` records `last_changed_at` (content change). Verify retrieval freshness from `data/readiness.json` (`ready`, `report_week`, `fresh_until`, `blocking`). See [`docs/data-contract.md`](docs/data-contract.md).
 
