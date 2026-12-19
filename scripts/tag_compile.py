@@ -33,6 +33,11 @@ import roster as roster_mod  # noqa: E402
 SKILLS = ("serve", "reception", "attack", "set", "block", "dig")
 LABEL_BY_SETTER_ZONE = {1: "R1", 6: "R2", 5: "R3", 4: "R4", 3: "R5", 2: "R6"}
 GRADES = ("positive", "difficult", "error")
+# Published phases a tag may keep when it does not set one itself.
+_ATTACK_PHASES = ("unknown", "first_attack", "transition")
+COMPATIBLE_PHASES = {"kill": _ATTACK_PHASES, "block": _ATTACK_PHASES, "attack_error": _ATTACK_PHASES,
+                     **{o: _ATTACK_PHASES + ("reception",) for o in
+                        ("ball_handling", "net_fault", "line_fault", "rotation_fault", "other_error")}}
 EVENT_TYPES = ("rally", "lineup", "sub", "timeout", "remove")
 
 
@@ -161,9 +166,15 @@ def rally_actions(row, tag):
     ts, te = tag.get("t_serve"), tag.get("t_end")
     if te is None:
         return []
+    where = f"set {row['set']} rally {row['rally']}"
     serve_terminal = outcome in ("ace", "serve_error")
-    need(not serve_terminal or serving == actor,
-         f"set {row['set']} rally {row['rally']}: {outcome} by {actor} but {serving} served")
+    need(not serve_terminal or serving in (actor, "unknown"), f"{where}: {outcome} by {actor} but {serving} served")
+    if serve_terminal:
+        serving = actor  # the serve that ended the rally shows who served
+    rec = tag.get("reception")
+    need(not (rec and rec["grade"] == "error" and serving == "them")
+         or (outcome == "reception_error" and actor == "us") or (outcome == "ace" and actor == "them"),
+         f"{where}: reception graded as error but the point ended with {actor}'s {outcome}")
     conf = "low" if tag.get("unsure") else "medium"
     player, server = tag.get("player"), tag.get("server")
     if serve_terminal and actor == "us" and player is not None:
@@ -185,11 +196,8 @@ def rally_actions(row, tag):
         add("us", "serve", server, "in_play", ts)
 
     # 2. Our first reception on their serve, when graded.
-    rec = tag.get("reception")
     if serving == "them" and rec and not (outcome == "reception_error" and actor == "us"):
         add("us", "reception", rec["player"], rec["grade"], min(ts + 1.0, te) if ts is not None else te)
-        if rec["grade"] == "error":
-            return acts
 
     # 3. The action that ended the rally.
     who = player if actor == "us" else None
@@ -231,6 +239,10 @@ def apply_row(row, tag, duration):
     phase = {"ace": "serve", "serve_error": "serve", "reception_error": "reception"}.get(outcome)
     if phase:
         new["phase"], new["phase_confidence"] = phase, new["outcome_confidence"]
+    elif ((row["outcome"] not in ("unknown", outcome))
+          or row["phase"] not in COMPATIBLE_PHASES.get(outcome, ("unknown",))):
+        # A phase recorded for a different ending no longer describes this rally.
+        new["phase"], new["phase_confidence"] = "unknown", "unknown"
     ts, te = tag.get("t_serve"), tag.get("t_end")
     if ts is not None and te is not None and te <= duration:
         new["t_serve"], new["t_end"] = f"{ts:.2f}", f"{te:.2f}"
@@ -341,11 +353,12 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
     for (s, n), (tag, acts) in sorted(tagged.items()):
         lineup = state["lineups"].get(str(s))
         on = on_court_for(lineup, by_key[(s, n)], tag, acts) if lineup else None
-        if not acts and on is None:
-            continue
         old = records.get((s, n))
         if old and old["actions"]:
             report["replaced_records"].append(f"set {s} rally {n}: {len(old['actions'])} earlier actions")
+        if not acts and on is None:
+            records.pop((s, n), None)  # the tag supersedes any earlier evidence for this rally
+            continue
         records[(s, n)] = {"set": s, "rally": n, "review": "partial",
                            "coverage": coverage_for(acts, by_key[(s, n)]["serving"]),
                            "actions": acts, "on_court": on}

@@ -108,6 +108,24 @@ class ActionsTest(unittest.TestCase):
         with self.assertRaises(tc.TagError):
             tc.rally_actions(row(serving="them"), tag("ace", player=2))
 
+    def test_unknown_serving_takes_side_from_serve_ending(self):
+        acts = tc.rally_actions(row(serving="unknown", winner="them"), tag("ace", player=4))
+        self.assertEqual(summarize(acts), [(1, "them", "serve", None, "ace"), (2, "us", "reception", 4, "error")])
+
+    def test_reception_error_must_end_the_point(self):
+        r = row(serving="them", winner="them")
+        with self.assertRaisesRegex(tc.TagError, "reception graded as error"):
+            tc.rally_actions(r, tag("kill", reception={"player": 9, "grade": "error"}))
+        acts = tc.rally_actions(r, tag("reception_error", player=9, reception={"player": 9, "grade": "error"}))
+        self.assertEqual(summarize(acts), [(1, "us", "reception", 9, "error")])
+
+    def test_incompatible_published_phase_is_cleared(self):
+        old = row(winner="them", outcome="serve_error", actor="us", phase="serve", phase_confidence="medium")
+        new = tc.apply_row(old, tag("kill"), 500.0)
+        self.assertEqual((new["phase"], new["phase_confidence"]), ("unknown", "unknown"))
+        kept = tc.apply_row(row(phase="transition", phase_confidence="medium"), tag("kill"), 500.0)
+        self.assertEqual(kept["phase"], "transition")
+
     def test_row_update(self):
         new = tc.apply_row(row(visibility="score_only", winner="them"), tag("serve_error", unsure=True), 500.0)
         self.assertEqual((new["outcome"], new["actor"], new["outcome_confidence"]), ("serve_error", "us", "low"))
@@ -180,6 +198,19 @@ class PublishedMatchTest(unittest.TestCase):
                              capture_output=True, text=True)
         self.assertIn(res.returncode, (0, 3), res.stderr)
         self.assertEqual(json.loads(res.stdout)["reconciliation"]["state"], "verified")
+
+    def test_retag_without_actions_drops_earlier_record(self):
+        doc = json.loads((REPO / "recordings/player-evidence" / SEASON / MATCH / "player-actions.json").read_text())
+        rec = next((r for r in doc["rallies"] if r["actions"]), None)
+        if rec is None:
+            self.skipTest("no coded rally")
+        state = tc.replay([])
+        state["rallies"][f"{rec['set']}:{rec['rally']}"] = tag("net_fault", set=rec["set"], rally=rec["rally"],
+                                                               t_serve=None, t_end=None)
+        files, report = self.compile(state)
+        out = json.loads(files["player-evidence/player-actions.json"])
+        self.assertNotIn((rec["set"], rec["rally"]), [(r["set"], r["rally"]) for r in out["rallies"]])
+        self.assertEqual(len(report["replaced_records"]), 1)
 
     def test_unrostered_shirt_rejected(self):
         state = tc.replay([])

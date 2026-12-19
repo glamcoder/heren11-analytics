@@ -36,6 +36,7 @@ const T = {
     oldOutcome: "Published outcome", compiling: "Compiling…", compileOk: "Candidate is valid",
     compileBad: "Validation failed", progress: "{t} of {n} logged rallies tagged",
     needServeMark: "Mark the serve (S) to record our server.", none: "none",
+    recConflict: "A pass error ends the point: choose \"Our reception error\" or \"Their ace\", or change the grade.",
   },
   ru: {
     tagger: "разметка", compile: "Собрать и проверить", pickTitle: "Выберите матч для разметки",
@@ -71,6 +72,7 @@ const T = {
     oldOutcome: "Опубликованный исход", compiling: "Сборка…", compileOk: "Кандидат прошёл проверку",
     compileBad: "Проверка не пройдена", progress: "Размечено {t} из {n} розыгрышей в логе",
     needServeMark: "Отметьте подачу (S), чтобы записать нашего подающего.", none: "нет",
+    recConflict: "Ошибка приёма заканчивает очко: выберите «Мы: ошибка приёма» или «Они: эйс», либо смените оценку.",
   },
 };
 
@@ -294,6 +296,9 @@ async function saveRally(advance = true) {
   };
   if (ev.t_serve != null && ev.t_end != null && ev.t_serve > ev.t_end) ev.t_serve = null;
   if (role === "serve") ev.player = ev.server = d.server ?? d.player;
+  const recEnds = (d.outcome === "reception_error" && actorOf(d.outcome, r.winner) === "us")
+    || (d.outcome === "ace" && actorOf(d.outcome, r.winner) === "them");
+  if (ev.reception?.grade === "error" && !recEnds) { warn(t("recConflict")); return; }
   // Optimistic: move on now; restore the previous tag if the save fails.
   const k = key(r), before = S.state.rallies[k];
   S.state.rallies[k] = ev;
@@ -431,6 +436,10 @@ function chooseOutcome(o) {
 }
 const round = (x) => Math.round(x * 100) / 100;
 // An end mark before the serve mark means the serve mark is stale (e.g. after a replay): drop it.
+function markServe(d, time) {
+  d.t_serve = round(time);
+  if (d.t_end != null && d.t_end < d.t_serve) d.t_end = null;
+}
 function markEnd(d, time) {
   d.t_end = round(time);
   if (d.t_serve != null && d.t_serve > d.t_end) d.t_serve = null;
@@ -490,6 +499,7 @@ function dialog(title, body, onSave) {
       el("button", { class: "btn", value: "cancel", formnovalidate: true }, t("cancel")),
       el("button", { class: "btn primary", value: "save" }, t("save"))));
   dlg.onclose = async () => { if (dlg.returnValue === "save") await onSave(new FormData(form)); renderAll(); };
+  dlg.returnValue = "";  // Escape keeps the previous value; never let it count as Save
   dlg.showModal();
 }
 function shirtInput(name, value, required = true) {
@@ -554,6 +564,7 @@ async function removeEvent(id, bucket) {
 async function compileNow() {
   const st = $("#saveState");
   st.textContent = t("compiling");
+  await queue;  // compile only after every queued save has reached the log
   try {
     const res = await api(`/api/match/${S.match.match_id}/compile`, {});
     st.textContent = res.valid ? t("compileOk") : t("compileBad");
@@ -595,7 +606,7 @@ function onKey(e) {
     case "ArrowRight": e.preventDefault(); nudge(e.shiftKey ? 0.5 : 2); break;
     case "ArrowUp": e.preventDefault(); go(S.idx - 1); break;
     case "ArrowDown": e.preventDefault(); go(S.idx + 1); break;
-    case "s": case "S": d.t_serve = round(S.video.currentTime); if (d.t_end != null && d.t_end < d.t_serve) d.t_end = null; renderRally(); break;
+    case "s": case "S": markServe(d, S.video.currentTime); renderRally(); break;
     case "e": case "E": markEnd(d, S.video.currentTime); renderRally(); break;
     case "u": case "U": d.unsure = !d.unsure; renderRally(); break;
     case "q": case "Q": {
@@ -643,8 +654,8 @@ async function boot() {
     play: () => (S.video.paused ? S.video.play() : S.video.pause()),
     slower: () => setRate(-1), faster: () => setRate(1),
     prev: () => go(S.idx - 1), next: () => go(S.idx + 1),
-    markServe: () => onKey(new KeyboardEvent("keydown", { key: "s" })),
-    markEnd: () => onKey(new KeyboardEvent("keydown", { key: "e" })),
+    markServe: () => { markServe(S.draft, S.video.currentTime); renderRally(); },
+    markEnd: () => { markEnd(S.draft, S.video.currentTime); renderRally(); },
     save: () => saveRally(true), clear: clearRally,
     lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog,
   })[b.dataset.act]?.()));
