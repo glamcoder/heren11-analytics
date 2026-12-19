@@ -212,6 +212,34 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertNotIn((rec["set"], rec["rally"]), [(r["set"], r["rally"]) for r in out["rallies"]])
         self.assertEqual(len(report["replaced_records"]), 1)
 
+    def test_review_counters_follow_tags(self):
+        for match in sorted(p.name for p in (REPO / "recordings/matches" / SEASON).iterdir()):
+            pub = REPO / "recordings/matches" / SEASON / match
+            notes = json.loads((pub / "manifest.json").read_text()).get("review_notes") or {}
+            with (pub / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+                rows = list(csv.DictReader(fh))
+            r = next((r for r in rows if r["review_status"] == "not_reviewed"), None)
+            if "reviewed_rallies" in notes and r is not None:
+                break
+        else:
+            self.skipTest("no match with review counters and unreviewed rallies")
+        state = tc.replay([])
+        state["rallies"][f"{r['set']}:{r['rally']}"] = tag("net_fault", set=int(r["set"]), rally=int(r["rally"]),
+                                                           t_serve=None, t_end=None)
+        files, _ = tc.compile_match(pub, REPO / "recordings/player-evidence" / SEASON / match, state,
+                                    tc.load_roster(REPO, SEASON, match))
+        out = json.loads(files["export/manifest.json"])["review_notes"]
+        self.assertEqual(out["reviewed_rallies"], notes["reviewed_rallies"] + 1)
+        self.assertEqual(out["reviewed_classified"], notes["reviewed_classified"] + 1)
+        self.assertEqual(out["not_reviewed"], notes["not_reviewed"] - 1)
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(pub / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO,
+                             capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+
     def test_unrostered_shirt_rejected(self):
         state = tc.replay([])
         _, r = self.pick("us", "us")

@@ -649,6 +649,8 @@ async function boot() {
   $("#compileBtn").onclick = compileNow;
   $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}`;
   document.addEventListener("keydown", onKey);
+  // Unsent saves live only in this page's queue: warn before leaving while any are pending.
+  window.addEventListener("beforeunload", (e) => { if (pending > 0) { e.preventDefault(); e.returnValue = ""; } });
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => (b.blur(), {
     replay: playRally, back: () => nudge(-2), fwd: () => nudge(2),
     play: () => (S.video.paused ? S.video.play() : S.video.pause()),

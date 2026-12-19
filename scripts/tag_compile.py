@@ -250,6 +250,20 @@ def apply_row(row, tag, duration):
     return new
 
 
+def recount_review_notes(manifest, rows):
+    """Keep the manifest's review counters equal to the merged rows (analyze_recordings checks them)."""
+    notes = manifest.get("review_notes")
+    if not isinstance(notes, dict):
+        return
+    reviewed = sum(r["review_status"] == "reviewed" for r in rows)
+    classified = sum(r["review_status"] == "reviewed" and r["outcome"] != "unknown" for r in rows)
+    counts = {"reviewed_rallies": reviewed, "not_reviewed": sum(r["review_status"] == "not_reviewed" for r in rows),
+              "reviewed_classified": classified, "reviewed_unclassified": reviewed - classified}
+    for k, v in counts.items():
+        if k in notes:
+            notes[k] = v
+
+
 def anchor_for(lineup, rows_in_set):
     first = rows_in_set.get(1)
     need(first is not None, f"set {lineup['set']}: rally 1 not logged, cannot anchor lineup")
@@ -376,6 +390,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
     manifest["approved_for_publication"] = False
 
     out_rows = [by_key[k] for k in sorted(by_key)]
+    recount_review_notes(manifest, out_rows)
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=FIELDS_V11, lineterminator="\n")
     writer.writeheader()
