@@ -146,3 +146,21 @@ Automatic checks are in `score_actions.py`. There is no contact-level ground tru
 - **Agreement between the models:** 38 contacts align by time and team. The skill matches on 36 of 38; where both read a shirt, it matches on 10 of 10.
 - **Shared flag:** both models credit the libero with a point-winning "attack". The prompt counted free balls sent over as attacks, so this may be a free ball rather than a rule violation.
 - **Price:** high-resolution, rally-by-rally coding costs about $0.15–0.18 per rally, roughly $30 per match, with Carbon cheaper than Neon here.
+
+### Player actions against owner labels (same 6 rallies, labelled 2026-12-19)
+
+The owner labels cover four things: the HS11 server, the HS11 receiver and reception grade on opponent serves, the terminal action, and the player who made it. Sets, digs and blocks are not labelled.
+
+| Check | Neon | Carbon |
+|---|---|---|
+| HS11 server shirt (3 HS11 serves) | 3/3 | 3/3 |
+| Terminal action type (all 6) | 6/6 | 6/6 |
+| Terminal HS11 player shirt (3) | 2/3 (1 not read) | 1/3 (2 not read) |
+| HS11 receiver shirt on opponent serves (3) | 0/3 (none read) | 0/3 (**2 wrong numbers**) |
+| Reception grade (3) | 2/3 | 2/3 |
+| Shirt numbers read that can be checked: right / wrong | 5 / 0 | 4 / 2 |
+
+- **Libero attack.** The owner labels confirm the libero's point-winning attack in rally 5, so it was not a rule violation.
+- **Shirt numbers.** Neon never gave a wrong number among those that could be checked; it leaves numbers out when unsure. Carbon reads more numbers but named a wrong receiver twice.
+- **Verdict.** For player statistics a wrong name is worse than a missing one, so Neon is the better choice despite Carbon's lower cost here.
+- **Weak spots (both models):** identifying the receiver on opponent serves, and opponent numbers. HS11 line-ups at the serve were never given.
