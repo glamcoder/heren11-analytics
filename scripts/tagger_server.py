@@ -256,7 +256,8 @@ class Tagger:
 
     def append(self, match_id, event):
         tag_compile.validate_event(event)
-        event = dict(event, at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+        # Microseconds, so saves from two machines rarely tie when their logs are merged.
+        event = dict(event, at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="microseconds"))
         log = self.paths(match_id)["tagging"] / "tags.jsonl"
         log.parent.mkdir(parents=True, exist_ok=True)
         with _lock, log.open("a", encoding="utf-8") as fh:

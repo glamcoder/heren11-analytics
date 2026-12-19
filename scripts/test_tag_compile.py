@@ -57,6 +57,11 @@ class ReplayTest(unittest.TestCase):
         newer = json.dumps(dict(tag("kill", player=8), at="2026-12-19T11:00:00+00:00"))
         self.assertEqual(tc.replay([newer, older])["rallies"]["1:5"]["player"], 8)
 
+    def test_microsecond_stamps_order_within_a_second(self):
+        first = json.dumps(dict(tag("kill", player=7), at="2026-12-19T10:00:00.100000+00:00"))
+        second = json.dumps(dict(tag("kill", player=8), at="2026-12-19T10:00:00.900000+00:00"))
+        self.assertEqual(tc.replay([second, first])["rallies"]["1:5"]["player"], 8)
+
     def test_remove_drops_sub_and_timeout(self):
         state = tc.replay([
             json.dumps({"type": "sub", "id": "a", "set": 1, "before_rally": 3, "out": 1, "in": 7}),

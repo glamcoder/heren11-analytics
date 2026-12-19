@@ -44,6 +44,20 @@ class SyncPlanTest(unittest.TestCase):
         self.assertEqual(changes, {})
         self.assertTrue(notes)
 
+    def test_same_second_conflict_converges_after_pull_then_push(self):
+        # Two machines save different tags for one rally within the same second
+        # (old one-second stamps): after syncing, both must pick the same tag.
+        mac, nas = ev(7, "10"), ev(8, "10")
+        local, remote = {"1": {"tags.jsonl": mac + "\n"}}, {"1": {"tags.jsonl": nas + "\n"}}
+        pulled, _ = sync.plan(local, remote, "pull")
+        local_log = sync.lines_of(local["1"]["tags.jsonl"]) + pulled["1"]["append"]
+        pushed, _ = sync.plan({"1": {"tags.jsonl": "\n".join(local_log)}}, remote, "push")
+        remote_log = sync.lines_of(remote["1"]["tags.jsonl"]) + pushed["1"]["append"]
+        self.assertNotEqual(local_log, remote_log)  # same events, opposite file order
+        self.assertEqual(sorted(local_log), sorted(remote_log))
+        pick = lambda log: tc.replay(log)["rallies"]["1:5"]["player"]
+        self.assertEqual(pick(local_log), pick(remote_log))
+
     def test_broken_line_is_not_spread(self):
         with self.assertRaises(tc.TagError):
             sync.plan({}, {"1": {"tags.jsonl": '{"type":"rally","set":9}\n'}}, "pull")

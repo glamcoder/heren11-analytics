@@ -18,6 +18,7 @@ Usage:
 """
 import argparse
 import csv
+import datetime as dt
 import hashlib
 import io
 import json
@@ -106,12 +107,32 @@ def validate_event(ev):
     return ev
 
 
+_NO_TIME = dt.datetime.min.replace(tzinfo=dt.timezone.utc)
+
+
+def _replay_key(item):
+    n, ev = item
+    at = ev.get("at")
+    when = None
+    if isinstance(at, str):
+        try:
+            when = dt.datetime.fromisoformat(at)
+            when = when if when.tzinfo else when.replace(tzinfo=dt.timezone.utc)
+        except ValueError:
+            when = None
+    if when is None:
+        return (_NO_TIME, 0, n)
+    return (when, 1, json.dumps(ev, sort_keys=True, ensure_ascii=False))
+
+
 def replay(lines):
     """Replay log lines into the current tag state (last write wins).
 
-    Events apply in order of their server timestamp `at` (file order breaks
-    ties, and events without one come first), so logs merged from two
-    machines by appending replay the same as one log written in order.
+    Events apply in order of their server timestamp `at`. Ties (old logs
+    have one-second stamps) break on the event's canonical JSON, never on
+    file order, so two machines holding the same events in different orders
+    after a sync replay to the same state. Events without `at` come first,
+    in file order.
     """
     state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}}
     events = []
@@ -120,10 +141,10 @@ def replay(lines):
         if not line:
             continue
         try:
-            events.append(validate_event(json.loads(line)))
+            events.append((n, validate_event(json.loads(line))))
         except (ValueError, TagError) as exc:
             raise TagError(f"tags.jsonl line {n}: {exc}") from exc
-    for ev in sorted(events, key=lambda e: str(e.get("at") or "")):
+    for _, ev in sorted(events, key=_replay_key):
         t = ev["type"]
         if t == "rally":
             key = f"{ev['set']}:{ev['rally']}"
