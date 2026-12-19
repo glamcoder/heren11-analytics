@@ -46,8 +46,11 @@
       <span class="sep"></span>
       <span id="clock" class="clock">0:00</span>
       <select id="source" class="btn" hidden></select>
+      <span id="ytOffset" class="muted small" hidden></span>
+      <button id="alignBtn" class="btn" hidden data-i18n="align">Align (A)</button>
     </div>
 
+    <div id="srcNote" class="warn" hidden></div>
     <div class="panel rally-panel">
       <div class="rally-head">
         <button class="btn" data-act="prev" title="↑">↑</button>
@@ -121,6 +124,8 @@
       <tr><td><span class="kbd">Space</span></td><td data-i18n="kSpace">play / pause</td></tr>
       <tr><td><span class="kbd">R</span></td><td data-i18n="kR">replay this rally</td></tr>
       <tr><td><span class="kbd">← →</span></td><td data-i18n="kArrows">−2 s / +2 s (with Shift: 0.5 s)</td></tr>
+      <tr><td><span class="kbd">PgUp PgDn</span></td><td data-i18n="kPage">−30 s / +30 s</td></tr>
+      <tr><td><span class="kbd">A</span></td><td data-i18n="kA">align YouTube: press at the scoreboard change of this rally</td></tr>
       <tr><td><span class="kbd">↑ ↓</span></td><td data-i18n="kUpDown">previous / next rally</td></tr>
       <tr><td><span class="kbd">S</span> <span class="kbd">E</span></td><td data-i18n="kSE">mark serve / end of rally at the current frame</td></tr>
       <tr><td><span class="kbd">1–9 0 -</span></td><td data-i18n="kDigits">choose how the point ended</td></tr>

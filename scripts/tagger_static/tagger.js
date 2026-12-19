@@ -7,14 +7,20 @@ const T = {
     pickHint: "Only published matches are listed. Video plays from the match's unlisted YouTube upload, or from the file in recordings/video/ on the server.",
     date: "Date", opponent: "Opponent", sets: "Sets", rallies: "Rallies logged", tagged: "Tagged", video: "Video",
     noVideo: "No video for this part: no YouTube link in the manifest and no file in recordings/video/ (matched by duration). Map one in recordings/work/<id>/tagging/videos.json.",
-    srcYoutube: "YouTube", srcFile: "File", ytLength: "The YouTube video is {d} s {dir} than the recording: marks may be off. Set an offset in videos.json or switch to the file.",
+    srcYoutube: "YouTube", srcFile: "File", ytLength: "The YouTube video is {d} s {dir} than the recording, so it was probably trimmed: rallies may play at the wrong moment.",
+    ytLengthFix: "If the start was cut, try offset {o} s, then fine-tune with Align (A).", tryOffset: "Use {o} s",
+    ytOffset: "YouTube offset {o} s", align: "Align (A)",
+    alignHow: "Seek the YouTube video to the moment the scoreboard changes after this rally (set {set}, rally {rally}), then press Align (A).",
+    alignConfirm: "Set the YouTube offset for everyone to {o} s?\nRecording {ref} = YouTube {yt}.", alignNoRef: "This rally has no recorded score-change time: pick another rally to align on.",
+    alignSaved: "YouTube offset saved: {o} s",
     longer: "longer", shorter: "shorter", ytFailed: "YouTube player could not load", askInitials: "Your initials (saved with every tag you make):",
     initialsTitle: "Tagging as (click to change)",
     replay: "Replay", autoStop: "stop at point", serveMark: "Serve", endMark: "End",
     howEnded: "How did the point end?", reception: "Reception on their serve", unsure: "Not sure (U)",
     clear: "Clear", saveNext: "Save & next ⏎", rotation: "Our rotation", lineup: "Starting six (L)",
     sub: "Substitution (B)", timeout: "Timeout (T)", keys: "Keyboard",
-    kSpace: "play / pause", kR: "replay this rally", kArrows: "−2 s / +2 s (with Shift: 0.5 s)",
+    kSpace: "play / pause", kR: "replay this rally", kArrows: "−2 s / +2 s (with Shift: 0.5 s)", kPage: "−30 s / +30 s",
+    kA: "align YouTube: press at the scoreboard change of this rally",
     kUpDown: "previous / next rally", kSE: "mark serve / end of rally at the current frame",
     kDigits: "choose how the point ended", kNumber: "then type a shirt number and press Enter, or click it",
     kTab: "switch which player the number pad fills", kQ: "cycle reception grade", kU: "mark not sure",
@@ -46,14 +52,20 @@ const T = {
     pickHint: "Показаны только опубликованные матчи. Видео идёт с закрытой (по ссылке) загрузки на YouTube или из файла в recordings/video/ на сервере.",
     date: "Дата", opponent: "Соперник", sets: "Партии", rallies: "Розыгрышей в логе", tagged: "Размечено", video: "Видео",
     noVideo: "Для этой части нет видео: в манифесте нет ссылки YouTube, а в recordings/video/ нет файла (поиск по длительности). Укажите его в recordings/work/<id>/tagging/videos.json.",
-    srcYoutube: "YouTube", srcFile: "Файл", ytLength: "Видео на YouTube на {d} с {dir} записи: отметки могут сдвинуться. Задайте offset в videos.json или переключитесь на файл.",
+    srcYoutube: "YouTube", srcFile: "Файл", ytLength: "Видео на YouTube на {d} с {dir} записи, видимо, его обрезали: розыгрыши могут играть не с того места.",
+    ytLengthFix: "Если обрезано начало, попробуйте сдвиг {o} с, затем уточните кнопкой «Выровнять» (A).", tryOffset: "Сдвиг {o} с",
+    ytOffset: "Сдвиг YouTube {o} с", align: "Выровнять (A)",
+    alignHow: "Перемотайте видео YouTube на момент, когда табло меняется после этого розыгрыша (партия {set}, розыгрыш {rally}), и нажмите «Выровнять» (A).",
+    alignConfirm: "Установить сдвиг YouTube {o} с для всех?\nЗапись {ref} = YouTube {yt}.", alignNoRef: "У этого розыгрыша нет времени смены счёта: выберите другой розыгрыш для выравнивания.",
+    alignSaved: "Сдвиг YouTube сохранён: {o} с",
     longer: "длиннее", shorter: "короче", ytFailed: "Не удалось загрузить плеер YouTube", askInitials: "Ваши инициалы (сохраняются с каждой разметкой):",
     initialsTitle: "Размечает (нажмите, чтобы сменить)",
     replay: "Повтор", autoStop: "стоп на очке", serveMark: "Подача", endMark: "Конец",
     howEnded: "Чем закончилось очко?", reception: "Приём на их подаче", unsure: "Не уверен (U)",
     clear: "Очистить", saveNext: "Сохранить и далее ⏎", rotation: "Наша расстановка", lineup: "Стартовая шестёрка (L)",
     sub: "Замена (B)", timeout: "Тайм-аут (T)", keys: "Клавиатура",
-    kSpace: "пуск / пауза", kR: "повтор розыгрыша", kArrows: "−2 с / +2 с (с Shift: 0,5 с)",
+    kSpace: "пуск / пауза", kR: "повтор розыгрыша", kArrows: "−2 с / +2 с (с Shift: 0,5 с)", kPage: "−30 с / +30 с",
+    kA: "выровнять YouTube: нажмите в момент смены счёта этого розыгрыша",
     kUpDown: "предыдущий / следующий розыгрыш", kSE: "отметить подачу / конец розыгрыша на текущем кадре",
     kDigits: "выбрать, чем закончилось очко", kNumber: "затем номер игрока и Enter, или клик",
     kTab: "переключить, кого заполняет цифровая панель", kQ: "оценка приёма", kU: "отметить «не уверен»",
@@ -415,6 +427,8 @@ function youtubePlayer(wrap) {
     },
     ready(cb) { ready?.then(cb, () => {}); },
     time: () => (live() ? Math.max(0, yt.getCurrentTime() - offset) : 0),
+    rawTime: () => (live() ? yt.getCurrentTime() : 0),
+    setOffset(off) { offset = off; },
     seek: (x) => live() && yt.seekTo(Math.max(0, x + offset), true),
     play: () => live() && yt.playVideo(),
     pause: () => live() && yt.pauseVideo(),
@@ -441,9 +455,18 @@ function ensureVideo(r) {
   S.player = next;
   if (kind === "youtube") next.load(v.youtube.id, v.youtube.offset);
   else next.load(`/video/${S.match.match_id}/${encodeURIComponent(r.video_id)}`);
+  $("#alignBtn").hidden = $("#ytOffset").hidden = kind !== "youtube";
+  if (kind === "youtube") $("#ytOffset").textContent = t("ytOffset", { o: signed(v.youtube.offset) });
+  $("#srcNote").hidden = true;
   if (kind === "youtube") next.ready(() => {
+    // duration() is already in recording time, so d is what the offset leaves unexplained.
     const d = next.duration() - v.duration;
-    if (Math.abs(d) > 2) warn(t("ytLength", { d: Math.abs(d).toFixed(1), dir: t(d > 0 ? "longer" : "shorter") }));
+    if (v.youtube.aligned || Math.abs(d) <= 2 || S.player !== next) return;
+    const note = $("#srcNote"), o = Math.round((v.youtube.offset + d) * 10) / 10;
+    note.replaceChildren(t("ytLength", { d: Math.abs(d).toFixed(1), dir: t(d > 0 ? "longer" : "shorter") }), " ",
+      ...(d < 0 ? [t("ytLengthFix", { o: signed(o) }), " ",
+        el("button", { class: "btn", onclick: (e) => { e.currentTarget.blur(); saveOffset(v, o); } }, t("tryOffset", { o: signed(o) }))] : []));
+    note.hidden = false;
   });
   if (rate && rate !== 1) next.ready(() => next.rate(rate));
   return true;
@@ -456,6 +479,26 @@ function playRally() {
   S.stopAt = w.end;
   const p = S.player;
   p.ready(() => { p.seek(w.start); p.play(); });
+}
+const signed = (x) => (x > 0 ? `+${x}` : `${x}`);
+async function saveOffset(v, offset) {
+  const res = await api(`/api/match/${S.match.match_id}/youtube-offset`, { video_id: v.video_id, offset, by: S.by });
+  v.youtube = res.youtube;
+  S.players.youtube.setOffset(v.youtube.offset);
+  $("#srcNote").hidden = true;
+  warn(t("alignSaved", { o: signed(v.youtube.offset) }));
+  playRally();
+}
+// Align: the user has put YouTube on the scoreboard change of the current rally.
+async function alignHere() {
+  const r = cur(), v = S.match.videos.find((x) => x.video_id === r.video_id);
+  if (S.player?.kind !== "youtube" || !v?.youtube) return;
+  const ref = num(r.t_score_change);
+  if (ref == null) return warn(t("alignNoRef"));
+  S.player.pause();
+  const yt = S.player.rawTime(), o = Math.round((yt - ref) * 100) / 100;
+  if (!confirm(t("alignConfirm", { o: signed(o), ref: fmt(ref), yt: fmt(yt) }))) return warn(t("alignHow", { set: r.set, rally: r.rally }));
+  try { await saveOffset(v, o); } catch (e) { warn(e.message); }
 }
 function togglePlay() { if (S.player) S.player.paused() ? S.player.play() : S.player.pause(); }
 function now() { return S.player ? S.player.time() : 0; }
@@ -738,6 +781,9 @@ function onKey(e) {
   switch (k) {
     case " ": e.preventDefault(); togglePlay(); break;
     case "r": case "R": playRally(); break;
+    case "a": case "A": alignHere(); break;
+    case "PageUp": e.preventDefault(); nudge(-30); break;
+    case "PageDown": e.preventDefault(); nudge(30); break;
     case "ArrowLeft": e.preventDefault(); nudge(e.shiftKey ? -0.5 : -2); break;
     case "ArrowRight": e.preventDefault(); nudge(e.shiftKey ? 0.5 : 2); break;
     case "ArrowUp": e.preventDefault(); go(S.idx - 1); break;
@@ -797,6 +843,8 @@ async function boot() {
   S.players = { file: filePlayer($("#video")), youtube: youtubePlayer($("#ytWrap")) };
   $("#source").onchange = (e) => { localStorage.setItem("tagger.source", e.target.value); e.target.blur(); playRally(); };
   $("#ytShield").onclick = togglePlay;
+  $("#alignBtn").onclick = (e) => { e.currentTarget.blur(); alignHere(); };
+  $("#alignBtn").title = t("alignHow", { set: "…", rally: "…" });
   $("#byBtn").onclick = () => { askInitials(); renderInitials(); };
   $("#app").hidden = false;
   $("#compileBtn").hidden = false;

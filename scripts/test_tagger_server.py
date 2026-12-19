@@ -37,10 +37,11 @@ class YouTubeTest(unittest.TestCase):
     def test_manifest_link_only_for_single_part(self):
         one = {"youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1"}]}
         two = {"youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1"}, {"video_id": "part2"}]}
-        self.assertEqual(ts.find_youtube(one, {}), {"part1": {"id": "GFtkDHZ07lw", "offset": 0.0}})
+        self.assertEqual(ts.find_youtube(one, {}), {"part1": {"id": "GFtkDHZ07lw", "offset": 0.0, "aligned": False}})
         self.assertEqual(ts.find_youtube(two, {}), {})
         cfg = {"part1": {"youtube": "GFtkDHZ07lw"}, "part2": {"youtube": "GFtkDHZ07lw", "offset": 4430.5}}
-        self.assertEqual(ts.find_youtube(two, cfg)["part2"], {"id": "GFtkDHZ07lw", "offset": 4430.5})
+        self.assertEqual(ts.find_youtube(two, cfg)["part2"], {"id": "GFtkDHZ07lw", "offset": 4430.5, "aligned": True})
+        self.assertFalse(ts.find_youtube(two, cfg)["part1"]["aligned"])
 
     def test_published_manifests_map_to_youtube(self):
         app = ts.Tagger(REPO, "2026-27")
@@ -55,6 +56,36 @@ class YouTubeTest(unittest.TestCase):
             (p / "videos.json").write_text(json.dumps({"part1": "a.mp4", "part2": {"youtube": "GFtkDHZ07lw"}}))
             self.assertEqual(ts.video_config(d, "123456"),
                              {"part1": {"file": "a.mp4"}, "part2": {"youtube": "GFtkDHZ07lw"}})
+
+
+class OffsetTest(unittest.TestCase):
+    """Saving a YouTube offset from the page writes videos.json and keeps other entries."""
+
+    def setUp(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        pub = d / "recordings/matches/2026-27/123456"
+        pub.mkdir(parents=True)
+        (pub / "manifest.json").write_text(json.dumps({
+            "youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1", "duration_seconds": 100.0}]}))
+        self.cfg = d / "recordings/work/123456/tagging/videos.json"
+        self.app = ts.Tagger(d, "2026-27")
+
+    def test_saves_offset_and_keeps_file_mapping(self):
+        self.cfg.parent.mkdir(parents=True)
+        self.cfg.write_text(json.dumps({"part1": "match.mp4", "part9": {"file": "x.mp4"}}))
+        res = self.app.set_youtube_offset("123456", {"video_id": "part1", "offset": -897.456, "by": "GM"})
+        self.assertEqual(res["youtube"], {"id": "GFtkDHZ07lw", "offset": -897.46, "aligned": True})
+        saved = json.loads(self.cfg.read_text())
+        self.assertEqual(saved["part1"], {"file": "match.mp4", "youtube": "GFtkDHZ07lw", "offset": -897.46, "aligned_by": "GM"})
+        self.assertEqual(saved["part9"], {"file": "x.mp4"})
+
+    def test_rejects_bad_input(self):
+        for body in ({"video_id": "part1"}, {"video_id": "part1", "offset": "1"}, {"video_id": "part2", "offset": 1},
+                     {"video_id": "part1", "offset": 1, "by": "a b"}):
+            with self.assertRaises(ts.tag_compile.TagError):
+                self.app.set_youtube_offset("123456", body)
+        self.assertFalse(self.cfg.exists())
 
 
 class AuthTest(unittest.TestCase):

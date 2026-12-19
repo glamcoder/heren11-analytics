@@ -111,9 +111,10 @@ def find_youtube(manifest, config):
             vid = youtube_id(entry["youtube"])
             off = entry.get("offset", 0)
             if vid and type(off) in (int, float):
-                out[v["video_id"]] = {"id": vid, "offset": float(off)}
+                out[v["video_id"]] = {"id": vid, "offset": float(off), "aligned": "offset" in entry}
     if not out and len(manifest["videos"]) == 1 and youtube_id(manifest.get("youtube_url")):
-        out[manifest["videos"][0]["video_id"]] = {"id": youtube_id(manifest["youtube_url"]), "offset": 0.0}
+        out[manifest["videos"][0]["video_id"]] = {"id": youtube_id(manifest["youtube_url"]), "offset": 0.0,
+                                                  "aligned": False}
     return out
 
 
@@ -263,6 +264,36 @@ class Tagger:
         with _lock, log.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n")
 
+    def set_youtube_offset(self, match_id, body):
+        """Save the YouTube offset of one video part in videos.json (other entries kept).
+
+        Uploads are often trimmed, so YouTube time = recording time + offset.
+        """
+        video_id, offset = body.get("video_id"), body.get("offset")
+        if not isinstance(video_id, str) or type(offset) not in (int, float) or not -86400 < offset < 86400:
+            raise tag_compile.TagError("needs video_id and an offset in seconds")
+        p = self.paths(match_id)
+        manifest = json.loads((p["published"] / "manifest.json").read_text(encoding="utf-8"))
+        path = p["tagging"] / "videos.json"
+        with _lock:
+            config = video_config(self.repo, match_id)
+            current = find_youtube(manifest, config).get(video_id)
+            if current is None:
+                raise tag_compile.TagError(f"{video_id} has no YouTube video to align")
+            raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+            entry = raw.get(video_id)
+            entry = {"file": entry} if isinstance(entry, str) else dict(entry or {})
+            entry.update(youtube=current["id"], offset=round(float(offset), 2))
+            if isinstance(body.get("by"), str) and body["by"]:
+                tag_compile.validate_event({"type": "remove", "id": "x", "by": body["by"]})
+                entry["aligned_by"] = body["by"]
+            raw[video_id] = entry
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            tmp.replace(path)
+        return {"video_id": video_id, "youtube": {"id": current["id"], "offset": entry["offset"], "aligned": True}}
+
     def compile(self, match_id):
         # One build-and-validate at a time per match: a second compile would delete the candidate in use.
         with _lock:
@@ -388,6 +419,8 @@ def make_handler(app):
                     return self.send_json({"ok": True})
                 if p[3] == "compile":
                     return self.send_json(app.compile(p[2]))
+                if p[3] == "youtube-offset":
+                    return self.send_json(app.set_youtube_offset(p[2], body))
             except (BrokenPipeError, ConnectionResetError):
                 return
             except (tag_compile.TagError, ValueError, OSError, KeyError) as exc:

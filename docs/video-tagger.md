@@ -16,7 +16,7 @@ python3 scripts/tagger_server.py            # http://127.0.0.1:8765/
 
 Each part of a match plays from YouTube when it has a link, otherwise from a local file. When both exist, a selector next to the clock switches between them (remembered per browser).
 
-- **YouTube.** A single-part match uses the manifest's `youtube_url` with no offset: the upload must be the same recording, starting at the same moment. The video streams from YouTube straight to the browser and never through the server. If the YouTube length differs from the recording by more than 2 s, the page warns that marks may be off.
+- **YouTube.** A single-part match uses the manifest's `youtube_url`. The video streams from YouTube straight to the browser and never through the server. Rally times belong to the original recording, so a trimmed upload needs an offset (YouTube time = recording time + offset); see [Aligning YouTube](#aligning-youtube).
 - **Local file.** Each `video_id` is matched to the one file in `recordings/video/` (or `TAGGER_VIDEO_DIR`) whose duration agrees within 1 s. The server streams it with HTTP Range requests.
 - **Overrides** go in `recordings/work/<id>/tagging/videos.json`, keyed by `video_id`. A value is a file path (relative to the video folder, or absolute), or an object with `file`, `youtube` (URL or id) and `offset`, where YouTube time = recording time + offset. A multi-part match needs this for YouTube, because one upload covers several parts:
 
@@ -24,6 +24,16 @@ Each part of a match plays from YouTube when it has a link, otherwise from a loc
 {"part1": {"youtube": "https://youtu.be/<id>", "offset": 0},
  "part2": {"youtube": "https://youtu.be/<id>", "offset": 4430.0, "file": "match-part2.mp4"}}
 ```
+
+### Aligning YouTube
+
+Uploads are often trimmed. In December 2026, 2017335 lacked its first 897 s, and other uploads were 4–21 s shorter than the recording. Until a match is aligned, the page compares the lengths. If YouTube is more than 2 s shorter, it warns and offers **Use −N s**, which assumes the start was cut. To align exactly:
+
+1. Pick any rally that has a score-change time (most do), for example set 1, rally 1.
+2. Seek the YouTube video to the moment the scoreboard changes after that rally. Use ←/→, Shift+←/→ and PgUp/PgDn (±30 s).
+3. Press **A** (Align) and confirm.
+
+The offset is saved for everyone in `recordings/work/<id>/tagging/videos.json`, with who aligned it. It is shown next to the source selector. Check it by replaying a few rallies across the match.
 
 ## Tagging a match
 
