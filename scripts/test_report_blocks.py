@@ -156,7 +156,12 @@ class WeeklyRendererIntegrationTests(unittest.TestCase):
 
     def test_editorial_only_weekly_archive_passes_finalize_check_pr_and_build_site(self):
         wmetrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
-        snapshot = json.loads((REPO / "data" / "analytics" / "history" / "2026-27" / "2026-W51.json").read_text(encoding="utf-8"))
+        # The archive is pinned to its source revision; read the league snapshot
+        # from there, since nightly syncs keep rewriting the live file.
+        snapshot = json.loads(subprocess.run(
+            ["git", "show", f"{wmetrics['source_revision']}:data/analytics/history/2026-27/2026-W51.json"],
+            cwd=REPO, capture_output=True, text=True, check=True,
+        ).stdout)
         editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
 
         with tempfile.TemporaryDirectory() as tmpdir:
