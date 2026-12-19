@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.2",
+  "season": "2026-27",
+  "nevobo_match_id": "2017474",
+  "overlay_game_id": 18,
+  "match_date": "2026-12-18",
+  "team": "Spaarnestad HS 11",
+  "opponent": "MOVE HS 3",
+  "official_set_scores": [
+    [
+      25,
+      22
+    ],
+    [
+      15,
+      25
+    ],
+    [
+      25,
+      19
+    ],
+    [
+      11,
+      25
+    ],
+    [
+      11,
+      15
+    ]
+  ],
+  "available_at": "2026-12-19T11:11:39.537998+00:00",
+  "status": "finalized",
+  "approved_for_publication": true,
+  "analytical_eligibility": {
+    "score_flow": true,
+    "season_rate_aggregation": true,
+    "technical_observations": false,
+    "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. All rallies reviewed at rally level from distant camera angles; outcomes are mostly low-confidence inferences from indirect evidence (ball landing, dives, celebrations). No technical observations."
+  },
+  "videos": [
+    {
+      "video_id": "part1",
+      "duration_seconds": 6685.203
+    }
+  ],
+  "sha256": {
+    "rallies.csv": "d060257f144c7815ae38b0b64fd687c29067a151719d6620eb457151808c3eb5",
+    "observations.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  }
+}

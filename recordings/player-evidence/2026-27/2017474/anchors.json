@@ -1,0 +1,28 @@
+{
+  "match_id": "2017474",
+  "schema_version": "pilot-0.2",
+  "sets": {
+    "4": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "high",
+          "time": 4570.0,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "us"
+      },
+      "start_rotation": {
+        "evidence": null,
+        "label": "unknown",
+        "source": "unknown"
+      }
+    }
+  },
+  "source_sha256": {
+    "match.json": "3fefc9a1b67d25fd93e7220b658951482a4a221c51bd487d7650dd8d09f25944",
+    "rallies.csv": "d060257f144c7815ae38b0b64fd687c29067a151719d6620eb457151808c3eb5"
+  }
+}
