@@ -1,6 +1,8 @@
 #!/bin/sh
 # Runs on the NAS (POSIX sh). deploy.sh calls it over SSH; you can also run it by hand:
-#   DOCKER="sudo docker" sh <NAS_DIR>/app/deploy/tagger/nas.sh <NAS_DIR> status
+#   sudo sh <NAS_DIR>/app/deploy/tagger/nas.sh <NAS_DIR> status
+# Run it as root (deploy.sh does, with one sudo) or set DOCKER="sudo docker".
+# As root it only moves folders it was given; files keep their owner.
 #
 # Layout under NAS_DIR:
 #   app/      deployed code (git archive of one commit; REVISION names it)

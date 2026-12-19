@@ -104,7 +104,13 @@ remote_env() {
   [ -n "$(get "$ENV_FILE" VIDEO_DIR)" ] || printf 'VIDEO_DIR=%s/videos\n' "$NAS_DIR"
 }
 
-nas() { ssh -t "$NAS_SSH" "DOCKER='$NAS_DOCKER' sh '$NAS_DIR/$1/deploy/tagger/nas.sh' '$NAS_DIR' $2"; }
+# Run nas.sh under sudo once (one password prompt) rather than sudo per docker call:
+# DSM does not remember the password between sudo calls.
+nas() {
+  local prefix="" docker=$NAS_DOCKER
+  case $NAS_DOCKER in "sudo "*) prefix="sudo "; docker=${NAS_DOCKER#sudo } ;; esac
+  ssh -t "$NAS_SSH" "${prefix}env DOCKER='$docker' sh '$NAS_DIR/$1/deploy/tagger/nas.sh' '$NAS_DIR' $2"
+}
 
 cmd_deploy() {
   local skip_tests=$1 sha
