@@ -76,6 +76,7 @@ def find_videos(manifest, match_id):
 class Tagger:
     def __init__(self, repo, season):
         self.repo, self.season = Path(repo), season
+        self._compile_locks = {}
 
     def paths(self, match_id):
         return tag_compile.paths(self.repo, self.season, match_id)
@@ -131,6 +132,13 @@ class Tagger:
             fh.write(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     def compile(self, match_id):
+        # One build-and-validate at a time per match: a second compile would delete the candidate in use.
+        with _lock:
+            lock = self._compile_locks.setdefault(match_id, threading.Lock())
+        with lock:
+            return self._compile(match_id)
+
+    def _compile(self, match_id):
         cand, report = tag_compile.build_candidate(self.repo, self.season, match_id)
         helper = self.repo / ".agents/skills/volleyball-match-analysis/scripts/export_helper.py"
         r = subprocess.run([sys.executable, str(helper), "validate", str(cand)], cwd=self.repo,

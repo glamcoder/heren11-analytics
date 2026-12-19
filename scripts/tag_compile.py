@@ -18,6 +18,7 @@ Usage:
 """
 import argparse
 import csv
+import hashlib
 import io
 import json
 import shutil
@@ -250,6 +251,31 @@ def apply_row(row, tag, duration):
     return new
 
 
+# Columns a reviewed score/chronology decision depends on; tags never change them.
+SCORE_FIELDS = ("set", "rally", "video_id", "score_us_before", "score_them_before", "score_us_after",
+                "score_them_after", "serving", "serving_source", "winner", "score_confidence", "t_score_change")
+
+
+def rebind_decisions(manifest, published_csv, old_rows, new_rows, new_text):
+    """Re-point reviewed decisions bound to the published rally log at the tagged log.
+
+    Decisions (observed_chronology, reconciliation_decisions) are bound to the
+    exact rallies.csv bytes. Tags only fill classification columns, so a
+    decision that was current for the published log stays valid once the
+    score-bearing columns are proven unchanged.
+    """
+    old_hash = hashlib.sha256(published_csv.read_bytes()).hexdigest()
+    new_hash = hashlib.sha256(new_text.encode("utf-8")).hexdigest()
+    bound = [d for d in [manifest.get("observed_chronology"), *(manifest.get("reconciliation_decisions") or [])]
+             if isinstance(d, dict) and d.get("rallies_sha256") == old_hash]
+    if not bound:
+        return
+    need([{k: r[k] for k in SCORE_FIELDS} for r in old_rows] == [{k: r[k] for k in SCORE_FIELDS} for r in new_rows],
+         "score-bearing rally columns changed; reviewed decisions cannot be rebound")
+    for d in bound:
+        d["rallies_sha256"] = new_hash
+
+
 def recount_review_notes(manifest, rows):
     """Keep the manifest's review counters equal to the merged rows (analyze_recordings checks them)."""
     notes = manifest.get("review_notes")
@@ -395,6 +421,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
     writer = csv.DictWriter(buf, fieldnames=FIELDS_V11, lineterminator="\n")
     writer.writeheader()
     writer.writerows(out_rows)
+    rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue())
     files = {
         "export/manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         "export/rallies.csv": buf.getvalue(),

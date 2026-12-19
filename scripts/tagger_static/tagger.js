@@ -258,7 +258,9 @@ function targetsFor(r, d) {
   const list = [];
   const role = d.outcome ? playerRole(d.outcome, actorOf(d.outcome, r.winner)) : null;
   if (role && !(role === "serve")) list.push("player");
-  if (r.serving === "us") list.push("server");
+  // Our ace or serve error shows we served even when the published log doesn't know.
+  const weServed = r.serving === "us" || (r.serving === "unknown" && role === "serve");
+  if (weServed) list.push("server");
   if (r.serving === "them" && !(d.outcome === "ace") && !(d.outcome === "reception_error" && actorOf(d.outcome, r.winner) === "us")
       && !(d.outcome === "serve_error")) list.push("receiver");
   return list;
@@ -290,7 +292,7 @@ async function saveRally(advance = true) {
   const ev = {
     type: "rally", set: r.set, rally: r.rally, outcome: d.outcome,
     player: role ? d.player : null,
-    server: r.serving === "us" ? d.server : null,
+    server: r.serving === "us" || role === "serve" ? d.server : null,
     reception: r.serving === "them" && d.reception?.player != null ? d.reception : null,
     t_serve: d.t_serve, t_end: d.t_end, unsure: !!d.unsure,
   };
@@ -562,6 +564,12 @@ async function removeEvent(id, bucket) {
 }
 
 async function compileNow() {
+  const btn = $("#compileBtn");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try { await compileOnce(); } finally { btn.disabled = false; }
+}
+async function compileOnce() {
   const st = $("#saveState");
   st.textContent = t("compiling");
   await queue;  // compile only after every queued save has reached the log

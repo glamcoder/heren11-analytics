@@ -126,6 +126,17 @@ class ActionsTest(unittest.TestCase):
         kept = tc.apply_row(row(phase="transition", phase_confidence="medium"), tag("kill"), 500.0)
         self.assertEqual(kept["phase"], "transition")
 
+    def test_rebind_refuses_changed_scores(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "rallies.csv"
+            src.write_text("x", encoding="utf-8")
+            import hashlib
+            manifest = {"observed_chronology": {"rallies_sha256": hashlib.sha256(b"x").hexdigest()}}
+            with self.assertRaisesRegex(tc.TagError, "score-bearing"):
+                tc.rebind_decisions(manifest, src, [row()], [row(winner="them")], "y")
+            tc.rebind_decisions(manifest, src, [row()], [row(outcome="kill")], "y")
+            self.assertEqual(manifest["observed_chronology"]["rallies_sha256"], hashlib.sha256(b"y").hexdigest())
+
     def test_row_update(self):
         new = tc.apply_row(row(visibility="score_only", winner="them"), tag("serve_error", unsure=True), 500.0)
         self.assertEqual((new["outcome"], new["actor"], new["outcome_confidence"]), ("serve_error", "us", "low"))
@@ -239,6 +250,31 @@ class PublishedMatchTest(unittest.TestCase):
         res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO,
                              capture_output=True, text=True)
         self.assertIn(res.returncode, (0, 3), res.stderr)
+
+    def test_reviewed_chronology_rebound_to_tagged_log(self):
+        match = next((d.name for d in sorted((REPO / "recordings/matches" / SEASON).iterdir())
+                      if json.loads((d / "manifest.json").read_text()).get("observed_chronology")), None)
+        if match is None:
+            self.skipTest("no match with an observed chronology decision")
+        pub = REPO / "recordings/matches" / SEASON / match
+        with (pub / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+            r = next(csv.DictReader(fh))
+        state = tc.replay([])
+        state["rallies"][f"{r['set']}:{r['rally']}"] = tag("net_fault", set=int(r["set"]), rally=int(r["rally"]),
+                                                           t_serve=None, t_end=None)
+        files, _ = tc.compile_match(pub, REPO / "recordings/player-evidence" / SEASON / match, state,
+                                    tc.load_roster(REPO, SEASON, match))
+        import hashlib
+        chron = json.loads(files["export/manifest.json"])["observed_chronology"]
+        self.assertEqual(chron["rallies_sha256"], hashlib.sha256(files["export/rallies.csv"].encode()).hexdigest())
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(pub / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO,
+                             capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        self.assertEqual(json.loads(res.stdout)["reconciliation"]["state"], "verified")
 
     def test_unrostered_shirt_rejected(self):
         state = tc.replay([])
