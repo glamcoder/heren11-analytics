@@ -34,11 +34,11 @@ class YouTubeTest(unittest.TestCase):
                     "https://www.youtube.com/watch?v=GFtkDHZ07lw<script>"):
             self.assertIsNone(ts.youtube_id(bad), bad)
 
-    def test_manifest_link_only_for_single_part(self):
+    def test_manifest_link_offered_to_every_part_unaligned(self):
         one = {"youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1"}]}
         two = {"youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1"}, {"video_id": "part2"}]}
         self.assertEqual(ts.find_youtube(one, {}), {"part1": {"id": "GFtkDHZ07lw", "offset": 0.0, "aligned": False}})
-        self.assertEqual(ts.find_youtube(two, {}), {})
+        self.assertEqual(ts.find_youtube(two, {})["part2"], {"id": "GFtkDHZ07lw", "offset": 0.0, "aligned": False})
         cfg = {"part1": {"youtube": "GFtkDHZ07lw"}, "part2": {"youtube": "GFtkDHZ07lw", "offset": 4430.5}}
         self.assertEqual(ts.find_youtube(two, cfg)["part2"], {"id": "GFtkDHZ07lw", "offset": 4430.5, "aligned": True})
         self.assertFalse(ts.find_youtube(two, cfg)["part1"]["aligned"])
@@ -46,8 +46,8 @@ class YouTubeTest(unittest.TestCase):
     def test_published_manifests_map_to_youtube(self):
         app = ts.Tagger(REPO, "2026-27")
         for m in app.matches():
-            if m["videos"] == 1 and m["match_id"] != "2017464":
-                self.assertEqual(m["youtube"], 1, m["match_id"])
+            if m["match_id"] != "2017464":
+                self.assertEqual(m["youtube"], m["videos"], m["match_id"])
 
     def test_video_config_accepts_paths_and_objects(self):
         with tempfile.TemporaryDirectory() as d:

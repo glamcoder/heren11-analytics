@@ -102,9 +102,14 @@ def youtube_id(value):
 
 
 def find_youtube(manifest, config):
-    """Map video_id -> {"id", "offset"}. The manifest's youtube_url is used as-is
-    only for a single-part recording; a multi-part one needs videos.json offsets."""
+    """Map video_id -> {"id", "offset", "aligned"}.
+
+    A videos.json entry with "youtube" wins. Every other part gets the manifest's
+    youtube_url with offset 0, unaligned: one upload often covers several parts,
+    each at its own offset, so the page asks for each part to be aligned (A).
+    """
     out = {}
+    default = youtube_id(manifest.get("youtube_url"))
     for v in manifest["videos"]:
         entry = config.get(v["video_id"], {})
         if "youtube" in entry:
@@ -112,9 +117,8 @@ def find_youtube(manifest, config):
             off = entry.get("offset", 0)
             if vid and type(off) in (int, float):
                 out[v["video_id"]] = {"id": vid, "offset": float(off), "aligned": "offset" in entry}
-    if not out and len(manifest["videos"]) == 1 and youtube_id(manifest.get("youtube_url")):
-        out[manifest["videos"][0]["video_id"]] = {"id": youtube_id(manifest["youtube_url"]), "offset": 0.0,
-                                                  "aligned": False}
+        elif default:
+            out[v["video_id"]] = {"id": default, "offset": 0.0, "aligned": False}
     return out
 
 

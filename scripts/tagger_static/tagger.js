@@ -10,6 +10,7 @@ const T = {
     srcYoutube: "YouTube", srcFile: "File", ytLength: "The YouTube video is {d} s {dir} than the recording, so it was probably trimmed: rallies may play at the wrong moment.",
     ytLengthFix: "If the start was cut, try offset {o} s, then fine-tune with Align (A).", tryOffset: "Use {o} s",
     ytOffset: "YouTube offset {o} s", align: "Align (A)",
+    ytMultipart: "This match has {n} recording parts and one YouTube video, so each part needs its own offset. {part} is not aligned yet: seek YouTube to the scoreboard change of a rally in this part and press Align (A). Until then, rallies play at the wrong moment; the File source plays them correctly.",
     alignHow: "Seek the YouTube video to the moment the scoreboard changes after this rally (set {set}, rally {rally}), then press Align (A).",
     alignConfirm: "Set the YouTube offset for everyone to {o} s?\nRecording {ref} = YouTube {yt}.", alignNoRef: "This rally has no recorded score-change time: pick another rally to align on.",
     alignSaved: "YouTube offset saved: {o} s",
@@ -55,6 +56,7 @@ const T = {
     srcYoutube: "YouTube", srcFile: "Файл", ytLength: "Видео на YouTube на {d} с {dir} записи, видимо, его обрезали: розыгрыши могут играть не с того места.",
     ytLengthFix: "Если обрезано начало, попробуйте сдвиг {o} с, затем уточните кнопкой «Выровнять» (A).", tryOffset: "Сдвиг {o} с",
     ytOffset: "Сдвиг YouTube {o} с", align: "Выровнять (A)",
+    ytMultipart: "В этом матче {n} части записи и одно видео YouTube, поэтому у каждой части свой сдвиг. {part} ещё не выровнена: перемотайте YouTube на смену счёта любого розыгрыша этой части и нажмите «Выровнять» (A). До этого розыгрыши играют не с того места; источник «Файл» показывает их верно.",
     alignHow: "Перемотайте видео YouTube на момент, когда табло меняется после этого розыгрыша (партия {set}, розыгрыш {rally}), и нажмите «Выровнять» (A).",
     alignConfirm: "Установить сдвиг YouTube {o} с для всех?\nЗапись {ref} = YouTube {yt}.", alignNoRef: "У этого розыгрыша нет времени смены счёта: выберите другой розыгрыш для выравнивания.",
     alignSaved: "Сдвиг YouTube сохранён: {o} с",
@@ -246,14 +248,22 @@ function window_(i) {
   if (tag?.t_serve != null) start = Math.min(start, tag.t_serve - 3);
   return { start: Math.max(0, start), end: a + 2 };
 }
+const RALLY_SECONDS = 30; // typical time from one score change to the next
+// Estimate the score-change time of a rally without one: between the nearest timed
+// rallies of the same set and video part, or 30 s per rally from one side
+// (e.g. rally 1 of a set, whose first score change was not recorded).
 function interpolate(i) {
   const r = S.rows[i];
+  const same = (x) => x.set === r.set && x.video_id === r.video_id && anchor(x) != null;
   let lo = i - 1, hi = i + 1;
-  while (lo >= 0 && (S.rows[lo].set !== r.set || anchor(S.rows[lo]) == null)) lo--;
-  while (hi < S.rows.length && (S.rows[hi].set !== r.set || anchor(S.rows[hi]) == null)) hi++;
-  if (lo < 0 || hi >= S.rows.length || S.rows[lo].set !== r.set || S.rows[hi].set !== r.set) return null;
-  const a = anchor(S.rows[lo]), b = anchor(S.rows[hi]);
-  return a + ((b - a) * (r.rally - S.rows[lo].rally)) / (S.rows[hi].rally - S.rows[lo].rally);
+  while (lo >= 0 && S.rows[lo].set === r.set && !same(S.rows[lo])) lo--;
+  while (hi < S.rows.length && S.rows[hi].set === r.set && !same(S.rows[hi])) hi++;
+  const L = lo >= 0 && same(S.rows[lo]) ? S.rows[lo] : null;
+  const H = hi < S.rows.length && same(S.rows[hi]) ? S.rows[hi] : null;
+  if (L && H) return anchor(L) + ((anchor(H) - anchor(L)) * (r.rally - L.rally)) / (H.rally - L.rally);
+  if (H) return Math.max(0, anchor(H) - RALLY_SECONDS * (H.rally - r.rally));
+  if (L) return anchor(L) + RALLY_SECONDS * (r.rally - L.rally);
+  return null;
 }
 
 /* ---------------- outcomes ---------------- */
@@ -461,8 +471,14 @@ function ensureVideo(r) {
   if (kind === "youtube") next.ready(() => {
     // duration() is already in recording time, so d is what the offset leaves unexplained.
     const d = next.duration() - v.duration;
-    if (v.youtube.aligned || Math.abs(d) <= 2 || S.player !== next) return;
+    if (v.youtube.aligned || S.player !== next) return;
     const note = $("#srcNote"), o = Math.round((v.youtube.offset + d) * 10) / 10;
+    if (S.match.videos.length > 1) {  // one upload, several parts: no length guess applies
+      note.replaceChildren(t("ytMultipart", { n: S.match.videos.length, part: v.video_id }));
+      note.hidden = false;
+      return;
+    }
+    if (Math.abs(d) <= 2) return;
     note.replaceChildren(t("ytLength", { d: Math.abs(d).toFixed(1), dir: t(d > 0 ? "longer" : "shorter") }), " ",
       ...(d < 0 ? [t("ytLengthFix", { o: signed(o) }), " ",
         el("button", { class: "btn", onclick: (e) => { e.currentTarget.blur(); saveOffset(v, o); } }, t("tryOffset", { o: signed(o) }))] : []));
@@ -520,6 +536,8 @@ function tick() {
   if (!S.player) return;
   const x = S.player.time();
   $("#clock").textContent = fmt(x);
+  const bar = $("#seek"), v = S.match.videos.find((y) => y.video_id === cur()?.video_id);
+  if (v && !S.seeking) { bar.max = String(Math.round(v.duration)); bar.value = String(Math.round(x)); }
   if ($("#autoStop").checked && S.stopAt != null && x >= S.stopAt && !S.player.paused()) {
     S.player.pause(); S.stopAt = null;
   }
@@ -865,6 +883,14 @@ async function boot() {
   })[b.dataset.act]?.()));
   $("#unsure").onchange = (e) => { S.draft.unsure = e.target.checked; };
   setInterval(tick, 100);
+  // Seek bar: the YouTube frame takes no clicks (keys stay with the page), so this is how to scrub.
+  const bar = $("#seek");
+  bar.addEventListener("input", () => { S.seeking = true; $("#clock").textContent = fmt(Number(bar.value)); });
+  bar.addEventListener("change", () => {
+    S.seeking = false; bar.blur();
+    if (S.stopAt != null && Number(bar.value) >= S.stopAt) S.stopAt = null;
+    S.player?.seek(Number(bar.value));
+  });
   const firstOpen = S.rows.findIndex((r) => !S.state.rallies[key(r)]);
   S.idx = firstOpen >= 0 ? firstOpen : 0;
   loadDraft();
