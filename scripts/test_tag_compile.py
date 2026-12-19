@@ -106,6 +106,18 @@ class ActionsTest(unittest.TestCase):
         acts = tc.rally_actions(r, tag("ace", player=4))
         self.assertEqual(summarize(acts), [(1, "them", "serve", None, "ace"), (2, "us", "reception", 4, "error")])
 
+    def test_graded_receiver_kept_on_reception_ending_points(self):
+        rec = {"player": 4, "grade": "error"}
+        ace = tc.rally_actions(row(serving="them", winner="them"), tag("ace", reception=rec))
+        self.assertEqual(summarize(ace), [(1, "them", "serve", None, "ace"), (2, "us", "reception", 4, "error")])
+        err = tc.rally_actions(row(serving="them", winner="them"), tag("reception_error", reception=rec))
+        self.assertEqual(summarize(err), [(1, "us", "reception", 4, "error")])
+        same = tc.rally_actions(row(serving="them", winner="them"), tag("ace", player=4, reception=rec))
+        self.assertEqual(summarize(same), summarize(ace))
+        for outcome in ("ace", "reception_error"):
+            with self.assertRaises(tc.TagError):
+                tc.rally_actions(row(serving="them", winner="them"), tag(outcome, player=7, reception=rec))
+
     def test_reception_grade_on_their_serve(self):
         r = row(serving="them", winner="us")
         acts = tc.rally_actions(r, tag("kill", player=7, reception={"player": 9, "grade": "positive"}))

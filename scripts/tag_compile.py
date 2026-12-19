@@ -212,6 +212,16 @@ def rally_actions(row, tag):
     player, server = tag.get("player"), tag.get("server")
     if serve_terminal and actor == "us" and player is not None:
         server = player
+    # The receiver of a reception that ended the point (their ace, our reception
+    # error) may be entered as the player or as the graded receiver: use either,
+    # but never two different shirts.
+    terminal_rec = (outcome == "ace" and actor == "them") or (outcome == "reception_error" and actor == "us")
+    receiver = None
+    if terminal_rec:
+        rec_player = rec.get("player") if rec else None
+        need(player is None or rec_player is None or player == rec_player,
+             f"{where}: receiver #{player} and graded receiver #{rec_player} differ")
+        receiver = player if player is not None else rec_player
     acts = []
 
     def add(side, skill, who, out, time):
@@ -222,8 +232,8 @@ def rally_actions(row, tag):
     if serve_terminal:
         add(serving, "serve", server if serving == "us" else None,
             "ace" if outcome == "ace" else "error", ts if ts is not None else te)
-        if outcome == "ace" and actor == "them" and player is not None:
-            add("us", "reception", player, "error", te)
+        if terminal_rec and receiver is not None:
+            add("us", "reception", receiver, "error", te)
         return acts
     if serving == "us" and server is not None and ts is not None:
         add("us", "serve", server, "in_play", ts)
@@ -243,7 +253,7 @@ def rally_actions(row, tag):
     elif outcome == "attack_error":
         add(actor, "attack", who, "error", te)
     elif outcome == "reception_error":
-        add(actor, "reception", who, "error", te)
+        add(actor, "reception", receiver if actor == "us" else who, "error", te)
     return acts
 
 
