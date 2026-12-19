@@ -84,3 +84,26 @@ Getting local semantics to "reliable" needs training on our own camera setup. Th
 1. **Keep the local layer.** Ball tracking, court geometry and rally windows run at no cost. Use them to cut rally clips, provide timestamps and serve windows, and draw court-coordinate overlays.
 2. **Send semantics to a judge that measures well.** Either Gemini on the locally cut rally clips at 5 fps (paid tier), or a short human tagging pass on the pre-cut clips.
 3. **Treat a local touch model as a training project** with its own labelled data budget, not an off-the-shelf swap.
+
+## Gemini 4 on the paid API (same match, set 1 rallies 1–15)
+
+Scripts: `gemini_eval.py` (public YouTube URL only, spending cap, per-request token ledger) and
+`score_gemini_eval.py`. Prices are the Standard paid tier (aistudio.google.com/docs/pricing, read 2026-12-19). Thinking tokens bill at the output rate.
+
+| Model / mode | Rallies found | Serving team | Winner | Cost (15 rallies) | $ per rally | Time |
+|---|---|---|---|---|---|---|
+| 3.8 Flash, YouTube only (6 min window, 2 fps, 1 request) | 15/15 | 15/15 | 15/15 | $0.061 | $0.004 | 41 s |
+| Neon, YouTube only (thinking cap 4096) | 15/15 | 15/15 | 15/15 | $0.343 | $0.023 | 60 s |
+| Carbon, YouTube only | 15/15 | 15/15 | 15/15 | $0.412 | $0.027 | 64 s |
+| 3.8 Flash, judge on locally cut rally windows (5 fps) | 15/15 | **9/15** | 15/15 | $0.144 | $0.010 | 190 s |
+| Neon, judge (9 disputed rallies only) | 9/9 | 9/9 | 9/9 | $0.547 | $0.061 | 172 s |
+| Carbon, judge (9 disputed rallies only) | 9/9 | 9/9 | 9/9 | $0.530 | $0.059 | 123 s |
+
+- **Serving team and winner.** The scoreboard overlay is visible, so these two are easy whenever the model sees a long window: every model reports the score after each rally.
+- **Flash in judge mode.** With only one rally in view, Flash mislabelled 6 HS11 serves as MOVE serves, all marked "high" confidence. In the set 1 corner view the HS11 server is often out of frame. Neon and Carbon got all 9 short clips right.
+- **How the point ended.** There is no ground truth yet. Neon and Carbon agree on 11/15 rallies in YouTube-only mode, and Flash and Carbon on 9/15. All three agree that the current export's "kill" label is wrong for at least rallies 2 (ace), 3 (ace for Neon and Carbon) and 9 (attack error). A human check of the 9 disputed rallies decides between the models.
+- **Neon thinking.** With no thinking cap, Neon spent its whole 12k output allowance on thinking and returned nothing ($0.38 wasted). Even with a 4,096 cap it used about 7k thinking tokens.
+- **Judge mode cost.** Cutting the video locally and judging rally by rally costs 2–2.5x more per rally than one long YouTube request with Gemini 4. It only helped where a rally needed closer viewing.
+
+Full-match estimate at these rates (193 rallies): Carbon YouTube-only ≈ $5, Neon ≈ $4.5, 3.8 Flash ≈ $0.8 (≈ $1.6 after the 2027-01-01 price rise).
+Judge mode with Carbon or Neon would cost ≈ $11–12 per match.
