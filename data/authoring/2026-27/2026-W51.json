@@ -4,7 +4,7 @@
    "2017479",
    "2017651"
   ],
-  "cutoff": "2026-12-19T13:42:42.034278+00:00",
+  "cutoff": "2026-12-19T23:54:43.573104+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -42,7 +42,7 @@
    },
    {
     "path": "data/analytics/video/matches/2017464.json",
-    "sha256": "11eba6a856148e7f3a4d8db3c87cfcd97b07d85e6853199ec2e18ae3073ba28e"
+    "sha256": "0b87455ce007b56106f503a018950972a110d5dae1a978efd2519599ef5d79fa"
    },
    {
     "path": "data/analytics/video/matches/2017474.json",
@@ -226,7 +226,7 @@
   },
   {
    "path": "data/analytics/video/matches/2017464.json",
-   "sha256": "11eba6a856148e7f3a4d8db3c87cfcd97b07d85e6853199ec2e18ae3073ba28e"
+   "sha256": "0b87455ce007b56106f503a018950972a110d5dae1a978efd2519599ef5d79fa"
   },
   {
    "path": "data/analytics/video/matches/2017474.json",
@@ -270,11 +270,11 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "492f02e0a4e88ca3008a2d3f9bd93606c06b0fd96b27e2afc8aeec932d76c392"
+   "sha256": "e101f47f091f677f54709dec55edc5d34852acbf3797650236cd8e82a0cc195d"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-19T13:42:42.034278+00:00",
+ "knowledge_cutoff": "2026-12-19T23:54:43.573104+00:00",
  "latest_published_available_at": "2026-12-19T13:25:37.428437+00:00",
  "league": {
   "current": {
@@ -4233,17 +4233,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-19T13:42:42.034278+00:00",
+  "checked_at": "2026-12-19T23:54:43.573104+00:00",
   "fresh_until": "2026-12-20T11:02:58+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W51",
-  "sha256": "492f02e0a4e88ca3008a2d3f9bd93606c06b0fd96b27e2afc8aeec932d76c392",
+  "sha256": "e101f47f091f677f54709dec55edc5d34852acbf3797650236cd8e82a0cc195d",
   "snapshot": {
    "cutoff_exclusive": "2026-12-14",
    "path": "data/analytics/history/2026-27/2026-W51.json"
   },
-  "source_revision": "805f50a328b7b0c79ca864594e38ce83c6f72668",
+  "source_revision": "9022f53918f1cb3b23ea0bb8af86405948d64c10",
   "warnings": []
  },
  "recording": {
