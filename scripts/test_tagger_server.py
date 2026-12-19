@@ -233,6 +233,9 @@ class SaveTrackerTest(unittest.TestCase):
           a = t.begin("1:5", "A"); b = t.begin("1:5", "A");
           t.done("1:5", a, null, true);
           res.clearIsStale = t.isLatest("1:5", a);
+          t = makeSaveTracker();                // save A, then clear; both fail: back to untagged
+          a = t.begin("1:5", null); b = t.begin("1:5", "A");
+          res.saveThenClearFail = [t.done("1:5", a, "A", false), t.done("1:5", b, null, false)];
           console.log(JSON.stringify(res));
         """)
         self.assertEqual(out["firstFailsSecondOk"], [None, None])
@@ -240,6 +243,7 @@ class SaveTrackerTest(unittest.TestCase):
         self.assertEqual(out["firstOkSecondFails"], [None, {"restore": "A"}])
         self.assertEqual(out["independent"], [{"restore": None}, None])
         self.assertFalse(out["clearIsStale"])
+        self.assertEqual(out["saveThenClearFail"], [None, {"restore": None}])
 
 
 class StartupTest(unittest.TestCase):

@@ -387,9 +387,14 @@ async function clearRally() {
   if (S.state.rallies[k]) {
     const id = saves.begin(k, S.state.rallies[k]);
     const ok = await sendEvent({ type: "rally", set: r.set, rally: r.rally, outcome: null });
-    saves.done(k, id, null, ok);
-    // A tag saved after this clear was queued is newer: keep it.
-    if (ok && saves.isLatest(k, id)) delete S.state.rallies[k];
+    const undo = saves.done(k, id, null, ok);
+    if (ok) {
+      // A tag saved after this clear was queued is newer: keep it.
+      if (saves.isLatest(k, id)) delete S.state.rallies[k];
+    } else if (undo) {
+      // Failed and still the newest edit: show the last tag the server confirmed.
+      if (undo.restore) S.state.rallies[k] = undo.restore; else delete S.state.rallies[k];
+    }
   }
   if (key(cur()) === k) loadDraft(); // don't reset a draft on another rally
   renderAll();
