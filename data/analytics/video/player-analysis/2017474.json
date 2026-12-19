@@ -6,22 +6,22 @@
   "evidence_directory": "recordings/player-evidence/2026-27/2017474",
   "evidence_revision": null,
   "players": {
-    "action_sha256": "e4f54d3748777f0ddd730e79eb4f97d792375cbbca73f9f28f168560544d5444",
+    "action_sha256": "09907faaf2f0901856460a6750b81d7fb72c3069a3e7bcd2b71b7f4e634c1bbc",
     "coverage": {
-      "logged_rallies": 193,
-      "missing_rallies": 0,
+      "logged_rallies": 189,
+      "missing_rallies": 4,
       "official_rallies": 193,
       "replay_windows": 0,
       "review": {
         "complete": 0,
-        "not_reviewed": 180,
-        "partial": 13
+        "not_reviewed": 151,
+        "partial": 38
       },
-      "verified_lineups": 0
+      "verified_lineups": 4
     },
     "match_id": "2017474",
     "participants_complete": false,
-    "performance_allowed": false,
+    "performance_allowed": true,
     "players": [
       {
         "number": 36,
@@ -35,7 +35,7 @@
         "skills": {
           "attack": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -45,7 +45,7 @@
           },
           "block": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -55,7 +55,7 @@
           },
           "dig": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -65,7 +65,7 @@
           },
           "reception": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -75,7 +75,7 @@
           },
           "serve": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -85,7 +85,7 @@
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -97,7 +97,20 @@
       },
       {
         "number": 54,
-        "on_court": null,
+        "on_court": {
+          "points_against": 1,
+          "points_for": 1,
+          "rallies": 2,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 2,
+          "serve_lost": 1,
+          "serve_won": 1,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": false,
           "libero": false,
@@ -106,18 +119,36 @@
         },
         "skills": {
           "attack": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 1
+            },
+            "context": {
+              "by_phase": {
+                "first": {
+                  "kill": 1
+                },
+                "transition": {},
+                "unknown": {}
+              },
+              "target_zones": {
+                "unknown": 1
+              }
+            },
+            "eligible_attempts": 0,
+            "observed_attempts": 1,
+            "outcomes": {
+              "blocked_terminal": 0,
+              "continued": 0,
+              "error": 0,
+              "kill": 1
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 0
           },
           "block": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -127,7 +158,7 @@
           },
           "dig": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -137,7 +168,7 @@
           },
           "reception": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -146,18 +177,44 @@
             "unknown_outcome": null
           },
           "serve": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "classified_attempts": 2,
+            "confidence": {
+              "medium": 2
+            },
+            "context": {
+              "target_zones": {
+                "unknown": 2
+              }
+            },
+            "eligible_attempts": 2,
+            "observed_attempts": 2,
+            "outcomes": {
+              "ace": 0,
+              "error": 0,
+              "in_play": 2
+            },
+            "rates": {
+              "ace": {
+                "denominator": 2,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 2,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "in_play": {
+                "denominator": 2,
+                "numerator": 2,
+                "rate": 1.0
+              }
+            },
+            "unknown_outcome": 0
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -169,7 +226,20 @@
       },
       {
         "number": 63,
-        "on_court": null,
+        "on_court": {
+          "points_against": 1,
+          "points_for": 0,
+          "rallies": 1,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 1,
+          "serve_lost": 1,
+          "serve_won": 0,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": false,
           "libero": false,
@@ -179,7 +249,7 @@
         "skills": {
           "attack": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -189,7 +259,7 @@
           },
           "block": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -199,7 +269,7 @@
           },
           "dig": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -209,7 +279,7 @@
           },
           "reception": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -218,18 +288,44 @@
             "unknown_outcome": null
           },
           "serve": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 2
+            },
+            "context": {
+              "target_zones": {
+                "unknown": 2
+              }
+            },
+            "eligible_attempts": 1,
+            "observed_attempts": 2,
+            "outcomes": {
+              "ace": 0,
+              "error": 0,
+              "in_play": 1
+            },
+            "rates": {
+              "ace": {
+                "denominator": 1,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 1,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "in_play": {
+                "denominator": 1,
+                "numerator": 1,
+                "rate": 1.0
+              }
+            },
+            "unknown_outcome": 1
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -241,7 +337,20 @@
       },
       {
         "number": 102,
-        "on_court": null,
+        "on_court": {
+          "points_against": 2,
+          "points_for": 2,
+          "rallies": 4,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 4,
+          "serve_lost": 2,
+          "serve_won": 2,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": false,
           "libero": false,
@@ -251,7 +360,7 @@
         "skills": {
           "attack": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -261,7 +370,7 @@
           },
           "block": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -270,18 +379,23 @@
             "unknown_outcome": null
           },
           "dig": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 1
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "eligible_attempts": 0,
+            "observed_attempts": 1,
+            "outcomes": {
+              "controlled": 0,
+              "error": 1
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 0
           },
           "reception": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -290,30 +404,82 @@
             "unknown_outcome": null
           },
           "serve": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "classified_attempts": 5,
+            "confidence": {
+              "medium": 5
+            },
+            "context": {
+              "target_zones": {
+                "unknown": 5
+              }
+            },
+            "eligible_attempts": 5,
+            "observed_attempts": 5,
+            "outcomes": {
+              "ace": 0,
+              "error": 1,
+              "in_play": 4
+            },
+            "rates": {
+              "ace": {
+                "denominator": 5,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 5,
+                "numerator": 1,
+                "rate": 0.2
+              },
+              "in_play": {
+                "denominator": 5,
+                "numerator": 4,
+                "rate": 0.8
+              }
+            },
+            "unknown_outcome": 0
           },
           "set": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "classified_attempts": 7,
+            "confidence": {
+              "medium": 7
+            },
+            "context": {
+              "destination_counts": {
+                "112": 4,
+                "273": 1,
+                "277": 1,
+                "54": 1
+              }
+            },
+            "eligible_attempts": 0,
+            "observed_attempts": 7,
+            "outcomes": {
+              "error": 0,
+              "limited": 0,
+              "playable": 7
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 0
           }
         }
       },
       {
         "number": 112,
-        "on_court": null,
+        "on_court": {
+          "points_against": 1,
+          "points_for": 1,
+          "rallies": 2,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 2,
+          "serve_lost": 1,
+          "serve_won": 1,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": false,
           "libero": false,
@@ -322,18 +488,38 @@
         },
         "skills": {
           "attack": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "classified_attempts": 3,
+            "confidence": {
+              "medium": 4
+            },
+            "context": {
+              "by_phase": {
+                "first": {
+                  "continued": 1,
+                  "kill": 2,
+                  "unknown": 1
+                },
+                "transition": {},
+                "unknown": {}
+              },
+              "target_zones": {
+                "unknown": 4
+              }
+            },
+            "eligible_attempts": 0,
+            "observed_attempts": 4,
+            "outcomes": {
+              "blocked_terminal": 0,
+              "continued": 1,
+              "error": 0,
+              "kill": 2
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 1
           },
           "block": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -343,7 +529,7 @@
           },
           "dig": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -352,28 +538,76 @@
             "unknown_outcome": null
           },
           "reception": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 2,
+            "confidence": {
+              "medium": 2
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "eligible_attempts": 2,
+            "observed_attempts": 2,
+            "outcomes": {
+              "difficult": 1,
+              "error": 0,
+              "positive": 1
+            },
+            "rates": {
+              "difficult": {
+                "denominator": 2,
+                "numerator": 1,
+                "rate": 0.5
+              },
+              "error": {
+                "denominator": 2,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "positive": {
+                "denominator": 2,
+                "numerator": 1,
+                "rate": 0.5
+              }
+            },
+            "unknown_outcome": 0
           },
           "serve": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 1
+            },
+            "context": {
+              "target_zones": {
+                "unknown": 1
+              }
+            },
+            "eligible_attempts": 1,
+            "observed_attempts": 1,
+            "outcomes": {
+              "ace": 0,
+              "error": 0,
+              "in_play": 1
+            },
+            "rates": {
+              "ace": {
+                "denominator": 1,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 1,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "in_play": {
+                "denominator": 1,
+                "numerator": 1,
+                "rate": 1.0
+              }
+            },
+            "unknown_outcome": 0
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -385,7 +619,20 @@
       },
       {
         "number": 117,
-        "on_court": null,
+        "on_court": {
+          "points_against": 2,
+          "points_for": 2,
+          "rallies": 4,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 4,
+          "serve_lost": 2,
+          "serve_won": 2,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": false,
           "libero": false,
@@ -395,7 +642,7 @@
         "skills": {
           "attack": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -404,48 +651,108 @@
             "unknown_outcome": null
           },
           "block": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 0,
+            "confidence": {
+              "medium": 1
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "eligible_attempts": 0,
+            "observed_attempts": 1,
+            "outcomes": {
+              "error": 0,
+              "no_touch": 0,
+              "point": 0,
+              "touch": 0
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 1
           },
           "dig": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 1
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "eligible_attempts": 0,
+            "observed_attempts": 1,
+            "outcomes": {
+              "controlled": 0,
+              "error": 1
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 0
           },
           "reception": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 3,
+            "confidence": {
+              "medium": 3
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "eligible_attempts": 3,
+            "observed_attempts": 3,
+            "outcomes": {
+              "difficult": 0,
+              "error": 0,
+              "positive": 3
+            },
+            "rates": {
+              "difficult": {
+                "denominator": 3,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 3,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "positive": {
+                "denominator": 3,
+                "numerator": 3,
+                "rate": 1.0
+              }
+            },
+            "unknown_outcome": 0
           },
           "serve": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "classified_attempts": 4,
+            "confidence": {
+              "medium": 5
+            },
+            "context": {
+              "target_zones": {
+                "unknown": 5
+              }
+            },
+            "eligible_attempts": 4,
+            "observed_attempts": 5,
+            "outcomes": {
+              "ace": 0,
+              "error": 1,
+              "in_play": 3
+            },
+            "rates": {
+              "ace": {
+                "denominator": 4,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 4,
+                "numerator": 1,
+                "rate": 0.25
+              },
+              "in_play": {
+                "denominator": 4,
+                "numerator": 3,
+                "rate": 0.75
+              }
+            },
+            "unknown_outcome": 1
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -457,17 +764,30 @@
       },
       {
         "number": 121,
-        "on_court": null,
+        "on_court": {
+          "points_against": 2,
+          "points_for": 2,
+          "rallies": 4,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 4,
+          "serve_lost": 2,
+          "serve_won": 2,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": false,
           "libero": false,
           "marked_played": true,
-          "observed_participant": false
+          "observed_participant": true
         },
         "skills": {
           "attack": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -477,7 +797,7 @@
           },
           "block": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -487,7 +807,7 @@
           },
           "dig": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -497,7 +817,7 @@
           },
           "reception": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -506,18 +826,44 @@
             "unknown_outcome": null
           },
           "serve": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "classified_attempts": 2,
+            "confidence": {
+              "medium": 3
+            },
+            "context": {
+              "target_zones": {
+                "unknown": 3
+              }
+            },
+            "eligible_attempts": 2,
+            "observed_attempts": 3,
+            "outcomes": {
+              "ace": 0,
+              "error": 0,
+              "in_play": 2
+            },
+            "rates": {
+              "ace": {
+                "denominator": 2,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 2,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "in_play": {
+                "denominator": 2,
+                "numerator": 2,
+                "rate": 1.0
+              }
+            },
+            "unknown_outcome": 1
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -529,7 +875,20 @@
       },
       {
         "number": 200,
-        "on_court": null,
+        "on_court": {
+          "points_against": 1,
+          "points_for": 2,
+          "rallies": 3,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 3,
+          "serve_lost": 1,
+          "serve_won": 2,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": false,
           "libero": true,
@@ -539,7 +898,7 @@
         "skills": {
           "attack": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -549,7 +908,7 @@
           },
           "block": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -558,28 +917,55 @@
             "unknown_outcome": null
           },
           "dig": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 1
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "eligible_attempts": 0,
+            "observed_attempts": 1,
+            "outcomes": {
+              "controlled": 1,
+              "error": 0
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 0
           },
           "reception": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 2,
+            "confidence": {
+              "medium": 2
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "eligible_attempts": 2,
+            "observed_attempts": 2,
+            "outcomes": {
+              "difficult": 1,
+              "error": 0,
+              "positive": 1
+            },
+            "rates": {
+              "difficult": {
+                "denominator": 2,
+                "numerator": 1,
+                "rate": 0.5
+              },
+              "error": {
+                "denominator": 2,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "positive": {
+                "denominator": 2,
+                "numerator": 1,
+                "rate": 0.5
+              }
+            },
+            "unknown_outcome": 0
           },
           "serve": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -589,7 +975,7 @@
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -601,7 +987,20 @@
       },
       {
         "number": 262,
-        "on_court": null,
+        "on_court": {
+          "points_against": 1,
+          "points_for": 1,
+          "rallies": 2,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 2,
+          "serve_lost": 1,
+          "serve_won": 1,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": true,
           "libero": false,
@@ -611,7 +1010,7 @@
         "skills": {
           "attack": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -620,18 +1019,25 @@
             "unknown_outcome": null
           },
           "block": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 0,
+            "confidence": {
+              "medium": 1
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "eligible_attempts": 0,
+            "observed_attempts": 1,
+            "outcomes": {
+              "error": 0,
+              "no_touch": 0,
+              "point": 0,
+              "touch": 0
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 1
           },
           "dig": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -641,7 +1047,7 @@
           },
           "reception": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -651,7 +1057,7 @@
           },
           "serve": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -661,7 +1067,7 @@
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -673,7 +1079,20 @@
       },
       {
         "number": 273,
-        "on_court": null,
+        "on_court": {
+          "points_against": 1,
+          "points_for": 1,
+          "rallies": 2,
+          "receive": 0,
+          "receive_lost": 0,
+          "receive_won": 0,
+          "serve": 2,
+          "serve_lost": 1,
+          "serve_won": 1,
+          "unknown_serving": 0,
+          "unknown_serving_lost": 0,
+          "unknown_serving_won": 0
+        },
         "roster": {
           "captain": false,
           "libero": false,
@@ -682,18 +1101,36 @@
         },
         "skills": {
           "attack": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 1
+            },
+            "context": {
+              "by_phase": {
+                "first": {
+                  "kill": 1
+                },
+                "transition": {},
+                "unknown": {}
+              },
+              "target_zones": {
+                "unknown": 1
+              }
+            },
+            "eligible_attempts": 0,
+            "observed_attempts": 1,
+            "outcomes": {
+              "blocked_terminal": 0,
+              "continued": 0,
+              "error": 0,
+              "kill": 1
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 0
           },
           "block": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -703,7 +1140,7 @@
           },
           "dig": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -712,28 +1149,76 @@
             "unknown_outcome": null
           },
           "reception": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 1
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "eligible_attempts": 1,
+            "observed_attempts": 1,
+            "outcomes": {
+              "difficult": 1,
+              "error": 0,
+              "positive": 0
+            },
+            "rates": {
+              "difficult": {
+                "denominator": 1,
+                "numerator": 1,
+                "rate": 1.0
+              },
+              "error": {
+                "denominator": 1,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "positive": {
+                "denominator": 1,
+                "numerator": 0,
+                "rate": 0.0
+              }
+            },
+            "unknown_outcome": 0
           },
           "serve": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "classified_attempts": 3,
+            "confidence": {
+              "medium": 4
+            },
+            "context": {
+              "target_zones": {
+                "unknown": 4
+              }
+            },
+            "eligible_attempts": 3,
+            "observed_attempts": 4,
+            "outcomes": {
+              "ace": 0,
+              "error": 0,
+              "in_play": 3
+            },
+            "rates": {
+              "ace": {
+                "denominator": 3,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 3,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "in_play": {
+                "denominator": 3,
+                "numerator": 3,
+                "rate": 1.0
+              }
+            },
+            "unknown_outcome": 1
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -754,28 +1239,53 @@
         },
         "skills": {
           "attack": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "classified_attempts": 1,
+            "confidence": {
+              "medium": 1
+            },
+            "context": {
+              "by_phase": {
+                "first": {},
+                "transition": {},
+                "unknown": {
+                  "kill": 1
+                }
+              },
+              "target_zones": {
+                "unknown": 1
+              }
+            },
+            "eligible_attempts": 0,
+            "observed_attempts": 1,
+            "outcomes": {
+              "blocked_terminal": 0,
+              "continued": 0,
+              "error": 0,
+              "kill": 1
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 0
           },
           "block": {
-            "classified_attempts": null,
-            "confidence": null,
+            "classified_attempts": 0,
+            "confidence": {
+              "medium": 2
+            },
             "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
+            "eligible_attempts": 0,
+            "observed_attempts": 2,
+            "outcomes": {
+              "error": 0,
+              "no_touch": 0,
+              "point": 0,
+              "touch": 0
+            },
             "rates": null,
-            "unknown_outcome": null
+            "unknown_outcome": 2
           },
           "dig": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -785,7 +1295,7 @@
           },
           "reception": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -794,18 +1304,44 @@
             "unknown_outcome": null
           },
           "serve": {
-            "classified_attempts": null,
-            "confidence": null,
-            "context": null,
-            "eligible_attempts": null,
-            "observed_attempts": null,
-            "outcomes": null,
-            "rates": null,
-            "unknown_outcome": null
+            "classified_attempts": 3,
+            "confidence": {
+              "medium": 3
+            },
+            "context": {
+              "target_zones": {
+                "unknown": 3
+              }
+            },
+            "eligible_attempts": 3,
+            "observed_attempts": 3,
+            "outcomes": {
+              "ace": 0,
+              "error": 1,
+              "in_play": 2
+            },
+            "rates": {
+              "ace": {
+                "denominator": 3,
+                "numerator": 0,
+                "rate": 0.0
+              },
+              "error": {
+                "denominator": 3,
+                "numerator": 1,
+                "rate": 0.3333333333333333
+              },
+              "in_play": {
+                "denominator": 3,
+                "numerator": 2,
+                "rate": 0.6666666666666666
+              }
+            },
+            "unknown_outcome": 0
           },
           "set": {
             "classified_attempts": null,
-            "confidence": null,
+            "confidence": {},
             "context": null,
             "eligible_attempts": null,
             "observed_attempts": null,
@@ -819,8 +1355,7 @@
     "roster": {
       "dwf_reference": "H2C-EF",
       "not_observed": [
-        36,
-        121
+        36
       ],
       "numbers": [
         36,
@@ -845,46 +1380,46 @@
         "official_rallies": 47,
         "review": {
           "complete": 0,
-          "not_reviewed": 47,
-          "partial": 0
+          "not_reviewed": 44,
+          "partial": 3
         },
         "set": 1,
         "skill_coverage": {
           "attack": {
             "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 47,
-            "partial": 0
+            "eligible_rallies": 0,
+            "not_reviewed": 44,
+            "partial": 3
           },
           "block": {
             "complete": 0,
-            "eligible_rallies": null,
+            "eligible_rallies": 0,
             "not_reviewed": 47,
             "partial": 0
           },
           "dig": {
             "complete": 0,
-            "eligible_rallies": null,
+            "eligible_rallies": 0,
             "not_reviewed": 47,
             "partial": 0
           },
           "reception": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 47,
+            "complete": 3,
+            "eligible_rallies": 3,
+            "not_reviewed": 44,
             "partial": 0
           },
           "serve": {
             "complete": 0,
-            "eligible_rallies": null,
+            "eligible_rallies": 0,
             "not_reviewed": 47,
             "partial": 0
           },
           "set": {
             "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 47,
-            "partial": 0
+            "eligible_rallies": 0,
+            "not_reviewed": 44,
+            "partial": 3
           }
         },
         "verified_lineups": 0
@@ -893,141 +1428,141 @@
         "official_rallies": 40,
         "review": {
           "complete": 0,
-          "not_reviewed": 34,
-          "partial": 6
+          "not_reviewed": 28,
+          "partial": 12
         },
         "set": 2,
         "skill_coverage": {
           "attack": {
             "complete": 0,
-            "eligible_rallies": null,
+            "eligible_rallies": 0,
             "not_reviewed": 40,
             "partial": 0
           },
           "block": {
             "complete": 0,
-            "eligible_rallies": null,
+            "eligible_rallies": 0,
             "not_reviewed": 40,
             "partial": 0
           },
           "dig": {
             "complete": 0,
-            "eligible_rallies": null,
+            "eligible_rallies": 0,
             "not_reviewed": 40,
             "partial": 0
           },
           "reception": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 40,
+            "complete": 1,
+            "eligible_rallies": 1,
+            "not_reviewed": 39,
             "partial": 0
           },
           "serve": {
-            "complete": 6,
-            "eligible_rallies": null,
-            "not_reviewed": 34,
-            "partial": 0
-          },
-          "set": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 40,
-            "partial": 0
-          }
-        },
-        "verified_lineups": 0
-      },
-      {
-        "official_rallies": 44,
-        "review": {
-          "complete": 0,
-          "not_reviewed": 44,
-          "partial": 0
-        },
-        "set": 3,
-        "skill_coverage": {
-          "attack": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 44,
-            "partial": 0
-          },
-          "block": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 44,
-            "partial": 0
-          },
-          "dig": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 44,
-            "partial": 0
-          },
-          "reception": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 44,
-            "partial": 0
-          },
-          "serve": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 44,
-            "partial": 0
-          },
-          "set": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 44,
-            "partial": 0
-          }
-        },
-        "verified_lineups": 0
-      },
-      {
-        "official_rallies": 36,
-        "review": {
-          "complete": 0,
-          "not_reviewed": 29,
-          "partial": 7
-        },
-        "set": 4,
-        "skill_coverage": {
-          "attack": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 36,
-            "partial": 0
-          },
-          "block": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 36,
-            "partial": 0
-          },
-          "dig": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 36,
-            "partial": 0
-          },
-          "reception": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 36,
-            "partial": 0
-          },
-          "serve": {
-            "complete": 7,
-            "eligible_rallies": null,
+            "complete": 11,
+            "eligible_rallies": 8,
             "not_reviewed": 29,
             "partial": 0
           },
           "set": {
             "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 36,
+            "eligible_rallies": 0,
+            "not_reviewed": 40,
+            "partial": 0
+          }
+        },
+        "verified_lineups": 2
+      },
+      {
+        "official_rallies": 44,
+        "review": {
+          "complete": 0,
+          "not_reviewed": 38,
+          "partial": 6
+        },
+        "set": 3,
+        "skill_coverage": {
+          "attack": {
+            "complete": 0,
+            "eligible_rallies": 0,
+            "not_reviewed": 42,
+            "partial": 2
+          },
+          "block": {
+            "complete": 0,
+            "eligible_rallies": 0,
+            "not_reviewed": 43,
+            "partial": 1
+          },
+          "dig": {
+            "complete": 0,
+            "eligible_rallies": 0,
+            "not_reviewed": 43,
+            "partial": 1
+          },
+          "reception": {
+            "complete": 1,
+            "eligible_rallies": 1,
+            "not_reviewed": 43,
+            "partial": 0
+          },
+          "serve": {
+            "complete": 2,
+            "eligible_rallies": 1,
+            "not_reviewed": 42,
+            "partial": 0
+          },
+          "set": {
+            "complete": 0,
+            "eligible_rallies": 0,
+            "not_reviewed": 42,
+            "partial": 2
+          }
+        },
+        "verified_lineups": 2
+      },
+      {
+        "official_rallies": 36,
+        "review": {
+          "complete": 0,
+          "not_reviewed": 19,
+          "partial": 13
+        },
+        "set": 4,
+        "skill_coverage": {
+          "attack": {
+            "complete": 0,
+            "eligible_rallies": 0,
+            "not_reviewed": 32,
+            "partial": 0
+          },
+          "block": {
+            "complete": 0,
+            "eligible_rallies": 0,
+            "not_reviewed": 31,
+            "partial": 1
+          },
+          "dig": {
+            "complete": 0,
+            "eligible_rallies": 0,
+            "not_reviewed": 30,
+            "partial": 2
+          },
+          "reception": {
+            "complete": 1,
+            "eligible_rallies": 1,
+            "not_reviewed": 31,
+            "partial": 0
+          },
+          "serve": {
+            "complete": 10,
+            "eligible_rallies": 10,
+            "not_reviewed": 22,
+            "partial": 0
+          },
+          "set": {
+            "complete": 0,
+            "eligible_rallies": 0,
+            "not_reviewed": 32,
             "partial": 0
           }
         },
@@ -1037,46 +1572,46 @@
         "official_rallies": 26,
         "review": {
           "complete": 0,
-          "not_reviewed": 26,
-          "partial": 0
+          "not_reviewed": 22,
+          "partial": 4
         },
         "set": 5,
         "skill_coverage": {
           "attack": {
             "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 26,
-            "partial": 0
+            "eligible_rallies": 0,
+            "not_reviewed": 24,
+            "partial": 2
           },
           "block": {
             "complete": 0,
-            "eligible_rallies": null,
+            "eligible_rallies": 0,
             "not_reviewed": 26,
             "partial": 0
           },
           "dig": {
             "complete": 0,
-            "eligible_rallies": null,
+            "eligible_rallies": 0,
             "not_reviewed": 26,
             "partial": 0
           },
           "reception": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 26,
+            "complete": 2,
+            "eligible_rallies": 2,
+            "not_reviewed": 24,
             "partial": 0
           },
           "serve": {
-            "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 26,
+            "complete": 2,
+            "eligible_rallies": 2,
+            "not_reviewed": 24,
             "partial": 0
           },
           "set": {
             "complete": 0,
-            "eligible_rallies": null,
-            "not_reviewed": 26,
-            "partial": 0
+            "eligible_rallies": 0,
+            "not_reviewed": 24,
+            "partial": 2
           }
         },
         "verified_lineups": 0
@@ -1084,178 +1619,751 @@
     ],
     "skills": {
       "attack": {
-        "attributed": 0,
-        "classified": null,
-        "confidence": {},
+        "attributed": 7,
+        "classified": 6,
+        "confidence": {
+          "medium": 7
+        },
         "coverage": {
           "complete": 0,
-          "eligible_rallies": null,
-          "not_reviewed": 193,
+          "eligible_rallies": 0,
+          "not_reviewed": 182,
           "official_rallies": 193,
-          "partial": 0
+          "partial": 7
         },
-        "eligible": null,
+        "eligible": 0,
         "low_or_inferred": 0,
-        "observed": 0,
-        "records": 0,
+        "observed": 7,
+        "records": 7,
         "unknown_actor": 0,
-        "unknown_outcome": 0
+        "unknown_outcome": 1
       },
       "block": {
-        "attributed": 0,
-        "classified": null,
-        "confidence": {},
+        "attributed": 4,
+        "classified": 0,
+        "confidence": {
+          "medium": 4
+        },
         "coverage": {
           "complete": 0,
-          "eligible_rallies": null,
-          "not_reviewed": 193,
+          "eligible_rallies": 0,
+          "not_reviewed": 187,
           "official_rallies": 193,
-          "partial": 0
+          "partial": 2
         },
-        "eligible": null,
+        "eligible": 0,
         "low_or_inferred": 0,
-        "observed": 0,
-        "records": 0,
+        "observed": 4,
+        "records": 4,
         "unknown_actor": 0,
-        "unknown_outcome": 0
+        "unknown_outcome": 4
       },
       "dig": {
-        "attributed": 0,
-        "classified": null,
-        "confidence": {},
+        "attributed": 3,
+        "classified": 3,
+        "confidence": {
+          "medium": 3
+        },
         "coverage": {
           "complete": 0,
-          "eligible_rallies": null,
-          "not_reviewed": 193,
+          "eligible_rallies": 0,
+          "not_reviewed": 186,
           "official_rallies": 193,
-          "partial": 0
+          "partial": 3
         },
-        "eligible": null,
+        "eligible": 0,
         "low_or_inferred": 0,
-        "observed": 0,
-        "records": 0,
+        "observed": 3,
+        "records": 3,
         "unknown_actor": 0,
         "unknown_outcome": 0
       },
       "reception": {
-        "attributed": 0,
-        "classified": null,
-        "confidence": {},
+        "attributed": 8,
+        "classified": 8,
+        "confidence": {
+          "medium": 8
+        },
         "coverage": {
-          "complete": 0,
-          "eligible_rallies": null,
-          "not_reviewed": 193,
+          "complete": 8,
+          "eligible_rallies": 8,
+          "not_reviewed": 181,
           "official_rallies": 193,
           "partial": 0
         },
-        "eligible": null,
+        "eligible": 8,
         "low_or_inferred": 0,
-        "observed": 0,
-        "records": 0,
+        "observed": 8,
+        "records": 8,
         "unknown_actor": 0,
         "unknown_outcome": 0
       },
       "serve": {
-        "attributed": 12,
-        "classified": null,
+        "attributed": 25,
+        "classified": 21,
         "confidence": {
-          "high": 1,
-          "low": 1,
-          "medium": 11
+          "medium": 25
         },
         "coverage": {
-          "complete": 13,
-          "eligible_rallies": null,
-          "not_reviewed": 180,
+          "complete": 25,
+          "eligible_rallies": 21,
+          "not_reviewed": 164,
           "official_rallies": 193,
           "partial": 0
         },
-        "eligible": null,
-        "low_or_inferred": 1,
-        "observed": 12,
-        "records": 13,
+        "eligible": 21,
+        "low_or_inferred": 0,
+        "observed": 25,
+        "records": 25,
         "unknown_actor": 0,
-        "unknown_outcome": 0
+        "unknown_outcome": 4
       },
       "set": {
-        "attributed": 0,
-        "classified": null,
-        "confidence": {},
+        "attributed": 7,
+        "classified": 7,
+        "confidence": {
+          "medium": 7
+        },
         "coverage": {
           "complete": 0,
-          "eligible_rallies": null,
-          "not_reviewed": 193,
+          "eligible_rallies": 0,
+          "not_reviewed": 182,
           "official_rallies": 193,
-          "partial": 0
+          "partial": 7
         },
-        "eligible": null,
+        "eligible": 0,
         "low_or_inferred": 0,
-        "observed": 0,
-        "records": 0,
+        "observed": 7,
+        "records": 7,
         "unknown_actor": 0,
         "unknown_outcome": 0
       }
     },
     "source_sha256": {
-      "manifest.json": "952636361815947629e6286fd2d098f311f54f5e08648d0a774743f521ce268e",
-      "match.json": "796476ef652a44339ea47e442f10f3bd2e03f1bc7fa929bf1a192ec13b918e55",
-      "rallies.csv": "d060257f144c7815ae38b0b64fd687c29067a151719d6620eb457151808c3eb5"
+      "manifest.json": "a4bfebdfa9f17eff689347c2af59639fec20af2fc37795f7c48428f3cb663c98",
+      "match.json": "b30c7006939c8373233eb412db49ba4d24a809a334a3fb6081223702bc2487f6",
+      "rallies.csv": "77c6f3aff5ef260c660963bfb73b11c334535b29c584fbe7bb487fbf846eb9c7"
     },
     "team": "Spaarnestad HS 11"
   },
   "rotations": {
     "anchor_provenance": {
-      "4": {
+      "1": {
         "checkpoints": [],
         "first_server": {
           "evidence": {
-            "basis": "visible_first_serve",
-            "confidence": "high",
-            "time": 4570.0,
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 660,
+            "video_id": "part1"
+          },
+          "source": "observed",
+          "team": "them"
+        },
+        "start_rotation": {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 660,
+            "video_id": "part1"
+          },
+          "label": "R6",
+          "source": "observed"
+        }
+      },
+      "2": {
+        "checkpoints": [],
+        "first_server": {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 2035,
             "video_id": "part1"
           },
           "source": "observed",
           "team": "us"
         },
         "start_rotation": {
-          "evidence": null,
-          "label": "unknown",
-          "source": "unknown"
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 2035,
+            "video_id": "part1"
+          },
+          "label": "R1",
+          "source": "observed"
+        }
+      },
+      "3": {
+        "checkpoints": [],
+        "first_server": {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 3209,
+            "video_id": "part1"
+          },
+          "source": "observed",
+          "team": "them"
+        },
+        "start_rotation": {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 3209,
+            "video_id": "part1"
+          },
+          "label": "R6",
+          "source": "observed"
+        }
+      },
+      "4": {
+        "checkpoints": [
+          {
+            "evidence": {
+              "basis": "visible_zone_one",
+              "confidence": "medium",
+              "time": 5208,
+              "video_id": "part1"
+            },
+            "label": "R1",
+            "rally": 25,
+            "serving": "us",
+            "source": "observed"
+          }
+        ],
+        "first_server": {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 4571,
+            "video_id": "part1"
+          },
+          "source": "observed",
+          "team": "us"
+        },
+        "start_rotation": {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 4571,
+            "video_id": "part1"
+          },
+          "label": "R1",
+          "source": "observed"
+        }
+      },
+      "5": {
+        "checkpoints": [],
+        "first_server": {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 5755,
+            "video_id": "part1"
+          },
+          "source": "observed",
+          "team": "them"
+        },
+        "start_rotation": {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 5755,
+            "video_id": "part1"
+          },
+          "label": "R6",
+          "source": "observed"
         }
       }
     },
     "coverage": {
-      "eligible_rallies": null,
-      "known_rotation": 0,
-      "logged_rallies": 193,
+      "eligible_rallies": 187,
+      "known_rotation": 187,
+      "logged_rallies": 189,
       "official_rallies": 193
     },
     "eligibility": {
-      "rates_allowed": false,
+      "rates_allowed": true,
       "score_flow": true,
-      "season_rate_aggregation": false,
-      "technical_observations": false
+      "season_rate_aggregation": true,
+      "technical_observations": true
     },
     "inputs": {
-      "anchors_sha256": "5c0d1118504b4123e51c736ea06ca355aac711239c8a8ac3db4549dc4342f8f3",
-      "match_json_sha256": "796476ef652a44339ea47e442f10f3bd2e03f1bc7fa929bf1a192ec13b918e55",
-      "rallies_sha256": "d060257f144c7815ae38b0b64fd687c29067a151719d6620eb457151808c3eb5"
+      "anchors_sha256": "71b565b7d606d495c8bee0581871d126244be598f86cde77fd5e2a8a93402160",
+      "match_json_sha256": "b30c7006939c8373233eb412db49ba4d24a809a334a3fb6081223702bc2487f6",
+      "rallies_sha256": "77c6f3aff5ef260c660963bfb73b11c334535b29c584fbe7bb487fbf846eb9c7"
     },
     "match_id": "2017474",
     "per_rotation": {
-      "R1": null,
-      "R2": null,
-      "R3": null,
-      "R4": null,
-      "R5": null,
-      "R6": null
+      "R1": {
+        "receive_attempts": 28,
+        "receive_rate": 0.4286,
+        "receive_small_sample": false,
+        "receive_won": 12,
+        "serve_aces": 0,
+        "serve_attempts": 17,
+        "serve_classified_high": 0,
+        "serve_classified_medium": 1,
+        "serve_errors": 1,
+        "serve_outcome_classified": 1,
+        "serve_rate": 0.2941,
+        "serve_reviewed": 17,
+        "serve_small_sample": false,
+        "serve_won": 5
+      },
+      "R2": {
+        "receive_attempts": 15,
+        "receive_rate": 0.6,
+        "receive_small_sample": false,
+        "receive_won": 9,
+        "serve_aces": 0,
+        "serve_attempts": 22,
+        "serve_classified_high": 0,
+        "serve_classified_medium": 1,
+        "serve_errors": 1,
+        "serve_outcome_classified": 1,
+        "serve_rate": 0.5455,
+        "serve_reviewed": 22,
+        "serve_small_sample": false,
+        "serve_won": 12
+      },
+      "R3": {
+        "receive_attempts": 20,
+        "receive_rate": 0.4,
+        "receive_small_sample": false,
+        "receive_won": 8,
+        "serve_aces": 0,
+        "serve_attempts": 15,
+        "serve_classified_high": 0,
+        "serve_classified_medium": 1,
+        "serve_errors": 1,
+        "serve_outcome_classified": 1,
+        "serve_rate": 0.4,
+        "serve_reviewed": 15,
+        "serve_small_sample": false,
+        "serve_won": 6
+      },
+      "R4": {
+        "receive_attempts": 12,
+        "receive_rate": 0.5,
+        "receive_small_sample": false,
+        "receive_won": 6,
+        "serve_aces": 0,
+        "serve_attempts": 9,
+        "serve_classified_high": 0,
+        "serve_classified_medium": 0,
+        "serve_errors": 0,
+        "serve_outcome_classified": 0,
+        "serve_rate": 0.1111,
+        "serve_reviewed": 9,
+        "serve_small_sample": false,
+        "serve_won": 1
+      },
+      "R5": {
+        "receive_attempts": 10,
+        "receive_rate": 0.6,
+        "receive_small_sample": false,
+        "receive_won": 6,
+        "serve_aces": 0,
+        "serve_attempts": 14,
+        "serve_classified_high": 0,
+        "serve_classified_medium": 0,
+        "serve_errors": 0,
+        "serve_outcome_classified": 0,
+        "serve_rate": 0.5714,
+        "serve_reviewed": 14,
+        "serve_small_sample": false,
+        "serve_won": 8
+      },
+      "R6": {
+        "receive_attempts": 17,
+        "receive_rate": 0.5294,
+        "receive_small_sample": false,
+        "receive_won": 9,
+        "serve_aces": 0,
+        "serve_attempts": 8,
+        "serve_classified_high": 0,
+        "serve_classified_medium": 0,
+        "serve_errors": 0,
+        "serve_outcome_classified": 0,
+        "serve_rate": 0.25,
+        "serve_reviewed": 8,
+        "serve_small_sample": false,
+        "serve_won": 2
+      }
     },
     "per_set_per_rotation": {
-      "1": null,
-      "2": null,
-      "3": null,
-      "4": null,
-      "5": null
+      "1": {
+        "R1": {
+          "receive_attempts": 5,
+          "receive_won": 3,
+          "serve_aces": 0,
+          "serve_attempts": 4,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 4,
+          "serve_won": 1
+        },
+        "R2": {
+          "receive_attempts": 3,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 8,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 8,
+          "serve_won": 6
+        },
+        "R3": {
+          "receive_attempts": 2,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 3,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 3,
+          "serve_won": 1
+        },
+        "R4": {
+          "receive_attempts": 4,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 0
+        },
+        "R5": {
+          "receive_attempts": 3,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 4,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 4,
+          "serve_won": 2
+        },
+        "R6": {
+          "receive_attempts": 6,
+          "receive_won": 3,
+          "serve_aces": 0,
+          "serve_attempts": 3,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 3,
+          "serve_won": 1
+        }
+      },
+      "2": {
+        "R1": {
+          "receive_attempts": 6,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 3,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 3,
+          "serve_won": 1
+        },
+        "R2": {
+          "receive_attempts": 1,
+          "receive_won": 1,
+          "serve_aces": 0,
+          "serve_attempts": 5,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 1,
+          "serve_errors": 1,
+          "serve_outcome_classified": 1,
+          "serve_reviewed": 5,
+          "serve_won": 3
+        },
+        "R3": {
+          "receive_attempts": 6,
+          "receive_won": 1,
+          "serve_aces": 0,
+          "serve_attempts": 1,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 1,
+          "serve_won": 0
+        },
+        "R4": {
+          "receive_attempts": 2,
+          "receive_won": 1,
+          "serve_aces": 0,
+          "serve_attempts": 1,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 1,
+          "serve_won": 0
+        },
+        "R5": {
+          "receive_attempts": 3,
+          "receive_won": 1,
+          "serve_aces": 0,
+          "serve_attempts": 4,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 4,
+          "serve_won": 3
+        },
+        "R6": {
+          "receive_attempts": 6,
+          "receive_won": 1,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 1
+        }
+      },
+      "3": {
+        "R1": {
+          "receive_attempts": 7,
+          "receive_won": 3,
+          "serve_aces": 0,
+          "serve_attempts": 5,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 5,
+          "serve_won": 2
+        },
+        "R2": {
+          "receive_attempts": 3,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 5,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 5,
+          "serve_won": 3
+        },
+        "R3": {
+          "receive_attempts": 2,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 5,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 5,
+          "serve_won": 3
+        },
+        "R4": {
+          "receive_attempts": 3,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 0
+        },
+        "R5": {
+          "receive_attempts": 2,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 5,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 5,
+          "serve_won": 3
+        },
+        "R6": {
+          "receive_attempts": 3,
+          "receive_won": 3,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 0
+        }
+      },
+      "4": {
+        "R1": {
+          "receive_attempts": 7,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 3,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 1,
+          "serve_errors": 1,
+          "serve_outcome_classified": 1,
+          "serve_reviewed": 3,
+          "serve_won": 1
+        },
+        "R2": {
+          "receive_attempts": 6,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 0
+        },
+        "R3": {
+          "receive_attempts": 5,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 3,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 1,
+          "serve_errors": 1,
+          "serve_outcome_classified": 1,
+          "serve_reviewed": 3,
+          "serve_won": 1
+        },
+        "R4": {
+          "receive_attempts": 2,
+          "receive_won": 0,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 0
+        },
+        "R5": {
+          "receive_attempts": 0,
+          "receive_won": 0,
+          "serve_aces": 0,
+          "serve_attempts": 0,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 0,
+          "serve_won": 0
+        },
+        "R6": {
+          "receive_attempts": 0,
+          "receive_won": 0,
+          "serve_aces": 0,
+          "serve_attempts": 0,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 0,
+          "serve_won": 0
+        }
+      },
+      "5": {
+        "R1": {
+          "receive_attempts": 3,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 0
+        },
+        "R2": {
+          "receive_attempts": 2,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 0
+        },
+        "R3": {
+          "receive_attempts": 5,
+          "receive_won": 1,
+          "serve_aces": 0,
+          "serve_attempts": 3,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 3,
+          "serve_won": 1
+        },
+        "R4": {
+          "receive_attempts": 1,
+          "receive_won": 1,
+          "serve_aces": 0,
+          "serve_attempts": 2,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 2,
+          "serve_won": 1
+        },
+        "R5": {
+          "receive_attempts": 2,
+          "receive_won": 1,
+          "serve_aces": 0,
+          "serve_attempts": 1,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 1,
+          "serve_won": 0
+        },
+        "R6": {
+          "receive_attempts": 2,
+          "receive_won": 2,
+          "serve_aces": 0,
+          "serve_attempts": 1,
+          "serve_classified_high": 0,
+          "serve_classified_medium": 0,
+          "serve_errors": 0,
+          "serve_outcome_classified": 0,
+          "serve_reviewed": 1,
+          "serve_won": 0
+        }
+      }
     },
     "schema_version": "pilot-0.2",
     "sets": {
@@ -1264,1268 +2372,1246 @@
         "conflicts": [],
         "coverage": {
           "discontinuities": [],
-          "eligible": null,
-          "inferred": 0,
-          "known": 0,
-          "observed": 0,
+          "eligible": 47,
+          "inferred": 46,
+          "known": 47,
+          "observed": 1,
           "official_rallies": 47,
           "rallies": 47,
-          "unknown": 47
+          "unknown": 0
         },
-        "first_server": "unknown",
+        "first_server": "them",
         "rows": [
           [
             1,
-            "unknown",
-            "unknown",
-            "unknown"
+            "them",
+            "R6",
+            "observed"
           ],
           [
             2,
             "them",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             3,
             "them",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             4,
             "them",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             5,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             6,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             7,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             8,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             9,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             10,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             11,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             12,
             "them",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             13,
             "them",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             14,
             "us",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             15,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             16,
             "us",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             17,
             "them",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             18,
             "them",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             19,
             "us",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             20,
             "them",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             21,
             "them",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             22,
             "us",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             23,
             "us",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             24,
             "them",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             25,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             26,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             27,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             28,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             29,
             "them",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             30,
             "us",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             31,
             "us",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             32,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             33,
             "us",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             34,
             "them",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             35,
             "them",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             36,
             "us",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             37,
             "us",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             38,
             "us",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             39,
             "them",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             40,
             "us",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             41,
             "them",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             42,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             43,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             44,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             45,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             46,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             47,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ]
         ],
         "serving_diagnostics": {
-          "compared": 46,
+          "compared": 47,
           "csv_mismatches": []
         },
-        "start_rotation_used": false
+        "start_rotation_used": true
       },
       "2": {
         "checkpoints": 0,
         "conflicts": [],
         "coverage": {
           "discontinuities": [],
-          "eligible": null,
-          "inferred": 0,
-          "known": 0,
-          "observed": 0,
+          "eligible": 40,
+          "inferred": 39,
+          "known": 40,
+          "observed": 1,
           "official_rallies": 40,
           "rallies": 40,
-          "unknown": 40
-        },
-        "first_server": "unknown",
-        "rows": [
-          [
-            1,
-            "unknown",
-            "unknown",
-            "unknown"
-          ],
-          [
-            2,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            3,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            4,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            5,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            6,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            7,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            8,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            9,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            10,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            11,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            12,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            13,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            14,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            15,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            16,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            17,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            18,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            19,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            20,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            21,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            22,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            23,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            24,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            25,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            26,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            27,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            28,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            29,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            30,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            31,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            32,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            33,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            34,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            35,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            36,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            37,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            38,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            39,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            40,
-            "us",
-            "unknown",
-            "unknown"
-          ]
-        ],
-        "serving_diagnostics": {
-          "compared": 39,
-          "csv_mismatches": []
-        },
-        "start_rotation_used": false
-      },
-      "3": {
-        "checkpoints": 0,
-        "conflicts": [],
-        "coverage": {
-          "discontinuities": [],
-          "eligible": null,
-          "inferred": 0,
-          "known": 0,
-          "observed": 0,
-          "official_rallies": 44,
-          "rallies": 44,
-          "unknown": 44
-        },
-        "first_server": "unknown",
-        "rows": [
-          [
-            1,
-            "unknown",
-            "unknown",
-            "unknown"
-          ],
-          [
-            2,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            3,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            4,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            5,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            6,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            7,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            8,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            9,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            10,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            11,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            12,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            13,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            14,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            15,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            16,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            17,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            18,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            19,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            20,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            21,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            22,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            23,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            24,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            25,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            26,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            27,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            28,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            29,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            30,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            31,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            32,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            33,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            34,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            35,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            36,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            37,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            38,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            39,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            40,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            41,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            42,
-            "them",
-            "unknown",
-            "unknown"
-          ],
-          [
-            43,
-            "us",
-            "unknown",
-            "unknown"
-          ],
-          [
-            44,
-            "them",
-            "unknown",
-            "unknown"
-          ]
-        ],
-        "serving_diagnostics": {
-          "compared": 43,
-          "csv_mismatches": []
-        },
-        "start_rotation_used": false
-      },
-      "4": {
-        "checkpoints": 0,
-        "conflicts": [],
-        "coverage": {
-          "discontinuities": [],
-          "eligible": null,
-          "inferred": 0,
-          "known": 0,
-          "observed": 0,
-          "official_rallies": 36,
-          "rallies": 36,
-          "unknown": 36
+          "unknown": 0
         },
         "first_server": "us",
         "rows": [
           [
             1,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "observed"
           ],
           [
             2,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             3,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             4,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             5,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             6,
-            "them",
-            "unknown",
-            "unknown"
+            "us",
+            "R2",
+            "inferred"
           ],
           [
             7,
-            "them",
-            "unknown",
-            "unknown"
+            "us",
+            "R2",
+            "inferred"
           ],
           [
             8,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             9,
-            "them",
-            "unknown",
-            "unknown"
+            "us",
+            "R2",
+            "inferred"
           ],
           [
             10,
             "them",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             11,
-            "them",
-            "unknown",
-            "unknown"
+            "us",
+            "R3",
+            "inferred"
           ],
           [
             12,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             13,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             14,
-            "us",
-            "unknown",
-            "unknown"
+            "them",
+            "R3",
+            "inferred"
           ],
           [
             15,
-            "us",
-            "unknown",
-            "unknown"
+            "them",
+            "R3",
+            "inferred"
           ],
           [
             16,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             17,
-            "us",
-            "unknown",
-            "unknown"
+            "them",
+            "R3",
+            "inferred"
           ],
           [
             18,
-            "them",
-            "unknown",
-            "unknown"
+            "us",
+            "R4",
+            "inferred"
           ],
           [
             19,
             "them",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             20,
             "them",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             21,
-            "them",
-            "unknown",
-            "unknown"
+            "us",
+            "R5",
+            "inferred"
           ],
           [
             22,
-            "them",
-            "unknown",
-            "unknown"
+            "us",
+            "R5",
+            "inferred"
           ],
           [
             23,
             "us",
+            "R5",
+            "inferred"
+          ],
+          [
+            24,
+            "us",
+            "R5",
+            "inferred"
+          ],
+          [
+            25,
+            "them",
+            "R5",
+            "inferred"
+          ],
+          [
+            26,
+            "them",
+            "R5",
+            "inferred"
+          ],
+          [
+            27,
+            "them",
+            "R5",
+            "inferred"
+          ],
+          [
+            28,
+            "us",
+            "R6",
+            "inferred"
+          ],
+          [
+            29,
+            "us",
+            "R6",
+            "inferred"
+          ],
+          [
+            30,
+            "them",
+            "R6",
+            "inferred"
+          ],
+          [
+            31,
+            "them",
+            "R6",
+            "inferred"
+          ],
+          [
+            32,
+            "them",
+            "R6",
+            "inferred"
+          ],
+          [
+            33,
+            "them",
+            "R6",
+            "inferred"
+          ],
+          [
+            34,
+            "them",
+            "R6",
+            "inferred"
+          ],
+          [
+            35,
+            "them",
+            "R6",
+            "inferred"
+          ],
+          [
+            36,
+            "us",
+            "R1",
+            "inferred"
+          ],
+          [
+            37,
+            "us",
+            "R1",
+            "inferred"
+          ],
+          [
+            38,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            39,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            40,
+            "us",
+            "R2",
+            "inferred"
+          ]
+        ],
+        "serving_diagnostics": {
+          "compared": 40,
+          "csv_mismatches": []
+        },
+        "start_rotation_used": true
+      },
+      "3": {
+        "checkpoints": 0,
+        "conflicts": [],
+        "coverage": {
+          "discontinuities": [],
+          "eligible": 44,
+          "inferred": 43,
+          "known": 44,
+          "observed": 1,
+          "official_rallies": 44,
+          "rallies": 44,
+          "unknown": 0
+        },
+        "first_server": "them",
+        "rows": [
+          [
+            1,
+            "them",
+            "R6",
+            "observed"
+          ],
+          [
+            2,
+            "us",
+            "R1",
+            "inferred"
+          ],
+          [
+            3,
+            "us",
+            "R1",
+            "inferred"
+          ],
+          [
+            4,
+            "us",
+            "R1",
+            "inferred"
+          ],
+          [
+            5,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            6,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            7,
+            "us",
+            "R2",
+            "inferred"
+          ],
+          [
+            8,
+            "us",
+            "R2",
+            "inferred"
+          ],
+          [
+            9,
+            "us",
+            "R2",
+            "inferred"
+          ],
+          [
+            10,
+            "us",
+            "R2",
+            "inferred"
+          ],
+          [
+            11,
+            "them",
+            "R2",
+            "inferred"
+          ],
+          [
+            12,
+            "them",
+            "R2",
+            "inferred"
+          ],
+          [
+            13,
+            "us",
+            "R3",
+            "inferred"
+          ],
+          [
+            14,
+            "us",
+            "R3",
+            "inferred"
+          ],
+          [
+            15,
+            "them",
+            "R3",
+            "inferred"
+          ],
+          [
+            16,
+            "us",
+            "R4",
+            "inferred"
+          ],
+          [
+            17,
+            "them",
+            "R4",
+            "inferred"
+          ],
+          [
+            18,
+            "us",
+            "R5",
+            "inferred"
+          ],
+          [
+            19,
+            "them",
+            "R5",
+            "inferred"
+          ],
+          [
+            20,
+            "us",
+            "R6",
+            "inferred"
+          ],
+          [
+            21,
+            "them",
+            "R6",
+            "inferred"
+          ],
+          [
+            22,
+            "us",
+            "R1",
+            "inferred"
+          ],
+          [
+            23,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            24,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            25,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            26,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            27,
+            "us",
+            "R2",
+            "inferred"
+          ],
+          [
+            28,
+            "them",
+            "R2",
+            "inferred"
+          ],
+          [
+            29,
+            "us",
+            "R3",
+            "inferred"
+          ],
+          [
+            30,
+            "us",
+            "R3",
+            "inferred"
+          ],
+          [
+            31,
+            "us",
+            "R3",
+            "inferred"
+          ],
+          [
+            32,
+            "them",
+            "R3",
+            "inferred"
+          ],
+          [
+            33,
+            "us",
+            "R4",
+            "inferred"
+          ],
+          [
+            34,
+            "them",
+            "R4",
+            "inferred"
+          ],
+          [
+            35,
+            "them",
+            "R4",
+            "inferred"
+          ],
+          [
+            36,
+            "us",
+            "R5",
+            "inferred"
+          ],
+          [
+            37,
+            "us",
+            "R5",
+            "inferred"
+          ],
+          [
+            38,
+            "us",
+            "R5",
+            "inferred"
+          ],
+          [
+            39,
+            "us",
+            "R5",
+            "inferred"
+          ],
+          [
+            40,
+            "them",
+            "R5",
+            "inferred"
+          ],
+          [
+            41,
+            "us",
+            "R6",
+            "inferred"
+          ],
+          [
+            42,
+            "them",
+            "R6",
+            "inferred"
+          ],
+          [
+            43,
+            "us",
+            "R1",
+            "inferred"
+          ],
+          [
+            44,
+            "them",
+            "R1",
+            "inferred"
+          ]
+        ],
+        "serving_diagnostics": {
+          "compared": 44,
+          "csv_mismatches": []
+        },
+        "start_rotation_used": true
+      },
+      "4": {
+        "checkpoints": 1,
+        "conflicts": [],
+        "coverage": {
+          "discontinuities": [
+            23
+          ],
+          "eligible": 30,
+          "inferred": 28,
+          "known": 30,
+          "observed": 2,
+          "official_rallies": 36,
+          "rallies": 32,
+          "unknown": 2
+        },
+        "first_server": "us",
+        "rows": [
+          [
+            1,
+            "us",
+            "R1",
+            "observed"
+          ],
+          [
+            2,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            3,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            4,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            5,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            6,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            7,
+            "them",
+            "R1",
+            "inferred"
+          ],
+          [
+            8,
+            "us",
+            "R2",
+            "inferred"
+          ],
+          [
+            9,
+            "them",
+            "R2",
+            "inferred"
+          ],
+          [
+            10,
+            "them",
+            "R2",
+            "inferred"
+          ],
+          [
+            11,
+            "them",
+            "R2",
+            "inferred"
+          ],
+          [
+            12,
+            "them",
+            "R2",
+            "inferred"
+          ],
+          [
+            13,
+            "them",
+            "R2",
+            "inferred"
+          ],
+          [
+            14,
+            "us",
+            "R3",
+            "inferred"
+          ],
+          [
+            15,
+            "us",
+            "R3",
+            "inferred"
+          ],
+          [
+            16,
+            "them",
+            "R3",
+            "inferred"
+          ],
+          [
+            17,
+            "us",
+            "R4",
+            "inferred"
+          ],
+          [
+            18,
+            "them",
+            "R4",
+            "inferred"
+          ],
+          [
+            23,
+            "unknown",
             "unknown",
             "unknown"
           ],
           [
             24,
-            "us",
+            "them",
             "unknown",
             "unknown"
           ],
           [
             25,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "observed"
           ],
           [
             26,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             27,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             28,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             29,
             "them",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             30,
             "us",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             31,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             32,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             33,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             34,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             35,
             "us",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             36,
             "them",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ]
         ],
         "serving_diagnostics": {
-          "compared": 36,
+          "compared": 31,
           "csv_mismatches": []
         },
-        "start_rotation_used": false
+        "start_rotation_used": true
       },
       "5": {
         "checkpoints": 0,
         "conflicts": [],
         "coverage": {
           "discontinuities": [],
-          "eligible": null,
-          "inferred": 0,
-          "known": 0,
-          "observed": 0,
+          "eligible": 26,
+          "inferred": 25,
+          "known": 26,
+          "observed": 1,
           "official_rallies": 26,
           "rallies": 26,
-          "unknown": 26
+          "unknown": 0
         },
-        "first_server": "unknown",
+        "first_server": "them",
         "rows": [
           [
             1,
-            "unknown",
-            "unknown",
-            "unknown"
+            "them",
+            "R6",
+            "observed"
           ],
           [
             2,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             3,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             4,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             5,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             6,
             "them",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             7,
             "us",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             8,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             9,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             10,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             11,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             12,
             "them",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             13,
             "us",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             14,
             "us",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             15,
             "them",
-            "unknown",
-            "unknown"
+            "R4",
+            "inferred"
           ],
           [
             16,
             "us",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             17,
             "them",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             18,
             "them",
-            "unknown",
-            "unknown"
+            "R5",
+            "inferred"
           ],
           [
             19,
             "us",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             20,
             "them",
-            "unknown",
-            "unknown"
+            "R6",
+            "inferred"
           ],
           [
             21,
             "us",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             22,
             "them",
-            "unknown",
-            "unknown"
+            "R1",
+            "inferred"
           ],
           [
             23,
             "us",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             24,
             "them",
-            "unknown",
-            "unknown"
+            "R2",
+            "inferred"
           ],
           [
             25,
             "us",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ],
           [
             26,
             "us",
-            "unknown",
-            "unknown"
+            "R3",
+            "inferred"
           ]
         ],
         "serving_diagnostics": {
-          "compared": 25,
+          "compared": 26,
           "csv_mismatches": []
         },
-        "start_rotation_used": false
+        "start_rotation_used": true
       }
     },
     "status": "observed rotation sample; analyst acceptance for publication"
