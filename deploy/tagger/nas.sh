@@ -9,6 +9,7 @@
 #   app.new/  upload in progress      app.old/  previous release, for rollback
 #   work/     tags and candidates (kept across deploys)
 #   videos/   optional fallback video files (or VIDEO_DIR in .env)
+#   publish/  working clone used by "Publish to GitHub" (kept across deploys)
 #   .env      settings and secrets (written by deploy.sh, mode 600)
 #
 # Commands:

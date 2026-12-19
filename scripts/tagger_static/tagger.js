@@ -4,6 +4,9 @@
 const T = {
   en: {
     tagger: "tagger", compile: "Compile & validate", pickTitle: "Pick a match to tag",
+    publish: "Publish to GitHub", publishConfirm: "Publish this match's tags as a pull request on GitHub?\nThe tags are compiled, validated and installed in a separate copy of the repository; nothing is merged until the pull request is reviewed.",
+    publishRunning: "Publishing: {step}…", publishDone: "Published:", publishPr: "pull request", publishNoChange: "Nothing new to publish.",
+    publishFailed: "Publishing failed", publishSkipped: "Tags not applied",
     pickHint: "Only published matches are listed. Video plays from the match's unlisted YouTube upload, or from the file in recordings/video/ on the server.",
     date: "Date", opponent: "Opponent", sets: "Sets", rallies: "Rallies logged", tagged: "Tagged", video: "Video",
     noVideo: "No video for this part: no YouTube link in the manifest and no file in recordings/video/ (matched by duration). Map one in recordings/work/<id>/tagging/videos.json.",
@@ -57,6 +60,9 @@ const T = {
   },
   ru: {
     tagger: "разметка", compile: "Собрать и проверить", pickTitle: "Выберите матч для разметки",
+    publish: "Опубликовать на GitHub", publishConfirm: "Опубликовать разметку этого матча как pull request на GitHub?\nРазметка собирается, проверяется и устанавливается в отдельной копии репозитория; ничего не сливается, пока pull request не проверен.",
+    publishRunning: "Публикация: {step}…", publishDone: "Опубликовано:", publishPr: "pull request", publishNoChange: "Нового для публикации нет.",
+    publishFailed: "Публикация не удалась", publishSkipped: "Не применено",
     pickHint: "Показаны только опубликованные матчи. Видео идёт с закрытой (по ссылке) загрузки на YouTube или из файла в recordings/video/ на сервере.",
     date: "Дата", opponent: "Соперник", sets: "Партии", rallies: "Розыгрышей в логе", tagged: "Размечено", video: "Видео",
     noVideo: "Для этой части нет видео: в манифесте нет ссылки YouTube, а в recordings/video/ нет файла (поиск по длительности). Укажите его в recordings/work/<id>/tagging/videos.json.",
@@ -838,6 +844,40 @@ async function compileOnce() {
   }
 }
 
+/* ---------------- publish ---------------- */
+async function publishNow() {
+  const btn = $("#publishBtn");
+  if (btn.disabled || !confirm(t("publishConfirm"))) return;
+  btn.disabled = true;
+  await queue;  // publish only after every queued save has reached the log
+  try {
+    await api(`/api/match/${S.match.match_id}/publish`, { by: S.by });
+  } catch (e) {
+    btn.disabled = false;
+    return showPublish({ state: "failed", error: e.message });
+  }
+  pollPublish();
+}
+async function pollPublish() {
+  let st;
+  try { st = await api(`/api/match/${S.match.match_id}/publish`); } catch (e) { st = { state: "failed", error: e.message }; }
+  showPublish(st);
+  if (st.state === "running") setTimeout(pollPublish, 2000);
+  else $("#publishBtn").disabled = false;
+}
+function showPublish(st) {
+  const box = $("#publishState");
+  box.hidden = st.state === "idle";
+  box.className = `publish-state small${st.state === "failed" ? " err" : ""}`;
+  if (st.state === "running") return box.replaceChildren(t("publishRunning", { step: st.step }));
+  if (st.state === "failed") return box.replaceChildren(`${t("publishFailed")}: ${st.error}`);
+  if (st.state === "done") {
+    const link = st.pr_url ? el("a", { href: st.pr_url, target: "_blank", rel: "noopener noreferrer" }, t("publishPr")) : null;
+    const skipped = st.report?.skipped?.length ? ` ${t("publishSkipped")}: ${st.report.skipped.join("; ")}` : "";
+    box.replaceChildren(st.changed === false ? t("publishNoChange") : t("publishDone"), " ", link ?? "", skipped);
+  }
+}
+
 /* ---------------- keyboard ---------------- */
 function onKey(e) {
   if (document.querySelector("dialog[open]")) return;
@@ -933,6 +973,11 @@ async function boot() {
   $("#app").hidden = false;
   $("#compileBtn").hidden = false;
   $("#compileBtn").onclick = compileNow;
+  if (S.config.publish) {
+    $("#publishBtn").hidden = false;
+    $("#publishBtn").onclick = (e) => { e.currentTarget.blur(); publishNow(); };
+    pollPublish();  // show the last result, or follow a job already running
+  }
   $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}`;
   document.addEventListener("keydown", onKey);
   // Unsent saves live only in this page's queue: warn before leaving while any are pending.

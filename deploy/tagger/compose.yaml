@@ -22,13 +22,21 @@ services:
       TAGGER_SEASON: ${TAGGER_SEASON:-2026-27}
       TAGGER_TRUST_CF: "1"
       TAGGER_VIDEO_DIR: /videos
+      # Publishing from the page (a pull request per match). Empty token: the button is hidden.
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_REPO: ${GITHUB_REPO:-glamcoder/heren11-analytics}
+      TAGGER_PUBLISH_DIR: /publish
+      HOME: /tmp
     volumes:
       # The checkout is read-only; only the private work folder (tags, candidates) is writable.
       - ${REPO_DIR:-../..}:/repo:ro
       - ${WORK_DIR:-../../recordings/work}:/repo/recordings/work
       # Optional fallback when a match has no YouTube link. Leave the default if you have none.
       - ${VIDEO_DIR:-../../recordings/video}:/videos:ro
-    networks: [internal]
+      # Writable working clone used only by publishing.
+      - ${PUBLISH_DIR:-../../.publish}:/publish
+    # egress: publishing talks to github.com. Browsers still load YouTube themselves.
+    networks: [internal, egress]
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -40,7 +48,7 @@ services:
     networks: [internal, egress]
 
 networks:
-  # The tagger has no internet access at all; browsers load YouTube themselves.
+  # cloudflared reaches the tagger only over this network; no host port is published.
   internal:
     internal: true
   egress: {}

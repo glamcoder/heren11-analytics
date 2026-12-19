@@ -58,7 +58,11 @@ check_env() {
   if [[ $origin =~ ^https://[A-Za-z0-9.-]+$ ]]; then ok "TAGGER_ORIGIN $origin"; else warn "TAGGER_ORIGIN should be https://<tunnel hostname>, no path"; failed=1; fi
   if [ ${#token} -ge 50 ]; then ok "TUNNEL_TOKEN set"; else warn "TUNNEL_TOKEN missing or too short"; failed=1; fi
   if [[ $puid =~ ^[0-9]+$ && $pgid =~ ^[0-9]+$ ]]; then ok "PUID/PGID $puid:$pgid"; else warn "PUID and PGID must be numbers"; failed=1; fi
-  for k in REPO_DIR WORK_DIR; do
+  local gh; gh=$(get "$ENV_FILE" GITHUB_TOKEN)
+  if [ -z "$gh" ]; then ok "GITHUB_TOKEN not set: the Publish button stays hidden"
+  elif [[ $gh == github_pat_* ]]; then ok "GITHUB_TOKEN set (fine-grained): Publish to GitHub enabled"
+  else warn "GITHUB_TOKEN should be a fine-grained token (github_pat_…) limited to this repository"; failed=1; fi
+  for k in REPO_DIR WORK_DIR PUBLISH_DIR; do
     [ -z "$(get "$ENV_FILE" "$k")" ] || warn "$k in .env is ignored: deploy.sh sets it to the NAS layout"
   done
   return $failed
@@ -99,8 +103,8 @@ cmd_check() {
 
 # The .env sent to the NAS: yours, with paths set to the NAS layout.
 remote_env() {
-  grep -Ev '^(REPO_DIR|WORK_DIR)=' "$ENV_FILE" || true
-  printf 'REPO_DIR=%s/app\nWORK_DIR=%s/work\n' "$NAS_DIR" "$NAS_DIR"
+  grep -Ev '^(REPO_DIR|WORK_DIR|PUBLISH_DIR)=' "$ENV_FILE" || true
+  printf 'REPO_DIR=%s/app\nWORK_DIR=%s/work\nPUBLISH_DIR=%s/publish\n' "$NAS_DIR" "$NAS_DIR" "$NAS_DIR"
   [ -n "$(get "$ENV_FILE" VIDEO_DIR)" ] || printf 'VIDEO_DIR=%s/videos\n' "$NAS_DIR"
 }
 
@@ -123,7 +127,7 @@ cmd_deploy() {
     (cd "$REPO" && python3 -m unittest discover -s scripts -p 'test_tag*.py' -q) || die "tests failed; not deploying"
   fi
   say "Uploading ${sha:0:12} to $NAS_SSH:$NAS_DIR/app.new ..."
-  ssh "$NAS_SSH" "rm -rf '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new' '$NAS_DIR/work' '$NAS_DIR/videos'"
+  ssh "$NAS_SSH" "rm -rf '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new' '$NAS_DIR/work' '$NAS_DIR/videos' '$NAS_DIR/publish'"
   # Only committed, tracked files: nothing gitignored (video, work, secrets) can leave this machine this way.
   git -C "$REPO" archive --format=tar "$sha" \
     | ssh "$NAS_SSH" "tar -xf - -C '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new/recordings/work' && echo '$sha' > '$NAS_DIR/app.new/REVISION'"

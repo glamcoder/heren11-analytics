@@ -246,6 +246,59 @@ class SaveTrackerTest(unittest.TestCase):
         self.assertEqual(out["saveThenClearFail"], [None, {"restore": None}])
 
 
+class PublishEndpointTest(unittest.TestCase):
+    """The page's publish endpoints, with a stand-in for the publish job."""
+
+    class FakePublisher:
+        def __init__(self):
+            self.busy, self.started = False, []
+
+        def status(self, match_id):
+            return {"state": "running" if self.started else "idle"}
+
+        def start(self, match_id, by):
+            if self.busy:
+                raise ts.tagger_publish.PublishError("busy")
+            self.started.append((match_id, by))
+            return {"state": "running"}
+
+    def setUp(self):
+        self.pub = self.FakePublisher()
+        app = ts.Tagger(REPO, "2026-27", ts.Auth("hs11", ServerTest.PW), publisher=self.pub)
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), ts.make_handler(app))
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self.addCleanup(self.httpd.server_close)
+        self.addCleanup(self.httpd.shutdown)
+        self.auth = "Basic " + base64.b64encode(f"hs11:{ServerTest.PW}".encode()).decode()
+
+    def call(self, method, path, body=None, **hdrs):
+        c = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=10)
+        with redirect_stderr(io.StringIO()):
+            c.request(method, path, body=body, headers={"Authorization": self.auth, **hdrs})
+            r = c.getresponse()
+            data = json.loads(r.read() or b"null")
+        c.close()
+        return r.status, data
+
+    def test_publish_flow(self):
+        self.assertEqual(self.call("GET", "/api/config")[1]["publish"], True)
+        self.assertEqual(self.call("GET", "/api/match/2017474/publish")[1], {"state": "idle"})
+        status, _ = self.call("POST", "/api/match/2017474/publish", '{"by": "ZQ"}', **{"Content-Type": "application/json"})
+        self.assertEqual(status, 202)
+        self.assertEqual(self.pub.started, [("2017474", "ZQ")])
+        self.pub.busy = True
+        status, data = self.call("POST", "/api/match/2017474/publish", "{}", **{"Content-Type": "application/json"})
+        self.assertEqual((status, data["error"]), (409, "busy"))
+        # A cross-site request never reaches the job.
+        status, _ = self.call("POST", "/api/match/2017474/publish", "{}",
+                              **{"Content-Type": "application/json", "Origin": "https://evil.example"})
+        self.assertEqual(status, 403)
+
+    def test_publishing_off_without_token(self):
+        app = ts.Tagger(REPO, "2026-27")
+        self.assertIsNone(app.publisher)
+
+
 class StartupTest(unittest.TestCase):
     def run_main(self, argv, env):
         with redirect_stderr(io.StringIO()) as err:
@@ -260,6 +313,11 @@ class StartupTest(unittest.TestCase):
     def test_refuses_half_or_weak_login(self):
         self.assertEqual(self.run_main(["--port", "0"], {"TAGGER_USER": "hs11"})[0], 2)
         self.assertEqual(self.run_main(["--port", "0"], {"TAGGER_USER": "hs11", "TAGGER_PASSWORD": "short"})[0], 2)
+
+    def test_publishing_needs_repo_folder_and_login(self):
+        self.assertEqual(self.run_main(["--port", "0"], {"GITHUB_TOKEN": "github_pat_x"})[0], 2)
+        self.assertEqual(self.run_main(["--port", "0"], {"GITHUB_TOKEN": "github_pat_x", "GITHUB_REPO": "o/r",
+                                                         "TAGGER_PUBLISH_DIR": "/tmp/x"})[0], 2)
 
     def test_loopback_detection(self):
         self.assertTrue(ts.is_loopback("127.0.0.1") and ts.is_loopback("::1") and ts.is_loopback("localhost"))

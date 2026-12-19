@@ -72,6 +72,7 @@ Press **?** for all keys. **EN/RU** switches the interface language.
 | `scripts/tag_compile.py` | Deterministic replay and merge (tested in `scripts/test_tag_compile.py`). |
 | `scripts/tagger_server.py`, `scripts/tagger_static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
 | `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
+| `scripts/tagger_publish.py` | The **Publish to GitHub** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
 | `deploy/tagger/` | Hosting: `Dockerfile`, `compose.yaml` (tagger + cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |
 
 ## What a tag writes
@@ -147,8 +148,8 @@ How it is protected:
 
 - **One shared login (HTTP Basic).** Every page, API call and video request needs it, and Cloudflare's HTTPS protects it in transit. After 10 wrong attempts in 10 minutes, the client address (from `CF-Connecting-IP`) is locked out for 15 minutes. The server refuses to listen on anything but loopback without a login.
 - **Saves only from the tagger page.** A save or compile must be a JSON request from the same origin. Cross-site requests are refused, so another website cannot post through a teammate's logged-in browser.
-- **Small surface.** No host port is published, and the tagger container has no internet access. It runs as a non-root user with a read-only root filesystem and no capabilities. The checkout is mounted read-only; only `recordings/work/` (tags and candidates) is writable. Response headers forbid framing and limit scripts to the page itself and YouTube's player.
-- **Publishing stays manual.** The website can compile and validate, but never runs `install`. You do that from a checkout, as below.
+- **Small surface.** No host port is published. The tagger container's only internet access is for publishing to GitHub. It runs as a non-root user with a read-only root filesystem and no capabilities. The checkout is mounted read-only; only `recordings/work/` (tags and candidates) is writable. Response headers forbid framing and limit scripts to the page itself and YouTube's player.
+- **Publishing goes through a pull request.** **Compile & validate** only checks. **Publish to GitHub** (optional, needs a token) opens a pull request that you review and merge. See [Publishing from the website](#publishing-from-the-website).
 - **Who tagged what.** With one shared account, the page asks each browser for initials once and saves them with every event as `by`. They are visible in `tags.jsonl` and never copied into the candidate. Click **✎** in the header to change them.
 
 Two people tagging the same rally: the last save wins. Split the work by set to avoid it.
@@ -162,6 +163,26 @@ python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py instal
 
 `install` approves the candidate, copies it over the published files, rebinds hashes, regenerates analytics and runs the privacy check. Review the diff and open a PR as for any recording change.
 
-When the tagger is hosted, first run `deploy/tagger/sync_tags.py pull` to bring its tags into this checkout. Then run `python3 scripts/tag_compile.py --match-id <id>`, followed by the two commands above. The hosted container cannot install, because its code is read-only.
+### Publishing from the website
+
+With a GitHub token set up, the hosted page has a **Publish to GitHub** button. It does the steps below on the NAS and opens a pull request:
+
+1. Updates a private working clone (`NAS_DIR/publish/`) to the branch `tagger/<id>`. If that branch already exists, `main` is merged into it; otherwise it starts from `main`.
+2. Copies in the match's `tags.jsonl` and `videos.json`. They stay gitignored, and initials are never committed.
+3. Compiles, then validates. Reconciliation must be `verified`.
+4. Runs `install`, which regenerates the analytics and runs the privacy scan.
+5. Commits as "HS11 tagger", pushes `tagger/<id>` and opens a pull request into `main`, or updates the match's open one.
+
+The page shows each step, then a link to the pull request. If nothing the tags decide has changed, nothing is pushed. Tags for rallies that are not in the published log are listed. Any failure stops the job before the push. It never pushes to `main`, never force-pushes and never merges: review the pull request and its CI as usual.
+
+Setup, once:
+
+1. Create a fine-grained token on GitHub (Settings → Developer settings → Fine-grained tokens). Limit it to this repository only, with **Contents: Read and write** and **Pull requests: Read and write**.
+2. Require a pull request for `main` (Settings → Rules, or branch protection), so the token cannot push there.
+3. Set `GITHUB_TOKEN` in `deploy/tagger/.env`, then run `deploy/tagger/deploy.sh deploy`. `check` confirms the token type.
+
+Anyone with the shared login can open or update these pull requests, but only you can merge them. With publishing on, the tagger container has internet access so it can reach GitHub.
+
+When the tagger is hosted without publishing, first run `deploy/tagger/sync_tags.py pull` to bring its tags into this checkout. Then run `python3 scripts/tag_compile.py --match-id <id>`, followed by the two commands above. The hosted container cannot install, because its code is read-only.
 
 Syncing never overwrites. A log is append-only, and events replay in order of their server time (`at`), so `pull` and `push` only append the lines the other side lacks. The result replays the same as one log written in order. Avoid tagging the same match here and on the NAS at the same time.

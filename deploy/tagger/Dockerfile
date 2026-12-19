@@ -1,10 +1,10 @@
-# HS11 tagger runtime: Python (stdlib only) plus ffprobe for matching local video
-# files by duration. The repository itself is mounted at /repo by compose.yaml,
+# HS11 tagger runtime: Python (stdlib only), ffprobe for matching local video
+# files by duration, and git for publishing tags as pull requests. The repository itself is mounted at /repo by compose.yaml,
 # so `git pull` and a container restart update the code without a rebuild.
 FROM python:3.12-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg \
+ && apt-get install -y --no-install-recommends ffmpeg git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

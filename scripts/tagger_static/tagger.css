@@ -13,6 +13,8 @@ body { margin: 0; font: 1rem/1.4 system-ui, -apple-system, "Segoe UI", sans-seri
 .top-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 .save-state { font-size: .85rem; color: var(--muted); }
 .save-state.err { color: #b91c1c; }
+.publish-state { padding: 6px 16px; background: #eef6ee; border-bottom: 1px solid var(--line); }
+.publish-state.err { background: #fdecea; color: #b91c1c; }
 .btn { font: inherit; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 5px 10px; cursor: pointer; color: inherit; }
 .btn:hover { border-color: #bbb; }
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }

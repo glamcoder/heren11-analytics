@@ -17,6 +17,9 @@ Usage:
 Environment: TAGGER_HOST, TAGGER_PORT, TAGGER_USER, TAGGER_PASSWORD,
 TAGGER_VIDEO_DIR, TAGGER_ORIGIN (public https origin, for the POST origin
 check), TAGGER_TRUST_CF=1 (take the client address from CF-Connecting-IP).
+Publishing from the page (a pull request per match) needs GITHUB_TOKEN,
+GITHUB_REPO (owner/name) and TAGGER_PUBLISH_DIR (a writable folder for its
+working clone); see tagger_publish.py.
 """
 import argparse
 import base64
@@ -41,6 +44,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import tag_compile  # noqa: E402
+import tagger_publish  # noqa: E402
 
 REPO = HERE.parent
 STATIC = HERE / "tagger_static"
@@ -219,8 +223,9 @@ def same_origin(headers, allowed=()):
 
 
 class Tagger:
-    def __init__(self, repo, season, auth=None, origins=(), trust_cf=False):
+    def __init__(self, repo, season, auth=None, origins=(), trust_cf=False, publisher=None):
         self.repo, self.season = Path(repo), season
+        self.publisher = publisher
         self.auth = auth or Auth()
         self.origins = tuple(o.rstrip("/") for o in origins if o)
         self.trust_cf = trust_cf
@@ -431,7 +436,11 @@ def make_handler(app):
                 if p[0] == "static" and len(p) == 2:
                     return self.static(p[1])
                 if p == ["api", "config"]:
-                    return self.send_json({"hosted": app.auth.enabled})
+                    return self.send_json({"hosted": app.auth.enabled, "publish": app.publisher is not None})
+                if len(p) == 4 and p[:2] == ["api", "match"] and MATCH_ID.match(p[2]) and p[3] == "publish":
+                    if app.publisher is None:
+                        return self.fail(HTTPStatus.NOT_FOUND, "publishing is not set up")
+                    return self.send_json(app.publisher.status(p[2]))
                 if p == ["api", "matches"]:
                     return self.send_json(app.matches())
                 if len(p) == 3 and p[:2] == ["api", "match"] and MATCH_ID.match(p[2]):
@@ -464,6 +473,14 @@ def make_handler(app):
                     return self.send_json(app.compile(p[2]))
                 if p[3] == "youtube-offset":
                     return self.send_json(app.set_youtube_offset(p[2], body))
+                if p[3] == "publish":
+                    if app.publisher is None:
+                        return self.fail(HTTPStatus.NOT_FOUND, "publishing is not set up")
+                    try:
+                        by = body.get("by") if isinstance(body.get("by"), str) else None
+                        return self.send_json(app.publisher.start(p[2], by), HTTPStatus.ACCEPTED)
+                    except tagger_publish.PublishError as exc:
+                        return self.fail(HTTPStatus.CONFLICT, str(exc))
             except (BrokenPipeError, ConnectionResetError):
                 return
             except (tag_compile.TagError, ValueError, OSError, KeyError) as exc:
@@ -551,16 +568,28 @@ def main(argv=None, env=os.environ):
     if password and len(password) < 12:
         print("TAGGER_PASSWORD must be at least 12 characters.", file=sys.stderr)
         return 2
+    publisher = None
+    if env.get("GITHUB_TOKEN"):
+        if not (env.get("GITHUB_REPO") and env.get("TAGGER_PUBLISH_DIR")):
+            print("GITHUB_TOKEN is set: also set GITHUB_REPO and TAGGER_PUBLISH_DIR.", file=sys.stderr)
+            return 2
+        if not password:
+            print("Publishing needs the login: set TAGGER_USER and TAGGER_PASSWORD.", file=sys.stderr)
+            return 2
+        publisher = tagger_publish.Publisher(REPO, args.season, env["GITHUB_TOKEN"], env["GITHUB_REPO"],
+                                             env["TAGGER_PUBLISH_DIR"], base=env.get("GITHUB_BASE", "main"),
+                                             remote_url=env.get("TAGGER_PUBLISH_REMOTE") or None)
     app = Tagger(REPO, args.season, Auth(user, password),
-                 origins=env.get("TAGGER_ORIGIN", "").split(","), trust_cf=env.get("TAGGER_TRUST_CF") == "1")
+                 origins=env.get("TAGGER_ORIGIN", "").split(","), trust_cf=env.get("TAGGER_TRUST_CF") == "1",
+                 publisher=publisher)
     try:
         server = ThreadingHTTPServer((args.host, args.port), make_handler(app))
     except OSError as exc:
         print(f"Cannot listen on {args.host}:{args.port} ({exc.strerror}). Another tagger may already be "
               f"running there: open http://{args.host}:{args.port}/ or pass --port.", file=sys.stderr)
         return 1
-    print(f"HS11 tagger on http://{args.host}:{args.port}/  login {'on' if password else 'off'}  (Ctrl+C to stop)",
-          flush=True)
+    print(f"HS11 tagger on http://{args.host}:{args.port}/  login {'on' if password else 'off'}"
+          f"  publishing {'on' if publisher else 'off'}  (Ctrl+C to stop)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

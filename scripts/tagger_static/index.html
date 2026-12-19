@@ -14,11 +14,13 @@
     <span id="saveState" class="save-state"></span>
     <button id="byBtn" class="btn ghost" hidden></button>
     <button id="compileBtn" class="btn" hidden data-i18n="compile">Compile &amp; validate</button>
+    <button id="publishBtn" class="btn primary" hidden data-i18n="publish">Publish to GitHub</button>
     <button id="helpBtn" class="btn ghost" title="?">?</button>
     <button id="langBtn" class="btn ghost">RU</button>
   </div>
 </header>
 
+<div id="publishState" class="publish-state small" hidden></div>
 <main id="picker" class="picker" hidden>
   <h1 data-i18n="pickTitle">Pick a match to tag</h1>
   <p class="muted" data-i18n="pickHint">Only published matches are listed.</p>
