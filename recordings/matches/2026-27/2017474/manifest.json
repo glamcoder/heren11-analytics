@@ -28,14 +28,14 @@
       15
     ]
   ],
-  "available_at": "2026-12-19T11:24:21.826226+00:00",
+  "available_at": "2026-12-19T13:25:37.428437+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "analytical_eligibility": {
     "score_flow": true,
-    "season_rate_aggregation": false,
-    "technical_observations": false,
-    "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. Set 4 has a non-immediate scorecard correction (6-17 to 6-16 after a home point) that cannot be placed, so its rally order around 4-17 to 6-17 is reconstructed and rates are restricted. Outcomes are mostly low-confidence inferences from distant camera angles; no technical observations."
+    "season_rate_aggregation": true,
+    "technical_observations": true,
+    "reason": "Video score flow with an explicit gap at the fourth-set correction. Only confirmed rallies contribute to rates. Technical and shirt-level observations are a partial sample."
   },
   "videos": [
     {
@@ -44,7 +44,8 @@
     }
   ],
   "sha256": {
-    "rallies.csv": "d060257f144c7815ae38b0b64fd687c29067a151719d6620eb457151808c3eb5",
-    "observations.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-  }
+    "rallies.csv": "77c6f3aff5ef260c660963bfb73b11c334535b29c584fbe7bb487fbf846eb9c7",
+    "observations.json": "a517002b4cc899a136010933060da695fcf900a3c4d0ec0752f074acf7d0fa4b"
+  },
+  "youtube_url": "https://www.youtube.com/watch?v=GFtkDHZ07lw"
 }

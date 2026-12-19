@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "obs-1",
+    "category": "attack",
+    "finding": "HS11 converted two first attacks from the left after receiving serve in set one.",
+    "confidence": "medium",
+    "evidence": [{"set": 1, "rally": 18}, {"set": 1, "rally": 35}],
+    "recommendation": "These examples cover only the two cited rallies."
+  }
+]
