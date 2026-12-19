@@ -131,7 +131,7 @@ def cmd_init(args):
         if vdir.is_dir():
             try:
                 found = discover_videos.discover(data, vdir, match_id=args.match_id)
-                files = found["files"]
+                files = [Path(v["path"]) for v in found["videos"]]
             except ValueError:
                 files = []
         else:

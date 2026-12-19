@@ -80,6 +80,23 @@ class ExportHelperTests(unittest.TestCase):
         self.assertEqual(manifest["overlay_game_id"], 77)
         self.assertIsNone(json.loads((work / "context.json").read_text())["roster"])
 
+    def test_init_discovers_canonical_video_from_recordings_folder(self):
+        from unittest import mock
+        import vbutil
+        video_dir = self.root / "recordings/video"
+        video_dir.mkdir(parents=True)
+        video = video_dir / "20990901-Spaarnestad HS 11-vs-Opponent HS 1.mp4"
+        video.touch()
+        work = self.root / "work/999999999"
+        info = {"duration": 12.5, "width": 1920, "height": 1080, "fps": 30.0}
+        with mock.patch.object(vbutil, "probe", return_value=info):
+            rc, out, err = self.run_helper("init", "--match-id", "999999999", "--work", str(work))
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out)["video_parts"], 1)
+        context = json.loads((work / "context.json").read_text())
+        self.assertEqual(context["videos"][0]["video_id"], "part1")
+        self.assertEqual(Path(context["videos"][0]["local_path"]).name, video.name)
+
     def test_init_exposes_official_roster_in_context(self):
         from test_roster import make_roster
         path = self.root / "data/rosters/2026-27/999999999.json"
