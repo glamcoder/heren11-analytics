@@ -1,0 +1,54 @@
+# HS11 tagger behind a Cloudflare tunnel. See docs/video-tagger.md ("Hosting").
+# Deployed to a NAS with deploy/tagger/deploy.sh; by hand from a checkout:
+#   cp .env.example .env   # then fill it in
+#   docker compose up -d --build
+# No port is published on the host: the only way in is the tunnel.
+# Project name comes from `-p hs11-tagger` (nas.sh): older docker-compose v1 rejects a top-level `name:`.
+
+services:
+  tagger:
+    build: .
+    image: hs11-tagger:local
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TAGGER_USER: ${TAGGER_USER:?set TAGGER_USER in .env}
+      TAGGER_PASSWORD: ${TAGGER_PASSWORD:?set TAGGER_PASSWORD in .env}
+      TAGGER_ORIGIN: ${TAGGER_ORIGIN:-}
+      TAGGER_SEASON: ${TAGGER_SEASON:-2026-27}
+      TAGGER_TRUST_CF: "1"
+      TAGGER_VIDEO_DIR: /videos
+      # Publishing from the page (a pull request per match). Empty token: the button is hidden.
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_REPO: ${GITHUB_REPO:-glamcoder/heren11-analytics}
+      TAGGER_PUBLISH_DIR: /publish
+      HOME: /tmp
+    volumes:
+      # The checkout is read-only; only the private work folder (tags, candidates) is writable.
+      - ${REPO_DIR:-../..}:/repo:ro
+      - ${WORK_DIR:-../../recordings/work}:/repo/recordings/work
+      # Optional fallback when a match has no YouTube link. Leave the default if you have none.
+      - ${VIDEO_DIR:-../../recordings/video}:/videos:ro
+      # Writable working clone used only by publishing.
+      - ${PUBLISH_DIR:-../../.publish}:/publish
+    # egress: publishing talks to github.com. Browsers still load YouTube themselves.
+    networks: [internal, egress]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on: [tagger]
+    networks: [internal, egress]
+
+networks:
+  # cloudflared reaches the tagger only over this network; no host port is published.
+  internal:
+    internal: true
+  egress: {}

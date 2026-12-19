@@ -1,0 +1,329 @@
+import csv
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import tag_compile as tc
+
+REPO = Path(__file__).resolve().parent.parent
+HELPER = REPO / ".agents/skills/volleyball-match-analysis/scripts/export_helper.py"
+SEASON, MATCH = "2026-27", "2017474"
+
+
+def row(**kw):
+    base = {"set": "1", "rally": "5", "video_id": "part1", "t_serve": "", "t_end": "",
+            "score_us_before": "2", "score_them_before": "2", "score_us_after": "3", "score_them_after": "2",
+            "serving": "us", "serving_source": "inferred", "winner": "us", "outcome": "unknown", "actor": "unknown",
+            "score_confidence": "high", "outcome_confidence": "unknown", "timing_confidence": "unknown",
+            "visibility": "partial", "review_status": "reviewed", "t_score_change": "100.0",
+            "phase": "unknown", "phase_confidence": "unknown"}
+    base.update(kw)
+    return base
+
+
+def tag(outcome, **kw):
+    t = {"type": "rally", "set": 1, "rally": 5, "outcome": outcome, "player": None, "server": None,
+         "reception": None, "t_serve": 90.0, "t_end": 99.0, "unsure": False}
+    t.update(kw)
+    return t
+
+
+def lineup(**kw):
+    ev = {"type": "lineup", "set": 1, "zones": [1, 2, 3, 4, 5, 6], "setter": 2, "libero": 9,
+          "libero_for": 5, "first_server": "them", "video_id": "part1", "time": 10.0}
+    ev.update(kw)
+    return ev
+
+
+def summarize(acts):
+    return [(a["contact"], a["side"], a["skill"], a["actor"], a["outcome"]) for a in acts]
+
+
+class ReplayTest(unittest.TestCase):
+    def test_last_write_wins_and_clear(self):
+        lines = [json.dumps(tag("kill", player=7)), json.dumps(tag("kill", player=8)),
+                 json.dumps(dict(tag("ace"), rally=6)), json.dumps({"type": "rally", "set": 1, "rally": 6, "outcome": None})]
+        state = tc.replay(lines)
+        self.assertEqual(list(state["rallies"]), ["1:5"])
+        self.assertEqual(state["rallies"]["1:5"]["player"], 8)
+
+    def test_merged_logs_apply_by_server_time(self):
+        older = json.dumps(dict(tag("kill", player=7), at="2026-12-19T10:00:00+00:00"))
+        newer = json.dumps(dict(tag("kill", player=8), at="2026-12-19T11:00:00+00:00"))
+        self.assertEqual(tc.replay([newer, older])["rallies"]["1:5"]["player"], 8)
+
+    def test_microsecond_stamps_order_within_a_second(self):
+        first = json.dumps(dict(tag("kill", player=7), at="2026-12-19T10:00:00.100000+00:00"))
+        second = json.dumps(dict(tag("kill", player=8), at="2026-12-19T10:00:00.900000+00:00"))
+        self.assertEqual(tc.replay([second, first])["rallies"]["1:5"]["player"], 8)
+
+    def test_remove_drops_sub_and_timeout(self):
+        state = tc.replay([
+            json.dumps({"type": "sub", "id": "a", "set": 1, "before_rally": 3, "out": 1, "in": 7}),
+            json.dumps({"type": "timeout", "id": "b", "set": 1, "before_rally": 4, "team": "us"}),
+            json.dumps({"type": "remove", "id": "a"}),
+        ])
+        self.assertEqual(list(state["subs"]), [])
+        self.assertEqual(list(state["timeouts"]), ["b"])
+
+    def test_bad_line_names_line_number(self):
+        with self.assertRaisesRegex(tc.TagError, "line 2"):
+            tc.replay([json.dumps(tag("kill")), json.dumps(tag("smash"))])
+
+    def test_tagger_initials(self):
+        tc.validate_event(tag("kill", by="ГМ"))
+        for bad in ("", "x" * 17, "a b", 5):
+            with self.assertRaises(tc.TagError):
+                tc.validate_event(tag("kill", by=bad))
+
+    def test_event_validation(self):
+        for bad in (lineup(zones=[1, 1, 2, 3, 4, 5]), lineup(setter=42), lineup(libero=3),
+                    tag("kill", t_serve=100.0, t_end=99.0), tag("kill", player=1000),
+                    {"type": "sub", "id": "x", "set": 1, "before_rally": 2, "out": 4, "in": 4}):
+            with self.assertRaises(tc.TagError, msg=bad):
+                tc.validate_event(bad)
+
+
+class ActionsTest(unittest.TestCase):
+    def test_our_serve_then_kill(self):
+        acts = tc.rally_actions(row(), tag("kill", player=7, server=2))
+        self.assertEqual(summarize(acts), [(1, "us", "serve", 2, "in_play"), (2, "us", "attack", 7, "kill")])
+        self.assertEqual([a["time"] for a in acts], [90.0, 99.0])
+
+    def test_server_needs_serve_mark_unless_serve_ended_rally(self):
+        acts = tc.rally_actions(row(), tag("kill", player=7, server=2, t_serve=None))
+        self.assertEqual(summarize(acts), [(1, "us", "attack", 7, "kill")])
+        acts = tc.rally_actions(row(winner="them"), tag("serve_error", player=2, t_serve=None))
+        self.assertEqual(summarize(acts), [(1, "us", "serve", 2, "error")])
+
+    def test_their_ace_names_our_receiver(self):
+        r = row(serving="them", winner="them")
+        acts = tc.rally_actions(r, tag("ace", player=4))
+        self.assertEqual(summarize(acts), [(1, "them", "serve", None, "ace"), (2, "us", "reception", 4, "error")])
+
+    def test_graded_receiver_kept_on_reception_ending_points(self):
+        rec = {"player": 4, "grade": "error"}
+        ace = tc.rally_actions(row(serving="them", winner="them"), tag("ace", reception=rec))
+        self.assertEqual(summarize(ace), [(1, "them", "serve", None, "ace"), (2, "us", "reception", 4, "error")])
+        err = tc.rally_actions(row(serving="them", winner="them"), tag("reception_error", reception=rec))
+        self.assertEqual(summarize(err), [(1, "us", "reception", 4, "error")])
+        same = tc.rally_actions(row(serving="them", winner="them"), tag("ace", player=4, reception=rec))
+        self.assertEqual(summarize(same), summarize(ace))
+        for outcome in ("ace", "reception_error"):
+            with self.assertRaises(tc.TagError):
+                tc.rally_actions(row(serving="them", winner="them"), tag(outcome, player=7, reception=rec))
+
+    def test_reception_grade_on_their_serve(self):
+        r = row(serving="them", winner="us")
+        acts = tc.rally_actions(r, tag("kill", player=7, reception={"player": 9, "grade": "positive"}))
+        self.assertEqual(summarize(acts), [(1, "us", "reception", 9, "positive"), (2, "us", "attack", 7, "kill")])
+        self.assertEqual(acts[0]["time"], 91.0)
+
+    def test_we_got_blocked(self):
+        r = row(winner="them", serving="them")
+        acts = tc.rally_actions(r, tag("block", player=7))
+        self.assertEqual(summarize(acts), [(1, "us", "attack", 7, "blocked_terminal"), (2, "them", "block", None, "point")])
+
+    def test_errors_without_player_slot_add_no_action(self):
+        self.assertEqual(tc.rally_actions(row(winner="them"), tag("net_fault", player=7)), [])
+
+    def test_serve_outcome_must_match_server(self):
+        with self.assertRaises(tc.TagError):
+            tc.rally_actions(row(serving="them"), tag("ace", player=2))
+
+    def test_unknown_serving_takes_side_from_serve_ending(self):
+        acts = tc.rally_actions(row(serving="unknown", winner="them"), tag("ace", player=4))
+        self.assertEqual(summarize(acts), [(1, "them", "serve", None, "ace"), (2, "us", "reception", 4, "error")])
+
+    def test_reception_error_must_end_the_point(self):
+        r = row(serving="them", winner="them")
+        with self.assertRaisesRegex(tc.TagError, "reception graded as error"):
+            tc.rally_actions(r, tag("kill", reception={"player": 9, "grade": "error"}))
+        acts = tc.rally_actions(r, tag("reception_error", player=9, reception={"player": 9, "grade": "error"}))
+        self.assertEqual(summarize(acts), [(1, "us", "reception", 9, "error")])
+
+    def test_incompatible_published_phase_is_cleared(self):
+        old = row(winner="them", outcome="serve_error", actor="us", phase="serve", phase_confidence="medium")
+        new = tc.apply_row(old, tag("kill"), 500.0)
+        self.assertEqual((new["phase"], new["phase_confidence"]), ("unknown", "unknown"))
+        kept = tc.apply_row(row(phase="transition", phase_confidence="medium"), tag("kill"), 500.0)
+        self.assertEqual(kept["phase"], "transition")
+
+    def test_rebind_refuses_changed_scores(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "rallies.csv"
+            src.write_text("x", encoding="utf-8")
+            import hashlib
+            manifest = {"observed_chronology": {"rallies_sha256": hashlib.sha256(b"x").hexdigest()}}
+            with self.assertRaisesRegex(tc.TagError, "score-bearing"):
+                tc.rebind_decisions(manifest, src, [row()], [row(winner="them")], "y")
+            tc.rebind_decisions(manifest, src, [row()], [row(outcome="kill")], "y")
+            self.assertEqual(manifest["observed_chronology"]["rallies_sha256"], hashlib.sha256(b"y").hexdigest())
+
+    def test_row_update(self):
+        new = tc.apply_row(row(visibility="score_only", winner="them"), tag("serve_error", unsure=True), 500.0)
+        self.assertEqual((new["outcome"], new["actor"], new["outcome_confidence"]), ("serve_error", "us", "low"))
+        self.assertEqual((new["visibility"], new["phase"], new["phase_confidence"]), ("partial", "serve", "low"))
+        self.assertEqual((new["t_serve"], new["t_end"], new["timing_confidence"]), ("90.00", "99.00", "medium"))
+
+    def test_rotation_label_from_setter_zone(self):
+        rows = {1: row(rally="1", serving="them")}
+        for zone, label in tc.LABEL_BY_SETTER_ZONE.items():
+            zones = [1, 2, 3, 4, 5, 6]
+            a = tc.anchor_for(lineup(zones=zones, setter=zones[zone - 1]), rows)
+            self.assertEqual(a["start_rotation"]["label"], label)
+        with self.assertRaisesRegex(tc.TagError, "served first"):
+            tc.anchor_for(lineup(first_server="us"), rows)
+
+    def test_on_court_swaps_libero_only_before_first_serve(self):
+        on = tc.on_court_for(lineup(), row(rally="1"), tag("kill"), [])
+        self.assertEqual(on["players"], [1, 2, 3, 4, 9, 6])
+        self.assertIsNone(tc.on_court_for(lineup(time=95.0), row(rally="1"), tag("kill"), []))
+        self.assertIsNone(tc.on_court_for(lineup(), row(rally="2"), tag("kill"), []))
+
+
+@unittest.skipUnless((REPO / "recordings/matches" / SEASON / MATCH / "manifest.json").is_file(), "published match missing")
+class PublishedMatchTest(unittest.TestCase):
+    """Tags on a real published match must pass the unchanged recording validators."""
+
+    def setUp(self):
+        pub = REPO / "recordings/matches" / SEASON / MATCH
+        with (pub / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+            self.rows = list(csv.DictReader(fh))
+        self.roster = tc.load_roster(REPO, SEASON, MATCH)
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def pick(self, serving, winner, start=0):
+        for i, r in enumerate(self.rows[start:], start):
+            prev = self.rows[i - 1] if i else None
+            # Leave room before the scoreboard update for synthetic times.
+            if r["serving"] == serving and r["winner"] == winner and r["t_score_change"] and r["set"] == "1" \
+                    and r["timing_confidence"] not in ("high", "medium") and (prev is None or prev["set"] == "1"):
+                return i, r
+        self.skipTest("no suitable rally")
+
+    def compile(self, state):
+        files, report = tc.compile_match(REPO / "recordings/matches" / SEASON / MATCH,
+                                         REPO / "recordings/player-evidence" / SEASON / MATCH, state, self.roster)
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(REPO / "recordings/matches" / SEASON / MATCH / "observations.json", self.tmp / "export/observations.json")
+        return files, report
+
+    def test_candidate_passes_validators(self):
+        numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
+        state = tc.replay([])
+        _, r1 = self.pick("us", "us")
+        _, r2 = self.pick("them", "them")
+        for r, outcome in ((r1, "kill"), (r2, "attack_error")):
+            tsc = float(r["t_score_change"])
+            state["rallies"][f"1:{r['rally']}"] = tag(outcome, rally=int(r["rally"]), player=numbers[0],
+                                                     server=numbers[1] if r["serving"] == "us" else None,
+                                                     t_serve=round(tsc - 6, 2), t_end=round(tsc - 1, 2),
+                                                     by="ZQinitials")
+        files, report = self.compile(state)
+        self.assertFalse([rel for rel, text in files.items() if "ZQinitials" in text], "tagger initials leaked")
+        self.assertEqual(report["tagged_rallies"], 2)
+        self.assertEqual(report["player_actions"], 3)
+        out = list(csv.DictReader(io.StringIO(files["export/rallies.csv"])))
+        self.assertEqual([(r["set"], r["rally"]) for r in out], [(r["set"], r["rally"]) for r in self.rows])
+        self.assertEqual([r["winner"] for r in out], [r["winner"] for r in self.rows])
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO,
+                             capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        self.assertEqual(json.loads(res.stdout)["reconciliation"]["state"], "verified")
+
+    def test_retag_without_actions_drops_earlier_record(self):
+        doc = json.loads((REPO / "recordings/player-evidence" / SEASON / MATCH / "player-actions.json").read_text())
+        rec = next((r for r in doc["rallies"] if r["actions"]), None)
+        if rec is None:
+            self.skipTest("no coded rally")
+        state = tc.replay([])
+        state["rallies"][f"{rec['set']}:{rec['rally']}"] = tag("net_fault", set=rec["set"], rally=rec["rally"],
+                                                               t_serve=None, t_end=None)
+        files, report = self.compile(state)
+        out = json.loads(files["player-evidence/player-actions.json"])
+        self.assertNotIn((rec["set"], rec["rally"]), [(r["set"], r["rally"]) for r in out["rallies"]])
+        self.assertEqual(len(report["replaced_records"]), 1)
+
+    def test_review_counters_follow_tags(self):
+        for match in sorted(p.name for p in (REPO / "recordings/matches" / SEASON).iterdir()):
+            pub = REPO / "recordings/matches" / SEASON / match
+            notes = json.loads((pub / "manifest.json").read_text()).get("review_notes") or {}
+            with (pub / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+                rows = list(csv.DictReader(fh))
+            r = next((r for r in rows if r["review_status"] == "not_reviewed"), None)
+            if "reviewed_rallies" in notes and r is not None:
+                break
+        else:
+            self.skipTest("no match with review counters and unreviewed rallies")
+        state = tc.replay([])
+        state["rallies"][f"{r['set']}:{r['rally']}"] = tag("net_fault", set=int(r["set"]), rally=int(r["rally"]),
+                                                           t_serve=None, t_end=None)
+        files, _ = tc.compile_match(pub, REPO / "recordings/player-evidence" / SEASON / match, state,
+                                    tc.load_roster(REPO, SEASON, match))
+        out = json.loads(files["export/manifest.json"])["review_notes"]
+        self.assertEqual(out["reviewed_rallies"], notes["reviewed_rallies"] + 1)
+        self.assertEqual(out["reviewed_classified"], notes["reviewed_classified"] + 1)
+        self.assertEqual(out["not_reviewed"], notes["not_reviewed"] - 1)
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(pub / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO,
+                             capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+
+    def test_reviewed_chronology_rebound_to_tagged_log(self):
+        match = next((d.name for d in sorted((REPO / "recordings/matches" / SEASON).iterdir())
+                      if json.loads((d / "manifest.json").read_text()).get("observed_chronology")), None)
+        if match is None:
+            self.skipTest("no match with an observed chronology decision")
+        pub = REPO / "recordings/matches" / SEASON / match
+        with (pub / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+            r = next(csv.DictReader(fh))
+        state = tc.replay([])
+        state["rallies"][f"{r['set']}:{r['rally']}"] = tag("net_fault", set=int(r["set"]), rally=int(r["rally"]),
+                                                           t_serve=None, t_end=None)
+        files, _ = tc.compile_match(pub, REPO / "recordings/player-evidence" / SEASON / match, state,
+                                    tc.load_roster(REPO, SEASON, match))
+        import hashlib
+        chron = json.loads(files["export/manifest.json"])["observed_chronology"]
+        self.assertEqual(chron["rallies_sha256"], hashlib.sha256(files["export/rallies.csv"].encode()).hexdigest())
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(pub / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO,
+                             capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        self.assertEqual(json.loads(res.stdout)["reconciliation"]["state"], "verified")
+
+    def test_unrostered_shirt_rejected(self):
+        state = tc.replay([])
+        _, r = self.pick("us", "us")
+        state["rallies"][f"1:{r['rally']}"] = tag("kill", rally=int(r["rally"]), player=999)
+        with self.assertRaisesRegex(tc.TagError, "not on the DWF match roster"):
+            self.compile(state)
+
+    def test_libero_cannot_serve(self):
+        if not self.roster["liberos"]:
+            self.skipTest("no libero on roster")
+        state = tc.replay([])
+        _, r = self.pick("us", "them")
+        tsc = float(r["t_score_change"])
+        state["rallies"][f"1:{r['rally']}"] = tag("kill", rally=int(r["rally"]), server=self.roster["liberos"][0],
+                                                 t_serve=tsc - 6, t_end=tsc - 1)
+        with self.assertRaisesRegex(tc.TagError, "libero"):
+            self.compile(state)
+
+
+if __name__ == "__main__":
+    unittest.main()

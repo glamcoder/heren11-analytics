@@ -65,6 +65,7 @@ Standalone HS11 individual and rotation analytics (`data/analytics/video/player-
   - **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `error`).
   - **Eligibility:** Only directly `observed` `high`/`medium` confidence contacts in complete skill-rallies enter skill rate denominators. `technical_observations=true` enables individual skill rates even on team-restricted matches; on-court score associations remain suppressed when `season_rate_aggregation=false`.
 - **`anchors.json` (schema `"pilot-0.2"`):** `{schema_version, match_id, source_sha256: {rallies.csv, match.json}, sets: {"1": {first_server, start_rotation, checkpoints}}}` using HS11 rotations `R1`–`R6` (`docs/hs11-rotation-reference.md`). Serving/rotation contradictions void that set's rotation rates.
+- **Manual tagging:** [`docs/video-tagger.md`](video-tagger.md) produces both files (plus tagged `rallies.csv` columns) as a candidate in `recordings/work/<id>/tagging/candidate/` for the commands below.
 - **Commands:**
   ```sh
   python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py validate recordings/work/<id>

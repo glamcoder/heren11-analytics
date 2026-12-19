@@ -1,0 +1,118 @@
+import csv
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+import tagger_publish as tp
+
+REPO = Path(__file__).resolve().parent.parent
+SEASON, MATCH = "2026-27", "2017474"
+TOKEN = "github_pat_TESTSECRET123"
+
+
+def git(*args, cwd):
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+class FakeGitHub:
+    def __init__(self, fail_posts=0):
+        self.calls, self.prs, self.fail_posts = [], [], fail_posts
+
+    def __call__(self, method, path, body=None):
+        self.calls.append((method, path, body))
+        if method == "GET":
+            return list(self.prs)
+        if self.fail_posts:
+            self.fail_posts -= 1
+            raise tp.PublishError("GitHub POST: 502 bad gateway")
+        pr = {"html_url": f"https://github.example/pr/{len(self.prs) + 1}", "head": body["head"]}
+        self.prs.append(pr)
+        return pr
+
+
+class PublishTest(unittest.TestCase):
+    """The whole publish job against a local bare repository standing in for GitHub."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.origin = self.tmp / "origin.git"
+        git("clone", "--quiet", "--bare", "--no-tags", str(REPO), str(self.origin), cwd=self.tmp)
+        self.main_sha = git("rev-parse", "HEAD", cwd=REPO)
+        git("update-ref", "refs/heads/main", self.main_sha, cwd=self.origin)
+        self.live = Path(tempfile.mkdtemp(dir=self.tmp))
+        self.work = self.live / "recordings/work" / MATCH / "tagging"
+        self.work.mkdir(parents=True)
+        self.api = FakeGitHub()
+        self.pub = tp.Publisher(self.live, SEASON, TOKEN, "owner/repo", self.tmp / f"clone-{self.live.name}",
+                                remote_url=str(self.origin), api=self.api)
+
+    def tag_one_rally(self, outcome="attack_error"):
+        rows = list(csv.DictReader((REPO / "recordings/matches" / SEASON / MATCH / "rallies.csv").open()))
+        r = next(r for r in rows if r["winner"] == "us" and r["serving"] == "us")
+        ev = {"type": "rally", "set": int(r["set"]), "rally": int(r["rally"]), "outcome": outcome,
+              "player": None, "server": None, "reception": None, "t_serve": None, "t_end": None,
+              "unsure": False, "by": "ZQ", "at": "2026-12-20T10:00:00.000001+00:00"}
+        (self.work / "tags.jsonl").write_text(json.dumps(ev) + "\n")
+
+    def test_publish_opens_pr_then_reports_nothing_new(self):
+        self.tag_one_rally()
+        st = self.pub.start(MATCH, "ZQ", background=False)
+        self.assertEqual(st["state"], "done", st.get("error"))
+        self.assertEqual(st["pr_url"], "https://github.example/pr/1")
+        branch = f"refs/heads/tagger/{MATCH}"
+        self.assertEqual(git("rev-parse", "main", cwd=self.origin), self.main_sha)  # base untouched
+        self.assertEqual(git("log", "-1", "--format=%an", branch, cwd=self.origin), "HS11 tagger")
+        files = git("diff", "--name-only", f"main...{branch}", cwd=self.origin).splitlines()
+        self.assertIn(f"recordings/matches/{SEASON}/{MATCH}/rallies.csv", files)
+        self.assertFalse([f for f in files if f.startswith("recordings/work/")], files)
+        committed = git("show", branch, cwd=self.origin)
+        self.assertNotIn(TOKEN, committed)
+        self.assertNotIn('"by"', committed)  # tagger initials stay private
+        post = [c for c in self.api.calls if c[0] == "POST"]
+        self.assertEqual(post[0][2]["base"], "main")
+        self.assertEqual(post[0][2]["head"], f"tagger/{MATCH}")
+
+        again = self.pub.start(MATCH, "ZQ", background=False)
+        self.assertEqual(again["state"], "done", again.get("error"))
+        self.assertFalse(again["changed"])
+        self.assertEqual(again["pr_url"], "https://github.example/pr/1")
+        self.assertEqual(len([c for c in self.api.calls if c[0] == "POST"]), 1)
+
+    def test_failed_pr_call_is_recovered_by_publishing_again(self):
+        self.tag_one_rally()
+        self.pub.api = self.api = FakeGitHub(fail_posts=1)
+        first = self.pub.start(MATCH, None, background=False)
+        self.assertEqual(first["state"], "failed")
+        self.assertIn(f"tagger/{MATCH}", git("for-each-ref", "--format=%(refname)", cwd=self.origin))  # pushed
+        again = self.pub.start(MATCH, None, background=False)
+        self.assertEqual((again["state"], again["changed"]), ("done", False), again.get("error"))
+        self.assertEqual(again["pr_url"], "https://github.example/pr/1")
+
+    def test_tags_for_unknown_rallies_push_nothing(self):
+        (self.work / "tags.jsonl").write_text(json.dumps(
+            {"type": "rally", "set": 5, "rally": 999, "outcome": "kill", "player": 999}) + "\n")
+        before = git("for-each-ref", cwd=self.origin)
+        st = self.pub.start(MATCH, None, background=False)
+        self.assertEqual((st["state"], st["changed"]), ("done", False))  # nothing applicable to publish...
+        self.assertTrue(st["report"]["skipped"])                         # ...and the page says why
+        self.assertEqual(git("for-each-ref", cwd=self.origin), before)  # nothing pushed
+        self.assertFalse([c for c in self.api.calls if c[0] == "POST"])
+
+    def test_no_tags_and_busy(self):
+        self.assertEqual(self.pub.start(MATCH, None, background=False)["state"], "failed")
+        self.pub._running = "2017479"
+        with self.assertRaises(tp.PublishError):
+            self.pub.start(MATCH, None, background=False)
+
+    def test_token_scrubbed(self):
+        import base64
+        b64 = base64.b64encode(f"x-access-token:{TOKEN}".encode()).decode()
+        self.assertNotIn("TESTSECRET", self.pub.scrub(f"fatal: {TOKEN} and {b64}"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -21,3 +21,10 @@ recordings/reports/
 # private local profile and checks
 team-profile.local.md
 .private/
+
+# hosted tagger secrets
+deploy/tagger/.env
+deploy/tagger/remote.env
+
+# hosted tagger: local publishing clone (deploy/tagger compose default)
+.publish/
