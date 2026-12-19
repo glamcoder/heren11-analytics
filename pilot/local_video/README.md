@@ -48,6 +48,7 @@ Rally-level semantics, scored against the verified score flow:
 | Touch side and touch sequence | own engine / vendor contacts on YOLO boxes | about 50% (chance): near/far players overlap in 2D |
 | Point winner | final floor bounce in court coordinates | 3/4 correct, but only 8% coverage |
 | Touches | vendor RAVEL-VB-013 player+ball+touch model | 0 touches detected in 105 s of play (beach-trained, does not transfer) |
+| Actions (serve/receive/set/spike/block) | `masouduut94/volleyball_analytics` YOLOv8 action detector (GPL-2.0, broadcast-trained; weights pickle-scanned before loading) | rallies 1–15: serve side 8/12 (67%) with a near-side bias (21–23 false "serve" boxes in single rallies); 2 spikes, 15 sets, 23 receives in 345 s of play, so most touches are missed |
 
 Local video-language models as rally judges (same 5 rally windows Gemini judged):
 
@@ -76,7 +77,7 @@ They are not reliable for rally semantics on this footage:
 
 Local open video-language models are clearly worse than Gemini on the same clips.
 
-Getting local semantics to "reliable" needs training on our own camera setup. The open tooling exists: VAA for annotation, and the VballNet and RAVEL training code. The cost is labelling: roughly 1–2 matches of touch-level labels (several hundred contacts) to fine-tune a touch/side model, then measuring on a held-out match.
+Getting local semantics to "reliable" needs training on our own camera setup. The closest starting point is the `volleyball_analytics` action detector: its labelled datasets are published, so a fine-tune on its data plus a few hundred of our own labelled frames is the cheapest route. The open tooling exists: VAA for annotation, and the VballNet and RAVEL training code. The cost is labelling: roughly 1–2 matches of touch-level labels (several hundred contacts) to fine-tune a touch/side model, then measuring on a held-out match.
 
 ## Recommended use
 
