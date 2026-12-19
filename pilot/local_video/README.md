@@ -107,3 +107,17 @@ Scripts: `gemini_eval.py` (public YouTube URL only, spending cap, per-request to
 
 Full-match estimate at these rates (193 rallies): Carbon YouTube-only ≈ $5, Neon ≈ $4.5, 3.8 Flash ≈ $0.8 (≈ $1.6 after the 2027-01-01 price rise).
 Judge mode with Carbon or Neon would cost ≈ $11–12 per match.
+
+### End type against human labels (9 disputed rallies, owner-labelled 2026-12-19)
+
+| Model | YouTube only | Judge on local rally windows |
+|---|---|---|
+| 3.8 Flash | 1/9 | 4/9 |
+| Neon | **7/9** | 8/9 |
+| Carbon | 6/9 | 8/9 |
+
+- **The other 6 rallies** were labelled identically by all three models in YouTube-only mode. If those 6 are right, Neon YouTube-only scores about 13/15 and Carbon about 12/15.
+- **Neon's two YouTube-only misses** are an attack error and an attack kill that it called block points. In both, the right team still gets the point.
+- **Self-reported confidence does not flag errors.** Neon's misses were marked "high", so confidence cannot be used to pick rallies for a second look.
+- **Verdict on price and value:** Gemini 4 Neon on the YouTube link only, with a thinking cap. That's about $0.023 per rally, roughly $4.50 per match. Rally-by-rally judging adds one more correct rally out of 9 at 2.6 times the cost.
+- **Not suitable:** 3.8 Flash is too unreliable for end types.
