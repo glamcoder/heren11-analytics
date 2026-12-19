@@ -1,8 +1,8 @@
 {
   "coverage": {
-    "attempts": 938,
-    "rate": 0.6983,
-    "won": 655
+    "attempts": 1131,
+    "rate": 0.7498,
+    "won": 848
   },
   "matches": [
     {
@@ -261,10 +261,59 @@
         "Overlay events exist; v1 does not merge them into video timelines",
         "Reviewed chronological video scores differ from official Nevobo scores; official league result unchanged"
       ]
+    },
+    {
+      "analytical_eligibility": {
+        "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. Set 4 has a non-immediate scorecard correction (6-17 to 6-16 after a home point) that cannot be placed, so its rally order around 4-17 to 6-17 is reconstructed and rates are restricted. Outcomes are mostly low-confidence inferences from distant camera angles; no technical observations.",
+        "score_flow": true,
+        "season_rate_aggregation": false,
+        "technical_observations": false
+      },
+      "available_at": "2026-12-19T11:24:21.826226+00:00",
+      "breakpoint": null,
+      "classified_outcomes": {
+        "attempts": 193,
+        "rate": 0.9637,
+        "won": 186
+      },
+      "coverage": {
+        "attempts": 193,
+        "rate": 1.0,
+        "won": 193
+      },
+      "expected_rallies": 193,
+      "logged_rallies": 193,
+      "match_date": "2026-12-18",
+      "match_id": "2017474",
+      "opponent": "MOVE HS 3",
+      "phase_classified": {
+        "attempts": 193,
+        "rate": 0.0311,
+        "won": 6
+      },
+      "rate_scope": "restricted_sample",
+      "score_timestamp_coverage": {
+        "attempts": 193,
+        "rate": 1.0,
+        "won": 193
+      },
+      "season": "2026-27",
+      "sideout": null,
+      "technical_review": {
+        "classified": 186,
+        "logged": 193,
+        "not_reviewed": 0,
+        "reviewed": 193,
+        "unclassified": 7,
+        "unknown": 0
+      },
+      "warnings": [
+        "Overlay events exist; v1 does not merge them into video timelines"
+      ]
     }
   ],
   "rate_eligible_matches": 2,
-  "reviewed_matches": 5,
+  "reviewed_matches": 6,
   "schema_version": "1.2",
   "season_metrics": {
     "2026-27": {
@@ -290,7 +339,8 @@
       "excluded_match_ids": [
         "2017464",
         "2017335",
-        "2017564"
+        "2017564",
+        "2017474"
       ],
       "late": {
         "attempts": 69,

@@ -4,7 +4,7 @@
    "2017479",
    "2017651"
   ],
-  "cutoff": "2026-12-19T07:44:51.975698+00:00",
+  "cutoff": "2026-12-19T11:24:22.398478+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -19,6 +19,13 @@
     ]
    },
    {
+    "match_id": "2017474",
+    "reasons": [
+     "match_date_not_before_bound",
+     "not_eligible_for_season_rate_aggregation"
+    ]
+   },
+   {
     "match_id": "2017564",
     "reasons": [
      "not_eligible_for_season_rate_aggregation"
@@ -28,7 +35,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "963d7fc7ebba35da14a64c11e329fa7da4de1d8ee3ff3832b0df690bbf8a14eb"
+    "sha256": "90bc8575efd2c29fc29b5b9be74c06d503c926bf4069d73ac199dbb8a084a4f7"
    },
    {
     "path": "data/analytics/video/matches/2017335.json",
@@ -37,6 +44,10 @@
    {
     "path": "data/analytics/video/matches/2017464.json",
     "sha256": "11eba6a856148e7f3a4d8db3c87cfcd97b07d85e6853199ec2e18ae3073ba28e"
+   },
+   {
+    "path": "data/analytics/video/matches/2017474.json",
+    "sha256": "fb08bda258a33072c0e2d84abf8e3d62c7ea9e3b15ad560e9e5acac729338bcf"
    },
    {
     "path": "data/analytics/video/matches/2017479.json",
@@ -52,7 +63,7 @@
    },
    {
     "path": "data/analytics/video/reconciliation.json",
-    "sha256": "fbfb1630fcc0e1b97c0d7fba0457ea7ca1c2d4f4400731ca9376303d4deb5a8b"
+    "sha256": "c22468189647ef6206933e748cc806c820846577f8738cfe3e5029fa7bb97840"
    }
   ],
   "match_date_before": "2026-12-14",
@@ -191,7 +202,11 @@
   "Values are copied from the deterministic tools; do not recompute or adjust them by hand."
  ],
  "cutoff_basis": "publication_snapshot",
- "excluded": {},
+ "excluded": {
+  "2017474": [
+   "match_date_not_before_bound"
+  ]
+ },
  "fetched_at": "2026-12-19T05:02:58+00:00",
  "inputs": [
   {
@@ -204,7 +219,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "963d7fc7ebba35da14a64c11e329fa7da4de1d8ee3ff3832b0df690bbf8a14eb"
+   "sha256": "90bc8575efd2c29fc29b5b9be74c06d503c926bf4069d73ac199dbb8a084a4f7"
   },
   {
    "path": "data/analytics/video/matches/2017335.json",
@@ -213,6 +228,10 @@
   {
    "path": "data/analytics/video/matches/2017464.json",
    "sha256": "11eba6a856148e7f3a4d8db3c87cfcd97b07d85e6853199ec2e18ae3073ba28e"
+  },
+  {
+   "path": "data/analytics/video/matches/2017474.json",
+   "sha256": "fb08bda258a33072c0e2d84abf8e3d62c7ea9e3b15ad560e9e5acac729338bcf"
   },
   {
    "path": "data/analytics/video/matches/2017479.json",
@@ -228,7 +247,7 @@
   },
   {
    "path": "data/analytics/video/reconciliation.json",
-   "sha256": "fbfb1630fcc0e1b97c0d7fba0457ea7ca1c2d4f4400731ca9376303d4deb5a8b"
+   "sha256": "c22468189647ef6206933e748cc806c820846577f8738cfe3e5029fa7bb97840"
   },
   {
    "path": "data/overlay/game-13.json",
@@ -252,12 +271,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "c61407da22122d5c8c2ab01b11669bddf1dfed83eac81c6698da63630ad92ad4"
+   "sha256": "ea069deaa584c728513a6e465cf5e1b8fa932195dd2a01be4d6fa0ad887e0abd"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-19T07:44:51.975698+00:00",
- "latest_published_available_at": "2026-12-12T20:40:53+01:00",
+ "knowledge_cutoff": "2026-12-19T11:24:22.398478+00:00",
+ "latest_published_available_at": "2026-12-19T11:24:21.826226+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -4215,17 +4234,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-19T07:44:51.975698+00:00",
+  "checked_at": "2026-12-19T11:24:22.398478+00:00",
   "fresh_until": "2026-12-20T11:02:58+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W51",
-  "sha256": "c61407da22122d5c8c2ab01b11669bddf1dfed83eac81c6698da63630ad92ad4",
+  "sha256": "ea069deaa584c728513a6e465cf5e1b8fa932195dd2a01be4d6fa0ad887e0abd",
   "snapshot": {
    "cutoff_exclusive": "2026-12-14",
    "path": "data/analytics/history/2026-27/2026-W51.json"
   },
-  "source_revision": "18215618a9c7fd689a1f173041c5b906fd2acd67",
+  "source_revision": "c03bac5ac7dd218d493770b5efde7f585426e6b2",
   "warnings": []
  },
  "recording": {
