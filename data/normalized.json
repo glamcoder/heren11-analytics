@@ -1,26 +1,6 @@
 {
   "fixtures": [
     {
-      "away": "Croonenburg HS 2",
-      "date": "2026-12-18T19:15:00+01:00",
-      "description": "Wedstrijd: 3000H2C   AG, Datum: vrijdag 18 december, 19:15, Speellocatie: Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem",
-      "home": "Spaarnestad HS 8",
-      "status": "gepland",
-      "title": "18 dec 19:15: Spaarnestad HS 8 - Croonenburg HS 2",
-      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017303",
-      "venue": "Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem"
-    },
-    {
-      "away": "MOVE HS 3",
-      "date": "2026-12-18T19:15:00+01:00",
-      "description": "Wedstrijd: 3000H2C   EF, Datum: vrijdag 18 december, 19:15, Speellocatie: Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem",
-      "home": "Spaarnestad HS 11",
-      "status": "gepland",
-      "title": "18 dec 19:15: Spaarnestad HS 11 - MOVE HS 3",
-      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017474",
-      "venue": "Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem"
-    },
-    {
       "away": "The Setfighters HS 1",
       "date": "2027-01-07T20:15:00+01:00",
       "description": "Wedstrijd: 3000H2C   CH, Datum: donderdag 7 januari, 20:15, Speellocatie: De Beuk, Van IJsendijkstraat 365, 1442LB  Purmerend",
@@ -493,16 +473,6 @@
   ],
   "hs11_fixtures": [
     {
-      "away": "MOVE HS 3",
-      "date": "2026-12-18T19:15:00+01:00",
-      "description": "Wedstrijd: 3000H2C   EF, Datum: vrijdag 18 december, 19:15, Speellocatie: Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem",
-      "home": "Spaarnestad HS 11",
-      "status": "gepland",
-      "title": "18 dec 19:15: Spaarnestad HS 11 - MOVE HS 3",
-      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017474",
-      "venue": "Yvonne van Gennip Sporthal, Sportweg 7, 2024CN  Haarlem"
-    },
-    {
       "away": "Spaarnestad HS 11",
       "date": "2027-01-11T20:15:00+01:00",
       "description": "Wedstrijd: 3000H2C   JE, Datum: maandag 11 januari, 20:15, Speellocatie: 't Spil, 't Spil 22, 1141SE  Monnickendam",
@@ -594,6 +564,41 @@
     }
   ],
   "hs11_results": [
+    {
+      "away": "MOVE HS 3",
+      "away_rally": 106,
+      "away_sets": 3,
+      "date": "2026-12-18T19:15:00+01:00",
+      "description": "Wedstrijd: Spaarnestad HS 11 - MOVE HS 3, Uitslag: 2-3, Setstanden: 25-22, 15-25, 25-19, 11-25, 11-15",
+      "home": "Spaarnestad HS 11",
+      "home_rally": 87,
+      "home_sets": 2,
+      "set_scores": [
+        [
+          25,
+          22
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          25,
+          19
+        ],
+        [
+          11,
+          25
+        ],
+        [
+          11,
+          15
+        ]
+      ],
+      "status": "gespeeld",
+      "title": "Spaarnestad HS 11 - MOVE HS 3, Uitslag: 2-3",
+      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017474"
+    },
     {
       "away": "Spaarnestad HS 11",
       "away_rally": 109,
@@ -941,6 +946,72 @@
     }
   ],
   "results": [
+    {
+      "away": "Croonenburg HS 2",
+      "away_rally": 100,
+      "away_sets": 4,
+      "date": "2026-12-18T19:15:00+01:00",
+      "description": "Wedstrijd: Spaarnestad HS 8 - Croonenburg HS 2, Uitslag: 0-4, Setstanden: 18-25, 14-25, 23-25, 13-25",
+      "home": "Spaarnestad HS 8",
+      "home_rally": 68,
+      "home_sets": 0,
+      "set_scores": [
+        [
+          18,
+          25
+        ],
+        [
+          14,
+          25
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          13,
+          25
+        ]
+      ],
+      "status": "gespeeld",
+      "title": "Spaarnestad HS 8 - Croonenburg HS 2, Uitslag: 0-4",
+      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017303"
+    },
+    {
+      "away": "MOVE HS 3",
+      "away_rally": 106,
+      "away_sets": 3,
+      "date": "2026-12-18T19:15:00+01:00",
+      "description": "Wedstrijd: Spaarnestad HS 11 - MOVE HS 3, Uitslag: 2-3, Setstanden: 25-22, 15-25, 25-19, 11-25, 11-15",
+      "home": "Spaarnestad HS 11",
+      "home_rally": 87,
+      "home_sets": 2,
+      "set_scores": [
+        [
+          25,
+          22
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          25,
+          19
+        ],
+        [
+          11,
+          25
+        ],
+        [
+          11,
+          15
+        ]
+      ],
+      "status": "gespeeld",
+      "title": "Spaarnestad HS 11 - MOVE HS 3, Uitslag: 2-3",
+      "url": "https://api.nevobo.nl/permalink/wedstrijd/2017474"
+    },
     {
       "away": "Spaarnestad HS 11",
       "away_rally": 109,
@@ -2300,11 +2371,34 @@
       "wins": 9
     },
     {
+      "losses": 5,
+      "played": 11,
+      "points": 29,
+      "points_per_match": 2.636,
+      "position": 2,
+      "rally_against": 1004,
+      "rally_diff": 15,
+      "rally_for": 1019,
+      "recent_form": [
+        "W",
+        "W",
+        "W",
+        "L",
+        "L"
+      ],
+      "result_coverage": 11,
+      "set_diff": 3,
+      "sets_lost": 22,
+      "sets_won": 25,
+      "team": "Croonenburg HS 2",
+      "wins": 6
+    },
+    {
       "losses": 1,
       "played": 7,
       "points": 25,
       "points_per_match": 3.571,
-      "position": 2,
+      "position": 3,
       "rally_against": 554,
       "rally_diff": 106,
       "rally_for": 660,
@@ -2327,7 +2421,7 @@
       "played": 9,
       "points": 24,
       "points_per_match": 2.667,
-      "position": 3,
+      "position": 4,
       "rally_against": 840,
       "rally_diff": 2,
       "rally_for": 842,
@@ -2346,57 +2440,57 @@
       "wins": 4
     },
     {
-      "losses": 5,
-      "played": 10,
-      "points": 24,
-      "points_per_match": 2.4,
-      "position": 4,
-      "rally_against": 936,
-      "rally_diff": -17,
-      "rally_for": 919,
+      "losses": 3,
+      "played": 8,
+      "points": 22,
+      "points_per_match": 2.75,
+      "position": 5,
+      "rally_against": 698,
+      "rally_diff": 59,
+      "rally_for": 757,
       "recent_form": [
         "W",
         "W",
         "L",
-        "L",
+        "W",
         "L"
       ],
-      "result_coverage": 10,
-      "set_diff": -1,
-      "sets_lost": 22,
-      "sets_won": 21,
-      "team": "Croonenburg HS 2",
+      "result_coverage": 8,
+      "set_diff": 3,
+      "sets_lost": 16,
+      "sets_won": 19,
+      "team": "MOVE HS 3",
       "wins": 5
     },
     {
-      "losses": 3,
-      "played": 7,
-      "points": 19,
-      "points_per_match": 2.714,
-      "position": 5,
-      "rally_against": 611,
-      "rally_diff": 40,
-      "rally_for": 651,
+      "losses": 6,
+      "played": 9,
+      "points": 20,
+      "points_per_match": 2.222,
+      "position": 6,
+      "rally_against": 853,
+      "rally_diff": -27,
+      "rally_for": 826,
       "recent_form": [
-        "W",
+        "L",
+        "L",
         "L",
         "W",
-        "L",
-        "W"
+        "L"
       ],
-      "result_coverage": 7,
-      "set_diff": 2,
-      "sets_lost": 14,
-      "sets_won": 16,
-      "team": "MOVE HS 3",
-      "wins": 4
+      "result_coverage": 9,
+      "set_diff": -4,
+      "sets_lost": 22,
+      "sets_won": 18,
+      "team": "Spaarnestad HS 11",
+      "wins": 3
     },
     {
       "losses": 4,
       "played": 8,
       "points": 19,
       "points_per_match": 2.375,
-      "position": 6,
+      "position": 7,
       "rally_against": 783,
       "rally_diff": -28,
       "rally_for": 755,
@@ -2413,29 +2507,6 @@
       "sets_won": 17,
       "team": "VVM'63 HS 1",
       "wins": 4
-    },
-    {
-      "losses": 5,
-      "played": 8,
-      "points": 18,
-      "points_per_match": 2.25,
-      "position": 7,
-      "rally_against": 747,
-      "rally_diff": -8,
-      "rally_for": 739,
-      "recent_form": [
-        "L",
-        "L",
-        "W",
-        "L",
-        "L"
-      ],
-      "result_coverage": 8,
-      "set_diff": -3,
-      "sets_lost": 19,
-      "sets_won": 16,
-      "team": "Spaarnestad HS 11",
-      "wins": 3
     },
     {
       "losses": 4,
@@ -2484,24 +2555,24 @@
       "wins": 1
     },
     {
-      "losses": 7,
-      "played": 8,
+      "losses": 8,
+      "played": 9,
       "points": 8,
-      "points_per_match": 1.0,
+      "points_per_match": 0.889,
       "position": 10,
-      "rally_against": 824,
-      "rally_diff": -202,
-      "rally_for": 622,
+      "rally_against": 924,
+      "rally_diff": -234,
+      "rally_for": 690,
       "recent_form": [
+        "L",
         "L",
         "W",
         "L",
-        "L",
         "L"
       ],
-      "result_coverage": 8,
-      "set_diff": -19,
-      "sets_lost": 27,
+      "result_coverage": 9,
+      "set_diff": -23,
+      "sets_lost": 31,
       "sets_won": 8,
       "team": "Spaarnestad HS 8",
       "wins": 1

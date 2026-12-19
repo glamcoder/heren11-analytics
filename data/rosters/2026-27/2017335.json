@@ -1,0 +1,94 @@
+{
+  "away": "Spaarnestad HS 11",
+  "dwf_reference": "H2C-BE",
+  "home": "Zaanstad HS 6",
+  "hs11": {
+    "numbers": [
+      36,
+      63,
+      112,
+      117,
+      121,
+      200,
+      243,
+      262,
+      273
+    ],
+    "players": [
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 36
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 63
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 112
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 117
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 121
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": true,
+        "marked_played": true,
+        "number": 200
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 243
+      },
+      {
+        "approval": "approved",
+        "captain": true,
+        "libero": false,
+        "marked_played": true,
+        "number": 262
+      },
+      {
+        "approval": "approved",
+        "captain": false,
+        "libero": false,
+        "marked_played": true,
+        "number": 273
+      }
+    ],
+    "roster_size": 9,
+    "team": "Spaarnestad HS 11"
+  },
+  "kickoff": "2026-11-06T20:15:00+00:00",
+  "match_id": "2017335",
+  "opponent": {
+    "libero_count": 1,
+    "roster_size": 10,
+    "team": "Zaanstad HS 6"
+  },
+  "schema_version": 1,
+  "source": "nevobo-dwf"
+}

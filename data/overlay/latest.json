@@ -1,27 +1,27 @@
 {
-  "end": "2026-12-11T22:27:33.51Z",
+  "end": "2026-12-18T20:08:39.385Z",
   "guest": {
+    "name": "MOVE HS 3",
+    "short": "MOVE",
+    "town": "Edam"
+  },
+  "home": {
     "name": "Spaarnestad HS 11",
     "short": "Spaarnestad",
     "town": "Haarlem"
   },
-  "home": {
-    "name": "Croonenburg HS 2",
-    "short": "Croonenburg",
-    "town": "Castricum"
-  },
-  "id": 17,
+  "id": 18,
   "points": [
-    110,
-    109
+    87,
+    106
   ],
   "sets": [
     {
-      "durationMs": 1879800,
-      "end": "2026-12-11T20:55:58.37Z",
+      "durationMs": 1343734,
+      "end": "2026-12-18T18:50:18.066Z",
       "events": [
         {
-          "offsetMs": 213314,
+          "offsetMs": 128553,
           "score": [
             0,
             1
@@ -30,7 +30,7 @@
           "type": "point"
         },
         {
-          "offsetMs": 229856,
+          "offsetMs": 141095,
           "score": [
             0,
             2
@@ -39,7 +39,7 @@
           "type": "point"
         },
         {
-          "offsetMs": 253322,
+          "offsetMs": 155824,
           "score": [
             0,
             3
@@ -48,52 +48,34 @@
           "type": "point"
         },
         {
-          "offsetMs": 256514,
-          "score": [
-            0,
-            2
-          ],
-          "team": "guest",
-          "type": "correction"
-        },
-        {
-          "offsetMs": 258902,
+          "offsetMs": 185347,
           "score": [
             1,
-            2
+            3
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 291025,
+          "offsetMs": 208699,
           "score": [
-            1,
+            2,
             3
           ],
-          "team": "guest",
+          "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 313322,
-          "score": [
-            1,
-            4
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 342529,
+          "offsetMs": 230607,
           "score": [
             2,
             4
           ],
-          "team": "home",
+          "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 358465,
+          "offsetMs": 254029,
           "score": [
             3,
             4
@@ -102,88 +84,70 @@
           "type": "point"
         },
         {
-          "offsetMs": 376911,
+          "offsetMs": 279269,
           "score": [
-            3,
+            4,
+            4
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 299525,
+          "score": [
+            5,
+            4
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 343699,
+          "score": [
+            6,
+            4
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 361216,
+          "score": [
+            6,
             5
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 407766,
+          "offsetMs": 380756,
           "score": [
-            3,
+            6,
             6
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 445315,
+          "offsetMs": 395855,
           "score": [
-            4,
+            7,
             6
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 446828,
-          "score": [
-            5,
-            6
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 449270,
-          "score": [
-            4,
-            6
-          ],
-          "team": "home",
-          "type": "correction"
-        },
-        {
-          "offsetMs": 466148,
-          "score": [
-            5,
-            6
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 485459,
-          "score": [
-            6,
-            6
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 523560,
-          "score": [
-            6,
-            7
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 540416,
+          "offsetMs": 420755,
           "score": [
             7,
             7
           ],
-          "team": "home",
+          "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 564908,
+          "offsetMs": 435189,
           "score": [
             8,
             7
@@ -192,34 +156,52 @@
           "type": "point"
         },
         {
-          "offsetMs": 578682,
+          "offsetMs": 455743,
           "score": [
-            9,
-            7
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 623200,
-          "score": [
-            9,
+            8,
             8
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 643460,
+          "offsetMs": 501131,
           "score": [
-            9,
+            8,
             9
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 662603,
+          "offsetMs": 531361,
+          "score": [
+            9,
+            9
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 561770,
+          "score": [
+            8,
+            9
+          ],
+          "team": "home",
+          "type": "correction"
+        },
+        {
+          "offsetMs": 600565,
+          "score": [
+            9,
+            9
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 620266,
           "score": [
             9,
             10
@@ -228,7 +210,7 @@
           "type": "point"
         },
         {
-          "offsetMs": 677642,
+          "offsetMs": 633498,
           "score": [
             9,
             11
@@ -237,343 +219,244 @@
           "type": "point"
         },
         {
-          "offsetMs": 712616,
+          "offsetMs": 648602,
           "score": [
-            9,
+            10,
+            11
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 681588,
+          "score": [
+            11,
+            11
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 702184,
+          "score": [
+            11,
             12
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 736038,
+          "offsetMs": 719373,
           "score": [
-            10,
+            12,
             12
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 796753,
+          "offsetMs": 749063,
           "score": [
-            10,
+            12,
             13
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 815764,
+          "offsetMs": 760699,
           "score": [
-            10,
+            13,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 794544,
+          "score": [
+            14,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 812695,
+          "score": [
+            14,
             14
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 841789,
+          "offsetMs": 830786,
           "score": [
-            10,
+            15,
+            14
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 880901,
+          "score": [
+            16,
+            14
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 895209,
+          "score": [
+            16,
             15
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 867582,
+          "offsetMs": 911226,
           "score": [
-            11,
+            17,
             15
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 884249,
+          "offsetMs": 928367,
           "score": [
-            11,
+            17,
             16
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 921561,
+          "offsetMs": 943718,
           "score": [
-            11,
+            17,
             17
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1029118,
+          "offsetMs": 963579,
           "score": [
-            12,
+            18,
             17
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 1060617,
+          "offsetMs": 993913,
           "score": [
-            13,
+            19,
             17
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 1091656,
+          "offsetMs": 1024238,
           "score": [
-            14,
+            20,
             17
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 1106728,
+          "offsetMs": 1053889,
           "score": [
-            14,
+            20,
             18
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1137662,
+          "offsetMs": 1064658,
           "score": [
-            14,
+            21,
+            18
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 1089187,
+          "score": [
+            21,
             19
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1158051,
+          "offsetMs": 1111787,
           "score": [
-            14,
+            22,
+            19
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 1129720,
+          "score": [
+            22,
             20
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1179146,
+          "offsetMs": 1161907,
           "score": [
-            15,
-            20
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1228520,
-          "score": [
-            16,
-            20
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1230068,
-          "score": [
-            17,
-            20
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1249555,
-          "score": [
-            17,
+            22,
             21
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1264704,
-          "score": [
-            18,
-            21
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1293747,
-          "score": [
-            18,
-            22
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1318622,
-          "score": [
-            19,
-            22
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1339816,
-          "score": [
-            20,
-            22
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1372097,
-          "score": [
-            21,
-            22
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1435459,
-          "score": [
-            21,
-            23
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1461536,
+          "offsetMs": 1180971,
           "score": [
             22,
-            23
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1549904,
-          "score": [
-            22,
-            24
+            22
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1567623,
+          "offsetMs": 1258901,
           "score": [
             23,
-            24
+            22
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 1585809,
+          "offsetMs": 1280743,
           "score": [
             24,
-            24
+            22
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 1601689,
+          "offsetMs": 1341375,
           "score": [
             25,
-            24
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1667549,
-          "score": [
-            25,
-            25
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1682530,
-          "score": [
-            25,
-            26
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1704458,
-          "score": [
-            26,
-            26
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1726174,
-          "score": [
-            27,
-            26
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1744358,
-          "score": [
-            27,
-            27
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1762083,
-          "score": [
-            27,
-            28
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1822950,
-          "score": [
-            28,
-            28
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1846623,
-          "score": [
-            29,
-            28
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1875450,
-          "score": [
-            30,
-            28
+            22
           ],
           "team": "home",
           "type": "point"
@@ -583,456 +466,18 @@
       "homeSide": "left",
       "number": 1,
       "score": [
-        30,
-        28
-      ],
-      "start": "2026-12-11T20:24:38.569Z",
-      "winner": "home"
-    },
-    {
-      "durationMs": 1182230,
-      "end": "2026-12-11T21:18:18.535Z",
-      "events": [
-        {
-          "offsetMs": 44839,
-          "score": [
-            1,
-            0
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 70488,
-          "score": [
-            1,
-            1
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 99471,
-          "score": [
-            2,
-            1
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 113367,
-          "score": [
-            2,
-            2
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 140520,
-          "score": [
-            2,
-            3
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 162408,
-          "score": [
-            3,
-            3
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 186243,
-          "score": [
-            4,
-            3
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 234092,
-          "score": [
-            5,
-            3
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 296547,
-          "score": [
-            5,
-            4
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 321979,
-          "score": [
-            5,
-            5
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 351725,
-          "score": [
-            6,
-            5
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 378205,
-          "score": [
-            7,
-            5
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 405432,
-          "score": [
-            8,
-            5
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 438923,
-          "score": [
-            9,
-            5
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 457671,
-          "score": [
-            9,
-            6
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 483136,
-          "score": [
-            9,
-            7
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 496559,
-          "score": [
-            10,
-            7
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 532162,
-          "score": [
-            11,
-            7
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 549766,
-          "score": [
-            11,
-            8
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 574412,
-          "score": [
-            11,
-            9
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 576548,
-          "score": [
-            11,
-            10
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 578648,
-          "score": [
-            11,
-            9
-          ],
-          "team": "guest",
-          "type": "correction"
-        },
-        {
-          "offsetMs": 598636,
-          "score": [
-            12,
-            9
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 615913,
-          "score": [
-            12,
-            10
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 661890,
-          "score": [
-            13,
-            10
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 675298,
-          "score": [
-            13,
-            11
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 698941,
-          "score": [
-            13,
-            12
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 715166,
-          "score": [
-            14,
-            12
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 735474,
-          "score": [
-            14,
-            13
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 758252,
-          "score": [
-            15,
-            13
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 782826,
-          "score": [
-            15,
-            14
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 810935,
-          "score": [
-            15,
-            15
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 834482,
-          "score": [
-            16,
-            15
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 855419,
-          "score": [
-            17,
-            15
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 859339,
-          "score": [
-            16,
-            15
-          ],
-          "team": "home",
-          "type": "correction"
-        },
-        {
-          "offsetMs": 882340,
-          "score": [
-            17,
-            15
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 898007,
-          "score": [
-            18,
-            15
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 978363,
-          "score": [
-            19,
-            15
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 997877,
-          "score": [
-            19,
-            16
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1022557,
-          "score": [
-            20,
-            16
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1053631,
-          "score": [
-            21,
-            16
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1085383,
-          "score": [
-            21,
-            17
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1107307,
-          "score": [
-            22,
-            17
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1125463,
-          "score": [
-            23,
-            17
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1139510,
-          "score": [
-            24,
-            17
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1159612,
-          "score": [
-            24,
-            18
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1178213,
-          "score": [
-            25,
-            18
-          ],
-          "team": "home",
-          "type": "point"
-        }
-      ],
-      "history": "full",
-      "homeSide": "right",
-      "number": 2,
-      "score": [
         25,
-        18
+        22
       ],
-      "start": "2026-12-11T20:58:36.304Z",
+      "start": "2026-12-18T18:27:54.331Z",
       "winner": "home"
     },
     {
-      "durationMs": 1371435,
-      "end": "2026-12-11T21:43:17.752Z",
+      "durationMs": 1054532,
+      "end": "2026-12-18T19:09:59.798Z",
       "events": [
         {
-          "offsetMs": 105821,
+          "offsetMs": 29628,
           "score": [
             0,
             1
@@ -1041,61 +486,61 @@
           "type": "point"
         },
         {
-          "offsetMs": 125769,
+          "offsetMs": 58479,
           "score": [
-            1,
-            1
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 166758,
-          "score": [
-            2,
-            1
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 184854,
-          "score": [
-            2,
+            0,
             2
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 212522,
+          "offsetMs": 73167,
+          "score": [
+            0,
+            3
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 92189,
+          "score": [
+            0,
+            4
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 106501,
+          "score": [
+            1,
+            4
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 123705,
           "score": [
             2,
-            3
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 240499,
-          "score": [
-            3,
-            3
+            4
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 254923,
+          "offsetMs": 144459,
           "score": [
             3,
             4
           ],
-          "team": "guest",
+          "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 282492,
+          "offsetMs": 165585,
           "score": [
             4,
             4
@@ -1104,7 +549,7 @@
           "type": "point"
         },
         {
-          "offsetMs": 331579,
+          "offsetMs": 182128,
           "score": [
             4,
             5
@@ -1113,7 +558,7 @@
           "type": "point"
         },
         {
-          "offsetMs": 334363,
+          "offsetMs": 213334,
           "score": [
             5,
             5
@@ -1122,360 +567,306 @@
           "type": "point"
         },
         {
-          "offsetMs": 341122,
+          "offsetMs": 230425,
           "score": [
-            4,
-            5
-          ],
-          "team": "home",
-          "type": "correction"
-        },
-        {
-          "offsetMs": 392303,
-          "score": [
-            4,
+            5,
             6
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 406595,
+          "offsetMs": 243022,
           "score": [
             5,
-            6
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 426645,
-          "score": [
-            6,
-            6
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 444062,
-          "score": [
-            7,
-            6
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 474952,
-          "score": [
-            7,
             7
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 492698,
+          "offsetMs": 265136,
           "score": [
-            7,
+            5,
             8
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 504095,
+          "offsetMs": 278579,
           "score": [
-            8,
-            8
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 522653,
-          "score": [
-            9,
-            8
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 544433,
-          "score": [
-            10,
-            8
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 552259,
-          "score": [
-            11,
-            8
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 641005,
-          "score": [
-            11,
+            5,
             9
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 656947,
+          "offsetMs": 303527,
           "score": [
-            12,
-            9
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 676249,
-          "score": [
-            13,
-            9
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 724818,
-          "score": [
-            13,
+            5,
             10
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 754358,
+          "offsetMs": 371146,
           "score": [
-            13,
+            5,
             11
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 791777,
+          "offsetMs": 410957,
           "score": [
-            13,
+            6,
+            11
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 436816,
+          "score": [
+            6,
             12
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 812645,
+          "offsetMs": 465072,
           "score": [
-            13,
+            6,
             13
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 830904,
+          "offsetMs": 479349,
           "score": [
-            13,
+            7,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 509412,
+          "score": [
+            8,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 550450,
+          "score": [
+            9,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 577371,
+          "score": [
+            10,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 660178,
+          "score": [
+            11,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 662066,
+          "score": [
+            10,
+            13
+          ],
+          "team": "home",
+          "type": "correction"
+        },
+        {
+          "offsetMs": 663868,
+          "score": [
+            10,
             14
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 863813,
+          "offsetMs": 676173,
           "score": [
-            14,
-            14
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 886282,
-          "score": [
-            14,
+            10,
             15
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 925492,
+          "offsetMs": 688283,
           "score": [
-            15,
-            15
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 950231,
-          "score": [
-            15,
+            10,
             16
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 968827,
+          "offsetMs": 709719,
           "score": [
-            15,
+            11,
+            16
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 726612,
+          "score": [
+            12,
+            16
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 751367,
+          "score": [
+            12,
             17
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 987237,
+          "offsetMs": 770991,
           "score": [
-            16,
-            17
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1013632,
-          "score": [
-            16,
+            12,
             18
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1025475,
+          "offsetMs": 796543,
           "score": [
-            16,
+            12,
             19
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1039418,
+          "offsetMs": 809159,
           "score": [
-            17,
-            19
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1066355,
-          "score": [
-            17,
+            12,
             20
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1107269,
+          "offsetMs": 812834,
           "score": [
-            17,
+            12,
+            19
+          ],
+          "team": "guest",
+          "type": "correction"
+        },
+        {
+          "offsetMs": 818333,
+          "score": [
+            12,
+            20
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 843356,
+          "score": [
+            12,
             21
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1127274,
+          "offsetMs": 918601,
           "score": [
-            17,
+            12,
             22
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1139992,
+          "offsetMs": 942883,
           "score": [
-            17,
-            21
-          ],
-          "team": "guest",
-          "type": "correction"
-        },
-        {
-          "offsetMs": 1208690,
-          "score": [
-            17,
+            13,
             22
           ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 971751,
+          "score": [
+            14,
+            22
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 991416,
+          "score": [
+            14,
+            23
+          ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1212175,
+          "offsetMs": 1012395,
           "score": [
-            17,
-            23
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1234571,
-          "score": [
-            18,
-            23
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1250743,
-          "score": [
-            19,
-            23
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1284174,
-          "score": [
-            20,
-            23
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1296671,
-          "score": [
-            20,
+            14,
             24
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1308014,
+          "offsetMs": 1029782,
           "score": [
-            19,
+            15,
             24
           ],
           "team": "home",
-          "type": "correction"
+          "type": "point"
         },
         {
-          "offsetMs": 1342735,
+          "offsetMs": 1049652,
           "score": [
-            19,
+            15,
             25
           ],
           "team": "guest",
@@ -1483,21 +874,21 @@
         }
       ],
       "history": "full",
-      "homeSide": "left",
-      "number": 3,
+      "homeSide": "right",
+      "number": 2,
       "score": [
-        19,
+        15,
         25
       ],
-      "start": "2026-12-11T21:20:26.316Z",
+      "start": "2026-12-18T18:52:25.265Z",
       "winner": "guest"
     },
     {
-      "durationMs": 1320060,
-      "end": "2026-12-11T22:08:17.851Z",
+      "durationMs": 1240664,
+      "end": "2026-12-18T19:32:42.022Z",
       "events": [
         {
-          "offsetMs": 10285,
+          "offsetMs": 21801,
           "score": [
             1,
             0
@@ -1506,43 +897,43 @@
           "type": "point"
         },
         {
-          "offsetMs": 27984,
+          "offsetMs": 39489,
           "score": [
-            1,
+            2,
+            0
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 64329,
+          "score": [
+            3,
+            0
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 80557,
+          "score": [
+            3,
             1
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 52279,
+          "offsetMs": 103224,
           "score": [
-            1,
+            3,
             2
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 74105,
-          "score": [
-            2,
-            2
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 90435,
-          "score": [
-            3,
-            2
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 111401,
+          "offsetMs": 120664,
           "score": [
             4,
             2
@@ -1551,178 +942,160 @@
           "type": "point"
         },
         {
-          "offsetMs": 132908,
+          "offsetMs": 161358,
           "score": [
-            4,
+            5,
+            2
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 179101,
+          "score": [
+            6,
+            2
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 216576,
+          "score": [
+            7,
+            2
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 289728,
+          "score": [
+            7,
             3
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 154999,
+          "offsetMs": 318653,
           "score": [
-            4,
+            7,
             4
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 161658,
+          "offsetMs": 333832,
           "score": [
-            4,
-            5
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 167192,
-          "score": [
-            4,
-            4
-          ],
-          "team": "guest",
-          "type": "correction"
-        },
-        {
-          "offsetMs": 177560,
-          "score": [
-            5,
+            8,
             4
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 190572,
+          "offsetMs": 370693,
           "score": [
-            5,
+            9,
+            4
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 416933,
+          "score": [
+            9,
             5
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 240240,
+          "offsetMs": 442034,
           "score": [
-            6,
+            10,
             5
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 264587,
+          "offsetMs": 466162,
           "score": [
-            6,
+            10,
             6
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 303662,
+          "offsetMs": 529259,
           "score": [
-            6,
+            11,
+            6
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 567443,
+          "score": [
+            11,
             7
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 341045,
+          "offsetMs": 584242,
           "score": [
-            7,
+            12,
             7
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 366521,
+          "offsetMs": 608223,
           "score": [
-            7,
+            12,
             8
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 379237,
+          "offsetMs": 623540,
           "score": [
-            8,
+            13,
             8
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 414680,
+          "offsetMs": 642021,
           "score": [
-            9,
-            8
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 425220,
-          "score": [
-            10,
-            8
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 506714,
-          "score": [
-            11,
-            8
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 530000,
-          "score": [
-            11,
+            13,
             9
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 556275,
-          "score": [
-            12,
-            9
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 588228,
-          "score": [
-            12,
-            10
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 618134,
+          "offsetMs": 667170,
           "score": [
             13,
             10
           ],
-          "team": "home",
+          "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 654133,
+          "offsetMs": 679988,
           "score": [
             13,
             11
@@ -1731,198 +1104,555 @@
           "type": "point"
         },
         {
-          "offsetMs": 663001,
+          "offsetMs": 697183,
+          "score": [
+            13,
+            12
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 712054,
           "score": [
             14,
-            11
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 686876,
-          "score": [
-            15,
-            11
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 728756,
-          "score": [
-            15,
-            12
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 796550,
-          "score": [
-            16,
             12
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 809130,
+          "offsetMs": 736888,
           "score": [
-            16,
+            14,
             13
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 823085,
+          "offsetMs": 753605,
+          "score": [
+            15,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 776270,
           "score": [
             16,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 796820,
+          "score": [
+            17,
+            13
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 817637,
+          "score": [
+            17,
             14
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 840913,
+          "offsetMs": 848452,
           "score": [
-            16,
+            18,
+            14
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 878863,
+          "score": [
+            18,
             15
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 853569,
+          "offsetMs": 898564,
           "score": [
-            16,
+            18,
             16
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 915411,
+          "offsetMs": 937299,
           "score": [
-            17,
+            19,
             16
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 930921,
+          "offsetMs": 958550,
           "score": [
-            17,
+            20,
+            16
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 1049590,
+          "score": [
+            21,
+            16
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 1086780,
+          "score": [
+            22,
+            16
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 1108477,
+          "score": [
+            22,
             17
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 955583,
+          "offsetMs": 1125055,
           "score": [
-            18,
+            23,
             17
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 971138,
+          "offsetMs": 1154528,
           "score": [
-            18,
+            23,
             18
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 993685,
+          "offsetMs": 1176970,
           "score": [
-            19,
+            24,
             18
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 1009275,
+          "offsetMs": 1210646,
           "score": [
-            19,
+            24,
             19
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1051440,
+          "offsetMs": 1236785,
           "score": [
-            19,
+            25,
+            19
+          ],
+          "team": "home",
+          "type": "point"
+        }
+      ],
+      "history": "full",
+      "homeSide": "left",
+      "number": 3,
+      "score": [
+        25,
+        19
+      ],
+      "start": "2026-12-18T19:12:01.357Z",
+      "winner": "home"
+    },
+    {
+      "durationMs": 1031429,
+      "end": "2026-12-18T19:51:50.373Z",
+      "events": [
+        {
+          "offsetMs": 23761,
+          "score": [
+            0,
+            1
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 56476,
+          "score": [
+            0,
+            2
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 71925,
+          "score": [
+            0,
+            3
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 86458,
+          "score": [
+            0,
+            4
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 117047,
+          "score": [
+            0,
+            5
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 146364,
+          "score": [
+            0,
+            6
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 175565,
+          "score": [
+            1,
+            6
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 199932,
+          "score": [
+            1,
+            7
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 222077,
+          "score": [
+            1,
+            8
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 241680,
+          "score": [
+            1,
+            9
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 242323,
+          "score": [
+            1,
+            10
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 243238,
+          "score": [
+            1,
+            9
+          ],
+          "team": "guest",
+          "type": "correction"
+        },
+        {
+          "offsetMs": 260761,
+          "score": [
+            1,
+            10
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 342259,
+          "score": [
+            1,
+            11
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 359968,
+          "score": [
+            2,
+            11
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 384599,
+          "score": [
+            3,
+            11
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 409721,
+          "score": [
+            3,
+            12
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 437856,
+          "score": [
+            4,
+            12
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 447692,
+          "score": [
+            4,
+            13
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 485296,
+          "score": [
+            4,
+            14
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 509750,
+          "score": [
+            4,
+            15
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 532398,
+          "score": [
+            4,
+            16
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 551603,
+          "score": [
+            4,
+            17
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 561919,
+          "score": [
+            5,
+            17
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 569947,
+          "score": [
+            6,
+            17
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 576447,
+          "score": [
+            6,
+            16
+          ],
+          "team": "guest",
+          "type": "correction"
+        },
+        {
+          "offsetMs": 616625,
+          "score": [
+            6,
+            17
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 646271,
+          "score": [
+            7,
+            17
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 667256,
+          "score": [
+            8,
+            17
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 685284,
+          "score": [
+            8,
+            18
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 718519,
+          "score": [
+            9,
+            18
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 742817,
+          "score": [
+            9,
+            19
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 765772,
+          "score": [
+            10,
+            19
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 781499,
+          "score": [
+            10,
             20
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1087239,
+          "offsetMs": 799839,
           "score": [
-            20,
-            20
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1123527,
-          "score": [
-            20,
+            10,
             21
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1159324,
+          "offsetMs": 863555,
           "score": [
-            20,
+            10,
             22
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1235757,
+          "offsetMs": 950020,
           "score": [
-            21,
-            22
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 1256753,
-          "score": [
-            21,
+            10,
             23
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1298297,
+          "offsetMs": 979180,
           "score": [
-            21,
+            11,
+            23
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 1004368,
+          "score": [
+            11,
             24
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 1314057,
+          "offsetMs": 1027386,
           "score": [
-            21,
+            11,
             25
           ],
           "team": "guest",
@@ -1933,18 +1663,18 @@
       "homeSide": "right",
       "number": 4,
       "score": [
-        21,
+        11,
         25
       ],
-      "start": "2026-12-11T21:46:17.79Z",
+      "start": "2026-12-18T19:34:38.943Z",
       "winner": "guest"
     },
     {
-      "durationMs": 1040042,
-      "end": "2026-12-11T22:27:30.132Z",
+      "durationMs": 847025,
+      "end": "2026-12-18T20:08:33.88Z",
       "events": [
         {
-          "offsetMs": 36926,
+          "offsetMs": 29303,
           "score": [
             1,
             0
@@ -1953,99 +1683,90 @@
           "type": "point"
         },
         {
-          "offsetMs": 69245,
+          "offsetMs": 47035,
           "score": [
-            2,
-            0
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 84837,
-          "score": [
-            2,
+            1,
             1
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 110846,
+          "offsetMs": 70672,
+          "score": [
+            1,
+            2
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 93786,
           "score": [
             2,
             2
           ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 129615,
-          "score": [
-            3,
-            2
-          ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 144253,
+          "offsetMs": 120432,
           "score": [
-            3,
+            2,
             3
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 202847,
+          "offsetMs": 144181,
           "score": [
-            4,
+            3,
             3
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 234565,
+          "offsetMs": 176507,
           "score": [
-            4,
+            3,
             4
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 257952,
+          "offsetMs": 190503,
           "score": [
-            4,
+            3,
             5
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 278353,
+          "offsetMs": 210868,
           "score": [
-            4,
+            3,
             6
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 306850,
+          "offsetMs": 251774,
           "score": [
-            4,
+            3,
             7
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 317164,
+          "offsetMs": 274425,
           "score": [
-            4,
+            3,
             8
           ],
           "team": "guest",
@@ -2053,155 +1774,146 @@
         },
         {
           "homeSide": "right",
-          "offsetMs": 317164,
+          "offsetMs": 274425,
           "score": [
-            4,
+            3,
             8
           ],
           "type": "side_switch"
         },
         {
-          "offsetMs": 397767,
+          "offsetMs": 314584,
           "score": [
             4,
+            8
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 373113,
+          "score": [
+            5,
+            8
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 399178,
+          "score": [
+            5,
             9
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 460559,
+          "offsetMs": 419432,
           "score": [
-            4,
-            10
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 482900,
-          "score": [
-            5,
-            10
+            6,
+            9
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 503493,
+          "offsetMs": 535204,
           "score": [
             6,
             10
           ],
-          "team": "home",
+          "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 519261,
+          "offsetMs": 559969,
+          "score": [
+            6,
+            11
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 584918,
           "score": [
             7,
-            10
+            11
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 588242,
+          "offsetMs": 610117,
+          "score": [
+            7,
+            12
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 625621,
           "score": [
             8,
-            10
+            12
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 611422,
+          "offsetMs": 645507,
+          "score": [
+            8,
+            13
+          ],
+          "team": "guest",
+          "type": "point"
+        },
+        {
+          "offsetMs": 668136,
           "score": [
             9,
-            10
+            13
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 636581,
+          "offsetMs": 690659,
           "score": [
-            10,
-            10
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 652980,
-          "score": [
-            10,
-            11
+            9,
+            14
           ],
           "team": "guest",
           "type": "point"
         },
         {
-          "offsetMs": 686759,
+          "offsetMs": 731941,
+          "score": [
+            10,
+            14
+          ],
+          "team": "home",
+          "type": "point"
+        },
+        {
+          "offsetMs": 761991,
           "score": [
             11,
-            11
+            14
           ],
           "team": "home",
           "type": "point"
         },
         {
-          "offsetMs": 705406,
+          "offsetMs": 844086,
           "score": [
-            12,
-            11
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 765360,
-          "score": [
-            13,
-            11
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 782833,
-          "score": [
-            13,
-            12
+            11,
+            15
           ],
           "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 836365,
-          "score": [
-            14,
-            12
-          ],
-          "team": "home",
-          "type": "point"
-        },
-        {
-          "offsetMs": 884576,
-          "score": [
-            14,
-            13
-          ],
-          "team": "guest",
-          "type": "point"
-        },
-        {
-          "offsetMs": 907513,
-          "score": [
-            15,
-            13
-          ],
-          "team": "home",
           "type": "point"
         }
       ],
@@ -2209,19 +1921,19 @@
       "homeSide": "left",
       "number": 5,
       "score": [
-        15,
-        13
+        11,
+        15
       ],
-      "start": "2026-12-11T22:10:10.089Z",
-      "winner": "home"
+      "start": "2026-12-18T19:54:26.854Z",
+      "winner": "guest"
     }
   ],
   "setsWon": [
-    3,
-    2
+    2,
+    3
   ],
-  "start": "2026-12-11T20:24:38.474Z",
+  "start": "2026-12-18T18:27:54.282Z",
   "status": "finished",
   "v": 1,
-  "winner": "home"
+  "winner": "guest"
 }
