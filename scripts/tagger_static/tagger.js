@@ -292,6 +292,7 @@ async function saveRally(advance = true) {
     reception: r.serving === "them" && d.reception?.player != null ? d.reception : null,
     t_serve: d.t_serve, t_end: d.t_end, unsure: !!d.unsure,
   };
+  if (ev.t_serve != null && ev.t_end != null && ev.t_serve > ev.t_end) ev.t_serve = null;
   if (role === "serve") ev.player = ev.server = d.server ?? d.player;
   // Optimistic: move on now; restore the previous tag if the save fails.
   const k = key(r), before = S.state.rallies[k];
@@ -422,13 +423,18 @@ function renderRally() {
 function chooseOutcome(o) {
   const d = S.draft;
   d.outcome = o;
-  if (d.t_end == null && S.video.currentTime) d.t_end = round(S.video.currentTime);
+  if (d.t_end == null && S.video.currentTime) markEnd(d, S.video.currentTime);
   const r = cur();
   if (playerRole(o, actorOf(o, r.winner)) === "serve") S.target = "server";
   else S.target = "player";
   renderRally();
 }
 const round = (x) => Math.round(x * 100) / 100;
+// An end mark before the serve mark means the serve mark is stale (e.g. after a replay): drop it.
+function markEnd(d, time) {
+  d.t_end = round(time);
+  if (d.t_serve != null && d.t_serve > d.t_end) d.t_serve = null;
+}
 
 function renderCourt(rot) {
   const z = rot?.zones;
@@ -590,7 +596,7 @@ function onKey(e) {
     case "ArrowUp": e.preventDefault(); go(S.idx - 1); break;
     case "ArrowDown": e.preventDefault(); go(S.idx + 1); break;
     case "s": case "S": d.t_serve = round(S.video.currentTime); if (d.t_end != null && d.t_end < d.t_serve) d.t_end = null; renderRally(); break;
-    case "e": case "E": d.t_end = round(S.video.currentTime); renderRally(); break;
+    case "e": case "E": markEnd(d, S.video.currentTime); renderRally(); break;
     case "u": case "U": d.unsure = !d.unsure; renderRally(); break;
     case "q": case "Q": {
       if (r.serving !== "them") break;

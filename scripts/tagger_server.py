@@ -163,6 +163,7 @@ def make_handler(app):
             self.wfile.write(body)
 
         def fail(self, status, msg):
+            sys.stderr.write(f"{self.command} {urlparse(self.path).path} rejected: {msg}\n")
             self.send_json({"error": msg}, status)
 
         def parts(self):
@@ -181,6 +182,8 @@ def make_handler(app):
                     return self.send_json(app.match(p[2]))
                 if len(p) == 3 and p[0] == "video" and MATCH_ID.match(p[1]):
                     return self.video(p[1], p[2])
+            except (BrokenPipeError, ConnectionResetError):
+                return  # the browser went away (reload, seek); nothing to answer
             except (tag_compile.TagError, OSError, ValueError, KeyError) as exc:
                 return self.fail(HTTPStatus.BAD_REQUEST, str(exc))
             self.fail(HTTPStatus.NOT_FOUND, "not found")
@@ -199,6 +202,8 @@ def make_handler(app):
                     return self.send_json({"ok": True})
                 if p[3] == "compile":
                     return self.send_json(app.compile(p[2]))
+            except (BrokenPipeError, ConnectionResetError):
+                return
             except (tag_compile.TagError, ValueError, OSError, KeyError) as exc:
                 return self.fail(HTTPStatus.BAD_REQUEST, str(exc))
             self.fail(HTTPStatus.NOT_FOUND, "not found")
