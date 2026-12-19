@@ -1,0 +1,85 @@
+# Local video analysis pilot (2017474, December 2026)
+
+Question: can a fully local, open-weight pipeline (no paid API) extract reliable rally-level
+volleyball evidence from our single-camera recordings, as an alternative to frontier models
+(Claude, Gemini)?
+
+Test match: 2017474 (HS11 vs MOVE HS 3, 1080p30, 1 h 51 min, 193 verified rallies).
+Ground truth: the verified score flow in `recordings/matches/2026-27/2017474/rallies.csv`
+(the winner of every rally, and the serving team, which follows from the previous winner).
+Nothing here changes any tracked data. Raw outputs stay in `recordings/work/cv-pilot/`, which git ignores.
+
+## Pipeline
+
+| Step | Tool | Script |
+|---|---|---|
+| Ball tracking | VballNetV4c (ONNX, MIT), `asigatchov/fast-volleyball-tracking-inference` | vendor `src/inference_onnx_seq_gray_v2.py`; `merge_ball_csv.py` stitches pieces |
+| Camera segments + empty-court plates | OpenCV ORB/SIFT, temporal median | inline in the session; plates feed `court_lines.py` |
+| Court geometry (court→image homography per segment) | hand constraints on 2 reference plates + SIFT image→image | `court_lines.py`, `build_geometry.py` |
+| Player detection + tracking | Ultralytics YOLO11m + ByteTrack (MPS) | `detect_players.py` |
+| Rally events (rules) | own engine | `rally_engine.py`, `evaluate_engine.py` |
+| Rally events (vendor rules) | vendor `track_calculator_with_court.py` | `to_vendor_inputs.py`, `run_vendor_and_score.py` |
+| Serve detection (ball only) | own | `serve_flights.py` |
+| Rally timing cross-check | referee whistles from audio | `.agents/skills/volleyball-match-analysis/scripts/whistles.py` |
+| Local video-language judges | Qwen3-VL-8B-Instruct-4bit, Molmo2-8B-4bit via `mlx-vlm` | CLI only |
+
+The vendor repository is not copied into this repo. Clone it (and run `uv sync`) into
+`recordings/work/cv-pilot/vendor/` to reproduce.
+
+## Findings
+
+Geometry and tracking (these work):
+
+- **Camera.** The camera moves: 10 stable segments in 2 views. Sets 1 and 3 use a corner view; sets 2, 4 and 5 are filmed from behind the HS11 endline. The camera follows HS11, and shirt colour confirms HS11 is on the camera side in sets 1, 2 and 4. Set 5 is not checked yet.
+- **Court homography.** The end view fits within 5 px on 6 court points, and predicts the post bases 1 m outside the sidelines within 5 px. The corner view fits within 1 px on 5 constraints; only the post that people hide is off. One segment (2030–2150 s, the first rallies of set 2) has a poor link to its view.
+- **Ball tracking.** VballNetV4c runs at about 65–75 fps on the M1 Pro CPU, and its trajectories are clean (an overlay shows complete arcs). A home-made colour+motion detector gave an earlier 82–89% rally recall; the generic COCO YOLO ball class finds the ball in only 4% of frames. Known issue: the vendor runner stops silently at random frames, so long videos must be run in chunks and stitched.
+
+Rally-level semantics, scored against the verified score flow:
+
+| Signal | Method | Result |
+|---|---|---|
+| Rally present | vendor rally classifier on VballNet tracks | set 1: 38/47 (81%) with 108 extra "rally" tracks; full match: 128/193 (66%) with 132 extra |
+| Serving side | vendor trajectory serve-side classifier | 32/39 (82%), decided on 20% of rallies |
+| Serve timing | first long flight after a whistle | median 2.3 s after the serve whistle (rules allow 8 s) |
+| Serving side, all rallies | ball-only serve flight (size trend + court side) | 60/91 correct (66%); decided on 47% of rallies |
+| Serving side, whistle-anchored | same | 41/57 (72%) |
+| Serving side, high-confidence gate | whistle-anchored and strong size change | 20/21 (95%), about 11% coverage |
+| Serving side | server position (player beyond end line) | about 50%: back-row receivers stand almost as deep |
+| Touch side and touch sequence | own engine / vendor contacts on YOLO boxes | about 50% (chance): near/far players overlap in 2D |
+| Point winner | final floor bounce in court coordinates | 3/4 correct, but only 8% coverage |
+| Touches | vendor RAVEL-VB-013 player+ball+touch model | 0 touches detected in 105 s of play (beach-trained, does not transfer) |
+
+Local video-language models as rally judges (same 5 rally windows Gemini judged):
+
+| Model | Serving team | Winner | Notes |
+|---|---|---|---|
+| Qwen3-VL-8B (MLX 4-bit) | 1/5 | 3/5 | says HS11 served every time (right only on the one HS11 serve); names the libero as server; invents off-roster numbers; 3–4 min per rally |
+| Molmo2-8B (MLX 4-bit) | 1/1 tested | 1/1 | no native video in mlx-vlm (16 stills); nonsense timestamps; invented shirt; 7 min |
+| Gemini 3.8 Flash (YouTube clip, 5 fps, earlier run) | 5/5 | 5/5 | for comparison only; not local |
+
+## Verdict
+
+Local, off-the-shelf models are reliable here for geometry and timing only:
+
+- camera segments
+- court homography
+- ball trajectories
+- rally windows
+- serve timing anchored on whistles
+
+They are not reliable for rally semantics on this footage:
+
+- serving side: 66–82%, or 95% at low coverage
+- who touched the ball, or how often
+- end type
+- shirt numbers
+
+Local open video-language models are clearly worse than Gemini on the same clips.
+
+Getting local semantics to "reliable" needs training on our own camera setup. The open tooling exists: VAA for annotation, and the VballNet and RAVEL training code. The cost is labelling: roughly 1–2 matches of touch-level labels (several hundred contacts) to fine-tune a touch/side model, then measuring on a held-out match.
+
+## Recommended use
+
+1. **Keep the local layer.** Ball tracking, court geometry and rally windows run at no cost. Use them to cut rally clips, provide timestamps and serve windows, and draw court-coordinate overlays.
+2. **Send semantics to a judge that measures well.** Either Gemini on the locally cut rally clips at 5 fps (paid tier), or a short human tagging pass on the pre-cut clips.
+3. **Treat a local touch model as a training project** with its own labelled data budget, not an off-the-shelf swap.
