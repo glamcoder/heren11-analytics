@@ -178,12 +178,17 @@ class SaveTrackerTest(unittest.TestCase):
           t = makeSaveTracker();                // other rallies are independent
           a = t.begin("1:5", null); b = t.begin("1:6", null);
           res.independent = [t.done("1:5", a, "A", false), t.done("1:6", b, "B", true)];
+          t = makeSaveTracker();                // clear, then re-save before the clear finishes
+          a = t.begin("1:5", "A"); b = t.begin("1:5", "A");
+          t.done("1:5", a, null, true);
+          res.clearIsStale = t.isLatest("1:5", a);
           console.log(JSON.stringify(res));
         """)
         self.assertEqual(out["firstFailsSecondOk"], [None, None])
         self.assertEqual(out["bothFail"], [None, {"restore": "orig"}])
         self.assertEqual(out["firstOkSecondFails"], [None, {"restore": "A"}])
         self.assertEqual(out["independent"], [{"restore": None}, None])
+        self.assertFalse(out["clearIsStale"])
 
 
 class StartupTest(unittest.TestCase):

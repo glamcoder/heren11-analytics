@@ -150,6 +150,7 @@ function makeSaveTracker() {
       if (ok) { confirmed[k] = ev; return null; }
       return latest[k] === id ? { restore: confirmed[k] } : null;
     },
+    isLatest: (k, id) => latest[k] === id,
   };
 }
 /* save-tracker:end */
@@ -351,9 +352,11 @@ async function clearRally() {
     const id = saves.begin(k, S.state.rallies[k]);
     const ok = await sendEvent({ type: "rally", set: r.set, rally: r.rally, outcome: null });
     saves.done(k, id, null, ok);
-    if (ok) delete S.state.rallies[k];
+    // A tag saved after this clear was queued is newer: keep it.
+    if (ok && saves.isLatest(k, id)) delete S.state.rallies[k];
   }
-  loadDraft(); renderAll();
+  if (key(cur()) === k) loadDraft(); // don't reset a draft on another rally
+  renderAll();
 }
 
 function go(i) {

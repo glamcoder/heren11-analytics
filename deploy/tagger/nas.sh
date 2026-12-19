@@ -27,7 +27,7 @@ PROJECT=hs11-tagger
 PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
 export PATH
 case $DOCKER in
-  *docker)
+  docker | *" docker")  # bare name, maybe after sudo; a full path is used as given
     bin=$(command -v docker || true)
     [ -n "$bin" ] || { printf 'error: docker not found on this host (is Container Manager installed?)\n' >&2; exit 1; }
     DOCKER="${DOCKER%docker}$bin"
@@ -42,9 +42,10 @@ compose() {
   cd "$NAS_DIR/app/deploy/tagger"
   if out=$($DOCKER compose version 2>&1); then
     $DOCKER compose -p "$PROJECT" --env-file "$NAS_DIR/.env" "$@"
-  elif v1=$(command -v docker-compose); then  # Compose v1 (older DSM); DOCKER may start with "sudo"
+  elif v1=$(command -v docker-compose); then  # Compose v1 (older DSM); keep a "sudo " prefix
+    case $DOCKER in *" "*) prefix="${DOCKER% *} " ;; *) prefix="" ;; esac
     # shellcheck disable=SC2086
-    ${DOCKER%"$bin"}$v1 -p "$PROJECT" --env-file "$NAS_DIR/.env" "$@"
+    $prefix$v1 -p "$PROJECT" --env-file "$NAS_DIR/.env" "$@"
   else
     die "'$DOCKER compose' failed: $out"
   fi
@@ -68,7 +69,12 @@ wait_up() {
 }
 
 start() {
-  compose up -d --build --force-recreate --remove-orphans
+  # start runs inside `if`, where set -e is off: fail here, or a probe could pass
+  # against the old container that a failed `up` left running.
+  if ! compose up -d --build --force-recreate --remove-orphans; then
+    say "docker compose up failed" >&2
+    return 1
+  fi
   if wait_up; then
     say "tagger is up: revision $(cat "$NAS_DIR/app/REVISION" 2>/dev/null || echo unknown)"
     return 0
