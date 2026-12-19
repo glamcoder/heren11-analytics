@@ -1,0 +1,174 @@
+import base64
+import http.client
+import io
+import json
+import tempfile
+import threading
+import unittest
+from contextlib import redirect_stderr
+from email.message import Message
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+import tagger_server as ts
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def headers(**kw):
+    m = Message()
+    for k, v in kw.items():
+        m[k.replace("_", "-")] = v
+    return m
+
+
+class YouTubeTest(unittest.TestCase):
+    def test_ids_from_urls(self):
+        for url in ("https://www.youtube.com/watch?v=GFtkDHZ07lw", "https://youtu.be/GFtkDHZ07lw?t=3",
+                    "https://www.youtube.com/live/GFtkDHZ07lw", "https://m.youtube.com/watch?feature=x&v=GFtkDHZ07lw",
+                    "https://www.youtube-nocookie.com/embed/GFtkDHZ07lw", "GFtkDHZ07lw"):
+            self.assertEqual(ts.youtube_id(url), "GFtkDHZ07lw", url)
+        for bad in (None, "", "https://evil.example/watch?v=GFtkDHZ07lw", "https://youtu.be/short",
+                    "https://www.youtube.com/watch?v=GFtkDHZ07lw<script>"):
+            self.assertIsNone(ts.youtube_id(bad), bad)
+
+    def test_manifest_link_only_for_single_part(self):
+        one = {"youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1"}]}
+        two = {"youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1"}, {"video_id": "part2"}]}
+        self.assertEqual(ts.find_youtube(one, {}), {"part1": {"id": "GFtkDHZ07lw", "offset": 0.0}})
+        self.assertEqual(ts.find_youtube(two, {}), {})
+        cfg = {"part1": {"youtube": "GFtkDHZ07lw"}, "part2": {"youtube": "GFtkDHZ07lw", "offset": 4430.5}}
+        self.assertEqual(ts.find_youtube(two, cfg)["part2"], {"id": "GFtkDHZ07lw", "offset": 4430.5})
+
+    def test_published_manifests_map_to_youtube(self):
+        app = ts.Tagger(REPO, "2026-27")
+        for m in app.matches():
+            if m["videos"] == 1 and m["match_id"] != "2017464":
+                self.assertEqual(m["youtube"], 1, m["match_id"])
+
+    def test_video_config_accepts_paths_and_objects(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "recordings/work/123456/tagging"
+            p.mkdir(parents=True)
+            (p / "videos.json").write_text(json.dumps({"part1": "a.mp4", "part2": {"youtube": "GFtkDHZ07lw"}}))
+            self.assertEqual(ts.video_config(d, "123456"),
+                             {"part1": {"file": "a.mp4"}, "part2": {"youtube": "GFtkDHZ07lw"}})
+
+
+class AuthTest(unittest.TestCase):
+    def basic(self, user, pw):
+        return "Basic " + base64.b64encode(f"{user}:{pw}".encode()).decode()
+
+    def test_off_without_password(self):
+        self.assertEqual(ts.Auth().check(None, "1.2.3.4"), "ok")
+
+    def test_check_and_lockout(self):
+        a = ts.Auth("hs11", "correct horse battery")
+        good, bad = self.basic("hs11", "correct horse battery"), self.basic("hs11", "nope")
+        self.assertEqual(a.check(None, "c"), "missing")
+        self.assertEqual(a.check(good, "c"), "ok")
+        self.assertEqual(a.check("Basic !!!", "c"), "denied")
+        self.assertEqual(a.check("Bearer x", "c"), "denied")
+        for i in range(a.MAX_FAILS - 2):
+            self.assertEqual(a.check(bad, "c", now=100 + i), "denied")
+        self.assertEqual(a.check(good, "c", now=120), "locked")
+        self.assertEqual(a.check(good, "other", now=120), "ok")  # per client
+        self.assertEqual(a.check(good, "c", now=120 + a.LOCKOUT + 1), "ok")
+
+    def test_old_failures_expire(self):
+        a = ts.Auth("hs11", "correct horse battery")
+        bad = self.basic("hs11", "nope")
+        for i in range(a.MAX_FAILS - 1):
+            a.check(bad, "c", now=0)
+        self.assertEqual(a.check(bad, "c", now=a.WINDOW + 1), "denied")
+        self.assertEqual(a.check(self.basic("hs11", "correct horse battery"), "c", now=a.WINDOW + 2), "ok")
+
+
+class OriginTest(unittest.TestCase):
+    def test_rules(self):
+        j = "application/json"
+        self.assertTrue(ts.same_origin(headers(Content_Type=j)))
+        self.assertTrue(ts.same_origin(headers(Content_Type=j + "; charset=utf-8", Host="t.example",
+                                               Origin="https://t.example", Sec_Fetch_Site="same-origin")))
+        self.assertFalse(ts.same_origin(headers(Content_Type="text/plain")))
+        self.assertFalse(ts.same_origin(headers(Content_Type=j, Sec_Fetch_Site="cross-site")))
+        self.assertFalse(ts.same_origin(headers(Content_Type=j, Sec_Fetch_Site="same-site")))
+        self.assertFalse(ts.same_origin(headers(Content_Type=j, Host="tagger:8765", Origin="https://evil.example")))
+        self.assertTrue(ts.same_origin(headers(Content_Type=j, Host="tagger:8765", Origin="https://t.example"),
+                                       ("https://t.example",)))
+
+
+class ServerTest(unittest.TestCase):
+    PW = "correct horse battery"
+
+    def setUp(self):
+        app = ts.Tagger(REPO, "2026-27", ts.Auth("hs11", self.PW))
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), ts.make_handler(app))
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self.addCleanup(self.httpd.server_close)
+        self.addCleanup(self.httpd.shutdown)
+        self.auth = "Basic " + base64.b64encode(f"hs11:{self.PW}".encode()).decode()
+
+    def req(self, method, path, body=None, **hdrs):
+        c = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=10)
+        h = {k.replace("_", "-"): v for k, v in hdrs.items()}
+        with redirect_stderr(io.StringIO()):
+            c.request(method, path, body=body, headers=h)
+            r = c.getresponse()
+            r.read()
+        c.close()
+        return r
+
+    def test_login_required_everywhere(self):
+        for path in ("/", "/static/tagger.js", "/api/config", "/api/matches", "/video/2017474/part1"):
+            r = self.req("GET", path)
+            self.assertEqual(r.status, 401, path)
+            self.assertIn("Basic", r.getheader("WWW-Authenticate"))
+        self.assertEqual(self.req("POST", "/api/match/2017474/event", "{}", Content_Type="application/json").status, 401)
+
+    def test_page_with_login_and_headers(self):
+        r = self.req("GET", "/", Authorization=self.auth)
+        self.assertEqual(r.status, 200)
+        self.assertEqual(r.getheader("X-Frame-Options"), "DENY")
+        self.assertIn("frame-ancestors 'none'", r.getheader("Content-Security-Policy"))
+
+    def test_post_guard_runs_before_any_write(self):
+        bad = self.req("POST", "/api/match/123456/nothing", "{}", Authorization=self.auth, Content_Type="text/plain")
+        self.assertEqual(bad.status, 403)
+        evil = self.req("POST", "/api/match/123456/nothing", "{}", Authorization=self.auth,
+                        Content_Type="application/json", Origin="https://evil.example")
+        self.assertEqual(evil.status, 403)
+        ok = self.req("POST", "/api/match/123456/nothing", "{}", Authorization=self.auth,
+                      Content_Type="application/json", Origin=f"http://127.0.0.1:{self.httpd.server_address[1]}")
+        self.assertEqual(ok.status, 404)  # passed the guard; unknown action, nothing written
+
+    def test_repeated_failures_lock_out(self):
+        wrong = "Basic " + base64.b64encode(b"hs11:wrong").decode()
+        for _ in range(ts.Auth.MAX_FAILS):
+            self.req("GET", "/api/config", Authorization=wrong)
+        r = self.req("GET", "/api/config", Authorization=self.auth)
+        self.assertEqual(r.status, 429)
+
+
+class StartupTest(unittest.TestCase):
+    def run_main(self, argv, env):
+        with redirect_stderr(io.StringIO()) as err:
+            code = ts.main(argv, env)
+        return code, err.getvalue()
+
+    def test_refuses_public_bind_without_login(self):
+        code, err = self.run_main(["--host", "0.0.0.0", "--port", "0"], {})
+        self.assertEqual(code, 2)
+        self.assertIn("without a login", err)
+
+    def test_refuses_half_or_weak_login(self):
+        self.assertEqual(self.run_main(["--port", "0"], {"TAGGER_USER": "hs11"})[0], 2)
+        self.assertEqual(self.run_main(["--port", "0"], {"TAGGER_USER": "hs11", "TAGGER_PASSWORD": "short"})[0], 2)
+
+    def test_loopback_detection(self):
+        self.assertTrue(ts.is_loopback("127.0.0.1") and ts.is_loopback("::1") and ts.is_loopback("localhost"))
+        self.assertFalse(ts.is_loopback("0.0.0.0") or ts.is_loopback("tagger"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,12 +1,15 @@
-/* HS11 local video tagger. Talks only to scripts/tagger_server.py on 127.0.0.1. */
+/* HS11 video tagger. Talks only to scripts/tagger_server.py; video comes from YouTube or that server. */
 "use strict";
 
 const T = {
   en: {
     tagger: "tagger", compile: "Compile & validate", pickTitle: "Pick a match to tag",
-    pickHint: "Only published matches are listed. Video is read from recordings/video/ on this computer and never leaves it.",
+    pickHint: "Only published matches are listed. Video plays from the match's unlisted YouTube upload, or from the file in recordings/video/ on the server.",
     date: "Date", opponent: "Opponent", sets: "Sets", rallies: "Rallies logged", tagged: "Tagged", video: "Video",
-    noVideo: "Video file not found in recordings/video/ (matched by duration). Add it, or map it in recordings/work/<id>/tagging/videos.json.",
+    noVideo: "No video for this part: no YouTube link in the manifest and no file in recordings/video/ (matched by duration). Map one in recordings/work/<id>/tagging/videos.json.",
+    srcYoutube: "YouTube", srcFile: "File", ytLength: "The YouTube video is {d} s {dir} than the recording: marks may be off. Set an offset in videos.json or switch to the file.",
+    longer: "longer", shorter: "shorter", ytFailed: "YouTube player could not load", askInitials: "Your initials (saved with every tag you make):",
+    initialsTitle: "Tagging as (click to change)",
     replay: "Replay", autoStop: "stop at point", serveMark: "Serve", endMark: "End",
     howEnded: "How did the point end?", reception: "Reception on their serve", unsure: "Not sure (U)",
     clear: "Clear", saveNext: "Save & next ⏎", rotation: "Our rotation", lineup: "Starting six (L)",
@@ -40,9 +43,12 @@ const T = {
   },
   ru: {
     tagger: "разметка", compile: "Собрать и проверить", pickTitle: "Выберите матч для разметки",
-    pickHint: "Показаны только опубликованные матчи. Видео читается из recordings/video/ на этом компьютере и никуда не уходит.",
+    pickHint: "Показаны только опубликованные матчи. Видео идёт с закрытой (по ссылке) загрузки на YouTube или из файла в recordings/video/ на сервере.",
     date: "Дата", opponent: "Соперник", sets: "Партии", rallies: "Розыгрышей в логе", tagged: "Размечено", video: "Видео",
-    noVideo: "Видео не найдено в recordings/video/ (поиск по длительности). Добавьте файл или укажите путь в recordings/work/<id>/tagging/videos.json.",
+    noVideo: "Для этой части нет видео: в манифесте нет ссылки YouTube, а в recordings/video/ нет файла (поиск по длительности). Укажите его в recordings/work/<id>/tagging/videos.json.",
+    srcYoutube: "YouTube", srcFile: "Файл", ytLength: "Видео на YouTube на {d} с {dir} записи: отметки могут сдвинуться. Задайте offset в videos.json или переключитесь на файл.",
+    longer: "длиннее", shorter: "короче", ytFailed: "Не удалось загрузить плеер YouTube", askInitials: "Ваши инициалы (сохраняются с каждой разметкой):",
+    initialsTitle: "Размечает (нажмите, чтобы сменить)",
     replay: "Повтор", autoStop: "стоп на очке", serveMark: "Подача", endMark: "Конец",
     howEnded: "Чем закончилось очко?", reception: "Приём на их подаче", unsure: "Не уверен (U)",
     clear: "Очистить", saveNext: "Сохранить и далее ⏎", rotation: "Наша расстановка", lineup: "Стартовая шестёрка (L)",
@@ -105,7 +111,8 @@ const num = (v) => (v === "" || v == null ? null : Number(v));
 
 const S = {
   match: null, rows: [], idx: 0, state: null, draft: null, target: "player", typed: "",
-  stopAt: null, video: null, currentVideo: null,
+  stopAt: null, player: null, players: {}, config: { hosted: false },
+  by: localStorage.getItem("tagger.by") || null,
 };
 
 /* ---------------- i18n ---------------- */
@@ -133,6 +140,7 @@ function sendEvent(ev) {
   const st = $("#saveState");
   pending++;
   st.className = "save-state"; st.textContent = t("saving");
+  if (S.by) ev = { ...ev, by: S.by };
   const p = queue.then(() => api(`/api/match/${S.match.match_id}/event`, ev)).then(
     () => { if (--pending === 0 && !st.classList.contains("err")) st.textContent = t("saved"); return true; },
     (e) => { pending--; st.className = "save-state err"; st.textContent = `${t("saveFailed")}: ${e.message}`; return false; });
@@ -150,7 +158,9 @@ async function showPicker() {
     el("td", {}, m.sets.map((s) => s.join("–")).join("  ")),
     el("td", {}, `${m.logged_rallies} / ${m.expected_rallies}`),
     el("td", {}, `${m.tagged}${m.lineups ? ` · ${m.lineups} ✓6` : ""}`),
-    el("td", {}, m.videos_found === m.videos ? "✓" : `${m.videos_found}/${m.videos}`))));
+    el("td", {}, [m.youtube === m.videos ? "YouTube" : m.youtube ? `YouTube ${m.youtube}/${m.videos}` : null,
+      m.videos_found === m.videos ? t("srcFile") : m.videos_found ? `${t("srcFile")} ${m.videos_found}/${m.videos}` : null]
+      .filter(Boolean).join(" · ") || "–"))));
 }
 
 /* ---------------- rotation tracking ---------------- */
@@ -327,14 +337,84 @@ function go(i) {
 }
 
 /* ---------------- video ---------------- */
+// Both players speak recording time (the manifest timeline the rally log uses).
+// For YouTube, player time = recording time + offset.
+function filePlayer(v) {
+  return {
+    kind: "file", node: v,
+    load(src) { if (v.getAttribute("src") !== src) v.src = src; },
+    ready(cb) { if (v.readyState >= 1) cb(); else v.addEventListener("loadedmetadata", cb, { once: true }); },
+    time: () => v.currentTime || 0,
+    seek: (x) => { v.currentTime = Math.max(0, x); },
+    play: () => v.play().catch(() => {}),
+    pause: () => v.pause(),
+    paused: () => v.paused,
+    rate(r) { if (r != null) v.playbackRate = r; return v.playbackRate; },
+  };
+}
+let ytApi = null;
+function youtubeApi() {
+  ytApi ??= new Promise((resolve, reject) => {
+    window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+    const sc = document.createElement("script");
+    sc.src = "https://www.youtube.com/iframe_api";
+    sc.onerror = () => { ytApi = null; reject(new Error(t("ytFailed"))); };
+    document.head.append(sc);
+  });
+  return ytApi;
+}
+function youtubePlayer(wrap) {
+  let yt = null, id = null, offset = 0, ready = null, rate = 1;
+  const live = () => yt && typeof yt.getCurrentTime === "function";
+  return {
+    kind: "youtube", node: wrap,
+    load(videoId, off) {
+      offset = off || 0;
+      if (videoId === id) return;
+      id = videoId;
+      ready = youtubeApi().then((YT) => new Promise((resolve) => {
+        if (yt) { yt.cueVideoById(videoId); resolve(); return; }
+        yt = new YT.Player("yt", {
+          videoId, host: "https://www.youtube-nocookie.com",
+          playerVars: { controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0 },
+          events: { onReady: () => resolve() },
+        });
+      }));
+      ready.catch((e) => warn(e.message));
+    },
+    ready(cb) { ready?.then(cb, () => {}); },
+    time: () => (live() ? Math.max(0, yt.getCurrentTime() - offset) : 0),
+    seek: (x) => live() && yt.seekTo(Math.max(0, x + offset), true),
+    play: () => live() && yt.playVideo(),
+    pause: () => live() && yt.pauseVideo(),
+    paused: () => !live() || ![1, 3].includes(yt.getPlayerState()),
+    rate(r) { if (r != null && live()) { yt.setPlaybackRate(r); rate = r; } return live() ? yt.getPlaybackRate() : rate; },
+    duration: () => (live() ? yt.getDuration() - offset : NaN),
+  };
+}
+function sourcesFor(v) { return [v?.youtube && "youtube", v?.available && "file"].filter(Boolean); }
 function ensureVideo(r) {
   const v = S.match.videos.find((x) => x.video_id === r.video_id);
-  $("#noVideo").hidden = !!v?.available;
-  if (!v?.available) return false;
-  if (S.currentVideo !== r.video_id) {
-    S.video.src = `/video/${S.match.match_id}/${encodeURIComponent(r.video_id)}`;
-    S.currentVideo = r.video_id;
-  }
+  const srcs = sourcesFor(v);
+  $("#noVideo").hidden = srcs.length > 0;
+  const sel = $("#source");
+  sel.hidden = srcs.length < 2;
+  sel.replaceChildren(...srcs.map((k) => el("option", { value: k }, t(k === "youtube" ? "srcYoutube" : "srcFile"))));
+  if (!srcs.length) { S.player?.pause(); return false; }
+  const kind = srcs.includes(localStorage.getItem("tagger.source")) ? localStorage.getItem("tagger.source") : srcs[0];
+  sel.value = kind;
+  const next = S.players[kind];
+  if (S.player && S.player !== next) S.player.pause();
+  for (const p of Object.values(S.players)) p.node.hidden = p !== next;
+  const rate = S.player?.rate();
+  S.player = next;
+  if (kind === "youtube") next.load(v.youtube.id, v.youtube.offset);
+  else next.load(`/video/${S.match.match_id}/${encodeURIComponent(r.video_id)}`);
+  if (kind === "youtube") next.ready(() => {
+    const d = next.duration() - v.duration;
+    if (Math.abs(d) > 2) warn(t("ytLength", { d: Math.abs(d).toFixed(1), dir: t(d > 0 ? "longer" : "shorter") }));
+  });
+  if (rate && rate !== 1) next.ready(() => next.rate(rate));
   return true;
 }
 function playRally() {
@@ -343,15 +423,32 @@ function playRally() {
   const w = window_(S.idx);
   if (!w) return;
   S.stopAt = w.end;
-  const seek = () => { S.video.currentTime = w.start; S.video.play().catch(() => {}); };
-  if (S.video.readyState >= 1) seek(); else S.video.addEventListener("loadedmetadata", seek, { once: true });
+  const p = S.player;
+  p.ready(() => { p.seek(w.start); p.play(); });
 }
-function nudge(d) { S.video.currentTime = Math.max(0, S.video.currentTime + d); }
+function togglePlay() { if (S.player) S.player.paused() ? S.player.play() : S.player.pause(); }
+function now() { return S.player ? S.player.time() : 0; }
+function nudge(d) {
+  if (!S.player) return;
+  const x = Math.max(0, now() + d);
+  if (S.stopAt != null && x >= S.stopAt) S.stopAt = null; // moved past the rally end by hand
+  S.player.seek(x);
+}
 function setRate(m) {
+  if (!S.player) return;
   const rates = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
-  let i = rates.indexOf(S.video.playbackRate); if (i < 0) i = 3;
-  S.video.playbackRate = rates[Math.max(0, Math.min(rates.length - 1, i + m))];
-  $("#rate").textContent = `${S.video.playbackRate}×`;
+  let i = rates.indexOf(S.player.rate()); if (i < 0) i = 3;
+  const r = rates[Math.max(0, Math.min(rates.length - 1, i + m))];
+  S.player.rate(r);
+  $("#rate").textContent = `${r}×`;
+}
+function tick() {
+  if (!S.player) return;
+  const x = S.player.time();
+  $("#clock").textContent = fmt(x);
+  if ($("#autoStop").checked && S.stopAt != null && x >= S.stopAt && !S.player.paused()) {
+    S.player.pause(); S.stopAt = null;
+  }
 }
 
 /* ---------------- render ---------------- */
@@ -430,7 +527,7 @@ function renderRally() {
 function chooseOutcome(o) {
   const d = S.draft;
   d.outcome = o;
-  if (d.t_end == null && S.video.currentTime) markEnd(d, S.video.currentTime);
+  if (d.t_end == null && now()) markEnd(d, now());
   const r = cur();
   if (playerRole(o, actorOf(o, r.winner)) === "serve") S.target = "server";
   else S.target = "player";
@@ -518,7 +615,7 @@ function lineupDialog() {
   const r = cur();
   const old = S.state.lineups[String(r.set)];
   const first = S.rows.find((x) => x.set === r.set && x.rally === 1);
-  const now = round(S.video.currentTime || 0);
+  const at = round(now());
   const zoneCell = (z) => el("label", {}, `${t("zone")} ${z}`, shirtInput(`z${z}`, old?.zones[z - 1]));
   dialog(`${t("lineupTitle")} ${r.set}`, [
     el("div", { class: "zones" }, ...[4, 3, 2, 5, 6, 1].map(zoneCell)),
@@ -529,13 +626,13 @@ function lineupDialog() {
       el("select", { name: "first_server" }, ...["us", "them"].map((s) => el("option", {
         value: s, selected: (old?.first_server || (first?.serving !== "unknown" ? first?.serving : "us")) === s,
       }, t(s))))),
-    el("div", { class: "row muted small" }, `${t("atTime")}: ${fmt(old?.time ?? now)} (${r.video_id})`),
+    el("div", { class: "row muted small" }, `${t("atTime")}: ${fmt(old?.time ?? at)} (${r.video_id})`),
   ], async (f) => {
     const zones = [1, 2, 3, 4, 5, 6].map((z) => num(f.get(`z${z}`)));
     const ev = {
       type: "lineup", set: r.set, zones, setter: num(f.get("setter")),
       libero: num(f.get("libero")), libero_for: num(f.get("libero_for")),
-      first_server: f.get("first_server"), video_id: r.video_id, time: old?.time ?? now,
+      first_server: f.get("first_server"), video_id: r.video_id, time: old?.time ?? at,
     };
     if (ev.libero == null) ev.libero_for = null;
     if (await sendEvent(ev)) { S.state.lineups[String(r.set)] = ev; loadDraft(); }
@@ -608,14 +705,14 @@ function onKey(e) {
   const opt = outcomeOptions(r).find((x) => x.key === k);
   if (opt) { e.preventDefault(); return chooseOutcome(opt.o); }
   switch (k) {
-    case " ": e.preventDefault(); S.video.paused ? S.video.play() : S.video.pause(); break;
+    case " ": e.preventDefault(); togglePlay(); break;
     case "r": case "R": playRally(); break;
     case "ArrowLeft": e.preventDefault(); nudge(e.shiftKey ? -0.5 : -2); break;
     case "ArrowRight": e.preventDefault(); nudge(e.shiftKey ? 0.5 : 2); break;
     case "ArrowUp": e.preventDefault(); go(S.idx - 1); break;
     case "ArrowDown": e.preventDefault(); go(S.idx + 1); break;
-    case "s": case "S": markServe(d, S.video.currentTime); renderRally(); break;
-    case "e": case "E": markEnd(d, S.video.currentTime); renderRally(); break;
+    case "s": case "S": markServe(d, now()); renderRally(); break;
+    case "e": case "E": markEnd(d, now()); renderRally(); break;
     case "u": case "U": d.unsure = !d.unsure; renderRally(); break;
     case "q": case "Q": {
       if (r.serving !== "them") break;
@@ -641,17 +738,35 @@ function onKey(e) {
   }
 }
 
+/* ---------------- who is tagging ---------------- */
+function askInitials() {
+  const v = (prompt(t("askInitials"), S.by || "") || "").trim();
+  if (/^[\p{L}\p{N}._-]{1,16}$/u.test(v)) { S.by = v; localStorage.setItem("tagger.by", v); }
+}
+function renderInitials() {
+  const b = $("#byBtn");
+  b.hidden = !S.config.hosted && !S.by;
+  b.textContent = `✎ ${S.by || "?"}`;
+  b.title = t("initialsTitle");
+}
+
 /* ---------------- boot ---------------- */
 async function boot() {
   $("#langBtn").onclick = () => { lang = lang === "en" ? "ru" : "en"; localStorage.setItem("tagger.lang", lang); applyLang(); };
   $("#helpBtn").onclick = () => $("#help").showModal();
   applyLang();
+  S.config = await api("/api/config");
   const id = new URLSearchParams(location.search).get("m");
   if (!id) return showPicker();
   S.match = await api(`/api/match/${id}`);
+  if (S.config.hosted && !S.by) askInitials();
+  renderInitials();
   S.state = S.match.state;
   S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally) }));
-  S.video = $("#video");
+  S.players = { file: filePlayer($("#video")), youtube: youtubePlayer($("#ytWrap")) };
+  $("#source").onchange = (e) => { localStorage.setItem("tagger.source", e.target.value); e.target.blur(); playRally(); };
+  $("#ytShield").onclick = togglePlay;
+  $("#byBtn").onclick = () => { askInitials(); renderInitials(); };
   $("#app").hidden = false;
   $("#compileBtn").hidden = false;
   $("#compileBtn").onclick = compileNow;
@@ -661,21 +776,16 @@ async function boot() {
   window.addEventListener("beforeunload", (e) => { if (pending > 0) { e.preventDefault(); e.returnValue = ""; } });
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => (b.blur(), {
     replay: playRally, back: () => nudge(-2), fwd: () => nudge(2),
-    play: () => (S.video.paused ? S.video.play() : S.video.pause()),
+    play: togglePlay,
     slower: () => setRate(-1), faster: () => setRate(1),
     prev: () => go(S.idx - 1), next: () => go(S.idx + 1),
-    markServe: () => { markServe(S.draft, S.video.currentTime); renderRally(); },
-    markEnd: () => { markEnd(S.draft, S.video.currentTime); renderRally(); },
+    markServe: () => { markServe(S.draft, now()); renderRally(); },
+    markEnd: () => { markEnd(S.draft, now()); renderRally(); },
     save: () => saveRally(true), clear: clearRally,
     lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog,
   })[b.dataset.act]?.()));
   $("#unsure").onchange = (e) => { S.draft.unsure = e.target.checked; };
-  S.video.addEventListener("timeupdate", () => {
-    $("#clock").textContent = fmt(S.video.currentTime);
-    if ($("#autoStop").checked && S.stopAt != null && S.video.currentTime >= S.stopAt) {
-      S.video.pause(); S.stopAt = null;
-    }
-  });
+  setInterval(tick, 100);
   const firstOpen = S.rows.findIndex((r) => !S.state.rallies[key(r)]);
   S.idx = firstOpen >= 0 ? firstOpen : 0;
   loadDraft();

@@ -12,6 +12,7 @@
   <div id="matchTitle" class="match-title"></div>
   <div class="top-actions">
     <span id="saveState" class="save-state"></span>
+    <button id="byBtn" class="btn ghost" hidden></button>
     <button id="compileBtn" class="btn" hidden data-i18n="compile">Compile &amp; validate</button>
     <button id="helpBtn" class="btn ghost" title="?">?</button>
     <button id="langBtn" class="btn ghost">RU</button>
@@ -20,7 +21,7 @@
 
 <main id="picker" class="picker" hidden>
   <h1 data-i18n="pickTitle">Pick a match to tag</h1>
-  <p class="muted" data-i18n="pickHint">Only published matches are listed. Video is read from recordings/video/ on this computer and never leaves it.</p>
+  <p class="muted" data-i18n="pickHint">Only published matches are listed.</p>
   <table class="matches"><thead><tr>
     <th data-i18n="date">Date</th><th data-i18n="opponent">Opponent</th><th data-i18n="sets">Sets</th>
     <th data-i18n="rallies">Rallies logged</th><th data-i18n="tagged">Tagged</th><th data-i18n="video">Video</th>
@@ -30,8 +31,9 @@
 <main id="app" class="app" hidden>
   <section class="left">
     <div class="video-wrap">
-      <video id="video" preload="auto" playsinline></video>
-      <div id="noVideo" class="no-video" hidden data-i18n="noVideo">Video file not found in recordings/video/ (matched by duration). Add it, or map it in recordings/work/&lt;id&gt;/tagging/videos.json.</div>
+      <video id="video" preload="auto" playsinline hidden></video>
+      <div id="ytWrap" class="yt-wrap" hidden><div id="yt"></div><div id="ytShield" class="yt-shield"></div></div>
+      <div id="noVideo" class="no-video" hidden data-i18n="noVideo">No video for this part.</div>
     </div>
     <div class="transport">
       <button class="btn" data-act="replay" title="R">⟲ <span data-i18n="replay">Replay</span></button>
@@ -43,6 +45,7 @@
       <label class="chk"><input type="checkbox" id="autoStop" checked> <span data-i18n="autoStop">stop at point</span></label>
       <span class="sep"></span>
       <span id="clock" class="clock">0:00</span>
+      <select id="source" class="btn" hidden></select>
     </div>
 
     <div class="panel rally-panel">

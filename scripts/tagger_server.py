@@ -1,28 +1,41 @@
 #!/usr/bin/env python3
-"""Local-only video tagging server (see docs/video-tagger.md).
+"""Video tagging server (see docs/video-tagger.md).
 
-Serves the tagging page, streams the private match video from
-recordings/video/ with HTTP Range support, and appends tag events to
-recordings/work/<id>/tagging/tags.jsonl. It listens on 127.0.0.1 only;
-nothing it reads or writes leaves the machine.
+Serves the tagging page, plays each match from its unlisted YouTube upload
+(or streams the private file from recordings/video/ with HTTP Range support),
+and appends tag events to recordings/work/<id>/tagging/tags.jsonl.
+
+By default it listens on 127.0.0.1 without a login. To host it (Docker behind
+a Cloudflare tunnel), set TAGGER_USER and TAGGER_PASSWORD: every request then
+needs that one shared login, and the server refuses to listen on any other
+address without it.
 
 Usage:
-  python3 scripts/tagger_server.py [--port 8765] [--season 2026-27]
+  python3 scripts/tagger_server.py [--host 127.0.0.1] [--port 8765] [--season 2026-27]
   open http://127.0.0.1:8765/
+
+Environment: TAGGER_HOST, TAGGER_PORT, TAGGER_USER, TAGGER_PASSWORD,
+TAGGER_VIDEO_DIR, TAGGER_ORIGIN (public https origin, for the POST origin
+check), TAGGER_TRUST_CF=1 (take the client address from CF-Connecting-IP).
 """
 import argparse
+import base64
 import csv
 import datetime as dt
+import hmac
+import ipaddress
 import json
 import mimetypes
+import os
 import re
 import subprocess
 import sys
 import threading
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -31,9 +44,10 @@ import tag_compile  # noqa: E402
 
 REPO = HERE.parent
 STATIC = HERE / "tagger_static"
-VIDEO_DIR = REPO / "recordings/video"
+VIDEO_DIR = Path(os.environ.get("TAGGER_VIDEO_DIR") or REPO / "recordings/video")
 MATCH_ID = re.compile(r"^\d{5,9}$")
 VIDEO_EXT = {".mp4", ".m4v", ".mov", ".webm"}
+YT_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 MAX_BODY = 64 * 1024
 CHUNK = 1 << 20
 _lock = threading.Lock()
@@ -43,39 +57,151 @@ _durations = {}
 def probe_duration(path):
     key = (str(path), path.stat().st_mtime)
     if key not in _durations:
-        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                              "-of", "default=nw=1:nk=1", str(path)],
-                             capture_output=True, text=True, check=False)
         try:
+            out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                  "-of", "default=nw=1:nk=1", str(path)],
+                                 capture_output=True, text=True, check=False)
             _durations[key] = float(out.stdout.strip())
-        except ValueError:
+        except (OSError, ValueError):  # no ffprobe, or not a readable video
             _durations[key] = None
     return _durations[key]
 
 
-def find_videos(manifest, match_id):
-    """Map video_id -> local file by recorded duration (+-1 s).
+def video_config(repo, match_id):
+    """Optional recordings/work/<id>/tagging/videos.json, keyed by video_id.
 
-    A local override recordings/work/<id>/tagging/videos.json
-    ({"part1": "/abs/path.mp4"}) wins when present.
+    A value is a file path ("part1": "match.mp4", relative to the video
+    folder or absolute) or an object {"file": ..., "youtube": <url or id>,
+    "offset": <seconds>}, where YouTube time = recording time + offset.
     """
-    override = REPO / "recordings/work" / match_id / "tagging/videos.json"
-    if override.is_file():
-        data = json.loads(override.read_text(encoding="utf-8"))
-        return {k: Path(v) for k, v in data.items() if Path(v).is_file()}
-    files = [p for p in VIDEO_DIR.glob("*") if p.suffix.lower() in VIDEO_EXT] if VIDEO_DIR.is_dir() else []
-    found = {}
+    path = Path(repo) / "recordings/work" / match_id / "tagging/videos.json"
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {k: ({"file": v} if isinstance(v, str) else v) for k, v in data.items() if isinstance(v, (str, dict))}
+
+
+def youtube_id(value):
+    """The 11-character video id of a YouTube URL (watch, youtu.be, embed, live) or bare id."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    value = value.strip()
+    if YT_ID.match(value):
+        return value
+    u = urlparse(value)
+    host = (u.hostname or "").lower()
+    segs = [x for x in u.path.split("/") if x]
+    cand = None
+    if host == "youtu.be" and segs:
+        cand = segs[0]
+    elif host == "youtube.com" or host.endswith(".youtube.com") or host.endswith("youtube-nocookie.com"):
+        cand = (parse_qs(u.query).get("v") or [None])[0]
+        if cand is None and len(segs) >= 2 and segs[0] in ("embed", "live", "shorts", "v"):
+            cand = segs[1]
+    return cand if cand and YT_ID.match(cand) else None
+
+
+def find_youtube(manifest, config):
+    """Map video_id -> {"id", "offset"}. The manifest's youtube_url is used as-is
+    only for a single-part recording; a multi-part one needs videos.json offsets."""
+    out = {}
     for v in manifest["videos"]:
-        want = float(v["duration_seconds"])
-        hits = [p for p in files if (d := probe_duration(p)) is not None and abs(d - want) <= 1.0]
-        if len(hits) == 1:
-            found[v["video_id"]] = hits[0]
+        entry = config.get(v["video_id"], {})
+        if "youtube" in entry:
+            vid = youtube_id(entry["youtube"])
+            off = entry.get("offset", 0)
+            if vid and type(off) in (int, float):
+                out[v["video_id"]] = {"id": vid, "offset": float(off)}
+    if not out and len(manifest["videos"]) == 1 and youtube_id(manifest.get("youtube_url")):
+        out[manifest["videos"][0]["video_id"]] = {"id": youtube_id(manifest["youtube_url"]), "offset": 0.0}
+    return out
+
+
+def find_videos(manifest, match_id, config=None, repo=REPO):
+    """Map video_id -> local file: the videos.json path when given, otherwise
+    the one file in the video folder whose duration matches (+-1 s)."""
+    config = video_config(repo, match_id) if config is None else config
+    found, want = {}, []
+    for v in manifest["videos"]:
+        file = config.get(v["video_id"], {}).get("file")
+        if file:
+            p = Path(file) if Path(file).is_absolute() else VIDEO_DIR / file
+            if p.is_file():
+                found[v["video_id"]] = p
+        else:
+            want.append(v)
+    if want and VIDEO_DIR.is_dir():
+        files = [p for p in VIDEO_DIR.glob("*") if p.suffix.lower() in VIDEO_EXT]
+        for v in want:
+            dur = float(v["duration_seconds"])
+            hits = [p for p in files if (d := probe_duration(p)) is not None and abs(d - dur) <= 1.0]
+            if len(hits) == 1:
+                found[v["video_id"]] = hits[0]
     return found
 
 
+class Auth:
+    """One shared HTTP Basic login, with a lockout per client after repeated failures."""
+    MAX_FAILS, WINDOW, LOCKOUT = 10, 600, 900
+
+    def __init__(self, user=None, password=None):
+        self.expected = f"{user}:{password}".encode("utf-8") if user and password else None
+        self._fails, self._locked = {}, {}
+        self._lock = threading.Lock()
+
+    @property
+    def enabled(self):
+        return self.expected is not None
+
+    def check(self, header, client, now=None):
+        """Return "ok", "missing", "denied" or "locked"."""
+        if not self.enabled:
+            return "ok"
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            if self._locked.get(client, 0) > now:
+                return "locked"
+            if not header:
+                return "missing"
+            scheme, _, token = header.partition(" ")
+            try:
+                given = base64.b64decode(token.strip(), validate=True)
+            except ValueError:
+                given = b""
+            if scheme.lower() == "basic" and hmac.compare_digest(given, self.expected):
+                self._fails.pop(client, None)
+                return "ok"
+            fails = [t for t in self._fails.get(client, []) if now - t < self.WINDOW] + [now]
+            self._fails[client] = fails
+            if len(fails) >= self.MAX_FAILS:
+                self._locked[client] = now + self.LOCKOUT
+                self._fails.pop(client, None)
+            if len(self._fails) > 10000:  # keep memory bounded under a spray of clients
+                self._fails = {k: v for k, v in self._fails.items() if now - v[-1] < self.WINDOW}
+                self._locked = {k: v for k, v in self._locked.items() if v > now}
+            return "denied"
+
+
+def same_origin(headers, allowed=()):
+    """CSRF guard for POSTs: JSON body only, and no cross-site browser request."""
+    if headers.get_content_type() != "application/json":
+        return False
+    if headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
+        return False
+    origin = headers.get("Origin")
+    if origin is None:
+        return True
+    u = urlparse(origin)
+    hosts = {h for h in (headers.get("Host"), headers.get("X-Forwarded-Host")) if h}
+    return u.netloc in hosts or origin.rstrip("/") in allowed
+
+
 class Tagger:
-    def __init__(self, repo, season):
+    def __init__(self, repo, season, auth=None, origins=(), trust_cf=False):
         self.repo, self.season = Path(repo), season
+        self.auth = auth or Auth()
+        self.origins = tuple(o.rstrip("/") for o in origins if o)
+        self.trust_cf = trust_cf
         self._compile_locks = {}
 
     def paths(self, match_id):
@@ -91,11 +217,13 @@ class Tagger:
             with (d / "rallies.csv").open(newline="", encoding="utf-8") as fh:
                 n_rows = sum(1 for _ in csv.DictReader(fh))
             state = tag_compile.load_state(self.paths(d.name)["tagging"] / "tags.jsonl")
+            config = video_config(self.repo, d.name)
             out.append({"match_id": d.name, "date": m["match_date"], "opponent": m["opponent"],
                         "sets": m["official_set_scores"], "logged_rallies": n_rows,
                         "expected_rallies": sum(sum(s) for s in m["official_set_scores"]),
                         "tagged": len(state["rallies"]), "lineups": len(state["lineups"]),
-                        "videos_found": len(find_videos(m, d.name)), "videos": len(m["videos"])})
+                        "videos_found": len(find_videos(m, d.name, config, self.repo)),
+                        "youtube": len(find_youtube(m, config)), "videos": len(m["videos"])})
         return sorted(out, key=lambda m: m["date"])
 
     def match(self, match_id):
@@ -108,7 +236,9 @@ class Tagger:
         if pa.is_file():
             for r in json.loads(pa.read_text(encoding="utf-8"))["rallies"]:
                 existing[f"{r['set']}:{r['rally']}"] = len(r["actions"])
-        found = find_videos(manifest, match_id)
+        config = video_config(self.repo, match_id)
+        found = find_videos(manifest, match_id, config, self.repo)
+        youtube = find_youtube(manifest, config)
         keep = ("set", "rally", "video_id", "t_serve", "t_end", "score_us_before", "score_them_before",
                 "score_us_after", "score_them_after", "serving", "winner", "outcome", "actor",
                 "visibility", "t_score_change", "timing_confidence")
@@ -117,7 +247,8 @@ class Tagger:
             "opponent": manifest["opponent"], "sets": manifest["official_set_scores"],
             "roster": tag_compile.load_roster(self.repo, self.season, match_id),
             "videos": [{"video_id": v["video_id"], "duration": v["duration_seconds"],
-                        "available": v["video_id"] in found} for v in manifest["videos"]],
+                        "available": v["video_id"] in found, "youtube": youtube.get(v["video_id"])}
+                       for v in manifest["videos"]],
             "rows": [{k: r[k] for k in keep} for r in rows],
             "existing_actions": existing,
             "state": tag_compile.load_state(p["tagging"] / "tags.jsonl"),
@@ -153,9 +284,47 @@ class Tagger:
                 "validation": validation, "error": r.stderr.strip()[-2000:] or None}
 
 
+CSP = ("default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; "
+       "frame-src https://www.youtube-nocookie.com https://www.youtube.com; img-src 'self' data: https://i.ytimg.com; "
+       "style-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+       "frame-ancestors 'none'; form-action 'self'")
+
+
 def make_handler(app):
     class Handler(BaseHTTPRequestHandler):
         server_version = "HS11Tagger/1"
+        sys_version = ""
+
+        def end_headers(self):
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            # YouTube embeds need the page origin as referrer; nothing more is sent.
+            self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+            self.send_header("Content-Security-Policy", CSP)
+            super().end_headers()
+
+        def client(self):
+            if app.trust_cf and self.headers.get("CF-Connecting-IP"):
+                return self.headers["CF-Connecting-IP"].strip()
+            return self.client_address[0]
+
+        def authorized(self):
+            verdict = app.auth.check(self.headers.get("Authorization"), self.client())
+            if verdict == "ok":
+                return True
+            if verdict == "locked":
+                sys.stderr.write(f"login locked for {self.client()}\n")
+                self.send_response(HTTPStatus.TOO_MANY_REQUESTS)
+                self.send_header("Retry-After", str(Auth.LOCKOUT))
+            else:
+                if verdict == "denied":
+                    sys.stderr.write(f"login failed from {self.client()}\n")
+                self.send_response(HTTPStatus.UNAUTHORIZED)
+                self.send_header("WWW-Authenticate", 'Basic realm="HS11 tagger", charset="UTF-8"')
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return False
 
         def log_message(self, fmt, *args):  # quiet: one line per error only
             if args and str(args[1]).startswith(("4", "5")):
@@ -178,12 +347,16 @@ def make_handler(app):
             return [unquote(x) for x in urlparse(self.path).path.split("/") if x]
 
         def do_GET(self):
+            if not self.authorized():
+                return
             p = self.parts()
             try:
                 if not p:
                     return self.static("index.html")
                 if p[0] == "static" and len(p) == 2:
                     return self.static(p[1])
+                if p == ["api", "config"]:
+                    return self.send_json({"hosted": app.auth.enabled})
                 if p == ["api", "matches"]:
                     return self.send_json(app.matches())
                 if len(p) == 3 and p[:2] == ["api", "match"] and MATCH_ID.match(p[2]):
@@ -197,6 +370,10 @@ def make_handler(app):
             self.fail(HTTPStatus.NOT_FOUND, "not found")
 
         def do_POST(self):
+            if not self.authorized():
+                return
+            if not same_origin(self.headers, app.origins):
+                return self.fail(HTTPStatus.FORBIDDEN, "cross-site or non-JSON request refused")
             p = self.parts()
             if len(p) != 4 or p[:2] != ["api", "match"] or not MATCH_ID.match(p[2]):
                 return self.fail(HTTPStatus.NOT_FOUND, "not found")
@@ -230,7 +407,7 @@ def make_handler(app):
 
         def video(self, match_id, video_id):
             manifest = json.loads((app.paths(match_id)["published"] / "manifest.json").read_text(encoding="utf-8"))
-            path = find_videos(manifest, match_id).get(video_id)
+            path = find_videos(manifest, match_id, None, app.repo).get(video_id)
             if path is None:
                 return self.fail(HTTPStatus.NOT_FOUND, "video file not found locally")
             size = path.stat().st_size
@@ -271,18 +448,42 @@ def make_handler(app):
     return Handler
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--season", default="2026-27")
-    args = ap.parse_args(argv)
+def is_loopback(host):
+    if host == "localhost":
+        return True
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(Tagger(REPO, args.season)))
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def main(argv=None, env=os.environ):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--host", default=env.get("TAGGER_HOST", "127.0.0.1"))
+    ap.add_argument("--port", type=int, default=int(env.get("TAGGER_PORT", 8765)))
+    ap.add_argument("--season", default=env.get("TAGGER_SEASON", "2026-27"))
+    args = ap.parse_args(argv)
+    user, password = env.get("TAGGER_USER", ""), env.get("TAGGER_PASSWORD", "")
+    if bool(user) != bool(password):
+        print("Set both TAGGER_USER and TAGGER_PASSWORD, or neither.", file=sys.stderr)
+        return 2
+    if not is_loopback(args.host) and not password:
+        print(f"Refusing to listen on {args.host} without a login: set TAGGER_USER and TAGGER_PASSWORD.",
+              file=sys.stderr)
+        return 2
+    if password and len(password) < 12:
+        print("TAGGER_PASSWORD must be at least 12 characters.", file=sys.stderr)
+        return 2
+    app = Tagger(REPO, args.season, Auth(user, password),
+                 origins=env.get("TAGGER_ORIGIN", "").split(","), trust_cf=env.get("TAGGER_TRUST_CF") == "1")
+    try:
+        server = ThreadingHTTPServer((args.host, args.port), make_handler(app))
     except OSError as exc:
-        print(f"Cannot listen on 127.0.0.1:{args.port} ({exc.strerror}). Another tagger may already be "
-              f"running there: open http://127.0.0.1:{args.port}/ or pass --port.", file=sys.stderr)
+        print(f"Cannot listen on {args.host}:{args.port} ({exc.strerror}). Another tagger may already be "
+              f"running there: open http://{args.host}:{args.port}/ or pass --port.", file=sys.stderr)
         return 1
-    print(f"HS11 tagger on http://127.0.0.1:{args.port}/  (Ctrl+C to stop)")
+    print(f"HS11 tagger on http://{args.host}:{args.port}/  login {'on' if password else 'off'}  (Ctrl+C to stop)",
+          flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

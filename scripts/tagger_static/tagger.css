@@ -31,6 +31,10 @@ body { margin: 0; font: 1rem/1.4 system-ui, -apple-system, "Segoe UI", sans-seri
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
 .video-wrap { flex: none; position: relative; background: #000; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 9; max-height: 56vh; }
 video { width: 100%; height: 100%; display: block; }
+.yt-wrap { position: absolute; inset: 0; }
+.yt-wrap iframe { width: 100%; height: 100%; display: block; border: 0; }
+/* Clicks land here, not in the YouTube frame, so keyboard focus stays with the tagger. */
+.yt-shield { position: absolute; inset: 0; cursor: pointer; }
 .no-video { position: absolute; inset: 0; display: grid; place-items: center; color: #ddd; padding: 24px; text-align: center; }
 .transport { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .transport .sep { width: 10px; }

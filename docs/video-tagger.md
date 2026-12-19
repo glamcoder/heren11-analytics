@@ -1,6 +1,6 @@
-# Local video tagger
+# Video tagger
 
-A browser page on your own computer for adding what the score log cannot show: how each point ended, the shirt number involved, reception grades on the opponent's serve, and each set's starting six. It is a front end on the existing recording pipeline (ADR 0004). The tagger adds nothing new to publish: its output goes through `export_helper.py validate` and `install` like any other recording export.
+A browser page for adding what the score log cannot show: how each point ended, the shirt number involved, reception grades on the opponent's serve, and each set's starting six. It is a front end on the existing recording pipeline (ADR 0004). The tagger adds nothing new to publish: its output goes through `export_helper.py validate` and `install` like any other recording export.
 
 ## Run it
 
@@ -8,10 +8,22 @@ A browser page on your own computer for adding what the score log cannot show: h
 python3 scripts/tagger_server.py            # http://127.0.0.1:8765/
 ```
 
-- Needs Python 3.11+ and `ffprobe` (to match video files by duration).
+- Needs Python 3.11+. `ffprobe` is only needed to find local video files by duration.
 - Only matches already published under `recordings/matches/<season>/` are listed. Rally rows, scores, serving and timing come from there. The tagger never adds, removes or rescores rallies.
-- Video is read from `recordings/video/`. Each `video_id` in the manifest is matched to the one file whose duration agrees within 1 s. If that fails, map it by hand in `recordings/work/<id>/tagging/videos.json`, for example `{"part1": "/abs/path.mp4"}`.
-- The server listens on `127.0.0.1` only. Video, tags and candidate files stay in gitignored paths.
+- By default the server listens on `127.0.0.1` with no login. Tags and candidate files stay in gitignored paths. To share it with the team, see [Hosting](#hosting).
+
+### Video sources
+
+Each part of a match plays from YouTube when it has a link, otherwise from a local file. When both exist, a selector next to the clock switches between them (remembered per browser).
+
+- **YouTube.** A single-part match uses the manifest's `youtube_url` with no offset: the upload must be the same recording, starting at the same moment. The video streams from YouTube straight to the browser and never through the server. If the YouTube length differs from the recording by more than 2 s, the page warns that marks may be off.
+- **Local file.** Each `video_id` is matched to the one file in `recordings/video/` (or `TAGGER_VIDEO_DIR`) whose duration agrees within 1 s. The server streams it with HTTP Range requests.
+- **Overrides** go in `recordings/work/<id>/tagging/videos.json`, keyed by `video_id`. A value is a file path (relative to the video folder, or absolute), or an object with `file`, `youtube` (URL or id) and `offset`, where YouTube time = recording time + offset. A multi-part match needs this for YouTube, because one upload covers several parts:
+
+```json
+{"part1": {"youtube": "https://youtu.be/<id>", "offset": 0},
+ "part2": {"youtube": "https://youtu.be/<id>", "offset": 4430.0, "file": "match-part2.mp4"}}
+```
 
 ## Tagging a match
 
@@ -36,7 +48,9 @@ Press **?** for all keys. **EN/RU** switches the interface language.
 | `recordings/work/<id>/tagging/tags.jsonl` | Append-only event log, one JSON object per line, last write wins. This is the source of truth for tags. |
 | `recordings/work/<id>/tagging/candidate/` | Compiled work directory (`export/`, `player-evidence/`), rebuilt on every compile. |
 | `scripts/tag_compile.py` | Deterministic replay and merge (tested in `scripts/test_tag_compile.py`). |
-| `scripts/tagger_server.py`, `scripts/tagger_static/` | Local server and page. |
+| `scripts/tagger_server.py`, `scripts/tagger_static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
+| `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
+| `deploy/tagger/` | Hosting: `Dockerfile`, `compose.yaml` (tagger + cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |
 
 ## What a tag writes
 
@@ -55,6 +69,68 @@ Press **?** for all keys. **EN/RU** switches the interface language.
 
 Compiling refuses: shirts not on the DWF roster, a libero serving or blocking, an ace or serve error by the team that did not serve, and a starting six that contradicts the logged first server.
 
+## Hosting
+
+To let teammates tag from their own browsers, run the tagger in Docker behind a Cloudflare tunnel (`deploy/tagger/`). It is set up for a NAS such as Synology, but runs on any Docker host.
+
+```
+browser ──HTTPS──▶ Cloudflare ──tunnel──▶ cloudflared ──(internal network)──▶ tagger :8765
+   └──────────── video straight from YouTube ────────────┘
+```
+
+Everything runs from your own checkout. The NAS needs only SSH, `tar` and Docker (Container Manager); it does not need git or Python.
+
+**One-time setup**
+
+1. In Cloudflare Zero Trust, create a tunnel. Add a public hostname (for example `tagger.<your domain>`) with service `http://tagger:8765`, and copy the tunnel token.
+2. On the NAS, enable SSH, install Container Manager, and pick a folder such as `/volume1/docker/hs11-tagger`. Docker needs `sudo` unless your user is in the `docker` group.
+3. Here, copy `deploy/tagger/.env.example` to `.env` and `remote.env.example` to `remote.env`, then fill both in (both are gitignored):
+   - `.env`: `TAGGER_USER`, `TAGGER_PASSWORD` (12+ characters, generated), `TAGGER_ORIGIN` (`https://` plus the hostname), `TUNNEL_TOKEN`, and `PUID`/`PGID` (run `id` on the NAS). Set `VIDEO_DIR` to a NAS folder only if you want the local-file fallback.
+   - `remote.env`: `NAS_SSH` (a name from `~/.ssh/config` works best), `NAS_DIR`, and `NAS_DOCKER`.
+4. Run `deploy/tagger/deploy.sh check`. It checks the settings, SSH, the folder and the user id, and changes nothing.
+5. Optionally, run `deploy/tagger/deploy.sh smoke`. It builds the image here and tests the login and origin check on `127.0.0.1` (needs Docker locally).
+6. Run `deploy/tagger/deploy.sh deploy`. To bring the tags you already made here, run `deploy/tagger/sync_tags.py push` once.
+
+**What `deploy` does**
+
+1. Checks `.env`, then runs the tagger tests (`--skip-tests` skips them).
+2. Uploads the committed `HEAD` as a `git archive` to `NAS_DIR/app.new`, with its commit id in `REVISION`. Only tracked files go: uncommitted changes, video, `recordings/work/` and secrets never leave this way.
+3. Writes your `.env` to `NAS_DIR/.env` (mode 600), adding the NAS paths.
+4. Runs `nas.sh activate` on the NAS. It keeps the running release as `app.old`, moves `app.new` into place and runs `docker compose up -d --build`. Then it waits up to 60 s for the tagger to answer. If it doesn't, it moves the previous release back and restarts it.
+
+The image is built on the NAS from `deploy/tagger/Dockerfile`, which holds only Python and ffprobe. It is cached, so later deploys rebuild nothing unless the Dockerfile changed. The code is mounted from `app/`, so a deploy only swaps folders and restarts the containers.
+
+Folder layout on the NAS:
+
+| Path | What |
+|---|---|
+| `NAS_DIR/app/` | Deployed code (one commit), mounted read-only. `app.old/` holds the previous release. |
+| `NAS_DIR/work/` | Tags and candidates, the only writable mount. Kept across deploys. |
+| `NAS_DIR/videos/` | Default fallback video folder (or `VIDEO_DIR`). |
+| `NAS_DIR/.env` | Settings and secrets. |
+
+**Day to day**
+
+| Command | What |
+|---|---|
+| `deploy/tagger/deploy.sh deploy` | Ship the committed `HEAD`. |
+| `deploy/tagger/deploy.sh status` | Deployed revision, containers, and whether the tagger answers. |
+| `deploy/tagger/deploy.sh logs` | Last 100 log lines of both containers. |
+| `deploy/tagger/deploy.sh rollback` | Swap back to the previous release. |
+| `deploy/tagger/deploy.sh restart` / `down` | Restart or stop both containers. |
+| `deploy/tagger/sync_tags.py status` | Tag lines on each side, and how many each side is missing. |
+| `deploy/tagger/sync_tags.py pull` | Bring the team's tags home (append only; add `--dry-run` to preview). |
+
+How it is protected:
+
+- **One shared login (HTTP Basic).** Every page, API call and video request needs it, and Cloudflare's HTTPS protects it in transit. After 10 wrong attempts in 10 minutes, the client address (from `CF-Connecting-IP`) is locked out for 15 minutes. The server refuses to listen on anything but loopback without a login.
+- **Saves only from the tagger page.** A save or compile must be a JSON request from the same origin. Cross-site requests are refused, so another website cannot post through a teammate's logged-in browser.
+- **Small surface.** No host port is published, and the tagger container has no internet access. It runs as a non-root user with a read-only root filesystem and no capabilities. The checkout is mounted read-only; only `recordings/work/` (tags and candidates) is writable. Response headers forbid framing and limit scripts to the page itself and YouTube's player.
+- **Publishing stays manual.** The website can compile and validate, but never runs `install`. You do that from a checkout, as below.
+- **Who tagged what.** With one shared account, the page asks each browser for initials once and saves them with every event as `by`. They are visible in `tags.jsonl` and never copied into the candidate. Click **✎** in the header to change them.
+
+Two people tagging the same rally: the last save wins. Split the work by set to avoid it.
+
 ## Publishing
 
 ```sh
@@ -63,3 +139,7 @@ python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py instal
 ```
 
 `install` approves the candidate, copies it over the published files, rebinds hashes, regenerates analytics and runs the privacy check. Review the diff and open a PR as for any recording change.
+
+When the tagger is hosted, first run `deploy/tagger/sync_tags.py pull` to bring its tags into this checkout. Then run `python3 scripts/tag_compile.py --match-id <id>`, followed by the two commands above. The hosted container cannot install, because its code is read-only.
+
+Syncing never overwrites. A log is append-only, and events replay in order of their server time (`at`), so `pull` and `push` only append the lines the other side lacks. The result replays the same as one log written in order. Avoid tagging the same match here and on the NAS at the same time.

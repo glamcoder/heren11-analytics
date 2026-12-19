@@ -21,6 +21,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -66,6 +67,9 @@ def _opt(v, check):
 def validate_event(ev):
     """Shape check for one log event; raises TagError. Returns ev."""
     need(isinstance(ev, dict) and ev.get("type") in EVENT_TYPES, "unknown event type")
+    # Who tagged it (initials, private: never copied into the candidate).
+    need(ev.get("by") is None or (isinstance(ev["by"], str) and re.fullmatch(r"[\w.-]{1,16}", ev["by"])),
+         "by must be 1-16 letters or digits")
     t = ev["type"]
     if t == "remove":
         need(isinstance(ev.get("id"), str) and ev["id"], "remove needs id")
@@ -103,16 +107,23 @@ def validate_event(ev):
 
 
 def replay(lines):
-    """Replay log lines into the current tag state (last write wins)."""
+    """Replay log lines into the current tag state (last write wins).
+
+    Events apply in order of their server timestamp `at` (file order breaks
+    ties, and events without one come first), so logs merged from two
+    machines by appending replay the same as one log written in order.
+    """
     state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}}
+    events = []
     for n, line in enumerate(lines, 1):
         line = line.strip()
         if not line:
             continue
         try:
-            ev = validate_event(json.loads(line))
+            events.append(validate_event(json.loads(line)))
         except (ValueError, TagError) as exc:
             raise TagError(f"tags.jsonl line {n}: {exc}") from exc
+    for ev in sorted(events, key=lambda e: str(e.get("at") or "")):
         t = ev["type"]
         if t == "rally":
             key = f"{ev['set']}:{ev['rally']}"

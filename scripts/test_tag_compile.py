@@ -52,6 +52,11 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(list(state["rallies"]), ["1:5"])
         self.assertEqual(state["rallies"]["1:5"]["player"], 8)
 
+    def test_merged_logs_apply_by_server_time(self):
+        older = json.dumps(dict(tag("kill", player=7), at="2026-12-19T10:00:00+00:00"))
+        newer = json.dumps(dict(tag("kill", player=8), at="2026-12-19T11:00:00+00:00"))
+        self.assertEqual(tc.replay([newer, older])["rallies"]["1:5"]["player"], 8)
+
     def test_remove_drops_sub_and_timeout(self):
         state = tc.replay([
             json.dumps({"type": "sub", "id": "a", "set": 1, "before_rally": 3, "out": 1, "in": 7}),
@@ -64,6 +69,12 @@ class ReplayTest(unittest.TestCase):
     def test_bad_line_names_line_number(self):
         with self.assertRaisesRegex(tc.TagError, "line 2"):
             tc.replay([json.dumps(tag("kill")), json.dumps(tag("smash"))])
+
+    def test_tagger_initials(self):
+        tc.validate_event(tag("kill", by="ГМ"))
+        for bad in ("", "x" * 17, "a b", 5):
+            with self.assertRaises(tc.TagError):
+                tc.validate_event(tag("kill", by=bad))
 
     def test_event_validation(self):
         for bad in (lineup(zones=[1, 1, 2, 3, 4, 5]), lineup(setter=42), lineup(libero=3),
@@ -198,8 +209,10 @@ class PublishedMatchTest(unittest.TestCase):
             tsc = float(r["t_score_change"])
             state["rallies"][f"1:{r['rally']}"] = tag(outcome, rally=int(r["rally"]), player=numbers[0],
                                                      server=numbers[1] if r["serving"] == "us" else None,
-                                                     t_serve=round(tsc - 6, 2), t_end=round(tsc - 1, 2))
+                                                     t_serve=round(tsc - 6, 2), t_end=round(tsc - 1, 2),
+                                                     by="ZQinitials")
         files, report = self.compile(state)
+        self.assertFalse([rel for rel, text in files.items() if "ZQinitials" in text], "tagger initials leaked")
         self.assertEqual(report["tagged_rallies"], 2)
         self.assertEqual(report["player_actions"], 3)
         out = list(csv.DictReader(io.StringIO(files["export/rallies.csv"])))
