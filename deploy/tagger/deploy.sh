@@ -66,7 +66,7 @@ check_env() {
 
 check_remote() {
   local out uid puid video
-  out=$(ssh "$NAS_SSH" "id -u && command -v tar >/dev/null && echo tar && mkdir -p '$NAS_DIR' && test -w '$NAS_DIR' && echo writable" 2>&1) \
+  out=$(ssh "$NAS_SSH" "id -u && { PATH=/usr/local/bin:\$PATH command -v docker >/dev/null && echo docker || true; } && command -v tar >/dev/null && echo tar && mkdir -p '$NAS_DIR' && test -w '$NAS_DIR' && echo writable" 2>&1) \
     || { warn "SSH to $NAS_SSH failed: $out"; return 1; }
   ok "SSH to $NAS_SSH"
   uid=$(printf '%s\n' "$out" | head -1)
@@ -74,6 +74,8 @@ check_remote() {
   if [ "$uid" = "$puid" ]; then ok "NAS user id $uid matches PUID"
   else warn "NAS user id is $uid but PUID is $puid: the tagger may not be able to write tags, or you to sync them"; fi
   printf '%s\n' "$out" | grep -qx tar || { warn "tar not found on the NAS"; return 1; }
+  printf '%s\n' "$out" | grep -qx docker || { warn "docker not found on the NAS (install Container Manager)"; return 1; }
+  ok "docker installed"
   printf '%s\n' "$out" | grep -qx writable || { warn "$NAS_DIR is not writable for $NAS_SSH"; return 1; }
   ok "$NAS_DIR writable"
   video=$(get "$ENV_FILE" VIDEO_DIR)

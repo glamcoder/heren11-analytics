@@ -20,17 +20,31 @@ CMD=${2:?usage: nas.sh NAS_DIR activate|rollback|status|logs|restart|down}
 DOCKER=${DOCKER:-docker}
 PROJECT=hs11-tagger
 
+# A command sent over SSH gets a short PATH without /usr/local/bin, where DSM installs
+# Docker. Add it, and call docker by its full path so sudo finds it too.
+PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
+export PATH
+case $DOCKER in
+  *docker)
+    bin=$(command -v docker || true)
+    [ -n "$bin" ] || { printf 'error: docker not found on this host (is Container Manager installed?)\n' >&2; exit 1; }
+    DOCKER="${DOCKER%docker}$bin"
+    ;;
+esac
+
 say() { printf '%s\n' "$*"; }
 die() { say "error: $*" >&2; exit 1; }
 
 compose() {
   [ -f "$NAS_DIR/app/deploy/tagger/compose.yaml" ] || die "nothing deployed in $NAS_DIR/app"
   cd "$NAS_DIR/app/deploy/tagger"
-  if $DOCKER compose version >/dev/null 2>&1; then
+  if out=$($DOCKER compose version 2>&1); then
     $DOCKER compose -p "$PROJECT" --env-file "$NAS_DIR/.env" "$@"
-  else  # Docker Compose v1 (older DSM); DOCKER may be "sudo docker", so split it on purpose
+  elif v1=$(command -v docker-compose); then  # Compose v1 (older DSM); DOCKER may start with "sudo"
     # shellcheck disable=SC2086
-    ${DOCKER%docker}docker-compose -p "$PROJECT" --env-file "$NAS_DIR/.env" "$@"
+    ${DOCKER%"$bin"}$v1 -p "$PROJECT" --env-file "$NAS_DIR/.env" "$@"
+  else
+    die "'$DOCKER compose' failed: $out"
   fi
 }
 
