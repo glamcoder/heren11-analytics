@@ -133,6 +133,28 @@ async function api(path, body) {
   return data;
 }
 
+/* save-tracker:start */
+// Per-rally bookkeeping for optimistic saves. Saves complete in queue order, so
+// `confirmed` is the last tag the server accepted (null = untagged). done()
+// returns {restore} only when a failed save is still the newest edit of its rally.
+function makeSaveTracker() {
+  const confirmed = {}, latest = {};
+  let seq = 0;
+  return {
+    begin(k, current) {
+      if (!(k in confirmed)) confirmed[k] = current ?? null;
+      latest[k] = ++seq;
+      return seq;
+    },
+    done(k, id, ev, ok) {
+      if (ok) { confirmed[k] = ev; return null; }
+      return latest[k] === id ? { restore: confirmed[k] } : null;
+    },
+  };
+}
+/* save-tracker:end */
+const saves = makeSaveTracker();
+
 // Events are sent in order through one queue so fast typing never races a save.
 let queue = Promise.resolve();
 let pending = 0;
@@ -311,19 +333,25 @@ async function saveRally(advance = true) {
   const recEnds = (d.outcome === "reception_error" && actorOf(d.outcome, r.winner) === "us")
     || (d.outcome === "ace" && actorOf(d.outcome, r.winner) === "them");
   if (ev.reception?.grade === "error" && !recEnds) { warn(t("recConflict")); return; }
-  // Optimistic: move on now; restore the previous tag if the save fails.
-  const k = key(r), before = S.state.rallies[k];
+  // Optimistic: move on now. A failed save rolls back only if it is still the
+  // newest edit of this rally, and then to the last tag the server confirmed.
+  const k = key(r), id = saves.begin(k, S.state.rallies[k]);
   S.state.rallies[k] = ev;
   if (advance) go(S.idx + 1); else renderAll();
-  if (!(await sendEvent(ev))) {
-    if (before) S.state.rallies[k] = before; else delete S.state.rallies[k];
+  const undo = saves.done(k, id, ev, await sendEvent(ev));
+  if (undo) {
+    if (undo.restore) S.state.rallies[k] = undo.restore; else delete S.state.rallies[k];
     renderList();
   }
 }
 async function clearRally() {
   const r = cur();
-  if (S.state.rallies[key(r)] && await sendEvent({ type: "rally", set: r.set, rally: r.rally, outcome: null })) {
-    delete S.state.rallies[key(r)];
+  const k = key(r);
+  if (S.state.rallies[k]) {
+    const id = saves.begin(k, S.state.rallies[k]);
+    const ok = await sendEvent({ type: "rally", set: r.set, rally: r.rally, outcome: null });
+    saves.done(k, id, null, ok);
+    if (ok) delete S.state.rallies[k];
   }
   loadDraft(); renderAll();
 }

@@ -2,6 +2,8 @@ import base64
 import http.client
 import io
 import json
+import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -148,6 +150,40 @@ class ServerTest(unittest.TestCase):
             self.req("GET", "/api/config", Authorization=wrong)
         r = self.req("GET", "/api/config", Authorization=self.auth)
         self.assertEqual(r.status, 429)
+
+
+@unittest.skipUnless(shutil.which("node"), "node not installed")
+class SaveTrackerTest(unittest.TestCase):
+    """The page's optimistic-save bookkeeping (tagger.js), run in Node."""
+
+    def run_js(self, body):
+        src = (ts.STATIC / "tagger.js").read_text(encoding="utf-8")
+        tracker = src[src.index("/* save-tracker:start */"):src.index("/* save-tracker:end */")]
+        r = subprocess.run(["node", "-e", tracker + body], capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_failed_save_never_erases_or_restores_another_edit(self):
+        out = self.run_js("""
+          const res = {};
+          let t = makeSaveTracker();            // first fails, second succeeds: keep the second
+          let a = t.begin("1:5", null), b = t.begin("1:5", "A");
+          res.firstFailsSecondOk = [t.done("1:5", a, "A", false), t.done("1:5", b, "B", true)];
+          t = makeSaveTracker();                // both fail: back to the original, not to A
+          a = t.begin("1:5", "orig"); b = t.begin("1:5", "A");
+          res.bothFail = [t.done("1:5", a, "A", false), t.done("1:5", b, "B", false)];
+          t = makeSaveTracker();                // first ok, second fails: back to A
+          a = t.begin("1:5", null); b = t.begin("1:5", "A");
+          res.firstOkSecondFails = [t.done("1:5", a, "A", true), t.done("1:5", b, "B", false)];
+          t = makeSaveTracker();                // other rallies are independent
+          a = t.begin("1:5", null); b = t.begin("1:6", null);
+          res.independent = [t.done("1:5", a, "A", false), t.done("1:6", b, "B", true)];
+          console.log(JSON.stringify(res));
+        """)
+        self.assertEqual(out["firstFailsSecondOk"], [None, None])
+        self.assertEqual(out["bothFail"], [None, {"restore": "orig"}])
+        self.assertEqual(out["firstOkSecondFails"], [None, {"restore": "A"}])
+        self.assertEqual(out["independent"], [{"restore": None}, None])
 
 
 class StartupTest(unittest.TestCase):
