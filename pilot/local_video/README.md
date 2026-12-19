@@ -121,3 +121,28 @@ Judge mode with Carbon or Neon would cost ≈ $11–12 per match.
 - **Self-reported confidence does not flag errors.** Neon's misses were marked "high", so confidence cannot be used to pick rallies for a second look.
 - **Verdict on price and value:** Gemini 4 Neon on the YouTube link only, with a thinking cap. That's about $0.023 per rally, roughly $4.50 per match. Rally-by-rally judging adds one more correct rally out of 9 at 2.6 times the cost.
 - **Not suitable:** 3.8 Flash is too unreliable for end types.
+
+## Gemini 4: individual player actions (same match, set 1 rallies 1, 3, 4, 5, 8, 11)
+
+Mode `actions` in `gemini_eval.py`: one request per rally on the locally cut window of the public YouTube video.
+- Settings: 5 fps, HIGH media resolution (to read shirt numbers), thinking capped at 6000 (loosely enforced).
+- The HS11 roster numbers and libero go in the prompt.
+- Every contact is coded with team, skill, shirt (only if readable) and outcome, using the repo's player-evidence rubric.
+
+Automatic checks are in `score_actions.py`. There is no contact-level ground truth yet; an owner check is pending.
+
+| | Neon | Carbon |
+|---|---|---|
+| Cost | $1.06 ($0.177/rally) | $0.89 ($0.149/rally; far fewer thinking tokens) |
+| Serving team / winner | 6/6 / 6/6 | 6/6 / 6/6 |
+| Contacts coded | 39 (6.5/rally) | 41 (6.8/rally) |
+| Illegal touch sequences | 0 | 0 |
+| HS11 contacts with a shirt read | 11/21 (52%) | 14/21 (67%) |
+| HS11 shirts on the official roster | 11/11 | 14/14 |
+| Same HS11 server within one service turn | yes | yes |
+| Opponent shirts read | 0 | 0 |
+| HS11 lineup at serve | not given | not given |
+
+- **Agreement between the models:** 38 contacts align by time and team. The skill matches on 36 of 38; where both read a shirt, it matches on 10 of 10.
+- **Shared flag:** both models credit the libero with a point-winning "attack". The prompt counted free balls sent over as attacks, so this may be a free ball rather than a rule violation.
+- **Price:** high-resolution, rally-by-rally coding costs about $0.15–0.18 per rally, roughly $30 per match, with Carbon cheaper than Neon here.
