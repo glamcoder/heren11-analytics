@@ -18,13 +18,16 @@ def git(*args, cwd):
 
 
 class FakeGitHub:
-    def __init__(self):
-        self.calls, self.prs = [], []
+    def __init__(self, fail_posts=0):
+        self.calls, self.prs, self.fail_posts = [], [], fail_posts
 
     def __call__(self, method, path, body=None):
         self.calls.append((method, path, body))
         if method == "GET":
             return list(self.prs)
+        if self.fail_posts:
+            self.fail_posts -= 1
+            raise tp.PublishError("GitHub POST: 502 bad gateway")
         pr = {"html_url": f"https://github.example/pr/{len(self.prs) + 1}", "head": body["head"]}
         self.prs.append(pr)
         return pr
@@ -33,20 +36,13 @@ class FakeGitHub:
 class PublishTest(unittest.TestCase):
     """The whole publish job against a local bare repository standing in for GitHub."""
 
-    @classmethod
-    def setUpClass(cls):
-        cls.tmp = Path(tempfile.mkdtemp())
-        cls.origin = cls.tmp / "origin.git"
-        git("clone", "--quiet", "--bare", "--no-tags", str(REPO), str(cls.origin), cwd=cls.tmp)
-        head = git("rev-parse", "HEAD", cwd=REPO)
-        git("update-ref", "refs/heads/main", head, cwd=cls.origin)
-        cls.main_sha = head
-
-    @classmethod
-    def tearDownClass(cls):
-        shutil.rmtree(cls.tmp)
-
     def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.origin = self.tmp / "origin.git"
+        git("clone", "--quiet", "--bare", "--no-tags", str(REPO), str(self.origin), cwd=self.tmp)
+        self.main_sha = git("rev-parse", "HEAD", cwd=REPO)
+        git("update-ref", "refs/heads/main", self.main_sha, cwd=self.origin)
         self.live = Path(tempfile.mkdtemp(dir=self.tmp))
         self.work = self.live / "recordings/work" / MATCH / "tagging"
         self.work.mkdir(parents=True)
@@ -85,6 +81,16 @@ class PublishTest(unittest.TestCase):
         self.assertFalse(again["changed"])
         self.assertEqual(again["pr_url"], "https://github.example/pr/1")
         self.assertEqual(len([c for c in self.api.calls if c[0] == "POST"]), 1)
+
+    def test_failed_pr_call_is_recovered_by_publishing_again(self):
+        self.tag_one_rally()
+        self.pub.api = self.api = FakeGitHub(fail_posts=1)
+        first = self.pub.start(MATCH, None, background=False)
+        self.assertEqual(first["state"], "failed")
+        self.assertIn(f"tagger/{MATCH}", git("for-each-ref", "--format=%(refname)", cwd=self.origin))  # pushed
+        again = self.pub.start(MATCH, None, background=False)
+        self.assertEqual((again["state"], again["changed"]), ("done", False), again.get("error"))
+        self.assertEqual(again["pr_url"], "https://github.example/pr/1")
 
     def test_tags_for_unknown_rallies_push_nothing(self):
         (self.work / "tags.jsonl").write_text(json.dumps(

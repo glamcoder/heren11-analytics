@@ -161,7 +161,8 @@ class Publisher:
             raise PublishError(f"compile: {exc}") from exc
 
         if not self._changes_published(cand, match_id):
-            pr = self._find_pr(branch)
+            # Already on the branch. A push whose pull request call failed is recovered here.
+            pr = self._pr_for_pushed_branch(branch, match_id, report)
             return {"changed": False, "pr_url": pr["html_url"] if pr else None, "report": report,
                     "message": "nothing new to publish: the published data already matches these tags"}
 
@@ -184,23 +185,38 @@ class Publisher:
         self._set(match_id, step="committing")
         self.git("add", "-A")
         if self.git("diff", "--cached", "--quiet", check=False).returncode == 0:
-            pr = self._find_pr(branch)
+            pr = self._pr_for_pushed_branch(branch, match_id, report)
             return {"changed": False, "pr_url": pr["html_url"] if pr else None, "report": report,
                     "message": "nothing new to publish: the published data already matches these tags"}
-        manifest = json.loads((self.workdir / "recordings/matches" / self.season / match_id / "manifest.json")
-                              .read_text(encoding="utf-8"))
-        title = f"Tags: {manifest['match_date']} {manifest['opponent']} ({match_id})"
+        title = self._title(match_id)
         self.git("commit", "--quiet", "-m", title + "\n\n" + self._summary(report, summary))
 
         self._set(match_id, step="pushing and opening the pull request")
         self.git("push", "--quiet", "origin", f"{branch}:refs/heads/{branch}")
-        pr = self._find_pr(branch)
-        if pr is None:
-            pr = self.api("POST", f"/repos/{self.slug}/pulls", {
-                "title": title, "head": branch, "base": self.base,
-                "body": self._summary(report, summary) + "\n\nOpened from the hosted HS11 tagger. "
-                        "Check the diff and CI before merging.", "maintainer_can_modify": True})
+        pr = self._find_pr(branch) or self._open_pr(branch, title, self._summary(report, summary))
         return {"changed": True, "pr_url": pr["html_url"], "report": report}
+
+    def _title(self, match_id):
+        manifest = json.loads((self.workdir / "recordings/matches" / self.season / match_id / "manifest.json")
+                              .read_text(encoding="utf-8"))
+        return f"Tags: {manifest['match_date']} {manifest['opponent']} ({match_id})"
+
+    def _open_pr(self, branch, title, summary):
+        return self.api("POST", f"/repos/{self.slug}/pulls", {
+            "title": title, "head": branch, "base": self.base,
+            "body": summary + "\n\nOpened from the hosted HS11 tagger. Check the diff and CI before merging.",
+            "maintainer_can_modify": True})
+
+    def _pr_for_pushed_branch(self, branch, match_id, report):
+        """The branch's open PR; opened now if the branch is ahead of the base without one."""
+        pr = self._find_pr(branch)
+        if pr is not None:
+            return pr
+        ahead = self.git("rev-list", "--count", f"origin/{self.base}..origin/{branch}", check=False)
+        if ahead.returncode != 0 or ahead.stdout.strip() in ("", "0"):
+            return None  # no branch, or nothing on it the base lacks
+        self._set(match_id, step="opening the pull request")
+        return self._open_pr(branch, self._title(match_id), self._summary(report, {}))
 
     def _changes_published(self, cand, match_id):
         """Whether the candidate differs from the published match in what tags decide.

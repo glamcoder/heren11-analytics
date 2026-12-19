@@ -491,7 +491,15 @@ function ensureVideo(r) {
   const sel = $("#source");
   sel.hidden = srcs.length < 2;
   sel.replaceChildren(...srcs.map((k) => el("option", { value: k }, t(k === "youtube" ? "srcYoutube" : "srcFile"))));
-  if (!srcs.length) { S.player?.pause(); return false; }
+  if (!srcs.length) {
+    // No video for this rally: drop the previous player so its position can't
+    // become this rally's serve or end mark.
+    S.player?.pause();
+    for (const p of Object.values(S.players)) p.node.hidden = true;
+    S.player = null;
+    $("#alignBtn").hidden = $("#ytOffset").hidden = true;
+    return false;
+  }
   const kind = srcs.includes(localStorage.getItem("tagger.source")) ? localStorage.getItem("tagger.source") : srcs[0];
   sel.value = kind;
   const next = S.players[kind];
@@ -579,10 +587,10 @@ async function toggleSkipSet() {
   try { await saveYoutube(v, { set: r.set, skip }, t("setSaved", { set: r.set })); } catch (e) { warn(e.message); }
 }
 function togglePlay() { if (S.player) S.player.paused() ? S.player.play() : S.player.pause(); }
-function now() { return S.player ? S.player.time() : 0; }
+function now() { return S.player ? S.player.time() : null; }  // null: no video for this rally
 function nudge(d) {
   if (!S.player) return;
-  const x = Math.max(0, now() + d);
+  const x = Math.max(0, (now() ?? 0) + d);
   if (S.stopAt != null && x >= S.stopAt) S.stopAt = null; // moved past the rally end by hand
   S.player.seek(x);
 }
@@ -681,7 +689,8 @@ function renderRally() {
 function chooseOutcome(o) {
   const d = S.draft;
   d.outcome = o;
-  if (d.t_end == null && now()) markEnd(d, now());
+  const at = now();
+  if (d.t_end == null && at) markEnd(d, at);
   const r = cur();
   if (playerRole(o, actorOf(o, r.winner)) === "serve") S.target = "server";
   else S.target = "player";
@@ -690,10 +699,12 @@ function chooseOutcome(o) {
 const round = (x) => Math.round(x * 100) / 100;
 // An end mark before the serve mark means the serve mark is stale (e.g. after a replay): drop it.
 function markServe(d, time) {
+  if (time == null) return;  // no video, nothing to mark
   d.t_serve = round(time);
   if (d.t_end != null && d.t_end < d.t_serve) d.t_end = null;
 }
 function markEnd(d, time) {
+  if (time == null) return;
   d.t_end = round(time);
   if (d.t_serve != null && d.t_serve > d.t_end) d.t_serve = null;
 }
@@ -778,7 +789,7 @@ function lineupDialog() {
   const r = cur();
   const old = S.state.lineups[String(r.set)];
   const first = S.rows.find((x) => x.set === r.set && x.rally === 1);
-  const at = round(now());
+  const at = round(now() ?? 0);
   const zoneCell = (z) => el("label", {}, `${t("zone")} ${z}`, shirtInput(`z${z}`, old?.zones[z - 1]));
   dialog(`${t("lineupTitle")} ${r.set}`, [
     el("div", { class: "zones" }, ...[4, 3, 2, 5, 6, 1].map(zoneCell)),
