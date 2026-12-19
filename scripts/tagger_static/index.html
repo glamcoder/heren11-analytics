@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HS11 tagger</title>
+<link rel="stylesheet" href="/static/tagger.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">HS11 <span data-i18n="tagger">tagger</span></a>
+  <div id="matchTitle" class="match-title"></div>
+  <div class="top-actions">
+    <span id="saveState" class="save-state"></span>
+    <button id="compileBtn" class="btn" hidden data-i18n="compile">Compile &amp; validate</button>
+    <button id="helpBtn" class="btn ghost" title="?">?</button>
+    <button id="langBtn" class="btn ghost">RU</button>
+  </div>
+</header>
+
+<main id="picker" class="picker" hidden>
+  <h1 data-i18n="pickTitle">Pick a match to tag</h1>
+  <p class="muted" data-i18n="pickHint">Only published matches are listed. Video is read from recordings/video/ on this computer and never leaves it.</p>
+  <table class="matches"><thead><tr>
+    <th data-i18n="date">Date</th><th data-i18n="opponent">Opponent</th><th data-i18n="sets">Sets</th>
+    <th data-i18n="rallies">Rallies logged</th><th data-i18n="tagged">Tagged</th><th data-i18n="video">Video</th>
+  </tr></thead><tbody id="matchRows"></tbody></table>
+</main>
+
+<main id="app" class="app" hidden>
+  <section class="left">
+    <div class="video-wrap">
+      <video id="video" preload="auto" playsinline></video>
+      <div id="noVideo" class="no-video" hidden data-i18n="noVideo">Video file not found in recordings/video/ (matched by duration). Add it, or map it in recordings/work/&lt;id&gt;/tagging/videos.json.</div>
+    </div>
+    <div class="transport">
+      <button class="btn" data-act="replay" title="R">⟲ <span data-i18n="replay">Replay</span></button>
+      <button class="btn" data-act="back">−2s</button>
+      <button class="btn" data-act="play" title="Space">▶︎/❚❚</button>
+      <button class="btn" data-act="fwd">+2s</button>
+      <span class="sep"></span>
+      <button class="btn" data-act="slower">−</button><span id="rate" class="rate">1×</span><button class="btn" data-act="faster">+</button>
+      <label class="chk"><input type="checkbox" id="autoStop" checked> <span data-i18n="autoStop">stop at point</span></label>
+      <span class="sep"></span>
+      <span id="clock" class="clock">0:00</span>
+    </div>
+
+    <div class="panel rally-panel">
+      <div class="rally-head">
+        <button class="btn" data-act="prev" title="↑">↑</button>
+        <div>
+          <div id="rallyTitle" class="rally-title"></div>
+          <div id="rallyMeta" class="muted small"></div>
+        </div>
+        <button class="btn" data-act="next" title="↓">↓</button>
+        <div class="grow"></div>
+        <div class="marks">
+          <button class="btn" data-act="markServe" title="S"><span data-i18n="serveMark">Serve</span> <b id="tServe">–</b></button>
+          <button class="btn" data-act="markEnd" title="E"><span data-i18n="endMark">End</span> <b id="tEnd">–</b></button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-label"><span class="kbd">1–9</span> <span data-i18n="howEnded">How did the point end?</span></div>
+        <div id="outcomes" class="outcomes"></div>
+      </div>
+
+      <div class="step">
+        <div class="targets" id="targets"></div>
+        <div id="numpad" class="numpad"></div>
+        <div id="numHint" class="muted small"></div>
+      </div>
+
+      <div class="step" id="receptionStep">
+        <div class="step-label"><span class="kbd">Q</span> <span data-i18n="reception">Reception on their serve</span></div>
+        <div class="grades" id="grades"></div>
+      </div>
+
+      <div class="rally-foot">
+        <label class="chk"><input type="checkbox" id="unsure"> <span data-i18n="unsure">Not sure (U)</span></label>
+        <div class="grow"></div>
+        <button class="btn ghost" data-act="clear" title="Delete" data-i18n="clear">Clear</button>
+        <button class="btn primary" data-act="save" title="Enter" data-i18n="saveNext">Save &amp; next ⏎</button>
+      </div>
+      <div id="warn" class="warn" hidden></div>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div class="panel">
+      <div class="set-tabs" id="setTabs"></div>
+      <div class="court-row">
+        <div>
+          <div class="step-label"><span data-i18n="rotation">Our rotation</span> <b id="rotLabel"></b></div>
+          <div class="court" id="court"></div>
+        </div>
+        <div class="set-actions">
+          <button class="btn" data-act="lineup" title="L" data-i18n="lineup">Starting six (L)</button>
+          <button class="btn" data-act="sub" title="B" data-i18n="sub">Substitution (B)</button>
+          <button class="btn" data-act="timeout" title="T" data-i18n="timeout">Timeout (T)</button>
+        </div>
+      </div>
+      <div id="setEvents" class="set-events small"></div>
+    </div>
+    <div class="panel list-panel">
+      <div class="progress"><div id="progressBar"></div></div>
+      <div id="progressText" class="muted small"></div>
+      <ol id="rallyList" class="rally-list"></ol>
+    </div>
+  </aside>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<dialog id="help">
+  <form method="dialog">
+    <h2 data-i18n="keys">Keyboard</h2>
+    <table class="keys">
+      <tr><td><span class="kbd">Space</span></td><td data-i18n="kSpace">play / pause</td></tr>
+      <tr><td><span class="kbd">R</span></td><td data-i18n="kR">replay this rally</td></tr>
+      <tr><td><span class="kbd">← →</span></td><td data-i18n="kArrows">−2 s / +2 s (with Shift: 0.5 s)</td></tr>
+      <tr><td><span class="kbd">↑ ↓</span></td><td data-i18n="kUpDown">previous / next rally</td></tr>
+      <tr><td><span class="kbd">S</span> <span class="kbd">E</span></td><td data-i18n="kSE">mark serve / end of rally at the current frame</td></tr>
+      <tr><td><span class="kbd">1–9 0 -</span></td><td data-i18n="kDigits">choose how the point ended</td></tr>
+      <tr><td><span class="kbd">#</span></td><td data-i18n="kNumber">then type a shirt number and press Enter, or click it</td></tr>
+      <tr><td><span class="kbd">Tab</span></td><td data-i18n="kTab">switch which player the number pad fills</td></tr>
+      <tr><td><span class="kbd">Q</span></td><td data-i18n="kQ">cycle reception grade</td></tr>
+      <tr><td><span class="kbd">U</span></td><td data-i18n="kU">mark not sure</td></tr>
+      <tr><td><span class="kbd">Enter</span></td><td data-i18n="kEnter">save and go to the next rally</td></tr>
+      <tr><td><span class="kbd">L B T</span></td><td data-i18n="kLBT">starting six, substitution, timeout</td></tr>
+      <tr><td><span class="kbd">[ ]</span></td><td data-i18n="kSpeed">slower / faster</td></tr>
+    </table>
+    <button class="btn primary">OK</button>
+  </form>
+</dialog>
+<script src="/static/tagger.js"></script>
+</body>
+</html>

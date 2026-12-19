@@ -1,0 +1,427 @@
+#!/usr/bin/env python3
+"""Compile a private video-tagging log into a candidate recording export.
+
+The local tagger (scripts/tagger_server.py) appends one JSON event per line to
+recordings/work/<id>/tagging/tags.jsonl. This module replays that log
+(last write wins) and merges it into copies of the *published* match files:
+
+  recordings/matches/<season>/<id>/{manifest.json,rallies.csv,observations.json}
+  recordings/player-evidence/<season>/<id>/{player-actions.json,anchors.json}
+
+The result is written to recordings/work/<id>/tagging/candidate/, which has the
+work-directory layout export_helper.py validate/install expect. Scores, rally
+rows and serving are never changed: a tag only fills outcome, team actor,
+review and timing columns, adds player actions and sets per-set anchors.
+
+Usage:
+  python3 scripts/tag_compile.py --match-id 2017474 [--season 2026-27]
+"""
+import argparse
+import csv
+import io
+import json
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from analyze_recordings import EARNED, ERRORS, FIELDS_V11  # noqa: E402
+import roster as roster_mod  # noqa: E402
+
+SKILLS = ("serve", "reception", "attack", "set", "block", "dig")
+LABEL_BY_SETTER_ZONE = {1: "R1", 6: "R2", 5: "R3", 4: "R4", 3: "R5", 2: "R6"}
+GRADES = ("positive", "difficult", "error")
+EVENT_TYPES = ("rally", "lineup", "sub", "timeout", "remove")
+
+
+class TagError(ValueError):
+    pass
+
+
+def need(ok, msg):
+    if not ok:
+        raise TagError(msg)
+
+
+def _shirt(v):
+    return type(v) is int and 0 <= v <= 999
+
+
+def _time(v):
+    return type(v) in (int, float) and v >= 0
+
+
+def _opt(v, check):
+    return v is None or check(v)
+
+
+def validate_event(ev):
+    """Shape check for one log event; raises TagError. Returns ev."""
+    need(isinstance(ev, dict) and ev.get("type") in EVENT_TYPES, "unknown event type")
+    t = ev["type"]
+    if t == "remove":
+        need(isinstance(ev.get("id"), str) and ev["id"], "remove needs id")
+        return ev
+    need(type(ev.get("set")) is int and 1 <= ev["set"] <= 5, "set must be 1..5")
+    if t == "rally":
+        need(type(ev.get("rally")) is int and ev["rally"] >= 1, "rally must be >= 1")
+        need(ev.get("outcome") is None or ev["outcome"] in EARNED | ERRORS, "invalid outcome")
+        need(_opt(ev.get("player"), _shirt) and _opt(ev.get("server"), _shirt), "invalid shirt")
+        rec = ev.get("reception")
+        need(rec is None or (isinstance(rec, dict) and _shirt(rec.get("player"))
+                             and rec.get("grade") in GRADES), "invalid reception")
+        need(_opt(ev.get("t_serve"), _time) and _opt(ev.get("t_end"), _time), "invalid time")
+        need(ev.get("t_serve") is None or ev.get("t_end") is None or ev["t_serve"] <= ev["t_end"],
+             "serve after rally end")
+        need(type(ev.get("unsure", False)) is bool, "unsure must be bool")
+    elif t == "lineup":
+        z = ev.get("zones")
+        need(isinstance(z, list) and len(z) == 6 and all(_shirt(p) for p in z) and len(set(z)) == 6,
+             "lineup needs 6 distinct shirts")
+        need(ev.get("setter") in z, "setter must be one of the six")
+        need(_opt(ev.get("libero"), _shirt) and (ev.get("libero") is None or ev["libero"] not in z),
+             "libero must not be in the six")
+        need(ev.get("libero_for") is None or (ev.get("libero") is not None and ev["libero_for"] in z),
+             "libero replaces one of the six")
+        need(ev.get("first_server") in ("us", "them"), "first_server must be us/them")
+        need(isinstance(ev.get("video_id"), str) and _time(ev.get("time")), "lineup needs video time")
+    elif t == "sub":
+        need(isinstance(ev.get("id"), str) and type(ev.get("before_rally")) is int, "sub needs id/rally")
+        need(_shirt(ev.get("out")) and _shirt(ev.get("in")) and ev["out"] != ev["in"], "invalid sub")
+    elif t == "timeout":
+        need(isinstance(ev.get("id"), str) and type(ev.get("before_rally")) is int, "timeout needs id/rally")
+        need(ev.get("team") in ("us", "them"), "timeout team must be us/them")
+    return ev
+
+
+def replay(lines):
+    """Replay log lines into the current tag state (last write wins)."""
+    state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}}
+    for n, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            ev = validate_event(json.loads(line))
+        except (ValueError, TagError) as exc:
+            raise TagError(f"tags.jsonl line {n}: {exc}") from exc
+        t = ev["type"]
+        if t == "rally":
+            key = f"{ev['set']}:{ev['rally']}"
+            if ev.get("outcome") is None:
+                state["rallies"].pop(key, None)
+            else:
+                state["rallies"][key] = ev
+        elif t == "lineup":
+            state["lineups"][str(ev["set"])] = ev
+        elif t in ("sub", "timeout"):
+            state[t + "s"][ev["id"]] = ev
+        else:
+            state["subs"].pop(ev["id"], None)
+            state["timeouts"].pop(ev["id"], None)
+    return state
+
+
+def load_state(path):
+    path = Path(path)
+    if not path.is_file():
+        return replay([])
+    return replay(path.read_text(encoding="utf-8").splitlines())
+
+
+def our_actor(outcome, winner):
+    """Team responsible for a rally outcome (analyze_recordings rule)."""
+    if outcome in EARNED:
+        return winner
+    return "them" if winner == "us" else "us"
+
+
+def needs_player(outcome, actor):
+    """Which HS11 player, if any, a tag's `player` field names."""
+    if actor == "us":
+        return {"ace": "serve", "serve_error": "serve", "kill": "attack", "block": "block",
+                "attack_error": "attack", "reception_error": "reception"}.get(outcome)
+    return {"ace": "reception", "block": "attack"}.get(outcome)
+
+
+def _action(contact, side, skill, actor, outcome, video_id, time, conf):
+    a = {"contact": contact, "side": side, "skill": skill, "actor": actor, "outcome": outcome,
+         "video_id": video_id, "time": round(float(time), 2), "visibility": "partial",
+         "observation": "observed", "confidence": conf}
+    return a
+
+
+def rally_actions(row, tag):
+    """Player actions for one tagged rally, in contact order."""
+    winner, serving, vid = row["winner"], row["serving"], row["video_id"]
+    outcome = tag["outcome"]
+    actor = our_actor(outcome, winner)
+    ts, te = tag.get("t_serve"), tag.get("t_end")
+    if te is None:
+        return []
+    serve_terminal = outcome in ("ace", "serve_error")
+    need(not serve_terminal or serving == actor,
+         f"set {row['set']} rally {row['rally']}: {outcome} by {actor} but {serving} served")
+    conf = "low" if tag.get("unsure") else "medium"
+    player, server = tag.get("player"), tag.get("server")
+    if serve_terminal and actor == "us" and player is not None:
+        server = player
+    acts = []
+
+    def add(side, skill, who, out, time):
+        acts.append(_action(len(acts) + 1, side, skill, who, out, vid, time, conf))
+
+    # 1. Serve: ours when the server is confirmed (needs a serve mark unless
+    #    the serve ended the rally); theirs only when it ended the rally.
+    if serve_terminal:
+        add(serving, "serve", server if serving == "us" else None,
+            "ace" if outcome == "ace" else "error", ts if ts is not None else te)
+        if outcome == "ace" and actor == "them" and player is not None:
+            add("us", "reception", player, "error", te)
+        return acts
+    if serving == "us" and server is not None and ts is not None:
+        add("us", "serve", server, "in_play", ts)
+
+    # 2. Our first reception on their serve, when graded.
+    rec = tag.get("reception")
+    if serving == "them" and rec and not (outcome == "reception_error" and actor == "us"):
+        add("us", "reception", rec["player"], rec["grade"], min(ts + 1.0, te) if ts is not None else te)
+        if rec["grade"] == "error":
+            return acts
+
+    # 3. The action that ended the rally.
+    who = player if actor == "us" else None
+    if outcome == "kill":
+        add(actor, "attack", who, "kill", te)
+    elif outcome == "block":
+        if actor == "them" and player is not None:
+            add("us", "attack", player, "blocked_terminal", te)
+        add(actor, "block", who, "point", te)
+    elif outcome == "attack_error":
+        add(actor, "attack", who, "error", te)
+    elif outcome == "reception_error":
+        add(actor, "reception", who, "error", te)
+    return acts
+
+
+def coverage_for(acts, serving):
+    cov = {s: "not_reviewed" for s in SKILLS}
+    for a in acts:
+        cov[a["skill"]] = "partial"
+    if any(a["skill"] == "serve" for a in acts):
+        cov["serve"] = "complete"
+    if serving == "them" and any(a["skill"] == "reception" and a["side"] == "us" for a in acts):
+        cov["reception"] = "complete"
+    return cov
+
+
+def apply_row(row, tag, duration):
+    """Return an updated copy of a rallies.csv row for a tag."""
+    outcome = tag["outcome"]
+    actor = our_actor(outcome, row["winner"])
+    new = dict(row)
+    new["outcome"] = outcome
+    new["actor"] = actor
+    new["outcome_confidence"] = "low" if tag.get("unsure") else "medium"
+    new["review_status"] = "reviewed"
+    if new["visibility"] == "score_only":
+        new["visibility"] = "partial"
+    phase = {"ace": "serve", "serve_error": "serve", "reception_error": "reception"}.get(outcome)
+    if phase:
+        new["phase"], new["phase_confidence"] = phase, new["outcome_confidence"]
+    ts, te = tag.get("t_serve"), tag.get("t_end")
+    if ts is not None and te is not None and te <= duration:
+        new["t_serve"], new["t_end"] = f"{ts:.2f}", f"{te:.2f}"
+        new["timing_confidence"] = "medium"
+    return new
+
+
+def anchor_for(lineup, rows_in_set):
+    first = rows_in_set.get(1)
+    need(first is not None, f"set {lineup['set']}: rally 1 not logged, cannot anchor lineup")
+    need(lineup["video_id"] == first["video_id"], f"set {lineup['set']}: lineup on a different video part")
+    server = first["serving"] if first["serving"] in ("us", "them") else lineup["first_server"]
+    need(server == lineup["first_server"],
+         f"set {lineup['set']}: lineup says {lineup['first_server']} served first, log says {server}")
+    label = LABEL_BY_SETTER_ZONE[lineup["zones"].index(lineup["setter"]) + 1]
+    ev = {"video_id": lineup["video_id"], "time": round(float(lineup["time"]), 2), "confidence": "medium"}
+    return {
+        "first_server": {"team": server, "source": "observed", "evidence": dict(ev, basis="visible_first_serve")},
+        "start_rotation": {"label": label, "source": "observed", "evidence": dict(ev, basis="visible_formation")},
+    }
+
+
+def on_court_for(lineup, row, tag, acts):
+    """Observed six at the first serve of a set, or None when not provable."""
+    ts = tag.get("t_serve") if tag else None
+    if ts is None or row["rally"] != "1" or lineup["time"] > ts:
+        return None
+    six = [lineup["libero"] if p == lineup.get("libero_for") else p for p in lineup["zones"]]
+    if any(a["side"] == "us" and a["actor"] is not None and a["actor"] not in six for a in acts):
+        return None
+    return {"players": six, "video_id": row["video_id"], "time": round(float(lineup["time"]), 2),
+            "observation": "observed", "confidence": "medium"}
+
+
+def compile_match(published_dir, evidence_dir, state, roster=None):
+    """Merge tag state into published files. Returns (files, report)."""
+    published_dir, evidence_dir = Path(published_dir), Path(evidence_dir)
+    manifest = json.loads((published_dir / "manifest.json").read_text(encoding="utf-8"))
+    durations = {v["video_id"]: float(v["duration_seconds"]) for v in manifest["videos"]}
+    with (published_dir / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        need(tuple(reader.fieldnames or ()) == FIELDS_V11, "published rallies.csv is not v1.1+")
+        rows = list(reader)
+    by_key = {(int(r["set"]), int(r["rally"])): r for r in rows}
+
+    pa_path, an_path = evidence_dir / "player-actions.json", evidence_dir / "anchors.json"
+    if pa_path.is_file():
+        actions_doc = json.loads(pa_path.read_text(encoding="utf-8"))
+    else:
+        actions_doc = {"schema_version": "1.0", "season": manifest["season"],
+                       "match_id": str(manifest["nevobo_match_id"]), "team": manifest["team"],
+                       "source_sha256": {}, "participants": [], "participants_complete": False,
+                       "rallies": [], "replay_windows": []}
+    anchors_doc = (json.loads(an_path.read_text(encoding="utf-8")) if an_path.is_file() else
+                   {"schema_version": "pilot-0.2", "match_id": str(manifest["nevobo_match_id"]),
+                    "source_sha256": {}, "sets": {}})
+
+    numbers = set(roster["numbers"]) if roster else None
+    liberos = set(roster.get("liberos") or []) if roster else set()
+    report = {"tagged_rallies": 0, "player_actions": 0, "lineups": 0, "replaced_records": [],
+              "skipped": [], "subs": len(state["subs"]), "timeouts": len(state["timeouts"])}
+
+    def check_shirt(n, where):
+        need(numbers is None or n in numbers, f"{where}: #{n} is not on the DWF match roster")
+
+    records = {(r["set"], r["rally"]): r for r in actions_doc["rallies"]}
+    participants = set(actions_doc["participants"])
+    tagged = {}
+    for key_s, tag in state["rallies"].items():
+        s, n = map(int, key_s.split(":"))
+        where = f"set {s} rally {n}"
+        row = by_key.get((s, n))
+        if row is None:
+            report["skipped"].append(f"{where}: not in published rally log")
+            continue
+        need(tag["outcome"] in EARNED | ERRORS, f"{where}: invalid outcome")
+        for f in ("player", "server"):
+            if tag.get(f) is not None:
+                check_shirt(tag[f], where)
+        if tag.get("reception"):
+            check_shirt(tag["reception"]["player"], where)
+        if tag.get("t_end") is not None:
+            need(tag["t_end"] <= durations[row["video_id"]], f"{where}: time beyond video")
+        if tag.get("t_serve") is None and tag.get("t_end") is not None and row["timing_confidence"] in ("high", "medium"):
+            # Keep actions inside an already reliable rally window.
+            lo = float(row["t_serve"]) if row["t_serve"] else 0.0
+            hi = float(row["t_end"]) if row["t_end"] else tag["t_end"]
+            tag = dict(tag, t_end=min(max(tag["t_end"], lo), hi))
+        by_key[(s, n)] = apply_row(row, tag, durations[row["video_id"]])
+        report["tagged_rallies"] += 1
+        acts = rally_actions(by_key[(s, n)], tag)
+        for a in acts:
+            if a["side"] == "us" and a["actor"] in liberos and a["skill"] in ("serve", "block"):
+                raise TagError(f"{where}: libero #{a['actor']} cannot {a['skill']}")
+        tagged[(s, n)] = (tag, acts)
+
+    for set_s, lineup in sorted(state["lineups"].items()):
+        s = int(set_s)
+        for p in lineup["zones"] + ([lineup["libero"]] if lineup.get("libero") is not None else []):
+            check_shirt(p, f"set {s} lineup")
+        rows_in_set = {int(r["rally"]): r for (ks, _), r in by_key.items() if ks == s}
+        anchor = anchor_for(lineup, rows_in_set)
+        old = anchors_doc["sets"].get(set_s, {})
+        anchor["checkpoints"] = old.get("checkpoints", [])
+        anchors_doc["sets"][set_s] = anchor
+        report["lineups"] += 1
+
+    for (s, n), (tag, acts) in sorted(tagged.items()):
+        lineup = state["lineups"].get(str(s))
+        on = on_court_for(lineup, by_key[(s, n)], tag, acts) if lineup else None
+        if not acts and on is None:
+            continue
+        old = records.get((s, n))
+        if old and old["actions"]:
+            report["replaced_records"].append(f"set {s} rally {n}: {len(old['actions'])} earlier actions")
+        records[(s, n)] = {"set": s, "rally": n, "review": "partial",
+                           "coverage": coverage_for(acts, by_key[(s, n)]["serving"]),
+                           "actions": acts, "on_court": on}
+        report["player_actions"] += len(acts)
+        participants.update(a["actor"] for a in acts if a["side"] == "us" and a["actor"] is not None)
+        if on:
+            participants.update(on["players"])
+
+    actions_doc["rallies"] = [records[k] for k in sorted(records)]
+    actions_doc["participants"] = sorted(participants)
+    # Rally keys are unchanged, so the annotation mapping still holds; the
+    # validators re-bind hashes for the edited rallies.csv.
+    actions_doc["source_sha256"] = {}
+    anchors_doc["source_sha256"] = {}
+    manifest["approved_for_publication"] = False
+
+    out_rows = [by_key[k] for k in sorted(by_key)]
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=FIELDS_V11, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(out_rows)
+    files = {
+        "export/manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        "export/rallies.csv": buf.getvalue(),
+        "player-evidence/player-actions.json": json.dumps(actions_doc, ensure_ascii=False, indent=2) + "\n",
+        "player-evidence/anchors.json": json.dumps(anchors_doc, ensure_ascii=False, indent=2) + "\n",
+    }
+    return files, report
+
+
+def paths(repo, season, match_id):
+    repo = Path(repo)
+    return {
+        "published": repo / "recordings/matches" / season / match_id,
+        "evidence": repo / "recordings/player-evidence" / season / match_id,
+        "tagging": repo / "recordings/work" / match_id / "tagging",
+        "roster": roster_mod.roster_path(repo / roster_mod.DEFAULT_DIR, season, match_id),
+    }
+
+
+def load_roster(repo, season, match_id):
+    r = roster_mod.load(Path(repo) / roster_mod.DEFAULT_DIR, season, match_id)
+    return roster_mod.summary(r) if r else None
+
+
+def build_candidate(repo, season, match_id):
+    """Compile tags.jsonl into tagging/candidate/. Returns (candidate_dir, report)."""
+    p = paths(repo, season, match_id)
+    need((p["published"] / "manifest.json").is_file(), f"match {match_id} is not published")
+    state = load_state(p["tagging"] / "tags.jsonl")
+    files, report = compile_match(p["published"], p["evidence"], state, load_roster(repo, season, match_id))
+    cand = p["tagging"] / "candidate"
+    if cand.exists():
+        shutil.rmtree(cand)
+    for rel, text in files.items():
+        dest = cand / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text, encoding="utf-8")
+    shutil.copy2(p["published"] / "observations.json", cand / "export/observations.json")
+    return cand, report
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--match-id", required=True)
+    ap.add_argument("--season", default="2026-27")
+    ap.add_argument("--root", default=str(HERE.parent))
+    args = ap.parse_args(argv)
+    try:
+        cand, report = build_candidate(args.root, args.season, args.match_id)
+    except (TagError, roster_mod.RosterError, OSError, KeyError) as exc:
+        print(f"TAG_COMPILE_ERROR: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps({"candidate": str(cand), **report}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

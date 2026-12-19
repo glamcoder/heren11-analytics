@@ -7,6 +7,7 @@ Read this file first before working in this repository (`CLAUDE.md` imports it).
 - [`docs/data-contract.md`](docs/data-contract.md): Nevobo/overlay sources, video discovery, recording & player/rotation schemas, reconciliation, readiness, and authoring bundles.
 - [`docs/report-guide.md`](docs/report-guide.md): Bilingual EN/RU policy, visual/layout rules, analytical depth standards, and single-pass PR publication.
 - [`docs/hs11-rotation-reference.md`](docs/hs11-rotation-reference.md): HS11 rotation numbering (`R1`–`R6`) and formation conventions.
+- [`docs/video-tagger.md`](docs/video-tagger.md): Local browser tool for tagging outcomes, shirt numbers, receptions and starting six from match video; compiles into a validated candidate export.
 - [`docs/public-data-policy.md`](docs/public-data-policy.md): Public privacy boundaries and denylist tripwire.
 - [`docs/weekly-run-prompt.md`](docs/weekly-run-prompt.md): Canonical weekly authoring launcher and thin trigger prompt for ChatGPT and other agents.
 - [`docs/decisions/`](docs/decisions/README.md): Accepted architecture decisions (ADR 0001–0004).
