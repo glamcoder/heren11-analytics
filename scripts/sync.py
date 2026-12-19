@@ -212,8 +212,11 @@ def overlay_coverage_only(folder="data/overlay", status_from=None):
     write_overlay_status(folder, saved.get("attempted_at"), saved.get("errors", {}))
 
 def main():
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        results = list(pool.map(fetch, FEEDS.items()))
+    # Submit every feed and let all finish before raising: Executor.map would cancel
+    # feeds not yet started once an earlier one fails, so their staging would be lost.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(FEEDS)) as pool:
+        futures = [pool.submit(fetch, item) for item in FEEDS.items()]
+    results = [f.result() for f in futures]
     normalized = normalize(results)
     for folder in ("raw", "data"):
         pathlib.Path(folder).mkdir(exist_ok=True)
