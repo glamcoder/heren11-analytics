@@ -263,7 +263,12 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--season", default="2026-27")
     args = ap.parse_args(argv)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(Tagger(REPO, args.season)))
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(Tagger(REPO, args.season)))
+    except OSError as exc:
+        print(f"Cannot listen on 127.0.0.1:{args.port} ({exc.strerror}). Another tagger may already be "
+              f"running there: open http://127.0.0.1:{args.port}/ or pass --port.", file=sys.stderr)
+        return 1
     print(f"HS11 tagger on http://127.0.0.1:{args.port}/  (Ctrl+C to stop)")
     try:
         server.serve_forever()
