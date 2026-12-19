@@ -1,26 +1,18 @@
 {
   "analytical_eligibility": {
-    "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. All rallies reviewed at rally level from distant camera angles; outcomes are mostly low-confidence inferences from indirect evidence (ball landing, dives, celebrations). No technical observations.",
+    "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. Set 4 has a non-immediate scorecard correction (6-17 to 6-16 after a home point) that cannot be placed, so its rally order around 4-17 to 6-17 is reconstructed and rates are restricted. Outcomes are mostly low-confidence inferences from distant camera angles; no technical observations.",
     "score_flow": true,
-    "season_rate_aggregation": true,
+    "season_rate_aggregation": false,
     "technical_observations": false
   },
-  "available_at": "2026-12-19T11:11:39.537998+00:00",
-  "breakpoint": {
-    "attempts": 87,
-    "rate": 0.4138,
-    "won": 36
-  },
+  "available_at": "2026-12-19T11:24:21.826226+00:00",
+  "breakpoint": null,
   "classified_outcomes": {
     "attempts": 193,
     "rate": 0.9637,
     "won": 186
   },
-  "close_late": {
-    "attempts": 7,
-    "rate": 0.7143,
-    "won": 5
-  },
+  "close_late": null,
   "coverage": {
     "attempts": 193,
     "rate": 1.0,
@@ -56,21 +48,40 @@
     "overlay_notes": [],
     "overlay_sha256": "e6713e360dee3ba44a0646d0efe111313e3ca44bc6cbcd6b2139ae5c12916579"
   },
-  "late": {
-    "attempts": 42,
-    "rate": 0.4524,
-    "won": 19
-  },
+  "late": null,
   "logged_rallies": 193,
   "match_date": "2026-12-18",
   "match_id": "2017474",
   "missing_rallies": 0,
-  "next_sideout_after_lost_serve": {
-    "attempts": 49,
-    "rate": 0.5306,
-    "won": 26
-  },
+  "next_sideout_after_lost_serve": null,
   "observations": [],
+  "observed_subset_rates": {
+    "breakpoint": {
+      "attempts": 87,
+      "rate": 0.4138,
+      "won": 36
+    },
+    "close_late": {
+      "attempts": 7,
+      "rate": 0.7143,
+      "won": 5
+    },
+    "late": {
+      "attempts": 42,
+      "rate": 0.4524,
+      "won": 19
+    },
+    "next_sideout_after_lost_serve": {
+      "attempts": 49,
+      "rate": 0.5306,
+      "won": 26
+    },
+    "sideout": {
+      "attempts": 106,
+      "rate": 0.4811,
+      "won": 51
+    }
+  },
   "official_result": [
     2,
     3
@@ -135,7 +146,7 @@
     "us:serve": 2,
     "us:unknown": 85
   },
-  "rate_scope": "full_match",
+  "rate_scope": "restricted_sample",
   "review_scope": {
     "reviewed": 193
   },
@@ -159,16 +170,6 @@
   },
   "sets": [
     {
-      "breakpoint": {
-        "attempts": 24,
-        "rate": 0.4583,
-        "won": 11
-      },
-      "close_late": {
-        "attempts": 7,
-        "rate": 0.7143,
-        "won": 5
-      },
       "duration_sample": {
         "count": 0,
         "sum_seconds": 0
@@ -176,23 +177,40 @@
       "gaps": [],
       "largest_observed_deficit": 3,
       "largest_observed_lead": 3,
-      "late": {
-        "attempts": 10,
-        "rate": 0.5,
-        "won": 5
-      },
       "logged_rallies": 47,
       "longest_observed_runs": {
         "them": 3,
         "us": 4
       },
       "missing_rallies": 0,
-      "next_sideout_after_lost_serve": {
-        "attempts": 13,
-        "rate": 0.6154,
-        "won": 8
-      },
       "observed_lead_changes": 3,
+      "observed_subset_rates": {
+        "breakpoint": {
+          "attempts": 24,
+          "rate": 0.4583,
+          "won": 11
+        },
+        "close_late": {
+          "attempts": 7,
+          "rate": 0.7143,
+          "won": 5
+        },
+        "late": {
+          "attempts": 10,
+          "rate": 0.5,
+          "won": 5
+        },
+        "next_sideout_after_lost_serve": {
+          "attempts": 13,
+          "rate": 0.6154,
+          "won": 8
+        },
+        "sideout": {
+          "attempts": 23,
+          "rate": 0.6087,
+          "won": 14
+        }
+      },
       "official_score": [
         25,
         22
@@ -218,7 +236,7 @@
         "them:unknown": 21,
         "us:unknown": 25
       },
-      "rate_scope": "full_set",
+      "rate_scope": "restricted_sample",
       "review_scope": {
         "reviewed": 47
       },
@@ -1494,24 +1512,9 @@
         }
       ],
       "score_update_timestamps": 47,
-      "set": 1,
-      "sideout": {
-        "attempts": 23,
-        "rate": 0.6087,
-        "won": 14
-      }
+      "set": 1
     },
     {
-      "breakpoint": {
-        "attempts": 16,
-        "rate": 0.5,
-        "won": 8
-      },
-      "close_late": {
-        "attempts": 0,
-        "rate": null,
-        "won": 0
-      },
       "duration_sample": {
         "count": 0,
         "sum_seconds": 0
@@ -1519,23 +1522,40 @@
       "gaps": [],
       "largest_observed_deficit": 10,
       "largest_observed_lead": 0,
-      "late": {
-        "attempts": 8,
-        "rate": 0.375,
-        "won": 3
-      },
       "logged_rallies": 40,
       "longest_observed_runs": {
         "them": 6,
         "us": 4
       },
       "missing_rallies": 0,
-      "next_sideout_after_lost_serve": {
-        "attempts": 7,
-        "rate": 0.1429,
-        "won": 1
-      },
       "observed_lead_changes": 0,
+      "observed_subset_rates": {
+        "breakpoint": {
+          "attempts": 16,
+          "rate": 0.5,
+          "won": 8
+        },
+        "close_late": {
+          "attempts": 0,
+          "rate": null,
+          "won": 0
+        },
+        "late": {
+          "attempts": 8,
+          "rate": 0.375,
+          "won": 3
+        },
+        "next_sideout_after_lost_serve": {
+          "attempts": 7,
+          "rate": 0.1429,
+          "won": 1
+        },
+        "sideout": {
+          "attempts": 24,
+          "rate": 0.2917,
+          "won": 7
+        }
+      },
       "official_score": [
         15,
         25
@@ -1560,7 +1580,7 @@
         "us:serve": 1,
         "us:unknown": 14
       },
-      "rate_scope": "full_set",
+      "rate_scope": "restricted_sample",
       "review_scope": {
         "reviewed": 40
       },
@@ -2647,24 +2667,9 @@
         }
       ],
       "score_update_timestamps": 40,
-      "set": 2,
-      "sideout": {
-        "attempts": 24,
-        "rate": 0.2917,
-        "won": 7
-      }
+      "set": 2
     },
     {
-      "breakpoint": {
-        "attempts": 24,
-        "rate": 0.4583,
-        "won": 11
-      },
-      "close_late": {
-        "attempts": 0,
-        "rate": null,
-        "won": 0
-      },
       "duration_sample": {
         "count": 0,
         "sum_seconds": 0
@@ -2672,23 +2677,40 @@
       "gaps": [],
       "largest_observed_deficit": 0,
       "largest_observed_lead": 6,
-      "late": {
-        "attempts": 8,
-        "rate": 0.625,
-        "won": 5
-      },
       "logged_rallies": 44,
       "longest_observed_runs": {
         "them": 4,
         "us": 4
       },
       "missing_rallies": 0,
-      "next_sideout_after_lost_serve": {
-        "attempts": 13,
-        "rate": 0.6923,
-        "won": 9
-      },
       "observed_lead_changes": 0,
+      "observed_subset_rates": {
+        "breakpoint": {
+          "attempts": 24,
+          "rate": 0.4583,
+          "won": 11
+        },
+        "close_late": {
+          "attempts": 0,
+          "rate": null,
+          "won": 0
+        },
+        "late": {
+          "attempts": 8,
+          "rate": 0.625,
+          "won": 5
+        },
+        "next_sideout_after_lost_serve": {
+          "attempts": 13,
+          "rate": 0.6923,
+          "won": 9
+        },
+        "sideout": {
+          "attempts": 20,
+          "rate": 0.7,
+          "won": 14
+        }
+      },
       "official_score": [
         25,
         19
@@ -2709,7 +2731,7 @@
         "them:unknown": 19,
         "us:unknown": 25
       },
-      "rate_scope": "full_set",
+      "rate_scope": "restricted_sample",
       "review_scope": {
         "reviewed": 44
       },
@@ -3904,24 +3926,9 @@
         }
       ],
       "score_update_timestamps": 44,
-      "set": 3,
-      "sideout": {
-        "attempts": 20,
-        "rate": 0.7,
-        "won": 14
-      }
+      "set": 3
     },
     {
-      "breakpoint": {
-        "attempts": 12,
-        "rate": 0.3333,
-        "won": 4
-      },
-      "close_late": {
-        "attempts": 0,
-        "rate": null,
-        "won": 0
-      },
       "duration_sample": {
         "count": 0,
         "sum_seconds": 0
@@ -3929,23 +3936,40 @@
       "gaps": [],
       "largest_observed_deficit": 14,
       "largest_observed_lead": 0,
-      "late": {
-        "attempts": 6,
-        "rate": 0.1667,
-        "won": 1
-      },
       "logged_rallies": 36,
       "longest_observed_runs": {
         "them": 6,
         "us": 4
       },
       "missing_rallies": 0,
-      "next_sideout_after_lost_serve": {
-        "attempts": 8,
-        "rate": 0.375,
-        "won": 3
-      },
       "observed_lead_changes": 0,
+      "observed_subset_rates": {
+        "breakpoint": {
+          "attempts": 12,
+          "rate": 0.3333,
+          "won": 4
+        },
+        "close_late": {
+          "attempts": 0,
+          "rate": null,
+          "won": 0
+        },
+        "late": {
+          "attempts": 6,
+          "rate": 0.1667,
+          "won": 1
+        },
+        "next_sideout_after_lost_serve": {
+          "attempts": 8,
+          "rate": 0.375,
+          "won": 3
+        },
+        "sideout": {
+          "attempts": 24,
+          "rate": 0.2917,
+          "won": 7
+        }
+      },
       "official_score": [
         11,
         25
@@ -3977,7 +4001,7 @@
         "us:serve": 1,
         "us:unknown": 10
       },
-      "rate_scope": "full_set",
+      "rate_scope": "restricted_sample",
       "review_scope": {
         "reviewed": 36
       },
@@ -4956,24 +4980,9 @@
         }
       ],
       "score_update_timestamps": 36,
-      "set": 4,
-      "sideout": {
-        "attempts": 24,
-        "rate": 0.2917,
-        "won": 7
-      }
+      "set": 4
     },
     {
-      "breakpoint": {
-        "attempts": 11,
-        "rate": 0.1818,
-        "won": 2
-      },
-      "close_late": {
-        "attempts": 0,
-        "rate": null,
-        "won": 0
-      },
       "duration_sample": {
         "count": 0,
         "sum_seconds": 0
@@ -4981,23 +4990,40 @@
       "gaps": [],
       "largest_observed_deficit": 5,
       "largest_observed_lead": 1,
-      "late": {
-        "attempts": 10,
-        "rate": 0.5,
-        "won": 5
-      },
       "logged_rallies": 26,
       "longest_observed_runs": {
         "them": 5,
         "us": 2
       },
       "missing_rallies": 0,
-      "next_sideout_after_lost_serve": {
-        "attempts": 8,
-        "rate": 0.625,
-        "won": 5
-      },
       "observed_lead_changes": 1,
+      "observed_subset_rates": {
+        "breakpoint": {
+          "attempts": 11,
+          "rate": 0.1818,
+          "won": 2
+        },
+        "close_late": {
+          "attempts": 0,
+          "rate": null,
+          "won": 0
+        },
+        "late": {
+          "attempts": 10,
+          "rate": 0.5,
+          "won": 5
+        },
+        "next_sideout_after_lost_serve": {
+          "attempts": 8,
+          "rate": 0.625,
+          "won": 5
+        },
+        "sideout": {
+          "attempts": 15,
+          "rate": 0.6,
+          "won": 9
+        }
+      },
       "official_score": [
         11,
         15
@@ -5020,7 +5046,7 @@
         "them:unknown": 15,
         "us:unknown": 11
       },
-      "rate_scope": "full_set",
+      "rate_scope": "restricted_sample",
       "review_scope": {
         "reviewed": 26
       },
@@ -5729,22 +5755,13 @@
         }
       ],
       "score_update_timestamps": 26,
-      "set": 5,
-      "sideout": {
-        "attempts": 15,
-        "rate": 0.6,
-        "won": 9
-      }
+      "set": 5
     }
   ],
-  "sideout": {
-    "attempts": 106,
-    "rate": 0.4811,
-    "won": 51
-  },
+  "sideout": null,
   "source_schema_version": "1.2",
   "source_sha256": {
-    "manifest.json": "e312fadb649e0790552a3ed1d9a7682e4a08dddb15159379ddcdc418ca825969",
+    "manifest.json": "90ab5c717205c9186127baaa02dd9d334f52cc30b31fd72b57636ddbafb73d64",
     "observations.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "rallies.csv": "d060257f144c7815ae38b0b64fd687c29067a151719d6620eb457151808c3eb5"
   },

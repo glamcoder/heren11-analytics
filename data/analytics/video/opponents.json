@@ -250,12 +250,12 @@
     "MOVE HS 3": [
       {
         "analytical_eligibility": {
-          "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. All rallies reviewed at rally level from distant camera angles; outcomes are mostly low-confidence inferences from indirect evidence (ball landing, dives, celebrations). No technical observations.",
+          "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. Set 4 has a non-immediate scorecard correction (6-17 to 6-16 after a home point) that cannot be placed, so its rally order around 4-17 to 6-17 is reconstructed and rates are restricted. Outcomes are mostly low-confidence inferences from distant camera angles; no technical observations.",
           "score_flow": true,
-          "season_rate_aggregation": true,
+          "season_rate_aggregation": false,
           "technical_observations": false
         },
-        "available_at": "2026-12-19T11:11:39.537998+00:00",
+        "available_at": "2026-12-19T11:24:21.826226+00:00",
         "coverage": {
           "attempts": 193,
           "rate": 1.0,
@@ -264,7 +264,7 @@
         "match_date": "2026-12-18",
         "match_id": "2017474",
         "observations": [],
-        "rate_scope": "full_match",
+        "rate_scope": "restricted_sample",
         "season": "2026-27"
       }
     ],

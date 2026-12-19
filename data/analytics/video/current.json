@@ -264,17 +264,13 @@
     },
     {
       "analytical_eligibility": {
-        "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. All rallies reviewed at rally level from distant camera angles; outcomes are mostly low-confidence inferences from indirect evidence (ball landing, dives, celebrations). No technical observations.",
+        "reason": "Score flow from the scorecard feed, aligned to the video scoreboard at each set's first and last point; first servers supplied by the team. Set 4 has a non-immediate scorecard correction (6-17 to 6-16 after a home point) that cannot be placed, so its rally order around 4-17 to 6-17 is reconstructed and rates are restricted. Outcomes are mostly low-confidence inferences from distant camera angles; no technical observations.",
         "score_flow": true,
-        "season_rate_aggregation": true,
+        "season_rate_aggregation": false,
         "technical_observations": false
       },
-      "available_at": "2026-12-19T11:11:39.537998+00:00",
-      "breakpoint": {
-        "attempts": 87,
-        "rate": 0.4138,
-        "won": 36
-      },
+      "available_at": "2026-12-19T11:24:21.826226+00:00",
+      "breakpoint": null,
       "classified_outcomes": {
         "attempts": 193,
         "rate": 0.9637,
@@ -295,18 +291,14 @@
         "rate": 0.0311,
         "won": 6
       },
-      "rate_scope": "full_match",
+      "rate_scope": "restricted_sample",
       "score_timestamp_coverage": {
         "attempts": 193,
         "rate": 1.0,
         "won": 193
       },
       "season": "2026-27",
-      "sideout": {
-        "attempts": 106,
-        "rate": 0.4811,
-        "won": 51
-      },
+      "sideout": null,
       "technical_review": {
         "classified": 186,
         "logged": 193,
@@ -320,92 +312,92 @@
       ]
     }
   ],
-  "rate_eligible_matches": 3,
+  "rate_eligible_matches": 2,
   "reviewed_matches": 6,
   "schema_version": "1.2",
   "season_metrics": {
     "2026-27": {
       "breakpoint": {
-        "attempts": 237,
-        "rate": 0.4262,
-        "won": 101
+        "attempts": 150,
+        "rate": 0.4333,
+        "won": 65
       },
       "close_late": {
-        "attempts": 28,
-        "rate": 0.6429,
-        "won": 18
+        "attempts": 21,
+        "rate": 0.619,
+        "won": 13
       },
       "contributing_coverage": {
-        "attempts": 544,
-        "rate": 0.943,
-        "won": 513
+        "attempts": 351,
+        "rate": 0.9117,
+        "won": 320
       },
       "contributing_match_ids": [
         "2017651",
-        "2017479",
-        "2017474"
+        "2017479"
       ],
       "excluded_match_ids": [
         "2017464",
         "2017335",
-        "2017564"
+        "2017564",
+        "2017474"
       ],
       "late": {
-        "attempts": 111,
-        "rate": 0.5045,
-        "won": 56
+        "attempts": 69,
+        "rate": 0.5362,
+        "won": 37
       },
       "next_sideout_after_lost_serve": {
-        "attempts": 131,
-        "rate": 0.5038,
-        "won": 66
+        "attempts": 82,
+        "rate": 0.4878,
+        "won": 40
       },
       "outcome_confidence": {
-        "low": 151,
-        "medium": 99,
-        "unknown": 263
+        "low": 33,
+        "medium": 31,
+        "unknown": 256
       },
       "outcomes": {
-        "them:ace": 7,
+        "them:ace": 4,
         "them:attack_error": 1,
-        "them:block": 10,
-        "them:kill": 105,
+        "them:block": 9,
+        "them:kill": 10,
         "them:reception_error": 1,
-        "them:serve_error": 10,
-        "them:unknown": 140,
+        "them:serve_error": 9,
+        "them:unknown": 134,
         "us:ace": 2,
-        "us:attack_error": 3,
-        "us:block": 7,
-        "us:kill": 101,
-        "us:serve_error": 3,
-        "us:unknown": 123
+        "us:attack_error": 1,
+        "us:block": 4,
+        "us:kill": 22,
+        "us:serve_error": 1,
+        "us:unknown": 122
       },
       "phase_confidence": {
-        "low": 26,
+        "low": 20,
         "medium": 26,
-        "unknown": 461
+        "unknown": 274
       },
       "rally_phases": {
         "them:first_attack": 6,
-        "them:reception": 9,
-        "them:serve": 10,
+        "them:reception": 6,
+        "them:serve": 9,
         "them:transition": 10,
-        "them:unknown": 239,
+        "them:unknown": 137,
         "us:first_attack": 6,
         "us:reception": 2,
-        "us:serve": 3,
+        "us:serve": 1,
         "us:transition": 6,
-        "us:unknown": 222
+        "us:unknown": 137
       },
       "review_scope": {
         "not_reviewed": 141,
-        "reviewed": 372
+        "reviewed": 179
       },
-      "score_update_timestamps": 511,
+      "score_update_timestamps": 318,
       "sideout": {
-        "attempts": 275,
-        "rate": 0.5018,
-        "won": 138
+        "attempts": 169,
+        "rate": 0.5148,
+        "won": 87
       }
     }
   }

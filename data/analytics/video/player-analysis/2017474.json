@@ -6,7 +6,7 @@
   "evidence_directory": "recordings/player-evidence/2026-27/2017474",
   "evidence_revision": null,
   "players": {
-    "action_sha256": "2c4ddff87467deec2ecae1fc57568d66b440ac6e14e2ef1fa2b09114f9dd825e",
+    "action_sha256": "29d3212efcd0afec09aa35111b6d49a056814869153a011305ac9adc0dee9a20",
     "coverage": {
       "logged_rallies": 193,
       "missing_rallies": 0,
@@ -1197,8 +1197,8 @@
       }
     },
     "source_sha256": {
-      "manifest.json": "e312fadb649e0790552a3ed1d9a7682e4a08dddb15159379ddcdc418ca825969",
-      "match.json": "3fefc9a1b67d25fd93e7220b658951482a4a221c51bd487d7650dd8d09f25944",
+      "manifest.json": "90ab5c717205c9186127baaa02dd9d334f52cc30b31fd72b57636ddbafb73d64",
+      "match.json": "fb08bda258a33072c0e2d84abf8e3d62c7ea9e3b15ad560e9e5acac729338bcf",
       "rallies.csv": "d060257f144c7815ae38b0b64fd687c29067a151719d6620eb457151808c3eb5"
     },
     "team": "Spaarnestad HS 11"
@@ -1225,492 +1225,37 @@
       }
     },
     "coverage": {
-      "eligible_rallies": 0,
+      "eligible_rallies": null,
       "known_rotation": 0,
       "logged_rallies": 193,
       "official_rallies": 193
     },
     "eligibility": {
-      "rates_allowed": true,
+      "rates_allowed": false,
       "score_flow": true,
-      "season_rate_aggregation": true,
+      "season_rate_aggregation": false,
       "technical_observations": false
     },
     "inputs": {
-      "anchors_sha256": "9c178c591cef2dc2642c960013148bda0d51decd7ad8d6ef92788bbb150b061d",
-      "match_json_sha256": "3fefc9a1b67d25fd93e7220b658951482a4a221c51bd487d7650dd8d09f25944",
+      "anchors_sha256": "400388a85277c11bdae949af3a3b2d5eccf97b44023cb4b8fa9250a980586376",
+      "match_json_sha256": "fb08bda258a33072c0e2d84abf8e3d62c7ea9e3b15ad560e9e5acac729338bcf",
       "rallies_sha256": "d060257f144c7815ae38b0b64fd687c29067a151719d6620eb457151808c3eb5"
     },
     "match_id": "2017474",
     "per_rotation": {
-      "R1": {
-        "receive_attempts": 0,
-        "receive_rate": null,
-        "receive_small_sample": true,
-        "receive_won": 0,
-        "serve_aces": null,
-        "serve_attempts": 0,
-        "serve_classified_high": null,
-        "serve_classified_medium": null,
-        "serve_errors": null,
-        "serve_outcome_classified": null,
-        "serve_rate": null,
-        "serve_reviewed": null,
-        "serve_small_sample": true,
-        "serve_won": 0
-      },
-      "R2": {
-        "receive_attempts": 0,
-        "receive_rate": null,
-        "receive_small_sample": true,
-        "receive_won": 0,
-        "serve_aces": null,
-        "serve_attempts": 0,
-        "serve_classified_high": null,
-        "serve_classified_medium": null,
-        "serve_errors": null,
-        "serve_outcome_classified": null,
-        "serve_rate": null,
-        "serve_reviewed": null,
-        "serve_small_sample": true,
-        "serve_won": 0
-      },
-      "R3": {
-        "receive_attempts": 0,
-        "receive_rate": null,
-        "receive_small_sample": true,
-        "receive_won": 0,
-        "serve_aces": null,
-        "serve_attempts": 0,
-        "serve_classified_high": null,
-        "serve_classified_medium": null,
-        "serve_errors": null,
-        "serve_outcome_classified": null,
-        "serve_rate": null,
-        "serve_reviewed": null,
-        "serve_small_sample": true,
-        "serve_won": 0
-      },
-      "R4": {
-        "receive_attempts": 0,
-        "receive_rate": null,
-        "receive_small_sample": true,
-        "receive_won": 0,
-        "serve_aces": null,
-        "serve_attempts": 0,
-        "serve_classified_high": null,
-        "serve_classified_medium": null,
-        "serve_errors": null,
-        "serve_outcome_classified": null,
-        "serve_rate": null,
-        "serve_reviewed": null,
-        "serve_small_sample": true,
-        "serve_won": 0
-      },
-      "R5": {
-        "receive_attempts": 0,
-        "receive_rate": null,
-        "receive_small_sample": true,
-        "receive_won": 0,
-        "serve_aces": null,
-        "serve_attempts": 0,
-        "serve_classified_high": null,
-        "serve_classified_medium": null,
-        "serve_errors": null,
-        "serve_outcome_classified": null,
-        "serve_rate": null,
-        "serve_reviewed": null,
-        "serve_small_sample": true,
-        "serve_won": 0
-      },
-      "R6": {
-        "receive_attempts": 0,
-        "receive_rate": null,
-        "receive_small_sample": true,
-        "receive_won": 0,
-        "serve_aces": null,
-        "serve_attempts": 0,
-        "serve_classified_high": null,
-        "serve_classified_medium": null,
-        "serve_errors": null,
-        "serve_outcome_classified": null,
-        "serve_rate": null,
-        "serve_reviewed": null,
-        "serve_small_sample": true,
-        "serve_won": 0
-      }
+      "R1": null,
+      "R2": null,
+      "R3": null,
+      "R4": null,
+      "R5": null,
+      "R6": null
     },
     "per_set_per_rotation": {
-      "1": {
-        "R1": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R2": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R3": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R4": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R5": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R6": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        }
-      },
-      "2": {
-        "R1": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R2": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R3": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R4": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R5": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R6": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        }
-      },
-      "3": {
-        "R1": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R2": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R3": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R4": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R5": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R6": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        }
-      },
-      "4": {
-        "R1": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R2": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R3": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R4": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R5": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R6": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        }
-      },
-      "5": {
-        "R1": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R2": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R3": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R4": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R5": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        },
-        "R6": {
-          "receive_attempts": 0,
-          "receive_won": 0,
-          "serve_aces": null,
-          "serve_attempts": 0,
-          "serve_classified_high": null,
-          "serve_classified_medium": null,
-          "serve_errors": null,
-          "serve_outcome_classified": null,
-          "serve_reviewed": null,
-          "serve_won": 0
-        }
-      }
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null,
+      "5": null
     },
     "schema_version": "pilot-0.2",
     "sets": {
@@ -1719,7 +1264,7 @@
         "conflicts": [],
         "coverage": {
           "discontinuities": [],
-          "eligible": 0,
+          "eligible": null,
           "inferred": 0,
           "known": 0,
           "observed": 0,
@@ -2023,7 +1568,7 @@
         "conflicts": [],
         "coverage": {
           "discontinuities": [],
-          "eligible": 0,
+          "eligible": null,
           "inferred": 0,
           "known": 0,
           "observed": 0,
@@ -2285,7 +1830,7 @@
         "conflicts": [],
         "coverage": {
           "discontinuities": [],
-          "eligible": 0,
+          "eligible": null,
           "inferred": 0,
           "known": 0,
           "observed": 0,
@@ -2571,7 +2116,7 @@
         "conflicts": [],
         "coverage": {
           "discontinuities": [],
-          "eligible": 0,
+          "eligible": null,
           "inferred": 0,
           "known": 0,
           "observed": 0,
@@ -2809,7 +2354,7 @@
         "conflicts": [],
         "coverage": {
           "discontinuities": [],
-          "eligible": 0,
+          "eligible": null,
           "inferred": 0,
           "known": 0,
           "observed": 0,
