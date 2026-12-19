@@ -37,10 +37,10 @@ class YouTubeTest(unittest.TestCase):
     def test_manifest_link_offered_to_every_part_unaligned(self):
         one = {"youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1"}]}
         two = {"youtube_url": "https://youtu.be/GFtkDHZ07lw", "videos": [{"video_id": "part1"}, {"video_id": "part2"}]}
-        self.assertEqual(ts.find_youtube(one, {}), {"part1": {"id": "GFtkDHZ07lw", "offset": 0.0, "aligned": False}})
-        self.assertEqual(ts.find_youtube(two, {})["part2"], {"id": "GFtkDHZ07lw", "offset": 0.0, "aligned": False})
+        self.assertEqual(ts.find_youtube(one, {}), {"part1": {"id": "GFtkDHZ07lw", "offset": 0.0, "aligned": False, "sets": {}}})
+        self.assertEqual(ts.find_youtube(two, {})["part2"], {"id": "GFtkDHZ07lw", "offset": 0.0, "aligned": False, "sets": {}})
         cfg = {"part1": {"youtube": "GFtkDHZ07lw"}, "part2": {"youtube": "GFtkDHZ07lw", "offset": 4430.5}}
-        self.assertEqual(ts.find_youtube(two, cfg)["part2"], {"id": "GFtkDHZ07lw", "offset": 4430.5, "aligned": True})
+        self.assertEqual(ts.find_youtube(two, cfg)["part2"], {"id": "GFtkDHZ07lw", "offset": 4430.5, "aligned": True, "sets": {}})
         self.assertFalse(ts.find_youtube(two, cfg)["part1"]["aligned"])
 
     def test_published_manifests_map_to_youtube(self):
@@ -75,14 +75,34 @@ class OffsetTest(unittest.TestCase):
         self.cfg.parent.mkdir(parents=True)
         self.cfg.write_text(json.dumps({"part1": "match.mp4", "part9": {"file": "x.mp4"}}))
         res = self.app.set_youtube_offset("123456", {"video_id": "part1", "offset": -897.456, "by": "GM"})
-        self.assertEqual(res["youtube"], {"id": "GFtkDHZ07lw", "offset": -897.46, "aligned": True})
+        self.assertEqual(res["youtube"], {"id": "GFtkDHZ07lw", "offset": -897.46, "aligned": True, "sets": {}})
         saved = json.loads(self.cfg.read_text())
         self.assertEqual(saved["part1"], {"file": "match.mp4", "youtube": "GFtkDHZ07lw", "offset": -897.46, "aligned_by": "GM"})
         self.assertEqual(saved["part9"], {"file": "x.mp4"})
 
+    def test_per_set_offsets_and_skips(self):
+        app = self.app
+        r = app.set_youtube_offset("123456", {"video_id": "part1", "set": 2, "offset": 40.0})
+        # The first set offset also becomes the part's default.
+        self.assertEqual((r["youtube"]["offset"], r["youtube"]["sets"]), (40.0, {"2": {"offset": 40.0}}))
+        r = app.set_youtube_offset("123456", {"video_id": "part1", "set": 3, "offset": -600.0})
+        self.assertEqual(r["youtube"]["offset"], 40.0)  # an existing part offset is kept
+        r = app.set_youtube_offset("123456", {"video_id": "part1", "set": 4, "skip": True})
+        self.assertEqual(r["youtube"]["sets"], {"2": {"offset": 40.0}, "3": {"offset": -600.0}, "4": {"skip": True}})
+        r = app.set_youtube_offset("123456", {"video_id": "part1", "set": 3, "skip": False})
+        self.assertEqual(r["youtube"]["sets"], {"2": {"offset": 40.0}, "4": {"skip": True}})
+        # Hand-edited junk in videos.json is ignored, not trusted.
+        saved = json.loads(self.cfg.read_text())
+        saved["part1"]["sets"].update({"9": {"offset": 1}, "5": {"offset": "x"}, "x": 1})
+        self.cfg.write_text(json.dumps(saved))
+        self.assertEqual(set(ts.find_youtube({"videos": [{"video_id": "part1"}]}, ts.video_config(self.app.repo, "123456"))
+                             ["part1"]["sets"]), {"2", "4"})
+
     def test_rejects_bad_input(self):
         for body in ({"video_id": "part1"}, {"video_id": "part1", "offset": "1"}, {"video_id": "part2", "offset": 1},
-                     {"video_id": "part1", "offset": 1, "by": "a b"}):
+                     {"video_id": "part1", "offset": 1, "by": "a b"}, {"video_id": "part1", "skip": True},
+                     {"video_id": "part1", "set": 6, "offset": 1}, {"video_id": "part1", "set": 1, "offset": 1, "skip": True},
+                     {"video_id": "part1", "set": 1, "skip": "yes"}):
             with self.assertRaises(ts.tag_compile.TagError):
                 self.app.set_youtube_offset("123456", body)
         self.assertFalse(self.cfg.exists())

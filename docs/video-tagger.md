@@ -35,6 +35,18 @@ Uploads are often trimmed. In December 2026, 2017335 lacked its first 897 s, and
 
 The offset is saved for everyone in `recordings/work/<id>/tagging/videos.json`, with who aligned it. It is shown next to the source selector. Check it by replaying a few rallies across the match.
 
+**Sets cut from the upload.** Some uploads skip sets (2017651 against Jonas covers about half of the recording), so each set can have its own offset. The set panel shows the current set's YouTube status and two buttons:
+
+- **Set start here (Y).** With YouTube as the source, pause at the first serve of the set and press Y. The offset comes from that set's first rally: its serve time when recorded, otherwise an estimate about 12 s before its score change. Fine-tune with **A** on any rally of the set.
+- **Not on YouTube / It is on YouTube.** Marks a set as missing from the upload. Its rallies then play from the local file, or show that no video is available.
+
+Align (A) also saves for the current set. A set without its own offset uses the part's offset; the first set offset saved for a part also becomes that part's offset. In `videos.json`:
+
+```json
+{"part1": {"youtube": "<id>", "offset": -971.0,
+           "sets": {"2": {"offset": -971.0}, "3": {"skip": true}}}}
+```
+
 ## Tagging a match
 
 1. Pick the match. The page jumps to the first untagged rally and plays it from just after the previous point. With "stop at point" on, it pauses about 2 s after the scoreboard changed.

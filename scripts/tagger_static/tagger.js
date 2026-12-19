@@ -10,6 +10,12 @@ const T = {
     srcYoutube: "YouTube", srcFile: "File", ytLength: "The YouTube video is {d} s {dir} than the recording, so it was probably trimmed: rallies may play at the wrong moment.",
     ytLengthFix: "If the start was cut, try offset {o} s, then fine-tune with Align (A).", tryOffset: "Use {o} s",
     ytOffset: "YouTube offset {o} s", align: "Align (A)",
+    ytSetLabel: "YouTube, set {set}:", ytOwn: "offset {o} s", ytFromPart: "offset {o} s (part default)", ytUnaligned: "not aligned",
+    ytSkipped: "not in the YouTube video", setStart: "Set start here (Y)", skipSet: "Not on YouTube", unskipSet: "It is on YouTube",
+    setStartHow: "Switch the source to YouTube, pause at the first serve of set {set}, then press Set start (Y).",
+    setStartConfirm: "Set {set} starts here?\nYouTube {yt} = recording {ref}, the first serve of rally {rally}{approx}.\nSaves offset {o} s for set {set}, for everyone. Fine-tune with Align (A).",
+    approx: " (estimated: no serve time recorded)", skipConfirm: "Mark set {set} as missing from the YouTube video, for everyone? Its rallies will play from the file.",
+    noVideoSkipped: "Set {set} is not in the YouTube video, and there is no local file for {part}.", setSaved: "Saved for set {set}.",
     ytMultipart: "This match has {n} recording parts and one YouTube video, so each part needs its own offset. {part} is not aligned yet: seek YouTube to the scoreboard change of a rally in this part and press Align (A). Until then, rallies play at the wrong moment; the File source plays them correctly.",
     alignHow: "Seek the YouTube video to the moment the scoreboard changes after this rally (set {set}, rally {rally}), then press Align (A).",
     alignConfirm: "Set the YouTube offset for everyone to {o} s?\nRecording {ref} = YouTube {yt}.", alignNoRef: "This rally has no recorded score-change time: pick another rally to align on.",
@@ -22,6 +28,7 @@ const T = {
     sub: "Substitution (B)", timeout: "Timeout (T)", keys: "Keyboard",
     kSpace: "play / pause", kR: "replay this rally", kArrows: "−2 s / +2 s (with Shift: 0.5 s)", kPage: "−30 s / +30 s",
     kA: "align YouTube: press at the scoreboard change of this rally",
+    kY: "set start: press at the first serve of this set on YouTube",
     kUpDown: "previous / next rally", kSE: "mark serve / end of rally at the current frame",
     kDigits: "choose how the point ended", kNumber: "then type a shirt number and press Enter, or click it",
     kTab: "switch which player the number pad fills", kQ: "cycle reception grade", kU: "mark not sure",
@@ -56,6 +63,12 @@ const T = {
     srcYoutube: "YouTube", srcFile: "Файл", ytLength: "Видео на YouTube на {d} с {dir} записи, видимо, его обрезали: розыгрыши могут играть не с того места.",
     ytLengthFix: "Если обрезано начало, попробуйте сдвиг {o} с, затем уточните кнопкой «Выровнять» (A).", tryOffset: "Сдвиг {o} с",
     ytOffset: "Сдвиг YouTube {o} с", align: "Выровнять (A)",
+    ytSetLabel: "YouTube, партия {set}:", ytOwn: "сдвиг {o} с", ytFromPart: "сдвиг {o} с (общий для части)", ytUnaligned: "не выровнено",
+    ytSkipped: "нет в видео YouTube", setStart: "Начало партии здесь (Y)", skipSet: "Нет на YouTube", unskipSet: "Есть на YouTube",
+    setStartHow: "Переключите источник на YouTube, поставьте на паузу на первой подаче партии {set} и нажмите «Начало партии» (Y).",
+    setStartConfirm: "Партия {set} начинается здесь?\nYouTube {yt} = запись {ref}, первая подача розыгрыша {rally}{approx}.\nСохранить сдвиг {o} с для партии {set} для всех? Уточнить можно кнопкой «Выровнять» (A).",
+    approx: " (оценка: время подачи не записано)", skipConfirm: "Отметить, что партии {set} нет в видео YouTube (для всех)? Её розыгрыши будут играть из файла.",
+    noVideoSkipped: "Партии {set} нет в видео YouTube, а локального файла для {part} нет.", setSaved: "Сохранено для партии {set}.",
     ytMultipart: "В этом матче {n} части записи и одно видео YouTube, поэтому у каждой части свой сдвиг. {part} ещё не выровнена: перемотайте YouTube на смену счёта любого розыгрыша этой части и нажмите «Выровнять» (A). До этого розыгрыши играют не с того места; источник «Файл» показывает их верно.",
     alignHow: "Перемотайте видео YouTube на момент, когда табло меняется после этого розыгрыша (партия {set}, розыгрыш {rally}), и нажмите «Выровнять» (A).",
     alignConfirm: "Установить сдвиг YouTube {o} с для всех?\nЗапись {ref} = YouTube {yt}.", alignNoRef: "У этого розыгрыша нет времени смены счёта: выберите другой розыгрыш для выравнивания.",
@@ -68,6 +81,7 @@ const T = {
     sub: "Замена (B)", timeout: "Тайм-аут (T)", keys: "Клавиатура",
     kSpace: "пуск / пауза", kR: "повтор розыгрыша", kArrows: "−2 с / +2 с (с Shift: 0,5 с)", kPage: "−30 с / +30 с",
     kA: "выровнять YouTube: нажмите в момент смены счёта этого розыгрыша",
+    kY: "начало партии: нажмите на первой подаче этой партии на YouTube",
     kUpDown: "предыдущий / следующий розыгрыш", kSE: "отметить подачу / конец розыгрыша на текущем кадре",
     kDigits: "выбрать, чем закончилось очко", kNumber: "затем номер игрока и Enter, или клик",
     kTab: "переключить, кого заполняет цифровая панель", kQ: "оценка приёма", kU: "отметить «не уверен»",
@@ -447,11 +461,22 @@ function youtubePlayer(wrap) {
     duration: () => (live() ? yt.getDuration() - offset : NaN),
   };
 }
-function sourcesFor(v) { return [v?.youtube && "youtube", v?.available && "file"].filter(Boolean); }
+// YouTube timing for one set of a part: the set's own offset, else the part's;
+// null when the set is marked as missing from the upload.
+function ytFor(v, set) {
+  if (!v?.youtube) return null;
+  const own = v.youtube.sets?.[String(set)];
+  if (own?.skip) return null;
+  return { id: v.youtube.id, offset: own?.offset ?? v.youtube.offset, own: own?.offset != null,
+           aligned: own?.offset != null || v.youtube.aligned };
+}
+function sourcesFor(v, set) { return [ytFor(v, set) && "youtube", v?.available && "file"].filter(Boolean); }
+const videoOf = (r) => S.match.videos.find((x) => x.video_id === r.video_id);
 function ensureVideo(r) {
-  const v = S.match.videos.find((x) => x.video_id === r.video_id);
-  const srcs = sourcesFor(v);
+  const v = videoOf(r), yt = ytFor(v, r.set);
+  const srcs = sourcesFor(v, r.set);
   $("#noVideo").hidden = srcs.length > 0;
+  $("#noVideo").textContent = v?.youtube && !yt ? t("noVideoSkipped", { set: r.set, part: r.video_id }) : t("noVideo");
   const sel = $("#source");
   sel.hidden = srcs.length < 2;
   sel.replaceChildren(...srcs.map((k) => el("option", { value: k }, t(k === "youtube" ? "srcYoutube" : "srcFile"))));
@@ -463,16 +488,16 @@ function ensureVideo(r) {
   for (const p of Object.values(S.players)) p.node.hidden = p !== next;
   const rate = S.player?.rate();
   S.player = next;
-  if (kind === "youtube") next.load(v.youtube.id, v.youtube.offset);
+  if (kind === "youtube") next.load(yt.id, yt.offset);
   else next.load(`/video/${S.match.match_id}/${encodeURIComponent(r.video_id)}`);
   $("#alignBtn").hidden = $("#ytOffset").hidden = kind !== "youtube";
-  if (kind === "youtube") $("#ytOffset").textContent = t("ytOffset", { o: signed(v.youtube.offset) });
+  if (kind === "youtube") $("#ytOffset").textContent = t("ytOffset", { o: signed(yt.offset) }) + (yt.own ? ` · ${r.set}` : "");
   $("#srcNote").hidden = true;
   if (kind === "youtube") next.ready(() => {
     // duration() is already in recording time, so d is what the offset leaves unexplained.
     const d = next.duration() - v.duration;
-    if (v.youtube.aligned || S.player !== next) return;
-    const note = $("#srcNote"), o = Math.round((v.youtube.offset + d) * 10) / 10;
+    if (yt.aligned || Object.keys(v.youtube.sets || {}).length || S.player !== next) return;
+    const note = $("#srcNote"), o = Math.round((yt.offset + d) * 10) / 10;
     if (S.match.videos.length > 1) {  // one upload, several parts: no length guess applies
       note.replaceChildren(t("ytMultipart", { n: S.match.videos.length, part: v.video_id }));
       note.hidden = false;
@@ -497,14 +522,15 @@ function playRally() {
   p.ready(() => { p.seek(w.start); p.play(); });
 }
 const signed = (x) => (x > 0 ? `+${x}` : `${x}`);
-async function saveOffset(v, offset) {
-  const res = await api(`/api/match/${S.match.match_id}/youtube-offset`, { video_id: v.video_id, offset, by: S.by });
+async function saveYoutube(v, body, msg) {
+  const res = await api(`/api/match/${S.match.match_id}/youtube-offset`, { video_id: v.video_id, by: S.by, ...body });
   v.youtube = res.youtube;
-  S.players.youtube.setOffset(v.youtube.offset);
   $("#srcNote").hidden = true;
-  warn(t("alignSaved", { o: signed(v.youtube.offset) }));
-  playRally();
+  renderSetPanel();
+  playRally();  // reloads the source and offset for the current set
+  warn(msg);
 }
+const saveOffset = (v, offset) => saveYoutube(v, { offset }, t("alignSaved", { o: signed(offset) })).catch((e) => warn(e.message));
 // Align: the user has put YouTube on the scoreboard change of the current rally.
 async function alignHere() {
   const r = cur(), v = S.match.videos.find((x) => x.video_id === r.video_id);
@@ -514,7 +540,32 @@ async function alignHere() {
   S.player.pause();
   const yt = S.player.rawTime(), o = Math.round((yt - ref) * 100) / 100;
   if (!confirm(t("alignConfirm", { o: signed(o), ref: fmt(ref), yt: fmt(yt) }))) return warn(t("alignHow", { set: r.set, rally: r.rally }));
-  try { await saveOffset(v, o); } catch (e) { warn(e.message); }
+  try { await saveYoutube(v, { set: r.set, offset: o }, t("alignSaved", { o: signed(o) }) + " " + t("setSaved", { set: r.set })); }
+  catch (e) { warn(e.message); }
+}
+// Set start: the user has paused YouTube at the first serve of the current set.
+async function setStartHere() {
+  const r = cur(), v = videoOf(r);
+  if (!v?.youtube) return;
+  if (S.player?.kind !== "youtube") return warn(t("setStartHow", { set: r.set }));
+  const i = S.rows.findIndex((x) => x.set === r.set && x.video_id === r.video_id), first = S.rows[i];
+  const served = num(S.state.rallies[key(first)]?.t_serve) ?? num(first.t_serve);
+  const est = anchor(first) ?? interpolate(i);
+  const ref = served ?? (est == null ? null : Math.max(0, est - 12));  // serve is ~12 s before the score change
+  if (ref == null) return warn(t("alignNoRef"));
+  S.player.pause();
+  const yt = S.player.rawTime(), o = Math.round((yt - ref) * 100) / 100;
+  if (!confirm(t("setStartConfirm", { set: r.set, yt: fmt(yt), ref: fmt(ref), rally: first.rally,
+                                      approx: served == null ? t("approx") : "", o: signed(o) }))) return;
+  try { await saveYoutube(v, { set: r.set, offset: o }, t("setSaved", { set: r.set })); go(i); }
+  catch (e) { warn(e.message); }
+}
+async function toggleSkipSet() {
+  const r = cur(), v = videoOf(r);
+  if (!v?.youtube) return;
+  const skip = !v.youtube.sets?.[String(r.set)]?.skip;
+  if (skip && !confirm(t("skipConfirm", { set: r.set }))) return;
+  try { await saveYoutube(v, { set: r.set, skip }, t("setSaved", { set: r.set })); } catch (e) { warn(e.message); }
 }
 function togglePlay() { if (S.player) S.player.paused() ? S.player.play() : S.player.pause(); }
 function now() { return S.player ? S.player.time() : 0; }
@@ -661,6 +712,15 @@ function renderSetPanel() {
       el("button", { onclick: () => removeEvent(to.id, "timeouts") }, "×")));
   }
   $("#setEvents").replaceChildren(...chips);
+  const v = videoOf(r), box = $("#setYoutube");
+  box.hidden = !v?.youtube;
+  if (!v?.youtube) return;
+  const own = v.youtube.sets?.[String(r.set)], yt = ytFor(v, r.set);
+  const state = !yt ? t("ytSkipped") : own?.offset != null ? t("ytOwn", { o: signed(yt.offset) })
+    : v.youtube.aligned ? t("ytFromPart", { o: signed(yt.offset) }) : t("ytUnaligned");
+  const btn = (label, fn) => el("button", { class: "btn", onclick: (e) => { e.currentTarget.blur(); fn(); } }, label);
+  box.replaceChildren(el("span", { class: "muted" }, t("ytSetLabel", { set: r.set })), " ", el("b", {}, state), " ",
+    ...(yt ? [btn(t("setStart"), setStartHere), " "] : []), btn(t(yt ? "skipSet" : "unskipSet"), toggleSkipSet));
 }
 
 function renderList() {
@@ -800,6 +860,7 @@ function onKey(e) {
     case " ": e.preventDefault(); togglePlay(); break;
     case "r": case "R": playRally(); break;
     case "a": case "A": alignHere(); break;
+    case "y": case "Y": setStartHere(); break;
     case "PageUp": e.preventDefault(); nudge(-30); break;
     case "PageDown": e.preventDefault(); nudge(30); break;
     case "ArrowLeft": e.preventDefault(); nudge(e.shiftKey ? -0.5 : -2); break;

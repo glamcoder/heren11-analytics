@@ -101,12 +101,28 @@ def youtube_id(value):
     return cand if cand and YT_ID.match(cand) else None
 
 
+def _youtube_sets(entry):
+    """Per-set overrides of one part: {"3": {"offset": x}} or {"3": {"skip": true}}."""
+    out = {}
+    raw = entry.get("sets") if isinstance(entry.get("sets"), dict) else {}
+    for k, v in raw.items():
+        if not (isinstance(k, str) and k.isdigit() and 1 <= int(k) <= 5 and isinstance(v, dict)):
+            continue
+        if v.get("skip") is True:
+            out[k] = {"skip": True}
+        elif type(v.get("offset")) in (int, float):
+            out[k] = {"offset": float(v["offset"])}
+    return out
+
+
 def find_youtube(manifest, config):
-    """Map video_id -> {"id", "offset", "aligned"}.
+    """Map video_id -> {"id", "offset", "aligned", "sets"}.
 
     A videos.json entry with "youtube" wins. Every other part gets the manifest's
     youtube_url with offset 0, unaligned: one upload often covers several parts,
     each at its own offset, so the page asks for each part to be aligned (A).
+    "sets" holds per-set offsets (an upload with cut sets needs one per set) and
+    sets missing from the upload ("skip"); other sets use the part offset.
     """
     out = {}
     default = youtube_id(manifest.get("youtube_url"))
@@ -116,9 +132,10 @@ def find_youtube(manifest, config):
             vid = youtube_id(entry["youtube"])
             off = entry.get("offset", 0)
             if vid and type(off) in (int, float):
-                out[v["video_id"]] = {"id": vid, "offset": float(off), "aligned": "offset" in entry}
+                out[v["video_id"]] = {"id": vid, "offset": float(off), "aligned": "offset" in entry,
+                                      "sets": _youtube_sets(entry)}
         elif default:
-            out[v["video_id"]] = {"id": default, "offset": 0.0, "aligned": False}
+            out[v["video_id"]] = {"id": default, "offset": 0.0, "aligned": False, "sets": {}}
     return out
 
 
@@ -269,34 +286,56 @@ class Tagger:
             fh.write(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     def set_youtube_offset(self, match_id, body):
-        """Save the YouTube offset of one video part in videos.json (other entries kept).
+        """Save YouTube timing for one video part in videos.json (other entries kept).
 
-        Uploads are often trimmed, so YouTube time = recording time + offset.
+        YouTube time = recording time + offset. Body: video_id, and either
+        - offset: the part's offset; or
+        - set + offset: that set's offset (also the part's, if the part has none yet);
+        - set + skip: true/false: the set is (not) in the upload; false also drops
+          the set's own offset, so the set falls back to the part's.
         """
-        video_id, offset = body.get("video_id"), body.get("offset")
-        if not isinstance(video_id, str) or type(offset) not in (int, float) or not -86400 < offset < 86400:
-            raise tag_compile.TagError("needs video_id and an offset in seconds")
+        video_id, offset, set_no, skip = body.get("video_id"), body.get("offset"), body.get("set"), body.get("skip")
+        need = tag_compile.need
+        need(isinstance(video_id, str), "needs video_id")
+        need(set_no is None or (type(set_no) is int and 1 <= set_no <= 5), "set must be 1..5")
+        need(skip is None or (type(skip) is bool and set_no is not None), "skip needs a set and true/false")
+        need(offset is None or (type(offset) in (int, float) and -86400 < offset < 86400), "offset must be seconds")
+        need((offset is None) != (skip is None), "give either an offset or skip")
+        by = body.get("by") if isinstance(body.get("by"), str) and body.get("by") else None
+        if by:
+            tag_compile.validate_event({"type": "remove", "id": "x", "by": by})
         p = self.paths(match_id)
         manifest = json.loads((p["published"] / "manifest.json").read_text(encoding="utf-8"))
         path = p["tagging"] / "videos.json"
         with _lock:
             config = video_config(self.repo, match_id)
             current = find_youtube(manifest, config).get(video_id)
-            if current is None:
-                raise tag_compile.TagError(f"{video_id} has no YouTube video to align")
+            need(current is not None, f"{video_id} has no YouTube video to align")
             raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
             entry = raw.get(video_id)
             entry = {"file": entry} if isinstance(entry, str) else dict(entry or {})
-            entry.update(youtube=current["id"], offset=round(float(offset), 2))
-            if isinstance(body.get("by"), str) and body["by"]:
-                tag_compile.validate_event({"type": "remove", "id": "x", "by": body["by"]})
-                entry["aligned_by"] = body["by"]
+            entry["youtube"] = current["id"]
+            if set_no is None:
+                entry["offset"] = round(float(offset), 2)
+            else:
+                sets = dict(entry.get("sets") or {})
+                if skip is True:
+                    sets[str(set_no)] = {"skip": True}
+                elif skip is False:
+                    sets.pop(str(set_no), None)
+                else:
+                    sets[str(set_no)] = {"offset": round(float(offset), 2)}
+                    entry.setdefault("offset", round(float(offset), 2))
+                entry["sets"] = sets
+            if by:
+                entry["aligned_by"] = by
             raw[video_id] = entry
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(".json.tmp")
             tmp.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             tmp.replace(path)
-        return {"video_id": video_id, "youtube": {"id": current["id"], "offset": entry["offset"], "aligned": True}}
+            mapped = find_youtube(manifest, video_config(self.repo, match_id))[video_id]
+        return {"video_id": video_id, "youtube": mapped}
 
     def compile(self, match_id):
         # One build-and-validate at a time per match: a second compile would delete the candidate in use.
