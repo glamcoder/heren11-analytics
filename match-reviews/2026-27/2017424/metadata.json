@@ -1,0 +1,21 @@
+{
+  "match_id": "2017424",
+  "source_revision": "aa8d024b6a9516a5394934bce5505d9c5faa5687",
+  "recording_sha256": {
+    "manifest.json": "1800aec3530f8b8244e1c8eaea4062117d03a0be8bfeb691442be85a8297a80c",
+    "observations.json": "63a593e904614e02893585e9f462e4a6457cf1a7b2de84c78e8801aba420f547",
+    "rallies.csv": "ad43c5cefb715f7ca8c4498a9c68a855940c636a44b66fcb71004852c1202cab"
+  },
+  "publication_scope": "team_only",
+  "generated_at": "2026-12-20T07:08:39Z",
+  "edition": "original",
+  "evidence_cutoff": "2026-12-20T08:00:00+01:00",
+  "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
+  "authoring_skill_revision": "a51c58aa2738ead5af61b4beb90869f6384cdcbc",
+  "qa": {
+    "source_check": "Pinned to main aa8d024; metrics.json equals data/analytics/video/matches/2017424.json at that revision; figures quoted from scripts/score_flow_insights.py; score-flow only, no technical observations.",
+    "checked": [
+      "Editorial validated by render_match; EN/RU parity; no names or shirt numbers."
+    ]
+  }
+}
