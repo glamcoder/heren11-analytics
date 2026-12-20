@@ -216,6 +216,7 @@ class AiTagsTest(unittest.TestCase):
         bad = [
             ai(source="human"), ai(confidence="medium"), ai(by="ZQ"), ai(outcome=None),
             ai(confidence="low", doubts=[]),                       # low must say what is in doubt
+            ai(doubts=[{"field": "outcome", "note": "block or out?"}]),  # high must have none
             ai(doubts=[{"field": "zones", "note": "x"}]),          # not a rally field
             ai(doubts=[{"field": "player", "note": ""}]),
             ai(doubts=[{"field": "player", "note": "x" * 301}]),

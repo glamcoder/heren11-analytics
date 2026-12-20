@@ -135,6 +135,7 @@ def validate_ai_event(ev):
         need(isinstance(d.get("note"), str) and 0 < len(d["note"].strip()) <= AI_NOTE_MAX,
              f"doubt note must be 1-{AI_NOTE_MAX} characters")
     need(ev["confidence"] == "high" or doubts, "a low-confidence tag must say what is in doubt (doubts)")
+    need(ev["confidence"] == "low" or not doubts, "a high-confidence tag has no doubts (use low)")
     if ev["type"] == "rally":
         need(ev.get("outcome") is not None, "an AI rally tag needs an outcome (leave the rally out if unknown)")
         need(not ev.get("unsure"), "use confidence low, not unsure")
