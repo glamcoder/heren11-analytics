@@ -1,6 +1,6 @@
 # Extraction Schemas
 
-Compact reference for the files produced under `recordings/work/<id>/` and installed to `recordings/matches/<season>/<id>/` and `recordings/player-evidence/<season>/<id>/`. Full pipeline contracts live in `docs/data-contract.md`.
+Compact reference for the files produced under `recordings/work/<id>/` and installed to `data/<season>/matches/<id>/`. Full pipeline contracts live in `docs/data-contract.md`.
 
 ## 1. `export/manifest.json` (schema v1.2)
 

@@ -8,9 +8,9 @@ Authoritative contract for Nevobo league sync, match recordings, player/rotation
 |---|---|---|
 | Nevobo RSS | Authoritative for official results, set scores, competition points, standings, and fixtures. | `raw/*.xml`, `data/normalized.json`, `data/analytics/` |
 | Scoreboard API & video overlay | **One** observational source (same app); never independent confirmation of each other. | `data/overlay/game-<id>.json` |
-| Recording export | Analyst-accepted team-level evidence and rally timeline. | `recordings/matches/<season>/<id>/` |
-| Player & rotation evidence | Analyst-accepted HS11 shirt-number actions and rotation anchors. | `recordings/player-evidence/<season>/<id>/` |
-| Nevobo DWF match form | Authoritative for who was on each team's official match form (shirt numbers, libero, captain). **Not** a score source: DWF scoresheets are usually filled in after the match. | `data/rosters/<season>/<id>.json` |
+| Recording export | Analyst-accepted team-level evidence and rally timeline. | `data/<season>/matches/<id>/` |
+| Player & rotation evidence | Analyst-accepted HS11 shirt-number actions and rotation anchors. | `data/<season>/matches/<id>/` |
+| Nevobo DWF match form | Authoritative for who was on each team's official match form (shirt numbers, libero, captain). **Not** a score source: DWF scoresheets are usually filled in after the match. | `data/<season>/matches/<id>/roster.json` |
 
 Never edit official scores, fabricate rallies, or bridge gaps. Keep raw footage (`recordings/video/`), working files (`recordings/work/`), `team-profile.local.md`, and `.private/` strictly local and gitignored.
 
@@ -23,7 +23,21 @@ Never edit official scores, fabricate rallies, or bridge gaps. Keep raw footage 
   python3 scripts/discover_videos.py --match-id 2017564
   ```
 
-## 3. Team Recording Export (`recordings/matches/<season>/<id>/`)
+## 3. Match Data Directory (`data/<season>/matches/<id>/`)
+
+Each directory is identified by the season and Nevobo match ID. Files exist only when their outputs or evidence are available.
+
+| File | Role |
+|---|---|
+| `manifest.json`, `rallies.csv`, `observations.json` | Accepted team recording export |
+| `player-actions.json`, `anchors.json` | Accepted player and rotation evidence |
+| `roster.json` | Public-safe DWF match roster |
+| `ai-tags.jsonl` | Proposed tags for manual review |
+| `statistics.json` | Deterministic verified analytics (`team` object and `player_analysis`, either an object or `null`) |
+
+The `team` and `player_analysis` objects retain their analytical shapes, evidence hashes, and eligibility flags. Historical pins before the migration retain their original paths in Git. Team and player evidence validation can materialize those older layouts internally.
+
+### Team recording export
 
 Public exports contain `manifest.json`, `rallies.csv`, and `observations.json` (no player names, shirt numbers, opponent identifiers, or private notes).
 
@@ -39,12 +53,12 @@ Public exports contain `manifest.json`, `rallies.csv`, and `observations.json` (
 
 ## 4. Reconciliation & Chronological Exception
 
-`scripts/analyze_recordings.py` validates every finalized export against `data/normalized.json` and `data/overlay/game-<id>.json` and writes `data/analytics/video/`:
+`scripts/analyze_recordings.py` validates every finalized export against `data/normalized.json` and `data/overlay/game-<id>.json` and regenerates per-match `statistics.json` along with `data/analytics/video/{current,coverage,opponents,reconciliation}.json`:
 
 - **States in `reconciliation.json`:**
-  - `verified`: export valid, official scores match manifest, and overlay agrees, is unlinked/absent (when not linked), or has a valid covering decision / `season_rate_aggregation=false`. Published in `matches/<id>.json`.
-  - `pending_review`: source drift or uncovered conflict (`official_changed`, `official_missing`, `overlay_conflict`, `overlay_identity_mismatch`, `overlay_malformed`, `decision_stale`, `overlay_missing`). Excluded from `matches/` and listed in `blocking`.
-  - `invalid`: validation failure (`export_invalid`). Excluded from `matches/` and listed in `blocking`.
+  - `verified`: export valid, official scores match manifest, and overlay agrees, is unlinked/absent (when not linked), or has a valid covering decision / `season_rate_aggregation=false`. Published as `statistics.json.team`.
+  - `pending_review`: source drift or uncovered conflict (`official_changed`, `official_missing`, `overlay_conflict`, `overlay_identity_mismatch`, `overlay_malformed`, `decision_stale`, `overlay_missing`). Excluded from verified statistics and listed in `blocking`.
+  - `invalid`: validation failure (`export_invalid`). Excluded from verified statistics and listed in `blocking`.
 - **Overlay normalization:** Trailing `[0, 0]` unplayed overlay sets beyond official set count are ignored and recorded in `overlay_notes`.
 - **Overlay conflict decisions:** Manifest `reconciliation_decisions` entries contain `{kind: "overlay_conflict", overlay_sha256, rallies_sha256, official_set_scores, decision: "restrict_rates"|"retain_eligibility", reason}`. Binding any changed input clears the decision (`decision_stale`).
 - **Reviewed chronological exception (`observed_chronology`):** Optional manifest field `{set_scores, overlay_sha256, rallies_sha256, reason}` when footage proves a different chronological set order/totals with the same match winner and set count. Official Nevobo totals remain authoritative for league standings; analytics expose `observed_set_scores` and per-set `observed_score` for chronological score flow, denominators, and player/rotation calculations.
@@ -54,12 +68,12 @@ Validate locally before committing:
 python3 scripts/analyze_recordings.py --check recordings/work/<id>/export
 ```
 
-## 5. Player Action & Rotation Evidence (`recordings/player-evidence/<season>/<id>/`)
+## 5. Player Action & Rotation Evidence (`data/<season>/matches/<id>/`)
 
-Standalone HS11 individual and rotation analytics (`data/analytics/video/player-analysis/<id>.json`) are optional per match; invalid or missing sidecars omit that product without blocking team analytics.
+HS11 individual and rotation analytics (`statistics.json.player_analysis`) are optional per match. Invalid or missing sidecars leave that section `null` without blocking team analytics.
 
 - **`player-actions.json` (schema `"1.0"`):**
-  - Root: `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `schema_version`, `source_sha256` (`match.json`, `manifest.json`, `rallies.csv`), `participants` (observed HS11 shirt numbers `0..999`; must be a subset of the DWF roster when `data/rosters/<season>/<id>.json` exists, section 5a), `participants_complete` (bool), `rallies`, `replay_windows`.
+  - Root: `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `schema_version`, `source_sha256` (`match.json`, `manifest.json`, `rallies.csv`), `participants` (observed HS11 shirt numbers `0..999`; must be a subset of the DWF roster when `data/<season>/matches/<id>/roster.json` exists, section 5a), `participants_complete` (bool), `rallies`, `replay_windows`.
   - Per-rally: `set`, `rally`, `review` (`not_reviewed`/`partial`/`complete`), `coverage` (all 6 skills: `serve`, `reception`, `attack`, `set`, `block`, `dig`), `actions`, `on_court` (null or `{players: [6 distinct ints], video_id, time, observation, confidence}`).
   - Per-action: `contact` (1-based), `side` (`us`/`them`), `skill`, `actor` (int shirt number or null), `outcome` (null if unknown), `video_id`, `time`, `visibility` (`full`/`partial`), `observation` (`observed`/`inferred`), `confidence` (`high`/`medium`/`low`/`unknown`), plus optional `attack_phase` (`first`/`transition`/null), `target_zone` (1–6/null), `set_destination` (int/null).
   - **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `error`).
@@ -75,13 +89,13 @@ Standalone HS11 individual and rotation analytics (`data/analytics/video/player-
   python3 scripts/analyze_recordings.py --bind-player-evidence <match_id>
   ```
 
-## 5b. AI Pre-tags (`recordings/ai-tags/<season>/<id>.jsonl`)
+## 5b. AI Pre-tags (`data/<season>/matches/<id>/ai-tags.jsonl`)
 
 Proposed tags from the video-analysis skill for the video tagger (`.agents/skills/volleyball-match-analysis/references/ai-pretag.md`). One JSON object per line, in the tagger's `rally` or `lineup` event shape, plus `source: "ai"`, `confidence` (`high` or `low`), `doubts` (`[{field, note}]`, required for `low`; notes up to 300 characters, shirt numbers only, no names), and optional `model`. The last line for a rally or set wins. A rally with no line is untagged.
 
-They are not published evidence. They enter `rallies.csv` and `player-evidence/` only through the tagger's compile: a human tag wins, `high` counts where there is none, and `low` waits for a human. `scripts/tag_compile.py` (`validate_ai_event`, `load_ai_state`, `effective_state`) is the reference. `ai_tags.py validate` also checks the roster and that each outcome fits who served and won.
+They are not published evidence. They enter `rallies.csv`, `player-actions.json`, and `anchors.json` only through the tagger's compile: a human tag wins, `high` counts where there is none, and `low` waits for a human. `scripts/tag_compile.py` (`validate_ai_event`, `load_ai_state`, `effective_state`) is the reference. `ai_tags.py validate` also checks the roster and that each outcome fits who served and won.
 
-## 5a. DWF Match Rosters (`data/rosters/<season>/<id>.json`)
+## 5a. DWF Match Rosters (`data/<season>/matches/<id>/roster.json`)
 
 `scripts/dwf_rosters.py` (nightly sync step, `DWF_USERNAME`/`DWF_PASSWORD` repository secrets) logs in to the Nevobo DWF (`dwf.nevobo.nl/graphql` via `login.nevobo.nl`) and writes one public-safe file per **finished** HS11 match. Without credentials it is a no-op; a DWF failure never blocks the Nevobo sync.
 
@@ -93,9 +107,9 @@ They are not published evidence. They enter `rallies.csv` and `player-evidence/`
 - Scope: DWF serves a match only to its scoresheet owner or members of one of the playing clubs, so there is no third-party scouting. Opponent rosters on planned matches stay empty until match day.
 - Use in recording analysis (authoritative for HS11 identity, never for scores or contacts; loader `scripts/roster.py`):
   - `export_helper.py init` copies the roster summary (numbers, liberos, captain) into `recordings/work/<id>/context.json` so extraction resolves doubtful shirt reads against it.
-  - `player_analytics.py --roster` (used by `export_helper.py validate`) and `analyze_recordings.py --rosters data/rosters` (CI regeneration) reject evidence whose `participants` include a shirt that is not on the roster; the match's player product is withheld (`PLAYER_ANALYTICS_UNAVAILABLE <id>: participant not on official DWF roster: #n`) until the evidence is corrected. A roster file that exists but fails validation also withholds the product; it never silently disables the checks.
-  - With a roster, `player-analysis/<id>.json` gets a record for every rostered shirt (unobserved ones carry `null` skills unless coverage proves zero) plus `players.roster` (`numbers`, `not_observed`) and per-player `roster` flags (`observed_participant`, `libero`, `captain`, `marked_played`). Without a roster the product is unchanged byte-for-byte.
-  - Website: match pages show an "Official Match Roster" section and the studio squad counts rostered matches per shirt. Both read `data/rosters` at build time; archived `metrics.json` editions are not changed.
+  - `player_analytics.py --roster` (used by `export_helper.py validate`) and the unified recording regeneration (CI) reject evidence whose `participants` include a shirt that is not on the roster; the match's player product is withheld (`PLAYER_ANALYTICS_UNAVAILABLE <id>: participant not on official DWF roster: #n`) until the evidence is corrected. A roster file that exists but fails validation also withholds the product; it never silently disables the checks.
+  - With a roster, `statistics.json.player_analysis` gets a record for every rostered shirt (unobserved ones carry `null` skills unless coverage proves zero) plus `players.roster` (`numbers`, `not_observed`) and per-player `roster` flags (`observed_participant`, `libero`, `captain`, `marked_played`). Without a roster the product is unchanged byte-for-byte.
+  - Website: match pages show an "Official Match Roster" section and the studio squad counts rostered matches per shirt. Both use match-directory `roster.json` files at build time. Existing report documents retain their archived `metrics` objects.
 - Not used: DWF set/point logs, `servingPlayerId`, lineups, substitutions. Observed scoresheets carry post-match set scores or batch-entered points (sub-second taps, 20+ point runs), which are not rally evidence. Scores stay with Nevobo RSS and the scoreboard API (section 1).
 
 ## 6. Freshness, Readiness & Authoring Bundle
@@ -104,18 +118,21 @@ They are not published evidence. They enter `rallies.csv` and `player-evidence/`
 - **`data/readiness.json`** (written by `scripts/readiness.py`):
   - `report_week`: ISO week of the Monday on or before the local `Europe/Amsterdam` date; pairs with `data/analytics/history/2026-27/<report_week>.json` (`cutoff_exclusive` = that Monday).
   - Freshness target: **6 hours** on Monday (`--monday-hours 6.0`), **30 hours** otherwise, measured from `last_successful_fetch_at` to `fresh_until`.
-  - `ready`: `true` iff `blocking` is empty. Recording-only blockers (`recording_reconciliation_attention`, `recording_reconciliation_unavailable`, `artifact_*:data/analytics/video/...`) do not invalidate verified league data; isolated `recording_reconciliation_attention` excludes only held matches.
+  - `ready`: `true` iff `blocking` is empty. Recording-only blockers (`recording_reconciliation_attention`, `recording_reconciliation_unavailable`, `artifact_*:data/analytics/video/...` or `artifact_*:data/<season>/matches/<id>/statistics.json`) do not invalidate verified league data; isolated `recording_reconciliation_attention` excludes only held matches.
 - **Unified regeneration:**
   ```sh
   python3 scripts/regenerate.py --mode recordings                         # after recording changes
   python3 scripts/regenerate.py --mode sync --fetched-at <ISO-8601-UTC>   # after Nevobo sync
   ```
+- **League storage:** The five Nevobo RSS feeds are retained as XML in `raw/`; their duplicate mirrors are removed. `data/normalized.json` remains the canonical normalized feed. Overlay metadata and individual game logs remain in `data/overlay/`. The latest-game reference is available in the overlay index (`games.json`) rather than a duplicate `latest.json`.
+- **Active-week storage:** Keep the active weekly history snapshot and bundle on `main`, plus the retained W51 historical products for compatibility. Reconstruct older league snapshots locally with `scripts/analyze.py --date YYYY-MM-DD` or `--all-weeks`; use Git provenance for the exact historical input when authoring or reviewing frozen editions.
 - **Authoring bundle (`data/authoring/<season>/<YYYY-Www>.json`):** Precomputed by `scripts/authoring_bundle.py` from `recording_aggregate.aggregate()` + `score_flow_insights.insights()` at `readiness.checked_at` and `snapshot.cutoff_exclusive`, with input and tool SHA-256 hashes.
   - Cutoff rules: a match contributes only if `match_date < match_date_before` (exclusive Monday bound), `available_at <= knowledge_cutoff`, and `reconciliation.json` state is `verified`.
   - **Scorecard fallback (`#78`):** When a set has incomplete verified video coverage and a full linked `data/overlay/game-<id>.json` event history, `match_insights.<id>.insights.sets[].scorecard` provides the board trace, endpoints, corrections, and resolved runs. Keep board events labelled separately from video rallies; never infer servers, rotations, or technical causes from board events or splice them into `rallies.csv`.
 - **On-demand historical checks:**
   ```sh
   python3 scripts/recording_aggregate.py --season 2026-27 --match-date-before YYYY-MM-DD --cutoff <ISO> --revision <SHA>
-  python3 scripts/score_flow_insights.py --cutoff <ISO> data/analytics/video/matches/<id>.json
+  python3 scripts/analyze.py --date YYYY-MM-DD
+  python3 scripts/analyze.py --all-weeks
   python3 scripts/authoring_bundle.py --check-latest
   ```

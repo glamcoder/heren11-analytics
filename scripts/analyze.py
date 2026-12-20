@@ -94,6 +94,7 @@ def build(data):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--date",type=dt.date.fromisoformat,default=dt.datetime.now(TZ).date())
+    p.add_argument("--all-weeks", action="store_true", help="reconstruct all weekly cutoffs")
     args=p.parse_args()
     source=Path("data/normalized.json")
     data=json.loads(source.read_text())
@@ -106,6 +107,8 @@ def main():
     monday=args.date-dt.timedelta(days=args.date.weekday())
     first=min(day(m) for m in data["results"] if "home_sets" in m)
     cutoff=first-dt.timedelta(days=first.weekday())+dt.timedelta(days=7)
+    if not args.all_weeks:
+        cutoff=max(cutoff,monday-dt.timedelta(days=7))
     previous=None
     while cutoff<=monday:
         snapshot=calculate(data,cutoff)
@@ -116,7 +119,8 @@ def main():
                 "rally_diff_delta":v["season"]["rally_diff"]-previous["teams"][t]["season"]["rally_diff"]} for t,v in snapshot["teams"].items()}
             for t,v in snapshot["difficulty"].items(): v["delta"]=round(v["score"]-previous["difficulty"][t]["score"],2)
         y,w,_=cutoff.isocalendar()
-        write_json(history/f"{y}-W{w:02}.json",snapshot)
+        if args.all_weeks or cutoff == monday:
+            write_json(history/f"{y}-W{w:02}.json",snapshot)
         previous=snapshot
         cutoff+=dt.timedelta(days=7)
     print("ANALYTICS_CHECK",json.dumps({"schema":VERSION,"matches":current["completed_matches"],"warnings":current["warnings"]},sort_keys=True))

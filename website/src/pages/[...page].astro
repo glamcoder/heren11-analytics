@@ -1,0 +1,32 @@
+---
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import ReportDocument from '../layouts/ReportDocument.astro';
+
+export async function getStaticPaths() {
+  const content = process.env.HS11_ASTRO_CONTENT;
+  const pages = JSON.parse(await readFile(join(content, 'routes.json'), 'utf8'));
+  return pages.map(path => ({
+    params: { page: path === 'index.html' ? undefined : path.slice(0, -5) },
+    props: { path },
+  }));
+}
+
+// Only the trusted, verified report renderers can supply HTML. Preserve their
+// document language, body classes, head metadata and script/style attributes.
+const shell = JSON.parse(await readFile(join(process.env.HS11_ASTRO_CONTENT, 'shell.json'), 'utf8'));
+const active = Astro.props.path === "index.html" ? "home" : Astro.props.path === "studio.html" ? "studio" : Astro.props.path.startsWith("reports/") ? "weekly" : "match";
+const raw = await readFile(join(process.env.HS11_ASTRO_CONTENT, 'pages', Astro.props.path), 'utf8');
+const html = raw.match(/<html\b([^>]*)>/i);
+const head = raw.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i);
+const body = raw.match(/<body\b([^>]*)>([\s\S]*?)<\/body\s*>/i);
+if (!html || !head || !body) throw new Error(`Invalid HTML document: ${Astro.props.path}`);
+function parseAttributes(value) {
+  const attributes = {};
+  for (const match of value.matchAll(/([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+)))?/g)) {
+    attributes[match[1]] = match[2] ?? match[3] ?? match[4] ?? true;
+  }
+  return attributes;
+}
+---
+<ReportDocument head={head[1]} body={body[2].replace(/<header class="hs11-app-header noprint">[\s\S]*?<\/header>/i, "")} htmlAttributes={parseAttributes(html[1])} bodyAttributes={parseAttributes(body[1])} {shell} {active} />

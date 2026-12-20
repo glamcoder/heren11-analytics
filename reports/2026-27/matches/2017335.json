@@ -1,0 +1,4902 @@
+{
+  "editorial": {
+    "schema_version": 1,
+    "kind": "match",
+    "hero": {
+      "lede": {
+        "en": "A 0–4 away defeat at Zaanstad with two distinct failure windows: the 9-point run conceded at the start of set 1 (`2–1 → 2–10`) and the lost `18–14` board lead in set 3. The four-point fightback from `14–24` in set 4 is the positive reference to build on.",
+        "ru": "Выездное поражение 0–4 от Zaanstad с двумя провальными отрезками: серия из 9 очков в начале первого сета (`2–1 → 2–10`) и упущенный счёт `18–14` на табло в третьем сете. Позитивная опора — четыре очка подряд с `14–24` в четвёртом сете."
+      },
+      "kpis": [
+        { "metric": "table_points" },
+        { "metric": "rally_balance", "tone": "warn" },
+        { "metric": "coverage" },
+        { "metric": "longest_conceded_run", "tone": "warn" }
+      ]
+    },
+    "overview_blocks": [
+      {
+        "type": "video_embed",
+        "url": "https://www.youtube.com/watch?v=Tf5Trz7-L2M",
+        "title": {
+          "en": "Match video — Spaarnestad HS 11 vs Zaanstad HS 6",
+          "ru": "Видео матча — Spaarnestad HS 11 — Zaanstad HS 6"
+        }
+      },
+      {
+        "type": "card_grid",
+        "columns": 2,
+        "cards": [
+          {
+            "accent": "bad",
+            "tag": { "en": "S1 · 1–1 → 2–10", "ru": "С1 · 1–1 → 2–10" },
+            "title": {
+              "en": "The set was lost before it was played",
+              "ru": "Сет был проигран ещё в дебюте"
+            },
+            "body": {
+              "en": "After `1–1`, Zaanstad won 8 of 9 points to `2–10`, including six in a row — a 9-point run (`r4–12`) with 8 of 9 points on their own serve. HS11 never led by more than 1 point all set (largest observed deficit `−9`). Practise stopping a run on its first rally, not after it reaches 4.",
+              "ru": "После `1–1` Zaanstad взял 8 из 9 очков до `2–10`, включая шесть подряд, — серия из 9 очков (`р4–12`), из них 8 на их подаче. HS11 ни разу не вёл больше чем в 1 очко (максимальное наблюдаемое отставание `−9`). Учитесь останавливать серию на первом её мяче, а не после 4 очков."
+            }
+          },
+          {
+            "accent": "warn",
+            "tag": { "en": "S2 · 21–25", "ru": "С2 · 21–25" },
+            "title": {
+              "en": "The closest set, but the lead never came",
+              "ru": "Самый близкий сет — но лидерства так и не было"
+            },
+            "body": {
+              "en": "HS11 never led in observed play (largest observed lead `0`): first 10 rallies `4–6`, and Zaanstad's 5-point run (`r3–7`, `1–1 → 1–6`, 4 of 5 on their serve) set the early margin. A late 3-point push (`r39–41`, `18–20 → 18–23`) closed the set. Close final score, one-sided start.",
+              "ru": "В наблюдаемой игре HS11 ни разу не вёл (максимальный отрыв `0`): после 10 розыгрышей `4–6`, а серия Zaanstad из 5 очков (`р3–7`, `1–1 → 1–6`, 4 из 5 на их подаче) задала ранний гандикап. Финальный рывок соперника из 3 очков (`р39–41`, `18–20 → 18–23`) закрыл сет. Близкий счёт — при одностороннем начале."
+            }
+          },
+          {
+            "accent": "bad",
+            "tag": { "en": "S3 · 18–14 → 20–25", "ru": "С3 · 18–14 → 20–25" },
+            "title": {
+              "en": "The only lead of the match — and it slipped",
+              "ru": "Единственный отрыв в матче — и он утек"
+            },
+            "body": {
+              "en": "The only set HS11 led: `6–4` after 10 rallies, two 5-point runs (`r3–7`, `0–2 → 5–2`; `r14–18`, lower bound, `7–6 → 12–6`), largest observed lead `+8`. Then the board lead `18–14` became `20–25` — Zaanstad took 11 of the last 13 points (board checkpoints `18–15 → 20–25`). How these points were lost was not reviewed; train closing behaviour first, technique after film review.",
+              "ru": "Единственный сет, где HS11 вёл: `6–4` после 10 розыгрышей, две серии по 5 очков (`р3–7`, `0–2 → 5–2`; `р14–18`, нижняя граница, `7–6 → 12–6`), максимальный наблюдаемый отрыв `+8`. Затем табло `18–14` превратилось в `20–25` — Zaanstad взял 11 из последних 13 очков (контрольные точки табло `18–15 → 20–25`). Как именно терялись очки, не разбиралось: сначала тренируйте поведение в концовке, технику — после просмотра видео."
+            }
+          },
+          {
+            "accent": "good",
+            "tag": { "en": "S4 · 14–24 → 18–24", "ru": "С4 · 14–24 → 18–24" },
+            "title": {
+              "en": "Four straight under set-point pressure",
+              "ru": "Четыре подряд под давлением сетбола"
+            },
+            "body": {
+              "en": "Trailing `14–24`, HS11 won four points in a row (`r39–42`, 3 of 4 on own serve) before falling `18–25`. Use this as the positive reference for playing under set-point pressure: free swings, a declared serve target, one point at a time. One match is a baseline, not a trend.",
+              "ru": "При `14–24` HS11 взял четыре очка подряд (`р39–42`, 3 из 4 на своей подаче) перед поражением `18–25`. Это позитивный образец игры под давлением сетбола: свободные удары, объявленная цель подачи, одно очко за раз. Один матч — это база, а не тренд."
+            }
+          }
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "muted",
+        "title": {
+          "en": "Evidence scope",
+          "ru": "Границы данных"
+        },
+        "body": {
+          "en": "**Evidence scope:** 145 of 177 rallies are validated (81.9%). The other 32 lie between hand-updated scoreboard checkpoints (HS11 won 11, Zaanstad 21), so the exported rallies over-represent HS11 points. No point ending was technically reviewed; team rates and phase counts are withheld (restricted export). Scores marked `board` come from scoreboard checkpoints; other scores follow the validated rally sequence.",
+          "ru": "**Границы данных:** валидировано 145 из 177 розыгрышей (81.9%). Остальные 32 лежат между контрольными точками ручного табло (HS11 взял 11, Zaanstad 21), поэтому экспортированные розыгрыши смещены в пользу HS11. Технического разбора завершений мячей не было; командные проценты и фазы скрыты (ограниченный экспорт). Счёт с пометкой `табло` взят с контрольных точек табло; остальные счёты следуют валидированной последовательности розыгрышей."
+        }
+      },
+      {
+        "type": "drawer",
+        "id": "set-coverage",
+        "summary": {
+          "en": "Official scores & rally coverage per set",
+          "ru": "Официальные счёта и покрытие по сетам"
+        },
+        "meta": {
+          "en": "1 table · Nevobo official result",
+          "ru": "1 таблица · официальный результат Nevobo"
+        },
+        "blocks": [
+          {
+            "type": "widget",
+            "widget": "chronology_summary",
+            "caption": {
+              "en": "Official set scores (Nevobo) with validated rally coverage per set.",
+              "ru": "Официальные счёта сетов (Nevobo) и валидированное покрытие розыгрышей по сетам."
+            }
+          }
+        ]
+      }
+    ],
+    "coaching": {
+      "subtitle": {
+        "en": "Four courtside habits before the next match",
+        "ru": "Четыре привычки к следующему матчу"
+      },
+      "blocks": [
+        {
+          "type": "card_grid",
+          "columns": 2,
+          "cards": [
+            {
+              "tag": { "en": "1 · Stop the run early", "ru": "1 · Остановить серию в зародыше" },
+              "title": {
+                "en": "Never let a run reach four",
+                "ru": "Не давать серии дорасти до четырёх"
+              },
+              "body": {
+                "en": "Film/stat evidence: set 1's 9-point Zaanstad run (`r4–12`, `2–1 → 2–10`, 8 of 9 on their own serve) and set 4's 6-pointer (`r21–26`, `9–11 → 9–17`). Drill: 6 live serve–receive rounds starting at `2–1` with pressure serving from the opponent side. Aloud rule: after every point the captain announces the running count aloud ('zero', 'one', 'two'); at 'two' the seam reset fires, at 'three' the timeout rule. Numeric target: no conceded run reaches 4 in at least 5 of 6 rounds.",
+                "ru": "Доказательная база: серия Zaanstad из 9 очков в сете 1 (`р4–12`, `2–1 → 2–10`, 8 из 9 на их подаче) и серия из 6 очков в сете 4 (`р21–26`, `9–11 → 9–17`). Упражнение: 6 игровых раундов подачи-приёма со счёта `2–1` с подачей в давлении со стороны соперника. Правило вслух: после каждого очка капитан называет счёт серии вслух («ноль», «один», «два»); на «два» — перестройка стыков приёма, на «три» — тайм-аут. Числовая цель: ни одна уступленная серия не достигает 4 очков минимум в 5 из 6 раундов."
+              }
+            },
+            {
+              "tag": { "en": "2 · First receive point", "ru": "2 · Первое очко на приёме" },
+              "title": {
+                "en": "Win the first rally of every opponent service turn",
+                "ru": "Выигрывать первый мяч каждого приёма подачи соперника"
+              },
+              "body": {
+                "en": "Film/stat evidence: Zaanstad's set-1 burst grew on their serve (six straight after `2–4`), and HS11's own best stretches (S3 `r3–7`, `r14–18`) also ran mostly on own serve — the serve-turn hinge decides the margin. Drill: 6 opponent service turns from `1–1`, receiving pair named before each serve. Aloud rule: the named seam owner calls 'mine' loudly on first contact and the captain repeats the call ('first ball!'). Numeric target: win the first receive point in at least 4 of 6 turns.",
+                "ru": "Доказательная база: рывок Zaanstad в сете 1 вырос на их подаче (шесть подряд после `2–4`), и лучшие отрезки самого HS11 (С3 `р3–7`, `р14–18`) шли в основном на своей подаче — именно стык смены подачи решает разницу. Упражнение: 6 приёмов подачи соперника со счёта `1–1`, пара принимающих назначается до каждой подачи. Правило вслух: назначенный принимающий на стыке громко кричит «мой!» на первом касании, капитан повторяет установку («первый мяч!»). Числовая цель: выиграть первое очко на приёме минимум в 4 из 6 расстановок."
+              }
+            },
+            {
+              "tag": { "en": "3 · Close from 18–14", "ru": "3 · Закрыть с 18–14" },
+              "title": {
+                "en": "Train the next point, not the scoreboard",
+                "ru": "Тренировать следующий мяч, а не табло"
+              },
+              "body": {
+                "en": "Film/stat evidence: set 3 — a board lead of `18–14` became a `20–25` loss; Zaanstad took 11 of the last 13 points (board checkpoints `18–15 → 20–25`). How the points were lost was not reviewed, so this drill trains behaviour, not technique. Drill: 6 mini-sets starting at `18–14`. Aloud rule: after each conceded point the captain says 'reset — next point' before the next serve. Numeric target: win 4 of 6 mini-sets and never concede 4 points in a row.",
+                "ru": "Доказательная база: сет 3 — отрыв `18–14` на табло превратился в поражение `20–25`; Zaanstad взял 11 из последних 13 очков (контрольные точки табло `18–15 → 20–25`). Как терялись очки, не разбиралось, поэтому упражнение тренирует поведение, а не технику. Упражнение: 6 мини-сетов со счёта `18–14`. Правило вслух: после каждого уступленного очка капитан говорит «сброс — следующий мяч» перед следующей подачей. Числовая цель: выиграть 4 из 6 мини-сетов и ни разу не отдать 4 очка подряд."
+              }
+            },
+            {
+              "tag": { "en": "4 · Set-point pressure", "ru": "4 · Игра при сетболе" },
+              "title": {
+                "en": "Repeat the 14–24 fightback",
+                "ru": "Повторить камбэк с 14–24"
+              },
+              "body": {
+                "en": "Film/stat evidence: set 4 — HS11 won four straight from `14–24` to `18–24` (`r39–42`, 3 of 4 on own serve) before falling `18–25`. This is the positive reference from this match. Drill: 6 reps starting at `14–24` facing opponent set point. Aloud rule: the server declares the serve target aloud before every serve, and the block calls line or diagonal on every first tempo. Numeric target: at least 3 consecutive points in 4 of 6 reps (i.e. past `17–24`).",
+                "ru": "Доказательная база: сет 4 — HS11 взял четыре очка подряд с `14–24` до `18–24` (`р39–42`, 3 из 4 на своей подаче) перед поражением `18–25`. Это позитивный образец данного матча. Упражнение: 6 повторений со счёта `14–24` при сетболе соперника. Правило вслух: подающий перед каждой подачей вслух объявляет цель подачи, блок на каждом первом темпе называет линию или диагональ. Числовая цель: минимум 3 очка подряд в 4 из 6 повторений (то есть счёт за `17–24`)."
+              }
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "tone": "muted",
+          "text": {
+            "en": "This match is a restricted sample (145 of 177 rallies validated; team side-out and break-point rates are withheld), so the targets above are practice goals, not season claims. Measure them in the drills and re-baseline from the next eligible match.",
+            "ru": "Этот матч — ограниченная выборка (валифицировано 145 из 177 розыгрышей; проценты съёма и очков на подаче скрыты), поэтому цели выше — тренировочные ориентиры, а не заявления на сезон. Измеряйте их в упражнениях и берите новую базу по следующему пригодному матчу."
+          }
+        },
+        {
+          "type": "table",
+          "title": {
+            "en": "Decision-trigger table (courtside)",
+            "ru": "Таблица решений на площадке (ситуация → сигнал → действие)"
+          },
+          "fit": true,
+          "columns": [
+            { "en": "Situation", "ru": "Ситуация" },
+            { "en": "Trigger", "ru": "Сигнал" },
+            { "en": "Response", "ru": "Действие" }
+          ],
+          "rows": [
+            [
+              { "en": "Opponent service turn begins", "ru": "Начинается приём подачи соперника" },
+              { "en": "First receive after a lost HS11 serve (S1: 8 of 9 run points came on Zaanstad serve)", "ru": "Первый приём после потери своей подачи (С1: 8 из 9 очков серии — на подаче Zaanstad)" },
+              { "en": "Seam owner called aloud before the serve; libero covers the deepest zone; play for the first receive point.", "ru": "До подачи вслух назван принимающий на стыке; libero закрывает самую глубокую зону; играем за первое очко на приёме." }
+            ],
+            [
+              { "en": "Run building against HS11", "ru": "Растёт серия против HS11" },
+              { "en": "2 consecutive points conceded anywhere in the set", "ru": "2 очка подряд уступлены в любом отрезке сета" },
+              { "en": "Captain announces the count aloud ('two') and resets receive seams; at 3 conceded take a timeout or legal break — never allow a 4+ run.", "ru": "Капитан называет счёт серии вслух («два») и перестраивает стыки приёма; на 3 очках — тайм-аут или разрешённая пауза, серии 4+ не допускать." }
+            ],
+            [
+              { "en": "Late-set lead", "ru": "Отрыв в концовке сета" },
+              { "en": "Leading by 4+ from 18 onward (board `18–14` in S3)", "ru": "Отрыв 4+ начиная с 18 (табло `18–14` в С3)" },
+              { "en": "Play the next point only: stable in-play serve, pre-called block assignment; after 2 conceded points the captain resets seams aloud.", "ru": "Играть только следующий мяч: надёжная подача в игру, заранее названная зона блока; после 2 уступленных очков капитан вслух перестраивает приём." }
+            ],
+            [
+              { "en": "Facing opponent set point", "ru": "Сетбол у соперника" },
+              { "en": "Trailing at a set-point score such as `14–24` (S4 r39–42)", "ru": "Отставание при сетболе, например `14–24` (С4 р39–42)" },
+              { "en": "Free swings: declared serve target aloud, one point at a time — the S4 model (4 straight, 3 of 4 on own serve).", "ru": "Свободные удары: цель подачи объявлена вслух, по одному очку — как в образце С4 (4 подряд, 3 из 4 на своей подаче)." }
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "en": "Baseline → target table",
+            "ru": "Таблица «База → Ориентир»"
+          },
+          "caption": {
+            "en": "Baselines are descriptive observations from this restricted match (145/177 rallies validated); team rates are withheld and return only with an eligible match.",
+            "ru": "База — описательные наблюдения этого ограниченного матча (145/177 розыгрышей валидированы); командные проценты скрыты и вернутся только по пригодному матчу."
+          },
+          "fit": true,
+          "columns": [
+            { "en": "Metric / pattern", "ru": "Показатель / сценарий" },
+            { "en": "6 Nov baseline (descriptive)", "ru": "База 6 нояб. (описательная)" },
+            { "en": "Target", "ru": "Ориентир" }
+          ],
+          "rows": [
+            [
+              { "en": "Longest conceded run", "ru": "Макс. серия соперника" },
+              { "en": "9 (S1 `2–1 → 2–10`); also 6 in S4 (`9–11 → 9–17`)", "ru": "9 (С1 `2–1 → 2–10`); также 6 в С4 (`9–11 → 9–17`)" },
+              { "en": "≤3", "ru": "≤3" }
+            ],
+            [
+              { "en": "Points in first 10 rallies", "ru": "Очки в первых 10 розыгрышах" },
+              { "en": "`2–8` (S1), `4–6` (S2), `6–4` (S3), `6–4` (S4)", "ru": "`2–8` (С1), `4–6` (С2), `6–4` (С3), `6–4` (С4)" },
+              { "en": "Level or ahead (≥5–5) in all sets", "ru": "Не хуже равенства (≥5–5) в каждом сете" }
+            ],
+            [
+              { "en": "Closing from a four-point lead", "ru": "Завершение сета с отрыва в 4 очка" },
+              { "en": "Board `18–14` → lost `20–25`; 11 of last 13 to Zaanstad (S3)", "ru": "Табло `18–14` → поражение `20–25`; 11 из 13 последних — Zaanstad (С3)" },
+              { "en": "Win 4/6 practice mini-sets from `18–14`", "ru": "Выигрывать 4/6 мини-сетов с `18–14`" }
+            ],
+            [
+              { "en": "Playing under opponent set point", "ru": "Игра при сетболе соперника" },
+              { "en": "4 straight from `14–24` to `18–24` (S4 r39–42)", "ru": "4 очка подряд с `14–24` до `18–24` (С4 р39–42)" },
+              { "en": "Keep as floor: 3+ consecutive points every time", "ru": "Держать как минимум: 3+ очка подряд каждый раз" }
+            ],
+            [
+              { "en": "Team side-out / break-point rates", "ru": "Проценты съёма / очков на подаче" },
+              { "en": "Withheld (restricted export)", "ru": "Скрыты (ограниченный экспорт)" },
+              { "en": "Quote only from the next eligible match", "ru": "Публиковать только по следующему пригодному матчу" }
+            ]
+          ]
+        }
+      ]
+    },
+    "analysis": {
+      "subtitle": {
+        "en": "4-set score-flow overview on top; restricted burst context and per-set interactive charts below.",
+        "ru": "Сверху — общий ход четырёх сетов; ниже — описательный разбор серий и интерактивные графики по сетам."
+      },
+      "blocks": [
+        {
+          "type": "widget",
+          "widget": "score_flow_overview"
+        },
+        {
+          "type": "drawer",
+          "id": "burst-context",
+          "summary": {
+            "en": "Selected burst decomposition table (restricted sample)",
+            "ru": "Описательное разложение серий очков (ограниченная выборка)"
+          },
+          "meta": {
+            "en": "Descriptive / post hoc — no efficiency rates",
+            "ru": "Описательно, пост-фактум — без процентов эффективности"
+          },
+          "blocks": [
+            {
+              "type": "prose",
+              "tone": "muted",
+              "text": {
+                "en": "First-10 rally scores were `2–8`, `4–6`, `6–4` and `6–4`: the two sets HS11 kept closest (S2, S3) started level or ahead, while the heaviest set started `2–8`. All figures below come from `scripts/score_flow_insights.py` at the evidence cutoff; team side-out and break-point rates are withheld for this restricted match (145 of 177 rallies validated). 'Lower bound' means the run touches a coverage gap, so the true run may have been longer.",
+                "ru": "Счёт после первых 10 розыгрышей: `2–8`, `4–6`, `6–4` и `6–4`: сеты, которые HS11 держал ближе всего (С2, С3), начинались с равенства или с отрыва, а самый тяжёлый сет — с `2–8`. Все цифры ниже получены детерминированно скриптом `scripts/score_flow_insights.py` на дату среза данных; проценты съёма и очков на подаче в этом ограниченном матче скрыты (валидировано 145 из 177 розыгрышей). «Нижняя граница» означает, что серия упирается в пробел покрытия — реальная серия могла быть длиннее."
+              }
+            },
+            {
+              "type": "table",
+              "title": {
+                "en": "Confirmed runs of 4+ points",
+                "ru": "Подтверждённые серии из 4+ очков"
+              },
+              "caption": {
+                "en": "Deterministic output; service counts include inferred serving order; rally numbers are absolute within the set.",
+                "ru": "Детерминированный результат; счётчик подач включает восстановленную очередность; номера розыгрышей — абсолютные внутри сета."
+              },
+              "fit": true,
+              "columns": [
+                { "en": "Set · rallies", "ru": "Сет · розыгрыши" },
+                { "en": "Scoring team", "ru": "Команда" },
+                { "en": "Score", "ru": "Счёт" },
+                { "en": "On own serve", "ru": "На своей подаче" }
+              ],
+              "rows": [
+                [
+                  "1 · r4–12",
+                  { "en": "Zaanstad", "ru": "Zaanstad" },
+                  "2–1 → 2–10",
+                  "8/9"
+                ],
+                [
+                  "1 · r34–37",
+                  { "en": "HS11", "ru": "HS11" },
+                  { "en": "12–21 → 16–21 (lower bound)", "ru": "12–21 → 16–21 (нижняя граница)" },
+                  "3/4"
+                ],
+                [
+                  "2 · r3–7",
+                  { "en": "Zaanstad", "ru": "Zaanstad" },
+                  "1–1 → 1–6",
+                  "4/5"
+                ],
+                [
+                  "3 · r3–7",
+                  { "en": "HS11", "ru": "HS11" },
+                  "0–2 → 5–2",
+                  "4/5"
+                ],
+                [
+                  "3 · r14–18",
+                  { "en": "HS11", "ru": "HS11" },
+                  { "en": "7–6 → 12–6 (lower bound)", "ru": "7–6 → 12–6 (нижняя граница)" },
+                  "4/4"
+                ],
+                [
+                  "4 · r2–5",
+                  { "en": "HS11", "ru": "HS11" },
+                  "0–1 → 4–1",
+                  "3/4"
+                ],
+                [
+                  "4 · r21–26",
+                  { "en": "Zaanstad", "ru": "Zaanstad" },
+                  "9–11 → 9–17",
+                  "5/6"
+                ],
+                [
+                  "4 · r39–42",
+                  { "en": "HS11", "ru": "HS11" },
+                  "14–24 → 18–24",
+                  "3/4"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "widget",
+          "widget": "set_flow_scrubbers",
+          "params": {
+            "set_notes": {
+              "1": {
+                "en": "Started `2–8` after 10 rallies. Zaanstad's 9-point run (`r4–12`, `2–1 → 2–10`) carried 8 of 9 points on their own serve; HS11's best answer was a 4-point burst (`r34–37`, lower bound, `12–21 → 16–21`). Lost `18–25` (`part1`; retained 38/43 rallies).",
+                "ru": "Старт `2–8` после 10 розыгрышей. Серия Zaanstad из 9 очков (`р4–12`, `2–1 → 2–10`) — 8 из 9 на их подаче; лучший ответ HS11 — рывок из 4 очков (`р34–37`, нижняя граница, `12–21 → 16–21`). Поражение `18–25` (`part1`; сохранено 38/43 розыгрышей)."
+              },
+              "2": {
+                "en": "The closest set (`21–25`), yet HS11 never led in observed play: first 10 rallies `4–6`, and Zaanstad's 5-point run (`r3–7`, `1–1 → 1–6`, 4 of 5 on serve) set the early margin. A late 3-point push (`r39–41`, `18–20 → 18–23`) closed it; retained 39/46 rallies.",
+                "ru": "Самый близкий сет (`21–25`), но HS11 в наблюдаемой игре ни разу не вёл: первые 10 розыгрышей `4–6`, а серия Zaanstad из 5 очков (`р3–7`, `1–1 → 1–6`, 4 из 5 на подаче) задала ранний гандикап. Финальный рывок соперника из 3 очков (`р39–41`, `18–20 → 18–23`) закрыл сет; сохранено 39/46 розыгрышей."
+              },
+              "3": {
+                "en": "The only set HS11 led: `6–4` after 10 rallies, two 5-point runs (`r3–7`, `0–2 → 5–2`; `r14–18`, lower bound, `7–6 → 12–6`), largest observed lead `+8`. Then the board lead `18–14` turned into `20–25` as Zaanstad took 11 of the last 13 points (board checkpoints `18–15 → 20–25`). Retained 30/45 rallies; cause not reviewed.",
+                "ru": "Единственный сет, где HS11 вёл: `6–4` после 10 розыгрышей, две серии по 5 очков (`р3–7`, `0–2 → 5–2`; `р14–18`, нижняя граница, `7–6 → 12–6`), максимальный наблюдаемый отрыв `+8`. Затем табло `18–14` превратилось в `20–25` — Zaanstad взял 11 из последних 13 очков (контрольные точки табло `18–15 → 20–25`). Сохранено 30/45 розыгрышей; причины не разбирались."
+              },
+              "4": {
+                "en": "`6–4` after 10 rallies and 4 lead changes in observed play, but a 6-point Zaanstad run (`r21–26`, `9–11 → 9–17`, 5 of 6 on serve) broke the set open. HS11 answered with four straight from `14–24` to `18–24` (`r39–42`, 3 of 4 on own serve) before `18–25`; retained 38/43 rallies.",
+                "ru": "`6–4` после 10 розыгрышей и 4 смены лидера в наблюдаемой игре, но серия Zaanstad из 6 очков (`р21–26`, `9–11 → 9–17`, 5 из 6 на подаче) решила сет. HS11 ответил четырьмя очками подряд с `14–24` до `18–24` (`р39–42`, 3 из 4 на своей подаче) перед `18–25`; сохранено 38/43 розыгрышей."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "edition_notes": [
+      {
+        "en": "Adds the structured editorial.json block composition to this archive; the existing report.html narrative is unchanged. Team rates stay withheld for this restricted match, and no player section is included because player_analysis is not part of this archive.",
+        "ru": "Добавляет структурированный editorial.json в этот архив; текст существующего report.html не менялся. Командные проценты остаются скрытыми для этого ограниченного матча, раздел игроков не включён, так как player_analysis в архиве отсутствует."
+      }
+    ]
+  },
+  "metrics": {
+    "analytical_eligibility": {
+      "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated.",
+      "score_flow": true,
+      "season_rate_aggregation": false,
+      "technical_observations": false
+    },
+    "available_at": "2026-12-10T18:14:58+01:00",
+    "breakpoint": null,
+    "classified_outcomes": {
+      "attempts": 145,
+      "rate": 0.0,
+      "won": 0
+    },
+    "close_late": null,
+    "coverage": {
+      "attempts": 177,
+      "rate": 0.8192,
+      "won": 145
+    },
+    "eligibility_source": "manifest",
+    "expected_rallies": 177,
+    "home": false,
+    "late": null,
+    "logged_rallies": 145,
+    "match_date": "2026-11-06",
+    "match_id": "2017335",
+    "missing_rallies": 32,
+    "next_sideout_after_lost_serve": null,
+    "observations": [
+      {
+        "category": "data-coverage",
+        "confidence": "high",
+        "evidence": [
+          {
+            "rally": 1,
+            "set": 1
+          },
+          {
+            "rally": 2,
+            "set": 1
+          }
+        ],
+        "finding": "145 of 177 rallies are validated and exported. The other 32 lie between hand-updated scoreboard checkpoints with points for both teams, where the rally order could not be fixed even after a targeted check of the serving team; they are left out. The checkpoints show that HS11 won 11 and Zaanstad 21 of those 32 rallies, so the exported rallies over-represent HS11 points. No point ending was reviewed.",
+        "id": "2017335-coverage",
+        "recommendation": "Use this match for score flow only. Do not quote side-out or break-point rates from it, for this match or in season comparisons."
+      },
+      {
+        "category": "score-flow",
+        "confidence": "high",
+        "evidence": [
+          {
+            "rally": 7,
+            "set": 1
+          },
+          {
+            "rally": 8,
+            "set": 1
+          },
+          {
+            "rally": 9,
+            "set": 1
+          },
+          {
+            "rally": 10,
+            "set": 1
+          },
+          {
+            "rally": 11,
+            "set": 1
+          },
+          {
+            "rally": 12,
+            "set": 1
+          }
+        ],
+        "finding": "In set 1, Zaanstad won 8 of the 9 points from 1-1 to 2-10 (board checkpoints 1-1, 2-4, 2-5, 2-10), including the last six in a row.",
+        "id": "2017335-set1-start",
+        "recommendation": "Treat the set start as a priority in match preparation and practise stopping a run on the first rally after it begins."
+      },
+      {
+        "category": "late-set",
+        "confidence": "high",
+        "evidence": [
+          {
+            "rally": 33,
+            "set": 3
+          },
+          {
+            "rally": 40,
+            "set": 3
+          },
+          {
+            "rally": 43,
+            "set": 3
+          },
+          {
+            "rally": 44,
+            "set": 3
+          },
+          {
+            "rally": 45,
+            "set": 3
+          }
+        ],
+        "finding": "In set 3, HS11 led 18-14 (board) and lost the set 20-25: Zaanstad won 11 of the last 13 points (board checkpoints 18-15, 19-20, 19-21, 20-22, 20-24, 20-25). How these points were lost was not reviewed.",
+        "id": "2017335-set3-lead-lost",
+        "recommendation": "Review the video of set 3 from 18-14 before drawing technical conclusions; until then, practise closing a set from a four-point lead with side-out as the target."
+      },
+      {
+        "category": "late-set",
+        "confidence": "high",
+        "evidence": [
+          {
+            "rally": 39,
+            "set": 4
+          },
+          {
+            "rally": 40,
+            "set": 4
+          },
+          {
+            "rally": 41,
+            "set": 4
+          },
+          {
+            "rally": 42,
+            "set": 4
+          },
+          {
+            "rally": 43,
+            "set": 4
+          }
+        ],
+        "finding": "In set 4, HS11 won four straight points from 14-24 to 18-24 (board checkpoints 14-24, 15-24, 17-24, 18-24) before losing 18-25.",
+        "id": "2017335-set4-finish",
+        "recommendation": "Use this sequence as a positive reference for playing under set-point pressure. One match is a baseline, not a trend."
+      }
+    ],
+    "observed_subset_rates": {
+      "breakpoint": {
+        "attempts": 65,
+        "rate": 0.5231,
+        "won": 34
+      },
+      "close_late": {
+        "attempts": 3,
+        "rate": 0.0,
+        "won": 0
+      },
+      "late": {
+        "attempts": 29,
+        "rate": 0.5172,
+        "won": 15
+      },
+      "next_sideout_after_lost_serve": {
+        "attempts": 25,
+        "rate": 0.48,
+        "won": 12
+      },
+      "sideout": {
+        "attempts": 71,
+        "rate": 0.4225,
+        "won": 30
+      }
+    },
+    "official_result": [
+      0,
+      4
+    ],
+    "official_set_scores": [
+      [
+        18,
+        25
+      ],
+      [
+        21,
+        25
+      ],
+      [
+        20,
+        25
+      ],
+      [
+        18,
+        25
+      ]
+    ],
+    "official_url": "https://api.nevobo.nl/permalink/wedstrijd/2017335",
+    "opponent": "Zaanstad HS 6",
+    "outcome_confidence": {
+      "unknown": 145
+    },
+    "outcomes": {
+      "them:unknown": 79,
+      "us:unknown": 66
+    },
+    "overlay_game_id": 14,
+    "overlay_status": "scores_agree",
+    "partial_or_score_only": 145,
+    "phase_classified": {
+      "attempts": 145,
+      "rate": 0.0,
+      "won": 0
+    },
+    "phase_confidence": {
+      "unknown": 145
+    },
+    "rally_phases": {
+      "them:unknown": 79,
+      "us:unknown": 66
+    },
+    "rate_scope": "restricted_sample",
+    "recording_sha256": {
+      "manifest.json": "da28a48e856c1deed25803004f2290d05d2b7a710640a512e07e50d31b459a04",
+      "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb",
+      "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
+    },
+    "review_scope": {
+      "not_reviewed": 145
+    },
+    "schema_version": "1.2",
+    "score_timestamp_coverage": {
+      "attempts": 145,
+      "rate": 0.5586,
+      "won": 81
+    },
+    "score_update_timestamps": 81,
+    "season": "2026-27",
+    "serving_known": {
+      "attempts": 145,
+      "rate": 0.9379,
+      "won": 136
+    },
+    "serving_observed": {
+      "attempts": 145,
+      "rate": 0.4621,
+      "won": 67
+    },
+    "sets": [
+      {
+        "duration_sample": {
+          "count": 0,
+          "sum_seconds": 0
+        },
+        "gaps": [
+          [
+            38,
+            42
+          ]
+        ],
+        "largest_observed_deficit": 9,
+        "largest_observed_lead": 1,
+        "logged_rallies": 38,
+        "longest_observed_runs": {
+          "them": 9,
+          "us": 4
+        },
+        "missing_rallies": 5,
+        "observed_lead_changes": 1,
+        "observed_subset_rates": {
+          "breakpoint": {
+            "attempts": 16,
+            "rate": 0.5,
+            "won": 8
+          },
+          "close_late": {
+            "attempts": 0,
+            "rate": null,
+            "won": 0
+          },
+          "late": {
+            "attempts": 6,
+            "rate": 0.6667,
+            "won": 4
+          },
+          "next_sideout_after_lost_serve": {
+            "attempts": 8,
+            "rate": 0.5,
+            "won": 4
+          },
+          "sideout": {
+            "attempts": 22,
+            "rate": 0.3636,
+            "won": 8
+          }
+        },
+        "official_score": [
+          18,
+          25
+        ],
+        "outcome_confidence": {
+          "unknown": 38
+        },
+        "outcomes": {
+          "them:unknown": 22,
+          "us:unknown": 16
+        },
+        "phase_confidence": {
+          "unknown": 38
+        },
+        "rally_phases": {
+          "them:unknown": 22,
+          "us:unknown": 16
+        },
+        "rate_scope": "restricted_sample",
+        "review_scope": {
+          "not_reviewed": 38
+        },
+        "score_timeline": [
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              0
+            ],
+            "before": [
+              0,
+              0
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 1,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 1101.0,
+            "t_score_change": 1111.5,
+            "t_serve": 1090.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              1
+            ],
+            "before": [
+              1,
+              0
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 2,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 1124.0,
+            "t_score_change": 1130.0,
+            "t_serve": 1115.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              1
+            ],
+            "before": [
+              1,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 3,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1150.0,
+            "t_score_change": null,
+            "t_serve": 1137.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              2
+            ],
+            "before": [
+              2,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 4,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 1166.0,
+            "t_score_change": null,
+            "t_serve": 1157.5,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              3
+            ],
+            "before": [
+              2,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 5,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1187.0,
+            "t_score_change": null,
+            "t_serve": 1176.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              4
+            ],
+            "before": [
+              2,
+              3
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 6,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1207.0,
+            "t_score_change": 1208.5,
+            "t_serve": 1196.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              5
+            ],
+            "before": [
+              2,
+              4
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 7,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1222.0,
+            "t_score_change": 1225.5,
+            "t_serve": 1212.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              6
+            ],
+            "before": [
+              2,
+              5
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 8,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 1237.0,
+            "t_score_change": null,
+            "t_serve": 1228.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              7
+            ],
+            "before": [
+              2,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 9,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 1252.0,
+            "t_score_change": null,
+            "t_serve": 1243.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              8
+            ],
+            "before": [
+              2,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 10,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 1272.0,
+            "t_score_change": null,
+            "t_serve": 1259.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              9
+            ],
+            "before": [
+              2,
+              8
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 11,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 1345.0,
+            "t_score_change": null,
+            "t_serve": 1332.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              10
+            ],
+            "before": [
+              2,
+              9
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 12,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 1367.0,
+            "t_score_change": 1391.5,
+            "t_serve": 1356.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              3,
+              10
+            ],
+            "before": [
+              2,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 13,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 1383.0,
+            "t_score_change": null,
+            "t_serve": 1371.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              10
+            ],
+            "before": [
+              3,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 14,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 1437.0,
+            "t_score_change": 1439.0,
+            "t_serve": 1424.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              11
+            ],
+            "before": [
+              4,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 15,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 1452.0,
+            "t_score_change": 1454.0,
+            "t_serve": 1444.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              12
+            ],
+            "before": [
+              4,
+              11
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 16,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1483.0,
+            "t_score_change": null,
+            "t_serve": 1471.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              5,
+              12
+            ],
+            "before": [
+              4,
+              12
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 17,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1550.0,
+            "t_score_change": 1555.0,
+            "t_serve": 1532.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              12
+            ],
+            "before": [
+              5,
+              12
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 18,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 1579.0,
+            "t_score_change": null,
+            "t_serve": 1565.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              7,
+              12
+            ],
+            "before": [
+              6,
+              12
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 19,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 1622.0,
+            "t_score_change": 1625.0,
+            "t_serve": 1608.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              7,
+              13
+            ],
+            "before": [
+              7,
+              12
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 20,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 1640.0,
+            "t_score_change": null,
+            "t_serve": 1628.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              13
+            ],
+            "before": [
+              7,
+              13
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 21,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1670.0,
+            "t_score_change": 1679.5,
+            "t_serve": 1652.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              14
+            ],
+            "before": [
+              8,
+              13
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 22,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 1710.0,
+            "t_score_change": 1726.5,
+            "t_serve": 1688.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              14
+            ],
+            "before": [
+              8,
+              14
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 23,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 1750.0,
+            "t_score_change": null,
+            "t_serve": 1735.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              14
+            ],
+            "before": [
+              9,
+              14
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 24,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 1778.0,
+            "t_score_change": 1788.5,
+            "t_serve": 1760.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              15
+            ],
+            "before": [
+              10,
+              14
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 25,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 1806.0,
+            "t_score_change": 1812.0,
+            "t_serve": 1790.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              16
+            ],
+            "before": [
+              10,
+              15
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 26,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 1835.0,
+            "t_score_change": null,
+            "t_serve": 1820.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              17
+            ],
+            "before": [
+              10,
+              16
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 27,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1860.0,
+            "t_score_change": null,
+            "t_serve": 1845.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              11,
+              17
+            ],
+            "before": [
+              10,
+              17
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 28,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1884.0,
+            "t_score_change": 1888.0,
+            "t_serve": 1868.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              11,
+              18
+            ],
+            "before": [
+              11,
+              17
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 29,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 1913.0,
+            "t_score_change": null,
+            "t_serve": 1902.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              12,
+              18
+            ],
+            "before": [
+              11,
+              18
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 30,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1935.0,
+            "t_score_change": null,
+            "t_serve": 1920.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              12,
+              19
+            ],
+            "before": [
+              12,
+              18
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 31,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 1960.0,
+            "t_score_change": null,
+            "t_serve": 1945.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              12,
+              20
+            ],
+            "before": [
+              12,
+              19
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 32,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 1973.0,
+            "t_score_change": 1975.0,
+            "t_serve": 1965.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              12,
+              21
+            ],
+            "before": [
+              12,
+              20
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 33,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 2000.0,
+            "t_score_change": 2002.0,
+            "t_serve": 1985.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              13,
+              21
+            ],
+            "before": [
+              12,
+              21
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 34,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 2025.0,
+            "t_score_change": null,
+            "t_serve": 2010.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              14,
+              21
+            ],
+            "before": [
+              13,
+              21
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 35,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 2042.0,
+            "t_score_change": 2045.0,
+            "t_serve": 2030.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              15,
+              21
+            ],
+            "before": [
+              14,
+              21
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 36,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 2067.0,
+            "t_score_change": 2066.0,
+            "t_serve": 2050.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              16,
+              21
+            ],
+            "before": [
+              15,
+              21
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 37,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 2115.0,
+            "t_score_change": null,
+            "t_serve": 2092.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              18,
+              25
+            ],
+            "before": [
+              18,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 43,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2287.0,
+            "t_score_change": 2291.5,
+            "t_serve": 2276.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          }
+        ],
+        "score_update_timestamps": 19,
+        "set": 1
+      },
+      {
+        "duration_sample": {
+          "count": 0,
+          "sum_seconds": 0
+        },
+        "gaps": [
+          [
+            22,
+            24
+          ],
+          [
+            28,
+            31
+          ]
+        ],
+        "largest_observed_deficit": 5,
+        "largest_observed_lead": 0,
+        "logged_rallies": 39,
+        "longest_observed_runs": {
+          "them": 5,
+          "us": 3
+        },
+        "missing_rallies": 7,
+        "observed_lead_changes": 0,
+        "observed_subset_rates": {
+          "breakpoint": {
+            "attempts": 19,
+            "rate": 0.4211,
+            "won": 8
+          },
+          "close_late": {
+            "attempts": 1,
+            "rate": 0.0,
+            "won": 0
+          },
+          "late": {
+            "attempts": 11,
+            "rate": 0.5455,
+            "won": 6
+          },
+          "next_sideout_after_lost_serve": {
+            "attempts": 8,
+            "rate": 0.625,
+            "won": 5
+          },
+          "sideout": {
+            "attempts": 18,
+            "rate": 0.5556,
+            "won": 10
+          }
+        },
+        "official_score": [
+          21,
+          25
+        ],
+        "outcome_confidence": {
+          "unknown": 39
+        },
+        "outcomes": {
+          "them:unknown": 20,
+          "us:unknown": 19
+        },
+        "phase_confidence": {
+          "unknown": 39
+        },
+        "rally_phases": {
+          "them:unknown": 20,
+          "us:unknown": 19
+        },
+        "rate_scope": "restricted_sample",
+        "review_scope": {
+          "not_reviewed": 39
+        },
+        "score_timeline": [
+          {
+            "actor": "unknown",
+            "after": [
+              0,
+              1
+            ],
+            "before": [
+              0,
+              0
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 1,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2472.0,
+            "t_score_change": 2475.5,
+            "t_serve": 2436.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              1
+            ],
+            "before": [
+              0,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 2,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2496.0,
+            "t_score_change": 2497.5,
+            "t_serve": 2485.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              2
+            ],
+            "before": [
+              1,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 3,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 2520.0,
+            "t_score_change": null,
+            "t_serve": 2504.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              3
+            ],
+            "before": [
+              1,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 4,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2543.0,
+            "t_score_change": null,
+            "t_serve": 2528.5,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              4
+            ],
+            "before": [
+              1,
+              3
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 5,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2570.0,
+            "t_score_change": 2576.0,
+            "t_serve": 2564.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              5
+            ],
+            "before": [
+              1,
+              4
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 6,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 2578.0,
+            "t_score_change": 2605.0,
+            "t_serve": 2574.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              6
+            ],
+            "before": [
+              1,
+              5
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 7,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2594.0,
+            "t_score_change": null,
+            "t_serve": 2582.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              6
+            ],
+            "before": [
+              1,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 8,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2638.0,
+            "t_score_change": null,
+            "t_serve": 2606.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              3,
+              6
+            ],
+            "before": [
+              2,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 9,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 2655.0,
+            "t_score_change": null,
+            "t_serve": 2642.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              6
+            ],
+            "before": [
+              3,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 10,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 2670.0,
+            "t_score_change": 2678.0,
+            "t_serve": 2658.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              7
+            ],
+            "before": [
+              4,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 11,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 2698.5,
+            "t_score_change": null,
+            "t_serve": 2683.5,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              5,
+              7
+            ],
+            "before": [
+              4,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 12,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2727.0,
+            "t_score_change": 2732.0,
+            "t_serve": 2712.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              7
+            ],
+            "before": [
+              5,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 13,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 2760.0,
+            "t_score_change": 2764.5,
+            "t_serve": 2745.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              8
+            ],
+            "before": [
+              6,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 14,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 2785.0,
+            "t_score_change": 2790.0,
+            "t_serve": 2770.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              9
+            ],
+            "before": [
+              6,
+              8
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 15,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2812.0,
+            "t_score_change": null,
+            "t_serve": 2797.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              7,
+              9
+            ],
+            "before": [
+              6,
+              9
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 16,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 2839.0,
+            "t_score_change": 2843.0,
+            "t_serve": 2824.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              9
+            ],
+            "before": [
+              7,
+              9
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 17,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 2862.0,
+            "t_score_change": 2866.5,
+            "t_serve": 2847.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              10
+            ],
+            "before": [
+              8,
+              9
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 18,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 2874.0,
+            "t_score_change": 2878.0,
+            "t_serve": 2866.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              10
+            ],
+            "before": [
+              8,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 19,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 2893.0,
+            "t_score_change": null,
+            "t_serve": 2878.8,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              10
+            ],
+            "before": [
+              9,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 20,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 2912.0,
+            "t_score_change": 2916.0,
+            "t_serve": 2897.8,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              11
+            ],
+            "before": [
+              10,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 21,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 2946.0,
+            "t_score_change": 2950.5,
+            "t_serve": 2931.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              11,
+              14
+            ],
+            "before": [
+              11,
+              13
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 25,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 3082.0,
+            "t_score_change": 3086.0,
+            "t_serve": 3067.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              12,
+              14
+            ],
+            "before": [
+              11,
+              14
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 26,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 3102.5,
+            "t_score_change": null,
+            "t_serve": 3087.5,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              12,
+              15
+            ],
+            "before": [
+              12,
+              14
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 27,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 3123.0,
+            "t_score_change": 3127.0,
+            "t_serve": 3108.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              14,
+              18
+            ],
+            "before": [
+              13,
+              18
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 32,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 3214.0,
+            "t_score_change": 3218.0,
+            "t_serve": 3200.3,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              14,
+              19
+            ],
+            "before": [
+              14,
+              18
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 33,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 3238.0,
+            "t_score_change": null,
+            "t_serve": 3223.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              15,
+              19
+            ],
+            "before": [
+              14,
+              19
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 34,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 3262.0,
+            "t_score_change": 3266.5,
+            "t_serve": 3247.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              15,
+              20
+            ],
+            "before": [
+              15,
+              19
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 35,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3276.0,
+            "t_score_change": 3280.0,
+            "t_serve": 3266.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              16,
+              20
+            ],
+            "before": [
+              15,
+              20
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 36,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 3302.0,
+            "t_score_change": null,
+            "t_serve": 3287.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              17,
+              20
+            ],
+            "before": [
+              16,
+              20
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 37,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3328.0,
+            "t_score_change": 3332.0,
+            "t_serve": 3313.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              18,
+              20
+            ],
+            "before": [
+              17,
+              20
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 38,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3341.0,
+            "t_score_change": 3345.5,
+            "t_serve": 3332.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              18,
+              21
+            ],
+            "before": [
+              18,
+              20
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 39,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3429.0,
+            "t_score_change": 3433.5,
+            "t_serve": 3414.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              18,
+              22
+            ],
+            "before": [
+              18,
+              21
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 40,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 3446.8,
+            "t_score_change": null,
+            "t_serve": 3433.4,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              18,
+              23
+            ],
+            "before": [
+              18,
+              22
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 41,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 3464.5,
+            "t_score_change": null,
+            "t_serve": 3451.2,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              19,
+              23
+            ],
+            "before": [
+              18,
+              23
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 42,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 3482.2,
+            "t_score_change": null,
+            "t_serve": 3468.9,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              19,
+              24
+            ],
+            "before": [
+              19,
+              23
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 43,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3500.0,
+            "t_score_change": 3504.5,
+            "t_serve": 3486.7,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              20,
+              24
+            ],
+            "before": [
+              19,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 44,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 3523.0,
+            "t_score_change": 3528.0,
+            "t_serve": 3508.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              21,
+              24
+            ],
+            "before": [
+              20,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 45,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3574.0,
+            "t_score_change": 3579.0,
+            "t_serve": 3559.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              21,
+              25
+            ],
+            "before": [
+              21,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 46,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3602.0,
+            "t_score_change": null,
+            "t_serve": 3587.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          }
+        ],
+        "score_update_timestamps": 24,
+        "set": 2
+      },
+      {
+        "duration_sample": {
+          "count": 0,
+          "sum_seconds": 0
+        },
+        "gaps": [
+          [
+            11,
+            13
+          ],
+          [
+            29,
+            32
+          ],
+          [
+            34,
+            39
+          ],
+          [
+            41,
+            42
+          ]
+        ],
+        "largest_observed_deficit": 5,
+        "largest_observed_lead": 8,
+        "logged_rallies": 30,
+        "longest_observed_runs": {
+          "them": 3,
+          "us": 5
+        },
+        "missing_rallies": 15,
+        "observed_lead_changes": 1,
+        "observed_subset_rates": {
+          "breakpoint": {
+            "attempts": 16,
+            "rate": 0.625,
+            "won": 10
+          },
+          "close_late": {
+            "attempts": 2,
+            "rate": 0.0,
+            "won": 0
+          },
+          "late": {
+            "attempts": 4,
+            "rate": 0.0,
+            "won": 0
+          },
+          "next_sideout_after_lost_serve": {
+            "attempts": 4,
+            "rate": 0.75,
+            "won": 3
+          },
+          "sideout": {
+            "attempts": 9,
+            "rate": 0.5556,
+            "won": 5
+          }
+        },
+        "official_score": [
+          20,
+          25
+        ],
+        "outcome_confidence": {
+          "unknown": 30
+        },
+        "outcomes": {
+          "them:unknown": 14,
+          "us:unknown": 16
+        },
+        "phase_confidence": {
+          "unknown": 30
+        },
+        "rally_phases": {
+          "them:unknown": 14,
+          "us:unknown": 16
+        },
+        "rate_scope": "restricted_sample",
+        "review_scope": {
+          "not_reviewed": 30
+        },
+        "score_timeline": [
+          {
+            "actor": "unknown",
+            "after": [
+              0,
+              1
+            ],
+            "before": [
+              0,
+              0
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 1,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 3753.0,
+            "t_score_change": 3757.0,
+            "t_serve": 3738.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              0,
+              2
+            ],
+            "before": [
+              0,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 2,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 3778.0,
+            "t_score_change": null,
+            "t_serve": 3762.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              2
+            ],
+            "before": [
+              0,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 3,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 3797.0,
+            "t_score_change": 3798.5,
+            "t_serve": 3782.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              2
+            ],
+            "before": [
+              1,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 4,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 3819.0,
+            "t_score_change": null,
+            "t_serve": 3815.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              3,
+              2
+            ],
+            "before": [
+              2,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 5,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3849.0,
+            "t_score_change": null,
+            "t_serve": 3831.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              2
+            ],
+            "before": [
+              3,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 6,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3875.0,
+            "t_score_change": 3878.0,
+            "t_serve": 3857.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              5,
+              2
+            ],
+            "before": [
+              4,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 7,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 3901.0,
+            "t_score_change": 3905.0,
+            "t_serve": 3889.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              5,
+              3
+            ],
+            "before": [
+              5,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 8,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 3931.0,
+            "t_score_change": null,
+            "t_serve": 3913.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              3
+            ],
+            "before": [
+              5,
+              3
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 9,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 3953.0,
+            "t_score_change": null,
+            "t_serve": 3938.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              4
+            ],
+            "before": [
+              6,
+              3
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 10,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 3974.0,
+            "t_score_change": 3982.5,
+            "t_serve": 3957.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              6
+            ],
+            "before": [
+              7,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 14,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 4048.0,
+            "t_score_change": null,
+            "t_serve": 4034.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              6
+            ],
+            "before": [
+              8,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 15,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 4094.0,
+            "t_score_change": null,
+            "t_serve": 4066.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              6
+            ],
+            "before": [
+              9,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 16,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 4131.0,
+            "t_score_change": 4134.5,
+            "t_serve": 4100.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              11,
+              6
+            ],
+            "before": [
+              10,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 17,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 4187.0,
+            "t_score_change": 4194.0,
+            "t_serve": 4162.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              12,
+              6
+            ],
+            "before": [
+              11,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 18,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 4208.0,
+            "t_score_change": null,
+            "t_serve": 4198.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              12,
+              7
+            ],
+            "before": [
+              12,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 19,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 4227.0,
+            "t_score_change": 4237.5,
+            "t_serve": 4222.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              13,
+              7
+            ],
+            "before": [
+              12,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 20,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 4246.0,
+            "t_score_change": null,
+            "t_serve": 4232.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              14,
+              7
+            ],
+            "before": [
+              13,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 21,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 4262.0,
+            "t_score_change": 4276.0,
+            "t_serve": 4250.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              14,
+              8
+            ],
+            "before": [
+              14,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 22,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 4278.0,
+            "t_score_change": 4301.0,
+            "t_serve": 4266.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              15,
+              8
+            ],
+            "before": [
+              14,
+              8
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 23,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 4296.0,
+            "t_score_change": 4316.5,
+            "t_serve": 4282.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              16,
+              8
+            ],
+            "before": [
+              15,
+              8
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 24,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 4346.0,
+            "t_score_change": null,
+            "t_serve": 4330.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              16,
+              9
+            ],
+            "before": [
+              16,
+              8
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 25,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 4372.0,
+            "t_score_change": null,
+            "t_serve": 4352.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              16,
+              10
+            ],
+            "before": [
+              16,
+              9
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 26,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 4392.0,
+            "t_score_change": 4401.5,
+            "t_serve": 4376.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              17,
+              10
+            ],
+            "before": [
+              16,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 27,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 4412.0,
+            "t_score_change": null,
+            "t_serve": 4396.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              17,
+              11
+            ],
+            "before": [
+              17,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 28,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 4436.0,
+            "t_score_change": 4449.0,
+            "t_serve": 4420.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              18,
+              15
+            ],
+            "before": [
+              18,
+              14
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 33,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 4640.0,
+            "t_score_change": 4644.0,
+            "t_serve": 4625.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              19,
+              21
+            ],
+            "before": [
+              19,
+              20
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 40,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 4810.0,
+            "t_score_change": 4809.0,
+            "t_serve": 4799.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              20,
+              23
+            ],
+            "before": [
+              20,
+              22
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 43,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 4930.0,
+            "t_score_change": null,
+            "t_serve": 4914.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              20,
+              24
+            ],
+            "before": [
+              20,
+              23
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 44,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 4955.0,
+            "t_score_change": 4957.0,
+            "t_serve": 4936.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              20,
+              25
+            ],
+            "before": [
+              20,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 45,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 4975.0,
+            "t_score_change": 4974.0,
+            "t_serve": 4960.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          }
+        ],
+        "score_update_timestamps": 17,
+        "set": 3
+      },
+      {
+        "duration_sample": {
+          "count": 0,
+          "sum_seconds": 0
+        },
+        "gaps": [
+          [
+            32,
+            36
+          ]
+        ],
+        "largest_observed_deficit": 10,
+        "largest_observed_lead": 3,
+        "logged_rallies": 38,
+        "longest_observed_runs": {
+          "them": 6,
+          "us": 4
+        },
+        "missing_rallies": 5,
+        "observed_lead_changes": 4,
+        "observed_subset_rates": {
+          "breakpoint": {
+            "attempts": 14,
+            "rate": 0.5714,
+            "won": 8
+          },
+          "close_late": {
+            "attempts": 0,
+            "rate": null,
+            "won": 0
+          },
+          "late": {
+            "attempts": 8,
+            "rate": 0.625,
+            "won": 5
+          },
+          "next_sideout_after_lost_serve": {
+            "attempts": 5,
+            "rate": 0.0,
+            "won": 0
+          },
+          "sideout": {
+            "attempts": 22,
+            "rate": 0.3182,
+            "won": 7
+          }
+        },
+        "official_score": [
+          18,
+          25
+        ],
+        "outcome_confidence": {
+          "unknown": 38
+        },
+        "outcomes": {
+          "them:unknown": 23,
+          "us:unknown": 15
+        },
+        "phase_confidence": {
+          "unknown": 38
+        },
+        "rally_phases": {
+          "them:unknown": 23,
+          "us:unknown": 15
+        },
+        "rate_scope": "restricted_sample",
+        "review_scope": {
+          "not_reviewed": 38
+        },
+        "score_timeline": [
+          {
+            "actor": "unknown",
+            "after": [
+              0,
+              1
+            ],
+            "before": [
+              0,
+              0
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 1,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 5086.0,
+            "t_score_change": 5090.0,
+            "t_serve": 5075.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              1,
+              1
+            ],
+            "before": [
+              0,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 2,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5101.0,
+            "t_score_change": 5103.0,
+            "t_serve": 5090.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              2,
+              1
+            ],
+            "before": [
+              1,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 3,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 5124.0,
+            "t_score_change": null,
+            "t_serve": 5110.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              3,
+              1
+            ],
+            "before": [
+              2,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 4,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 5148.0,
+            "t_score_change": null,
+            "t_serve": 5132.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              1
+            ],
+            "before": [
+              3,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 5,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 5172.0,
+            "t_score_change": 5175.0,
+            "t_serve": 5156.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              2
+            ],
+            "before": [
+              4,
+              1
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 6,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 5195.0,
+            "t_score_change": null,
+            "t_serve": 5182.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              4,
+              3
+            ],
+            "before": [
+              4,
+              2
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 7,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5233.0,
+            "t_score_change": null,
+            "t_serve": 5206.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              5,
+              3
+            ],
+            "before": [
+              4,
+              3
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 8,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5264.0,
+            "t_score_change": null,
+            "t_serve": 5252.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              3
+            ],
+            "before": [
+              5,
+              3
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 9,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "observed",
+            "t_end": 5275.0,
+            "t_score_change": 5282.5,
+            "t_serve": 5267.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              4
+            ],
+            "before": [
+              6,
+              3
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 10,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 5312.0,
+            "t_score_change": 5318.5,
+            "t_serve": 5290.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              5
+            ],
+            "before": [
+              6,
+              4
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 11,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5344.0,
+            "t_score_change": 5345.0,
+            "t_serve": 5336.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              6
+            ],
+            "before": [
+              6,
+              5
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 12,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5364.0,
+            "t_score_change": null,
+            "t_serve": 5352.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              6,
+              7
+            ],
+            "before": [
+              6,
+              6
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 13,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5394.0,
+            "t_score_change": 5396.5,
+            "t_serve": 5371.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              7,
+              7
+            ],
+            "before": [
+              6,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 14,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5411.0,
+            "t_score_change": 5414.0,
+            "t_serve": 5405.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              7
+            ],
+            "before": [
+              7,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 15,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 5455.0,
+            "t_score_change": 5458.5,
+            "t_serve": 5432.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              8
+            ],
+            "before": [
+              8,
+              7
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 16,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 5477.0,
+            "t_score_change": 5479.5,
+            "t_serve": 5470.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              9
+            ],
+            "before": [
+              8,
+              8
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 17,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5500.0,
+            "t_score_change": null,
+            "t_serve": 5490.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              10
+            ],
+            "before": [
+              8,
+              9
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 18,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5522.0,
+            "t_score_change": 5526.0,
+            "t_serve": 5510.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              8,
+              11
+            ],
+            "before": [
+              8,
+              10
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 19,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5548.0,
+            "t_score_change": 5551.5,
+            "t_serve": 5535.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              11
+            ],
+            "before": [
+              8,
+              11
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 20,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5612.0,
+            "t_score_change": null,
+            "t_serve": 5603.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              12
+            ],
+            "before": [
+              9,
+              11
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 21,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 5640.0,
+            "t_score_change": null,
+            "t_serve": 5616.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              13
+            ],
+            "before": [
+              9,
+              12
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 22,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5683.0,
+            "t_score_change": null,
+            "t_serve": 5670.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              14
+            ],
+            "before": [
+              9,
+              13
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 23,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5702.0,
+            "t_score_change": 5708.0,
+            "t_serve": 5688.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              15
+            ],
+            "before": [
+              9,
+              14
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 24,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5730.0,
+            "t_score_change": 5733.0,
+            "t_serve": 5721.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              16
+            ],
+            "before": [
+              9,
+              15
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 25,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5756.0,
+            "t_score_change": null,
+            "t_serve": 5739.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              9,
+              17
+            ],
+            "before": [
+              9,
+              16
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 26,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5785.0,
+            "t_score_change": null,
+            "t_serve": 5770.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              17
+            ],
+            "before": [
+              9,
+              17
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 27,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "them",
+            "serving_source": "observed",
+            "t_end": 5804.0,
+            "t_score_change": 5808.0,
+            "t_serve": 5790.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              18
+            ],
+            "before": [
+              10,
+              17
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 28,
+            "review_status": "not_reviewed",
+            "score_confidence": "medium",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 5821.0,
+            "t_score_change": null,
+            "t_serve": 5808.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              19
+            ],
+            "before": [
+              10,
+              18
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 29,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5845.0,
+            "t_score_change": null,
+            "t_serve": 5832.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              10,
+              20
+            ],
+            "before": [
+              10,
+              19
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 30,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5870.0,
+            "t_score_change": 5873.0,
+            "t_serve": 5850.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              11,
+              20
+            ],
+            "before": [
+              10,
+              20
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 31,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 5940.0,
+            "t_score_change": 5944.5,
+            "t_serve": 5928.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              14,
+              23
+            ],
+            "before": [
+              14,
+              22
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 37,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "unknown",
+            "serving_source": "unknown",
+            "t_end": 6050.0,
+            "t_score_change": null,
+            "t_serve": 6028.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              14,
+              24
+            ],
+            "before": [
+              14,
+              23
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 38,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 6078.0,
+            "t_score_change": 6098.5,
+            "t_serve": 6062.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              15,
+              24
+            ],
+            "before": [
+              14,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 39,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "them",
+            "serving_source": "inferred",
+            "t_end": 6110.0,
+            "t_score_change": 6113.0,
+            "t_serve": 6088.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              16,
+              24
+            ],
+            "before": [
+              15,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 40,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 6130.0,
+            "t_score_change": null,
+            "t_serve": 6120.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              17,
+              24
+            ],
+            "before": [
+              16,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 41,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 6160.0,
+            "t_score_change": 6165.0,
+            "t_serve": 6140.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              18,
+              24
+            ],
+            "before": [
+              17,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 42,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 6175.0,
+            "t_score_change": 6182.5,
+            "t_serve": 6164.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "us"
+          },
+          {
+            "actor": "unknown",
+            "after": [
+              18,
+              25
+            ],
+            "before": [
+              18,
+              24
+            ],
+            "outcome": "unknown",
+            "outcome_confidence": "unknown",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
+            "rally": 43,
+            "review_status": "not_reviewed",
+            "score_confidence": "high",
+            "serving": "us",
+            "serving_source": "inferred",
+            "t_end": 6204.0,
+            "t_score_change": null,
+            "t_serve": 6188.0,
+            "timing_confidence": "low",
+            "video_id": "part1",
+            "visibility": "partial",
+            "winner": "them"
+          }
+        ],
+        "score_update_timestamps": 21,
+        "set": 4
+      }
+    ],
+    "sideout": null,
+    "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
+    "source_schema_version": "1.2",
+    "source_sha256": {
+      "manifest.json": "da28a48e856c1deed25803004f2290d05d2b7a710640a512e07e50d31b459a04",
+      "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb",
+      "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
+    },
+    "technical_review": {
+      "classified": 0,
+      "logged": 145,
+      "not_reviewed": 145,
+      "reviewed": 0,
+      "unclassified": 0,
+      "unknown": 0
+    },
+    "visibility_counts": {
+      "partial": 145
+    },
+    "warnings": []
+  },
+  "metadata": {
+    "match_id": "2017335",
+    "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
+    "recording_sha256": {
+      "manifest.json": "da28a48e856c1deed25803004f2290d05d2b7a710640a512e07e50d31b459a04",
+      "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb",
+      "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
+    },
+    "publication_scope": "team_only",
+    "generated_at": "2026-12-15T18:51:12Z",
+    "edition": "revised",
+    "evidence_cutoff": "2026-12-10T19:00:00+01:00",
+    "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
+    "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
+    "previous_report_revision": "f9e5649dfdf7626870b68986aa1c878f1f5d4a2b",
+    "editorial_reason": "Upgrade match review 2017335 to updated post-match skill and light/dark responsive standard",
+    "qa": {
+      "source_check": "Pinned metrics.json kept byte-identical; verified against score_flow_insights.py at cutoff 2026-12-10T19:00:00+01:00; dark-mode CSS vars, 0 hardcoded light SVG hex, min-width:0 mobile layout, and EN/RU parity audited."
+    }
+  }
+}

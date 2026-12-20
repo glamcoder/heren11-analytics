@@ -10,6 +10,8 @@ import html
 import json
 import re
 import sys
+import subprocess
+import tempfile
 from pathlib import Path
 
 from report_blocks import (
@@ -1522,6 +1524,31 @@ def _render_edition_footer(editorial, metrics, meta):
     )
 
 
+def _pinned_match_inputs(metrics, meta):
+    """Resolve archive-time public inputs. Old and consolidated revisions coexist."""
+    root = Path(__file__).resolve().parent.parent
+    revision = meta.get("source_revision")
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{7,64}", revision):
+        return None
+    if subprocess.run(["git", "cat-file", "-e", f"{revision}^{{commit}}"], cwd=root,
+                      capture_output=True).returncode:
+        return None
+
+    def load(*paths):
+        for path in paths:
+            probe = subprocess.run(["git", "show", f"{revision}:{path}"], cwd=root, capture_output=True)
+            if probe.returncode == 0:
+                return probe.stdout
+        return None
+
+    season, mid = metrics["season"], metrics["match_id"]
+    gid = metrics.get("overlay_game_id")
+    overlay = load(f"data/overlay/game-{gid}.json") if type(gid) is int else None
+    roster = load(f"data/{season}/matches/{mid}/roster.json", f"data/rosters/{season}/{mid}.json")
+    profile = load("team-profile.md")
+    return overlay, roster, profile
+
+
 def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=None):
     """Render a complete responsive post-match HTML report from editorial.json + metrics.json."""
     ed_path = Path(folder) / "editorial.json"
@@ -1529,8 +1556,23 @@ def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=N
     validate_match_editorial(editorial, metrics)
 
     overlay_dir = (Path(data_root) / "overlay") if data_root else None
-    ins = compute_insights(metrics, overlay_dir=overlay_dir)
-    role_map = _load_role_map(profile_path or (Path(folder).resolve().parents[2] / "team-profile.md"))
+    pinned = _pinned_match_inputs(metrics, meta)
+    roster = _load_match_roster(data_root, metrics.get("season"), metrics.get("match_id"))
+    if pinned is None:
+        ins = compute_insights(metrics, overlay_dir=overlay_dir)
+        role_map = _load_role_map(profile_path or (Path(folder).resolve().parents[2] / "team-profile.md"))
+    else:
+        overlay, roster_bytes, profile = pinned
+        import roster as roster_mod
+        roster = roster_mod.validate(json.loads(roster_bytes), metrics["match_id"]) if roster_bytes else None
+        with tempfile.TemporaryDirectory(prefix="hs11-pinned-match-") as temp:
+            pinned_root = Path(temp)
+            if overlay is not None:
+                (pinned_root / f"game-{metrics['overlay_game_id']}.json").write_bytes(overlay)
+            if profile is not None:
+                (pinned_root / "team-profile.md").write_bytes(profile)
+            ins = compute_insights(metrics, overlay_dir=pinned_root)
+            role_map = _load_role_map(pinned_root / "team-profile.md")
 
     ctx = {
         "metrics": metrics,
@@ -1615,7 +1657,7 @@ def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=N
 
     players_html = _render_players_section(editorial, metrics, role_map, w_renderer)
     roster_html = _render_roster_section(
-        _load_match_roster(data_root, metrics.get("season"), metrics.get("match_id")), metrics, role_map)
+        roster, metrics, role_map)
 
     an = editorial["analysis"]
     an_sub = an.get("subtitle") or {"en": "Score overview stays visible; set charts, scrubbers & methodology open on demand.", "ru": "Общий ход счёта виден сразу; детальные графики, расстановки и методика открываются по клику."}

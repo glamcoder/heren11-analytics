@@ -246,9 +246,11 @@ class Tagger:
 
     def matches(self):
         data = self.data()
-        root = data / "recordings/matches" / self.season
+        roots = (data / "recordings/matches" / self.season, data / "data" / self.season / "matches")
+        matches = {d.name: d for root in roots if root.is_dir() for d in root.iterdir()
+                   if (d / "manifest.json").is_file()}
         out = []
-        for d in sorted(root.iterdir()) if root.is_dir() else []:
+        for d in sorted(matches.values()):
             if not (d / "manifest.json").is_file() or not MATCH_ID.match(d.name):
                 continue
             m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))

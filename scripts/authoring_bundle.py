@@ -149,17 +149,19 @@ def params_from_ready(ready, season_arg=None):
             "cutoff": cutoff, "cutoff_basis": "publication_snapshot"}, None
 
 
-def read_matches(match_dir):
-    """[(file name, raw bytes, parsed or None)] for every published match file, sorted."""
-    out = []
-    for p in sorted(match_dir.glob("*.json")):
-        raw = p.read_bytes()
+def read_matches(root):
+    """Stream verified products without retaining season-wide rally timelines."""
+    packed = (root / "data/layout.json").is_file()
+    pattern = "data/????-??/matches/*/statistics.json" if packed else f"{VIDEO}/matches/*.json"
+    for path in sorted(root.glob(pattern)):
+        raw = path.read_bytes()
         try:
             parsed = json.loads(raw)
+            if packed and isinstance(parsed, dict):
+                parsed = parsed.get("team")
         except ValueError:
             parsed = None
-        out.append((p.name, raw, parsed))
-    return out
+        yield path.relative_to(root).as_posix(), raw, parsed
 
 
 def recording_blocking(ready):
@@ -167,7 +169,9 @@ def recording_blocking(ready):
     if not isinstance(blocking, list):
         raise BundleError(f"{READINESS} blocking must be a list")
     return sorted(c for c in blocking if isinstance(c, str)
-                  and (c in RECORDING_CODES or c.startswith(("artifact_missing:" + VIDEO, "artifact_invalid:" + VIDEO,
+                  and (c in RECORDING_CODES or
+                       re.fullmatch(r"artifact_(missing|invalid|stale):data/\d{4}-\d{2}/matches/\d+/statistics.json", c) or
+                       c.startswith(("artifact_missing:" + VIDEO, "artifact_invalid:" + VIDEO,
                                                               "artifact_stale:" + VIDEO))))
 
 
@@ -219,14 +223,14 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
 
     latest = latest_text = None
     if not fatal:
-        matches = read_matches(video / "matches")
         agg = aggregate(video, cutoff, season=season, revision=None, match_date_before=monday)
         for key in ("dirty", "snapshot", "source_revision"):
             agg.pop(key, None)
         for item in agg["inputs"]:
-            item["path"] = f"{VIDEO}/{item['path']}"
+            if not item["path"].startswith("data/"):
+                item["path"] = f"{VIDEO}/{item['path']}"
         agg_hashes = {i["path"]: i["sha256"] for i in agg["inputs"]}
-        mine = {f"{VIDEO}/matches/{name}": sha256(raw) for name, raw, _ in matches}
+        mine = {name: sha256(raw) for name, raw, _ in read_matches(root)}
         for rel in ("reconciliation.json", "current.json"):
             r = ref(root, f"{VIDEO}/{rel}")
             if r:
@@ -236,8 +240,10 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
         inputs.update(agg_hashes)
 
         match_insights, excluded = {}, {}
-        for name, _, match in matches:
-            mid = name[:-5]
+        for name, raw, match in read_matches(root):
+            if mine.get(name) != sha256(raw):
+                raise BundleError("analytics inputs changed during insight generation")
+            mid = Path(name).parent.name if name.endswith("/statistics.json") else Path(name).stem
             if not isinstance(match, dict):
                 excluded[mid] = ["match_file_malformed"]
                 continue

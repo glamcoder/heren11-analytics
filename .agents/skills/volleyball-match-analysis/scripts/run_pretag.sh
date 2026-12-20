@@ -3,7 +3,7 @@
 #   run_pretag.sh <match_id> [sets, e.g. 1 or 1,2]   (default: all sets)
 # Env: PRETAG_MODEL (default gpt-6.3-astra), PRETAG_SEASON (default 2026-27).
 # Codex does all the video work itself: it reads the prompt, cuts frames, looks
-# at them and writes recordings/ai-tags/<season>/<id>.jsonl. Its log goes to
+# at them and writes data/<season>/matches/<id>/ai-tags.jsonl. Its log goes to
 # recordings/work/<id>/ai-pretag/codex.log (private).
 set -euo pipefail
 id=${1:?usage: run_pretag.sh <match_id> [sets]}

@@ -520,7 +520,7 @@
             <div><strong>${bi("Table Stakes:", "Турнирный контекст:")}</strong> ${bi(`HS11 is #${DATA.meta?.hs11_pos}/${DATA.meta?.hs11_total} with ${DATA.meta?.hs11_pts} pts. A 3–1 (+4) or 4–0 (+5) win moves HS11 immediately above mid-table rivals.`, `HS11 на ${DATA.meta?.hs11_pos}-м месте (${DATA.meta?.hs11_pts} очк.). Победа 3–1 (+4) или 4–0 (+5) поднимает команду в таблице.`)}</div>
             <div class="pill-strip">
               <button type="button" class="pill-btn" data-st-mode="analyst">${bi("Open Full Workbench", "Открыть полную студию")}</button>
-              <a class="studio-pill" href="${esc(DATA.meta?.latest_weekly_href || "index.html")}">${bi("Full Weekly Report →", "Полный отчёт недели →")}</a>
+              ${DATA.meta?.latest_weekly_href ? `<a class="studio-pill" href="${esc(DATA.meta.latest_weekly_href)}">${bi("Full Weekly Report →", "Полный отчёт недели →")}</a>` : ""}
             </div>
           </div>
         </article>
@@ -1170,7 +1170,7 @@
               <h2 class="studio-title">${m.home ? `HS11 ${m.score[0]}–${m.score[1]} ${esc(m.opponent)}` : `${esc(m.opponent)} ${m.score[1]}–${m.score[0]} HS11`}</h2>
               <p class="studio-sub tabular-nums">${esc(fmtDateShort(m.date))} · ${esc(m.logged)}/${esc(m.expected)} ${bi("rallies", "розыгрышей")} · ${m.restricted ? bi("Restricted sample", "Ограниченная выборка") : bi("Performance eligible", "Полный расчёт")}</p>
             </div>
-            <a class="studio-pill" href="${esc(m.report_href)}">${bi("Full Match Review →", "Полный разбор →")}</a>
+            ${m.report_href ? `<a class="studio-pill" href="${esc(m.report_href)}">${bi("Full Match Review →", "Полный разбор →")}</a>` : ""}
           </div>
           <div class="pill-strip">${setBtns}</div>
           ${chartHtml}

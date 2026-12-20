@@ -60,12 +60,16 @@ def recording_stale_codes(root):
     (directory not listed in reconciliation.json). Pure and offline; also used by authoring_bundle."""
     blocking = set()
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-    for match_file in sorted((root / "data/analytics/video/matches").glob("*.json")):
+    consolidated = (root / "data/layout.json").is_file()
+    pattern = "data/????-??/matches/*/statistics.json" if consolidated else "data/analytics/video/matches/*.json"
+    for match_file in sorted(root.glob(pattern)):
         st, m = load(match_file)
+        if consolidated:
+            m = m.get("team") if isinstance(m, dict) else None
         declared = m.get("source_sha256") if isinstance(m, dict) else None
         if st != "ok" or not isinstance(declared, dict) or not declared:
             continue
-        folder = root / "recordings/matches" / str(m.get("season")) / match_file.stem
+        folder = match_file.parent if consolidated else root / "recordings/matches" / str(m.get("season")) / match_file.stem
         ok = all((folder / name).is_file() and sha(folder / name) == digest for name, digest in declared.items())
         if not ok:
             blocking.add("artifact_stale:" + match_file.relative_to(root).as_posix())
@@ -80,18 +84,24 @@ def recording_stale_codes(root):
         prefix = "recordings/matches/"
         seen_rejected = {str(r.get("path")).replace("\\", "/").removeprefix(prefix) for r in (cov.get("rejected") or []) if isinstance(r, dict)} \
             if isinstance(cov, dict) and isinstance(cov.get("rejected"), list) else set()
-        for manifest in sorted((root / "recordings/matches").glob("*/*/manifest.json")):
+        pattern = "data/????-??/matches/*/manifest.json" if consolidated else "recordings/matches/*/*/manifest.json"
+        for manifest in sorted(root.glob(pattern)):
             folder = manifest.parent
-            if folder.relative_to(root / "recordings/matches").as_posix() in seen_rejected:
+            season = folder.parent.parent.name if consolidated else folder.parent.name
+            if f"{season}/{folder.name}" in seen_rejected:
                 continue
             # Published exports live at recordings/matches/<season>/<match_id>/ and analytics at matches/<match_id>.json,
             # so only the file named after this directory can vouch for it: a copied export under another name is new.
             known = False
             for stem in (folder.name,):
-                st, m = load(root / "data/analytics/video/matches" / f"{stem}.json")
+                if consolidated:
+                    st, doc = load(folder / "statistics.json")
+                    m = doc.get("team") if isinstance(doc, dict) else None
+                else:
+                    st, m = load(root / "data/analytics/video/matches" / f"{stem}.json")
                 declared = m.get("source_sha256") if isinstance(m, dict) else None
                 if st == "ok" and isinstance(declared, dict) and declared.get("manifest.json") == sha(manifest) \
-                        and str(m.get("season")) == folder.parent.name:
+                        and str(m.get("season")) == season:
                     known = True
             if not known:
                 blocking.add("artifact_stale:data/analytics/video/reconciliation.json")

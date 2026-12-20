@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load and validate the public DWF match roster (data/rosters/<season>/<id>.json).
+"""Load and validate the public DWF match roster (data/<season>/matches/<id>/roster.json).
 
 The roster is the official match form: it is the authority for which HS11
 shirt numbers were registered for a match. Recording evidence must agree with
@@ -18,7 +18,10 @@ class RosterError(ValueError):
 
 
 def roster_path(rosters_dir, season, match_id):
-    return Path(rosters_dir) / str(season) / f"{match_id}.json"
+    directory = Path(rosters_dir)
+    if directory.name == "rosters" and (directory.parent / "layout.json").is_file():
+        return directory.parent / str(season) / "matches" / str(match_id) / "roster.json"
+    return directory / str(season) / f"{match_id}.json"
 
 
 def validate(doc, match_id=None):

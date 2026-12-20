@@ -28,7 +28,7 @@ def git(*args, cwd):
 
 
 def copy_match(src_root, dest_root, match_id):
-    rel = Path("recordings/matches") / SEASON / match_id
+    rel = Path("data") / SEASON / "matches" / match_id
     (dest_root / rel).mkdir(parents=True, exist_ok=True)
     for name in ("manifest.json", "rallies.csv"):
         shutil.copy2(src_root / rel / name, dest_root / rel / name)

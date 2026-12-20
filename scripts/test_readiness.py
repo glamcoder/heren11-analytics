@@ -456,7 +456,7 @@ class PipelineIntegrationTests(unittest.TestCase):
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for rel in ("data", "recordings", "raw"):
+            for rel in ("data", "raw"):
                 shutil.copytree(REPO / rel, root / rel, ignore=shutil.ignore_patterns("readiness.json"))
             for cmd in (["analyze.py", "--date", "2026-12-07"], ["analyze_recordings.py"]):
                 subprocess.run([sys.executable, str(REPO / "scripts" / cmd[0]), *cmd[1:]], cwd=root,

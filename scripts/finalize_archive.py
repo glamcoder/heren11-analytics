@@ -1,7 +1,7 @@
 """Deterministic archive verifier and metadata writer for weekly reports and match reviews.
 
-Standard library only. Reports require report.html, metrics.json, and metadata.json
-(report.md is optional; per-file sha256 hashes are not required).
+Standard library only. Report documents contain editorial, metrics and metadata.
+Historical archives remain verifiable through the legacy directory interface.
 """
 import argparse
 import datetime as dt
@@ -15,7 +15,8 @@ import tempfile
 from decimal import Decimal
 from pathlib import Path
 
-from build_site import ARCHIVE_FILES, verify_files, verify_match, verify_week
+from build_site import verify_files, verify_match, verify_week
+import report_storage
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = {"week": ".claude/skills/weekly-championship-intelligence/SKILL.md",
@@ -63,6 +64,10 @@ def git(args, cwd):
 
 def commit_file(top, rel, rev, name):
     """Bytes of <rel>/<name> at commit rev, or None."""
+    document = report_storage.document_path(rel)
+    r = subprocess.run(["git", "show", f"{rev}:{document}"], cwd=top, capture_output=True)
+    if r.returncode == 0 and name in ("editorial.json", "metrics.json", "metadata.json"):
+        return report_storage.section_bytes(r.stdout)[name.removesuffix(".json")]
     r = subprocess.run(["git", "show", f"{rev}:{rel}/{name}"], cwd=top, capture_output=True)
     return r.stdout if r.returncode == 0 else None
 
@@ -171,9 +176,10 @@ def check_archive_commit(top, rel, rev, label):
         raise FinalizeError(f"{label} {rev} holds unreadable metadata.json") from exc
 
 
-def _check_match_metrics_revision(top, rel, prev_rev, prev_meta, prior_metrics_bytes, folder, metrics):
+def _check_match_metrics_revision(top, rel, prev_rev, prev_meta, prior_metrics_bytes, folder, metrics, *, allow_reformatted=False):
     new_bytes = (folder / "metrics.json").read_bytes()
-    if prior_metrics_bytes == new_bytes:
+    if prior_metrics_bytes == new_bytes or (allow_reformatted and
+            _same(_exact_json(prior_metrics_bytes), _exact_json(new_bytes))):
         return
     recording_changed = recording_fully_changed(prev_meta.get("recording_sha256"), metrics.get("recording_sha256"))
     if "player_analysis" in metrics:
@@ -218,7 +224,9 @@ def validate_report_source(root, folder, fields, *, base="HEAD"):
             raise FinalizeError("Weekly metrics differ from pinned league snapshot")
     else:
         mid = folder.name
-        team = source(f"data/analytics/video/matches/{mid}.json")
+        statistics_path = f"data/{folder.parent.name}/matches/{mid}/statistics.json"
+        modern = subprocess.run(["git", "cat-file", "-e", f"{rev}:{statistics_path}"], cwd=root, capture_output=True).returncode == 0
+        team = source(statistics_path)["team"] if modern else source(f"data/analytics/video/matches/{mid}.json")
         if not _same({k: v for k, v in metrics.items() if k not in
                       ("source_revision", "recording_sha256", "player_analysis")}, team):
             raise FinalizeError("Match metrics differ from pinned analytics")
@@ -235,8 +243,9 @@ def validate_report_source(root, folder, fields, *, base="HEAD"):
             raise FinalizeError("Recording is not verified at PR base")
         extension = metrics.get("player_analysis")
         if extension is not None and extension.get("evidence_revision") is None:
-            path = f"data/analytics/video/player-analysis/{mid}.json"
-            if not _same(extension, source(path)):
+            path = statistics_path if modern else f"data/analytics/video/player-analysis/{mid}.json"
+            player = source(path)["player_analysis"] if modern else source(path)
+            if not _same(extension, player):
                 raise FinalizeError("Player analysis differs from pinned independent data product")
             changed = git(["log", "-1", "--format=%cI", rev, "--", path], root)
             if not changed or dt.datetime.fromisoformat(changed) > cutoff:
@@ -273,6 +282,11 @@ def write_atomic(path, text):
 
 def check(folder):
     """Verify an existing archive without writing."""
+    folder = Path(folder)
+    if folder.suffix == ".json":
+        with tempfile.TemporaryDirectory() as tmp:
+            rel = report_storage.legacy_path(folder.relative_to(folder.parents[3]))
+            return check(report_storage.unpack(folder, Path(tmp) / rel))
     kind = kind_of(folder)
     path = folder / "metadata.json"
     if not path.is_file():
@@ -283,8 +297,23 @@ def check(folder):
     return kind
 
 
-def finalize(folder, fields, edition="original", repo=REPO):
-    """Local convenience tool: write and verify metadata.json for an archive folder."""
+def finalize(folder, fields, edition="original", repo=REPO, *, _info=None):
+    """Local convenience tool: write and verify archive metadata."""
+    folder = Path(folder)
+    if folder.suffix == ".json":
+        folder = folder.resolve()
+        top = folder.parents[3]
+        rel = report_storage.legacy_path(folder.relative_to(top))
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = report_storage.unpack(folder, Path(tmp) / rel)
+            sections = report_storage.read_document(folder)
+            if not json.loads(sections["metadata"]):
+                (legacy / "metadata.json").unlink()
+            outcome = finalize(legacy, fields, edition, repo=top, _info=(top, rel.as_posix()))
+            if outcome == "written":
+                sections["metadata"] = (legacy / "metadata.json").read_bytes()
+                write_atomic(folder, report_storage.combine(sections))
+            return outcome
     kind = kind_of(folder)
     if edition == "reconstructed" or fields.get("edition") == "reconstructed":
         raise FinalizeError("The finalizer creates only original and revised editions; legacy 'reconstructed' editions are verify-only")
@@ -301,7 +330,7 @@ def finalize(folder, fields, edition="original", repo=REPO):
     check_metrics_shape(metrics, kind)
 
     path = folder / "metadata.json"
-    info = repo_info(folder)
+    info = _info or repo_info(folder)
     existing = None
     if path.is_file():
         try:
@@ -365,7 +394,8 @@ def finalize(folder, fields, edition="original", repo=REPO):
                 if frozen != (folder / "metrics.json").read_bytes() and not strictly_additive(frozen, (folder / "metrics.json").read_bytes()):
                     raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition (a weekly one may only add new top-level keys)")
             else:
-                _check_match_metrics_revision(top, rel, meta[prev_key], prev_meta, frozen, folder, metrics)
+                _check_match_metrics_revision(top, rel, meta[prev_key], prev_meta, frozen, folder, metrics,
+                                              allow_reformatted=_info is not None)
 
     meta = order(meta, kind)
     verify(folder, meta, kind)
@@ -390,12 +420,36 @@ def check_pr(root, base):
         raise FinalizeError("PR base must be an available commit")
     changes = subprocess.run(["git", "diff", "--name-only", "-z", f"{base}...HEAD"],
                              cwd=root, check=True, capture_output=True).stdout.decode("utf-8").split("\0")
-    folders = sorted({str(Path(path).parent) for path in changes if re.fullmatch(
-        r"(?:reports/\d{4}-\d{2}/\d{4}-W\d{2}|match-reviews/\d{4}-\d{2}/\d+)/[^/]+", path)})
+    folders = set()
+    for path in changes:
+        if report_storage.DOCUMENT_RE.fullmatch(path):
+            folders.add(report_storage.legacy_path(path).as_posix())
+        elif report_storage.LEGACY_RE.fullmatch(str(Path(path).parent)):
+            folders.add(str(Path(path).parent))
+    with tempfile.TemporaryDirectory() as tmp:
+        return _check_pr_folders(root, base, sorted(folders), Path(tmp))
+
+
+def _check_pr_folders(root, base, folders, tmp):
     if not folders:
         return 0
     for rel in folders:
+        document = root / report_storage.document_path(rel)
         folder = root / rel
+        if document.exists() or document.is_symlink():
+            if folder.exists():
+                raise FinalizeError(f"Duplicate archive: {rel}")
+            folder = report_storage.unpack(document, tmp / rel)
+            # Migration preserves the three authoritative objects exactly. Existing HTML
+            # and Markdown remain accessible through their original Git commits.
+            previous_doc = subprocess.run(["git", "cat-file", "-e", f"{base}:{report_storage.document_path(rel)}"], cwd=root, capture_output=True).returncode == 0
+            old_sections = {key: commit_file(root, rel, base, f"{key}.json") for key in report_storage.SECTIONS}
+            if not previous_doc and all(old_sections.values()) and all(
+                    _same(_exact_json(raw), _exact_json((folder / f"{key}.json").read_bytes()))
+                    for key, raw in old_sections.items()):
+                check(folder)
+                print(f"OK report migration {rel}")
+                continue
         kind = kind_of(folder)
         meta_p = folder / "metadata.json"
         if meta_p.is_symlink() or not meta_p.is_file():
@@ -419,17 +473,27 @@ def check_pr(root, base):
 
         prior_meta_raw = commit_file(root, rel, base, "metadata.json")
         prior_metrics_raw = commit_file(root, rel, base, "metrics.json")
+        unchanged_metrics = prior_metrics_raw is not None and (
+            prior_metrics_raw == metrics_bytes or (document.is_file() and
+                _same(_exact_json(prior_metrics_raw), _exact_json(metrics_bytes))))
         if prior_meta_raw is not None or prior_metrics_raw is not None:
             if meta.get("edition") != "revised":
                 raise FinalizeError(f"{rel} already exists at base; updating it requires edition='revised'")
             prev_meta = check_archive_commit(root, rel, meta[PREVIOUS[kind]], PREVIOUS[kind])
-            if prior_metrics_raw is not None and prior_metrics_raw != metrics_bytes:
+            base_meta = json.loads(prior_meta_raw) if prior_meta_raw is not None else {}
+            for previous in (prev_meta, base_meta):
+                if previous.get("original_revision") and meta.get("original_revision") != previous["original_revision"]:
+                    raise FinalizeError("An existing original_revision cannot be replaced")
+            if meta.get("original_revision"):
+                check_archive_commit(root, rel, meta["original_revision"], "original_revision")
+            if prior_metrics_raw is not None and not unchanged_metrics:
                 if kind == "week":
                     if not strictly_additive(prior_metrics_raw, metrics_bytes):
                         raise FinalizeError(f"{rel}/metrics.json must keep existing keys unchanged in a revised weekly edition")
                 else:
-                    _check_match_metrics_revision(root, rel, meta[PREVIOUS[kind]], prev_meta, prior_metrics_raw, folder, metrics)
-        if prior_metrics_raw is None or prior_metrics_raw != metrics_bytes:
+                    _check_match_metrics_revision(root, rel, meta[PREVIOUS[kind]], prev_meta, prior_metrics_raw, folder, metrics,
+                                                  allow_reformatted=document.is_file())
+        if not unchanged_metrics:
             validate_report_source(root, folder, meta, base=base)
         print(f"OK report edition {rel}")
     return 0
@@ -453,16 +517,16 @@ def load_fields(args):
 
 
 def archive_folders(root):
-    found = []
-    for top, name in (("reports", r"\d{4}-W\d{2}"), ("match-reviews", r"\d+")):
-        found += sorted(p for p in (root / top).glob("*/*")
-                        if p.is_dir() and re.fullmatch(r"\d{4}-\d{2}", p.parent.name) and re.fullmatch(name, p.name))
-    return found
+    found = report_storage.legacy_folders(root)
+    for folder in found:
+        if (root / report_storage.document_path(folder.relative_to(root))).exists():
+            raise FinalizeError(f"Duplicate report archive: {folder}")
+    return found + report_storage.documents(root)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("folder", nargs="?", help="reports/<season>/<YYYY-Www> or match-reviews/<season>/<match_id>")
+    ap.add_argument("folder", nargs="?", help="reports/<season>/weeks/<week>.json or reports/<season>/matches/<id>.json")
     ap.add_argument("--check-pr", metavar="BASE_SHA", help="single-pass check of changed report editions in PR CI")
     ap.add_argument("--check", action="store_true", help="verify only; write nothing")
     ap.add_argument("--all", action="store_true", help="with --check, verify every archive under --root")
@@ -505,7 +569,7 @@ def main(argv=None):
                 failed += 1
                 print(f"FAIL {folder}: {exc}", file=sys.stderr)
         return 1 if failed else 0
-    except FinalizeError as exc:
+    except (FinalizeError, ValueError, KeyError, OSError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 2
 

@@ -7,6 +7,7 @@ import html
 import json
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 TEAM = "Spaarnestad HS 11"
@@ -648,10 +649,72 @@ def _read_observations(obs_path):
     return out
 
 
+def _live_studio_inputs(data_root, reports, reviews):
+    """Use current deterministic analytics for Studio, keeping archive URLs optional."""
+    if not data_root:
+        return (reports[0] if reports else None), reviews, {}
+    root = Path(data_root)
+    league_path = root / "analytics" / "current.json"
+    video_path = root / "analytics" / "video" / "current.json"
+    current_video = json.loads(video_path.read_text()) if video_path.is_file() else {}
+    latest = reports[0] if reports else None
+    if league_path.is_file():
+        league = json.loads(league_path.read_text())
+        readiness_path = root / "readiness.json"
+        ready = json.loads(readiness_path.read_text()) if readiness_path.is_file() else {}
+        history = sorted((root / "analytics" / "history").glob("*/*-W*.json"))
+        snapshot = next((p for p in reversed(history) if p.stem == ready.get("report_week")), history[-1] if history else None)
+        if snapshot:
+            y, w = map(int, snapshot.stem.split("-W"))
+            snapshot_data = json.loads(snapshot.read_text())
+            league["weekly_changes"] = snapshot_data.get("weekly_changes", {})
+            latest = dict(week=snapshot.stem, season=snapshot.parent.name,
+                          monday=dt.date.fromisocalendar(y, w, 1), metrics=league,
+                          next_fixture=next_hs11_fixture(league))
+    if not video_path.is_file():
+        return latest, reviews, current_video
+    archive_by_id = {(r["season"], r["match_id"]): r for r in reviews}
+    matches = []
+    video_root = root / "analytics" / "video"
+    for entry in current_video.get("matches", []):
+        mid, season = entry["match_id"], entry["season"]
+        if (root / "layout.json").is_file():
+            metrics_path = root / season / "matches" / mid / "statistics.json"
+            if not metrics_path.is_file():
+                continue
+            statistics = json.loads(metrics_path.read_text())
+            metrics = statistics["team"]
+            if statistics.get("player_analysis") is not None:
+                metrics["player_analysis"] = statistics["player_analysis"]
+        else:
+            metrics_path = video_root / "matches" / f"{mid}.json"
+            if not metrics_path.is_file():
+                continue
+            metrics = json.loads(metrics_path.read_text())
+            analysis_path = video_root / "player-analysis" / f"{mid}.json"
+            if analysis_path.is_file():
+                metrics["player_analysis"] = json.loads(analysis_path.read_text())
+        if metrics["season"] != season or metrics["match_id"] != mid:
+            raise ValueError(f"Current Studio match identity mismatch: {metrics_path}")
+        archived = archive_by_id.get((season, mid))
+        score = metrics["official_result"]
+        set_scores = metrics.get("official_set_scores") or []
+        matches.append(dict(season=season, match_id=mid, date=dt.date.fromisoformat(metrics["match_date"]),
+                            opponent=metrics["opponent"], home=metrics["home"], score=score,
+                            logged=metrics["logged_rallies"], expected=metrics["expected_rallies"],
+                            restricted=not metrics["analytical_eligibility"]["season_rate_aggregation"],
+                            set_scores=set_scores,
+                            rally_for=sum(a for a, _ in set_scores) if set_scores else None,
+                            rally_against=sum(b for _, b in set_scores) if set_scores else None,
+                            metrics=metrics, published_review=bool(archived)))
+    return latest, sorted(matches, key=lambda r: (r["date"], r["match_id"]), reverse=True), current_video
+
+
 def build_studio_payload(reports, reviews, data_root=None, recordings_root=None, profile_path=None):
     """Assemble verified, privacy-safe JSON payload for studio.html."""
-    latest_weekly = reports[0] if reports else None
+    latest_archive_week = reports[0] if reports else None
     latest_match = reviews[0] if reviews else None
+    latest_weekly, studio_matches, current_video = _live_studio_inputs(data_root, reports, reviews)
     w_metrics = latest_weekly.get("metrics", {}) if latest_weekly else {}
     teams_map = w_metrics.get("teams") if isinstance(w_metrics.get("teams"), dict) else {}
     diff_map = w_metrics.get("difficulty") if isinstance(w_metrics.get("difficulty"), dict) else {}
@@ -915,7 +978,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
             "matches": [],
         })
 
-    for rv in reviews:
+    for rv in studio_matches:
         mid = rv["match_id"]
         season = rv["season"]
         mm = rv.get("metrics", {})
@@ -933,10 +996,17 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
                     "match_id": mid, "match_date": rv["date"].isoformat(), "opponent": rv["opponent"],
                     "libero": entry["libero"], "captain": entry["captain"],
                 })
-        rec_dir = Path(recordings_root) / "matches" / season / mid if recordings_root else None
+        if data_root and (Path(data_root) / "layout.json").is_file():
+            rec_dir = Path(data_root) / season / "matches" / mid
+        else:
+            rec_dir = Path(recordings_root) / "matches" / season / mid if recordings_root else None
         diffs_by_set = _read_rally_diffs(rec_dir / "rallies.csv") if rec_dir else {}
         obs_pins = _read_observations(rec_dir / "observations.json") if rec_dir else []
-        mi_sets = ((match_insights.get(mid) or {}).get("insights") or {}).get("sets") or []
+        if current_video:
+            from score_flow_insights import insights as current_insights
+            mi_sets = current_insights(mm, overlay_dir=Path(data_root) / "overlay").get("sets") or []
+        else:
+            mi_sets = ((match_insights.get(mid) or {}).get("insights") or {}).get("sets") or []
         mi_by_set = {s.get("set"): s for s in mi_sets if isinstance(s, dict) and type(s.get("set")) is int}
 
         set_scores = rv.get("set_scores") or []
@@ -984,7 +1054,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
             "logged": rv["logged"],
             "expected": rv["expected"],
             "restricted": rv["restricted"],
-            "report_href": f"matches/{season}/{mid}/report.html",
+            "report_href": f"matches/{season}/{mid}/report.html" if rv.get("published_review", True) else None,
             "sets": sets_out,
             "observations": obs_pins,
             "roster": roster_mod.summary(match_roster) if match_roster else None,
@@ -1054,6 +1124,14 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
                 "excluded_match_ids": [x.get("match_id") for x in (rec_ana.get("excluded") or []) if isinstance(x, dict)],
             }
 
+    if current_video and latest_weekly:
+        season_data = current_video.get("season_metrics", {}).get(latest_weekly["season"])
+        if season_data:
+            season_bench = {key: season_data.get(key) for key in (
+                "sideout", "breakpoint", "late", "close_late", "next_sideout_after_lost_serve",
+                "contributing_match_ids", "excluded_match_ids",
+            )}
+
     hs11_st = next((s for s in standings if s["is_ours"]), None)
     hs11_by_set = (teams_map.get(TEAM, {}) or {}).get("by_set") or []
     meta_out = {
@@ -1061,7 +1139,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
         "season": latest_weekly["season"] if latest_weekly else "",
         "date_range": f"{latest_weekly['monday']:%d %b %Y} – {latest_weekly['monday'] + dt.timedelta(days=6):%d %b %Y}" if latest_weekly else "",
         "date_range_ru": _date_range_ru(latest_weekly["monday"]) if latest_weekly else "",
-        "latest_weekly_href": f"reports/{latest_weekly['season']}/{latest_weekly['week']}/report.html" if latest_weekly else "index.html",
+        "latest_weekly_href": f"reports/{latest_archive_week['season']}/{latest_archive_week['week']}/report.html" if latest_archive_week else None,
         "latest_match_href": f"matches/{latest_match['season']}/{latest_match['match_id']}/report.html" if latest_match else "index.html",
         "hs11_pos": hs11_st["pos"] if hs11_st else (latest_weekly["position"] if latest_weekly else None),
         "hs11_total": len(standings) or (latest_weekly.get("total_teams") if latest_weekly else None),
@@ -1130,7 +1208,7 @@ def render_studio_page(payload, versions, top_header):
     )
 
 
-def build(root, output, assets, match_root=Path("match-reviews"), data_root=None, recordings_root=None, profile_path=None):
+def build(root, output, assets, match_root=Path("match-reviews"), data_root=None, recordings_root=None, profile_path=None, astro_manifest=None):
     reports = collect(root)
     reviews = collect_matches(match_root)
     if output.exists():
@@ -1169,6 +1247,16 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
 
     latest_weekly = reports[0] if reports else None
     latest_match = reviews[0] if reviews else None
+
+    if astro_manifest:
+        shell = {
+            "versions": versions,
+            "weekly": {"season": latest_weekly["season"], "week": latest_weekly["week"]} if latest_weekly else None,
+            "match": {"season": latest_match["season"], "match_id": latest_match["match_id"]} if latest_match else None,
+            "themeScript": _THEME_HEAD_SCRIPT.removeprefix("<script>").removesuffix("</script>"),
+            "languageScript": _HEAD_I18N_SCRIPT.removeprefix("<script>").removesuffix("</script>"),
+        }
+        astro_manifest.write_text(json.dumps(shell), encoding="utf-8")
 
     for r in reports:
         dest = output / link(r)
@@ -1437,4 +1525,13 @@ if __name__=="__main__":
     p.add_argument("--data",type=Path,default=Path("data"))
     p.add_argument("--recordings",type=Path,default=Path("recordings"))
     p.add_argument("--profile",type=Path,default=Path("team-profile.md"))
-    a=p.parse_args();build(a.reports,a.output,a.assets,a.match_reviews,a.data,a.recordings,a.profile)
+    p.add_argument("--astro-manifest", type=Path, help=argparse.SUPPRESS)
+    a = p.parse_args()
+    if a.reports == Path("reports") and a.match_reviews == Path("match-reviews"):
+        from report_storage import materialize
+        with tempfile.TemporaryDirectory(prefix="hs11-reports-") as temp:
+            archives = Path(temp)
+            materialize(Path.cwd(), archives)
+            build(archives / "reports", a.output, a.assets, archives / "match-reviews", a.data, a.recordings, a.profile, a.astro_manifest)
+    else:
+        build(a.reports, a.output, a.assets, a.match_reviews, a.data, a.recordings, a.profile, a.astro_manifest)

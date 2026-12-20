@@ -4,9 +4,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'recordings/matches/**'
-      - 'recordings/player-evidence/**'
-      - 'data/rosters/**'
+      - 'data/*/matches/*/manifest.json'
+      - 'data/*/matches/*/rallies.csv'
+      - 'data/*/matches/*/observations.json'
+      - 'data/*/matches/*/anchors.json'
+      - 'data/*/matches/*/player-actions.json'
+      - 'data/*/matches/*/roster.json'
+      - 'scripts/storage.py'
+      - 'scripts/readiness.py'
       - 'scripts/roster.py'
       - 'scripts/player_analytics.py'
       - 'scripts/rotation_pilot.py'
@@ -37,13 +42,13 @@ jobs:
       - name: Commit and push updates
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain -- data/analytics/video data/authoring)" ]; then
+          if [ -z "$(git status --porcelain -- data/analytics/video data/authoring 'data/*/matches/*/statistics.json')" ]; then
             echo "No recording or authoring bundle changes; skipping commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- data/analytics/video data/readiness.json data/authoring
+          git add -A -- data/analytics/video data/readiness.json data/authoring 'data/*/matches/*/statistics.json'
           if git diff --cached --quiet; then
             echo "Nothing to commit."
             exit 0
@@ -52,7 +57,7 @@ jobs:
           if ! git push origin HEAD:refs/heads/main; then
             git pull --rebase --autostash origin main
             python3 scripts/regenerate.py --mode recordings
-            git add -A -- data/analytics/video data/readiness.json data/authoring
+            git add -A -- data/analytics/video data/readiness.json data/authoring 'data/*/matches/*/statistics.json'
             if ! git diff --cached --quiet; then
               git commit --amend -q --no-edit
             fi

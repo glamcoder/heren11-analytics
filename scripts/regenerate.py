@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Run the deterministic analytics, readiness, and authoring-bundle pipeline."""
 import argparse
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -14,6 +16,24 @@ def run_step(script, args, *, cwd, ok_codes=(0,)):
     if res.returncode not in ok_codes:
         raise RuntimeError(f"{script} failed with exit code {res.returncode}")
     return res.returncode
+
+
+def retire_previous_week(root):
+    """Retire superseded generated files only after the new inputs verify."""
+    if not (root / "data/layout.json").is_file():
+        return
+    ready = json.loads((root / "data/readiness.json").read_bytes())
+    week = ready["report_week"]
+    season = json.loads((root / "data/layout.json").read_bytes())["season"]
+    if not re.fullmatch(r"\d{4}-\d{2}", season) or not re.fullmatch(r"\d{4}-W\d{2}", week):
+        raise ValueError("Invalid reporting season or week")
+    paths = [root / "data" / sub / season for sub in ("analytics/history", "authoring")]
+    if not all((folder / f"{week}.json").is_file() for folder in paths):
+        return
+    for folder in paths:
+        for path in folder.glob("????-W??.json"):
+            if path.stem < week and (season, path.stem) != ("2026-27", "2026-W51"):
+                path.unlink()
 
 
 def regenerate(mode, *, fetched_at=None, root=Path(".")):
@@ -31,6 +51,8 @@ def regenerate(mode, *, fetched_at=None, root=Path(".")):
         raise ValueError(f"Unsupported mode: {mode}")
     run_step("authoring_bundle.py", ["--from-readiness"], cwd=cwd)
     run_step("authoring_bundle.py", ["--check-latest"], cwd=cwd)
+    if mode == "sync":
+        retire_previous_week(cwd)
 
 
 def main(argv=None):

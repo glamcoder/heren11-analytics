@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from build_site import build, collect_matches, report_language, report_nav, web_edition
+from build_site import build, build_studio_payload, collect_matches, report_language, report_nav, web_edition
 
 class MatchArchiveTests(unittest.TestCase):
     def setUp(self):
@@ -260,6 +260,21 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertEqual(payload["hs11_by_set"][0]["wins"],3)
         self.assertEqual(payload["upcoming_fixtures"][0]["common_opponents"][0]["opponent"],"Shared Rival")
         self.assertIn("дек",payload["meta"]["date_range_ru"])
+    def test_studio_live_matches_do_not_require_published_reviews(self):
+        repository = Path(__file__).resolve().parent.parent
+        data = repository / "data"
+        current = json.loads((data / "analytics" / "video" / "current.json").read_text())
+        payload = build_studio_payload([], [], data_root=data,
+                                       recordings_root=repository / "recordings",
+                                       profile_path=repository / "team-profile.md")
+        self.assertEqual({m["match_id"] for m in payload["matches"]},
+                         {m["match_id"] for m in current["matches"]})
+        self.assertTrue(payload["standings"])
+        self.assertTrue(payload["players"])
+        self.assertTrue(payload["season_benchmarks"])
+        self.assertTrue(all(m["report_href"] is None for m in payload["matches"]))
+        self.assertIsNone(payload["meta"]["latest_weekly_href"])
+
     def test_studio_payload_from_rematch_and_player_evidence(self):
         weekly=self.root/"weekly"/"2026-27"/"2026-W51"
         weekly.mkdir(parents=True)
