@@ -63,6 +63,24 @@ Align (A) also saves for the current set. A set without its own offset uses the 
 
 Press **?** for all keys. **EN/RU** switches the interface language.
 
+## AI pre-tags
+
+When the video-analysis skill has pre-tagged a match (`recordings/ai-tags/<season>/<id>.jsonl`, see [the skill](../.agents/skills/volleyball-match-analysis/SKILL.md), Stage 5), each rally in the list gets a colour:
+
+| Dot | Meaning | What you do |
+|---|---|---|
+| green, **AI** | AI tag with high confidence | Nothing. It counts as tagged. Open it to correct it if you disagree. |
+| yellow, **AI** | AI tag with low confidence | Verify. The rally panel shows the AI's values and what it doubted, and highlights those fields. Correct anything wrong, then press **Enter**. |
+| red | No AI tag | Tag it as usual. |
+| dark green | Tagged by a person | Done. A person's tag always wins over the AI's. |
+
+- The page opens at the first red or yellow rally, and **N** jumps to the next one.
+- The set tabs count what is left per set ("3?" to verify, "5●" to tag).
+- An AI starting six with high confidence is used for rotation and server suggestions. A low one shows its doubts and is prefilled when you press **L**.
+- On the match list, the Tagged column adds the AI counts.
+- **Compile & validate** and **Publish to GitHub** use your tags plus the green AI ones. The report lists the AI tags used (`ai_used`) and the yellow ones still waiting (`ai_pending`), which are not published.
+- If the AI file is invalid, the page says so and works without it.
+
 ## Files
 
 | Path | What |
@@ -71,6 +89,7 @@ Press **?** for all keys. **EN/RU** switches the interface language.
 | `recordings/work/<id>/tagging/candidate/` | Compiled work directory (`export/`, `player-evidence/`), rebuilt on every compile. |
 | `scripts/tag_compile.py` | Deterministic replay and merge (tested in `scripts/test_tag_compile.py`). |
 | `scripts/tagger_server.py`, `scripts/tagger_static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
+| `recordings/ai-tags/<season>/<id>.jsonl` | AI pre-tags from the video-analysis skill (public, read only by the tagger). |
 | `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
 | `scripts/tagger_publish.py` | The **Publish to GitHub** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
 | `deploy/tagger/` | Hosting: `Dockerfile`, `compose.yaml` (tagger + cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |

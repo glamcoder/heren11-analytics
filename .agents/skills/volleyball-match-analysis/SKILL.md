@@ -63,3 +63,12 @@ python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py instal
 This sets `approved_for_publication: true`, installs accepted files into `recordings/matches/<season>/<id>/` and `recordings/player-evidence/<season>/<id>/` (pass `--no-player-evidence` if unavailable), runs `analyze_recordings.py --bind-player-evidence <id>`, `regenerate.py --mode recordings`, and `check_public_privacy.py`.
 
 Confirm `reconciliation.json` shows `state: "verified"` for `<id>`, commit accepted exports + regenerated `data/` outputs on a scoped branch/PR, verify exact-head CI is green, merge, and return the merged revision, paths, coverage, unknowns, and any reconciliation restrictions.
+
+## Stage 5 — Pre-tags for the video tagger
+
+The video tagger ([`docs/video-tagger.md`](../../../docs/video-tagger.md)) is where people finish what the analysis could not decide. For a match whose rally log is published, write the analysis's per-rally judgement as **AI pre-tags** in the tagger's event format: `recordings/ai-tags/<season>/<id>.jsonl` (public, shirt numbers only). The tagger shows each rally as green (AI, high confidence: no check needed), yellow (AI, low confidence: a person verifies, guided by your `doubts`) or red (no AI tag: a person tags it).
+
+- **Format, rules and procedure:** [`references/ai-pretag.md`](references/ai-pretag.md). It is also the exact prompt given to an agent that does the work unattended.
+- **Run it with Codex:** `scripts/run_pretag.sh <id> [sets]` runs `codex exec` (default model `gpt-6.3-astra`, `PRETAG_MODEL` to change) with that prompt. Codex cuts frames, looks at them and writes the file itself, then the script validates it. The log goes to `recordings/work/<id>/ai-pretag/` (private).
+- **Any other agent:** follow the reference by hand. `scripts/ai_tags.py context --match-id <id>` lists the rallies, video and roster, and `scripts/ai_tags.py validate --match-id <id>` must pass before you commit the file.
+- **What it changes:** a person's tag always wins. High AI tags count as tagged when the tagger compiles or publishes. Low ones are never published until a person confirms them. The file itself changes no published data, so commit it on its own (scoped branch and PR) so the hosted tagger can **Pull from GitHub**.

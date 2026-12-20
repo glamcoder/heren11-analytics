@@ -75,6 +75,12 @@ Standalone HS11 individual and rotation analytics (`data/analytics/video/player-
   python3 scripts/analyze_recordings.py --bind-player-evidence <match_id>
   ```
 
+## 5b. AI Pre-tags (`recordings/ai-tags/<season>/<id>.jsonl`)
+
+Proposed tags from the video-analysis skill for the video tagger (`.agents/skills/volleyball-match-analysis/references/ai-pretag.md`). One JSON object per line, in the tagger's `rally` or `lineup` event shape, plus `source: "ai"`, `confidence` (`high` or `low`), `doubts` (`[{field, note}]`, required for `low`; notes up to 300 characters, shirt numbers only, no names), and optional `model`. The last line for a rally or set wins. A rally with no line is untagged.
+
+They are not published evidence. They enter `rallies.csv` and `player-evidence/` only through the tagger's compile: a human tag wins, `high` counts where there is none, and `low` waits for a human. `scripts/tag_compile.py` (`validate_ai_event`, `load_ai_state`, `effective_state`) is the reference. `ai_tags.py validate` also checks the roster and that each outcome fits who served and won.
+
 ## 5a. DWF Match Rosters (`data/rosters/<season>/<id>.json`)
 
 `scripts/dwf_rosters.py` (nightly sync step, `DWF_USERNAME`/`DWF_PASSWORD` repository secrets) logs in to the Nevobo DWF (`dwf.nevobo.nl/graphql` via `login.nevobo.nl`) and writes one public-safe file per **finished** HS11 match. Without credentials it is a no-op; a DWF failure never blocks the Nevobo sync.

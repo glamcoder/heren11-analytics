@@ -188,6 +188,65 @@ class ActionsTest(unittest.TestCase):
 
 
 @unittest.skipUnless((REPO / "recordings/matches" / SEASON / MATCH / "manifest.json").is_file(), "published match missing")
+def ai(outcome="kill", confidence="high", doubts=None, **kw):
+    ev = tag(outcome, source="ai", confidence=confidence, model="test-model",
+             doubts=doubts if doubts is not None else ([] if confidence == "high" else
+                                                       [{"field": "player", "note": "shirt not readable at 98.0"}]))
+    ev.pop("unsure")
+    ev.update(kw)
+    return ev
+
+
+class AiTagsTest(unittest.TestCase):
+    """AI pre-tags: the format the video-analysis skill writes and the human > AI-high merge."""
+
+    def write(self, *events):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        path = d / "ai.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+        return path
+
+    def test_valid_events(self):
+        tc.validate_ai_event(ai())
+        tc.validate_ai_event(ai(confidence="low"))
+        tc.validate_ai_event(dict(lineup(), source="ai", confidence="high", doubts=[]))
+
+    def test_rejects_bad_events(self):
+        bad = [
+            ai(source="human"), ai(confidence="medium"), ai(by="ZQ"), ai(outcome=None),
+            ai(confidence="low", doubts=[]),                       # low must say what is in doubt
+            ai(doubts=[{"field": "zones", "note": "x"}]),          # not a rally field
+            ai(doubts=[{"field": "player", "note": ""}]),
+            ai(doubts=[{"field": "player", "note": "x" * 301}]),
+            ai(unsure=True), dict(ai(), type="sub"), ai(player=1000),
+        ]
+        for ev in bad:
+            with self.subTest(ev=ev), self.assertRaises(tc.TagError):
+                tc.validate_ai_event(ev)
+
+    def test_load_last_line_wins_and_roster(self):
+        path = self.write(ai(player=7), ai(rally=5, outcome="block", player=8, confidence="low"))
+        st = tc.load_ai_state(path)
+        self.assertEqual((st["rallies"]["1:5"]["outcome"], st["rallies"]["1:5"]["confidence"]), ("block", "low"))
+        with self.assertRaisesRegex(tc.TagError, "line 2.*#8"):
+            tc.load_ai_state(path, {"numbers": [7], "liberos": []})
+        self.assertEqual(tc.load_ai_state(path.parent / "missing.jsonl"), {"rallies": {}, "lineups": {}})
+
+    def test_human_wins_then_ai_high_low_held(self):
+        human = tc.replay([json.dumps(tag("attack_error", rally=1))])
+        ai_state = {"rallies": {"1:1": ai(rally=1), "1:2": ai(rally=2), "1:3": ai(rally=3, confidence="low")},
+                    "lineups": {"1": dict(lineup(), source="ai", confidence="low",
+                                          doubts=[{"field": "zones", "note": "5 and 6 may be swapped"}])}}
+        state, report = tc.effective_state(human, ai_state)
+        self.assertEqual(state["rallies"]["1:1"]["outcome"], "attack_error")   # the person's tag
+        self.assertEqual(state["rallies"]["1:2"]["source"], "ai")               # AI high counts
+        self.assertNotIn("1:3", state["rallies"])                               # AI low waits
+        self.assertNotIn("1", state["lineups"])
+        self.assertEqual(report, {"ai_used": ["1:2"], "ai_pending": ["1:3", "lineup 1"]})
+        self.assertNotIn("1:2", human["rallies"], "the human state is not modified")
+
+
 class PublishedMatchTest(unittest.TestCase):
     """Tags on a real published match must pass the unchanged recording validators."""
 
@@ -216,6 +275,25 @@ class PublishedMatchTest(unittest.TestCase):
             (self.tmp / rel).write_text(text, encoding="utf-8")
         shutil.copy2(REPO / "recordings/matches" / SEASON / MATCH / "observations.json", self.tmp / "export/observations.json")
         return files, report
+
+    def test_ai_high_tags_compile_and_validate(self):
+        numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
+        _, r1 = self.pick("us", "us")
+        _, r2 = self.pick("them", "them")
+        tsc = float(r1["t_score_change"])
+        ai_state = {"rallies": {
+            f"1:{r1['rally']}": ai("kill", rally=int(r1["rally"]), player=numbers[0], server=numbers[1],
+                                   t_serve=round(tsc - 6, 2), t_end=round(tsc - 1, 2)),
+            f"1:{r2['rally']}": ai("attack_error", confidence="low", rally=int(r2["rally"]), player=numbers[0])},
+            "lineups": {}}
+        state, ai_report = tc.effective_state(tc.replay([]), ai_state)
+        files, report = self.compile(state)
+        self.assertEqual(report["tagged_rallies"], 1)
+        self.assertEqual(ai_report["ai_pending"], [f"1:{r2['rally']}"])
+        self.assertFalse([rel for rel, text in files.items() if "test-model" in text or '"ai"' in text])
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO,
+                             capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
 
     def test_candidate_passes_validators(self):
         numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
