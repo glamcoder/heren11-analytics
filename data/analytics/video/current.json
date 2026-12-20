@@ -1,10 +1,120 @@
 {
   "coverage": {
-    "attempts": 1131,
-    "rate": 0.7462,
-    "won": 844
+    "attempts": 1500,
+    "rate": 0.8073,
+    "won": 1211
   },
   "matches": [
+    {
+      "analytical_eligibility": {
+        "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed.",
+        "score_flow": true,
+        "season_rate_aggregation": true,
+        "technical_observations": false
+      },
+      "available_at": "2026-12-20T00:09:00.706658+00:00",
+      "breakpoint": {
+        "attempts": 101,
+        "rate": 0.4653,
+        "won": 47
+      },
+      "classified_outcomes": {
+        "attempts": 202,
+        "rate": 0.0,
+        "won": 0
+      },
+      "coverage": {
+        "attempts": 202,
+        "rate": 1.0,
+        "won": 202
+      },
+      "expected_rallies": 202,
+      "logged_rallies": 202,
+      "match_date": "2026-10-09",
+      "match_id": "2017424",
+      "opponent": "vc De Where HS 4",
+      "phase_classified": {
+        "attempts": 202,
+        "rate": 0.0,
+        "won": 0
+      },
+      "rate_scope": "observed_sample",
+      "score_timestamp_coverage": {
+        "attempts": 202,
+        "rate": 1.0,
+        "won": 202
+      },
+      "season": "2026-27",
+      "sideout": {
+        "attempts": 96,
+        "rate": 0.5729,
+        "won": 55
+      },
+      "technical_review": {
+        "classified": 0,
+        "logged": 202,
+        "not_reviewed": 202,
+        "reviewed": 0,
+        "unclassified": 0,
+        "unknown": 0
+      },
+      "warnings": []
+    },
+    {
+      "analytical_eligibility": {
+        "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed.",
+        "score_flow": true,
+        "season_rate_aggregation": true,
+        "technical_observations": false
+      },
+      "available_at": "2026-12-20T00:09:15.524583+00:00",
+      "breakpoint": {
+        "attempts": 96,
+        "rate": 0.5521,
+        "won": 53
+      },
+      "classified_outcomes": {
+        "attempts": 165,
+        "rate": 0.0,
+        "won": 0
+      },
+      "coverage": {
+        "attempts": 167,
+        "rate": 0.988,
+        "won": 165
+      },
+      "expected_rallies": 167,
+      "logged_rallies": 165,
+      "match_date": "2026-10-23",
+      "match_id": "2017455",
+      "opponent": "Spaarnestad HS 8",
+      "phase_classified": {
+        "attempts": 165,
+        "rate": 0.0,
+        "won": 0
+      },
+      "rate_scope": "observed_sample",
+      "score_timestamp_coverage": {
+        "attempts": 165,
+        "rate": 1.0,
+        "won": 165
+      },
+      "season": "2026-27",
+      "sideout": {
+        "attempts": 64,
+        "rate": 0.6719,
+        "won": 43
+      },
+      "technical_review": {
+        "classified": 0,
+        "logged": 165,
+        "not_reviewed": 165,
+        "reviewed": 0,
+        "unclassified": 0,
+        "unknown": 0
+      },
+      "warnings": []
+    },
     {
       "analytical_eligibility": {
         "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict",
@@ -320,27 +430,29 @@
       ]
     }
   ],
-  "rate_eligible_matches": 3,
-  "reviewed_matches": 6,
+  "rate_eligible_matches": 5,
+  "reviewed_matches": 8,
   "schema_version": "1.2",
   "season_metrics": {
     "2026-27": {
       "breakpoint": {
-        "attempts": 236,
-        "rate": 0.4195,
-        "won": 99
+        "attempts": 433,
+        "rate": 0.4596,
+        "won": 199
       },
       "close_late": {
-        "attempts": 28,
-        "rate": 0.6429,
-        "won": 18
+        "attempts": 40,
+        "rate": 0.625,
+        "won": 25
       },
       "contributing_coverage": {
-        "attempts": 544,
-        "rate": 0.9357,
-        "won": 509
+        "attempts": 913,
+        "rate": 0.9595,
+        "won": 876
       },
       "contributing_match_ids": [
+        "2017424",
+        "2017455",
         "2017651",
         "2017479",
         "2017474"
@@ -351,19 +463,19 @@
         "2017564"
       ],
       "late": {
-        "attempts": 111,
-        "rate": 0.5045,
-        "won": 56
+        "attempts": 189,
+        "rate": 0.5079,
+        "won": 96
       },
       "next_sideout_after_lost_serve": {
-        "attempts": 132,
-        "rate": 0.5076,
-        "won": 67
+        "attempts": 226,
+        "rate": 0.5398,
+        "won": 122
       },
       "outcome_confidence": {
         "low": 33,
         "medium": 39,
-        "unknown": 437
+        "unknown": 804
       },
       "outcomes": {
         "them:ace": 4,
@@ -372,40 +484,40 @@
         "them:kill": 10,
         "them:reception_error": 1,
         "them:serve_error": 12,
-        "them:unknown": 235,
+        "them:unknown": 398,
         "us:ace": 2,
         "us:attack_error": 1,
         "us:block": 4,
         "us:kill": 27,
         "us:serve_error": 1,
-        "us:unknown": 202
+        "us:unknown": 406
       },
       "phase_confidence": {
         "low": 20,
         "medium": 33,
-        "unknown": 456
+        "unknown": 823
       },
       "rally_phases": {
         "them:first_attack": 6,
         "them:reception": 6,
         "them:serve": 12,
         "them:transition": 10,
-        "them:unknown": 238,
+        "them:unknown": 401,
         "us:first_attack": 10,
         "us:reception": 2,
         "us:serve": 1,
         "us:transition": 6,
-        "us:unknown": 218
+        "us:unknown": 422
       },
       "review_scope": {
-        "not_reviewed": 141,
+        "not_reviewed": 508,
         "reviewed": 368
       },
-      "score_update_timestamps": 507,
+      "score_update_timestamps": 874,
       "sideout": {
-        "attempts": 272,
-        "rate": 0.5074,
-        "won": 138
+        "attempts": 432,
+        "rate": 0.5463,
+        "won": 236
       }
     }
   }
