@@ -59,6 +59,26 @@ def context(season, match_id, sets=None):
     }
 
 
+def fit_problems(state, rows):
+    """AI rally tags that contradict the official score log (rows: "s:r" -> rallies.csv row)."""
+    problems = []
+    for key, ev in sorted(state["rallies"].items()):
+        row = rows.get(key)
+        if row is None:
+            problems.append(f"rally {key} is not in the published rally log")
+            continue
+        actor = tag_compile.our_actor(ev["outcome"], row["winner"])
+        serving = row["serving"]
+        # An ace or serve error is always the serving team's: ace = server won, serve error = server lost.
+        if ev["outcome"] in ("ace", "serve_error") and serving in ("us", "them") and actor != serving:
+            problems.append(f"rally {key}: {ev['outcome']} does not fit who served ({serving}) and won ({row['winner']})")
+        if ev.get("server") is not None and serving == "them":
+            problems.append(f"rally {key}: server #{ev['server']} given but the opponent served")
+        if ev.get("reception") is not None and serving == "us":
+            problems.append(f"rally {key}: reception given but we served")
+    return problems
+
+
 def validate(season, match_id):
     """Returns (ok, summary)."""
     p = _paths(season, match_id)
@@ -71,21 +91,7 @@ def validate(season, match_id):
         return False, {"error": str(exc)}
     with (p["published"] / "rallies.csv").open(newline="", encoding="utf-8") as fh:
         rows = {f"{r['set']}:{r['rally']}": r for r in csv.DictReader(fh)}
-    problems = []
-    for key, ev in state["rallies"].items():
-        row = rows.get(key)
-        if row is None:
-            problems.append(f"rally {key} is not in the published rally log")
-            continue
-        actor = tag_compile.our_actor(ev["outcome"], row["winner"])
-        serving = row["serving"]
-        if ev["outcome"] in ("ace", "serve_error") and serving in ("us", "them") and actor != (
-                serving if ev["outcome"] == "serve_error" else row["winner"]):
-            problems.append(f"rally {key}: {ev['outcome']} does not fit who served ({serving}) and won ({row['winner']})")
-        if ev.get("server") is not None and serving == "them":
-            problems.append(f"rally {key}: server #{ev['server']} given but the opponent served")
-        if ev.get("reception") is not None and serving == "us":
-            problems.append(f"rally {key}: reception given but we served")
+    problems = fit_problems(state, rows)
     by_set = {}
     for key, ev in state["rallies"].items():
         s = key.split(":")[0]

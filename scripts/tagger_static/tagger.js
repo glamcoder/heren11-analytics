@@ -1168,8 +1168,11 @@ async function boot() {
     if (S.stopAt != null && Number(bar.value) >= S.stopAt) S.stopAt = null;
     S.player?.seek(Number(bar.value));
   });
+  // ?m=<id>&r=<set>.<rally> opens that rally (a link to send a teammate); else the first one that needs you.
+  const [ls, lr] = (new URLSearchParams(location.search).get("r") || "").split(".").map(Number);
+  const linked = S.rows.findIndex((r) => r.set === ls && r.rally === lr);
   const firstOpen = S.rows.findIndex(needsYou);
-  S.idx = firstOpen >= 0 ? firstOpen : 0;
+  S.idx = linked >= 0 ? linked : firstOpen >= 0 ? firstOpen : 0;
   loadDraft();
   renderAll();
   playRally();

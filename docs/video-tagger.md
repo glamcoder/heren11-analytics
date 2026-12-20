@@ -74,7 +74,7 @@ When the video-analysis skill has pre-tagged a match (`recordings/ai-tags/<seaso
 | red | No AI tag | Tag it as usual. |
 | dark green | Tagged by a person | Done. A person's tag always wins over the AI's. |
 
-- The page opens at the first red or yellow rally, and **N** jumps to the next one.
+- The page opens at the first red or yellow rally, and **N** jumps to the next one. A link with `&r=<set>.<rally>` (for example `?m=2017335&r=1.6`) opens that rally, so you can send a teammate the exact one.
 - The set tabs count what is left per set ("3?" to verify, "5●" to tag).
 - An AI starting six with high confidence is used for rotation and server suggestions. A low one shows its doubts and is prefilled when you press **L**.
 - On the match list, the Tagged column adds the AI counts.
