@@ -98,7 +98,7 @@ Rules:
 
 - `source` is always `"ai"`. Never write `by` or `unsure`.
 - `doubts` is a list of `{"field", "note"}`. For a rally the field is one of `outcome`, `player`, `server`, `reception`, `t_serve`, `t_end`, `rally`. For a line-up it is one of `zones`, `setter`, `libero`, `libero_for`, `first_server`, `lineup`. A note is 1–300 characters and is written for the person who will check: what you saw, what is uncertain, and where to look (a video time). A low tag needs at least one doubt. A high tag has none.
-- Public file. Refer to players only by HS11 shirt number. Never write names, never describe faces, bodies or anyone in the crowd, and never mention health or injuries. Write about the opponent only as "the opponent" or "their" (no shirt numbers).
+- Public file. Refer to players only by HS11 shirt number. Never write names, never describe faces, bodies or anyone in the crowd, and nothing about anyone's physical condition. Write about the opponent only as "the opponent" or "their" (no shirt numbers).
 - Write nothing else to the repository. Frames and notes go in `work_dir`, which is private and gitignored. Do not commit.
 
 ## Check your work
