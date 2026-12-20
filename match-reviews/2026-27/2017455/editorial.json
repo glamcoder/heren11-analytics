@@ -1,0 +1,640 @@
+{
+  "schema_version": 1,
+  "kind": "match",
+  "hero": {
+    "lede": {
+      "en": "A 4–0 win over Spaarnestad HS 8 (100–67 on official set scores) with the opponent ahead only briefly in set 3 (largest deficit 2): HS11 reached a lead of 9, 11, 6 and 15 points in the four sets and opened with a 9–1, 8–2, 6–4 and 8–2 split after 10 rallies. The one soft spot is the closing phase — break-point fell from `20/28` (71.4%) in the opening phase to `16/36` (44.4%) — and set 1 shows it: two 4-point opponent runs cut a lead of 8 to 4.",
+      "ru": "Победа 4–0 над Spaarnestad HS 8 (100–67 по официальным сетам), соперник вёл лишь недолго в сете 3 (максимум 2): HS11 доходил до +9, +11, +6 и +15 по сетам, а после 10 розыгрышей счёт был 9–1, 8–2, 6–4 и 8–2. Единственное слабое место — концовка: подача упала с `20/28` (71,4%) в начале до `16/36` (44,4%); это видно в сете 1, где две серии соперника по 4 очка сократили отрыв с 8 до 4."
+    },
+    "kpis": [
+      {
+        "metric": "table_points"
+      },
+      {
+        "metric": "rally_balance",
+        "tone": "good"
+      },
+      {
+        "metric": "side_out"
+      },
+      {
+        "metric": "break_point",
+        "tone": "neutral"
+      }
+    ]
+  },
+  "overview_blocks": [
+    {
+      "type": "video_embed",
+      "url": "https://www.youtube.com/watch?v=2gSJk5oEs0Y",
+      "title": {
+        "en": "Match recording — Spaarnestad HS 11 vs Spaarnestad HS 8, 23 October 2026",
+        "ru": "Запись матча — Spaarnestad HS 11 — Spaarnestad HS 8, 23 октября 2026"
+      }
+    },
+    {
+      "type": "card_grid",
+      "columns": 2,
+      "cards": [
+        {
+          "accent": "good",
+          "tag": {
+            "en": "S1 · 2–1 → 10–1",
+            "ru": "С1 · 2–1 → 10–1"
+          },
+          "title": {
+            "en": "An eight-point run decided the opener's start",
+            "ru": "Серия из восьми очков определила старт первого сета"
+          },
+          "body": {
+            "en": "HS11 scored eight straight (`2–1 → 10–1`, r4–11), seven on its own serve, and led `9–1` after 10 rallies with a largest lead of 9. De Where came back with 4-runs at `14–6 → 14–10` (r21–24) and `18–12 → 18–16` (r31–34), but HS11 closed `25–22`; closing side-out was `7/12` (58.3%).",
+            "ru": "HS11 взял восемь очков подряд (`2–1 → 10–1`, р4–11), семь из них на своей подаче, и вёл `9–1` после 10 розыгрышей, максимум +9. De Where отыгрывал сериями по 4: `14–6 → 14–10` (р21–24) и `18–12 → 18–16` (р31–34), но HS11 закрыл `25–22`; съём в концовке — `7/12` (58,3%)."
+          }
+        },
+        {
+          "accent": "good",
+          "tag": {
+            "en": "S2 · 25–14",
+            "ru": "С2 · 25–14"
+          },
+          "title": {
+            "en": "Never trailed, break-point 5/7 to start",
+            "ru": "Ни разу не уступал, подача 5/7 в начале"
+          },
+          "body": {
+            "en": "HS11 led `8–2` after 10 and by up to 11, with two 4-runs (`3–1 → 7–1`, r5–8; `13–8 → 17–8`, r22–25). The opponent's longest run was 3 (`11–4 → 11–7`, r16–18); seven of ten opponent serve turns scored nothing.",
+            "ru": "HS11 вёл `8–2` после 10 и до +11, с двумя сериями по 4 (`3–1 → 7–1`, р5–8; `13–8 → 17–8`, р22–25). Лучшая серия соперника — 3 (`11–4 → 11–7`, р16–18); семь из десяти подач соперника не принесли очков."
+          }
+        },
+        {
+          "accent": "warn",
+          "tag": {
+            "en": "S3 · 1–3 start, 25–21",
+            "ru": "С3 · старт 1–3, 25–21"
+          },
+          "title": {
+            "en": "The only set with a deficit",
+            "ru": "Единственный сет с отставанием"
+          },
+          "body": {
+            "en": "A 3-run by the opponent (`1–0 → 1–3`, r2–4) put HS11 behind for the only time in the match (largest deficit 2, two lead changes); `6–4` after 10 and 3-runs at `3–4 → 6–4`, `6–5 → 9–5` and `15–12 → 18–12` turned the set. Rallies 32–33 (`18–13 → 18–15`) are not covered by the recording, so the run lengths there are lower bounds.",
+            "ru": "Серия соперника из 3 очков (`1–0 → 1–3`, р2–4) — единственный раз за матч, когда HS11 уступал (максимальное отставание 2, две смены лидера); `6–4` после 10 и серии по 3 `3–4 → 6–4`, `6–5 → 9–5`, `15–12 → 18–12` перевернули сет. Розыгрыши 32–33 (`18–13 → 18–15`) в записи не покрыты, поэтому длины серий там — оценка снизу."
+          }
+        },
+        {
+          "accent": "good",
+          "tag": {
+            "en": "S4 · 25–10",
+            "ru": "С4 · 25–10"
+          },
+          "title": {
+            "en": "Largest lead of the match: 15",
+            "ru": "Максимальное преимущество матча: 15"
+          },
+          "body": {
+            "en": "`8–2` after 10 rallies, a 4-run (`5–2 → 9–2`, r8–11) and four 3-runs. Opponent serve turns: 9, eight of them scoring zero, none above one point. Break-point in the closing phase was `6/9` — the best of the match.",
+            "ru": "`8–2` после 10 розыгрышей, серия 4 (`5–2 → 9–2`, р8–11) и четыре серии по 3. Подходов соперника — 9, восемь из них без очков, ни один не дал больше одного. Подача в концовке — `6/9`, лучший показатель матча."
+          }
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "muted",
+      "body": {
+        "en": "**Evidence scope:** score-flow only. Rallies were read from the video scoreboard for all four sets: 165 of 167 rallies; two rallies of set 3 (r32–33, `18–13 → 18–15`) are not covered because the board jumped while the picture was static. Serving is inferred as winner-serves-next within contiguous rallies; the first rally of a set and the first after the gap have an unknown server. No point-ending actions, shirt numbers or rotations were reviewed, so there are no technique, player or rotation claims. Official set scores are from Nevobo.",
+        "ru": "**Границы данных:** только ход счёта. Розыгрыши всех четырёх сетов считаны с табло: 165 из 167; два розыгрыша сета 3 (р32–33, `18–13 → 18–15`) не покрыты — табло скачком изменилось при неподвижной картинке. Подача восстановлена по правилу «победитель подаёт следующим» внутри непрерывных отрезков; в первом розыгрыше сета и после пропуска подающий неизвестен. Исходы розыгрышей, номера игроков и расстановки не разбирались, поэтому утверждений о технике, игроках и расстановках нет. Официальные счета сетов — Nevobo."
+      }
+    }
+  ],
+  "coaching": {
+    "subtitle": {
+      "en": "A dominant win leaves one thing to coach: keep the same pressure in the closing phase and never let a comfortable lead turn into a four-point run. Every figure is a score-flow count; no technique is inferred.",
+      "ru": "Уверенная победа оставляет один пункт для тренировки: сохранять давление в концовке и не отдавать серию из 4 очков при комфортном отрыве. Все цифры — счёт по ходу сета; технику выводы не затрагивают."
+    },
+    "blocks": [
+      {
+        "type": "card_grid",
+        "columns": 2,
+        "cards": [
+          {
+            "tag": {
+              "en": "1 · Hold the closing phase",
+              "ru": "1 · Держать концовку"
+            },
+            "title": {
+              "en": "Keep break-point pressure at 18+",
+              "ru": "Сохранять давление подачей после 18"
+            },
+            "body": {
+              "en": "**Evidence:** break-point fell `20/28` (71.4%) → `17/32` (53.1%) → `16/36` (44.4%) across the phases; S1 closing break-point was `2/9`. **Drill:** 10 serve turns starting at `18–12`, the server tries to hold for two points. **Aloud rule:** call the serve target before the toss and `lead plus 5` after each point. **Tracking:** partner logs turns scoring 2+. **Target:** `≥5/10` turns scoring 2+.",
+              "ru": "**Факт:** подача падала `20/28` (71,4%) → `17/32` (53,1%) → `16/36` (44,4%) по фазам; в С1 в концовке `2/9`. **Упражнение:** 10 подач-подходов со счёта `18–12`, подающий пытается удержать подачу на два очка. **Правило вслух:** назвать зону до подбрасывания и `отрыв плюс 5` после каждого очка. **Учёт:** партнёр отмечает подходы с 2+ очками. **Цель:** `≥5/10` подходов с 2+ очками."
+            }
+          },
+          {
+            "tag": {
+              "en": "2 · Answer a first run",
+              "ru": "2 · Ответ на первую серию"
+            },
+            "title": {
+              "en": "Reset at the second conceded point",
+              "ru": "Сброс на втором пропущенном очке"
+            },
+            "body": {
+              "en": "**Evidence:** S1 opponent runs `14–6 → 14–10` (r21–24) and `18–12 → 18–16` (r31–34) each took four points, three of four on their own serve; after a lost serve HS11 won the next side-out `28/42` (66.7%). **Drill:** 8 transitions starting at `14–6`, new serve counts only after a won receive. **Aloud rule:** at two conceded points the captain calls `reset` and names first receiver and seam. **Tracking:** coach ticks calls made before the next serve. **Target:** `7/8` transitions with the call and the won side-out.",
+              "ru": "**Факт:** серии соперника в С1 `14–6 → 14–10` (р21–24) и `18–12 → 18–16` (р31–34) принесли по четыре очка, три из четырёх на их подаче; после потерянной подачи HS11 выигрывал следующий съём в `28/42` (66,7%). **Упражнение:** 8 переходов со счёта `14–6`, новая подача засчитывается только после выигранного приёма. **Правило вслух:** при двух пропущенных очках капитан говорит `сброс` и называет первого принимающего и стык. **Учёт:** тренер отмечает сигналы до следующей подачи. **Цель:** `7/8` переходов с сигналом и выигранным съёмом."
+            }
+          },
+          {
+            "tag": {
+              "en": "3 · Start fast",
+              "ru": "3 · Быстрый старт"
+            },
+            "title": {
+              "en": "Keep the opening split at 8–2",
+              "ru": "Держать старт 8–2"
+            },
+            "body": {
+              "en": "**Evidence:** HS11 won 31 of the first 40 rallies across the four sets (9–1, 8–2, 6–4, 8–2) and `1–3` after r4 in S3 was the only early deficit. **Drill:** 6 mini-sets of 10 rallies from `0–0` with the opponent serving first. **Aloud rule:** call the first receiver before the whistle. **Tracking:** log the score after 10. **Target:** `≥7–3` in `5/6` mini-sets.",
+              "ru": "**Факт:** HS11 выиграл 31 из первых 40 розыгрышей четырёх сетов (9–1, 8–2, 6–4, 8–2); `1–3` после р4 в С3 — единственное отставание на старте. **Упражнение:** 6 мини-сетов по 10 розыгрышей с `0–0`, первую подачу выполняет соперник. **Правило вслух:** назвать первого принимающего до свистка. **Учёт:** фиксировать счёт после 10. **Цель:** `≥7–3` в `5/6` мини-сетах."
+            }
+          },
+          {
+            "tag": {
+              "en": "4 · Middle-phase side-out",
+              "ru": "4 · Съём в середине сета"
+            },
+            "title": {
+              "en": "Do not let the middle turn soft",
+              "ru": "Не проседать в середине сета"
+            },
+            "body": {
+              "en": "**Evidence:** middle-phase side-out was `15/27` (55.6%) against `8/10` (80.0%) in the opening and `20/27` (74.1%) in the closing phase; S1 middle side-out was `3/9`. **Drill:** 10 receive-to-side-out sequences starting at `8–5`. **Aloud rule:** receiver calls `mine` and the setter names the target before the set. **Tracking:** coach counts side-outs won on the first attack. **Target:** `≥7/10` side-outs.",
+              "ru": "**Факт:** съём в середине сета — `15/27` (55,6%) против `8/10` (80,0%) в начале и `20/27` (74,1%) в концовке; в С1 в середине `3/9`. **Упражнение:** 10 цепочек приём → съём со счёта `8–5`. **Правило вслух:** принимающий говорит `мой`, связующий называет цель до передачи. **Учёт:** тренер считает съёмы с первой атаки. **Цель:** `≥7/10` съёмов."
+            }
+          }
+        ]
+      },
+      {
+        "type": "table",
+        "title": {
+          "en": "Decision-trigger table (courtside)",
+          "ru": "Таблица решений на площадке (ситуация → сигнал → действие)"
+        },
+        "fit": true,
+        "columns": [
+          {
+            "en": "Situation",
+            "ru": "Ситуация"
+          },
+          {
+            "en": "Trigger",
+            "ru": "Сигнал"
+          },
+          {
+            "en": "Response & fallback",
+            "ru": "Действие и запасной вариант"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Comfortable lead",
+              "ru": "Комфортный отрыв"
+            },
+            {
+              "en": "Lead ≥8 (S1 `14–6`, `18–12`)",
+              "ru": "Отрыв ≥8 (С1 `14–6`, `18–12`)"
+            },
+            {
+              "en": "Same serve and receive routine; call `lead plus 5`; timeout at the second conceded point.",
+              "ru": "Те же подача и приём; сигнал `отрыв плюс 5`; тайм-аут на втором пропущенном очке."
+            }
+          ],
+          [
+            {
+              "en": "Opponent run building",
+              "ru": "Растущая серия соперника"
+            },
+            {
+              "en": "2 consecutive points conceded (S1 r21–24, r31–34)",
+              "ru": "2 очка подряд пропущены (С1 р21–24, р31–34)"
+            },
+            {
+              "en": "`Reset` call, first receiver and seam named; break by the third conceded point.",
+              "ru": "Сигнал `сброс`, названы первый принимающий и стык; пауза до третьего пропущенного очка."
+            }
+          ],
+          [
+            {
+              "en": "Early deficit",
+              "ru": "Отставание в начале"
+            },
+            {
+              "en": "Behind after 3–4 rallies (S3 `1–3`)",
+              "ru": "Отставание после 3–4 розыгрышей (С3 `1–3`)"
+            },
+            {
+              "en": "Stay on the routine, call the receive and win the next side-out; no tempo gambles.",
+              "ru": "Не менять рисунок, назвать приём и выиграть следующий съём; без рискованных решений."
+            }
+          ],
+          [
+            {
+              "en": "Closing phase",
+              "ru": "Концовка сета"
+            },
+            {
+              "en": "Score ≥18 for either side",
+              "ru": "Счёт ≥18 у любой стороны"
+            },
+            {
+              "en": "Serve for placement and keep the turn to two points; captain announces score before every serve.",
+              "ru": "Подача на точность и подход в два очка; капитан объявляет счёт перед каждой подачей."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "table",
+        "title": {
+          "en": "Baseline → target table",
+          "ru": "Таблица «База → Ориентир»"
+        },
+        "caption": {
+          "en": "Observed values are score-flow counts from this match only; targets are practice baselines.",
+          "ru": "Наблюдения — счёт по ходу сета только этого матча; ориентиры — тренировочные."
+        },
+        "fit": true,
+        "columns": [
+          {
+            "en": "Metric / pattern",
+            "ru": "Показатель / сценарий"
+          },
+          {
+            "en": "Observed in this match",
+            "ru": "Наблюдение в матче"
+          },
+          {
+            "en": "Target",
+            "ru": "Ориентир"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Side-out (all phases)",
+              "ru": "Съём (все фазы)"
+            },
+            {
+              "en": "`43/64` (67.2%)",
+              "ru": "`43/64` (67,2%)"
+            },
+            {
+              "en": "≥ 65%",
+              "ru": "≥ 65%"
+            }
+          ],
+          [
+            {
+              "en": "Break-point (all phases)",
+              "ru": "Подача (все фазы)"
+            },
+            {
+              "en": "`53/96` (55.2%)",
+              "ru": "`53/96` (55,2%)"
+            },
+            {
+              "en": "≥ 55%",
+              "ru": "≥ 55%"
+            }
+          ],
+          [
+            {
+              "en": "Closing-phase break-point",
+              "ru": "Подача в концовке"
+            },
+            {
+              "en": "`16/36` (44.4%)",
+              "ru": "`16/36` (44,4%)"
+            },
+            {
+              "en": "≥ 50%",
+              "ru": "≥ 50%"
+            }
+          ],
+          [
+            {
+              "en": "Longest conceded run",
+              "ru": "Макс. серия соперника"
+            },
+            {
+              "en": "4 (S1, twice)",
+              "ru": "4 (С1, дважды)"
+            },
+            {
+              "en": "≤ 3",
+              "ru": "≤ 3"
+            }
+          ],
+          [
+            {
+              "en": "Opening split after 10 rallies",
+              "ru": "Счёт после 10 розыгрышей"
+            },
+            {
+              "en": "9–1, 8–2, 6–4, 8–2",
+              "ru": "9–1, 8–2, 6–4, 8–2"
+            },
+            {
+              "en": "≥ 7–3 every set",
+              "ru": "≥ 7–3 в каждом сете"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "analysis": {
+    "subtitle": {
+      "en": "Score flow on top; side-out duel, score phases and opponent service turns, then the list of 4+ runs, in drawers below. Team rates are allowed (rate-eligible); no technical observations are used.",
+      "ru": "Ход счёта — сверху; дуэль на приёме, фазы счёта и подходы соперника, затем список серий 4+ — в блоках ниже. Командные проценты разрешены; технических наблюдений нет."
+    },
+    "blocks": [
+      {
+        "type": "widget",
+        "widget": "score_flow_overview"
+      },
+      {
+        "type": "widget",
+        "widget": "set_flow_scrubbers",
+        "params": {
+          "set_notes": {
+            "1": {
+              "en": "`9–1` after 10 (an 8-run `2–1 → 10–1`), largest lead 9; De Where cut it with 4-runs `14–6 → 14–10` and `18–12 → 18–16`; HS11 won `25–22`.",
+              "ru": "`9–1` после 10 (серия 8 `2–1 → 10–1`), максимум +9; De Where сократил серии по 4 `14–6 → 14–10` и `18–12 → 18–16`; HS11 выиграл `25–22`."
+            },
+            "2": {
+              "en": "`8–2` after 10, largest lead 11; two 4-runs (`3–1 → 7–1`, `13–8 → 17–8`); opponent's best run 3; `25–14`.",
+              "ru": "`8–2` после 10, максимум +11; две серии по 4 (`3–1 → 7–1`, `13–8 → 17–8`); лучшая серия соперника 3; `25–14`."
+            },
+            "3": {
+              "en": "Only set with a deficit (`1–3`, largest deficit 2, two lead changes); `6–4` after 10; rallies 32–33 (`18–13 → 18–15`) are not covered; `25–21`.",
+              "ru": "Единственный сет с отставанием (`1–3`, максимум 2, две смены лидера); `6–4` после 10; розыгрыши 32–33 (`18–13 → 18–15`) не покрыты; `25–21`."
+            },
+            "4": {
+              "en": "`8–2` after 10, largest lead 15; a 4-run (`5–2 → 9–2`) and four 3-runs; eight of nine opponent turns scored zero; `25–10`.",
+              "ru": "`8–2` после 10, максимум +15; серия 4 (`5–2 → 9–2`) и четыре серии по 3; восемь из девяти подходов соперника без очков; `25–10`."
+            }
+          }
+        }
+      },
+      {
+        "type": "drawer",
+        "summary": {
+          "en": "Side-out duel, score-phase rates & opponent service turns (rate-eligible)",
+          "ru": "Дуэль на приёме, показатели по фазам счёта и подходы соперника (проценты разрешены)"
+        },
+        "meta": {
+          "en": "3 deterministic widgets",
+          "ru": "3 детерминированных виджета"
+        },
+        "blocks": [
+          {
+            "type": "prose",
+            "tone": "muted",
+            "text": {
+              "en": "The duel: HS11 side-out `43/64` (67.2%) vs Spaarnestad HS 8 `43/96` (44.8%); break-point HS11 `53/96` (55.2%) vs opponent implied `21/64` (32.8%). Score phases: opening side-out `8/10` (80.0%) / break-point `20/28` (71.4%); middle `15/27` (55.6%) / `17/32` (53.1%); closing `20/27` (74.1%) / `16/36` (44.4%). After a lost serve HS11 won the next side-out `28/42` (66.7%).",
+              "ru": "Дуэль: съём HS11 `43/64` (67,2%) против Spaarnestad HS 8 `43/96` (44,8%); подача HS11 `53/96` (55,2%) против расчётной подачи соперника `21/64` (32,8%). Фазы: начало — съём `8/10` (80,0%) / подача `20/28` (71,4%); середина `15/27` (55,6%) / `17/32` (53,1%); концовка `20/27` (74,1%) / `16/36` (44,4%). После потерянной подачи HS11 выигрывал следующий съём в `28/42` (66,7%)."
+            }
+          },
+          {
+            "type": "widget",
+            "widget": "sideout_duel"
+          },
+          {
+            "type": "widget",
+            "widget": "score_phase_rates"
+          },
+          {
+            "type": "widget",
+            "widget": "opponent_serve_turns"
+          }
+        ]
+      },
+      {
+        "type": "drawer",
+        "summary": {
+          "en": "Deterministic runs of 4+ points",
+          "ru": "Детерминированные серии из 4+ очков"
+        },
+        "meta": {
+          "en": "1 table",
+          "ru": "1 таблица"
+        },
+        "blocks": [
+          {
+            "type": "prose",
+            "tone": "muted",
+            "text": {
+              "en": "6 runs of 4+ were detected (computed by `scripts/score_flow_insights.py`; the last column counts points won on the run team's own serve among rallies with a known serving side, and serving is inferred as winner-serves-next).",
+              "ru": "Обнаружено серий из 4+ очков: 6 (расчёт `scripts/score_flow_insights.py`; последний столбец — очки на собственной подаче серии среди розыгрышей с известной подачей; подача восстановлена по правилу «победитель подаёт следующим»)."
+            }
+          },
+          {
+            "type": "table",
+            "caption": {
+              "en": "Runs of 4+ points by set",
+              "ru": "Серии из 4+ очков по сетам"
+            },
+            "fit": true,
+            "columns": [
+              {
+                "en": "Set",
+                "ru": "Сет"
+              },
+              {
+                "en": "Side",
+                "ru": "Сторона"
+              },
+              {
+                "en": "Length",
+                "ru": "Длина"
+              },
+              {
+                "en": "Rallies",
+                "ru": "Розыгрыши"
+              },
+              {
+                "en": "Score",
+                "ru": "Счёт"
+              },
+              {
+                "en": "On own serve",
+                "ru": "На своей подаче"
+              }
+            ],
+            "rows": [
+              [
+                {
+                  "en": "S1",
+                  "ru": "С1"
+                },
+                {
+                  "en": "HS11",
+                  "ru": "HS11"
+                },
+                {
+                  "en": "8",
+                  "ru": "8"
+                },
+                {
+                  "en": "r4–11",
+                  "ru": "р4–11"
+                },
+                {
+                  "en": "`2–1` → `10–1`",
+                  "ru": "`2–1` → `10–1`"
+                },
+                {
+                  "en": "7/8",
+                  "ru": "7/8"
+                }
+              ],
+              [
+                {
+                  "en": "S1",
+                  "ru": "С1"
+                },
+                {
+                  "en": "Opponent",
+                  "ru": "Соперник"
+                },
+                {
+                  "en": "4",
+                  "ru": "4"
+                },
+                {
+                  "en": "r21–24",
+                  "ru": "р21–24"
+                },
+                {
+                  "en": "`14–6` → `14–10`",
+                  "ru": "`14–6` → `14–10`"
+                },
+                {
+                  "en": "3/4",
+                  "ru": "3/4"
+                }
+              ],
+              [
+                {
+                  "en": "S1",
+                  "ru": "С1"
+                },
+                {
+                  "en": "Opponent",
+                  "ru": "Соперник"
+                },
+                {
+                  "en": "4",
+                  "ru": "4"
+                },
+                {
+                  "en": "r31–34",
+                  "ru": "р31–34"
+                },
+                {
+                  "en": "`18–12` → `18–16`",
+                  "ru": "`18–12` → `18–16`"
+                },
+                {
+                  "en": "3/4",
+                  "ru": "3/4"
+                }
+              ],
+              [
+                {
+                  "en": "S2",
+                  "ru": "С2"
+                },
+                {
+                  "en": "HS11",
+                  "ru": "HS11"
+                },
+                {
+                  "en": "4",
+                  "ru": "4"
+                },
+                {
+                  "en": "r5–8",
+                  "ru": "р5–8"
+                },
+                {
+                  "en": "`3–1` → `7–1`",
+                  "ru": "`3–1` → `7–1`"
+                },
+                {
+                  "en": "3/4",
+                  "ru": "3/4"
+                }
+              ],
+              [
+                {
+                  "en": "S2",
+                  "ru": "С2"
+                },
+                {
+                  "en": "HS11",
+                  "ru": "HS11"
+                },
+                {
+                  "en": "4",
+                  "ru": "4"
+                },
+                {
+                  "en": "r22–25",
+                  "ru": "р22–25"
+                },
+                {
+                  "en": "`13–8` → `17–8`",
+                  "ru": "`13–8` → `17–8`"
+                },
+                {
+                  "en": "3/4",
+                  "ru": "3/4"
+                }
+              ],
+              [
+                {
+                  "en": "S4",
+                  "ru": "С4"
+                },
+                {
+                  "en": "HS11",
+                  "ru": "HS11"
+                },
+                {
+                  "en": "4",
+                  "ru": "4"
+                },
+                {
+                  "en": "r8–11",
+                  "ru": "р8–11"
+                },
+                {
+                  "en": "`5–2` → `9–2`",
+                  "ru": "`5–2` → `9–2`"
+                },
+                {
+                  "en": "3/4",
+                  "ru": "3/4"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
