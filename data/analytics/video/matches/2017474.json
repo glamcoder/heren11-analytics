@@ -5,7 +5,7 @@
     "season_rate_aggregation": true,
     "technical_observations": true
   },
-  "available_at": "2026-12-19T13:25:37.428437+00:00",
+  "available_at": "2026-12-20T15:06:46.881657+00:00",
   "breakpoint": {
     "attempts": 86,
     "rate": 0.3953,
@@ -13,8 +13,8 @@
   },
   "classified_outcomes": {
     "attempts": 189,
-    "rate": 0.0423,
-    "won": 8
+    "rate": 0.1217,
+    "won": 23
   },
   "close_late": {
     "attempts": 7,
@@ -118,30 +118,34 @@
   "official_url": "https://api.nevobo.nl/permalink/wedstrijd/2017474",
   "opponent": "MOVE HS 3",
   "outcome_confidence": {
-    "medium": 8,
-    "unknown": 181
+    "medium": 23,
+    "unknown": 166
   },
   "outcomes": {
-    "them:serve_error": 3,
-    "them:unknown": 101,
-    "us:kill": 5,
-    "us:unknown": 80
+    "them:ace": 3,
+    "them:attack_error": 1,
+    "them:kill": 3,
+    "them:serve_error": 4,
+    "them:unknown": 93,
+    "us:attack_error": 3,
+    "us:kill": 9,
+    "us:unknown": 73
   },
   "overlay_game_id": 18,
   "overlay_status": "scores_agree",
   "partial_or_score_only": 189,
   "phase_classified": {
     "attempts": 189,
-    "rate": 0.037,
-    "won": 7
+    "rate": 0.0582,
+    "won": 11
   },
   "phase_confidence": {
-    "medium": 7,
-    "unknown": 182
+    "medium": 11,
+    "unknown": 178
   },
   "rally_phases": {
-    "them:serve": 3,
-    "them:unknown": 101,
+    "them:serve": 7,
+    "them:unknown": 97,
     "us:first_attack": 4,
     "us:unknown": 81
   },
@@ -208,20 +212,26 @@
         22
       ],
       "outcome_confidence": {
-        "medium": 3,
-        "unknown": 44
+        "medium": 17,
+        "unknown": 30
       },
       "outcomes": {
-        "them:unknown": 22,
-        "us:kill": 3,
-        "us:unknown": 22
+        "them:ace": 3,
+        "them:attack_error": 1,
+        "them:kill": 2,
+        "them:serve_error": 1,
+        "them:unknown": 15,
+        "us:attack_error": 3,
+        "us:kill": 7,
+        "us:unknown": 15
       },
       "phase_confidence": {
-        "medium": 3,
-        "unknown": 44
+        "medium": 7,
+        "unknown": 40
       },
       "rally_phases": {
-        "them:unknown": 22,
+        "them:serve": 4,
+        "them:unknown": 18,
         "us:first_attack": 3,
         "us:unknown": 22
       },
@@ -231,7 +241,7 @@
       },
       "score_timeline": [
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             0,
             1
@@ -240,8 +250,8 @@
             0,
             0
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "kill",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 1,
@@ -258,7 +268,7 @@
           "winner": "them"
         },
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             0,
             2
@@ -267,10 +277,10 @@
             0,
             1
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
-          "phase": "unknown",
-          "phase_confidence": "unknown",
+          "outcome": "ace",
+          "outcome_confidence": "medium",
+          "phase": "serve",
+          "phase_confidence": "medium",
           "rally": 2,
           "review_status": "reviewed",
           "score_confidence": "high",
@@ -285,7 +295,7 @@
           "winner": "them"
         },
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             0,
             3
@@ -294,10 +304,10 @@
             0,
             2
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
-          "phase": "unknown",
-          "phase_confidence": "unknown",
+          "outcome": "ace",
+          "outcome_confidence": "medium",
+          "phase": "serve",
+          "phase_confidence": "medium",
           "rally": 3,
           "review_status": "reviewed",
           "score_confidence": "high",
@@ -312,7 +322,7 @@
           "winner": "them"
         },
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             1,
             3
@@ -321,8 +331,8 @@
             0,
             3
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "attack_error",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 4,
@@ -339,7 +349,7 @@
           "winner": "us"
         },
         {
-          "actor": "unknown",
+          "actor": "us",
           "after": [
             2,
             3
@@ -348,8 +358,8 @@
             1,
             3
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "kill",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 5,
@@ -366,7 +376,7 @@
           "winner": "us"
         },
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             2,
             4
@@ -375,8 +385,8 @@
             2,
             3
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "kill",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 6,
@@ -393,7 +403,7 @@
           "winner": "them"
         },
         {
-          "actor": "unknown",
+          "actor": "us",
           "after": [
             3,
             4
@@ -402,8 +412,8 @@
             2,
             4
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "kill",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 7,
@@ -420,7 +430,7 @@
           "winner": "us"
         },
         {
-          "actor": "unknown",
+          "actor": "us",
           "after": [
             4,
             4
@@ -429,8 +439,8 @@
             3,
             4
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "kill",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 8,
@@ -447,7 +457,7 @@
           "winner": "us"
         },
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             5,
             4
@@ -456,8 +466,8 @@
             4,
             4
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "attack_error",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 9,
@@ -474,7 +484,7 @@
           "winner": "us"
         },
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             6,
             4
@@ -483,8 +493,8 @@
             5,
             4
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "attack_error",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 10,
@@ -501,7 +511,7 @@
           "winner": "us"
         },
         {
-          "actor": "unknown",
+          "actor": "us",
           "after": [
             6,
             5
@@ -510,8 +520,8 @@
             6,
             4
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "attack_error",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 11,
@@ -528,7 +538,7 @@
           "winner": "them"
         },
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             6,
             6
@@ -537,25 +547,25 @@
             6,
             5
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
-          "phase": "unknown",
-          "phase_confidence": "unknown",
+          "outcome": "ace",
+          "outcome_confidence": "medium",
+          "phase": "serve",
+          "phase_confidence": "medium",
           "rally": 12,
           "review_status": "reviewed",
           "score_confidence": "high",
           "serving": "them",
           "serving_source": "inferred",
-          "t_end": null,
+          "t_end": 923.5,
           "t_score_change": 930.0,
-          "t_serve": null,
-          "timing_confidence": "unknown",
+          "t_serve": 920.0,
+          "timing_confidence": "medium",
           "video_id": "part1",
           "visibility": "partial",
           "winner": "them"
         },
         {
-          "actor": "unknown",
+          "actor": "us",
           "after": [
             7,
             6
@@ -564,8 +574,8 @@
             6,
             6
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "kill",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 13,
@@ -717,7 +727,7 @@
           "winner": "us"
         },
         {
-          "actor": "unknown",
+          "actor": "us",
           "after": [
             9,
             10
@@ -726,10 +736,10 @@
             9,
             9
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
-          "phase": "unknown",
-          "phase_confidence": "unknown",
+          "outcome": "serve_error",
+          "outcome_confidence": "medium",
+          "phase": "serve",
+          "phase_confidence": "medium",
           "rally": 19,
           "review_status": "reviewed",
           "score_confidence": "high",
@@ -1548,12 +1558,13 @@
         25
       ],
       "outcome_confidence": {
-        "medium": 1,
-        "unknown": 39
+        "medium": 2,
+        "unknown": 38
       },
       "outcomes": {
+        "them:kill": 1,
         "them:serve_error": 1,
-        "them:unknown": 24,
+        "them:unknown": 23,
         "us:unknown": 15
       },
       "phase_confidence": {
@@ -1976,7 +1987,7 @@
           "winner": "them"
         },
         {
-          "actor": "unknown",
+          "actor": "them",
           "after": [
             5,
             11
@@ -1985,8 +1996,8 @@
             5,
             10
           ],
-          "outcome": "unknown",
-          "outcome_confidence": "unknown",
+          "outcome": "kill",
+          "outcome_confidence": "medium",
           "phase": "unknown",
           "phase_confidence": "unknown",
           "rally": 16,
@@ -4679,9 +4690,9 @@
           "score_confidence": "high",
           "serving": "us",
           "serving_source": "observed",
-          "t_end": null,
+          "t_end": 5333.0,
           "t_score_change": 5335.0,
-          "t_serve": 5331.6,
+          "t_serve": 5331.7,
           "timing_confidence": "medium",
           "video_id": "part1",
           "visibility": "partial",
@@ -5635,16 +5646,16 @@
   },
   "source_schema_version": "1.2",
   "source_sha256": {
-    "manifest.json": "a4bfebdfa9f17eff689347c2af59639fec20af2fc37795f7c48428f3cb663c98",
+    "manifest.json": "f497ce870110941430abf68a7f9f61af68655e36059bdc712f4e1484cd6739a2",
     "observations.json": "a517002b4cc899a136010933060da695fcf900a3c4d0ec0752f074acf7d0fa4b",
-    "rallies.csv": "77c6f3aff5ef260c660963bfb73b11c334535b29c584fbe7bb487fbf846eb9c7"
+    "rallies.csv": "fa43712b77f1fe3452f25f2e0eae1cce4e85b562a2cfe809f4c10d0d41e19ab0"
   },
   "technical_review": {
-    "classified": 8,
+    "classified": 23,
     "logged": 189,
     "not_reviewed": 0,
     "reviewed": 189,
-    "unclassified": 181,
+    "unclassified": 166,
     "unknown": 0
   },
   "visibility_counts": {

@@ -6,9 +6,9 @@
       "checkpoints": [],
       "first_server": {
         "evidence": {
-          "basis": "visible_formation",
+          "basis": "visible_first_serve",
           "confidence": "medium",
-          "time": 660,
+          "time": 672.24,
           "video_id": "part1"
         },
         "source": "observed",
@@ -18,7 +18,7 @@
         "evidence": {
           "basis": "visible_formation",
           "confidence": "medium",
-          "time": 660,
+          "time": 672.24,
           "video_id": "part1"
         },
         "label": "R6",
@@ -132,7 +132,7 @@
     }
   },
   "source_sha256": {
-    "match.json": "b30c7006939c8373233eb412db49ba4d24a809a334a3fb6081223702bc2487f6",
-    "rallies.csv": "77c6f3aff5ef260c660963bfb73b11c334535b29c584fbe7bb487fbf846eb9c7"
+    "match.json": "e401a54d32d43e07b2f0c5df4692ec918f95313b778f2fa14431f252880ea851",
+    "rallies.csv": "fa43712b77f1fe3452f25f2e0eae1cce4e85b562a2cfe809f4c10d0d41e19ab0"
   }
 }
