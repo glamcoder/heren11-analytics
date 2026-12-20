@@ -1,0 +1,127 @@
+[
+  {
+    "id": "obs-1",
+    "category": "other",
+    "finding": "Set 1 (25–22): HS11 won eight straight points from 2–1 (2–1 → 10–1, rallies 4–11, seven of them on its own serve), led 9–1 after ten rallies and 14–6 after twenty. The opponent then scored two 4–0 runs (14–6 → 14–10, rallies 21–24, and 18–12 → 18–16, rallies 31–34), cutting a lead of up to 9 to two points before HS11 closed 25–22.",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 4
+      },
+      {
+        "set": 1,
+        "rally": 11
+      },
+      {
+        "set": 1,
+        "rally": 21
+      },
+      {
+        "set": 1,
+        "rally": 24
+      },
+      {
+        "set": 1,
+        "rally": 31
+      },
+      {
+        "set": 1,
+        "rally": 34
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-2",
+    "category": "other",
+    "finding": "Set 2 (25–14): HS11 never trailed (no lead change, largest lead 11) and led 8–2 after ten rallies, with 4–0 runs at rallies 5–8 (3–1 → 7–1) and 22–25 (13–8 → 17–8). Side-out 10/14 (71.4%); the opponent scored zero on 7 of its 10 serving turns.",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 2,
+        "rally": 5
+      },
+      {
+        "set": 2,
+        "rally": 8
+      },
+      {
+        "set": 2,
+        "rally": 22
+      },
+      {
+        "set": 2,
+        "rally": 25
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-3",
+    "category": "other",
+    "finding": "Set 3 (25–21): the closest set, with two lead changes, a largest deficit of 2 and no run longer than three points for either side. The scoreboard jumped from 18–13 to 18–15 (two opponent points) across a 54-second stretch in which the recording shows a static picture and then restarts after a black frame, so rallies 32–33 are not logged. Side-out 13/18 (72.2%), break-point 11/24 (45.8%).",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "set": 3,
+        "rally": 31
+      },
+      {
+        "set": 3,
+        "rally": 34
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-4",
+    "category": "other",
+    "finding": "Set 4 (25–10): HS11 led 8–2 after ten rallies and by 15 points at the largest. The opponent never scored more than two in a row and scored zero on 8 of its 9 serving turns. Side-out 9/10 (90.0%), break-point 15/24 (62.5%).",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 4,
+        "rally": 10
+      },
+      {
+        "set": 4,
+        "rally": 8
+      },
+      {
+        "set": 4,
+        "rally": 11
+      },
+      {
+        "set": 4,
+        "rally": 35
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-5",
+    "category": "other",
+    "finding": "Over the match HS11 won 43/64 side-outs (67.2%) against 53/96 break-points (55.2%); the opponent won 21 of its 64 serving points (32.8%). The break-point rate fell from 20/28 (71.4%) when the leader had 0–7 points to 16/36 (44.4%) at 16 and above, while side-out stayed at 20/27 (74.1%) in the closing phase. Serving is inferred from the previous point's winner; the first rally of each set and the first logged rally after the set 3 gap have no known server.",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 10
+      },
+      {
+        "set": 2,
+        "rally": 22
+      },
+      {
+        "set": 3,
+        "rally": 40
+      },
+      {
+        "set": 4,
+        "rally": 25
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.2",
+  "season": "2026-27",
+  "nevobo_match_id": "2017455",
+  "overlay_game_id": 12,
+  "match_date": "2026-10-23",
+  "team": "Spaarnestad HS 11",
+  "opponent": "Spaarnestad HS 8",
+  "official_set_scores": [
+    [
+      25,
+      22
+    ],
+    [
+      25,
+      14
+    ],
+    [
+      25,
+      21
+    ],
+    [
+      25,
+      10
+    ]
+  ],
+  "available_at": "2026-12-20T00:09:15.524583+00:00",
+  "status": "finalized",
+  "approved_for_publication": true,
+  "analytical_eligibility": {
+    "score_flow": true,
+    "season_rate_aggregation": true,
+    "technical_observations": false,
+    "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed."
+  },
+  "videos": [
+    {
+      "video_id": "part1",
+      "duration_seconds": 6735.064
+    }
+  ],
+  "sha256": {
+    "rallies.csv": "b8c8ac877157a8eaed568999eb04f1ba8a92b40aa69e1701b4bb5c7bca84befe",
+    "observations.json": "e0241cf85ab563245219f9f685da3620e9a049c619d1ce269183704265bcac7c"
+  },
+  "youtube_url": "https://www.youtube.com/watch?v=2gSJk5oEs0Y",
+  "review_notes": {
+    "review_scope": "Score flow only: 165 of 167 official rallies are logged from the on-screen scoreboard. No point-ending action, phase or shirt number was reviewed.",
+    "coverage": "Set 3 rallies 32-33 are not logged: the board moves from 18-13 to 18-15 while the picture is static and the camera restarts after a black frame, so the intermediate score was never displayed.",
+    "serving": "Winner-serves-next within contiguous rallies; the first rally of each set and the first logged rally after the set 3 gap have an unknown server. No first server was observed.",
+    "timestamps": "t_score_change is the first scoreboard sample (2 per second) that shows the accepted score; the board can update several seconds after the rally. Short-lived mis-taps that the scorekeeper reverted within about 3 seconds are not counted as rallies."
+  }
+}

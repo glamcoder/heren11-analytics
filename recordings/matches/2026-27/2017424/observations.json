@@ -1,0 +1,180 @@
+[
+  {
+    "id": "obs-1",
+    "category": "other",
+    "finding": "Set 1 (25–15): after conceding the opening point HS11 scored the next five (0–1 → 5–1, rallies 2–6, four of them on its own serve) and led 7–3 after ten rallies. A closing 5–0 run (20–15 → 25–15, rallies 36–40) ended the set; the largest lead was 10 points and the opponent never scored more than three in a row.",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 2
+      },
+      {
+        "set": 1,
+        "rally": 6
+      },
+      {
+        "set": 1,
+        "rally": 36
+      },
+      {
+        "set": 1,
+        "rally": 40
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-2",
+    "category": "other",
+    "finding": "Set 2 (20–25): the slowest start of the match, 3–7 after ten rallies, including a 4–0 opponent run (2–3 → 2–7, rallies 6–9). HS11 answered with a 5–0 run (8–12 → 13–12, rallies 21–25) and took the lead, but then conceded five straight from 18–18 (18–18 → 18–23, rallies 37–41). Four lead changes, largest deficit 6.",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 2,
+        "rally": 6
+      },
+      {
+        "set": 2,
+        "rally": 9
+      },
+      {
+        "set": 2,
+        "rally": 21
+      },
+      {
+        "set": 2,
+        "rally": 25
+      },
+      {
+        "set": 2,
+        "rally": 37
+      },
+      {
+        "set": 2,
+        "rally": 41
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-3",
+    "category": "other",
+    "finding": "Set 3 (19–25): level at 5–5 after ten rallies, then the opponent scored two 4–0 runs (15–15 → 15–19, rallies 31–34, and 16–19 → 16–23, rallies 36–39). HS11's longest run was three points and its largest lead two. Side-out 12/24 (50.0%), break-point 7/19 (36.8%).",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 3,
+        "rally": 10
+      },
+      {
+        "set": 3,
+        "rally": 31
+      },
+      {
+        "set": 3,
+        "rally": 34
+      },
+      {
+        "set": 3,
+        "rally": 36
+      },
+      {
+        "set": 3,
+        "rally": 39
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-4",
+    "category": "other",
+    "finding": "Set 4 (25–22): HS11 led 24–18 and then conceded four straight (24–18 → 24–22, rallies 43–46) before closing 25–22. Earlier the opponent also scored a 4–0 run (20–12 → 20–16, rallies 33–36). HS11 had built its lead with 4–0 runs at rallies 4–7 and 17–20 (10–6 → 14–6); the largest lead was 9.",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 4,
+        "rally": 4
+      },
+      {
+        "set": 4,
+        "rally": 7
+      },
+      {
+        "set": 4,
+        "rally": 17
+      },
+      {
+        "set": 4,
+        "rally": 20
+      },
+      {
+        "set": 4,
+        "rally": 33
+      },
+      {
+        "set": 4,
+        "rally": 36
+      },
+      {
+        "set": 4,
+        "rally": 43
+      },
+      {
+        "set": 4,
+        "rally": 46
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-5",
+    "category": "other",
+    "finding": "Set 5 (15–11): HS11 never trailed (no lead change, largest lead 5) and no run exceeded three points. The opponent scored on only 2 of its 9 serving turns and never more than one point per turn. HS11 won 9/11 side-outs (81.8%) but only 5/14 break-points (35.7%).",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 5,
+        "rally": 1
+      },
+      {
+        "set": 5,
+        "rally": 10
+      },
+      {
+        "set": 5,
+        "rally": 26
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  },
+  {
+    "id": "obs-6",
+    "category": "other",
+    "finding": "Over the match HS11 won 55/96 side-outs (57.3%) against 47/101 break-points (46.5%). By the leader's score, side-out fell from 22/34 (64.7%) at 8–15 to 16/35 (45.7%) at 16 and above, and break-point from 23/44 (52.3%) to 10/27 (37.0%): the last third of the sets was the weakest stretch. Serving is inferred from the previous point's winner; the first rally of each set has no known server.",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 36
+      },
+      {
+        "set": 2,
+        "rally": 37
+      },
+      {
+        "set": 3,
+        "rally": 31
+      },
+      {
+        "set": 4,
+        "rally": 43
+      },
+      {
+        "set": 5,
+        "rally": 20
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+  }
+]
