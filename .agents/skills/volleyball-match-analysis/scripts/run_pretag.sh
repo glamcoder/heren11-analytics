@@ -11,12 +11,13 @@ sets=${2:-}
 model=${PRETAG_MODEL:-gpt-6.3-astra}
 season=${PRETAG_SEASON:-2026-27}
 [[ $id =~ ^[0-9]+$ ]] || { echo "match id must be digits" >&2; exit 2; }
+[[ $season =~ ^[0-9]{4}-[0-9]{2}$ ]] || { echo "season must look like 2026-27" >&2; exit 2; }
 [[ -z $sets || $sets =~ ^[1-5](,[1-5])*$ ]] || { echo "sets must look like 1 or 1,2" >&2; exit 2; }
 repo=$(cd "$(dirname "$0")/../../../.." && pwd)
 work="$repo/recordings/work/$id/ai-pretag"
 mkdir -p "$work"
 scope="all sets"
-ctx="--match-id $id"
+ctx="--match-id $id --season $season"
 if [ -n "$sets" ]; then scope="sets $sets only"; ctx="$ctx --sets $sets"; fi
 
 prompt="Pre-tag match $id (season $season), $scope, for the video tagger.

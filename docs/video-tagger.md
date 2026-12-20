@@ -76,6 +76,7 @@ When the video-analysis skill has pre-tagged a match (`recordings/ai-tags/<seaso
 
 - The page opens at the first red or yellow rally, and **N** jumps to the next one. A link with `&r=<set>.<rally>` (for example `?m=2017335&r=1.6`) opens that rally, so you can send a teammate the exact one.
 - The set tabs count what is left per set ("3?" to verify, "5●" to tag).
+- **Clear** (Delete) on a green or yellow rally rejects the AI's tag: the rally turns red and the AI tag is not published. Tag it again to replace it.
 - An AI starting six with high confidence is used for rotation and server suggestions. A low one shows its doubts and is prefilled when you press **L**.
 - On the match list, the Tagged column adds the AI counts.
 - **Compile & validate** and **Publish to GitHub** use your tags plus the green AI ones. The report lists the AI tags used (`ai_used`) and the yellow ones still waiting (`ai_pending`), which are not published.

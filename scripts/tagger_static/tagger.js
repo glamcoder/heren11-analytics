@@ -402,9 +402,11 @@ function outcomeLabel(o, actor) {
 /* ---------------- AI pre-tags ---------------- */
 // human: a person tagged it. ai: AI high confidence, counts as done. verify: AI low.
 // todo: nothing yet (red). A person's tag always wins over the AI's.
+// The AI's tag for a rally, unless a person cleared the rally (rejecting it).
+const aiFor = (r) => (S.state.cleared?.[key(r)] ? null : S.ai.rallies[key(r)]);
 function statusOf(r) {
   if (S.state.rallies[key(r)]) return "human";
-  const ai = S.ai.rallies[key(r)];
+  const ai = aiFor(r);
   return ai ? (ai.confidence === "high" ? "ai" : "verify") : "todo";
 }
 const needsYou = (r) => ["verify", "todo"].includes(statusOf(r));
@@ -423,7 +425,7 @@ function doubtsText(doubts) {
 function cur() { return S.rows[S.idx]; }
 function loadDraft() {
   const r = cur();
-  const saved = S.state.rallies[key(r)] || S.ai.rallies[key(r)];
+  const saved = S.state.rallies[key(r)] || aiFor(r);
   S.draft = saved ? JSON.parse(JSON.stringify(saved)) : {
     type: "rally", set: r.set, rally: r.rally, outcome: null, player: null, server: null,
     reception: null, t_serve: null, t_end: null, unsure: false,
@@ -486,6 +488,7 @@ async function saveRally(advance = true) {
   // newest edit of this rally, and then to the last tag the server confirmed.
   const k = key(r), id = saves.begin(k, S.state.rallies[k]);
   S.state.rallies[k] = ev;
+  if (S.state.cleared) delete S.state.cleared[k];
   if (advance) go(S.idx + 1); else renderAll();
   const undo = saves.done(k, id, ev, await sendEvent(ev));
   if (undo) {
@@ -496,13 +499,15 @@ async function saveRally(advance = true) {
 async function clearRally() {
   const r = cur();
   const k = key(r);
-  if (S.state.rallies[k]) {
+  // Clearing also rejects the AI's tag for this rally: it turns red until someone tags it.
+  if (S.state.rallies[k] || aiFor(r)) {
     const id = saves.begin(k, S.state.rallies[k]);
-    const ok = await sendEvent({ type: "rally", set: r.set, rally: r.rally, outcome: null });
+    const clear = { type: "rally", set: r.set, rally: r.rally, outcome: null };
+    const ok = await sendEvent(clear);
     const undo = saves.done(k, id, null, ok);
     if (ok) {
       // A tag saved after this clear was queued is newer: keep it.
-      if (saves.isLatest(k, id)) delete S.state.rallies[k];
+      if (saves.isLatest(k, id)) { delete S.state.rallies[k]; (S.state.cleared ||= {})[k] = clear; }
     } else if (undo) {
       // Failed and still the newest edit: show the last tag the server confirmed.
       if (undo.restore) S.state.rallies[k] = undo.restore; else delete S.state.rallies[k];
@@ -752,7 +757,7 @@ function renderRally() {
     player: role ? t("p_" + role) : t("f_player"), server: t("f_server"), receiver: t("f_receiver"),
   };
   const tv = { player: d.player, server: d.server, receiver: d.reception?.player };
-  const ai = !S.state.rallies[key(r)] ? S.ai.rallies[key(r)] : null;
+  const ai = !S.state.rallies[key(r)] ? aiFor(r) : null;
   const doubted = new Set((ai?.doubts || []).map((x) => (x.field === "reception" ? "receiver" : x.field)));
   renderAiBox(ai, r);
   $("#targets").replaceChildren(...targets.map((k) => el("button", {
@@ -895,7 +900,7 @@ function renderList() {
     : t("progress", { t: done, n: total });
   document.querySelector(".legend").hidden = !hasAi;
   const items = S.rows.map((r, i) => {
-    const tag = S.state.rallies[key(r)] || S.ai.rallies[key(r)];
+    const tag = S.state.rallies[key(r)] || aiFor(r);
     const prev = S.rows[i - 1];
     const gap = prev && prev.set === r.set && prev.rally !== r.rally - 1;
     const s = st[i];

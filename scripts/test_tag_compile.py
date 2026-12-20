@@ -247,6 +247,51 @@ class AiTagsTest(unittest.TestCase):
         self.assertNotIn("1:2", human["rallies"], "the human state is not modified")
 
 
+class AiRejectAndFallbackTest(unittest.TestCase):
+    """A person's clear rejects an AI tag; an invalid AI file never blocks people's tags."""
+
+    def test_clear_rejects_ai_tag(self):
+        clear = {"type": "rally", "set": 1, "rally": 2, "outcome": None, "at": "2026-12-20T10:00:00+00:00"}
+        human = tc.replay([json.dumps(clear)])
+        self.assertIn("1:2", human["cleared"])
+        state, report = tc.effective_state(human, {"rallies": {"1:2": ai(rally=2)}, "lineups": {}})
+        self.assertNotIn("1:2", state["rallies"])
+        self.assertEqual(report["ai_used"], [])
+        # Tagging the rally again lifts the rejection.
+        again = dict(tag("kill", rally=2), at="2026-12-20T11:00:00+00:00")
+        self.assertNotIn("1:2", tc.replay([json.dumps(clear), json.dumps(again)])["cleared"])
+
+    def make_repo(self, ai_lines):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        for rel in (f"recordings/matches/{SEASON}/{MATCH}", f"recordings/player-evidence/{SEASON}/{MATCH}"):
+            shutil.copytree(REPO / rel, root / rel)
+        (root / "data/rosters" / SEASON).mkdir(parents=True)
+        shutil.copy2(REPO / "data/rosters" / SEASON / f"{MATCH}.json", root / "data/rosters" / SEASON)
+        p = tc.paths(root, SEASON, MATCH)
+        p["ai"].parent.mkdir(parents=True)
+        p["ai"].write_text("".join(json.dumps(e) + "\n" for e in ai_lines), encoding="utf-8")
+        return root, p
+
+    def test_invalid_ai_file_is_ignored_when_compiling(self):
+        root, p = self.make_repo([ai(rally=1, player=1000)])
+        p["tagging"].mkdir(parents=True)
+        (p["tagging"] / "tags.jsonl").write_text("", encoding="utf-8")
+        _, report = tc.build_candidate(root, SEASON, MATCH)
+        self.assertIn("AI pre-tags ignored", report["ai_error"])
+
+    def test_has_tags(self):
+        root, p = self.make_repo([ai(rally=1, confidence="low")])
+        self.assertFalse(tc.has_tags(root, SEASON, MATCH))          # low alone publishes nothing
+        p["ai"].write_text(json.dumps(ai(rally=1)) + "\n", encoding="utf-8")
+        self.assertTrue(tc.has_tags(root, SEASON, MATCH))           # a high AI tag is enough
+        p["ai"].write_text("{broken\n", encoding="utf-8")
+        self.assertFalse(tc.has_tags(root, SEASON, MATCH))
+        p["tagging"].mkdir(parents=True)
+        (p["tagging"] / "tags.jsonl").write_text("", encoding="utf-8")
+        self.assertTrue(tc.has_tags(root, SEASON, MATCH))
+
+
 class PublishedMatchTest(unittest.TestCase):
     """Tags on a real published match must pass the unchanged recording validators."""
 

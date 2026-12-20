@@ -171,13 +171,14 @@ def load_ai_state(path, roster=None):
 def effective_state(human, ai):
     """Human tags, plus AI high-confidence tags where no human tag exists.
 
-    Returns (state, report): report lists the AI tags used and the low-confidence
-    ones still waiting for a human."""
+    A rally a person cleared keeps no AI tag (the person rejected it). Returns
+    (state, report): report lists the AI tags used and the low-confidence ones
+    still waiting for a human."""
     state = {k: dict(v) for k, v in human.items()}
     report = {"ai_used": [], "ai_pending": []}
     for kind, prefix in (("rallies", ""), ("lineups", "lineup ")):
         for key, ev in sorted(ai.get(kind, {}).items()):
-            if key in human[kind]:
+            if key in human[kind] or (kind == "rallies" and key in human.get("cleared", {})):
                 continue
             if ev["confidence"] == "high":
                 state[kind][key] = ev
@@ -214,7 +215,9 @@ def replay(lines):
     after a sync replay to the same state. Events without `at` come first,
     in file order.
     """
-    state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}}
+    # cleared: rallies a person cleared. A clear also rejects any AI pre-tag for the
+    # rally, so it stays untagged until someone tags it again.
+    state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}, "cleared": {}}
     events = []
     for n, line in enumerate(lines, 1):
         line = line.strip()
@@ -230,8 +233,10 @@ def replay(lines):
             key = f"{ev['set']}:{ev['rally']}"
             if ev.get("outcome") is None:
                 state["rallies"].pop(key, None)
+                state["cleared"][key] = ev
             else:
                 state["rallies"][key] = ev
+                state["cleared"].pop(key, None)
         elif t == "lineup":
             state["lineups"][str(ev["set"])] = ev
         elif t in ("sub", "timeout"):
@@ -571,14 +576,30 @@ def load_roster(repo, season, match_id):
     return roster_mod.summary(r) if r else None
 
 
+def has_tags(repo, season, match_id, work=None):
+    """Anything to compile: a tag log, or AI pre-tags (a valid file with a high one)."""
+    p = paths(repo, season, match_id, work)
+    if (p["tagging"] / "tags.jsonl").is_file():
+        return True
+    try:
+        ai = load_ai_state(p["ai"], load_roster(repo, season, match_id))
+    except TagError:
+        return False
+    return any(ev["confidence"] == "high" for kind in ("rallies", "lineups") for ev in ai[kind].values())
+
+
 def build_candidate(repo, season, match_id, work=None):
     """Compile tags.jsonl into tagging/candidate/. Returns (candidate_dir, report)."""
     p = paths(repo, season, match_id, work)
     need((p["published"] / "manifest.json").is_file(), f"match {match_id} is not published")
     roster = load_roster(repo, season, match_id)
-    state, ai_report = effective_state(load_state(p["tagging"] / "tags.jsonl"), load_ai_state(p["ai"], roster))
+    try:
+        ai, ai_error = load_ai_state(p["ai"], roster), None
+    except TagError as exc:  # optional input: an invalid file must not block people's tags
+        ai, ai_error = {"rallies": {}, "lineups": {}}, f"AI pre-tags ignored: {exc}"
+    state, ai_report = effective_state(load_state(p["tagging"] / "tags.jsonl"), ai)
     files, report = compile_match(p["published"], p["evidence"], state, roster)
-    report.update(ai_report)
+    report.update(ai_report, ai_error=ai_error)
     cand = p["tagging"] / "candidate"
     if cand.exists():
         shutil.rmtree(cand)
