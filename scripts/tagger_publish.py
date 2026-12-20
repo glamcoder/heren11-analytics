@@ -35,6 +35,29 @@ class PublishError(RuntimeError):
     pass
 
 
+def auth_args(token, remote_url):
+    """git -c options sending the token as an HTTP header (never in the URL or on disk)."""
+    if not (token and remote_url.startswith("https://")):
+        return []
+    cred = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    return ["-c", f"http.extraHeader=Authorization: Basic {cred}"]
+
+
+def git_env(extra=None):
+    env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "TZ")}
+    env.setdefault("HOME", "/tmp")
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    return {**env, **(extra or {})}
+
+
+def scrub(text, token):
+    """Remove the token, and its header form, from text shown on the page."""
+    if token:
+        text = text.replace(token, "***")
+        text = text.replace(base64.b64encode(f"x-access-token:{token}".encode()).decode(), "***")
+    return text
+
+
 def github_api(token, method, path, body=None):
     """Minimal GitHub REST call; returns parsed JSON."""
     req = urllib.request.Request(
@@ -97,28 +120,18 @@ class Publisher:
                 self._running = None
 
     def scrub(self, text):
-        if self.token:
-            text = text.replace(self.token, "***")
-            text = text.replace(base64.b64encode(f"x-access-token:{self.token}".encode()).decode(), "***")
-        return text
+        return scrub(text, self.token)
 
     # -------------------------------------------------------------- the job
     def git(self, *args, cwd=None, check=True):
-        auth = []
-        if self.token and self.remote_url.startswith("https://"):
-            cred = base64.b64encode(f"x-access-token:{self.token}".encode()).decode()
-            auth = ["-c", f"http.extraHeader=Authorization: Basic {cred}"]
-        r = subprocess.run(["git", *auth, *args], cwd=cwd or self.workdir, capture_output=True, text=True,
+        r = subprocess.run(["git", *auth_args(self.token, self.remote_url), *args], cwd=cwd or self.workdir, capture_output=True, text=True,
                            env={**self._base_env(), **BOT}, check=False)
         if check and r.returncode != 0:
             raise PublishError(f"git {args[0]} failed: {(r.stderr or r.stdout).strip()[-800:]}")
         return r
 
     def _base_env(self):
-        env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "TZ")}
-        env.setdefault("HOME", "/tmp")
-        env["GIT_TERMINAL_PROMPT"] = "0"
-        return {**env, **self.env}
+        return git_env(self.env)
 
     def run_py(self, *args):
         return subprocess.run([sys.executable, *args], cwd=self.workdir, capture_output=True, text=True,

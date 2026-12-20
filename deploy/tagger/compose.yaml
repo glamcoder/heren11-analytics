@@ -26,6 +26,8 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_REPO: ${GITHUB_REPO:-glamcoder/heren11-analytics}
       TAGGER_PUBLISH_DIR: /publish
+      # "Pull from GitHub" on the match list: latest match data from main, without a redeploy.
+      TAGGER_DATA_DIR: /data
       HOME: /tmp
     volumes:
       # The checkout is read-only; only the private work folder (tags, candidates) is writable.
@@ -35,7 +37,9 @@ services:
       - ${VIDEO_DIR:-../../recordings/video}:/videos:ro
       # Writable working clone used only by publishing.
       - ${PUBLISH_DIR:-../../.publish}:/publish
-    # egress: publishing talks to github.com. Browsers still load YouTube themselves.
+      # Writable: match data snapshots pulled from GitHub (never tags).
+      - ${DATA_DIR:-../../.tagger-data}:/data
+    # egress: publishing and pulling talk to github.com. Browsers still load YouTube themselves.
     networks: [internal, egress]
 
   cloudflared:

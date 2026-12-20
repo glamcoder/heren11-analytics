@@ -23,6 +23,8 @@ body { margin: 0; font: 1rem/1.4 system-ui, -apple-system, "Segoe UI", sans-seri
 .kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: .78rem ui-monospace, monospace; text-align: center; background: #fafaf8; }
 
 .picker { max-width: 980px; margin: 32px auto; padding: 0 16px; }
+.picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pull-state.err { color: #b91c1c; }
 .matches { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: var(--radius); overflow: hidden; }
 .matches th, .matches td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .matches tbody tr { cursor: pointer; } .matches tbody tr:hover { background: #f1f0ec; }
