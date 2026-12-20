@@ -502,8 +502,7 @@ class MatchRendererIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             for rel in (
-                f"data/analytics/video/matches/{mid}.json",
-                f"data/analytics/video/player-analysis/{mid}.json",
+                f"data/2026-27/matches/{mid}/statistics.json",
                 "data/analytics/video/reconciliation.json",
                 "team-profile.md",
             ):
@@ -528,9 +527,8 @@ class MatchRendererIntegrationTests(unittest.TestCase):
             git("commit", "-q", "-m", "base")
             base = git("rev-parse", "HEAD")
 
-            # Use exact video source JSONs so validate_report_source matches byte-for-byte
-            team_v = json.loads((root / f"data/analytics/video/matches/{mid}.json").read_text(encoding="utf-8"))
-            pa_v = json.loads((root / f"data/analytics/video/player-analysis/{mid}.json").read_text(encoding="utf-8"))
+            stats = json.loads((root / f"data/2026-27/matches/{mid}/statistics.json").read_bytes())
+            team_v, pa_v = stats["team"], stats["player_analysis"]
             clean_metrics = {**team_v, "source_revision": base, "recording_sha256": team_v["source_sha256"], "player_analysis": pa_v}
 
             mdir = root / "match-reviews" / "2026-27" / mid

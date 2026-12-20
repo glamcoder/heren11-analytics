@@ -602,11 +602,13 @@ def write_player_products(root, out, valid, *, bind_match=None, rosters=None):
         mid, season = match["match_id"], match["season"]
         if (root / "layout.json").is_file():
             export = evidence = root / season / "matches" / mid
+            if not (evidence / "player-actions.json").is_file():
+                continue
         else:
             export = root / season / mid
             evidence = root.parent / "player-evidence" / season / mid
-        if not (evidence / "player-actions.json").is_file():
-            continue
+            if not evidence.is_dir():
+                continue
         try:
             match_roster = roster_mod.load(rosters, season, mid) if rosters else None
         except roster_mod.RosterError as exc:

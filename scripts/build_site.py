@@ -236,7 +236,7 @@ def last_hs11_match(metrics, monday):
     }
 
 
-def collect(root):
+def collect(root, *, compact=False):
     reports = []
     for folder in sorted(root.glob("*/*")):
         if not folder.is_dir() or not re.fullmatch(r"\d{4}-\d{2}", folder.parent.name) or not re.fullmatch(r"\d{4}-W\d{2}", folder.name):
@@ -265,12 +265,12 @@ def collect(root):
             pts_delta=changes.get("points_delta") if isinstance(changes, dict) else None,
             neighborhood=standings_neighborhood(metrics, next_fix["opponent"] if next_fix else None),
             next_fixture=next_fix, last_match=last_hs11_match(metrics, monday),
-            lede_en=lede_en, lede_ru=lede_ru, metrics=metrics,
+            lede_en=lede_en, lede_ru=lede_ru, metrics=None if compact else metrics,
         ))
     return sorted(reports, key=lambda r: r["monday"], reverse=True)
 
 
-def collect_matches(root):
+def collect_matches(root, *, compact=False):
     reviews = []
     for folder in sorted(root.glob("*/*")):
         if not folder.is_dir() or not re.fullmatch(r"\d{4}-\d{2}", folder.parent.name) or not re.fullmatch(r"\d+", folder.name):
@@ -298,7 +298,7 @@ def collect_matches(root):
             edition=meta.get("edition", "original"), set_scores=set_scores,
             rally_for=rally_for, rally_against=rally_against,
             points_earned=nevobo_points(score[0], score[1]),
-            lede_en=lede_en, lede_ru=lede_ru, metrics=metrics,
+            lede_en=lede_en, lede_ru=lede_ru, metrics=None if compact else metrics,
         ))
     return sorted(reviews, key=lambda r: (r["date"], r["match_id"]), reverse=True)
 
@@ -673,10 +673,16 @@ def _live_studio_inputs(data_root, reports, reviews):
                           next_fixture=next_hs11_fixture(league))
     if not video_path.is_file():
         return latest, reviews, current_video
+    return latest, _studio_matches(root, reviews, current_video), current_video
+
+
+def _studio_matches(root, reviews, current_video):
+    """Read each detailed match only when forming its Studio entry."""
     archive_by_id = {(r["season"], r["match_id"]): r for r in reviews}
-    matches = []
     video_root = root / "analytics" / "video"
-    for entry in current_video.get("matches", []):
+    entries = sorted(current_video.get("matches", []),
+                     key=lambda row: (row.get("match_date", ""), row["match_id"]), reverse=True)
+    for entry in entries:
         mid, season = entry["match_id"], entry["season"]
         if (root / "layout.json").is_file():
             metrics_path = root / season / "matches" / mid / "statistics.json"
@@ -698,16 +704,15 @@ def _live_studio_inputs(data_root, reports, reviews):
             raise ValueError(f"Current Studio match identity mismatch: {metrics_path}")
         archived = archive_by_id.get((season, mid))
         score = metrics["official_result"]
-        set_scores = metrics.get("official_set_scores") or []
-        matches.append(dict(season=season, match_id=mid, date=dt.date.fromisoformat(metrics["match_date"]),
+        set_scores = metrics.get("observed_set_scores") or metrics.get("official_set_scores") or []
+        yield dict(season=season, match_id=mid, date=dt.date.fromisoformat(metrics["match_date"]),
                             opponent=metrics["opponent"], home=metrics["home"], score=score,
                             logged=metrics["logged_rallies"], expected=metrics["expected_rallies"],
                             restricted=not metrics["analytical_eligibility"]["season_rate_aggregation"],
                             set_scores=set_scores,
                             rally_for=sum(a for a, _ in set_scores) if set_scores else None,
                             rally_against=sum(b for _, b in set_scores) if set_scores else None,
-                            metrics=metrics, published_review=bool(archived)))
-    return latest, sorted(matches, key=lambda r: (r["date"], r["match_id"]), reverse=True), current_video
+                            metrics=metrics, published_review=bool(archived))
 
 
 def build_studio_payload(reports, reviews, data_root=None, recordings_root=None, profile_path=None):
@@ -1209,8 +1214,15 @@ def render_studio_page(payload, versions, top_header):
 
 
 def build(root, output, assets, match_root=Path("match-reviews"), data_root=None, recordings_root=None, profile_path=None, astro_manifest=None):
-    reports = collect(root)
-    reviews = collect_matches(match_root)
+    compact = bool(data_root and (Path(data_root) / "layout.json").is_file())
+    reports = collect(root, compact=compact)
+    reviews = collect_matches(match_root, compact=compact)
+
+    def report_metrics(row):
+        if row["metrics"] is not None:
+            return row["metrics"]
+        return json.loads((row["folder"] / "metrics.json").read_bytes())
+
     if output.exists():
         raise ValueError("Output directory must not already exist")
     output.mkdir(parents=True)
@@ -1264,7 +1276,7 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
         nav_fn = lambda mode: app_header(mode, active_tab="weekly", prefix="../../../", weekly_item=latest_weekly, match_item=latest_match)
         if (r["folder"] / "editorial.json").is_file():
             from render_weekly import render_weekly_report
-            rendered = render_weekly_report(r["folder"], r["metrics"], r["meta"], data_root=data_root, reviews=reviews)
+            rendered = render_weekly_report(r["folder"], report_metrics(r), r["meta"], data_root=data_root, reviews=reviews)
             web_edition_html(rendered, dest, nav_fn, versions=versions)
         else:
             web_edition(r["folder"] / "report.html", dest, nav_fn, versions=versions)
@@ -1275,7 +1287,7 @@ def build(root, output, assets, match_root=Path("match-reviews"), data_root=None
         nav_fn = lambda mode: app_header(mode, active_tab="match", prefix="../../../", weekly_item=latest_weekly, match_item=latest_match)
         if (r["folder"] / "editorial.json").is_file():
             from render_match import render_match_report
-            rendered = render_match_report(r["folder"], r["metrics"], r["meta"], data_root=data_root, profile_path=profile_path or Path("team-profile.md"))
+            rendered = render_match_report(r["folder"], report_metrics(r), r["meta"], data_root=data_root, profile_path=profile_path or Path("team-profile.md"))
             web_edition_html(rendered, dest, nav_fn, versions=versions)
         else:
             web_edition(r["folder"] / "report.html", dest, nav_fn, versions=versions)
