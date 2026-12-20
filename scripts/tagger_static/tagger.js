@@ -58,6 +58,18 @@ const T = {
     existing: "This rally already has {n} coded actions; saving a tag replaces them.",
     oldOutcome: "Published outcome", compiling: "Compiling…", compileOk: "Candidate is valid",
     compileBad: "Validation failed", progress: "{t} of {n} logged rallies tagged",
+    progressAi: "{t} of {n} rallies done ({h} by people, {a} by AI) · {v} to verify · {o} to tag",
+    lgHuman: "tagged", lgAi: "AI, no check needed", lgVerify: "AI, verify", lgTodo: "to tag",
+    kN: "next rally that needs you (red or yellow)",
+    aiHigh: "AI suggestion, high confidence: no check needed. Enter keeps it as your tag; change anything to correct it.",
+    aiLow: "AI suggestion to verify. Check, correct if needed, then Enter. In doubt:",
+    aiLineupHigh: "AI line-up (high confidence) used for this set. L to check or change it.",
+    aiLineupLow: "AI line-up to verify: press L. In doubt: {d}",
+    aiError: "AI pre-tags could not be read: {e}",
+    df_outcome: "outcome", df_player: "player", df_server: "server", df_reception: "reception",
+    df_t_serve: "serve time", df_t_end: "end time", df_rally: "rally", df_zones: "zones", df_setter: "setter",
+    df_libero: "libero", df_libero_for: "libero replaces", df_first_server: "first server", df_lineup: "line-up",
+    aiCol: "AI: {h} ✓ · {l} ? · {o} to tag",
     needServeMark: "Mark the serve (S) to record our server.", none: "none",
     recConflict: "A pass error ends the point: choose \"Our reception error\" or \"Their ace\", or change the grade.",
   },
@@ -117,6 +129,18 @@ const T = {
     existing: "У розыгрыша уже {n} размеченных действий; сохранение их заменит.",
     oldOutcome: "Опубликованный исход", compiling: "Сборка…", compileOk: "Кандидат прошёл проверку",
     compileBad: "Проверка не пройдена", progress: "Размечено {t} из {n} розыгрышей в логе",
+    progressAi: "Готово {t} из {n} ({h} людьми, {a} ИИ) · {v} проверить · {o} разметить",
+    lgHuman: "размечено", lgAi: "ИИ, проверка не нужна", lgVerify: "ИИ, проверить", lgTodo: "разметить",
+    kN: "следующий розыгрыш, где нужны вы (красный или жёлтый)",
+    aiHigh: "Предложение ИИ, высокая уверенность: проверка не нужна. Enter сохранит как вашу разметку; измените что-то, чтобы исправить.",
+    aiLow: "Предложение ИИ на проверку. Проверьте, исправьте при необходимости и нажмите Enter. Сомнения:",
+    aiLineupHigh: "Расстановка ИИ (высокая уверенность) используется для партии. L — проверить или изменить.",
+    aiLineupLow: "Расстановка ИИ на проверку: нажмите L. Сомнения: {d}",
+    aiError: "Не удалось прочитать разметку ИИ: {e}",
+    df_outcome: "исход", df_player: "игрок", df_server: "подающий", df_reception: "приём",
+    df_t_serve: "время подачи", df_t_end: "время конца", df_rally: "розыгрыш", df_zones: "зоны", df_setter: "связующий",
+    df_libero: "либеро", df_libero_for: "либеро вместо", df_first_server: "первая подача", df_lineup: "расстановка",
+    aiCol: "ИИ: {h} ✓ · {l} ? · {o} разметить",
     needServeMark: "Отметьте подачу (S), чтобы записать нашего подающего.", none: "нет",
     recConflict: "Ошибка приёма заканчивает очко: выберите «Мы: ошибка приёма» или «Они: эйс», либо смените оценку.",
   },
@@ -152,6 +176,7 @@ const num = (v) => (v === "" || v == null ? null : Number(v));
 const S = {
   match: null, rows: [], idx: 0, state: null, draft: null, target: "player", typed: "",
   stopAt: null, player: null, players: {}, config: { hosted: false },
+  ai: { rallies: {}, lineups: {} },
   by: localStorage.getItem("tagger.by") || null,
 };
 
@@ -265,7 +290,8 @@ async function renderMatches() {
     el("td", {}, m.date), el("td", {}, m.opponent),
     el("td", {}, m.sets.map((s) => s.join("–")).join("  ")),
     el("td", {}, `${m.logged_rallies} / ${m.expected_rallies}`),
-    el("td", {}, `${m.tagged}${m.lineups ? ` · ${m.lineups} ✓6` : ""}`),
+    el("td", {}, `${m.tagged}${m.lineups ? ` · ${m.lineups} ✓6` : ""}`,
+      m.has_ai ? el("div", { class: "small muted" }, t("aiCol", { h: m.ai_high, l: m.ai_low, o: m.todo })) : ""),
     el("td", {}, [m.youtube === m.videos ? "YouTube" : m.youtube ? `YouTube ${m.youtube}/${m.videos}` : null,
       m.videos_found === m.videos ? t("srcFile") : m.videos_found ? `${t("srcFile")} ${m.videos_found}/${m.videos}` : null]
       .filter(Boolean).join(" · ") || "–"))));
@@ -274,8 +300,15 @@ async function renderMatches() {
 /* ---------------- rotation tracking ---------------- */
 // Per set: walk logged rallies in order from the starting six. Rotate when we
 // win a rally on their serve. Stops at the first gap in the rally log.
+// The set's starting six: a person's, else an AI one with high confidence.
+function lineupFor(set) {
+  const own = S.state.lineups[String(set)];
+  if (own) return own;
+  const ai = S.ai.lineups[String(set)];
+  return ai?.confidence === "high" ? ai : null;
+}
 function rotationFor(set) {
-  const lineup = S.state.lineups[String(set)];
+  const lineup = lineupFor(set);
   const out = {};
   if (!lineup) return out;
   let zones = lineup.zones.slice();
@@ -366,15 +399,39 @@ function outcomeLabel(o, actor) {
   return `${actor === "us" ? t("our") : t("their")} ${t("o_" + o)}`;
 }
 
+/* ---------------- AI pre-tags ---------------- */
+// human: a person tagged it. ai: AI high confidence, counts as done. verify: AI low.
+// todo: nothing yet (red). A person's tag always wins over the AI's.
+// The AI's tag for a rally, unless a person cleared the rally (rejecting it).
+const aiFor = (r) => (S.state.cleared?.[key(r)] ? null : S.ai.rallies[key(r)]);
+function statusOf(r) {
+  if (S.state.rallies[key(r)]) return "human";
+  const ai = aiFor(r);
+  return ai ? (ai.confidence === "high" ? "ai" : "verify") : "todo";
+}
+const needsYou = (r) => ["verify", "todo"].includes(statusOf(r));
+function nextNeedingYou() {
+  for (let n = 1; n <= S.rows.length; n++) {
+    const i = (S.idx + n) % S.rows.length;
+    if (needsYou(S.rows[i])) return go(i);
+  }
+}
+const AI_KEYS = ["source", "confidence", "doubts", "model", "at"];
+function doubtsText(doubts) {
+  return (doubts || []).map((x) => `${t("df_" + x.field)}: ${x.note}`).join("; ");
+}
+
 /* ---------------- current rally ---------------- */
 function cur() { return S.rows[S.idx]; }
 function loadDraft() {
   const r = cur();
-  const saved = S.state.rallies[key(r)];
+  const saved = S.state.rallies[key(r)] || aiFor(r);
   S.draft = saved ? JSON.parse(JSON.stringify(saved)) : {
     type: "rally", set: r.set, rally: r.rally, outcome: null, player: null, server: null,
     reception: null, t_serve: null, t_end: null, unsure: false,
   };
+  for (const k of AI_KEYS) delete S.draft[k];
+  S.draft.unsure = !!S.draft.unsure;
   const rot = rotationFor(r.set)[r.rally];
   if (!saved && rot?.server != null) S.draft.server = rot.server;
   S.typed = "";
@@ -430,24 +487,30 @@ async function saveRally(advance = true) {
   // Optimistic: move on now. A failed save rolls back only if it is still the
   // newest edit of this rally, and then to the last tag the server confirmed.
   const k = key(r), id = saves.begin(k, S.state.rallies[k]);
+  // A clear the server has recorded (rejecting the AI tag) only lifts once this save lands.
+  const tomb = S.state.cleared?.[k];
   S.state.rallies[k] = ev;
+  if (tomb) delete S.state.cleared[k];
   if (advance) go(S.idx + 1); else renderAll();
   const undo = saves.done(k, id, ev, await sendEvent(ev));
   if (undo) {
-    if (undo.restore) S.state.rallies[k] = undo.restore; else delete S.state.rallies[k];
+    if (undo.restore) S.state.rallies[k] = undo.restore;
+    else { delete S.state.rallies[k]; if (tomb) S.state.cleared[k] = tomb; }
     renderList();
   }
 }
 async function clearRally() {
   const r = cur();
   const k = key(r);
-  if (S.state.rallies[k]) {
+  // Clearing also rejects the AI's tag for this rally: it turns red until someone tags it.
+  if (S.state.rallies[k] || aiFor(r)) {
     const id = saves.begin(k, S.state.rallies[k]);
-    const ok = await sendEvent({ type: "rally", set: r.set, rally: r.rally, outcome: null });
+    const clear = { type: "rally", set: r.set, rally: r.rally, outcome: null };
+    const ok = await sendEvent(clear);
     const undo = saves.done(k, id, null, ok);
     if (ok) {
       // A tag saved after this clear was queued is newer: keep it.
-      if (saves.isLatest(k, id)) delete S.state.rallies[k];
+      if (saves.isLatest(k, id)) { delete S.state.rallies[k]; (S.state.cleared ||= {})[k] = clear; }
     } else if (undo) {
       // Failed and still the newest edit: show the last tag the server confirmed.
       if (undo.restore) S.state.rallies[k] = undo.restore; else delete S.state.rallies[k];
@@ -697,8 +760,11 @@ function renderRally() {
     player: role ? t("p_" + role) : t("f_player"), server: t("f_server"), receiver: t("f_receiver"),
   };
   const tv = { player: d.player, server: d.server, receiver: d.reception?.player };
+  const ai = !S.state.rallies[key(r)] ? aiFor(r) : null;
+  const doubted = new Set((ai?.doubts || []).map((x) => (x.field === "reception" ? "receiver" : x.field)));
+  renderAiBox(ai, r);
   $("#targets").replaceChildren(...targets.map((k) => el("button", {
-    class: `btn target${S.target === k ? " on" : ""}`, onclick: () => { S.target = k; renderRally(); },
+    class: `btn target${S.target === k ? " on" : ""}${doubted.has(k) ? " doubt" : ""}`, onclick: () => { S.target = k; renderRally(); },
   }, `${tl[k]}: `, el("b", {}, tv[k] != null ? `#${tv[k]}` : "–"))));
 
   const rot = rotationFor(r.set)[r.rally];
@@ -714,7 +780,8 @@ function renderRally() {
   if (S.typed) hint = `${t("typeNumber")}${S.typed}`;
   else if (!targets.length && d.outcome) hint = t("noNumberNeeded");
   else if (r.serving === "us" && d.server != null && d.t_serve == null && !["ace", "serve_error"].includes(d.outcome)) hint = t("needServeMark");
-  else if (!S.state.lineups[String(r.set)]) hint = t("needLineup");
+  else if (!lineupFor(r.set)) hint = S.ai.lineups[String(r.set)]
+    ? t("aiLineupLow", { d: doubtsText(S.ai.lineups[String(r.set)].doubts) }) : t("needLineup");
   $("#numHint").textContent = hint;
 
   $("#receptionStep").hidden = r.serving !== "them";
@@ -735,6 +802,25 @@ function renderRally() {
   const li = $(`#rallyList li[data-i="${S.idx}"]`);
   if (li) { li.classList.add("cur"); li.scrollIntoView({ block: "nearest" }); }
   renderCourt(rot);
+}
+
+function renderAiBox(ai, r) {
+  const box = $("#aiBox");
+  const lineup = S.ai.lineups[String(r.set)];
+  const lineupNote = !S.state.lineups[String(r.set)] && lineup?.confidence === "high" && r.rally === 1 ? t("aiLineupHigh") : "";
+  if (S.match.ai_error) {
+    box.hidden = false; box.className = "ai-box low";
+    return box.replaceChildren(t("aiError", { e: S.match.ai_error }));
+  }
+  if (!ai) { box.hidden = !lineupNote; box.className = "ai-box"; return box.replaceChildren(lineupNote); }
+  const low = ai.confidence !== "high";
+  box.hidden = false;
+  box.className = `ai-box${low ? " low" : ""}`;
+  box.replaceChildren(
+    el("span", { class: `ai-tag${low ? " low" : ""}` }, "AI"), t(low ? "aiLow" : "aiHigh"),
+    low ? el("ul", {}, ...(ai.doubts || []).map((x) => el("li", {},
+      el("span", { class: "doubt-field" }, `${t("df_" + x.field)}: `), x.note))) : "",
+    lineupNote ? el("div", { class: "small" }, lineupNote) : "");
 }
 
 function chooseOutcome(o) {
@@ -768,13 +854,22 @@ function renderCourt(rot) {
   $("#rotLabel").textContent = rot?.label || "";
 }
 
+function setCounts(s) {
+  const rows = S.rows.filter((x) => x.set === s);
+  const todo = rows.filter((x) => statusOf(x) === "todo").length;
+  const verify = rows.filter((x) => statusOf(x) === "verify").length;
+  if (!todo && !verify) return el("span", { class: "counts" }, "✓");
+  return el("span", { class: "counts" },
+    verify ? el("b", { class: "c-verify" }, `${verify}?`) : "", verify && todo ? " " : "",
+    todo ? el("b", { class: "c-todo" }, `${todo}●`) : "");
+}
 function renderSetPanel() {
   const r = cur();
   const nsets = S.match.sets.length;
   $("#setTabs").replaceChildren(...Array.from({ length: nsets }, (_, i) => i + 1).map((s) => el("button", {
     class: `btn${s === r.set ? " on" : ""}`,
     onclick: () => { const i = S.rows.findIndex((x) => x.set === s); if (i >= 0) go(i); },
-  }, `${s}: ${S.match.sets[s - 1].join("–")}`)));
+  }, `${s}: ${S.match.sets[s - 1].join("–")}`, setCounts(s))));
   const chips = [];
   for (const sb of Object.values(S.state.subs).filter((x) => x.set === r.set).sort((a, b) => a.before_rally - b.before_rally)) {
     chips.push(el("span", { class: "chip" }, `⇄ R${sb.before_rally}: #${sb.out} → #${sb.in}`,
@@ -798,19 +893,28 @@ function renderSetPanel() {
 
 function renderList() {
   const total = S.rows.length;
-  const done = S.rows.filter((r) => S.state.rallies[key(r)]).length;
+  const st = S.rows.map(statusOf);
+  const count = (x) => st.filter((y) => y === x).length;
+  const done = count("human") + count("ai");
   $("#progressBar").style.width = `${(100 * done) / Math.max(1, total)}%`;
-  $("#progressText").textContent = t("progress", { t: done, n: total });
+  const hasAi = Object.keys(S.ai.rallies).length > 0;
+  $("#progressText").textContent = hasAi
+    ? t("progressAi", { t: done, n: total, h: count("human"), a: count("ai"), v: count("verify"), o: count("todo") })
+    : t("progress", { t: done, n: total });
+  document.querySelector(".legend").hidden = !hasAi;
   const items = S.rows.map((r, i) => {
-    const tag = S.state.rallies[key(r)];
+    const tag = S.state.rallies[key(r)] || aiFor(r);
     const prev = S.rows[i - 1];
     const gap = prev && prev.set === r.set && prev.rally !== r.rally - 1;
-    const dot = tag ? (tag.unsure ? "dot unsure" : "dot done") : r.outcome !== "unknown" ? "dot old" : "dot";
+    const s = st[i];
+    const dot = s === "human" ? (tag.unsure ? "dot unsure" : "dot done")
+      : hasAi ? `dot ${s}` : r.outcome !== "unknown" ? "dot old" : "dot";
     const what = tag ? `${outcomeLabel(tag.outcome, actorOf(tag.outcome, r.winner))}${tag.player != null ? ` #${tag.player}` : ""}` : "";
+    const aiTag = s === "ai" || s === "verify" ? el("span", { class: `ai-tag${s === "verify" ? " low" : ""}` }, "AI") : "";
     return el("li", { "data-i": i, class: `${i === S.idx ? "cur" : ""}${gap ? " gap" : ""}`, title: gap ? t("gap") : "", onclick: () => go(i) },
       el("span", { class: "muted" }, `${r.set}.${r.rally}`),
       el("span", { class: `w-${r.winner}` }, `${r.score_us_after}–${r.score_them_after}`),
-      el("span", { class: "small" }, what), el("span", { class: dot }));
+      el("span", { class: "small" }, aiTag, what), el("span", { class: dot }));
   });
   $("#rallyList").replaceChildren(...items);
 }
@@ -838,13 +942,19 @@ function shirtInput(name, value, required = true) {
 
 function lineupDialog() {
   const r = cur();
-  const old = S.state.lineups[String(r.set)];
+  const ai = S.state.lineups[String(r.set)] ? null : S.ai.lineups[String(r.set)];
+  const old = S.state.lineups[String(r.set)] || ai;
   const first = S.rows.find((x) => x.set === r.set && x.rally === 1);
   const at = round(now() ?? 0);
-  const zoneCell = (z) => el("label", {}, `${t("zone")} ${z}`, shirtInput(`z${z}`, old?.zones[z - 1]));
+  const doubted = new Set(ai?.confidence === "low" ? ai.doubts.map((x) => x.field) : []);
+  const mark = (input, field) => { if (doubted.has(field)) input.classList.add("doubt"); return input; };
+  const zoneCell = (z) => el("label", {}, `${t("zone")} ${z}`, mark(shirtInput(`z${z}`, old?.zones[z - 1]), "zones"));
   dialog(`${t("lineupTitle")} ${r.set}`, [
+    ...(ai ? [el("div", { class: `ai-box${ai.confidence === "high" ? "" : " low"}` },
+      el("span", { class: `ai-tag${ai.confidence === "high" ? "" : " low"}` }, "AI"),
+      ai.confidence === "high" ? t("aiLineupHigh") : doubtsText(ai.doubts))] : []),
     el("div", { class: "zones" }, ...[4, 3, 2, 5, 6, 1].map(zoneCell)),
-    el("div", { class: "row" }, `${t("setter")}:`, shirtInput("setter", old?.setter)),
+    el("div", { class: "row" }, `${t("setter")}:`, mark(shirtInput("setter", old?.setter), "setter")),
     el("div", { class: "row" }, `${t("libero")}:`, shirtInput("libero", old?.libero, false),
       t("liberoFor"), shirtInput("libero_for", old?.libero_for, false)),
     el("div", { class: "row" }, `${t("firstServe")}:`,
@@ -860,7 +970,7 @@ function lineupDialog() {
       first_server: f.get("first_server"), video_id: r.video_id, time: old?.time ?? at,
     };
     if (ev.libero == null) ev.libero_for = null;
-    if (await sendEvent(ev)) { S.state.lineups[String(r.set)] = ev; loadDraft(); }
+    if (await sendEvent(ev)) { S.state.lineups[String(r.set)] = ev; loadDraft(); renderAll(); }
   });
 }
 function subDialog() {
@@ -974,6 +1084,7 @@ function onKey(e) {
     case "ArrowRight": e.preventDefault(); nudge(e.shiftKey ? 0.5 : 2); break;
     case "ArrowUp": e.preventDefault(); go(S.idx - 1); break;
     case "ArrowDown": e.preventDefault(); go(S.idx + 1); break;
+    case "n": case "N": nextNeedingYou(); break;
     case "s": case "S": markServe(d, now()); renderRally(); break;
     case "e": case "E": markEnd(d, now()); renderRally(); break;
     case "u": case "U": d.unsure = !d.unsure; renderRally(); break;
@@ -1025,6 +1136,7 @@ async function boot() {
   if (S.config.hosted && !S.by) askInitials();
   renderInitials();
   S.state = S.match.state;
+  S.ai = S.match.ai || { rallies: {}, lineups: {} };
   S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally) }));
   S.players = { file: filePlayer($("#video")), youtube: youtubePlayer($("#ytWrap")) };
   $("#source").onchange = (e) => { localStorage.setItem("tagger.source", e.target.value); e.target.blur(); playRally(); };
@@ -1064,8 +1176,11 @@ async function boot() {
     if (S.stopAt != null && Number(bar.value) >= S.stopAt) S.stopAt = null;
     S.player?.seek(Number(bar.value));
   });
-  const firstOpen = S.rows.findIndex((r) => !S.state.rallies[key(r)]);
-  S.idx = firstOpen >= 0 ? firstOpen : 0;
+  // ?m=<id>&r=<set>.<rally> opens that rally (a link to send a teammate); else the first one that needs you.
+  const [ls, lr] = (new URLSearchParams(location.search).get("r") || "").split(".").map(Number);
+  const linked = S.rows.findIndex((r) => r.set === ls && r.rally === lr);
+  const firstOpen = S.rows.findIndex(needsYou);
+  S.idx = linked >= 0 ? linked : firstOpen >= 0 ? firstOpen : 0;
   loadDraft();
   renderAll();
   playRally();

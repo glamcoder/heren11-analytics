@@ -73,6 +73,7 @@
         </div>
       </div>
 
+      <div id="aiBox" class="ai-box" hidden></div>
       <div class="step">
         <div class="step-label"><span class="kbd">1–9</span> <span data-i18n="howEnded">How did the point end?</span></div>
         <div id="outcomes" class="outcomes"></div>
@@ -119,6 +120,12 @@
     <div class="panel list-panel">
       <div class="progress"><div id="progressBar"></div></div>
       <div id="progressText" class="muted small"></div>
+      <div class="legend small muted">
+        <span><i class="dot done"></i> <span data-i18n="lgHuman">tagged</span></span>
+        <span><i class="dot ai"></i> <span data-i18n="lgAi">AI, no check needed</span></span>
+        <span><i class="dot verify"></i> <span data-i18n="lgVerify">AI, verify</span></span>
+        <span><i class="dot todo"></i> <span data-i18n="lgTodo">to tag</span></span>
+      </div>
       <ol id="rallyList" class="rally-list"></ol>
     </div>
   </aside>
@@ -136,6 +143,7 @@
       <tr><td><span class="kbd">A</span></td><td data-i18n="kA">align YouTube: press at the scoreboard change of this rally</td></tr>
       <tr><td><span class="kbd">Y</span></td><td data-i18n="kY">set start: press at the first serve of this set on YouTube</td></tr>
       <tr><td><span class="kbd">↑ ↓</span></td><td data-i18n="kUpDown">previous / next rally</td></tr>
+      <tr><td><span class="kbd">N</span></td><td data-i18n="kN">next rally that needs you (red or yellow)</td></tr>
       <tr><td><span class="kbd">S</span> <span class="kbd">E</span></td><td data-i18n="kSE">mark serve / end of rally at the current frame</td></tr>
       <tr><td><span class="kbd">1–9 0 -</span></td><td data-i18n="kDigits">choose how the point ended</td></tr>
       <tr><td><span class="kbd">#</span></td><td data-i18n="kNumber">then type a shirt number and press Enter, or click it</td></tr>

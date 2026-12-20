@@ -299,6 +299,56 @@ class PublishEndpointTest(unittest.TestCase):
         self.assertIsNone(app.publisher)
 
 
+class AiPretagTest(unittest.TestCase):
+    """AI pre-tags reach the page: per-rally state, per-match counts, a broken file never breaks the page."""
+
+    class Data:
+        def __init__(self, root):
+            self.root = root
+
+        def current(self):
+            return self.root, {"source": "github"}
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.data = self.tmp / "data"
+        mid = "2017474"
+        shutil.copytree(REPO / "recordings/matches/2026-27" / mid, self.data / "recordings/matches/2026-27" / mid)
+        (self.data / "data/rosters/2026-27").mkdir(parents=True)
+        shutil.copy2(REPO / "data/rosters/2026-27" / f"{mid}.json", self.data / "data/rosters/2026-27")
+        self.ai_file = self.data / "recordings/ai-tags/2026-27" / f"{mid}.jsonl"
+        self.ai_file.parent.mkdir(parents=True)
+        self.app = ts.Tagger(self.tmp / "app", "2026-27", updater=self.Data(self.data))
+        self.shirt = self.app.match(mid)["roster"]["numbers"][0]
+
+    def ai(self, rally, confidence):
+        return {"type": "rally", "set": 1, "rally": rally, "outcome": "kill", "player": self.shirt, "server": None,
+                "reception": None, "t_serve": None, "t_end": None, "source": "ai", "confidence": confidence,
+                "doubts": [] if confidence == "high" else [{"field": "player", "note": "check the shirt"}]}
+
+    def test_counts_and_state(self):
+        self.ai_file.write_text("\n".join(json.dumps(self.ai(r, c)) for r, c in ((1, "high"), (2, "low"), (3, "low"))))
+        work = self.tmp / "app/recordings/work/2017474/tagging"
+        work.mkdir(parents=True)
+        (work / "tags.jsonl").write_text(json.dumps({"type": "rally", "set": 1, "rally": 3, "outcome": "ace",
+                                                     "player": None, "server": None, "reception": None,
+                                                     "t_serve": None, "t_end": None, "unsure": False}) + "\n")
+        m = self.app.matches()[0]
+        self.assertEqual((m["has_ai"], m["ai_high"], m["ai_low"]), (True, 1, 1))  # rally 3 is a person's
+        self.assertEqual(m["todo"], m["logged_rallies"] - 3)
+        page = self.app.match("2017474")
+        self.assertIsNone(page["ai_error"])
+        self.assertEqual(sorted(page["ai"]["rallies"]), ["1:1", "1:2", "1:3"])
+
+    def test_broken_file_is_reported_not_fatal(self):
+        bad = dict(self.ai(1, "high"), player=999)  # not on the roster
+        self.ai_file.write_text(json.dumps(bad) + "\n")
+        page = self.app.match("2017474")
+        self.assertIn("not on the DWF match roster", page["ai_error"])
+        self.assertEqual(page["ai"], {"rallies": {}, "lineups": {}})
+
+
 class StartupTest(unittest.TestCase):
     def run_main(self, argv, env):
         with redirect_stderr(io.StringIO()) as err:

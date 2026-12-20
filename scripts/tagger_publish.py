@@ -140,8 +140,6 @@ class Publisher:
     def publish(self, match_id):
         branch = f"tagger/{match_id}"
         tags = self.live_repo / "recordings/work" / match_id / "tagging"
-        if not (tags / "tags.jsonl").is_file():
-            raise PublishError("this match has no tags yet")
 
         self._set(match_id, step="updating the publishing copy of the repository")
         if not (self.workdir / ".git").is_dir():
@@ -168,6 +166,9 @@ class Publisher:
         for name in ("tags.jsonl", "videos.json"):
             if (tags / name).is_file():
                 shutil.copy2(tags / name, dest / name)
+        # Tags from people, or AI pre-tags (from the base branch) that count without a person.
+        if not tag_compile.has_tags(self.workdir, self.season, match_id):
+            raise PublishError("this match has no tags yet")
         try:
             cand, report = tag_compile.build_candidate(self.workdir, self.season, match_id)
         except (tag_compile.TagError, tag_compile.roster_mod.RosterError, OSError, KeyError) as exc:

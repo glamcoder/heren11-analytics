@@ -252,17 +252,36 @@ class Tagger:
             if not (d / "manifest.json").is_file() or not MATCH_ID.match(d.name):
                 continue
             m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
-            with (d / "rallies.csv").open(newline="", encoding="utf-8") as fh:
-                n_rows = sum(1 for _ in csv.DictReader(fh))
-            state = tag_compile.load_state(self.paths(d.name, data)["tagging"] / "tags.jsonl")
+            n_rows = len(self._rows(d))
+            paths = self.paths(d.name, data)
+            state = tag_compile.load_state(paths["tagging"] / "tags.jsonl")
+            ai, _ = self.ai_state(paths["ai"], None)
+            open_keys = [f"{r['set']}:{r['rally']}" for r in self._rows(d) if f"{r['set']}:{r['rally']}" not in state["rallies"]]
+            ai_high = sum(ai["rallies"].get(k, {}).get("confidence") == "high" for k in open_keys)
+            ai_low = sum(ai["rallies"].get(k, {}).get("confidence") == "low" for k in open_keys)
             config = video_config(self.repo, d.name)
             out.append({"match_id": d.name, "date": m["match_date"], "opponent": m["opponent"],
                         "sets": m["official_set_scores"], "logged_rallies": n_rows,
                         "expected_rallies": sum(sum(s) for s in m["official_set_scores"]),
                         "tagged": len(state["rallies"]), "lineups": len(state["lineups"]),
+                        "ai_high": ai_high, "ai_low": ai_low, "todo": len(open_keys) - ai_high - ai_low,
+                        "has_ai": paths["ai"].is_file(),
                         "videos_found": len(find_videos(m, d.name, config, self.repo)),
                         "youtube": len(find_youtube(m, config)), "videos": len(m["videos"])})
         return sorted(out, key=lambda m: m["date"])
+
+    @staticmethod
+    def _rows(published):
+        with (Path(published) / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+            return list(csv.DictReader(fh))
+
+    @staticmethod
+    def ai_state(path, roster):
+        """AI pre-tags, or empty with the reason when the file is invalid (the page still works)."""
+        try:
+            return tag_compile.load_ai_state(path, roster), None
+        except tag_compile.TagError as exc:
+            return {"rallies": {}, "lineups": {}}, str(exc)
 
     def match(self, match_id):
         data = self.data()
@@ -291,6 +310,7 @@ class Tagger:
             "rows": [{k: r[k] for k in keep} for r in rows],
             "existing_actions": existing,
             "state": tag_compile.load_state(p["tagging"] / "tags.jsonl"),
+            **dict(zip(("ai", "ai_error"), self.ai_state(p["ai"], tag_compile.load_roster(data, self.season, match_id)))),
         }
 
     def append(self, match_id, event):

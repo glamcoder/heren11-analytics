@@ -1,5 +1,6 @@
 import csv
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -15,6 +16,22 @@ TOKEN = "github_pat_TESTSECRET123"
 
 def git(*args, cwd):
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def without_ai_pretags(bare, sha, tmp):
+    """A commit like sha but without recordings/ai-tags/: these tests are about people's tags only
+    (AI pre-tags with high confidence would publish on their own)."""
+    (tmp / "no-worktree").mkdir(exist_ok=True)  # update-index wants a work tree; it reads no files here
+    env = {"GIT_INDEX_FILE": str(tmp / "index"), "GIT_DIR": str(bare), "GIT_WORK_TREE": str(tmp / "no-worktree"),
+           "PATH": os.environ["PATH"],
+           "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@x", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@x"}
+    run = lambda *a: subprocess.run(["git", *a], env=env, capture_output=True, text=True, check=True).stdout.strip()
+    run("read-tree", sha)
+    paths = run("ls-files", "--", "recordings/ai-tags").splitlines()
+    if not paths:
+        return sha
+    run("update-index", "--force-remove", "--", *paths)
+    return run("commit-tree", run("write-tree"), "-p", sha, "-m", "test: no AI pre-tags")
 
 
 class FakeGitHub:
@@ -41,7 +58,7 @@ class PublishTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
         self.origin = self.tmp / "origin.git"
         git("clone", "--quiet", "--bare", "--no-tags", str(REPO), str(self.origin), cwd=self.tmp)
-        self.main_sha = git("rev-parse", "HEAD", cwd=REPO)
+        self.main_sha = without_ai_pretags(self.origin, git("rev-parse", "HEAD", cwd=REPO), self.tmp)
         git("update-ref", "refs/heads/main", self.main_sha, cwd=self.origin)
         self.live = Path(tempfile.mkdtemp(dir=self.tmp))
         self.work = self.live / "recordings/work" / MATCH / "tagging"
