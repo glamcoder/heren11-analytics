@@ -117,7 +117,7 @@ Everything runs from your own checkout. The NAS needs only SSH, `tar` and Docker
 **What `deploy` does**
 
 1. Checks `.env`, then runs the tagger tests (`--skip-tests` skips them).
-2. Uploads the committed `HEAD` as a `git archive` to `NAS_DIR/app.new`, with its commit id in `REVISION`. Only tracked files go: uncommitted changes, video, `recordings/work/` and secrets never leave this way.
+2. Uploads the committed `HEAD` as a `git archive` to `NAS_DIR/app.new`, with its commit id in `REVISION` and its commit time in `REVISION_DATE`. Only tracked files go: uncommitted changes, video, `recordings/work/` and secrets never leave this way.
 3. Writes your `.env` to `NAS_DIR/.env` (mode 600), adding the NAS paths.
 4. Runs `nas.sh activate` on the NAS. It keeps the running release as `app.old`, moves `app.new` into place and runs `docker compose up -d --build`. Then it waits up to 60 s for the tagger to answer. If it doesn't, it moves the previous release back and restarts it.
 
@@ -128,15 +128,18 @@ Folder layout on the NAS:
 | Path | What |
 |---|---|
 | `NAS_DIR/app/` | Deployed code (one commit), mounted read-only. `app.old/` holds the previous release. |
-| `NAS_DIR/work/` | Tags and candidates, the only writable mount. Kept across deploys. |
+| `NAS_DIR/work/` | Tags and candidates. Kept across deploys. |
 | `NAS_DIR/videos/` | Default fallback video folder (or `VIDEO_DIR`). |
+| `NAS_DIR/publish/` | Working clone used by **Publish to GitHub**. |
+| `NAS_DIR/data/` | Match data fetched by **Pull from GitHub** (see below). Safe to delete: the tagger then uses `app/`. |
 | `NAS_DIR/.env` | Settings and secrets. |
 
 **Day to day**
 
 | Command | What |
 |---|---|
-| `deploy/tagger/deploy.sh deploy` | Ship the committed `HEAD`. |
+| **Pull from GitHub** (match list) | Fetch the latest matches from `main` without a deploy. |
+| `deploy/tagger/deploy.sh deploy` | Ship the committed `HEAD` (new tagger code, and its match data). |
 | `deploy/tagger/deploy.sh status` | Deployed revision, containers, and whether the tagger answers. |
 | `deploy/tagger/deploy.sh logs` | Last 100 log lines of both containers. |
 | `deploy/tagger/deploy.sh rollback` | Swap back to the previous release. |
@@ -144,11 +147,18 @@ Folder layout on the NAS:
 | `deploy/tagger/sync_tags.py status` | Tag lines on each side, and how many each side is missing. |
 | `deploy/tagger/sync_tags.py pull` | Bring the team's tags home (append only; add `--dry-run` to preview). |
 
+**New matches without a deploy.** The match list has a **Pull from GitHub** button. It fetches the latest `main` (a shallow fetch, about 2 MB) into `NAS_DIR/data/` and unpacks it as a new snapshot next to the old one. When it is unpacked, the tagger switches to it in one step, so a page that is open during a pull keeps working. Below the button the page shows which commit the match data comes from.
+
+- It only changes **match data**: published matches, player evidence, rosters, and the validation that **Compile & validate** runs. The tagger code itself still changes only with a deploy.
+- Tags are never touched: they stay in `NAS_DIR/work/`.
+- The tagger reads whichever is newer by commit time, the pulled snapshot or the deployed `app/`. So a deploy of a newer commit is never hidden by an older pull.
+- It works without a GitHub token for this public repository. If `GITHUB_TOKEN` is set, it is sent as with publishing.
+
 How it is protected:
 
 - **One shared login (HTTP Basic).** Every page, API call and video request needs it, and Cloudflare's HTTPS protects it in transit. After 10 wrong attempts in 10 minutes, the client address (from `CF-Connecting-IP`) is locked out for 15 minutes. The server refuses to listen on anything but loopback without a login.
 - **Saves only from the tagger page.** A save or compile must be a JSON request from the same origin. Cross-site requests are refused, so another website cannot post through a teammate's logged-in browser.
-- **Small surface.** No host port is published. The tagger container's only internet access is for publishing to GitHub. It runs as a non-root user with a read-only root filesystem and no capabilities. The checkout is mounted read-only; only `recordings/work/` (tags and candidates) is writable. Response headers forbid framing and limit scripts to the page itself and YouTube's player.
+- **Small surface.** No host port is published. The tagger container's only internet access is for GitHub (publishing and pulling). It runs as a non-root user with a read-only root filesystem and no capabilities. The checkout is mounted read-only; only `recordings/work/` (tags and candidates) and the publishing and pulled-data folders are writable. Response headers forbid framing and limit scripts to the page itself and YouTube's player.
 - **Publishing goes through a pull request.** **Compile & validate** only checks. **Publish to GitHub** (optional, needs a token) opens a pull request that you review and merge. See [Publishing from the website](#publishing-from-the-website).
 - **Who tagged what.** With one shared account, the page asks each browser for initials once and saves them with every event as `by`. They are visible in `tags.jsonl` and never copied into the candidate. Click **✎** in the header to change them.
 

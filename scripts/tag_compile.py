@@ -473,12 +473,14 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
     return files, report
 
 
-def paths(repo, season, match_id):
+def paths(repo, season, match_id, work=None):
+    """Published data under repo; tags under work (default repo/recordings/work)."""
     repo = Path(repo)
+    work = Path(work) if work else repo / "recordings/work"
     return {
         "published": repo / "recordings/matches" / season / match_id,
         "evidence": repo / "recordings/player-evidence" / season / match_id,
-        "tagging": repo / "recordings/work" / match_id / "tagging",
+        "tagging": work / match_id / "tagging",
         "roster": roster_mod.roster_path(repo / roster_mod.DEFAULT_DIR, season, match_id),
     }
 
@@ -488,9 +490,9 @@ def load_roster(repo, season, match_id):
     return roster_mod.summary(r) if r else None
 
 
-def build_candidate(repo, season, match_id):
+def build_candidate(repo, season, match_id, work=None):
     """Compile tags.jsonl into tagging/candidate/. Returns (candidate_dir, report)."""
-    p = paths(repo, season, match_id)
+    p = paths(repo, season, match_id, work)
     need((p["published"] / "manifest.json").is_file(), f"match {match_id} is not published")
     state = load_state(p["tagging"] / "tags.jsonl")
     files, report = compile_match(p["published"], p["evidence"], state, load_roster(repo, season, match_id))

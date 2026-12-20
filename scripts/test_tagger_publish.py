@@ -51,7 +51,8 @@ class PublishTest(unittest.TestCase):
                                 remote_url=str(self.origin), api=self.api)
 
     def tag_one_rally(self, outcome="attack_error"):
-        rows = list(csv.DictReader((REPO / "recordings/matches" / SEASON / MATCH / "rallies.csv").open()))
+        with (REPO / "recordings/matches" / SEASON / MATCH / "rallies.csv").open(encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
         r = next(r for r in rows if r["winner"] == "us" and r["serving"] == "us")
         ev = {"type": "rally", "set": int(r["set"]), "rally": int(r["rally"]), "outcome": outcome,
               "player": None, "server": None, "reception": None, "t_serve": None, "t_end": None,

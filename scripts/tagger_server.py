@@ -19,7 +19,9 @@ TAGGER_VIDEO_DIR, TAGGER_ORIGIN (public https origin, for the POST origin
 check), TAGGER_TRUST_CF=1 (take the client address from CF-Connecting-IP).
 Publishing from the page (a pull request per match) needs GITHUB_TOKEN,
 GITHUB_REPO (owner/name) and TAGGER_PUBLISH_DIR (a writable folder for its
-working clone); see tagger_publish.py.
+working clone); see tagger_publish.py. TAGGER_DATA_DIR (a writable folder)
+adds "Pull from GitHub" on the match list: it fetches the latest match data
+from GitHub without a redeploy; see tagger_update.py.
 """
 import argparse
 import base64
@@ -45,8 +47,10 @@ sys.path.insert(0, str(HERE))
 
 import tag_compile  # noqa: E402
 import tagger_publish  # noqa: E402
+import tagger_update  # noqa: E402
 
 REPO = HERE.parent
+DEFAULT_GITHUB_REPO = "glamcoder/heren11-analytics"
 STATIC = HERE / "tagger_static"
 VIDEO_DIR = Path(os.environ.get("TAGGER_VIDEO_DIR") or REPO / "recordings/video")
 MATCH_ID = re.compile(r"^\d{5,9}$")
@@ -223,19 +227,26 @@ def same_origin(headers, allowed=()):
 
 
 class Tagger:
-    def __init__(self, repo, season, auth=None, origins=(), trust_cf=False, publisher=None):
+    def __init__(self, repo, season, auth=None, origins=(), trust_cf=False, publisher=None, updater=None):
+        # repo: the deployed code, and recordings/work (tags). Published match data comes
+        # from data(): the latest pulled snapshot when there is a newer one (tagger_update).
         self.repo, self.season = Path(repo), season
-        self.publisher = publisher
+        self.publisher, self.updater = publisher, updater
         self.auth = auth or Auth()
         self.origins = tuple(o.rstrip("/") for o in origins if o)
         self.trust_cf = trust_cf
         self._compile_locks = {}
 
-    def paths(self, match_id):
-        return tag_compile.paths(self.repo, self.season, match_id)
+    def data(self):
+        root = self.updater.current()[0] if self.updater else None
+        return root or self.repo
+
+    def paths(self, match_id, data=None):
+        return tag_compile.paths(data or self.data(), self.season, match_id, self.repo / "recordings/work")
 
     def matches(self):
-        root = self.repo / "recordings/matches" / self.season
+        data = self.data()
+        root = data / "recordings/matches" / self.season
         out = []
         for d in sorted(root.iterdir()) if root.is_dir() else []:
             if not (d / "manifest.json").is_file() or not MATCH_ID.match(d.name):
@@ -243,7 +254,7 @@ class Tagger:
             m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
             with (d / "rallies.csv").open(newline="", encoding="utf-8") as fh:
                 n_rows = sum(1 for _ in csv.DictReader(fh))
-            state = tag_compile.load_state(self.paths(d.name)["tagging"] / "tags.jsonl")
+            state = tag_compile.load_state(self.paths(d.name, data)["tagging"] / "tags.jsonl")
             config = video_config(self.repo, d.name)
             out.append({"match_id": d.name, "date": m["match_date"], "opponent": m["opponent"],
                         "sets": m["official_set_scores"], "logged_rallies": n_rows,
@@ -254,7 +265,8 @@ class Tagger:
         return sorted(out, key=lambda m: m["date"])
 
     def match(self, match_id):
-        p = self.paths(match_id)
+        data = self.data()
+        p = self.paths(match_id, data)
         manifest = json.loads((p["published"] / "manifest.json").read_text(encoding="utf-8"))
         with (p["published"] / "rallies.csv").open(newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
@@ -272,7 +284,7 @@ class Tagger:
         return {
             "match_id": match_id, "season": self.season, "date": manifest["match_date"],
             "opponent": manifest["opponent"], "sets": manifest["official_set_scores"],
-            "roster": tag_compile.load_roster(self.repo, self.season, match_id),
+            "roster": tag_compile.load_roster(data, self.season, match_id),
             "videos": [{"video_id": v["video_id"], "duration": v["duration_seconds"],
                         "available": v["video_id"] in found, "youtube": youtube.get(v["video_id"])}
                        for v in manifest["videos"]],
@@ -350,9 +362,10 @@ class Tagger:
             return self._compile(match_id)
 
     def _compile(self, match_id):
-        cand, report = tag_compile.build_candidate(self.repo, self.season, match_id)
-        helper = self.repo / ".agents/skills/volleyball-match-analysis/scripts/export_helper.py"
-        r = subprocess.run([sys.executable, str(helper), "validate", str(cand)], cwd=self.repo,
+        data = self.data()  # validate against the same data the tags were compiled on
+        cand, report = tag_compile.build_candidate(data, self.season, match_id, self.repo / "recordings/work")
+        helper = data / ".agents/skills/volleyball-match-analysis/scripts/export_helper.py"
+        r = subprocess.run([sys.executable, str(helper), "validate", str(cand)], cwd=data,
                            capture_output=True, text=True, check=False)
         validation = None
         try:
@@ -436,7 +449,12 @@ def make_handler(app):
                 if p[0] == "static" and len(p) == 2:
                     return self.static(p[1])
                 if p == ["api", "config"]:
-                    return self.send_json({"hosted": app.auth.enabled, "publish": app.publisher is not None})
+                    return self.send_json({"hosted": app.auth.enabled, "publish": app.publisher is not None,
+                                           "update": app.updater is not None})
+                if p == ["api", "update"]:
+                    if app.updater is None:
+                        return self.fail(HTTPStatus.NOT_FOUND, "pulling from GitHub is not set up")
+                    return self.send_json(app.updater.status())
                 if len(p) == 4 and p[:2] == ["api", "match"] and MATCH_ID.match(p[2]) and p[3] == "publish":
                     if app.publisher is None:
                         return self.fail(HTTPStatus.NOT_FOUND, "publishing is not set up")
@@ -459,13 +477,21 @@ def make_handler(app):
             if not same_origin(self.headers, app.origins):
                 return self.fail(HTTPStatus.FORBIDDEN, "cross-site or non-JSON request refused")
             p = self.parts()
-            if len(p) != 4 or p[:2] != ["api", "match"] or not MATCH_ID.match(p[2]):
+            if p != ["api", "update"] and (len(p) != 4 or p[:2] != ["api", "match"] or not MATCH_ID.match(p[2])):
                 return self.fail(HTTPStatus.NOT_FOUND, "not found")
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_BODY:
                 return self.fail(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "body too large")
             try:
                 body = json.loads(self.rfile.read(length) or b"{}")
+                if p == ["api", "update"]:
+                    if app.updater is None:
+                        return self.fail(HTTPStatus.NOT_FOUND, "pulling from GitHub is not set up")
+                    by = body.get("by") if isinstance(body, dict) and isinstance(body.get("by"), str) else None
+                    try:
+                        return self.send_json(app.updater.start(by), HTTPStatus.ACCEPTED)
+                    except tagger_update.UpdateError as exc:
+                        return self.fail(HTTPStatus.CONFLICT, str(exc))
                 if p[3] == "event":
                     app.append(p[2], body)
                     return self.send_json({"ok": True})
@@ -579,9 +605,17 @@ def main(argv=None, env=os.environ):
         publisher = tagger_publish.Publisher(REPO, args.season, env["GITHUB_TOKEN"], env["GITHUB_REPO"],
                                              env["TAGGER_PUBLISH_DIR"], base=env.get("GITHUB_BASE", "main"),
                                              remote_url=env.get("TAGGER_PUBLISH_REMOTE") or None)
+    updater = None
+    if env.get("TAGGER_DATA_DIR"):
+        if not password:
+            print("Pulling from GitHub needs the login: set TAGGER_USER and TAGGER_PASSWORD.", file=sys.stderr)
+            return 2
+        updater = tagger_update.Updater(env["TAGGER_DATA_DIR"], env.get("GITHUB_REPO") or DEFAULT_GITHUB_REPO,
+                                        token=env.get("GITHUB_TOKEN") or None, base=env.get("GITHUB_BASE", "main"),
+                                        remote_url=env.get("TAGGER_PUBLISH_REMOTE") or None, fallback=REPO)
     app = Tagger(REPO, args.season, Auth(user, password),
                  origins=env.get("TAGGER_ORIGIN", "").split(","), trust_cf=env.get("TAGGER_TRUST_CF") == "1",
-                 publisher=publisher)
+                 publisher=publisher, updater=updater)
     try:
         server = ThreadingHTTPServer((args.host, args.port), make_handler(app))
     except OSError as exc:
@@ -589,7 +623,8 @@ def main(argv=None, env=os.environ):
               f"running there: open http://{args.host}:{args.port}/ or pass --port.", file=sys.stderr)
         return 1
     print(f"HS11 tagger on http://{args.host}:{args.port}/  login {'on' if password else 'off'}"
-          f"  publishing {'on' if publisher else 'off'}  (Ctrl+C to stop)", flush=True)
+          f"  publishing {'on' if publisher else 'off'}  pull {'on' if updater else 'off'}  (Ctrl+C to stop)",
+          flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

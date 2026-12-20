@@ -4,6 +4,9 @@
 const T = {
   en: {
     tagger: "tagger", compile: "Compile & validate", pickTitle: "Pick a match to tag",
+    pull: "Pull from GitHub", pullRunning: "Pulling the latest matches from GitHub ({step})…",
+    pullDone: "Up to date with GitHub.", pullNew: "Updated from GitHub.", pullFailed: "Pull failed",
+    pullData: "Match data: {source} {sha}, committed {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "deployed copy",
     publish: "Publish to GitHub", publishConfirm: "Publish this match's tags as a pull request on GitHub?\nThe tags are compiled, validated and installed in a separate copy of the repository; nothing is merged until the pull request is reviewed.",
     publishRunning: "Publishing: {step}…", publishDone: "Published:", publishPr: "pull request", publishNoChange: "Nothing new to publish.",
     publishFailed: "Publishing failed", publishSkipped: "Tags not applied",
@@ -60,6 +63,9 @@ const T = {
   },
   ru: {
     tagger: "разметка", compile: "Собрать и проверить", pickTitle: "Выберите матч для разметки",
+    pull: "Обновить с GitHub", pullRunning: "Загружаю свежие матчи с GitHub ({step})…",
+    pullDone: "Данные совпадают с GitHub.", pullNew: "Обновлено с GitHub.", pullFailed: "Обновление не удалось",
+    pullData: "Данные матчей: {source} {sha}, коммит от {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "развёрнутая копия",
     publish: "Опубликовать на GitHub", publishConfirm: "Опубликовать разметку этого матча как pull request на GitHub?\nРазметка собирается, проверяется и устанавливается в отдельной копии репозитория; ничего не сливается, пока pull request не проверен.",
     publishRunning: "Публикация: {step}…", publishDone: "Опубликовано:", publishPr: "pull request", publishNoChange: "Нового для публикации нет.",
     publishFailed: "Публикация не удалась", publishSkipped: "Не применено",
@@ -208,6 +214,51 @@ function sendEvent(ev) {
 /* ---------------- picker ---------------- */
 async function showPicker() {
   $("#picker").hidden = false;
+  if (S.config.update) {
+    $("#pullBtn").hidden = false;
+    $("#pullBtn").onclick = pullNow;
+    pollPull(false);  // show what the data is, or follow a pull already running
+  }
+  await renderMatches();
+}
+
+async function pullNow() {
+  const btn = $("#pullBtn");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    showPull(await api("/api/update", { by: S.by }));
+  } catch (e) {
+    showPull({ state: "failed", error: e.message });
+  }
+  pollPull(true);
+}
+
+async function pollPull(reload) {
+  let st;
+  try { st = await api("/api/update"); } catch (e) { st = { state: "failed", error: e.message }; }
+  showPull(st);
+  if (st.state === "running") { $("#pullBtn").disabled = true; return setTimeout(() => pollPull(true), 1500); }
+  $("#pullBtn").disabled = false;
+  if (reload && st.state === "done") await renderMatches();
+}
+
+function showPull(st) {
+  const box = $("#pullState");
+  box.hidden = false;
+  box.className = `pull-state small${st.state === "failed" ? " err" : " muted"}`;
+  const cur = st.current?.sha ? t("pullData", {
+    source: t(st.current.source === "github" ? "pullSourceGithub" : "pullSourceDeploy"),
+    sha: st.current.sha.slice(0, 7), date: (st.current.date || "?").slice(0, 16).replace("T", " "),
+  }) : "";
+  if (st.state === "running") return box.replaceChildren(t("pullRunning", { step: st.step }));
+  if (st.state === "failed") return box.replaceChildren(`${t("pullFailed")}: ${st.error} `, cur);
+  if (st.state === "done") return box.replaceChildren(`${t(st.changed ? "pullNew" : "pullDone")} `, cur);
+  box.replaceChildren(cur);
+  box.hidden = !cur;
+}
+
+async function renderMatches() {
   const rows = await api("/api/matches");
   const tb = $("#matchRows");
   tb.replaceChildren(...rows.map((m) => el("tr", { onclick: () => { location.search = `?m=${m.match_id}`; } },
