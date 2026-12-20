@@ -253,9 +253,35 @@
           15
         ]
       ],
-      "decision_applied": null,
+      "decision_applied": {
+        "decision": "observed_chronology",
+        "overlay_sha256": "4257f58ab9bc1b270436d43c0a93732824110030ac693e29af6c44e6ecc7c618",
+        "reason_sha256": "c45e99625ef9392aa7ac2ec4d240e3ce9a25128f3c33c05ff707b20e32e0031f"
+      },
       "input_flags": [],
       "match_id": "2017464",
+      "observed_set_scores": [
+        [
+          18,
+          25
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          13,
+          25
+        ],
+        [
+          7,
+          15
+        ]
+      ],
       "official_record_sha256": "f395c8900a51e196e652a5de075470510100928df11ebf88918240846e6b1c7e",
       "overlay_game_id": 13,
       "overlay_notes": [],

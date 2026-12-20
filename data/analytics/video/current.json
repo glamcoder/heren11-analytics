@@ -1,8 +1,8 @@
 {
   "coverage": {
-    "attempts": 1500,
-    "rate": 0.8073,
-    "won": 1211
+    "attempts": 1502,
+    "rate": 0.9055,
+    "won": 1360
   },
   "matches": [
     {
@@ -117,51 +117,60 @@
     },
     {
       "analytical_eligibility": {
-        "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict",
+        "reason": "Observed chronology: rally data follows the scoreboard; official Nevobo scores remain authoritative for standings.",
         "score_flow": true,
-        "season_rate_aggregation": false,
+        "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-10T18:14:58+01:00",
-      "breakpoint": null,
+      "available_at": "2026-12-20T11:18:14.168072+00:00",
+      "breakpoint": {
+        "attempts": 83,
+        "rate": 0.4458,
+        "won": 37
+      },
       "classified_outcomes": {
-        "attempts": 41,
-        "rate": 0.2195,
-        "won": 9
+        "attempts": 190,
+        "rate": 0.2105,
+        "won": 40
       },
       "coverage": {
-        "attempts": 193,
-        "rate": 0.2124,
-        "won": 41
+        "attempts": 195,
+        "rate": 0.9744,
+        "won": 190
       },
-      "expected_rallies": 193,
-      "logged_rallies": 41,
+      "expected_rallies": 195,
+      "logged_rallies": 190,
       "match_date": "2026-10-30",
       "match_id": "2017464",
       "opponent": "vc De Where HS 3",
       "phase_classified": {
-        "attempts": 41,
-        "rate": 0.1463,
-        "won": 6
+        "attempts": 190,
+        "rate": 0.0368,
+        "won": 7
       },
-      "rate_scope": "restricted_sample",
+      "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
-        "attempts": 41,
-        "rate": 0.7073,
-        "won": 29
+        "attempts": 190,
+        "rate": 0.9316,
+        "won": 177
       },
       "season": "2026-27",
-      "sideout": null,
+      "sideout": {
+        "attempts": 101,
+        "rate": 0.4455,
+        "won": 45
+      },
       "technical_review": {
-        "classified": 9,
-        "logged": 41,
+        "classified": 40,
+        "logged": 190,
         "not_reviewed": 0,
-        "reviewed": 41,
-        "unclassified": 32,
+        "reviewed": 190,
+        "unclassified": 150,
         "unknown": 0
       },
       "warnings": [
-        "Overlay set scores disagree; official Nevobo scores retained"
+        "Overlay set scores disagree; official Nevobo scores retained",
+        "Reviewed chronological video scores differ from official Nevobo scores; official league result unchanged"
       ]
     },
     {
@@ -430,94 +439,95 @@
       ]
     }
   ],
-  "rate_eligible_matches": 5,
+  "rate_eligible_matches": 6,
   "reviewed_matches": 8,
   "schema_version": "1.2",
   "season_metrics": {
     "2026-27": {
       "breakpoint": {
-        "attempts": 433,
-        "rate": 0.4596,
-        "won": 199
+        "attempts": 516,
+        "rate": 0.4574,
+        "won": 236
       },
       "close_late": {
-        "attempts": 40,
-        "rate": 0.625,
-        "won": 25
+        "attempts": 50,
+        "rate": 0.64,
+        "won": 32
       },
       "contributing_coverage": {
-        "attempts": 913,
-        "rate": 0.9595,
-        "won": 876
+        "attempts": 1108,
+        "rate": 0.9621,
+        "won": 1066
       },
       "contributing_match_ids": [
         "2017424",
         "2017455",
+        "2017464",
         "2017651",
         "2017479",
         "2017474"
       ],
       "excluded_match_ids": [
-        "2017464",
         "2017335",
         "2017564"
       ],
       "late": {
-        "attempts": 189,
-        "rate": 0.5079,
-        "won": 96
+        "attempts": 230,
+        "rate": 0.5,
+        "won": 115
       },
       "next_sideout_after_lost_serve": {
-        "attempts": 226,
-        "rate": 0.5398,
-        "won": 122
+        "attempts": 269,
+        "rate": 0.5167,
+        "won": 139
       },
       "outcome_confidence": {
-        "low": 33,
-        "medium": 39,
-        "unknown": 804
+        "low": 53,
+        "medium": 59,
+        "unknown": 954
       },
       "outcomes": {
-        "them:ace": 4,
+        "them:ace": 5,
         "them:attack_error": 1,
-        "them:block": 9,
-        "them:kill": 10,
+        "them:block": 11,
+        "them:kill": 31,
+        "them:other_error": 1,
         "them:reception_error": 1,
-        "them:serve_error": 12,
-        "them:unknown": 398,
+        "them:serve_error": 13,
+        "them:unknown": 477,
         "us:ace": 2,
         "us:attack_error": 1,
         "us:block": 4,
-        "us:kill": 27,
+        "us:kill": 41,
         "us:serve_error": 1,
-        "us:unknown": 406
+        "us:unknown": 477
       },
       "phase_confidence": {
-        "low": 20,
-        "medium": 33,
-        "unknown": 823
+        "low": 23,
+        "medium": 37,
+        "unknown": 1006
       },
       "rally_phases": {
         "them:first_attack": 6,
-        "them:reception": 6,
-        "them:serve": 12,
+        "them:reception": 7,
+        "them:serve": 13,
         "them:transition": 10,
-        "them:unknown": 401,
-        "us:first_attack": 10,
+        "them:unknown": 504,
+        "us:first_attack": 14,
         "us:reception": 2,
         "us:serve": 1,
-        "us:transition": 6,
-        "us:unknown": 422
+        "us:transition": 7,
+        "us:unknown": 502
       },
       "review_scope": {
         "not_reviewed": 508,
-        "reviewed": 368
+        "reviewed": 558
       },
-      "score_update_timestamps": 874,
+      "score_update_timestamps": 1051,
       "sideout": {
-        "attempts": 432,
-        "rate": 0.5463,
-        "won": 236
+        "attempts": 533,
+        "rate": 0.5272,
+        "won": 281
       }
     }
   }

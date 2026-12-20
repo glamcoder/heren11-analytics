@@ -566,16 +566,16 @@
     "vc De Where HS 3": [
       {
         "analytical_eligibility": {
-          "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict",
+          "reason": "Observed chronology: rally data follows the scoreboard; official Nevobo scores remain authoritative for standings.",
           "score_flow": true,
-          "season_rate_aggregation": false,
+          "season_rate_aggregation": true,
           "technical_observations": true
         },
-        "available_at": "2026-12-10T18:14:58+01:00",
+        "available_at": "2026-12-20T11:18:14.168072+00:00",
         "coverage": {
-          "attempts": 193,
-          "rate": 0.2124,
-          "won": 41
+          "attempts": 195,
+          "rate": 0.9744,
+          "won": 190
         },
         "match_date": "2026-10-30",
         "match_id": "2017464",
@@ -589,13 +589,13 @@
                 "set": 1
               },
               {
-                "rally": 43,
-                "set": 1
+                "rally": 22,
+                "set": 5
               }
             ],
-            "finding": "The recording's scoreboard, set cards and final card show set scores 18-25, 25-21, 25-21, 13-25, 7-15, while the official Nevobo result is 18-25, 25-15, 23-25, 25-14, 8-15. Both give a 2-3 defeat, but the sets HS11 won differ. Only set 1, where all sources agree, is included: 41 of its 43 rallies (2 are kept out because the point order is not confirmed).",
+            "finding": "The recording's scoreboard, set cards and final card show set scores 18-25, 25-21, 25-21, 13-25, 7-15, while the official Nevobo result is 18-25, 25-15, 23-25, 25-14, 8-15. Both give a 2-3 defeat, but the sets HS11 won differ. The club attributes this to errors in the referees' protocol. The rally log follows the scoreboard (190 of 195 rallies); the official result stays as Nevobo records it.",
             "id": "2017464-official-conflict",
-            "recommendation": "Ask the club or Nevobo to check the official set scores. Do not combine this match's set 2-5 recording data with official results until the conflict is resolved."
+            "recommendation": "Use this match's rally data for game analysis only; standings, results and points per match use the official Nevobo scores. Check the referees' protocol against the scoreboard before signing it."
           },
           {
             "category": "score-flow",
@@ -627,7 +627,7 @@
             "recommendation": "Practise stopping runs: the first rally after losing a point is a scored side-out scenario."
           }
         ],
-        "rate_scope": "restricted_sample",
+        "rate_scope": "observed_sample",
         "season": "2026-27"
       }
     ],
