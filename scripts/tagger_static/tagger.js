@@ -487,12 +487,15 @@ async function saveRally(advance = true) {
   // Optimistic: move on now. A failed save rolls back only if it is still the
   // newest edit of this rally, and then to the last tag the server confirmed.
   const k = key(r), id = saves.begin(k, S.state.rallies[k]);
+  // A clear the server has recorded (rejecting the AI tag) only lifts once this save lands.
+  const tomb = S.state.cleared?.[k];
   S.state.rallies[k] = ev;
-  if (S.state.cleared) delete S.state.cleared[k];
+  if (tomb) delete S.state.cleared[k];
   if (advance) go(S.idx + 1); else renderAll();
   const undo = saves.done(k, id, ev, await sendEvent(ev));
   if (undo) {
-    if (undo.restore) S.state.rallies[k] = undo.restore; else delete S.state.rallies[k];
+    if (undo.restore) S.state.rallies[k] = undo.restore;
+    else { delete S.state.rallies[k]; if (tomb) S.state.cleared[k] = tomb; }
     renderList();
   }
 }
