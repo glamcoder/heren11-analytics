@@ -268,7 +268,7 @@ class Tagger:
                         "has_ai": paths["ai"].is_file(),
                         "videos_found": len(find_videos(m, d.name, config, self.repo)),
                         "youtube": len(find_youtube(m, config)), "videos": len(m["videos"])})
-        return sorted(out, key=lambda m: m["date"])
+        return sorted(out, key=lambda m: m["date"], reverse=True)
 
     @staticmethod
     def _rows(published):
