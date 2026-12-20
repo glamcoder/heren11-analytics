@@ -3,19 +3,14 @@
   "contributing": [
    "2017424",
    "2017455",
+   "2017464",
    "2017479",
    "2017651"
   ],
-  "cutoff": "2026-12-20T06:56:48.726487+00:00",
+  "cutoff": "2026-12-20T11:31:34.309598+00:00",
   "excluded": [
    {
     "match_id": "2017335",
-    "reasons": [
-     "not_eligible_for_season_rate_aggregation"
-    ]
-   },
-   {
-    "match_id": "2017464",
     "reasons": [
      "not_eligible_for_season_rate_aggregation"
     ]
@@ -36,7 +31,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "e95ed72151d22003ed787ed47b9a2747f35379698dedd95d09df8c6ddf16e73d"
+    "sha256": "a0ac59396f43483499a0eea7b2fd6a96708851a141d832efa91ef343a13915ba"
    },
    {
     "path": "data/analytics/video/matches/2017335.json",
@@ -52,7 +47,7 @@
    },
    {
     "path": "data/analytics/video/matches/2017464.json",
-    "sha256": "0b87455ce007b56106f503a018950972a110d5dae1a978efd2519599ef5d79fa"
+    "sha256": "cfdb980e2351fe25066ada1e1588ab20e83f88b971d70f684ddf344198d2c223"
    },
    {
     "path": "data/analytics/video/matches/2017474.json",
@@ -72,7 +67,7 @@
    },
    {
     "path": "data/analytics/video/reconciliation.json",
-    "sha256": "95132a06337f2800db4cd1d9ff024036394d227ea08d5648541f06cc350c2fcb"
+    "sha256": "ecc399878818d31b2e0f56b75e27127b4ab36c29f1a55f5f13e87d22c5ac4dd5"
    }
   ],
   "match_date_before": "2026-12-14",
@@ -82,125 +77,126 @@
   "seasons": {
    "2026-27": {
     "breakpoint": {
-     "attempts": 347,
-     "rate": 0.4755,
-     "won": 165
+     "attempts": 430,
+     "rate": 0.4698,
+     "won": 202
     },
     "by_score_phase": {
      "closing": {
       "breakpoint": {
-       "attempts": 122,
-       "rate": 0.4262,
-       "won": 52
+       "attempts": 156,
+       "rate": 0.4487,
+       "won": 70
       },
       "sideout": {
-       "attempts": 123,
-       "rate": 0.5691,
-       "won": 70
+       "attempts": 154,
+       "rate": 0.5584,
+       "won": 86
       }
      },
      "middle": {
       "breakpoint": {
-       "attempts": 128,
-       "rate": 0.5078,
-       "won": 65
+       "attempts": 149,
+       "rate": 0.5101,
+       "won": 76
       },
       "sideout": {
-       "attempts": 117,
-       "rate": 0.5556,
-       "won": 65
+       "attempts": 151,
+       "rate": 0.5033,
+       "won": 76
       }
      },
      "opening": {
       "breakpoint": {
-       "attempts": 97,
-       "rate": 0.4948,
-       "won": 48
+       "attempts": 125,
+       "rate": 0.448,
+       "won": 56
       },
       "sideout": {
-       "attempts": 89,
-       "rate": 0.5618,
-       "won": 50
+       "attempts": 125,
+       "rate": 0.544,
+       "won": 68
       }
      }
     },
     "close_late": {
-     "attempts": 33,
-     "rate": 0.6061,
-     "won": 20
+     "attempts": 43,
+     "rate": 0.6279,
+     "won": 27
     },
     "contributing_coverage": {
-     "attempts": 720,
-     "rate": 0.9542,
-     "won": 687
+     "attempts": 915,
+     "rate": 0.9585,
+     "won": 877
     },
     "contributing_match_ids": [
      "2017424",
      "2017455",
+     "2017464",
      "2017479",
      "2017651"
     ],
     "excluded_match_ids": [
      "2017335",
-     "2017464",
      "2017564"
     ],
     "late": {
-     "attempts": 147,
-     "rate": 0.5238,
-     "won": 77
+     "attempts": 188,
+     "rate": 0.5106,
+     "won": 96
     },
     "next_sideout_after_lost_serve": {
-     "attempts": 176,
-     "rate": 0.5398,
-     "won": 95
+     "attempts": 219,
+     "rate": 0.5114,
+     "won": 112
     },
     "outcome_confidence": {
-     "low": 33,
-     "medium": 31,
-     "unknown": 623
+     "low": 53,
+     "medium": 51,
+     "unknown": 773
     },
     "outcomes": {
-     "them:ace": 4,
+     "them:ace": 5,
      "them:attack_error": 1,
-     "them:block": 9,
-     "them:kill": 10,
+     "them:block": 11,
+     "them:kill": 31,
+     "them:other_error": 1,
      "them:reception_error": 1,
-     "them:serve_error": 9,
-     "them:unknown": 297,
+     "them:serve_error": 10,
+     "them:unknown": 376,
      "us:ace": 2,
      "us:attack_error": 1,
      "us:block": 4,
-     "us:kill": 22,
+     "us:kill": 36,
      "us:serve_error": 1,
-     "us:unknown": 326
+     "us:unknown": 397
     },
     "phase_confidence": {
-     "low": 20,
-     "medium": 26,
-     "unknown": 641
+     "low": 23,
+     "medium": 30,
+     "unknown": 824
     },
     "rally_phases": {
      "them:first_attack": 6,
-     "them:reception": 6,
-     "them:serve": 9,
+     "them:reception": 7,
+     "them:serve": 10,
      "them:transition": 10,
-     "them:unknown": 300,
-     "us:first_attack": 6,
+     "them:unknown": 403,
+     "us:first_attack": 10,
      "us:reception": 2,
      "us:serve": 1,
-     "us:transition": 6,
-     "us:unknown": 341
+     "us:transition": 7,
+     "us:unknown": 421
     },
     "review_scope": {
      "not_reviewed": 508,
-     "reviewed": 179
+     "reviewed": 369
     },
-    "score_update_timestamps": 685,
+    "score_update_timestamps": 862,
     "sideout": {
-     "attempts": 329,
-     "rate": 0.5623,
-     "won": 185
+     "attempts": 430,
+     "rate": 0.5349,
+     "won": 230
     }
    }
   }
@@ -230,7 +226,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "e95ed72151d22003ed787ed47b9a2747f35379698dedd95d09df8c6ddf16e73d"
+   "sha256": "a0ac59396f43483499a0eea7b2fd6a96708851a141d832efa91ef343a13915ba"
   },
   {
    "path": "data/analytics/video/matches/2017335.json",
@@ -246,7 +242,7 @@
   },
   {
    "path": "data/analytics/video/matches/2017464.json",
-   "sha256": "0b87455ce007b56106f503a018950972a110d5dae1a978efd2519599ef5d79fa"
+   "sha256": "cfdb980e2351fe25066ada1e1588ab20e83f88b971d70f684ddf344198d2c223"
   },
   {
    "path": "data/analytics/video/matches/2017474.json",
@@ -266,7 +262,7 @@
   },
   {
    "path": "data/analytics/video/reconciliation.json",
-   "sha256": "95132a06337f2800db4cd1d9ff024036394d227ea08d5648541f06cc350c2fcb"
+   "sha256": "ecc399878818d31b2e0f56b75e27127b4ab36c29f1a55f5f13e87d22c5ac4dd5"
   },
   {
    "path": "data/overlay/game-11.json",
@@ -298,12 +294,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "fa9e0d7c62894856ee1df87605ed377ec2ff890de216aea1a941adf01bdc6ae6"
+   "sha256": "0f6ddace0d4cca05614fd0b28c1d8f7f945bfe16f90bcc82983564b2453a75ef"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-20T06:56:48.726487+00:00",
- "latest_published_available_at": "2026-12-20T00:09:15.524583+00:00",
+ "knowledge_cutoff": "2026-12-20T11:31:34.309598+00:00",
+ "latest_published_available_at": "2026-12-20T11:18:14.168072+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -2293,19 +2289,105 @@
   },
   "2017464": {
    "analytical_eligibility": {
-    "reason": "Unresolved conflict between official and video scoreboard set scores; only set 1 is reconciled.; unresolved overlay/official set-score conflict",
+    "reason": "Observed chronology: rally data follows the scoreboard; official Nevobo scores remain authoritative for standings.",
     "score_flow": true,
-    "season_rate_aggregation": false,
+    "season_rate_aggregation": true,
     "technical_observations": true
    },
-   "available_at": "2026-12-10T18:14:58+01:00",
+   "available_at": "2026-12-20T11:18:14.168072+00:00",
    "insights": {
+    "by_score_phase": {
+     "closing": {
+      "breakpoint": {
+       "attempts": 34,
+       "rate": 0.5294,
+       "won": 18
+      },
+      "sideout": {
+       "attempts": 31,
+       "rate": 0.5161,
+       "won": 16
+      }
+     },
+     "middle": {
+      "breakpoint": {
+       "attempts": 21,
+       "rate": 0.5238,
+       "won": 11
+      },
+      "sideout": {
+       "attempts": 34,
+       "rate": 0.3235,
+       "won": 11
+      }
+     },
+     "opening": {
+      "breakpoint": {
+       "attempts": 28,
+       "rate": 0.2857,
+       "won": 8
+      },
+      "sideout": {
+       "attempts": 36,
+       "rate": 0.5,
+       "won": 18
+      }
+     }
+    },
     "match_date": "2026-10-30",
     "match_id": "2017464",
     "opponent": "vc De Where HS 3",
-    "rate_eligible": false,
+    "opponent_breakpoint_implied": {
+     "attempts": 101,
+     "rate": 0.5545,
+     "won": 56
+    },
+    "opponent_sideout_implied": {
+     "attempts": 83,
+     "rate": 0.5542,
+     "won": 46
+    },
+    "rate_eligible": true,
     "sets": [
      {
+      "by_score_phase": {
+       "closing": {
+        "breakpoint": {
+         "attempts": 9,
+         "rate": 0.4444,
+         "won": 4
+        },
+        "sideout": {
+         "attempts": 7,
+         "rate": 0.5714,
+         "won": 4
+        }
+       },
+       "middle": {
+        "breakpoint": {
+         "attempts": 3,
+         "rate": 0.3333,
+         "won": 1
+        },
+        "sideout": {
+         "attempts": 8,
+         "rate": 0.25,
+         "won": 2
+        }
+       },
+       "opening": {
+        "breakpoint": {
+         "attempts": 6,
+         "rate": 0.1667,
+         "won": 1
+        },
+        "sideout": {
+         "attempts": 8,
+         "rate": 0.625,
+         "won": 5
+        }
+       }
+      },
       "expected": 43,
       "first_10": {
        "score_after": [
@@ -2322,10 +2404,21 @@
        ]
       ],
       "logged": 41,
+      "observed_score": [
+       18,
+       25
+      ],
       "official_score": [
        18,
        25
       ],
+      "opponent_serve_turns": {
+       "count": 11,
+       "max": 4,
+       "scored_0": 4,
+       "scored_1": 4,
+       "scored_2plus": 3
+      },
       "reviewed_phase_counts": {
        "them:serve": 1,
        "them:unknown": 23,
@@ -2399,82 +2492,668 @@
       "set": 1
      },
      {
-      "expected": 40,
-      "gaps": [
-       [
-        1,
-        40
-       ]
+      "by_score_phase": {
+       "closing": {
+        "breakpoint": {
+         "attempts": 9,
+         "rate": 0.5556,
+         "won": 5
+        },
+        "sideout": {
+         "attempts": 10,
+         "rate": 0.4,
+         "won": 4
+        }
+       },
+       "middle": {
+        "breakpoint": {
+         "attempts": 10,
+         "rate": 0.8,
+         "won": 8
+        },
+        "sideout": {
+         "attempts": 4,
+         "rate": 0.75,
+         "won": 3
+        }
+       },
+       "opening": {
+        "breakpoint": {
+         "attempts": 5,
+         "rate": 0.2,
+         "won": 1
+        },
+        "sideout": {
+         "attempts": 7,
+         "rate": 0.5714,
+         "won": 4
+        }
+       }
+      },
+      "expected": 46,
+      "first_10": {
+       "score_after": [
+        4,
+        6
+       ],
+       "them": 6,
+       "us": 4
+      },
+      "gaps": [],
+      "logged": 46,
+      "observed_score": [
+       25,
+       21
       ],
-      "logged": 0,
       "official_score": [
        25,
        15
       ],
-      "reviewed_phase_counts": {},
-      "runs": [],
-      "segments": [],
+      "opponent_serve_turns": {
+       "count": 11,
+       "max": 3,
+       "scored_0": 5,
+       "scored_1": 3,
+       "scored_2plus": 3
+      },
+      "reviewed_phase_counts": {
+       "them:unknown": 21,
+       "us:unknown": 25
+      },
+      "runs": [
+       {
+        "after": [
+         16,
+         11
+        ],
+        "before": [
+         11,
+         11
+        ],
+        "from_rally": 23,
+        "length": 5,
+        "lower_bound": false,
+        "on_own_serve": 4,
+        "serving_known": 5,
+        "side": "us",
+        "to_rally": 27
+       },
+       {
+        "after": [
+         11,
+         10
+        ],
+        "before": [
+         7,
+         10
+        ],
+        "from_rally": 18,
+        "length": 4,
+        "lower_bound": false,
+        "on_own_serve": 3,
+        "serving_known": 4,
+        "side": "us",
+        "to_rally": 21
+       },
+       {
+        "after": [
+         21,
+         21
+        ],
+        "before": [
+         21,
+         17
+        ],
+        "from_rally": 39,
+        "length": 4,
+        "lower_bound": false,
+        "on_own_serve": 3,
+        "serving_known": 4,
+        "side": "them",
+        "to_rally": 42
+       },
+       {
+        "after": [
+         25,
+         21
+        ],
+        "before": [
+         21,
+         21
+        ],
+        "from_rally": 43,
+        "length": 4,
+        "lower_bound": false,
+        "on_own_serve": 3,
+        "serving_known": 4,
+        "side": "us",
+        "to_rally": 46
+       },
+       {
+        "after": [
+         3,
+         6
+        ],
+        "before": [
+         3,
+         3
+        ],
+        "from_rally": 7,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "them",
+        "to_rally": 9
+       },
+       {
+        "after": [
+         17,
+         15
+        ],
+        "before": [
+         17,
+         12
+        ],
+        "from_rally": 30,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "them",
+        "to_rally": 32
+       },
+       {
+        "after": [
+         20,
+         15
+        ],
+        "before": [
+         17,
+         15
+        ],
+        "from_rally": 33,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "us",
+        "to_rally": 35
+       }
+      ],
+      "segments": [
+       [
+        1,
+        46
+       ]
+      ],
       "set": 2
      },
      {
-      "expected": 48,
+      "by_score_phase": {
+       "closing": {
+        "breakpoint": {
+         "attempts": 10,
+         "rate": 0.6,
+         "won": 6
+        },
+        "sideout": {
+         "attempts": 5,
+         "rate": 1.0,
+         "won": 5
+        }
+       },
+       "middle": {
+        "breakpoint": {
+         "attempts": 5,
+         "rate": 0.4,
+         "won": 2
+        },
+        "sideout": {
+         "attempts": 8,
+         "rate": 0.375,
+         "won": 3
+        }
+       },
+       "opening": {
+        "breakpoint": {
+         "attempts": 7,
+         "rate": 0.4286,
+         "won": 3
+        },
+        "sideout": {
+         "attempts": 7,
+         "rate": 0.4286,
+         "won": 3
+        }
+       }
+      },
+      "expected": 46,
+      "first_10": {
+       "score_after": [
+        6,
+        4
+       ],
+       "them": 4,
+       "us": 6
+      },
       "gaps": [
        [
-        1,
-        48
+        36,
+        37
        ]
       ],
-      "logged": 0,
+      "logged": 44,
+      "observed_score": [
+       25,
+       21
+      ],
       "official_score": [
        23,
        25
       ],
-      "reviewed_phase_counts": {},
-      "runs": [],
-      "segments": [],
+      "opponent_serve_turns": {
+       "count": 11,
+       "max": 4,
+       "scored_0": 6,
+       "scored_1": 3,
+       "scored_2plus": 2
+      },
+      "reviewed_phase_counts": {
+       "them:unknown": 20,
+       "us:unknown": 24
+      },
+      "runs": [
+       {
+        "after": [
+         8,
+         13
+        ],
+        "before": [
+         8,
+         8
+        ],
+        "from_rally": 17,
+        "length": 5,
+        "lower_bound": false,
+        "on_own_serve": 4,
+        "serving_known": 5,
+        "side": "them",
+        "to_rally": 21
+       },
+       {
+        "after": [
+         6,
+         7
+        ],
+        "before": [
+         6,
+         4
+        ],
+        "from_rally": 11,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "them",
+        "to_rally": 13
+       },
+       {
+        "after": [
+         11,
+         13
+        ],
+        "before": [
+         8,
+         13
+        ],
+        "from_rally": 22,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "us",
+        "to_rally": 24
+       },
+       {
+        "after": [
+         23,
+         20
+        ],
+        "before": [
+         20,
+         20
+        ],
+        "from_rally": 41,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "us",
+        "to_rally": 43
+       }
+      ],
+      "segments": [
+       [
+        1,
+        35
+       ],
+       [
+        38,
+        46
+       ]
+      ],
       "set": 3
      },
      {
-      "expected": 39,
-      "gaps": [
-       [
-        1,
-        39
-       ]
+      "by_score_phase": {
+       "closing": {
+        "breakpoint": {
+         "attempts": 6,
+         "rate": 0.5,
+         "won": 3
+        },
+        "sideout": {
+         "attempts": 9,
+         "rate": 0.3333,
+         "won": 3
+        }
+       },
+       "middle": {
+        "breakpoint": {
+         "attempts": 2,
+         "rate": 0.0,
+         "won": 0
+        },
+        "sideout": {
+         "attempts": 8,
+         "rate": 0.25,
+         "won": 2
+        }
+       },
+       "opening": {
+        "breakpoint": {
+         "attempts": 5,
+         "rate": 0.2,
+         "won": 1
+        },
+        "sideout": {
+         "attempts": 7,
+         "rate": 0.4286,
+         "won": 3
+        }
+       }
+      },
+      "expected": 38,
+      "first_10": {
+       "score_after": [
+        4,
+        6
+       ],
+       "them": 6,
+       "us": 4
+      },
+      "gaps": [],
+      "logged": 38,
+      "observed_score": [
+       13,
+       25
       ],
-      "logged": 0,
       "official_score": [
        25,
        14
       ],
-      "reviewed_phase_counts": {},
-      "runs": [],
-      "segments": [],
+      "opponent_serve_turns": {
+       "count": 9,
+       "max": 4,
+       "scored_0": 2,
+       "scored_1": 3,
+       "scored_2plus": 4
+      },
+      "reviewed_phase_counts": {
+       "them:unknown": 25,
+       "us:unknown": 13
+      },
+      "runs": [
+       {
+        "after": [
+         6,
+         15
+        ],
+        "before": [
+         6,
+         10
+        ],
+        "from_rally": 17,
+        "length": 5,
+        "lower_bound": false,
+        "on_own_serve": 4,
+        "serving_known": 5,
+        "side": "them",
+        "to_rally": 21
+       },
+       {
+        "after": [
+         11,
+         23
+        ],
+        "before": [
+         11,
+         18
+        ],
+        "from_rally": 30,
+        "length": 5,
+        "lower_bound": false,
+        "on_own_serve": 4,
+        "serving_known": 5,
+        "side": "them",
+        "to_rally": 34
+       },
+       {
+        "after": [
+         5,
+         10
+        ],
+        "before": [
+         5,
+         6
+        ],
+        "from_rally": 12,
+        "length": 4,
+        "lower_bound": false,
+        "on_own_serve": 3,
+        "serving_known": 4,
+        "side": "them",
+        "to_rally": 15
+       },
+       {
+        "after": [
+         2,
+         3
+        ],
+        "before": [
+         2,
+         0
+        ],
+        "from_rally": 3,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "them",
+        "to_rally": 5
+       },
+       {
+        "after": [
+         11,
+         18
+        ],
+        "before": [
+         8,
+         18
+        ],
+        "from_rally": 27,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "us",
+        "to_rally": 29
+       }
+      ],
+      "segments": [
+       [
+        1,
+        38
+       ]
+      ],
       "set": 4
      },
      {
-      "expected": 23,
+      "by_score_phase": {
+       "closing": {
+        "breakpoint": {
+         "attempts": 0,
+         "rate": null,
+         "won": 0
+        },
+        "sideout": {
+         "attempts": 0,
+         "rate": null,
+         "won": 0
+        }
+       },
+       "middle": {
+        "breakpoint": {
+         "attempts": 1,
+         "rate": 0.0,
+         "won": 0
+        },
+        "sideout": {
+         "attempts": 6,
+         "rate": 0.1667,
+         "won": 1
+        }
+       },
+       "opening": {
+        "breakpoint": {
+         "attempts": 5,
+         "rate": 0.4,
+         "won": 2
+        },
+        "sideout": {
+         "attempts": 7,
+         "rate": 0.4286,
+         "won": 3
+        }
+       }
+      },
+      "expected": 22,
+      "first_10": {
+       "score_after": [
+        5,
+        5
+       ],
+       "them": 5,
+       "us": 5
+      },
       "gaps": [
        [
-        1,
-        23
+        14,
+        14
        ]
       ],
-      "logged": 0,
+      "logged": 21,
+      "observed_score": [
+       7,
+       15
+      ],
       "official_score": [
        8,
        15
       ],
-      "reviewed_phase_counts": {},
-      "runs": [],
-      "segments": [],
+      "opponent_serve_turns": {
+       "count": 5,
+       "max": 5,
+       "scored_0": 2,
+       "scored_1": 0,
+       "scored_2plus": 3
+      },
+      "reviewed_phase_counts": {
+       "them:reception": 1,
+       "them:unknown": 14,
+       "us:unknown": 6
+      },
+      "runs": [
+       {
+        "after": [
+         6,
+         14
+        ],
+        "before": [
+         6,
+         8
+        ],
+        "from_rally": 15,
+        "length": 6,
+        "lower_bound": true,
+        "on_own_serve": 5,
+        "serving_known": 5,
+        "side": "them",
+        "to_rally": 20
+       },
+       {
+        "after": [
+         2,
+         4
+        ],
+        "before": [
+         2,
+         1
+        ],
+        "from_rally": 4,
+        "length": 3,
+        "lower_bound": false,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "them",
+        "to_rally": 6
+       },
+       {
+        "after": [
+         5,
+         8
+        ],
+        "before": [
+         5,
+         5
+        ],
+        "from_rally": 11,
+        "length": 3,
+        "lower_bound": true,
+        "on_own_serve": 2,
+        "serving_known": 3,
+        "side": "them",
+        "to_rally": 13
+       }
+      ],
+      "segments": [
+       [
+        1,
+        13
+       ],
+       [
+        15,
+        22
+       ]
+      ],
       "set": 5
      }
     ],
     "technical_observations": true
    },
    "match_date": "2026-10-30",
-   "rate_eligible": false
+   "rate_eligible": true
   },
   "2017479": {
    "analytical_eligibility": {
@@ -5734,17 +6413,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-20T06:56:48.726487+00:00",
+  "checked_at": "2026-12-20T11:31:34.309598+00:00",
   "fresh_until": "2026-12-21T10:53:17+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W51",
-  "sha256": "fa9e0d7c62894856ee1df87605ed377ec2ff890de216aea1a941adf01bdc6ae6",
+  "sha256": "0f6ddace0d4cca05614fd0b28c1d8f7f945bfe16f90bcc82983564b2453a75ef",
   "snapshot": {
    "cutoff_exclusive": "2026-12-14",
    "path": "data/analytics/history/2026-27/2026-W51.json"
   },
-  "source_revision": "51291cd36856d703d7421c656e18f2cbb26e0532",
+  "source_revision": "b544d179ebf53605742ba6a9ca05b06f0b21c535",
   "warnings": []
  },
  "recording": {
