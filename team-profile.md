@@ -25,7 +25,7 @@ number-to-name mappings and health or availability notes are not. See docs/publi
 | # | Position / role |
 |---|---|
 | 36 | mid blocker |
-| 54 | diagonal |
+| 45, 54 | diagonal (same person wearing different jerseys, but never at the same game) |
 | 63 | mid blocker; may also wear the libero shirt |
 | 112 | outside hitter |
 | 117 | outside hitter |
@@ -37,6 +37,8 @@ number-to-name mappings and health or availability notes are not. See docs/publi
 | 262 | diagonal; team captain |
 | 273 | outside hitter |
 | 277 | mid blocker |
+
+Any other number observed but not listed here is considered a substitution player and shouldn't be tracked for statistics.
 
 ## Private profile
 A richer private profile may exist at `team-profile.local.md` (gitignored, never committed). This
