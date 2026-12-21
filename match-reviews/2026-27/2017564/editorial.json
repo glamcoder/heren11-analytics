@@ -415,8 +415,8 @@
       "ru": "80 частично разобранных эпизодов — наблюдения с ролями из team-profile.md, без рейтинга эффективности."
     },
     "caveat": {
-      "en": "Only 149/217 rallies are retained (80 partially reviewed for players). All 13 eligible serves stayed in play, only 2 receptions are eligible; attack/set/block/dig/on-court rates remain unranked.",
-      "ru": "Сохранено 149/217 розыгрышей (80 частично просмотрены для игроков). Все 13 пригодных подач вошли в игру, пригодны только 2 приёма; атака, передача, блок и защита не ранжируются."
+      "en": "Only 149/217 rallies are retained (80 partially reviewed for players). All 13 eligible serves stayed in play, only 2 receptions are eligible; attack/set/block/dig/on-court rates remain unranked. Official DWF roster now included; listed players without observed contacts are not rated.",
+      "ru": "Сохранено 149/217 розыгрышей (80 частично просмотрены для игроков). Все 13 пригодных подач вошли в игру, пригодны только 2 приёма; атака, передача, блок и защита не ранжируются. Добавлен официальный состав DWF; игроки без наблюдаемых контактов не оцениваются."
     },
     "notes": {
       "36": {
@@ -515,6 +515,20 @@
         "detail": {
           "en": "4/4 eligible serves in play + playable sets at S2 r2 and S5 r20 (`10–9`). Coordinate shared second-ball call.",
           "ru": "4/4 пригодных подач в игру + пригодные передачи С2 р2 и С5 р20 (`10–9`)."
+        }
+      },
+      "262": {
+        "focus": {
+          "en": "Evidence limit",
+          "ru": "Ограничение данных"
+        },
+        "takeaway": {
+          "en": "Official roster participant; no observed technical contact.",
+          "ru": "Участник по официальному протоколу; технические контакты не наблюдались."
+        },
+        "detail": {
+          "en": "No player performance rate inferred.",
+          "ru": "Процент эффективности не выводится."
         }
       },
       "273": {
@@ -682,5 +696,11 @@
         ]
       }
     ]
-  }
+  },
+  "edition_notes": [
+    {
+      "en": "Recording manifest and source hashes refreshed; existing team score-flow evidence unchanged; official match roster and player provenance updated.",
+      "ru": "Обновлены манифест записи и контрольные суммы; командный ход счёта не изменён. Обновлены официальный состав и происхождение индивидуальных данных."
+    }
+  ]
 }

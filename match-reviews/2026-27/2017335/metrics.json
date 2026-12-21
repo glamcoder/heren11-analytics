@@ -21,6 +21,29 @@
   "eligibility_source": "manifest",
   "expected_rallies": 177,
   "home": false,
+  "inputs": {
+    "official_record_sha256": "1d135b680030bcb62bc39fcb7d31686c972dc8c34485c42e51d2c43668be960f",
+    "official_set_scores": [
+      [
+        18,
+        25
+      ],
+      [
+        21,
+        25
+      ],
+      [
+        20,
+        25
+      ],
+      [
+        18,
+        25
+      ]
+    ],
+    "overlay_notes": [],
+    "overlay_sha256": "622c2e6061686ffd669da34924a73bf4b1ccaae890e197a7a3007f36f8a3a6ab"
+  },
   "late": null,
   "logged_rallies": 145,
   "match_date": "2026-11-06",
@@ -211,11 +234,6 @@
     "us:unknown": 66
   },
   "rate_scope": "restricted_sample",
-  "recording_sha256": {
-    "manifest.json": "da28a48e856c1deed25803004f2290d05d2b7a710640a512e07e50d31b459a04",
-    "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb",
-    "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
-  },
   "review_scope": {
     "not_reviewed": 145
   },
@@ -4467,10 +4485,9 @@
     }
   ],
   "sideout": null,
-  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "source_schema_version": "1.2",
   "source_sha256": {
-    "manifest.json": "da28a48e856c1deed25803004f2290d05d2b7a710640a512e07e50d31b459a04",
+    "manifest.json": "68e166499fa4f0167f51e8684d16392205009bb59eadbec17b347ff1a3d45dea",
     "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb",
     "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
   },
@@ -4485,5 +4502,7 @@
   "visibility_counts": {
     "partial": 145
   },
-  "warnings": []
+  "warnings": [],
+"source_revision":"9757e631151e406b8b47ed0ec04a2afad16d5839",
+"recording_sha256":{"manifest.json":"68e166499fa4f0167f51e8684d16392205009bb59eadbec17b347ff1a3d45dea","observations.json":"13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb","rallies.csv":"509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"}
 }
