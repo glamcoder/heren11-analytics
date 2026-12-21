@@ -197,6 +197,36 @@ def _check_match_metrics_revision(top, rel, prev_rev, prev_meta, prior_metrics_b
         raise FinalizeError("A revised edition must keep metrics.json byte-identical to the previous edition (a weekly one may only add new top-level keys)")
 
 
+def player_available_at(root, rev, season, mid, player, cutoff):
+    """Trace the uninterrupted published value back to the cutoff, across layouts."""
+    folder = f"data/{season}/matches/{mid}"
+    modern = f"{folder}/statistics.json"
+    legacy = f"data/analytics/video/player-analysis/{mid}.json"
+
+    def comparable(value):
+        if isinstance(value, dict) and value.get("evidence_directory") == f"recordings/player-evidence/{season}/{mid}":
+            return {**value, "evidence_directory": folder}
+        return value
+
+    expected = comparable(player)
+    history = git(["log", "--first-parent", "--format=%H %cI", rev, "--", modern, legacy], root)
+    for entry in (history or "").splitlines():
+        commit, timestamp = entry.split()
+        raw = subprocess.run(["git", "show", f"{commit}:{modern}"], cwd=root, capture_output=True)
+        if raw.returncode == 0:
+            previous = _exact_json(raw.stdout).get("player_analysis")
+        else:
+            raw = subprocess.run(["git", "show", f"{commit}:{legacy}"], cwd=root, capture_output=True)
+            if raw.returncode:
+                return False
+            previous = _exact_json(raw.stdout)
+        if not _same(comparable(previous), expected):
+            return False
+        if dt.datetime.fromisoformat(timestamp) <= cutoff:
+            return True
+    return False
+
+
 def validate_report_source(root, folder, fields, *, base="HEAD"):
     """Verify pinned metrics.json matches the repository source snapshot at source_revision."""
     kind = kind_of(folder)
@@ -259,8 +289,7 @@ def validate_report_source(root, folder, fields, *, base="HEAD"):
                     raise FinalizeError("Stale player inputs at pinned revision")
             if not _same(extension, player):
                 raise FinalizeError("Player analysis differs from pinned independent data product")
-            changed = git(["log", "-1", "--format=%cI", rev, "--", path], root)
-            if not changed or dt.datetime.fromisoformat(changed) > cutoff:
+            if not player_available_at(root, rev, folder.parent.name, mid, player, cutoff):
                 raise FinalizeError("Player data product was unavailable at report cutoff")
 
 

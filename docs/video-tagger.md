@@ -201,7 +201,7 @@ With a GitHub token set up, the hosted page has a **Publish to GitHub** button. 
 2. Copies in the match's `tags.jsonl` and `videos.json`. They stay gitignored, and initials are never committed.
 3. Compiles, then validates. Reconciliation must be `verified`.
 4. Runs `install`, which regenerates the analytics and runs the privacy scan.
-5. Stages only the accepted recording, evidence and statistics files for the match under `data/<season>/matches/<id>/`. Commits as "HS11 tagger", pushes `tagger/<id>` and opens a pull request into `main`, or updates the match's open one.
+5. Stages the accepted recording, evidence and statistics files under `data/<season>/matches/<id>/` together with the regenerated video indexes, readiness and active weekly bundle when available. If regeneration changes unrelated files, publication stops so the base data can be refreshed first. Commits as "HS11 tagger", pushes `tagger/<id>` and opens a pull request into `main`, or updates the match's open one.
 
 The page shows each step, then a link to the pull request. If nothing the tags decide has changed, nothing is pushed. Tags for rallies that are not in the published log are listed. Any failure stops the job before the push. It never pushes to `main`, never force-pushes and never merges: review the pull request and its CI as usual.
 

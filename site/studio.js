@@ -517,7 +517,7 @@
           </div>
 
           <div class="callout-box is-primary stack-xs">
-            <div><strong>${bi("Table Stakes:", "Турнирный контекст:")}</strong> ${bi(`HS11 is #${DATA.meta?.hs11_pos}/${DATA.meta?.hs11_total} with ${DATA.meta?.hs11_pts} pts. A 3–1 (+4) or 4–0 (+5) win moves HS11 immediately above mid-table rivals.`, `HS11 на ${DATA.meta?.hs11_pos}-м месте (${DATA.meta?.hs11_pts} очк.). Победа 3–1 (+4) или 4–0 (+5) поднимает команду в таблице.`)}</div>
+            <div><strong>${bi("Table Stakes:", "Турнирный контекст:")}</strong> ${DATA.meta?.hs11_pos == null || DATA.meta?.hs11_pts == null ? bi("HS11 standings unavailable.", "Положение HS11 в таблице недоступно.") : bi(`HS11 is #${DATA.meta?.hs11_pos}/${DATA.meta?.hs11_total} with ${DATA.meta?.hs11_pts} pts. A 3–1 (+4) or 4–0 (+5) win moves HS11 immediately above mid-table rivals.`, `HS11 на ${DATA.meta?.hs11_pos}-м месте (${DATA.meta?.hs11_pts} очк.). Победа 3–1 (+4) или 4–0 (+5) поднимает команду в таблице.`)}</div>
             <div class="pill-strip">
               <button type="button" class="pill-btn" data-st-mode="analyst">${bi("Open Full Workbench", "Открыть полную студию")}</button>
               ${DATA.meta?.latest_weekly_href ? `<a class="studio-pill" href="${esc(DATA.meta.latest_weekly_href)}">${bi("Full Weekly Report →", "Полный отчёт недели →")}</a>` : ""}
@@ -558,8 +558,9 @@
 
   function renderSeasonProjectorCard() {
     const fixtures = DATA.upcoming_fixtures || [];
-    const curPts = DATA.meta?.hs11_pts || 0;
-    const curMp = ((DATA.standings || []).find(s => s.is_ours)?.mp) || 8;
+    const curPts = DATA.meta?.hs11_pts;
+    const curMp = (DATA.standings || []).find(s => s.is_ours)?.mp;
+    if (curPts == null || curMp == null) return "";
     const totalMp = curMp + fixtures.length;
     let added = 0;
     fixtures.forEach(f => {
@@ -719,12 +720,13 @@
 
     return `
       ${renderSubbar()}
+      ${m.hs11_pos == null ? `<p class="studio-sub">${bi("HS11 standings unavailable.", "Положение HS11 в таблице недоступно.")}</p>` : `
       <div class="studio-kpis">
         <div class="studio-kpi"><div class="studio-kpi-label">${bi("Official Position", "Место в таблице")}</div><div class="studio-kpi-val">#${esc(m.hs11_pos)}<small>/${esc(m.hs11_total)}</small> ${posDeltaHtml}</div></div>
         <div class="studio-kpi"><div class="studio-kpi-label">${bi("League Points", "Очки в сезоне")}</div><div class="studio-kpi-val">${esc(m.hs11_pts)} ${ptsDeltaHtml}</div></div>
         <div class="studio-kpi"><div class="studio-kpi-label">${bi("Pace (Pts / Match)", "Темп (очки / матч)")}</div><div class="studio-kpi-val">${Number(m.hs11_ppm || 0).toFixed(2)}</div></div>
         <div class="studio-kpi"><div class="studio-kpi-label">${bi("Rally Diff", "Разница мячей")} (${esc(m.hs11_rf)}–${esc(m.hs11_ra)})</div><div class="studio-kpi-val">${rdiffTeam >= 0 ? "+" + rdiffTeam : rdiffTeam} ${rDeltaHtml}</div></div>
-      </div>
+      </div>`}
 
       <div class="studio-card-head">
         <div class="seg-group" role="group" aria-label="${esc(bi("Simulator scope", "Режим симулятора"))}">

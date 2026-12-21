@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import authoring_bundle
 import tagger_publish as tp
 
 REPO = Path(__file__).resolve().parent.parent
@@ -90,7 +91,20 @@ class PublishTest(unittest.TestCase):
         base = f"data/{SEASON}/matches/{MATCH}/"
         self.assertIn(base + "rallies.csv", files)
         self.assertIn(base + "statistics.json", files)
-        self.assertTrue(all(f.startswith(base) for f in files), files)
+        indexes = {f"data/analytics/video/{name}.json" for name in (
+            "current", "coverage", "opponents", "reconciliation")}
+        allowed = indexes | {"data/readiness.json"}
+        self.assertIn("data/analytics/video/current.json", files)
+        self.assertIn("data/readiness.json", files)
+        params, _ = authoring_bundle.params_from_readiness(self.pub.workdir)
+        if params is not None:
+            bundle = authoring_bundle.bundle_path(params["season"], params["report_week"])
+            self.assertIn(bundle, files)
+            allowed.add(bundle)
+        self.assertTrue(all(f.startswith(base) or f in allowed for f in files), files)
+        self.assertEqual(git("status", "--porcelain", cwd=self.pub.workdir), "")
+        check = self.pub.run_py("scripts/authoring_bundle.py", "--check-latest")
+        self.assertEqual(check.returncode, 0, check.stderr)
         committed = git("show", branch, cwd=self.origin)
         self.assertNotIn(TOKEN, committed)
         self.assertNotIn('"by"', committed)  # tagger initials stay private
@@ -103,6 +117,26 @@ class PublishTest(unittest.TestCase):
         self.assertFalse(again["changed"])
         self.assertEqual(again["pr_url"], "https://github.example/pr/1")
         self.assertEqual(len([c for c in self.api.calls if c[0] == "POST"]), 1)
+
+    def test_other_match_statistics_change_blocks_inconsistent_publish(self):
+        self.tag_one_rally()
+        original = self.pub.run_py
+
+        def install_with_another_product_change(*args):
+            result = original(*args)
+            if args[:2] == (tp.HELPER, "install") and result.returncode == 0:
+                other = next(path for path in self.pub.workdir.glob("data/*/matches/*/statistics.json")
+                             if path.parent.name != MATCH)
+                other.write_text(other.read_text() + "\n")
+            return result
+
+        self.pub.run_py = install_with_another_product_change
+        before = git("for-each-ref", cwd=self.origin)
+        st = self.pub.start(MATCH, None, background=False)
+        self.assertEqual(st["state"], "failed")
+        self.assertIn("regeneration changed files outside this match", st["error"])
+        self.assertEqual(git("for-each-ref", cwd=self.origin), before)
+        self.assertFalse(self.api.calls)
 
     def test_failed_pr_call_is_recovered_by_publishing_again(self):
         self.tag_one_rally()

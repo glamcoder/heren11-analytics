@@ -724,6 +724,8 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
     latest_match = reviews[0] if reviews else None
     latest_weekly, studio_matches, current_video = _live_studio_inputs(data_root, reports, reviews)
     w_metrics = latest_weekly.get("metrics", {}) if latest_weekly else {}
+    if w_metrics is None:
+        w_metrics = verify_week(latest_weekly["folder"], latest_weekly["meta"])
     teams_map = w_metrics.get("teams") if isinstance(w_metrics.get("teams"), dict) else {}
     diff_map = w_metrics.get("difficulty") if isinstance(w_metrics.get("difficulty"), dict) else {}
     changes_map = w_metrics.get("weekly_changes") if isinstance(w_metrics.get("weekly_changes"), dict) else {}
@@ -990,6 +992,8 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
         mid = rv["match_id"]
         season = rv["season"]
         mm = rv.get("metrics", {})
+        if mm is None:
+            mm = verify_match(rv["folder"], rv["meta"])
         match_roster = None
         if data_root:
             try:
@@ -1142,6 +1146,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
 
     hs11_st = next((s for s in standings if s["is_ours"]), None)
     hs11_by_set = (teams_map.get(TEAM, {}) or {}).get("by_set") or []
+    archive_ppm = (latest_weekly or {}).get("ppm")
     meta_out = {
         "week": latest_weekly["week"] if latest_weekly else "",
         "season": latest_weekly["season"] if latest_weekly else "",
@@ -1149,10 +1154,10 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
         "date_range_ru": _date_range_ru(latest_weekly["monday"]) if latest_weekly else "",
         "latest_weekly_href": f"reports/{latest_archive_week['season']}/{latest_archive_week['week']}/report.html" if latest_archive_week else None,
         "latest_match_href": f"matches/{latest_match['season']}/{latest_match['match_id']}/report.html" if latest_match else "index.html",
-        "hs11_pos": hs11_st["pos"] if hs11_st else (latest_weekly["position"] if latest_weekly else None),
+        "hs11_pos": hs11_st["pos"] if hs11_st else (latest_weekly or {}).get("position"),
         "hs11_total": len(standings) or (latest_weekly.get("total_teams") if latest_weekly else None),
-        "hs11_pts": hs11_st["pts"] if hs11_st else (latest_weekly["points"] if latest_weekly else None),
-        "hs11_ppm": hs11_st["ppm"] if hs11_st else (round(latest_weekly["ppm"], 2) if latest_weekly else None),
+        "hs11_pts": hs11_st["pts"] if hs11_st else (latest_weekly or {}).get("points"),
+        "hs11_ppm": hs11_st["ppm"] if hs11_st else (round(archive_ppm, 2) if archive_ppm is not None else None),
         "hs11_rf": hs11_st["rf"] if hs11_st else None,
         "hs11_ra": hs11_st["ra"] if hs11_st else None,
         "pos_delta": hs11_changes.get("position_delta"),

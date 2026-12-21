@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from build_site import build, build_studio_payload, collect_matches, report_language, report_nav, web_edition
+from build_site import build, build_studio_payload, collect, collect_matches, report_language, report_nav, web_edition
 
 class MatchArchiveTests(unittest.TestCase):
     def setUp(self):
@@ -260,6 +260,56 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertEqual(payload["hs11_by_set"][0]["wins"],3)
         self.assertEqual(payload["upcoming_fixtures"][0]["common_opponents"][0]["opponent"],"Shared Rival")
         self.assertIn("дек",payload["meta"]["date_range_ru"])
+    def test_studio_uses_compact_archive_metrics_when_current_products_missing(self):
+        weekly = self.root / "weekly" / "2026-27" / "2026-W51"
+        weekly.mkdir(parents=True)
+        team = "Spaarnestad HS 11"
+        metrics = {
+            "source_revision": "a" * 40, "cutoff_exclusive": "2026-12-14",
+            "teams": {team: {"reconstructed_position": 2, "season": {"played": 8, "points": 18, "points_per_match": 2.25}}},
+        }
+        (weekly / "metadata.json").write_text(json.dumps({"week": "2026-W51", "source_revision": "a" * 40}))
+        (weekly / "metrics.json").write_text(json.dumps(metrics))
+        (weekly / "report.html").write_text("<html>Weekly</html>")
+        data = self.root / "data"
+        data.mkdir()
+        (data / "layout.json").write_text("{}")
+        reports = collect(self.root / "weekly", compact=True)
+        reviews = collect_matches(self.reviews, compact=True)
+        self.assertIsNone(reports[0]["metrics"])
+        self.assertIsNone(reviews[0]["metrics"])
+
+        payload = build_studio_payload(reports, reviews, data_root=data)
+        self.assertEqual(payload["meta"]["hs11_pts"], 18)
+        self.assertEqual(payload["standings"][0]["team"], team)
+        self.assertEqual(payload["matches"][0]["match_id"], "123")
+        self.assertEqual(payload["matches"][0]["report_href"], "matches/2026-27/123/report.html")
+        self.assertIsNone(reports[0]["metrics"])
+        self.assertIsNone(reviews[0]["metrics"])
+
+    def test_studio_uses_compact_match_metrics_when_video_product_missing(self):
+        data = self.root / "data"
+        data.mkdir()
+        (data / "layout.json").write_text("{}")
+        reviews = collect_matches(self.reviews, compact=True)
+        payload = build_studio_payload([], reviews, data_root=data)
+        self.assertEqual(payload["matches"][0]["match_id"], "123")
+        self.assertIsNone(reviews[0]["metrics"])
+
+    def test_studio_live_standings_can_omit_hs11(self):
+        data = self.root / "data"
+        history = data / "analytics" / "history" / "2026-27"
+        history.mkdir(parents=True)
+        (history / "2026-W51.json").write_text("{}")
+        league = {"official_standings": [{"team": "Other", "position": 1, "played": 8, "points": 18}]}
+        (data / "analytics" / "current.json").write_text(json.dumps(league))
+
+        payload = build_studio_payload([], [], data_root=data)
+        self.assertEqual(payload["meta"]["week"], "2026-W51")
+        self.assertEqual(payload["standings"][0]["team"], "Other")
+        for field in ("hs11_pos", "hs11_pts", "hs11_ppm"):
+            self.assertIsNone(payload["meta"][field])
+
     def test_studio_live_matches_do_not_require_published_reviews(self):
         repository = Path(__file__).resolve().parent.parent
         data = repository / "data"

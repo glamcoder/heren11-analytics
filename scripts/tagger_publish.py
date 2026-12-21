@@ -24,6 +24,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import authoring_bundle
 import tag_compile
 
 HELPER = ".agents/skills/volleyball-match-analysis/scripts/export_helper.py"
@@ -200,12 +201,7 @@ class Publisher:
             raise PublishError(f"install failed: {(r.stderr or r.stdout).strip()[-800:]}")
 
         self._set(match_id, step="committing")
-        public_match = Path("data") / self.season / "matches" / match_id
-        allowed = [str(public_match / name) for name in (
-            "manifest.json", "rallies.csv", "observations.json", "player-actions.json", "anchors.json",
-            "statistics.json") if (self.workdir / public_match / name).is_file()]
-        if allowed:
-            self.git("add", "--", *allowed)
+        self._stage_publication(match_id)
         if self.git("diff", "--cached", "--quiet", check=False).returncode == 0:
             pr = self._pr_for_pushed_branch(branch, match_id, report)
             return {"changed": False, "pr_url": pr["html_url"] if pr else None, "report": report,
@@ -221,6 +217,30 @@ class Publisher:
         self.git("push", "--quiet", "origin", f"{branch}:refs/heads/{branch}")
         pr = self._find_pr(branch) or self._open_pr(branch, title, self._summary(report, summary))
         return {"changed": True, "pr_url": pr["html_url"], "report": report}
+
+    def _stage_publication(self, match_id):
+        """Keep the match and its regenerated public products in a single commit."""
+        public_match = Path("data") / self.season / "matches" / match_id
+        allowed = {str(public_match / name) for name in (
+            "manifest.json", "rallies.csv", "observations.json", "player-actions.json", "anchors.json",
+            "statistics.json")}
+        allowed.update(f"data/analytics/video/{name}.json" for name in (
+            "current", "coverage", "opponents", "reconciliation"))
+        allowed.add("data/readiness.json")
+        params, _ = authoring_bundle.params_from_readiness(self.workdir)
+        if params is not None:
+            allowed.add(authoring_bundle.bundle_path(params["season"], params["report_week"]))
+
+        # Regeneration also recomputes other matches. If any of their products
+        # differ, staging the indexes alone would leave the commit inconsistent.
+        changed = set(self.git("diff", "--name-only", "--no-renames", "-z", "HEAD").stdout.split("\0"))
+        changed.update(self.git("ls-files", "--others", "--exclude-standard", "-z").stdout.split("\0"))
+        changed.discard("")
+        if changed - allowed:
+            raise PublishError("regeneration changed files outside this match and its public indexes; "
+                               "regenerate and publish the base data before retrying")
+        if changed:
+            self.git("add", "--", *sorted(changed))
 
     def _title(self, match_id):
         manifest = json.loads((tag_compile.paths(self.workdir, self.season, match_id)["published"] / "manifest.json")

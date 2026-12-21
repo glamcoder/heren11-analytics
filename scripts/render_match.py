@@ -1557,14 +1557,17 @@ def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=N
 
     overlay_dir = (Path(data_root) / "overlay") if data_root else None
     pinned = _pinned_match_inputs(metrics, meta)
-    roster = _load_match_roster(data_root, metrics.get("season"), metrics.get("match_id"))
     if pinned is None:
+        roster = _load_match_roster(data_root, metrics.get("season"), metrics.get("match_id"))
         ins = compute_insights(metrics, overlay_dir=overlay_dir)
         role_map = _load_role_map(profile_path or (Path(folder).resolve().parents[2] / "team-profile.md"))
     else:
         overlay, roster_bytes, profile = pinned
         import roster as roster_mod
-        roster = roster_mod.validate(json.loads(roster_bytes), metrics["match_id"]) if roster_bytes else None
+        try:
+            roster = roster_mod.validate(json.loads(roster_bytes), metrics["match_id"]) if roster_bytes else None
+        except ValueError:  # JSON decoding and roster validation errors
+            roster = None
         with tempfile.TemporaryDirectory(prefix="hs11-pinned-match-") as temp:
             pinned_root = Path(temp)
             if overlay is not None:

@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import finalize_archive as fa
 import report_storage
@@ -466,6 +467,33 @@ class MatchRendererIntegrationTests(unittest.TestCase):
         self.assertIn("Observed rally data", out)
         self.assertIn("Side-out duel &amp; set summary", out)
         self.assertIn("HS11 stayed level at 16–16", out)
+
+    def test_pinned_roster_is_optional_and_never_uses_live_roster(self):
+        ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
+        metrics = archived_json("match-reviews/2026-27/2017479", "metrics")
+        meta = archived_json("match-reviews/2026-27/2017479", "metadata")
+        valid = (REPO / "data/2026-27/matches/2017479/roster.json").read_bytes()
+        incompatible = json.loads(valid)
+        incompatible["schema_version"] = 2
+        cases = (
+            ("valid", valid, True),
+            ("missing", None, False),
+            ("malformed JSON", b"{", False),
+            ("invalid encoding", b"\xff", False),
+            ("incompatible schema", json.dumps(incompatible).encode(), False),
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            folder = Path(tmpdir) / "2026-27" / "2017479"
+            folder.mkdir(parents=True)
+            (folder / "editorial.json").write_text(json.dumps(ed), encoding="utf-8")
+            for label, roster_bytes, expected in cases:
+                with self.subTest(label=label), patch(
+                    "render_match._pinned_match_inputs", return_value=(None, roster_bytes, None)
+                ), patch("render_match._load_match_roster", return_value=json.loads(valid)) as live:
+                    out = render_match_report(folder, metrics, meta, data_root=REPO / "data")
+                    self.assertIn('id="overview"', out)
+                    self.assertEqual('id="roster"' in out, expected)
+                    live.assert_not_called()
 
     def test_renders_restricted_match_2017564_fixture(self):
         ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
