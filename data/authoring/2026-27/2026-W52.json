@@ -8,7 +8,7 @@
    "2017479",
    "2017651"
   ],
-  "cutoff": "2026-12-21T16:45:31.479833+00:00",
+  "cutoff": "2026-12-21T16:49:50.639335+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -26,7 +26,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "51b4c31b768cf0bd42fe8997362febf6b06919847b18e5c2f5086956f7fc6f43"
+    "sha256": "e292df1a428ab18321a60cba934adb930588c475986b4d28ed4485e150bd3049"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -46,7 +46,7 @@
    },
    {
     "path": "data/2026-27/matches/2017474/statistics.json",
-    "sha256": "c2fcf147cef38c80fc4e340087dae69ea2ab070b95129118b2e0ca1aeb6a77da"
+    "sha256": "7e79045866293655f34f2013ec91b5646b6066c1ac344d50a451cea42f4beabc"
    },
    {
     "path": "data/2026-27/matches/2017479/statistics.json",
@@ -148,18 +148,18 @@
     },
     "outcome_confidence": {
      "low": 53,
-     "medium": 74,
-     "unknown": 939
+     "medium": 77,
+     "unknown": 936
     },
     "outcomes": {
      "them:ace": 8,
-     "them:attack_error": 2,
+     "them:attack_error": 3,
      "them:block": 11,
-     "them:kill": 34,
+     "them:kill": 35,
      "them:other_error": 1,
      "them:reception_error": 1,
-     "them:serve_error": 14,
-     "them:unknown": 469,
+     "them:serve_error": 15,
+     "them:unknown": 466,
      "us:ace": 2,
      "us:attack_error": 4,
      "us:block": 4,
@@ -169,15 +169,15 @@
     },
     "phase_confidence": {
      "low": 23,
-     "medium": 41,
-     "unknown": 1002
+     "medium": 42,
+     "unknown": 1001
     },
     "rally_phases": {
      "them:first_attack": 6,
      "them:reception": 7,
-     "them:serve": 17,
+     "them:serve": 18,
      "them:transition": 10,
-     "them:unknown": 500,
+     "them:unknown": 499,
      "us:first_attack": 14,
      "us:reception": 2,
      "us:serve": 1,
@@ -227,7 +227,7 @@
   },
   {
    "path": "data/2026-27/matches/2017474/statistics.json",
-   "sha256": "c2fcf147cef38c80fc4e340087dae69ea2ab070b95129118b2e0ca1aeb6a77da"
+   "sha256": "7e79045866293655f34f2013ec91b5646b6066c1ac344d50a451cea42f4beabc"
   },
   {
    "path": "data/2026-27/matches/2017479/statistics.json",
@@ -251,7 +251,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "51b4c31b768cf0bd42fe8997362febf6b06919847b18e5c2f5086956f7fc6f43"
+   "sha256": "e292df1a428ab18321a60cba934adb930588c475986b4d28ed4485e150bd3049"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -291,12 +291,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "974ff1baff1f94ab4557bbb2d361efb61ccb8543473688b69bca8825bbc12b69"
+   "sha256": "f2e14058694e50eee8fa11042284c9c3f2a2c97ae475f181400f2fe4d45eaf27"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-21T16:45:31.479833+00:00",
- "latest_published_available_at": "2026-12-20T15:06:46.881657+00:00",
+ "knowledge_cutoff": "2026-12-21T16:49:50.639335+00:00",
+ "latest_published_available_at": "2026-12-21T16:49:46.520576+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -3159,7 +3159,7 @@
     "season_rate_aggregation": true,
     "technical_observations": true
    },
-   "available_at": "2026-12-20T15:06:46.881657+00:00",
+   "available_at": "2026-12-21T16:49:46.520576+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
@@ -3276,8 +3276,8 @@
        "scored_2plus": 2
       },
       "reviewed_phase_counts": {
-       "them:serve": 4,
-       "them:unknown": 18,
+       "them:serve": 5,
+       "them:unknown": 17,
        "us:first_attack": 3,
        "us:unknown": 22
       },
@@ -7752,17 +7752,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-21T16:45:31.479833+00:00",
+  "checked_at": "2026-12-21T16:49:50.639335+00:00",
   "fresh_until": "2026-12-21T22:29:47+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "974ff1baff1f94ab4557bbb2d361efb61ccb8543473688b69bca8825bbc12b69",
+  "sha256": "f2e14058694e50eee8fa11042284c9c3f2a2c97ae475f181400f2fe4d45eaf27",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "7672ed6fb958f1e42984c194ebb381552c83985a",
+  "source_revision": "23726673347a8a5e0c68e63245b3c65879060eff",
   "warnings": []
  },
  "recording": {

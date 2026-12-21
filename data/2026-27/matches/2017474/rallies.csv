@@ -12,10 +12,10 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 1,11,part1,,,6,4,6,5,us,inferred,them,attack_error,us,high,medium,unknown,partial,reviewed,910.0,unknown,unknown
 1,12,part1,920.00,923.50,6,5,6,6,them,inferred,them,ace,them,high,medium,medium,partial,reviewed,930.0,serve,medium
 1,13,part1,,,6,6,7,6,them,inferred,us,kill,us,high,medium,unknown,partial,reviewed,945.5,unknown,unknown
-1,14,part1,,,7,6,7,7,us,inferred,them,unknown,unknown,high,unknown,unknown,partial,reviewed,971.5,unknown,unknown
+1,14,part1,,,7,6,7,7,us,inferred,them,kill,them,high,medium,unknown,partial,reviewed,971.5,unknown,unknown
 1,15,part1,,,7,7,8,7,them,inferred,us,kill,us,high,medium,unknown,partial,reviewed,985.0,first_attack,medium
-1,16,part1,,,8,7,8,8,us,inferred,them,unknown,unknown,high,unknown,unknown,partial,reviewed,1006.0,unknown,unknown
-1,17,part1,,,8,8,8,9,them,inferred,them,unknown,unknown,high,unknown,unknown,partial,reviewed,1051.5,unknown,unknown
+1,16,part1,998.00,999.50,8,7,8,8,us,inferred,them,serve_error,us,high,medium,medium,partial,reviewed,1006.0,serve,medium
+1,17,part1,,,8,8,8,9,them,inferred,them,attack_error,us,high,medium,unknown,partial,reviewed,1051.5,unknown,unknown
 1,18,part1,,,8,9,9,9,them,inferred,us,kill,us,high,medium,unknown,partial,reviewed,1149.5,first_attack,medium
 1,19,part1,,,9,9,9,10,us,inferred,them,serve_error,us,high,medium,unknown,partial,reviewed,1169.5,serve,medium
 1,20,part1,,,9,10,9,11,them,inferred,them,unknown,unknown,high,unknown,unknown,partial,reviewed,1183.5,unknown,unknown
