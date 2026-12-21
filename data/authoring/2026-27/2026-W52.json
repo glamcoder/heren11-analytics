@@ -26,7 +26,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "a0ac59396f43483499a0eea7b2fd6a96708851a141d832efa91ef343a13915ba"
+    "sha256": "e292df1a428ab18321a60cba934adb930588c475986b4d28ed4485e150bd3049"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -46,7 +46,7 @@
    },
    {
     "path": "data/2026-27/matches/2017474/statistics.json",
-    "sha256": "a03049033d3404c46d394913eec18a7fc0176ca5488755282fc4c5ecb65885ed"
+    "sha256": "7e79045866293655f34f2013ec91b5646b6066c1ac344d50a451cea42f4beabc"
    },
    {
     "path": "data/2026-27/matches/2017479/statistics.json",
@@ -148,36 +148,36 @@
     },
     "outcome_confidence": {
      "low": 53,
-     "medium": 59,
-     "unknown": 954
+     "medium": 77,
+     "unknown": 936
     },
     "outcomes": {
-     "them:ace": 5,
-     "them:attack_error": 1,
+     "them:ace": 8,
+     "them:attack_error": 3,
      "them:block": 11,
-     "them:kill": 31,
+     "them:kill": 35,
      "them:other_error": 1,
      "them:reception_error": 1,
-     "them:serve_error": 13,
-     "them:unknown": 477,
+     "them:serve_error": 15,
+     "them:unknown": 466,
      "us:ace": 2,
-     "us:attack_error": 1,
+     "us:attack_error": 4,
      "us:block": 4,
-     "us:kill": 41,
+     "us:kill": 45,
      "us:serve_error": 1,
-     "us:unknown": 477
+     "us:unknown": 470
     },
     "phase_confidence": {
      "low": 23,
-     "medium": 37,
-     "unknown": 1006
+     "medium": 42,
+     "unknown": 1001
     },
     "rally_phases": {
      "them:first_attack": 6,
      "them:reception": 7,
-     "them:serve": 13,
+     "them:serve": 18,
      "them:transition": 10,
-     "them:unknown": 504,
+     "them:unknown": 499,
      "us:first_attack": 14,
      "us:reception": 2,
      "us:serve": 1,
@@ -227,7 +227,7 @@
   },
   {
    "path": "data/2026-27/matches/2017474/statistics.json",
-   "sha256": "a03049033d3404c46d394913eec18a7fc0176ca5488755282fc4c5ecb65885ed"
+   "sha256": "7e79045866293655f34f2013ec91b5646b6066c1ac344d50a451cea42f4beabc"
   },
   {
    "path": "data/2026-27/matches/2017479/statistics.json",
@@ -251,7 +251,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "a0ac59396f43483499a0eea7b2fd6a96708851a141d832efa91ef343a13915ba"
+   "sha256": "e292df1a428ab18321a60cba934adb930588c475986b4d28ed4485e150bd3049"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -3159,7 +3159,7 @@
     "season_rate_aggregation": true,
     "technical_observations": true
    },
-   "available_at": "2026-12-19T13:25:37.428437+00:00",
+   "available_at": "2026-12-21T16:49:46.520576+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
@@ -3276,7 +3276,8 @@
        "scored_2plus": 2
       },
       "reviewed_phase_counts": {
-       "them:unknown": 22,
+       "them:serve": 5,
+       "them:unknown": 17,
        "us:first_attack": 3,
        "us:unknown": 22
       },
