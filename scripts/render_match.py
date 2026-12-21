@@ -1550,7 +1550,11 @@ def _pinned_match_inputs(metrics, meta):
 
 
 def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=None):
-    """Render a complete responsive post-match HTML report from editorial.json + metrics.json."""
+    """Render a complete responsive post-match HTML report from editorial.json + metrics.json.
+
+    When meta.source_revision resolves to a commit, the overlay, roster and team profile are read
+    from that revision so the page reproduces what the author saw; data_root and profile_path are
+    used only for inputs absent from that revision (or when it does not resolve)."""
     ed_path = Path(folder) / "editorial.json"
     editorial = json.loads(ed_path.read_text(encoding="utf-8"))
     validate_match_editorial(editorial, metrics)
@@ -1574,8 +1578,10 @@ def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=N
                 (pinned_root / f"game-{metrics['overlay_game_id']}.json").write_bytes(overlay)
             if profile is not None:
                 (pinned_root / "team-profile.md").write_bytes(profile)
-            ins = compute_insights(metrics, overlay_dir=pinned_root)
-            role_map = _load_role_map(pinned_root / "team-profile.md")
+            ins = compute_insights(metrics, overlay_dir=pinned_root if overlay is not None else overlay_dir)
+            role_map = _load_role_map(
+                pinned_root / "team-profile.md" if profile is not None
+                else (profile_path or (Path(folder).resolve().parents[2] / "team-profile.md")))
 
     ctx = {
         "metrics": metrics,

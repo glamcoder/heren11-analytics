@@ -57,8 +57,6 @@ jobs:
         with:
           path: _site
   deploy:
-    # Explicit repository-owner opt-in. Pages may be public even for private repos.
-    if: vars.PUBLISH_REPORTS == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment:

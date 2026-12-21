@@ -22,7 +22,7 @@ reports/2026-27/matches/<Nevobo match ID>.json
 Each document contains `editorial` (bilingual structured report), `metrics` (frozen pinned evidence), and `metadata` (edition, cutoff, source and authoring revisions, QA). Historical HTML and Markdown are retained in Git history. Match inputs and derived products are co-located under `data/<season>/matches/<id>/` as specified in the data contract.
 
 - **Single-pass PR validation** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the archive revision guard, unit tests, `finalize_archive.py --check --all`, Astro build and public privacy scan.
-- **Website** ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) builds and deploys to [heren11.nl](https://heren11.nl/) automatically following successful sync and recording workflows and report changes on `main`. Publication is complete after the deployment succeeds and the direct live report pages have been checked.
+- **Website** ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) builds and always deploys to [heren11.nl](https://heren11.nl/) following successful sync and recording workflows and report changes on `main`. Publication is complete after the deployment succeeds and the direct live report pages have been checked.
 
 Preview locally from the repo root.
 

@@ -81,6 +81,21 @@ class MatchStorageTests(unittest.TestCase):
                 self.assertIsNone(doc["player_inputs"][name])
                 self.assertFalse(storage.player_inputs_stale(self.match, doc))
 
+    def test_saved_products_are_world_readable(self):
+        target = self.root / "out" / "product.json"
+        storage.save(target, b"{}\n")
+        self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+
+    def test_season_mismatch_withdraws_stale_statistics(self):
+        work = self.root / "work"
+        (work / "matches").mkdir(parents=True)
+        mid = self.match.name
+        (work / "matches" / f"{mid}.json").write_text(json.dumps({"season": "1999-00"}))
+        stats = self.match / "statistics.json"
+        stats.write_text("{}")
+        storage.publish_statistics(self.root, work)
+        self.assertFalse(stats.exists())
+
     def test_rollover_requires_complete_new_week(self):
         (self.root / "data/readiness.json").write_text('{"report_week":"2026-W52"}')
         history = self.root / "data/analytics/history/2026-27"

@@ -9,7 +9,11 @@ import json
 from pathlib import Path
 
 TEAM = "Spaarnestad HS 11"
+# Legacy per-season layout; consolidated repositories (data/layout.json) store
+# the roster beside the match instead. Callers pass the legacy directory and
+# roster_path() resolves the layout, so this default is valid in both.
 DEFAULT_DIR = Path("data/rosters")
+LAYOUT_MARKER = "layout.json"
 PLAYER_FIELDS = {"number", "libero", "captain", "marked_played", "approval"}
 
 
@@ -17,11 +21,23 @@ class RosterError(ValueError):
     pass
 
 
-def roster_path(rosters_dir, season, match_id):
+def consolidated_root(rosters_dir):
+    """The data root when rosters_dir is <data root>/rosters of a consolidated layout, else None."""
     directory = Path(rosters_dir)
-    if directory.name == "rosters" and (directory.parent / "layout.json").is_file():
-        return directory.parent / str(season) / "matches" / str(match_id) / "roster.json"
-    return directory / str(season) / f"{match_id}.json"
+    if directory.name == "rosters" and (directory.parent / LAYOUT_MARKER).is_file():
+        return directory.parent
+    return None
+
+
+def roster_path(rosters_dir, season, match_id):
+    """Location of a match roster. Consolidated layouts use <data>/<season>/matches/<id>/roster.json;
+    a legacy file is still honoured when the consolidated one is absent."""
+    legacy = Path(rosters_dir) / str(season) / f"{match_id}.json"
+    data_root = consolidated_root(rosters_dir)
+    if data_root is None:
+        return legacy
+    modern = data_root / str(season) / "matches" / str(match_id) / "roster.json"
+    return legacy if not modern.is_file() and legacy.is_file() else modern
 
 
 def validate(doc, match_id=None):

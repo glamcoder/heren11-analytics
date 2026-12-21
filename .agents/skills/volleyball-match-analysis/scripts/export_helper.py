@@ -389,7 +389,8 @@ def cmd_install(args):
         (work / "player-evidence" / name).is_file() for name in sidecars)
     if not has_pe and any((dest_match / name).is_file() for name in sidecars):
         raise ValueError("this match has accepted player evidence; include validated player-actions.json "
-                         "and anchors.json in the candidate to replace its recording")
+                         "and anchors.json in the candidate to replace its recording"
+                         + (" (--no-player-evidence cannot be used to replace it)" if args.no_player_evidence else ""))
 
     dest_match.mkdir(parents=True, exist_ok=True)
     for name in ("manifest.json", "rallies.csv", "observations.json"):

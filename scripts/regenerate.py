@@ -18,6 +18,10 @@ def run_step(script, args, *, cwd, ok_codes=(0,)):
     return res.returncode
 
 
+# Historical weeks kept on main for compatibility (docs/data-contract.md, "Active-week storage").
+RETAINED_WEEKS = {("2026-27", "2026-W51")}
+
+
 def retire_previous_week(root):
     """Retire superseded generated files only after the new inputs verify."""
     if not (root / "data/layout.json").is_file():
@@ -32,7 +36,7 @@ def retire_previous_week(root):
         return
     for folder in paths:
         for path in folder.glob("????-W??.json"):
-            if path.stem < week and (season, path.stem) != ("2026-27", "2026-W51"):
+            if path.stem < week and (season, path.stem) not in RETAINED_WEEKS:
                 path.unlink()
 
 

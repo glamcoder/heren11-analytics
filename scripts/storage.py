@@ -31,6 +31,7 @@ def save(path, raw):
         try:
             out.write(raw)
             out.flush()
+            os.chmod(staging, 0o644)
             os.replace(staging, path)
         finally:
             staging.unlink(missing_ok=True)
@@ -69,6 +70,7 @@ def publish_statistics(root, video):
             continue
         team = json.loads(source.read_bytes())
         if team["season"] != folder.parent.parent.name:
+            target.unlink(missing_ok=True)  # never leave a product from a mismatched season
             continue
         player = video / "player-analysis" / source.name
         extension = json.loads(player.read_bytes()) if player.exists() else None

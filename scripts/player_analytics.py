@@ -453,7 +453,7 @@ def main():
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--bind", action="store_true", help="bind annotation hashes to current source after validating unchanged rally mapping")
     parser.add_argument("--candidate", action="store_true", help="calculate privately from a validated, not-yet-accepted local export")
-    parser.add_argument("--roster", type=Path, help="public DWF roster (data/rosters/<season>/<id>.json); evidence must agree with it")
+    parser.add_argument("--roster", type=Path, help="public DWF roster (data/<season>/matches/<id>/roster.json); evidence must agree with it")
     args = parser.parse_args()
     try:
         ab, rb, mb, sb = (getattr(args, name).read_bytes() for name in ("actions", "rallies", "manifest", "match"))

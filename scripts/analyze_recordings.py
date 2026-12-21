@@ -743,7 +743,7 @@ def main():
     p.add_argument("--out",type=Path,default=Path("data/analytics/video"))
     p.add_argument("--data",type=Path,default=Path("data/normalized.json"))
     p.add_argument("--overlay",type=Path,default=Path("data/overlay"))
-    p.add_argument("--rosters",type=Path,default=Path("data/rosters"),help="public DWF match rosters (authoritative HS11 shirt numbers)")
+    p.add_argument("--rosters",type=Path,default=Path("data/rosters"),help="rosters directory; resolved layout-aware to data/<season>/matches/<id>/roster.json (authoritative HS11 shirt numbers)")
     p.add_argument("--check",type=Path,help="Validate one local directory, print JSON only")
     p.add_argument("--bind-player-evidence", metavar="MATCH_ID", help="bind compatible accepted sidecars for this match and generate the independent data product")
     p.add_argument("--strict",action="store_true",help="Exit 3 when reconciliation status is not ok")
