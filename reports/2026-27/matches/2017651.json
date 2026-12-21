@@ -433,25 +433,139 @@
                 }
               ],
               "rows": [
-                ["S1", "HS11", "r1–3", "0–0 → 3–0", "3/3"],
-                ["S1", "HS11", "r6–8", "3–2 → 6–2", "2/3"],
-                ["S1", "Jonas", "r9–11", "6–2 → 6–5", "2/3"],
-                ["S1", "Jonas", "r14–16", "8–5 → 8–8", "2/3"],
-                ["S1", "Jonas", "r25–28", "13–11 → 13–15", "3/4"],
-                ["S1", "HS11", "r31–33", "14–16 → 17–16", "2/3"],
-                ["S1", "Jonas", "r34–36", "17–16 → 17–19", "2/3"],
-                ["S1", "HS11", "r47–50", "22–24 → 26–24", "3/4"],
-                ["S2", "Jonas", "r9–11", "4–4 → 4–7", "2/3"],
-                ["S2", "HS11", "r18–22", "8–9 → 13–9", "4/5"],
-                ["S2", "HS11", "r25–28", "13–11 → 17–11", "3/4"],
-                ["S2", "HS11", "r39–41", "22–16 → 25–16", "2/3"],
-                ["S3", "HS11", "r2–4", "0–1 → 3–1", "2/3"],
-                ["S3", "Jonas", "r5–7", "3–1 → 3–4", "2/3"],
-                ["S3", "Jonas", "r11–13", "5–5 → 5–8", "2/3"],
-                ["S4", "Jonas", "r15–17", "8–6 → 8–9", "2/3"],
-                ["S4", "HS11", "r21–25", "9–11 → 14–11", "4/5"],
-                ["S4", "Jonas", "r36–41", "19–16 → 19–22", "5/6"],
-                ["S4", "HS11", "r42–45", "19–22 → 23–22", "3/4"]
+                [
+                  "S1",
+                  "HS11",
+                  "r1–3",
+                  "0–0 → 3–0",
+                  "3/3"
+                ],
+                [
+                  "S1",
+                  "HS11",
+                  "r6–8",
+                  "3–2 → 6–2",
+                  "2/3"
+                ],
+                [
+                  "S1",
+                  "Jonas",
+                  "r9–11",
+                  "6–2 → 6–5",
+                  "2/3"
+                ],
+                [
+                  "S1",
+                  "Jonas",
+                  "r14–16",
+                  "8–5 → 8–8",
+                  "2/3"
+                ],
+                [
+                  "S1",
+                  "Jonas",
+                  "r25–28",
+                  "13–11 → 13–15",
+                  "3/4"
+                ],
+                [
+                  "S1",
+                  "HS11",
+                  "r31–33",
+                  "14–16 → 17–16",
+                  "2/3"
+                ],
+                [
+                  "S1",
+                  "Jonas",
+                  "r34–36",
+                  "17–16 → 17–19",
+                  "2/3"
+                ],
+                [
+                  "S1",
+                  "HS11",
+                  "r47–50",
+                  "22–24 → 26–24",
+                  "3/4"
+                ],
+                [
+                  "S2",
+                  "Jonas",
+                  "r9–11",
+                  "4–4 → 4–7",
+                  "2/3"
+                ],
+                [
+                  "S2",
+                  "HS11",
+                  "r18–22",
+                  "8–9 → 13–9",
+                  "4/5"
+                ],
+                [
+                  "S2",
+                  "HS11",
+                  "r25–28",
+                  "13–11 → 17–11",
+                  "3/4"
+                ],
+                [
+                  "S2",
+                  "HS11",
+                  "r39–41",
+                  "22–16 → 25–16",
+                  "2/3"
+                ],
+                [
+                  "S3",
+                  "HS11",
+                  "r2–4",
+                  "0–1 → 3–1",
+                  "2/3"
+                ],
+                [
+                  "S3",
+                  "Jonas",
+                  "r5–7",
+                  "3–1 → 3–4",
+                  "2/3"
+                ],
+                [
+                  "S3",
+                  "Jonas",
+                  "r11–13",
+                  "5–5 → 5–8",
+                  "2/3"
+                ],
+                [
+                  "S4",
+                  "Jonas",
+                  "r15–17",
+                  "8–6 → 8–9",
+                  "2/3"
+                ],
+                [
+                  "S4",
+                  "HS11",
+                  "r21–25",
+                  "9–11 → 14–11",
+                  "4/5"
+                ],
+                [
+                  "S4",
+                  "Jonas",
+                  "r36–41",
+                  "19–16 → 19–22",
+                  "5/6"
+                ],
+                [
+                  "S4",
+                  "HS11",
+                  "r42–45",
+                  "19–22 → 23–22",
+                  "3/4"
+                ]
               ]
             },
             {
@@ -514,8 +628,8 @@
     },
     "edition_notes": [
       {
-        "en": "Block edition (10 December 2026): the revised match review is restructured into composable editorial blocks for the site renderer. Evidence, evidence cutoff and pinned metrics are unchanged; no new video review was performed.",
-        "ru": "Блочная редакция (10 декабря 2026): исправленная версия обзора переструктурирована в компонуемые блоки для рендера сайта. Данные, срез доказательств и закреплённые метрики не менялись; новая видеоразборка не проводилась."
+        "en": "Recording manifest and source hashes refreshed; existing team score-flow evidence unchanged.",
+        "ru": "Обновлены манифест записи и контрольные суммы; командный ход счёта не изменён."
       }
     ]
   },
@@ -550,6 +664,29 @@
     "eligibility_source": "legacy_default",
     "expected_rallies": 181,
     "home": false,
+    "inputs": {
+      "official_record_sha256": "2a4feaec2e6481f6d6d2e2474a38c47ac99691a183a2721664d7d10102c4f788",
+      "official_set_scores": [
+        [
+          26,
+          24
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          17,
+          25
+        ],
+        [
+          25,
+          23
+        ]
+      ],
+      "overlay_notes": [],
+      "overlay_sha256": "706f583d790189c619e962edab24695b4bd08feedc878b44439b70c36f7861eb"
+    },
     "late": {
       "attempts": 29,
       "rate": 0.6552,
@@ -942,11 +1079,6 @@
       "us:unknown": 71
     },
     "rate_scope": "observed_sample",
-    "recording_sha256": {
-      "manifest.json": "061e7d1ae904a20abd5bc5c7427b8562d6cdf40f95cc267d5bc2baf1113af20c",
-      "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a",
-      "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"
-    },
     "review_scope": {
       "reviewed": 150
     },
@@ -5345,10 +5477,9 @@
       "rate": 0.5479,
       "won": 40
     },
-    "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
     "source_schema_version": "1.1",
     "source_sha256": {
-      "manifest.json": "061e7d1ae904a20abd5bc5c7427b8562d6cdf40f95cc267d5bc2baf1113af20c",
+      "manifest.json": "76fa43af1c4fa47b20a7de74b578473e8ed42cac12385e00af2a29f8adc23af8",
       "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a",
       "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"
     },
@@ -5365,26 +5496,28 @@
       "partial": 96,
       "score_only": 1
     },
-    "warnings": []
+    "warnings": [],
+  "source_revision":"9757e631151e406b8b47ed0ec04a2afad16d5839",
+  "recording_sha256":{"manifest.json":"76fa43af1c4fa47b20a7de74b578473e8ed42cac12385e00af2a29f8adc23af8","observations.json":"be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a","rallies.csv":"cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"}
   },
   "metadata": {
     "match_id": "2017651",
-    "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
+    "source_revision": "9757e631151e406b8b47ed0ec04a2afad16d5839",
     "recording_sha256": {
-      "manifest.json": "061e7d1ae904a20abd5bc5c7427b8562d6cdf40f95cc267d5bc2baf1113af20c",
+      "manifest.json": "76fa43af1c4fa47b20a7de74b578473e8ed42cac12385e00af2a29f8adc23af8",
       "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a",
       "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"
     },
     "publication_scope": "team_only",
-    "generated_at": "2026-12-15T19:03:43Z",
     "edition": "revised",
-    "evidence_cutoff": "2026-12-10T19:00:00+01:00",
+    "evidence_cutoff": "2026-12-21T05:29:16.990197+00:00",
+    "generated_at": "2026-12-21T07:42:18.121Z",
     "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-    "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
-    "previous_report_revision": "ba761a263b722a2c6117b92834eba9ab46b4dea3",
-    "editorial_reason": "Upgrade match review 2017651 to updated post-match skill and light/dark responsive standard (preserving interactive rally scrubbers)",
+    "authoring_skill_revision": "9757e631151e406b8b47ed0ec04a2afad16d5839",
     "qa": {
-      "source_check": "Pinned metrics.json kept byte-identical; verified against score_flow_insights.py at cutoff 2026-12-10T19:00:00+01:00; 5 interactive rally scrubbers preserved, dark-mode CSS vars, 0 hardcoded light SVG hex, min-width:0 mobile layout, and EN/RU parity audited."
-    }
+      "source_check": "Pinned accepted analytics, reconciliation and matching source hashes verified; local browser QA not performed."
+    },
+    "previous_report_revision": "c7d663dd43e2846f4adf6bf7ab352cda5e128d30",
+    "editorial_reason": "Recording manifest and source hashes refreshed; existing team score-flow evidence unchanged."
   }
 }
