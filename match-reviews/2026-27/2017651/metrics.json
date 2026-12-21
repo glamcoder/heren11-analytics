@@ -29,6 +29,29 @@
   "eligibility_source": "legacy_default",
   "expected_rallies": 181,
   "home": false,
+  "inputs": {
+    "official_record_sha256": "2a4feaec2e6481f6d6d2e2474a38c47ac99691a183a2721664d7d10102c4f788",
+    "official_set_scores": [
+      [
+        26,
+        24
+      ],
+      [
+        25,
+        16
+      ],
+      [
+        17,
+        25
+      ],
+      [
+        25,
+        23
+      ]
+    ],
+    "overlay_notes": [],
+    "overlay_sha256": "706f583d790189c619e962edab24695b4bd08feedc878b44439b70c36f7861eb"
+  },
   "late": {
     "attempts": 29,
     "rate": 0.6552,
@@ -421,11 +444,6 @@
     "us:unknown": 71
   },
   "rate_scope": "observed_sample",
-  "recording_sha256": {
-    "manifest.json": "061e7d1ae904a20abd5bc5c7427b8562d6cdf40f95cc267d5bc2baf1113af20c",
-    "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a",
-    "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"
-  },
   "review_scope": {
     "reviewed": 150
   },
@@ -4824,10 +4842,9 @@
     "rate": 0.5479,
     "won": 40
   },
-  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
   "source_schema_version": "1.1",
   "source_sha256": {
-    "manifest.json": "061e7d1ae904a20abd5bc5c7427b8562d6cdf40f95cc267d5bc2baf1113af20c",
+    "manifest.json": "76fa43af1c4fa47b20a7de74b578473e8ed42cac12385e00af2a29f8adc23af8",
     "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a",
     "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"
   },
@@ -4844,5 +4861,7 @@
     "partial": 96,
     "score_only": 1
   },
-  "warnings": []
+  "warnings": [],
+"source_revision":"9757e631151e406b8b47ed0ec04a2afad16d5839",
+"recording_sha256":{"manifest.json":"76fa43af1c4fa47b20a7de74b578473e8ed42cac12385e00af2a29f8adc23af8","observations.json":"be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a","rallies.csv":"cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286"}
 }

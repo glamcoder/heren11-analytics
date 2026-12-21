@@ -1,20 +1,20 @@
 {
   "match_id": "2017335",
-  "source_revision": "33d2ce2f777dad2d4a4bda0e205a66def321066d",
+  "source_revision": "9757e631151e406b8b47ed0ec04a2afad16d5839",
   "recording_sha256": {
-    "manifest.json": "da28a48e856c1deed25803004f2290d05d2b7a710640a512e07e50d31b459a04",
+    "manifest.json": "68e166499fa4f0167f51e8684d16392205009bb59eadbec17b347ff1a3d45dea",
     "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb",
     "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
   },
   "publication_scope": "team_only",
-  "generated_at": "2026-12-15T18:51:12Z",
   "edition": "revised",
-  "evidence_cutoff": "2026-12-10T19:00:00+01:00",
+  "evidence_cutoff": "2026-12-21T05:29:16.990197+00:00",
+  "generated_at": "2026-12-21T07:42:18.119Z",
   "authoring_skill": ".claude/skills/post-match-review/SKILL.md",
-  "authoring_skill_revision": "b5acb67b122772133cbcc4fe164c88da3a574b25",
-  "previous_report_revision": "f9e5649dfdf7626870b68986aa1c878f1f5d4a2b",
-  "editorial_reason": "Upgrade match review 2017335 to updated post-match skill and light/dark responsive standard",
+  "authoring_skill_revision": "9757e631151e406b8b47ed0ec04a2afad16d5839",
   "qa": {
-    "source_check": "Pinned metrics.json kept byte-identical; verified against score_flow_insights.py at cutoff 2026-12-10T19:00:00+01:00; dark-mode CSS vars, 0 hardcoded light SVG hex, min-width:0 mobile layout, and EN/RU parity audited."
-  }
+    "source_check": "Pinned accepted analytics, reconciliation and matching source hashes verified; local browser QA not performed."
+  },
+  "previous_report_revision": "c7d663dd43e2846f4adf6bf7ab352cda5e128d30",
+  "editorial_reason": "Recording manifest and source hashes refreshed; existing team score-flow evidence unchanged."
 }
