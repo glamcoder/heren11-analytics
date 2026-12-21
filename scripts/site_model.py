@@ -1,0 +1,715 @@
+#!/usr/bin/env python3
+"""Build the validated JSON view model that the Astro website renders.
+
+Every data rule of the public site lives here (docs/decisions/0006). Components
+only format what this file emits. Standard library only.
+
+Two sources never mix:
+- published reports use their own metrics and inputs pinned at source_revision;
+- season pages (home, league, team, players) use the current data products.
+"""
+import argparse
+import datetime as dt
+import json
+import math
+import os
+import posixpath
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+import report_facts as facts
+import report_storage
+import roster as roster_mod
+import storage
+from report_verify import verify_match, verify_week
+from score_flow_insights import insights as compute_insights
+
+TEAM = "Spaarnestad HS 11"
+SCHEMA_VERSION = 1
+ZONE = ZoneInfo("Europe/Amsterdam")
+CLOSE_SET_MARGIN = 3
+SCORE_PHASES = ("opening", "middle", "closing")
+ROTATIONS = ("R1", "R2", "R3", "R4", "R5", "R6")
+ROLE_KEYWORDS = (("setter", "setter"), ("outside hitter", "outside"), ("mid blocker", "middle"),
+                 ("diagonal", "opposite"), ("libero", "libero"))
+# Published rate names grouped into the three dots of the design. A skill that
+# is not listed (block) has observed contacts only and never a rate.
+SKILL_BUCKETS = {
+    "serve": (("ace", "in_play"), (), ("error",)),
+    "reception": (("positive",), ("difficult",), ("error",)),
+    "attack": (("kill",), ("continued",), ("error", "blocked_terminal")),
+    "set": (("playable",), ("limited",), ("error",)),
+    "dig": (("controlled",), (), ("error",)),
+    "block": ((), (), ()),
+}
+# Fields that must never appear for a match without season_rate_aggregation.
+RATE_FIELDS = ("rates", "phases", "opponent_serve_turns", "rotations")
+_MD_LINK = re.compile(r"(\[[^\]]+\]\()([^)\s]+)(\))")
+_ROW = re.compile(r"^\|(.+)\|\s*$")
+
+
+class SiteModelError(ValueError):
+    """The inputs cannot be published; the message names the match, week or file."""
+
+
+def read_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SiteModelError(f"Cannot read {path}: {exc}") from exc
+
+
+def match_id_of(row):
+    mid = str(row.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
+    if not mid.isdecimal():
+        raise SiteModelError(f"Nevobo row without a match id: {row.get('title') or row}")
+    return mid
+
+
+# --- inputs -----------------------------------------------------------------
+
+def table_rows(text, heading, path):
+    """Body rows of the first Markdown table below a heading."""
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if re.match(rf"#+\s+{re.escape(heading)}", line)), None)
+    if start is None:
+        raise SiteModelError(f"{path}: section {heading!r} is missing")
+    rows = []
+    for line in lines[start + 1:]:
+        found = _ROW.match(line.strip())
+        if found:
+            rows.append([c.strip() for c in found.group(1).split("|")])
+        elif rows or line.startswith("#"):
+            break
+    if len(rows) < 3:
+        raise SiteModelError(f"{path}: section {heading!r} has no table")
+    return rows[2:]
+
+
+def parse_profile(path):
+    """The player list. One table row is one player, also with several shirts ("45, 54")."""
+    players, seen = [], set()
+    for row in table_rows(Path(path).read_text(encoding="utf-8"), "Shirt numbers and positions", path):
+        if len(row) < 2 or not re.fullmatch(r"\d+(\s*,\s*\d+)*", row[0]):
+            raise SiteModelError(f"{path}: cannot read shirt numbers {row[0]!r}")
+        numbers = [int(n) for n in row[0].split(",")]
+        repeated = [n for n in numbers if n in seen or numbers.count(n) > 1]
+        if repeated:
+            raise SiteModelError(f"{path}: shirt {repeated[0]} is listed twice")
+        seen.update(numbers)
+        # Notes after ";" or "(" describe exceptions, not the position.
+        role_text = re.split(r"[;(]", row[1].lower())[0]
+        role = next((key for word, key in ROLE_KEYWORDS if word in role_text), "unlisted")
+        players.append({"numbers": numbers, "role": role, "captain": "captain" in row[1].lower()})
+    return players
+
+
+def player_index(players):
+    return {n: i for i, p in enumerate(players) for n in p["numbers"]}
+
+
+def parse_formations(path):
+    """Receive and serve coordinates from the owner-confirmed rotation reference."""
+    text = Path(path).read_text(encoding="utf-8")
+    out = {}
+    for key, heading in (("receive", "Receive"), ("serve", "Serve")):
+        for name, cells in table_rows(text, heading, path):
+            spots = [{"role": role, "x": int(x), "y": int(y)}
+                     for role, x, y in re.findall(r"([A-Z]+\d?)\s*\((\d+)\s*,\s*(\d+)\)", cells)]
+            if len(spots) != 6:
+                raise SiteModelError(f"{path}: {heading} {name} must place 6 roles, found {len(spots)}")
+            out.setdefault(name, {})[key] = spots
+    if set(out) != set(ROTATIONS) or any(set(v) != {"receive", "serve"} for v in out.values()):
+        raise SiteModelError(f"{path}: expected receive and serve formations for R1-R6")
+    return out
+
+
+def pinned_file(root, revision, *paths):
+    """Bytes of the first path that exists at a report's source_revision, else None."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=root, capture_output=True)
+    if git("cat-file", "-e", f"{revision}^{{commit}}").returncode:
+        raise SiteModelError(f"source_revision {revision} is not in this clone; use the full git history")
+    for path in paths:
+        found = git("show", f"{revision}:{path}")
+        if found.returncode == 0:
+            return found.stdout
+    return None
+
+
+# --- links in frozen report text ---------------------------------------------
+
+_OLD_PAGES = (
+    (re.compile(r"/reports/\d{4}-\d{2}/(\d{4})-W(\d{2})/report\.html"), r"/weeks/\1-w\2/"),
+    (re.compile(r"/(?:matches|match-reviews)/\d{4}-\d{2}/(\d+)/report\.html"), r"/matches/\1/"),
+    (re.compile(r"/(?:index|studio)\.html|/"), "/"),
+)
+
+
+def new_href(href, old_page):
+    """Translate a link written for the old site. External links and #anchors stay."""
+    parts = urlsplit(href)
+    if parts.scheme or parts.netloc or not parts.path:
+        return href
+    path = posixpath.normpath(posixpath.join(posixpath.dirname(old_page), parts.path))
+    tail = (f"?{parts.query}" if parts.query else "") + (f"#{parts.fragment}" if parts.fragment else "")
+    for pattern, target in _OLD_PAGES:
+        found = pattern.fullmatch(path)
+        if found:
+            return found.expand(target) + tail
+    raise SiteModelError(f"{old_page}: link {href!r} has no page on the new site")
+
+
+def translate_links(value, old_page):
+    if isinstance(value, dict):
+        return {k: new_href(v, old_page) if k == "href" else translate_links(v, old_page) for k, v in value.items()}
+    if isinstance(value, list):
+        return [translate_links(v, old_page) for v in value]
+    if isinstance(value, str):
+        return _MD_LINK.sub(lambda m: m[1] + new_href(m[2], old_page) + m[3], value)
+    return value
+
+
+# --- players in one match -----------------------------------------------------
+
+def check_one_shirt(numbers, index, label):
+    """Two shirts of one player in one match is a data error, never two players."""
+    worn = {}
+    for n in sorted(set(numbers)):
+        if n in index:
+            worn.setdefault(index[n], []).append(n)
+    for shirts in worn.values():
+        if len(shirts) > 1:
+            raise SiteModelError(f"{label}: shirts {' and '.join(map(str, shirts))} belong to one player "
+                                 "in team-profile.md but are both in this match")
+
+
+def skill_view(skill, name, allowed):
+    """Rate-eligible counts only. Outcome counts also hold ineligible contacts."""
+    observed = skill.get("observed_attempts") or 0
+    rates = skill.get("rates") if allowed else None
+    good, play, bad = (sum(rates[k]["numerator"] for k in keys) if rates else 0 for keys in SKILL_BUCKETS[name])
+    rated = (skill.get("eligible_attempts") or 0) if rates else 0
+    if good + play + bad != rated:
+        raise SiteModelError(f"{name}: outcomes {good + play + bad} do not add up to {rated} rated actions")
+    detail = {k: rates[k]["numerator"] for keys in SKILL_BUCKETS[name] for k in keys} if rates else {}
+    return {"observed": observed, "rated": rated, "good": good, "play": play, "bad": bad, "outcomes": detail}
+
+
+def match_players(analysis, index, label):
+    """Listed players of one match. Substitutes are dropped here and counted nowhere."""
+    if not analysis:
+        return None
+    data = analysis["players"]
+    check_one_shirt([p["number"] for p in data["players"]], index, label)
+    out = []
+    for p in sorted(data["players"], key=lambda p: p["number"]):
+        if p["number"] not in index:
+            continue
+        unknown = set(p["skills"]) - set(SKILL_BUCKETS)
+        if unknown:
+            raise SiteModelError(f"{label}: unknown skill {sorted(unknown)[0]!r} for shirt {p['number']}")
+        try:
+            skills = {k: skill_view(v, k, data["performance_allowed"]) for k, v in p["skills"].items()}
+        except SiteModelError as exc:
+            raise SiteModelError(f"{label}, shirt {p['number']}: {exc}") from exc
+        skills = {k: v for k, v in skills.items() if v["observed"]}
+        out.append({"number": p["number"], "skills": skills, "rated": sum(v["rated"] for v in skills.values()),
+                    "observed": sum(v["observed"] for v in skills.values())})
+    return {"list": out, "rated_actions": sum(p["rated"] for p in out)}
+
+
+def roster_view(doc, index, label):
+    """Registered players in the team profile; the match form itself may list more."""
+    if doc is None:
+        return None
+    listed = roster_mod.by_number(doc)
+    check_one_shirt(listed, index, label)
+    return [{"number": n, "libero": e["libero"], "captain": e["captain"]}
+            for n, e in sorted(listed.items()) if n in index]
+
+
+# --- one match ----------------------------------------------------------------
+
+def rate(value):
+    return {"won": value["won"], "attempts": value["attempts"]} if value else None
+
+
+def rates_view(m):
+    return {"sideout": rate(m.get("sideout")), "breakpoint": rate(m.get("breakpoint")),
+            "recovery": rate(m.get("next_sideout_after_lost_serve"))}
+
+
+def phases_view(phases):
+    return {name: {k: rate(phases[name][k]) for k in ("sideout", "breakpoint")} for name in SCORE_PHASES}
+
+
+def set_view(raw, ins, eligible):
+    out = {
+        "number": raw["set"], "nevobo": raw["official_score"],
+        "score": raw.get("observed_score", raw["official_score"]),
+        "logged": raw["logged_rallies"], "expected": raw["logged_rallies"] + raw["missing_rallies"],
+        "gaps": raw["gaps"],
+        # [rally, us, them, serving, seconds, video part]
+        "rallies": [[r["rally"], *r["after"], r["serving"], r.get("t_score_change"), r.get("video_id")]
+                    for r in raw["score_timeline"]],
+        "runs": [{k: r[k] for k in ("side", "length", "lower_bound", "from_rally", "to_rally", "before", "after")}
+                 for r in ins["runs"]],
+        "scorecard": None,
+    }
+    card = ins.get("scorecard")
+    if card:
+        out["scorecard"] = {"events": [[e["event"], *e["after"], e["type"]] for e in card["timeline"]],
+                            "final": card["scorecard_final"], "conflict": card["endpoint_conflict"]}
+    if eligible:
+        out["rates"] = rates_view(raw)
+        out["phases"] = phases_view(ins["by_score_phase"])
+        out["opponent_serve_turns"] = ins["opponent_serve_turns"]
+    return out
+
+
+def analysis_view(m, ins, player_analysis, index, label):
+    """Video analysis of one match. Withheld rates are absent, not flagged."""
+    eligible = m["analytical_eligibility"]["season_rate_aggregation"] is True
+    by_set = {s["set"]: s for s in ins["sets"]}
+    sets = [set_view(s, by_set[s["set"]], eligible) for s in m["sets"]]
+    conceded = [{"set": s["number"], **r} for s in sets for r in s["runs"] if r["side"] == "them"]
+    out = {
+        "restricted": not eligible, "logged": m["logged_rallies"], "expected": m["expected_rallies"],
+        "sets": sets, "longest_conceded_run": max(conceded, key=lambda r: r["length"], default=None),
+        "players": match_players(player_analysis, index, label),
+    }
+    if eligible:
+        out["rates"] = rates_view(m)
+        out["phases"] = phases_view(ins["by_score_phase"])
+        rotations = (player_analysis or {}).get("rotations")
+        if rotations and rotations["eligibility"]["rates_allowed"]:
+            out["rotations"] = {name: {
+                "sideout": {"won": r["receive_won"], "attempts": r["receive_attempts"]},
+                "breakpoint": {"won": r["serve_won"], "attempts": r["serve_attempts"]},
+            } if r else None for name, r in rotations["per_rotation"].items()}
+    return out
+
+
+def pinned_insights(root, metrics, revision):
+    """Score-flow facts with the scoreboard log the report's author had."""
+    gid = metrics.get("overlay_game_id")
+    raw = pinned_file(root, revision, f"data/overlay/game-{gid}.json") if type(gid) is int else None
+    if raw is None:
+        return compute_insights(metrics)
+    with tempfile.TemporaryDirectory(prefix="hs11-overlay-") as temp:
+        (Path(temp) / f"game-{gid}.json").write_bytes(raw)
+        return compute_insights(metrics, overlay_dir=Path(temp))
+
+
+def review_view(root, folder, index):
+    """A published review: frozen metrics, frozen inputs, current link targets."""
+    meta, season, mid = read_json(folder / "metadata.json"), folder.parent.name, folder.name
+    metrics = verify_match(folder, meta)
+    editorial, revision = read_json(folder / "editorial.json"), meta["source_revision"]
+    label = f"review {mid}"
+    raw = pinned_file(root, revision, f"data/{season}/matches/{mid}/roster.json", f"data/rosters/{season}/{mid}.json")
+    editorial = translate_links(editorial, f"/matches/{season}/{mid}/report.html")
+    if "players" in editorial:
+        notes = editorial["players"]["notes"]
+        editorial["players"]["notes"] = {n: v for n, v in notes.items() if int(n) in index}
+    return {
+        "metrics": metrics, "roster": roster_view(roster_mod.validate(json.loads(raw), mid), index, label) if raw else None,
+        "analysis": analysis_view(metrics, pinned_insights(root, metrics, revision),
+                                  metrics.get("player_analysis"), index, label),
+        "view": {"edition": meta.get("edition", "original"), "source_revision": revision,
+                 "evidence_cutoff": meta.get("evidence_cutoff"), "editorial": editorial},
+    }
+
+
+def current_match(root, season, mid, index, warnings):
+    """Current published statistics and match form, or None when there is no video."""
+    folder = root / "data" / season / "matches" / mid
+    form = roster_view(roster_mod.load_path(folder / "roster.json", mid), index, f"match {mid}")
+    if not (folder / "statistics.json").is_file():
+        return form, None, None
+    doc = read_json(folder / "statistics.json")
+    team, players = doc["team"], doc["player_analysis"]
+    if team["match_id"] != mid or team["season"] != season:
+        raise SiteModelError(f"{folder}/statistics.json belongs to another match")
+    if players and storage.player_inputs_stale(folder, doc):
+        warnings.append(f"match {mid}: player statistics are older than their inputs and are left out")
+        players = None
+    ins = compute_insights(team, overlay_dir=root / "data/overlay")
+    return form, team, analysis_view(team, ins, players, index, f"match {mid}")
+
+
+def build_matches(root, season, normalized, reviews, index, now, warnings):
+    """League matches, oldest first. Results and league points come from Nevobo."""
+    league_results = {match_id_of(r) for r in normalized["results"]}
+    league_fixtures = {match_id_of(f) for f in normalized["fixtures"]}
+    rows = {}
+    for kind, ids in (("fixtures", league_fixtures), ("results", league_results)):
+        for row in normalized[f"hs11_{kind}"]:
+            if match_id_of(row) in ids:  # friendlies and cup matches are not league matches
+                previous = rows.get(match_id_of(row), {})
+                rows[match_id_of(row)] = {**previous, **row}
+    out, current = [], {}
+    for mid, row in sorted(rows.items(), key=lambda x: (x[1]["date"], x[0])):
+        home = row["home"] == TEAM
+        played = row["status"] == "gespeeld" and type(row.get("home_sets")) is int
+        match = {"id": mid, "season": season, "date": row["date"], "home": home,
+                 "opponent": row["away"] if home else row["home"], "venue": row.get("venue"),
+                 "nevobo_url": row["url"], "result": None, "nevobo_sets": None, "sets": None, "league_points": None,
+                 "roster": None, "analysis": None, "review": None, "newer_data": False}
+        if played:
+            result = [row["home_sets"], row["away_sets"]]
+            sets = row.get("set_scores") or []
+            match["result"] = result if home else result[::-1]
+            match["nevobo_sets"] = [s if home else s[::-1] for s in sets]
+            match["league_points"] = facts.nevobo_points(*match["result"])
+            if match["league_points"] is None:
+                raise SiteModelError(f"match {mid}: {match['result']} is not a possible Nevobo result")
+        form, team, analysis = current_match(root, season, mid, index, warnings)
+        review = reviews.pop(mid, None)
+        if (analysis or review) and not played:
+            raise SiteModelError(f"match {mid}: there is analysis or a review but no Nevobo result")
+        for source in (team, review and review["metrics"]):
+            if source and source["official_result"] != match["result"]:
+                raise SiteModelError(f"match {mid}: analysis has result {source['official_result']}, "
+                                     f"Nevobo has {match['result']}")
+        current[mid] = {"form": form, "team": team, "analysis": analysis}
+        match["sets"] = (team or {}).get("observed_set_scores") or match["nevobo_sets"]
+        match["roster"], match["analysis"] = form, analysis
+        if review:
+            match.update(roster=review["roster"], analysis=review["analysis"], review=review["view"],
+                         newer_data=analysis is not None and analysis != review["analysis"])
+        shown = match["analysis"]
+        match["state"] = (
+            ("postponed" if row["status"] != "gepland" else
+             "upcoming" if dt.datetime.fromisoformat(row["date"]) > now else "awaiting_result") if not played
+            else "score_only" if shown is None else "restricted" if shown["restricted"] else "analysed")
+        out.append(match)
+    if reviews:
+        raise SiteModelError(f"review {sorted(reviews)[0]} has no league match in the Nevobo data")
+    return out, current
+
+
+def archived_match(mid, review):
+    """A review from an earlier season keeps its page after Nevobo drops the match."""
+    m = review["metrics"]
+    return {"id": mid, "season": m["season"], "date": m["match_date"], "home": m["home"], "opponent": m["opponent"],
+            "venue": None, "nevobo_url": m.get("official_url"), "result": m["official_result"],
+            "nevobo_sets": m["official_set_scores"], "sets": m.get("observed_set_scores") or m["official_set_scores"],
+            "league_points": facts.nevobo_points(*m["official_result"]), "roster": review["roster"],
+            "analysis": review["analysis"], "review": review["view"], "newer_data": False,
+            "state": "restricted" if review["analysis"]["restricted"] else "analysed"}
+
+
+# --- season pages (current data) ----------------------------------------------
+
+def add(rates):
+    rates = [r for r in rates if r]
+    return {"won": sum(r["won"] for r in rates), "attempts": sum(r["attempts"] for r in rates)}
+
+
+def record_view(matches):
+    sets = [s for m in matches for s in m["sets"]]
+    close = [a > b for a, b in sets if abs(a - b) <= CLOSE_SET_MARGIN]
+    return {"match_ids": [m["id"] for m in matches],
+            "wins": sum(m["result"][0] > m["result"][1] for m in matches),
+            "losses": sum(m["result"][0] < m["result"][1] for m in matches),
+            "league_points": sum(m["league_points"] for m in matches),
+            "points": [sum(a for a, _ in sets), sum(b for _, b in sets)],
+            "close_sets": [sum(close), len(close) - sum(close)]}
+
+
+def build_team(matches, current):
+    """Season totals. Rates pool only matches with season_rate_aggregation."""
+    played = [m for m in matches if m["result"]]
+    rated = [(m["id"], current[m["id"]]["analysis"]) for m in played
+             if current[m["id"]]["analysis"] and not current[m["id"]]["analysis"]["restricted"]]
+    numbers = range(1, max((len(m["sets"]) for m in played), default=0) + 1)
+    by_set = []
+    for n in numbers:
+        pairs = [m["sets"][n - 1] for m in played if len(m["sets"]) >= n]
+        by_set.append({"number": n, "wins": sum(a > b for a, b in pairs), "played": len(pairs)})
+    return {
+        "records": {"all": record_view(played), "home": record_view([m for m in played if m["home"]]),
+                    "away": record_view([m for m in played if not m["home"]]), "last5": record_view(played[-5:])},
+        "by_set": by_set, "rated_match_ids": [mid for mid, _ in rated],
+        "rates": {k: add(a["rates"][k] for _, a in rated) for k in ("sideout", "breakpoint", "recovery")},
+        "phases": {p: {k: add(a["phases"][p][k] for _, a in rated) for k in ("sideout", "breakpoint")}
+                   for p in SCORE_PHASES},
+        "rates_by_match": {mid: a["rates"] for mid, a in rated},
+        "rotations_by_match": {mid: a["rotations"] for mid, a in rated if a.get("rotations")},
+        "conceded_runs": {m["id"]: {
+            **a["longest_conceded_run"], "incomplete": a["logged"] < a["expected"],
+        } for m in played for a in [current[m["id"]]["analysis"]] if a and a["longest_conceded_run"]},
+    }
+
+
+def build_players(profile, matches, current):
+    """One entry per person. The page uses the shirt worn in most matches."""
+    out = []
+    for person in profile:
+        shirts, appearances = person["numbers"], []
+        for m in matches:
+            form, analysis = current[m["id"]]["form"], current[m["id"]]["analysis"]
+            entry = next((e for e in form or [] if e["number"] in shirts), None)
+            seen = next((p for p in ((analysis or {}).get("players") or {}).get("list", [])
+                         if p["number"] in shirts), None)
+            if entry or seen:
+                appearances.append({"match_id": m["id"], "number": (entry or seen)["number"], "on_form": bool(entry),
+                                    "libero": bool(entry and entry["libero"]),
+                                    "captain": bool(entry and entry["captain"]),
+                                    "skills": seen["skills"] if seen else {}, "rated": seen["rated"] if seen else 0})
+        worn = [a["number"] for a in appearances]
+        # Most matches; a tie goes to the shirt worn last, then to profile order.
+        main = max(shirts, key=lambda n: (worn.count(n), max((i for i, w in enumerate(worn) if w == n), default=-1),
+                                          -shirts.index(n)))
+        totals = {}
+        for a in appearances:
+            for name, s in a["skills"].items():
+                t = totals.setdefault(name, {"observed": 0, "rated": 0, "good": 0, "play": 0, "bad": 0, "outcomes": {}})
+                for k in ("observed", "rated", "good", "play", "bad"):
+                    t[k] += s[k]
+                for k, v in s["outcomes"].items():
+                    t["outcomes"][k] = t["outcomes"].get(k, 0) + v
+        out.append({"number": main, "also": [n for n in shirts if n != main], "role": person["role"],
+                    "captain": person["captain"], "matches_on_form": sum(a["on_form"] for a in appearances),
+                    "rated": sum(a["rated"] for a in appearances), "skills": totals, "appearances": appearances})
+    return out
+
+
+def standings_view(metrics):
+    keep = ("pos", "pos_delta", "team", "played", "wins", "losses", "points", "ppm", "sets_won", "sets_lost",
+            "rally_for", "rally_against", "rally_diff", "form", "is_ours", "ppm_rank")
+    return [{k: r[k] for k in keep} for r in facts.standings_rows(metrics)]
+
+
+def build_league(analytics, normalized, matches):
+    standings = standings_view(analytics)
+    if TEAM not in {r["team"] for r in standings}:
+        raise SiteModelError(f"{TEAM} is not in the Nevobo standings")
+    meetings = {}
+    for m in matches:
+        meetings.setdefault(m["opponent"], []).append(m["id"])
+    results = [r for r in normalized["results"] if r["status"] == "gespeeld"]
+    return {
+        "standings": standings, "matches_played": len(results), "matches_total": len(results) + len(
+            {match_id_of(f) for f in normalized["fixtures"]} - {match_id_of(r) for r in results}),
+        "results": [{"id": match_id_of(r), "date": r["date"], "home": r["home"], "away": r["away"],
+                     "sets": [r["home_sets"], r["away_sets"]]} for r in sorted(results, key=lambda r: (r["date"], r["url"]))],
+        "opponents": {r["team"]: {"meetings": meetings.get(r["team"], []),
+                                  "difficulty": (analytics["difficulty"].get(r["team"]) or {}).get("score")}
+                      for r in standings if not r["is_ours"]},
+    }
+
+
+# --- weekly reports -------------------------------------------------------------
+
+def widget_data(block, ctx):
+    """Numbers for one weekly widget, from the report's own metrics or pinned bundle."""
+    name, params, metrics = block["widget"], block.get("params") or {}, ctx["metrics"]
+    label = f"week {ctx['week']}, widget {name}"
+    rows = {r["team"]: r for r in ctx["rows"]}
+    opponent = params.get("opponent") or (ctx["next"] or {}).get("opponent")
+    if name in ("set_win_curve", "team_comparison", "set_conversion_table", "point_scenarios"):
+        if opponent not in rows or opponent not in metrics["teams"]:
+            raise SiteModelError(f"{label}: opponent {opponent!r} is not in the report metrics")
+        teams = {"us": TEAM, "them": opponent}
+        out = {"opponent": opponent}
+        if name in ("set_win_curve", "set_conversion_table"):
+            out["sets"] = {side: [{k: s[k] for k in ("number", "wins", "played")} for s in metrics["teams"][t]["by_set"]]
+                           for side, t in teams.items()}
+        elif name == "point_scenarios":
+            out["points"] = {side: rows[t]["points"] for side, t in teams.items()}
+        else:
+            day = dt.datetime.fromisoformat(ctx["next"]["date"]).date() if ctx["next"] else ctx["monday"]
+            split = ("wins", "losses", "rally_diff")
+            out["teams"] = {side: {
+                **{k: rows[t][k] for k in ("pos", "ppm_rank", "played", "wins", "points", "ppm", "sets_won", "sets_lost",
+                                           "rally_for", "rally_against", "rally_diff", "form", "heavy_losses")},
+                "home": {k: metrics["teams"][t]["home"][k] for k in split},
+                "away": {k: metrics["teams"][t]["away"][k] for k in split},
+                "last5_ppm": metrics["teams"][t]["last5"]["points_per_match"],
+                "days_since_last": facts.days_since_last(metrics, t, day)[0],
+            } for side, t in teams.items()}
+        return out
+    if name == "rally_diff_chart":
+        return {"rows": [{"team": r["team"], "rally_diff": r["rally_diff"], "is_ours": r["is_ours"]} for r in ctx["rows"]]}
+    if name == "opponent_challenge_table":
+        return {"rows": [{"team": t, "score": d["score"], "delta": d.get("delta"), "points": rows[t]["points"],
+                          "ppm": rows[t]["ppm"]}
+                         for t, d in sorted(metrics["difficulty"].items(), key=lambda x: (-x[1]["score"], x[0]))]}
+    if name == "pooled_score_phases":
+        season = ((metrics.get("recording_analytics") or {}).get("seasons") or {}).get(ctx["season"]) or {}
+        if not season.get("by_score_phase"):
+            raise SiteModelError(f"{label}: the report metrics have no pooled score phases")
+        return {"phases": phases_view(season["by_score_phase"])}
+    if name == "scorecard_fallback":
+        if ctx["bundle"] is None:
+            raise SiteModelError(f"{label}: no authoring bundle at source_revision {ctx['revision']}; "
+                                 "a newer bundle is never used")
+        wanted, figures = params.get("sets"), []
+        for mid, item in sorted((ctx["bundle"].get("match_insights") or {}).items()):
+            if params.get("match_id") and mid != str(params["match_id"]):
+                continue
+            for s in (item.get("insights") or {}).get("sets") or []:
+                card = s.get("scorecard")
+                if card and (not wanted or s["set"] in wanted):
+                    figures.append({"match_id": mid, "set": s["set"], "final": card["scorecard_final"],
+                                    "events": [[e["event"], *e["after"], e["type"]] for e in card["timeline"]]})
+        if not figures:
+            raise SiteModelError(f"{label}: the pinned bundle has no matching scoreboard sets")
+        return {"figures": figures}
+    raise SiteModelError(f"{label}: unknown widget; add its data to scripts/site_model.py")
+
+
+def with_widget_data(value, ctx):
+    if isinstance(value, dict):
+        out = {k: with_widget_data(v, ctx) for k, v in value.items()}
+        return {**out, "data": widget_data(value, ctx)} if value.get("type") == "widget" else out
+    return [with_widget_data(v, ctx) for v in value] if isinstance(value, list) else value
+
+
+def week_view(root, folder):
+    meta, season, week = read_json(folder / "metadata.json"), folder.parent.name, folder.name
+    metrics = verify_week(folder, meta)
+    monday, sunday = facts.week_dates(week)
+    raw = pinned_file(root, meta["source_revision"], f"data/authoring/{season}/{week}.json")
+    upcoming = facts.fixture_info(facts.next_hs11_fixture(metrics))
+    ctx = {"metrics": metrics, "season": season, "week": week, "monday": monday, "revision": meta["source_revision"],
+           "rows": facts.standings_rows(metrics), "next": upcoming, "bundle": json.loads(raw) if raw else None}
+    editorial = translate_links(read_json(folder / "editorial.json"), f"/reports/{season}/{week}/report.html")
+    return {
+        "week": week, "slug": week.lower(), "season": season, "monday": monday.isoformat(), "sunday": sunday.isoformat(),
+        "edition": meta.get("edition", "original"), "source_revision": meta["source_revision"],
+        "knowledge_cutoff": meta.get("knowledge_cutoff"), "standings": standings_view(metrics),
+        "results": [{"date": r["date"], "home": r["home"], "away": r["away"], "sets": [r["home_sets"], r["away_sets"]],
+                     "set_scores": r["scores"], "is_ours": r["is_ours"]} for r in facts.last_week_matches(metrics, monday)],
+        "fixtures": [{k: f[k] for k in ("date", "home", "away", "venue", "match_id", "is_ours")}
+                     for f in facts.week_fixtures(metrics, monday)],
+        "next_match": upcoming, "editorial": with_widget_data(editorial, ctx),
+    }
+
+
+def find_blocks(value, kind):
+    if isinstance(value, dict):
+        if value.get("type") == kind:
+            yield value
+        value = list(value.values())
+    if isinstance(value, list):
+        for v in value:
+            yield from find_blocks(v, kind)
+
+
+def build_card(weeks, matches):
+    """Courtside card of the newest report: weekly first, else the last review."""
+    played = [m for m in matches if m["result"]]
+    upcoming = next((m for m in matches if m["state"] == "upcoming"), None)
+    sources = [(w["editorial"], {"week": w["slug"]}, w) for w in reversed(weeks)]
+    sources += [(m["review"]["editorial"], {"match_id": m["id"]}, None) for m in reversed(played) if m["review"]]
+    for editorial, source, week in sources:
+        block = next(find_blocks(editorial, "courtside_card"), None)
+        if block:
+            return {"items": block["items"], "tag": block.get("tag"), "source": source,
+                    "for_next_match": bool(week and upcoming and week["monday"] <= upcoming["date"][:10] <= week["sunday"])}
+    return None
+
+
+def build_home(matches, weeks, today):
+    upcoming = next((m for m in matches if m["state"] == "upcoming"), None)
+    last = next((m for m in reversed(matches) if m["result"]), None)
+    in_week = bool(upcoming and dt.date.fromisoformat(upcoming["date"][:10]).isocalendar()[:2] == today.isocalendar()[:2])
+    return {"next_match_id": upcoming and upcoming["id"], "last_match_id": last and last["id"],
+            "latest_week": weeks[-1]["slug"] if weeks else None, "match_week": in_week}
+
+
+# --- assembly and validation ------------------------------------------------------
+
+def validate_model(model):
+    """Last gate before rendering: the rules hold whatever produced the model."""
+    def walk(value, path):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise SiteModelError(f"{path}: not a finite number")
+        items = value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ()
+        for k, v in items:
+            walk(v, f"{path}.{k}")
+    walk(model, "model")
+    listed = {n for p in model["players"] for n in [p["number"], *p["also"]]}
+    ids = [m["id"] for m in model["matches"]]
+    for label, keys in (("match", ids), ("week", [w["slug"] for w in model["weeks"]])):
+        repeated = {k for k in keys if keys.count(k) > 1}
+        if repeated:
+            raise SiteModelError(f"Duplicate {label} {sorted(repeated)[0]}")
+    restricted = set()
+    for m in model["matches"]:
+        a = m["analysis"] or {}
+        shirts = [p["number"] for p in (a.get("players") or {}).get("list", [])] + [r["number"] for r in m["roster"] or []]
+        shirts += [int(n) for n in ((m["review"] or {}).get("editorial", {}).get("players") or {}).get("notes", {})]
+        if set(shirts) - listed:
+            raise SiteModelError(f"match {m['id']}: shirt {min(set(shirts) - listed)} is not in team-profile.md")
+        if a.get("restricted"):
+            restricted.add(m["id"])
+            for part in [a, *a["sets"]]:
+                shown = [f for f in RATE_FIELDS if f in part]
+                if shown:
+                    raise SiteModelError(f"match {m['id']}: {shown[0]} must not be published for a restricted match")
+    return model
+
+
+def build_model(root, now=None):
+    root = Path(root).resolve()
+    now = (now or dt.datetime.now(ZONE)).astimezone(ZONE)
+    season = read_json(root / "data/layout.json")["season"]
+    normalized, analytics = read_json(root / "data/normalized.json"), read_json(root / "data/analytics/current.json")
+    readiness = read_json(root / "data/readiness.json")
+    profile = parse_profile(root / "team-profile.md")
+    index, warnings = player_index(profile), []
+    with tempfile.TemporaryDirectory(prefix="hs11-reports-") as temp:
+        archive = report_storage.materialize(root, Path(temp))
+        reviews = {f.name: review_view(root, f, index) for f in report_storage.legacy_folders(archive) if f.parent.parent.name == "match-reviews"}
+        weeks = [week_view(root, f) for f in report_storage.legacy_folders(archive) if f.parent.parent.name == "reports"]
+        weeks.sort(key=lambda w: w["week"])
+    older = {mid: r for mid, r in reviews.items() if r["metrics"]["season"] != season}
+    archived = sorted((archived_match(mid, r) for mid, r in older.items()), key=lambda m: (m["date"], m["id"]))
+    matches, current = build_matches(root, season, normalized, {k: v for k, v in reviews.items() if k not in older},
+                                     index, now, warnings)
+    return validate_model({
+        "schema_version": SCHEMA_VERSION, "team": TEAM, "season": season, "today": now.date().isoformat(),
+        "data_as_of": readiness["last_successful_fetch_at"],
+        "home": build_home(matches, weeks, now.date()), "card": build_card(weeks, matches),
+        "matches": archived + matches, "league": build_league(analytics, normalized, matches),
+        "season_analysis": build_team(matches, current), "players": build_players(profile, matches, current),
+        "weeks": weeks, "formations": parse_formations(root / "docs/hs11-rotation-reference.md"), "warnings": warnings,
+    })
+
+
+def parse_now(text):
+    value = dt.datetime.fromisoformat(text)
+    return value if value.tzinfo else value.replace(tzinfo=ZONE)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--root", type=Path, default=Path("."))
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--now", type=parse_now, default=os.environ.get("HS11_SITE_NOW") or None,
+                   help="build time for tests, ISO 8601 (default: now, or HS11_SITE_NOW)")
+    a = p.parse_args(argv)
+    try:
+        model = build_model(a.root, a.now)
+    except ValueError as exc:  # report and roster validators raise ValueError subclasses
+        print(f"SITE_MODEL_ERROR: {exc}", file=sys.stderr)
+        return 1
+    for warning in model["warnings"]:
+        print(f"SITE_MODEL_WARNING: {warning}", file=sys.stderr)
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    a.output.write_text(json.dumps(model, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

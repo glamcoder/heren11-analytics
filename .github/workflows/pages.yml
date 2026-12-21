@@ -20,6 +20,8 @@ on:
       - 'scripts/test_report_blocks.py'
       - 'scripts/build_site.py'
       - 'scripts/report_blocks.py'
+      - 'scripts/report_facts.py'
+      - 'scripts/report_verify.py'
       - 'scripts/render_weekly.py'
       - 'scripts/render_match.py'
       - 'scripts/score_flow_insights.py'

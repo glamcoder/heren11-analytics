@@ -12,31 +12,27 @@ import sys
 from pathlib import Path
 
 from report_blocks import (
-    _WEEKLY_BLOCK_TYPES,
     EditorialError,
     bi_html,
     bi_plain_label,
     render_blocks,
     render_inline,
     render_table_html,
-    validate_bi_text,
-    validate_blocks,
 )
 
+from report_facts import (
+    week_dates as _week_dates,
+    short_venue as _short_venue,
+    next_hs11_fixture as _next_hs11_fixture,
+    fixture_info as _fixture_info,
+    standings_rows as _standings_rows,
+    last_week_matches as _last_week_matches,
+    week_fixtures as _week_fixtures,
+    days_since_last as _days_since_last,
+)
+from report_verify import validate_weekly_editorial
+
 TEAM = "Spaarnestad HS 11"
-KPI_METRICS = frozenset({"position", "points", "rally_margin", "ppm", "next_match"})
-KPI_TONES = frozenset({"neutral", "primary", "good", "warn", "accent"})
-NOTE_TONES = frozenset({"neutral", "up", "down"})
-WEEKLY_WIDGETS = frozenset({
-    "set_win_curve",
-    "team_comparison",
-    "set_conversion_table",
-    "point_scenarios",
-    "rally_diff_chart",
-    "pooled_score_phases",
-    "scorecard_fallback",
-    "opponent_challenge_table",
-})
 
 _EN_MONTHS = ("", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 _EN_MONTHS_LONG = ("", "January", "February", "March", "April", "May", "June",
@@ -62,12 +58,6 @@ def _signed_ascii(val):
 
 def _fmt_num_ru(val_str):
     return val_str.replace(".", ",")
-
-
-def _week_dates(week_str):
-    y, w = map(int, week_str.split("-W"))
-    monday = dt.date.fromisocalendar(y, w, 1)
-    return monday, monday + dt.timedelta(days=6)
 
 
 def _date_range_bi(monday, sunday):
@@ -99,313 +89,6 @@ def _dt_bi(iso_str, *, include_tz=False):
     en = f"{_EN_DAYS[parsed.weekday()]} {parsed.day} {_EN_MONTHS[parsed.month]} · {parsed:%H:%M}{tz}"
     ru = f"{_RU_DAYS[parsed.weekday()]} {parsed.day} {_RU_MONTHS[parsed.month]} · {parsed:%H:%M}{tz}"
     return {"en": en, "ru": ru}
-
-
-def _short_venue(venue):
-    if not venue:
-        return ""
-    return venue.split(",")[0].strip()
-
-
-def validate_weekly_editorial(editorial, metrics=None):
-    """Validate weekly editorial.json payload strictly against block contract."""
-    if not isinstance(editorial, dict):
-        raise EditorialError("editorial.json must contain a JSON object")
-    allowed_top = {
-        "schema_version", "kind", "hero", "overview_blocks", "league",
-        "next_match", "team_performance_blocks", "opponents_blocks", "edition_notes",
-    }
-    required_top = {
-        "schema_version", "kind", "hero", "overview_blocks", "league",
-        "next_match", "team_performance_blocks", "opponents_blocks",
-    }
-    missing = [k for k in sorted(required_top) if k not in editorial]
-    if missing:
-        raise EditorialError(f"editorial.json missing required field(s): {', '.join(missing)}")
-    unknown = set(editorial.keys()) - allowed_top
-    if unknown:
-        raise EditorialError(f"editorial.json has unsupported field(s): {', '.join(sorted(unknown))}")
-    if editorial["schema_version"] != 1:
-        raise EditorialError(f"Unsupported schema_version: {editorial['schema_version']!r}")
-    if editorial["kind"] != "weekly":
-        raise EditorialError(f"Expected kind='weekly', got {editorial['kind']!r}")
-
-    hero = editorial["hero"]
-    if not isinstance(hero, dict):
-        raise EditorialError("hero must be an object")
-    unknown_hero = set(hero.keys()) - {"title", "lede", "kpis"}
-    if unknown_hero:
-        raise EditorialError(f"hero has unsupported field(s): {', '.join(sorted(unknown_hero))}")
-    for req in ("title", "lede", "kpis"):
-        if req not in hero:
-            raise EditorialError(f"hero missing required field {req!r}")
-    validate_bi_text(hero["title"], "hero.title", require_bilingual=True)
-    validate_bi_text(hero["lede"], "hero.lede", require_bilingual=True)
-    kpis = hero["kpis"]
-    if not isinstance(kpis, list) or not (2 <= len(kpis) <= 4):
-        raise EditorialError("hero.kpis must contain 2 to 4 items")
-    for idx, item in enumerate(kpis):
-        kpath = f"hero.kpis[{idx}]"
-        if not isinstance(item, dict):
-            raise EditorialError(f"{kpath}: expected object")
-        if "metric" in item:
-            if set(item.keys()) - {"metric", "tone"}:
-                raise EditorialError(f"{kpath}: metric KPI allows only 'metric' and 'tone'")
-            if item["metric"] not in KPI_METRICS:
-                raise EditorialError(f"{kpath}.metric: unknown metric {item['metric']!r}")
-            if item.get("tone", "neutral") not in KPI_TONES:
-                raise EditorialError(f"{kpath}.tone: invalid value {item['tone']!r}")
-        else:
-            if "label" not in item or "value" not in item:
-                raise EditorialError(f"{kpath}: custom KPI requires 'label' and 'value'")
-            if set(item.keys()) - {"label", "value", "note", "tone", "note_tone"}:
-                raise EditorialError(f"{kpath}: unsupported KPI fields")
-            validate_bi_text(item["label"], f"{kpath}.label", require_bilingual=True)
-            validate_bi_text(item["value"], f"{kpath}.value", require_bilingual=False)
-            if "note" in item:
-                validate_bi_text(item["note"], f"{kpath}.note", require_bilingual=False)
-            if item.get("tone", "neutral") not in KPI_TONES:
-                raise EditorialError(f"{kpath}.tone: invalid value {item['tone']!r}")
-            if item.get("note_tone", "neutral") not in NOTE_TONES:
-                raise EditorialError(f"{kpath}.note_tone: invalid value {item['note_tone']!r}")
-
-    validate_blocks(editorial["overview_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="overview_blocks")
-
-    league = editorial["league"]
-    if not isinstance(league, dict):
-        raise EditorialError("league must be an object")
-    if "commentary" not in league:
-        raise EditorialError("league missing required field 'commentary'")
-    if set(league.keys()) - {"commentary", "fixture_notes", "schedule_note", "extra_blocks"}:
-        raise EditorialError("league has unsupported field(s)")
-    validate_bi_text(league["commentary"], "league.commentary", require_bilingual=True)
-    if "fixture_notes" in league:
-        notes = league["fixture_notes"]
-        if not isinstance(notes, dict):
-            raise EditorialError("league.fixture_notes must be an object")
-        for key, val in notes.items():
-            validate_bi_text(val, f"league.fixture_notes[{key!r}]", require_bilingual=True)
-    if "schedule_note" in league:
-        validate_bi_text(league["schedule_note"], "league.schedule_note", require_bilingual=True)
-    if "extra_blocks" in league:
-        validate_blocks(league["extra_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="league.extra_blocks")
-
-    nm = editorial["next_match"]
-    if not isinstance(nm, dict):
-        raise EditorialError("next_match must be an object")
-    if "blocks" not in nm:
-        raise EditorialError("next_match missing required field 'blocks'")
-    if set(nm.keys()) - {"title", "subtitle", "blocks"}:
-        raise EditorialError("next_match has unsupported field(s)")
-    if "title" in nm:
-        validate_bi_text(nm["title"], "next_match.title", require_bilingual=True)
-    if "subtitle" in nm:
-        validate_bi_text(nm["subtitle"], "next_match.subtitle", require_bilingual=True)
-    validate_blocks(nm["blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="next_match.blocks")
-
-    validate_blocks(editorial["team_performance_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="team_performance_blocks")
-    validate_blocks(editorial["opponents_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="opponents_blocks")
-
-    if "edition_notes" in editorial:
-        notes = editorial["edition_notes"]
-        if not isinstance(notes, list):
-            raise EditorialError("edition_notes must be a list")
-        for i, note in enumerate(notes):
-            validate_bi_text(note, f"edition_notes[{i}]", require_bilingual=True)
-
-    return editorial
-
-
-def _next_hs11_fixture(metrics, opponent=None):
-    fixtures = metrics.get("hs11_fixtures")
-    if not isinstance(fixtures, list) or not fixtures:
-        fixtures = [
-            f for f in (metrics.get("fixtures") or [])
-            if isinstance(f, dict) and TEAM in (f.get("home"), f.get("away"))
-        ]
-    candidates = [f for f in (fixtures or []) if isinstance(f, dict)]
-    if opponent:
-        for f in candidates:
-            if opponent in (f.get("home"), f.get("away")):
-                return f
-    return candidates[0] if candidates else None
-
-
-def _fixture_info(fixture):
-    if not fixture:
-        return None
-    home_team = fixture.get("home", "")
-    away_team = fixture.get("away", "")
-    is_home = home_team == TEAM
-    opponent = away_team if is_home else home_team
-    url = str(fixture.get("url") or "")
-    match_id = url.rstrip("/").split("/")[-1] if url else ""
-    return {
-        "opponent": str(opponent),
-        "home": is_home,
-        "home_team": str(home_team),
-        "away_team": str(away_team),
-        "date": str(fixture.get("date") or ""),
-        "venue": str(fixture.get("venue") or ""),
-        "short_venue": _short_venue(str(fixture.get("venue") or "")),
-        "match_id": match_id,
-        "url": url,
-    }
-
-
-def _standings_rows(metrics, next_opp=None):
-    teams = metrics.get("teams") or {}
-    changes = metrics.get("weekly_changes") or {}
-    official = metrics.get("official_standings")
-    raw_rows = []
-    if isinstance(official, list) and official:
-        for entry in official:
-            if not isinstance(entry, dict) or "team" not in entry:
-                continue
-            name = str(entry["team"])
-            t = teams.get(name, {})
-            season = t.get("season", {}) if isinstance(t, dict) else {}
-            ppm = float(entry.get("points_per_match") if entry.get("points_per_match") is not None else (season.get("points_per_match") or 0.0))
-            played = int(entry.get("played") if entry.get("played") is not None else (season.get("played") or 0))
-            wins = int(entry.get("wins") if entry.get("wins") is not None else (season.get("wins") or 0))
-            losses = int(entry.get("losses") if entry.get("losses") is not None else (season.get("losses") or 0))
-            sets_won = int(entry.get("sets_won") if entry.get("sets_won") is not None else (season.get("sets_won") or 0))
-            sets_lost = int(entry.get("sets_lost") if entry.get("sets_lost") is not None else (season.get("sets_lost") or 0))
-            set_diff = int(entry.get("set_diff") if entry.get("set_diff") is not None else (sets_won - sets_lost))
-            r_for = int(entry.get("rally_for") if entry.get("rally_for") is not None else (season.get("rally_for") or 0))
-            r_ag = int(entry.get("rally_against") if entry.get("rally_against") is not None else (season.get("rally_against") or 0))
-            r_diff = int(entry.get("rally_diff") if entry.get("rally_diff") is not None else (r_for - r_ag))
-            form = list(entry.get("recent_form") or season.get("recent_form") or [])
-            ch = changes.get(name, {}) if isinstance(changes, dict) else {}
-            raw_rows.append({
-                "pos": int(entry.get("position") or 0),
-                "pos_delta": int(ch.get("position_delta") or 0),
-                "pts_delta": int(ch.get("points_delta") or 0),
-                "rally_delta": int(ch.get("rally_diff_delta") or 0),
-                "team": name,
-                "played": played,
-                "wins": wins,
-                "losses": losses,
-                "points": int(entry.get("points") if entry.get("points") is not None else (season.get("points") or 0)),
-                "ppm": ppm,
-                "sets_won": sets_won,
-                "sets_lost": sets_lost,
-                "set_diff": set_diff,
-                "rally_for": r_for,
-                "rally_against": r_ag,
-                "rally_diff": r_diff,
-                "heavy_losses": int(season.get("heavy_set_losses") or 0),
-                "form": form,
-                "is_ours": name == TEAM,
-                "is_opp": bool(next_opp and name == next_opp),
-            })
-    else:
-        ranking = metrics.get("reconstructed_ranking") or list(teams.keys())
-        for idx, name in enumerate(ranking, start=1):
-            t = teams.get(name, {})
-            season = t.get("season", {}) if isinstance(t, dict) else {}
-            ch = changes.get(name, {}) if isinstance(changes, dict) else {}
-            raw_rows.append({
-                "pos": int(t.get("reconstructed_position") or idx),
-                "pos_delta": int(ch.get("position_delta") or 0),
-                "pts_delta": int(ch.get("points_delta") or 0),
-                "rally_delta": int(ch.get("rally_diff_delta") or 0),
-                "team": str(name),
-                "played": int(season.get("played") or 0),
-                "wins": int(season.get("wins") or 0),
-                "losses": int(season.get("losses") or 0),
-                "points": int(season.get("points") or 0),
-                "ppm": float(season.get("points_per_match") or 0.0),
-                "sets_won": int(season.get("sets_won") or 0),
-                "sets_lost": int(season.get("sets_lost") or 0),
-                "set_diff": int(season.get("set_diff") or 0),
-                "rally_for": int(season.get("rally_for") or 0),
-                "rally_against": int(season.get("rally_against") or 0),
-                "rally_diff": int(season.get("rally_diff") or 0),
-                "heavy_losses": int(season.get("heavy_set_losses") or 0),
-                "form": list(season.get("recent_form") or []),
-                "is_ours": name == TEAM,
-                "is_opp": bool(next_opp and name == next_opp),
-            })
-    ppm_sorted = sorted(raw_rows, key=lambda r: (-round(r["ppm"], 4), -r["points"], -r["set_diff"], -r["rally_diff"], r["pos"]))
-    for rank, row in enumerate(ppm_sorted, start=1):
-        row["ppm_rank"] = rank
-    return raw_rows
-
-
-def _last_week_matches(metrics, monday):
-    start = monday - dt.timedelta(days=7)
-    seen = {}
-    for team_name, tdata in (metrics.get("teams") or {}).items():
-        for m in (tdata.get("matches") or []):
-            dstr = str(m.get("date") or "")
-            if not dstr:
-                continue
-            mday = dt.datetime.fromisoformat(dstr).date()
-            if not (start <= mday < monday):
-                continue
-            opp = str(m.get("opponent") or "")
-            is_home = bool(m.get("home", True))
-            scores = m.get("scores") or []
-            if is_home:
-                home_t, away_t = team_name, opp
-                home_sets, away_sets = int(m.get("won") or 0), int(m.get("lost") or 0)
-                pairs = [(int(s[0]), int(s[1])) for s in scores if len(s) == 2]
-            else:
-                home_t, away_t = opp, team_name
-                home_sets, away_sets = int(m.get("lost") or 0), int(m.get("won") or 0)
-                pairs = [(int(s[1]), int(s[0])) for s in scores if len(s) == 2]
-            key = (mday.isoformat(), home_t, away_t)
-            if key not in seen:
-                seen[key] = {
-                    "date": dstr,
-                    "day": mday,
-                    "home": home_t,
-                    "away": away_t,
-                    "home_sets": home_sets,
-                    "away_sets": away_sets,
-                    "scores": pairs,
-                    "is_ours": TEAM in (home_t, away_t),
-                }
-    return sorted(seen.values(), key=lambda x: (x["date"], not x["is_ours"], x["home"]))
-
-
-def _week_fixtures(metrics, monday):
-    sunday = monday + dt.timedelta(days=7)
-    out = []
-    for f in (metrics.get("fixtures") or []):
-        dstr = str(f.get("date") or "")
-        if not dstr:
-            continue
-        fdt = dt.datetime.fromisoformat(dstr)
-        if monday <= fdt.date() < sunday:
-            url = str(f.get("url") or "")
-            mid = url.rstrip("/").split("/")[-1] if url else ""
-            out.append({
-                "date": dstr,
-                "dt": fdt,
-                "home": str(f.get("home") or ""),
-                "away": str(f.get("away") or ""),
-                "venue": str(f.get("venue") or ""),
-                "match_id": mid,
-                "is_ours": TEAM in (f.get("home"), f.get("away")),
-            })
-    return sorted(out, key=lambda x: (x["date"], not x["is_ours"], x["home"]))
-
-
-def _days_since_last(metrics, team_name, ref_date):
-    matches = ((metrics.get("teams") or {}).get(team_name) or {}).get("matches") or []
-    dated = []
-    for m in matches:
-        dstr = str(m.get("date") or "")
-        if dstr:
-            dated.append((dt.datetime.fromisoformat(dstr).date(), m))
-    dated = [pair for pair in dated if pair[0] <= ref_date]
-    if not dated:
-        return None, None
-    dated.sort(key=lambda x: x[0])
-    last_day = dated[-1][0]
-    return (ref_date - last_day).days, last_day
 
 
 def _render_hero_kpis(hero, metrics, rows, next_fix, week_num):

@@ -11,87 +11,11 @@ import tempfile
 from pathlib import Path
 
 import storage
+from report_facts import nevobo_points
+from report_verify import verify_files, verify_match, verify_week  # noqa: F401 (finalize_archive imports them here)
 
 TEAM = "Spaarnestad HS 11"
 ARCHIVE_FILES = ("report.html", "metrics.json")
-
-def verify_files(folder, label="", allow_editorial=False):
-    m = folder / "metrics.json"
-    if m.is_symlink() or not m.is_file():
-        raise ValueError(f"Missing archived {label}source: {m}")
-    html_p = folder / "report.html"
-    ed_p = folder / "editorial.json"
-    if allow_editorial:
-        has_html = html_p.is_file() and not html_p.is_symlink()
-        has_ed = ed_p.is_file() and not ed_p.is_symlink()
-        if html_p.is_symlink():
-            raise ValueError(f"Missing archived {label}source: {html_p}")
-        if ed_p.is_symlink():
-            raise ValueError(f"Missing archived {label}source: {ed_p}")
-        if not has_html and not has_ed:
-            raise ValueError(f"Missing archived {label}source: {html_p}")
-    else:
-        if html_p.is_symlink() or not html_p.is_file():
-            raise ValueError(f"Missing archived {label}source: {html_p}")
-
-def verify_week(folder, meta):
-    """Enforce the weekly archive invariants; return the parsed metrics.json."""
-    if meta["week"] != folder.name:
-        raise ValueError(f"Week mismatch: {folder}")
-    verify_files(folder, allow_editorial=True)
-    metrics = json.loads((folder / "metrics.json").read_text())
-    if metrics["source_revision"] != meta["source_revision"]:
-        raise ValueError(f"Source mismatch: {folder}")
-    y, w = map(int, folder.name.split("-W"))
-    if metrics["cutoff_exclusive"] != dt.date.fromisocalendar(y, w, 1).isoformat():
-        raise ValueError(f"Cutoff mismatch: {folder}")
-    ed_path = folder / "editorial.json"
-    if ed_path.is_file():
-        from render_weekly import validate_weekly_editorial
-        editorial = json.loads(ed_path.read_text(encoding="utf-8"))
-        validate_weekly_editorial(editorial, metrics)
-    return metrics
-
-def verify_match(folder, meta):
-    """Enforce the match-review archive invariants; return the parsed metrics.json."""
-    metrics = json.loads((folder / "metrics.json").read_text())
-    if meta["match_id"] != folder.name or metrics["match_id"] != folder.name or metrics["season"] != folder.parent.name:
-        raise ValueError(f"Match identity mismatch: {folder}")
-    if metrics["source_revision"] != meta["source_revision"] or metrics["recording_sha256"] != meta["recording_sha256"]:
-        raise ValueError(f"Match source mismatch: {folder}")
-    scope = "team_only"
-    if "player_analysis" in metrics:
-        scope = "team_and_hs11_players"
-        analysis = metrics["player_analysis"]
-        players, rotations = analysis["players"], analysis["rotations"]
-        flags = metrics["analytical_eligibility"]
-        if (set(analysis) != {"players", "rotations", "calculator_sha256", "evidence_directory", "evidence_revision"}
-                or players["match_id"] != folder.name or rotations["match_id"] != folder.name
-                or players["season"] != folder.parent.name or players["team"] != TEAM
-                or players.get("scope") != "private_scored_rally_observed_sample"
-                or flags.get("score_flow") is not True
-                or any(type(flags.get(k)) is not bool for k in ("technical_observations", "season_rate_aggregation"))
-                or type(players["performance_allowed"]) is not bool
-                or (players["performance_allowed"] and not flags["technical_observations"])
-                or rotations["eligibility"]["rates_allowed"] is not flags["season_rate_aggregation"]
-                or any(metrics["recording_sha256"].get(k) != players["source_sha256"][k]
-                       for k in ("manifest.json", "rallies.csv"))
-                or rotations["inputs"]["rallies_sha256"] != players["source_sha256"]["rallies.csv"]
-                or rotations["inputs"]["match_json_sha256"] != players["source_sha256"]["match.json"]):
-            raise ValueError(f"Mismatch in player evidence identity or eligibility: {folder}")
-    if meta.get("publication_scope") != scope:
-        raise ValueError(f"Unsupported publication scope: {folder}")
-    verify_files(folder, "match ", allow_editorial=True)
-    dt.date.fromisoformat(metrics["match_date"])
-    score = metrics["official_result"]
-    if not isinstance(score, list) or len(score) != 2 or any(type(x) is not int or x < 0 for x in score):
-        raise ValueError(f"Invalid match score: {folder}")
-    ed_path = folder / "editorial.json"
-    if ed_path.is_file():
-        from render_match import validate_match_editorial
-        editorial = json.loads(ed_path.read_text(encoding="utf-8"))
-        validate_match_editorial(editorial, metrics)
-    return metrics
 
 def _clean_text(fragment):
     text = re.sub(r"<[^>]+>", " ", fragment)
@@ -130,11 +54,6 @@ def extract_lede(folder):
         return en_txt or ru_txt, ru_txt or en_txt
     plain = _clean_text(inner)
     return plain, plain
-
-
-def nevobo_points(hs11_sets, opp_sets):
-    """Official Nevobo league points awarded to HS11 for a set score."""
-    return {(4, 0): 5, (3, 1): 4, (3, 2): 3, (2, 3): 2, (1, 3): 1, (0, 4): 0}.get((hs11_sets, opp_sets))
 
 
 def standings_neighborhood(metrics, next_opp=None):
