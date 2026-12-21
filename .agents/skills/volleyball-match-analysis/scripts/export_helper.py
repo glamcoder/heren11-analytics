@@ -156,7 +156,8 @@ def cmd_init(args):
     pe_dir.mkdir(parents=True, exist_ok=True)
 
     import roster as roster_mod
-    match_roster = roster_mod.load(repo / roster_mod.DEFAULT_DIR, args.season, args.match_id)
+    roster_file = roster_mod.data_roster_path(repo / "data", args.season, args.match_id)
+    match_roster = roster_mod.load_path(roster_file, args.match_id)
     context = {
         "match_id": args.match_id, "season": args.season, "match_date": match_date,
         "team": TEAM, "opponent": opponent, "home": home,
@@ -295,7 +296,7 @@ def _roster_path(repo, work):
     _import_scripts(repo)
     import roster as roster_mod
     manifest = json.loads((work / "export/manifest.json").read_text(encoding="utf-8"))
-    path = roster_mod.roster_path(repo / roster_mod.DEFAULT_DIR, manifest["season"], manifest["nevobo_match_id"])
+    path = roster_mod.data_roster_path(repo / "data", manifest["season"], manifest["nevobo_match_id"])
     return path if path.is_file() else None
 
 

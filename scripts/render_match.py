@@ -632,7 +632,7 @@ def _load_match_roster(data_root, season, match_id):
         return None
     import roster as roster_mod
     try:
-        return roster_mod.load(Path(data_root) / "rosters", season, match_id)
+        return roster_mod.load_path(roster_mod.data_roster_path(data_root, season, match_id), match_id)
     except roster_mod.RosterError:
         return None
 
@@ -1554,7 +1554,8 @@ def render_match_report(folder, metrics, meta, *, data_root=None, profile_path=N
 
     When meta.source_revision resolves to a commit, the overlay, roster and team profile are read
     from that revision so the page reproduces what the author saw; data_root and profile_path are
-    used only for inputs absent from that revision (or when it does not resolve)."""
+    fallbacks for a missing overlay or profile. A missing or invalid pinned roster is omitted.
+    If the revision cannot be resolved, all three inputs use the supplied local paths."""
     ed_path = Path(folder) / "editorial.json"
     editorial = json.loads(ed_path.read_text(encoding="utf-8"))
     validate_match_editorial(editorial, metrics)

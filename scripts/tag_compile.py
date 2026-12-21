@@ -575,7 +575,7 @@ def paths(repo, season, match_id, work=None):
         "published": repo / "recordings/matches" / season / match_id,
         "evidence": repo / "recordings/player-evidence" / season / match_id,
         "tagging": work / match_id / "tagging",
-        "roster": roster_mod.roster_path(repo / roster_mod.DEFAULT_DIR, season, match_id),
+        "roster": roster_mod.data_roster_path(repo / "data", season, match_id),
         "ai": repo / "recordings/ai-tags" / season / f"{match_id}.jsonl",
     }
 

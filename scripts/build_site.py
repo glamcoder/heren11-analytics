@@ -997,7 +997,7 @@ def build_studio_payload(reports, reviews, data_root=None, recordings_root=None,
         match_roster = None
         if data_root:
             try:
-                match_roster = roster_mod.load(Path(data_root) / "rosters", season, mid)
+                match_roster = roster_mod.load_path(roster_mod.data_roster_path(data_root, season, mid), mid)
             except roster_mod.RosterError:
                 match_roster = None
         if match_roster:

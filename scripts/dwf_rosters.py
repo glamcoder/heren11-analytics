@@ -229,8 +229,8 @@ def main(argv: list[str] | None = None) -> int:
             skipped += 1
             continue
         record = public_roster(match, match_id)
-        from roster import roster_path
-        target = roster_path(repo / "data/rosters", season_for(parse_instant(match["timestamp"])), match_id)
+        from roster import data_roster_path
+        target = data_roster_path(repo / "data", season_for(parse_instant(match["timestamp"])), match_id, for_write=True)
         target.parent.mkdir(parents=True, exist_ok=True)
         if write_json(target, record):
             written += 1

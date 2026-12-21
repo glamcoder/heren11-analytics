@@ -610,7 +610,12 @@ def write_player_products(root, out, valid, *, bind_match=None, rosters=None):
             if not evidence.is_dir():
                 continue
         try:
-            match_roster = roster_mod.load(rosters, season, mid) if rosters else None
+            if rosters is not None:
+                match_roster = roster_mod.load(rosters, season, mid)
+            elif (root / "layout.json").is_file():
+                match_roster = roster_mod.load_path(roster_mod.data_roster_path(root, season, mid), mid)
+            else:
+                match_roster = None
         except roster_mod.RosterError as exc:
             # A roster that exists but cannot be trusted must not silently
             # disable the identity checks: withhold this match's product.
@@ -743,7 +748,7 @@ def main():
     p.add_argument("--out",type=Path,default=Path("data/analytics/video"))
     p.add_argument("--data",type=Path,default=Path("data/normalized.json"))
     p.add_argument("--overlay",type=Path,default=Path("data/overlay"))
-    p.add_argument("--rosters",type=Path,default=Path("data/rosters"),help="rosters directory; resolved layout-aware to data/<season>/matches/<id>/roster.json (authoritative HS11 shirt numbers)")
+    p.add_argument("--rosters",type=Path,help="override repository rosters with DIR/<season>/<id>.json")
     p.add_argument("--check",type=Path,help="Validate one local directory, print JSON only")
     p.add_argument("--bind-player-evidence", metavar="MATCH_ID", help="bind compatible accepted sidecars for this match and generate the independent data product")
     p.add_argument("--strict",action="store_true",help="Exit 3 when reconciliation status is not ok")
@@ -751,6 +756,8 @@ def main():
     repo = Path.cwd()
     if storage.is_consolidated(repo) and a.root.resolve() == (repo / "recordings/matches").resolve():
         a.root = Path("data")
+    if a.rosters is None and not (a.root / "layout.json").is_file():
+        a.rosters = Path("data/rosters")
     canonical = (storage.is_consolidated(repo) and a.root.resolve() == (repo / "data").resolve()
                  and a.out.resolve() == (repo / "data/analytics/video").resolve())
     try:

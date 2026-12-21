@@ -9,11 +9,6 @@ import json
 from pathlib import Path
 
 TEAM = "Spaarnestad HS 11"
-# Legacy per-season layout; consolidated repositories (data/layout.json) store
-# the roster beside the match instead. Callers pass the legacy directory and
-# roster_path() resolves the layout, so this default is valid in both.
-DEFAULT_DIR = Path("data/rosters")
-LAYOUT_MARKER = "layout.json"
 PLAYER_FIELDS = {"number", "libero", "captain", "marked_played", "approval"}
 
 
@@ -21,23 +16,19 @@ class RosterError(ValueError):
     pass
 
 
-def consolidated_root(rosters_dir):
-    """The data root when rosters_dir is <data root>/rosters of a consolidated layout, else None."""
-    directory = Path(rosters_dir)
-    if directory.name == "rosters" and (directory.parent / LAYOUT_MARKER).is_file():
-        return directory.parent
-    return None
-
-
 def roster_path(rosters_dir, season, match_id):
-    """Location of a match roster. Consolidated layouts use <data>/<season>/matches/<id>/roster.json;
-    a legacy file is still honoured when the consolidated one is absent."""
-    legacy = Path(rosters_dir) / str(season) / f"{match_id}.json"
-    data_root = consolidated_root(rosters_dir)
-    if data_root is None:
+    """An explicitly supplied directory always contains <season>/<id>.json."""
+    return Path(rosters_dir) / str(season) / f"{match_id}.json"
+
+
+def data_roster_path(data_root, season, match_id, *, for_write=False):
+    """Resolve repository storage from its data root. Only reads may fall back to legacy files."""
+    root = Path(data_root)
+    legacy = roster_path(root / "rosters", season, match_id)
+    if not (root / "layout.json").is_file():
         return legacy
-    modern = data_root / str(season) / "matches" / str(match_id) / "roster.json"
-    return legacy if not modern.is_file() and legacy.is_file() else modern
+    modern = root / str(season) / "matches" / str(match_id) / "roster.json"
+    return legacy if not for_write and not modern.is_file() and legacy.is_file() else modern
 
 
 def validate(doc, match_id=None):
@@ -63,7 +54,10 @@ def validate(doc, match_id=None):
 
 def load(rosters_dir, season, match_id):
     """Validated roster for a match, or None when no roster has been fetched."""
-    path = roster_path(rosters_dir, season, match_id)
+    return load_path(roster_path(rosters_dir, season, match_id), match_id)
+
+
+def load_path(path, match_id):
     if not path.is_file():
         return None
     try:
