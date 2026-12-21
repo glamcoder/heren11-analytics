@@ -6,7 +6,7 @@ in after the match (set scores only, or batch-tapped points), so scores keep com
 from Nevobo RSS and the scoreboard API.
 
 Public output (tracked, public repo) is built from an explicit allowlist:
-  data/rosters/<season>/<match_id>.json
+  data/<season>/matches/<match_id>/roster.json (legacy layout: data/rosters/<season>/<match_id>.json)
     hs11:     shirt numbers + libero/captain/marked_played/approval   (allowed: public-data-policy)
     opponent: team name + counts only                                  (no opponent player attribution)
 Names never leave the process unless --private-out points at a gitignored directory.
@@ -229,7 +229,8 @@ def main(argv: list[str] | None = None) -> int:
             skipped += 1
             continue
         record = public_roster(match, match_id)
-        target = repo / "data/rosters" / season_for(parse_instant(match["timestamp"])) / f"{match_id}.json"
+        from roster import data_roster_path
+        target = data_roster_path(repo / "data", season_for(parse_instant(match["timestamp"])), match_id, for_write=True)
         target.parent.mkdir(parents=True, exist_ok=True)
         if write_json(target, record):
             written += 1

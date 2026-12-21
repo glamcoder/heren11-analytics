@@ -4,7 +4,7 @@
 # Env: PRETAG_ENGINE codex (default) or claude; PRETAG_MODEL (default gpt-6.3-astra
 # for codex, claude-opus-5-5 for claude); PRETAG_SEASON (default 2026-27).
 # The agent does all the video work itself: it reads the prompt, cuts frames, looks
-# at them and writes recordings/ai-tags/<season>/<id>.jsonl. Its log goes to
+# at them and writes data/<season>/matches/<id>/ai-tags.jsonl. Its log goes to
 # recordings/work/<id>/ai-pretag/<engine>.log (private).
 set -euo pipefail
 id=${1:?usage: run_pretag.sh <match_id> [sets]}

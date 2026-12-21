@@ -1,0 +1,12 @@
+{
+  "name": "hs11-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.2"
+  }
+}

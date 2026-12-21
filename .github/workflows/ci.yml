@@ -18,6 +18,12 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci --prefix website
       - name: Verify tested revision
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -33,6 +39,6 @@ jobs:
       - name: Validate finalized archives
         run: python3 scripts/finalize_archive.py --check --all
       - name: Build website (no deployment)
-        run: python3 scripts/build_site.py
+        run: npm run build --prefix website
       - name: Public privacy tripwire (no private denylist)
         run: python3 scripts/check_public_privacy.py --rev HEAD

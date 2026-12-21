@@ -1,14 +1,18 @@
 name: Publish report archive
 on:
+  # GITHUB_TOKEN pushes do not trigger another push workflow.
+  workflow_run:
+    workflows: ['Sync Nevobo', 'Analyze recordings']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
-      - 'reports/**/metadata.json'
-      - 'reports/**/report.html'
-      - 'reports/**/editorial.json'
-      - 'reports/**/metrics.json'
+      - 'reports/**'
+      - 'website/**'
+      - 'scripts/storage.py'
+      - 'scripts/report_storage.py'
       - 'match-reviews/**'
-      - 'data/rosters/**'
       - 'scripts/roster.py'
       - 'site/**'
       - 'team-profile.md'
@@ -30,23 +34,29 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci --prefix website
       - name: Test archive builder
         run: |
           python3 -m unittest discover -s scripts -p test_build_site.py
           python3 -m unittest discover -s scripts -p test_report_blocks.py
       - name: Build verified archive
-        run: python3 scripts/build_site.py
+        run: npm run build --prefix website
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
   deploy:
-    # Explicit repository-owner opt-in. Pages may be public even for private repos.
-    if: vars.PUBLISH_REPORTS == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment:

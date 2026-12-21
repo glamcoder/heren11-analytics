@@ -8,7 +8,7 @@
    "2017479",
    "2017651"
   ],
-  "cutoff": "2026-12-21T12:55:36.019653+00:00",
+  "cutoff": "2026-12-21T13:36:46.723050+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -29,36 +29,36 @@
     "sha256": "a0ac59396f43483499a0eea7b2fd6a96708851a141d832efa91ef343a13915ba"
    },
    {
-    "path": "data/analytics/video/matches/2017335.json",
-    "sha256": "2dd758c0328f71ea7b47c7f0e5b9ecef5b3a94a1504a9c3c4a595ad71e3beac4"
+    "path": "data/2026-27/matches/2017335/statistics.json",
+    "sha256": "08c00986a2426d4a1fcfc13123ce90bee4d7df4c4ba3e153d8c990f4a5194f3b"
    },
    {
-    "path": "data/analytics/video/matches/2017424.json",
-    "sha256": "36dea21d7a82efe17f28e4af709854070b3b57eb34b179091c94a550e469518a"
+    "path": "data/2026-27/matches/2017424/statistics.json",
+    "sha256": "138f0cb5832004d057bc2c19b4c8b13ea217c5d1479e6489a224d2234d441077"
    },
    {
-    "path": "data/analytics/video/matches/2017455.json",
-    "sha256": "ec05f2a0a6f33f975bb631905afd6c709474eefc11f24fb8609a67e7ceb1c3f0"
+    "path": "data/2026-27/matches/2017455/statistics.json",
+    "sha256": "5fced79d010aceed26e66f6b489ace12c1b0e66315f51f51ff25a0a06f8d3db1"
    },
    {
-    "path": "data/analytics/video/matches/2017464.json",
-    "sha256": "cfdb980e2351fe25066ada1e1588ab20e83f88b971d70f684ddf344198d2c223"
+    "path": "data/2026-27/matches/2017464/statistics.json",
+    "sha256": "515fc55f22ad32a8f1c24049bf301a9d7cb4236725437459f0cc186dcdb87923"
    },
    {
-    "path": "data/analytics/video/matches/2017474.json",
-    "sha256": "b30c7006939c8373233eb412db49ba4d24a809a334a3fb6081223702bc2487f6"
+    "path": "data/2026-27/matches/2017474/statistics.json",
+    "sha256": "a03049033d3404c46d394913eec18a7fc0176ca5488755282fc4c5ecb65885ed"
    },
    {
-    "path": "data/analytics/video/matches/2017479.json",
-    "sha256": "9bc6d038e05b02c5cdf7f1ea77f43ea10de79bcfb49dc758a275dd617b49623d"
+    "path": "data/2026-27/matches/2017479/statistics.json",
+    "sha256": "de23fc4de5fcfa88ad0d4dce251a8df944e7f854b60b2aebacf13854626119c0"
    },
    {
-    "path": "data/analytics/video/matches/2017564.json",
-    "sha256": "b1d4b69e6928e8794c18cecac2073838d3834f9ee19d416adb8614ef1bcfc247"
+    "path": "data/2026-27/matches/2017564/statistics.json",
+    "sha256": "ea445f996dee863b722eff58ea9c93a4d3ef3ff5069255556b7f2bc45b67ae61"
    },
    {
-    "path": "data/analytics/video/matches/2017651.json",
-    "sha256": "91309be883cbeed9e85fcd10e291a3d6a172849ddcf62117997b4ed8c5e028a8"
+    "path": "data/2026-27/matches/2017651/statistics.json",
+    "sha256": "50602bcaef77fdab7035546dc485cddfce1b3076b38f60e1e1955776450dc1f1"
    },
    {
     "path": "data/analytics/video/reconciliation.json",
@@ -201,6 +201,7 @@
   "Use this bundle for a report only if the report cutoff is at or after knowledge_cutoff, latest_published_available_at is at or before knowledge_cutoff (every published recording was then knowable) and no input or tool path changed after the commit that last touched the bundle; otherwise request an on-demand bundle at the report cutoff or use the league-only fallback.",
   "Restricted matches (rate_eligible false) are score-flow only and are never pooled into rates.",
   "A reconciliation warning excludes held matches only; use the remaining verified recording evidence. If recording.status is blocked, do not use recording aggregates.",
+  "For player_inputs_stale entries in recording.blocking, omit player and rotation analysis for that match until regenerated. Verified team evidence remains usable.",
   "Every match obeys its own available_at: a backlog match published after its match week is included only for cutoffs at or after that time.",
   "Values are copied from the deterministic tools; do not recompute or adjust them by hand."
  ],
@@ -208,6 +209,38 @@
  "excluded": {},
  "fetched_at": "2026-12-21T12:55:22+00:00",
  "inputs": [
+  {
+   "path": "data/2026-27/matches/2017335/statistics.json",
+   "sha256": "08c00986a2426d4a1fcfc13123ce90bee4d7df4c4ba3e153d8c990f4a5194f3b"
+  },
+  {
+   "path": "data/2026-27/matches/2017424/statistics.json",
+   "sha256": "138f0cb5832004d057bc2c19b4c8b13ea217c5d1479e6489a224d2234d441077"
+  },
+  {
+   "path": "data/2026-27/matches/2017455/statistics.json",
+   "sha256": "5fced79d010aceed26e66f6b489ace12c1b0e66315f51f51ff25a0a06f8d3db1"
+  },
+  {
+   "path": "data/2026-27/matches/2017464/statistics.json",
+   "sha256": "515fc55f22ad32a8f1c24049bf301a9d7cb4236725437459f0cc186dcdb87923"
+  },
+  {
+   "path": "data/2026-27/matches/2017474/statistics.json",
+   "sha256": "a03049033d3404c46d394913eec18a7fc0176ca5488755282fc4c5ecb65885ed"
+  },
+  {
+   "path": "data/2026-27/matches/2017479/statistics.json",
+   "sha256": "de23fc4de5fcfa88ad0d4dce251a8df944e7f854b60b2aebacf13854626119c0"
+  },
+  {
+   "path": "data/2026-27/matches/2017564/statistics.json",
+   "sha256": "ea445f996dee863b722eff58ea9c93a4d3ef3ff5069255556b7f2bc45b67ae61"
+  },
+  {
+   "path": "data/2026-27/matches/2017651/statistics.json",
+   "sha256": "50602bcaef77fdab7035546dc485cddfce1b3076b38f60e1e1955776450dc1f1"
+  },
   {
    "path": "data/analytics/current.json",
    "sha256": "79bff019177556608617e4db403b431ef855b268756080b10bcad72ec25c3259"
@@ -219,38 +252,6 @@
   {
    "path": "data/analytics/video/current.json",
    "sha256": "a0ac59396f43483499a0eea7b2fd6a96708851a141d832efa91ef343a13915ba"
-  },
-  {
-   "path": "data/analytics/video/matches/2017335.json",
-   "sha256": "2dd758c0328f71ea7b47c7f0e5b9ecef5b3a94a1504a9c3c4a595ad71e3beac4"
-  },
-  {
-   "path": "data/analytics/video/matches/2017424.json",
-   "sha256": "36dea21d7a82efe17f28e4af709854070b3b57eb34b179091c94a550e469518a"
-  },
-  {
-   "path": "data/analytics/video/matches/2017455.json",
-   "sha256": "ec05f2a0a6f33f975bb631905afd6c709474eefc11f24fb8609a67e7ceb1c3f0"
-  },
-  {
-   "path": "data/analytics/video/matches/2017464.json",
-   "sha256": "cfdb980e2351fe25066ada1e1588ab20e83f88b971d70f684ddf344198d2c223"
-  },
-  {
-   "path": "data/analytics/video/matches/2017474.json",
-   "sha256": "b30c7006939c8373233eb412db49ba4d24a809a334a3fb6081223702bc2487f6"
-  },
-  {
-   "path": "data/analytics/video/matches/2017479.json",
-   "sha256": "9bc6d038e05b02c5cdf7f1ea77f43ea10de79bcfb49dc758a275dd617b49623d"
-  },
-  {
-   "path": "data/analytics/video/matches/2017564.json",
-   "sha256": "b1d4b69e6928e8794c18cecac2073838d3834f9ee19d416adb8614ef1bcfc247"
-  },
-  {
-   "path": "data/analytics/video/matches/2017651.json",
-   "sha256": "91309be883cbeed9e85fcd10e291a3d6a172849ddcf62117997b4ed8c5e028a8"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -290,11 +291,11 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "87cf53035fcca042dd5d1d849a6dc8086196555b3f6d63c87348f6a692694f73"
+   "sha256": "8ab1598622b696f67de6777aee649b799485d0a4891f9c505374572c893f9099"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-21T12:55:36.019653+00:00",
+ "knowledge_cutoff": "2026-12-21T13:36:46.723050+00:00",
  "latest_published_available_at": "2026-12-20T11:18:14.168072+00:00",
  "league": {
   "current": {
@@ -7750,17 +7751,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-21T12:55:36.019653+00:00",
+  "checked_at": "2026-12-21T13:36:46.723050+00:00",
   "fresh_until": "2026-12-21T18:55:22+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "87cf53035fcca042dd5d1d849a6dc8086196555b3f6d63c87348f6a692694f73",
+  "sha256": "8ab1598622b696f67de6777aee649b799485d0a4891f9c505374572c893f9099",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "db5e0c9aa655dd63e889ba32dcfbae85f432d752",
+  "source_revision": "ca89d6426349bd070db0c9ff340db9796094b776",
   "warnings": []
  },
  "recording": {
@@ -7773,19 +7774,27 @@
  "tools": [
   {
    "path": "scripts/authoring_bundle.py",
-   "sha256": "08d3d760fc651806ce253386c550c0bcc34de76e5582385e42fda2697a2f4869"
+   "sha256": "333a3dc8077fedb5be6288a801e7a2dc86c7c6dec33a538e494dedb0f21da1f8"
   },
   {
    "path": "scripts/recording_aggregate.py",
-   "sha256": "ca3a98d97db523c95d805ef1ac4227f474eb4090ea6796e35ce7f831abc5af85"
+   "sha256": "c7719c1a71d7ab818d5638fe4c416b26ea5357de9182605c4712151b346aed81"
   },
   {
    "path": "scripts/score_flow_insights.py",
-   "sha256": "ebd06bc2489540deefa260fe7489c81bd3658b8dc5970cd3fa1f5de17387b61e"
+   "sha256": "0a62feeddd0873d64fb8a7dd0403e49ba55360cfa19d154b50b93f114f66008a"
   },
   {
    "path": "scripts/analyze_recordings.py",
-   "sha256": "2f43999d8eb7c41e4c192b6359faadfeddc7894c89b79a6b15df2fbe186a691b"
+   "sha256": "2085eeecee5944abf6fd362b6a565f1b3f92f86de05a0201c4ca0a2f3c143a65"
+  },
+  {
+   "path": "scripts/storage.py",
+   "sha256": "4a00d143e8928a347c6f87c9878035fca541f4e9316b5ca4103da92ed2c7af64"
+  },
+  {
+   "path": "scripts/readiness.py",
+   "sha256": "196e8ade60a2541fe95656939f5f60d9bf4317e840d22ae7814517c1a39294e7"
   }
  ]
 }

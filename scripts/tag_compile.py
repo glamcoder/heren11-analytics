@@ -5,8 +5,7 @@ The local tagger (scripts/tagger_server.py) appends one JSON event per line to
 recordings/work/<id>/tagging/tags.jsonl. This module replays that log
 (last write wins) and merges it into copies of the *published* match files:
 
-  recordings/matches/<season>/<id>/{manifest.json,rallies.csv,observations.json}
-  recordings/player-evidence/<season>/<id>/{player-actions.json,anchors.json}
+  data/<season>/matches/<id>/{manifest.json,rallies.csv,observations.json,player-actions.json,anchors.json}
 
 The result is written to recordings/work/<id>/tagging/candidate/, which has the
 work-directory layout export_helper.py validate/install expect. Scores, rally
@@ -108,7 +107,7 @@ def validate_event(ev):
 
 
 # ---------------------------------------------------------------- AI pre-tags
-# recordings/ai-tags/<season>/<id>.jsonl: the video-analysis skill's proposed
+# data/<season>/matches/<id>/ai-tags.jsonl: the video-analysis skill's proposed
 # tags, in the same event shape as tags.jsonl plus source/confidence/doubts.
 # A human tag always wins; AI "high" counts when no human tag exists; AI "low"
 # is shown for verification and never published on its own. A rally the AI
@@ -563,18 +562,33 @@ def paths(repo, season, match_id, work=None):
     """Published data under repo; tags under work (default repo/recordings/work)."""
     repo = Path(repo)
     work = Path(work) if work else repo / "recordings/work"
+    canonical = repo / "data" / season / "matches" / match_id
+    if (canonical / "manifest.json").is_file():
+        return {
+            "published": canonical,
+            "evidence": canonical,
+            "tagging": work / match_id / "tagging",
+            "roster": canonical / "roster.json",
+            "ai": canonical / "ai-tags.jsonl",
+        }
     return {
         "published": repo / "recordings/matches" / season / match_id,
         "evidence": repo / "recordings/player-evidence" / season / match_id,
         "tagging": work / match_id / "tagging",
-        "roster": roster_mod.roster_path(repo / roster_mod.DEFAULT_DIR, season, match_id),
+        "roster": roster_mod.data_roster_path(repo / "data", season, match_id),
         "ai": repo / "recordings/ai-tags" / season / f"{match_id}.jsonl",
     }
 
 
 def load_roster(repo, season, match_id):
-    r = roster_mod.load(Path(repo) / roster_mod.DEFAULT_DIR, season, match_id)
-    return roster_mod.summary(r) if r else None
+    path = paths(repo, season, match_id)["roster"]
+    if not path.is_file():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise roster_mod.RosterError(f"roster {match_id}: unreadable JSON") from exc
+    return roster_mod.summary(roster_mod.validate(doc, match_id))
 
 
 def has_tags(repo, season, match_id, work=None):

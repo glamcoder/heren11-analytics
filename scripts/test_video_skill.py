@@ -80,6 +80,21 @@ class ExportHelperTests(unittest.TestCase):
         self.assertEqual(manifest["overlay_game_id"], 77)
         self.assertIsNone(json.loads((work / "context.json").read_text())["roster"])
 
+    def test_install_without_evidence_preserves_existing_accepted_match(self):
+        from unittest import mock
+        dest = self.root / "data/2026-27/matches/999999999"
+        dest.mkdir(parents=True)
+        (dest / "manifest.json").write_text("original manifest")
+        (dest / "player-actions.json").write_text("accepted evidence")
+        manifest = {"season": "2026-27", "nevobo_match_id": "999999999"}
+        with mock.patch.object(export_helper, "_rehash_work", return_value=(manifest, 1)), \
+             mock.patch.object(export_helper, "_run_validate", return_value=({}, 0)):
+            rc, _, err = self.run_helper("install", str(self.root / "work"), "--no-player-evidence")
+        self.assertEqual(rc, 2)
+        self.assertIn("accepted player evidence", err)
+        self.assertEqual((dest / "manifest.json").read_text(), "original manifest")
+        self.assertEqual((dest / "player-actions.json").read_text(), "accepted evidence")
+
     def test_init_discovers_canonical_video_from_recordings_folder(self):
         from unittest import mock
         import vbutil

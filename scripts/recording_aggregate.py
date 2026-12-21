@@ -27,7 +27,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from analyze_recordings import RATE_KEYS, summarize, rate, timestamp
-from score_flow_insights import PHASES, phase_of, serve_rates
+from score_flow_insights import PHASES, phase_of, ratio, winner
 
 SCHEMA_VERSION = "1.1"
 TZ = ZoneInfo("Europe/Amsterdam")
@@ -124,9 +124,22 @@ class Snapshot:
 
     def __init__(self, video_dir, revision=None):
         self.dir = Path(video_dir)
+        self.packed = {}
         self.revision = None
         if revision is not None:
             self.revision = self._git("rev-parse", "--verify", revision + "^{commit}").decode().strip()
+
+            if self.dir.parts[-3:] == ("data", "analytics", "video"):
+                listing = self._git("ls-tree", "-r", "--full-tree", "--name-only", self.revision)
+                for rel in listing.decode().splitlines():
+                    path = Path(rel)
+                    if path.match("data/????-??/matches/*/statistics.json"):
+                        self.packed[f"matches/{path.parent.name}.json"] = rel
+        elif self.dir.parts[-3:] == ("data", "analytics", "video"):
+            root = self.dir.resolve().parents[2]
+            if (root / "data/layout.json").is_file():
+                for path in root.glob("data/????-??/matches/*/statistics.json"):
+                    self.packed[f"matches/{path.parent.name}.json"] = path.relative_to(root).as_posix()
 
     def _git(self, *args):
         out = subprocess.run(["git", "-C", str(self.dir), *args], capture_output=True, timeout=30)
@@ -135,6 +148,8 @@ class Snapshot:
         return out.stdout
 
     def names(self, sub):
+        if self.packed and sub == "matches":
+            return sorted(Path(n).name for n in self.packed)
         if self.revision is None:
             return sorted(p.name for p in (self.dir / sub).glob("*.json"))
         listing = self._git("ls-tree", "--name-only", self.revision, sub + "/").decode().splitlines()
@@ -148,7 +163,11 @@ class Snapshot:
     def read(self, name):
         """Bytes of one file; hash and parse these same bytes."""
         if self.revision is None:
+            if name in self.packed:
+                return (self.dir.resolve().parents[2] / self.packed[name]).read_bytes()
             return (self.dir / name).read_bytes()
+        if name in self.packed:
+            return self._git("show", f"{self.revision}:{self.packed[name]}")
         return self._git("show", f"{self.revision}:./{name}")
 
 
@@ -158,7 +177,10 @@ def source_state(snap):
         return snap.revision, "git_revision", None
     try:
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=snap.dir, capture_output=True, text=True, timeout=10)
-        status = subprocess.run(["git", "status", "--porcelain", "--", "."], cwd=snap.dir, capture_output=True, text=True, timeout=30)
+        paths = ["."]
+        if snap.dir.parts[-3:] == ("data", "analytics", "video"):
+            paths.append(":(top,glob)data/*/matches/*/statistics.json")
+        status = subprocess.run(["git", "status", "--porcelain", "--", *paths], cwd=snap.dir, capture_output=True, text=True, timeout=30)
         if head.returncode != 0 or not head.stdout.strip():
             return None, "working_tree", None
         return head.stdout.strip(), "working_tree", bool(status.stdout.strip()) if status.returncode == 0 else None
@@ -187,8 +209,9 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
 
     def load(name):
         raw = snap.read(name)
-        inputs[name] = hashlib.sha256(raw).hexdigest()
-        return json.loads(raw)
+        inputs[snap.packed.get(name, name)] = hashlib.sha256(raw).hexdigest()
+        value = json.loads(raw)
+        return value.get("team") if name in snap.packed and isinstance(value, dict) else value
 
     index_present = snap.exists("reconciliation.json")
     recon = load("reconciliation.json") if index_present else {}
@@ -200,6 +223,7 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
     current = load("current.json") if snap.exists("current.json") else None
 
     contributing, excluded, by_season, known_seasons, seen, restricted = [], [], {}, set(), set(), {}
+    phases = {}
     for name in snap.names("matches"):
         try:
             match = load("matches/" + name)
@@ -234,6 +258,14 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
             excluded.append({"match_id": mid, "reasons": reasons})
         else:
             contributing.append(mid)
+            # Count rallies once, then discard the detailed timelines.
+            counts = phases.setdefault(match["season"], {})
+            for entry in match["sets"]:
+                for rally in entry.pop("score_timeline"):
+                    key = (phase_of(rally), rally["serving"])
+                    tally = counts.setdefault(key, [0, 0])
+                    tally[0] += winner(rally) == "us"
+                    tally[1] += 1
             by_season.setdefault(match["season"], []).append(match)
 
     # Held matches are normally removed from matches/; still report them.
@@ -257,8 +289,12 @@ def _aggregate(snap, cutoff, season=None, match_date_before=None):
         result["excluded_match_ids"] = sorted(restricted.get(s, []))
         result["contributing_coverage"] = rate(sum(m["logged_rallies"] for m in matches),
                                                sum(m["expected_rallies"] for m in matches))
-        tl = [r for m in matches for st in m["sets"] for r in st["score_timeline"]]
-        result["by_score_phase"] = {name: serve_rates([r for r in tl if phase_of(r) == name]) for name, _, _ in PHASES}
+        counts = phases.get(s, {})
+        result["by_score_phase"] = {
+            name: {"sideout": ratio(*counts.get((name, "them"), (0, 0))),
+                   "breakpoint": ratio(*counts.get((name, "us"), (0, 0)))}
+            for name, _, _ in PHASES
+        }
         seasons[s] = result
     revision_out, kind, dirty = source_state(snap)
     out = {"schema_version": SCHEMA_VERSION, "cutoff": cutoff.isoformat(),
@@ -312,6 +348,10 @@ def check_out_path(out, video_dir):
     if any(os.path.islink(q) for q in parents):
         return "--out must not sit under a symlinked directory"
     target, root = path.resolve(), Path(video_dir).resolve()
+    if root.parts[-3:] == ("data", "analytics", "video") and target.is_relative_to(root.parents[1]):
+        relative = target.relative_to(root.parents[1])
+        if len(relative.parts) >= 2 and relative.parts[1] == "matches":
+            return "--out must not overwrite match data"
     if target == root or root in target.parents:
         return "--out must not be inside the analytics directory (it holds the inputs)"
     for f in root.rglob("*"):

@@ -24,6 +24,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import authoring_bundle
 import tag_compile
 
 HELPER = ".agents/skills/volleyball-match-analysis/scripts/export_helper.py"
@@ -158,6 +159,9 @@ class Publisher:
         else:
             self.git("checkout", "--quiet", "-B", branch, f"origin/{self.base}")
 
+        if not (self.workdir / "data/layout.json").is_file():
+            raise PublishError("the publishing branch still uses the legacy layout; merge the storage upgrade into "
+                               f"{self.base} before publishing tags")
         self._set(match_id, step="compiling the tags")
         dest = self.workdir / "recordings/work" / match_id / "tagging"
         if dest.exists():
@@ -197,11 +201,15 @@ class Publisher:
             raise PublishError(f"install failed: {(r.stderr or r.stdout).strip()[-800:]}")
 
         self._set(match_id, step="committing")
-        self.git("add", "-A")
+        self._stage_publication(match_id)
         if self.git("diff", "--cached", "--quiet", check=False).returncode == 0:
             pr = self._pr_for_pushed_branch(branch, match_id, report)
             return {"changed": False, "pr_url": pr["html_url"] if pr else None, "report": report,
                     "message": "nothing new to publish: the published data already matches these tags"}
+        # Newly created sidecars enter the privacy scan after they are staged.
+        r = self.run_py("scripts/check_public_privacy.py")
+        if r.returncode != 0:
+            raise PublishError(f"privacy check failed: {(r.stderr or r.stdout).strip()[-800:]}")
         title = self._title(match_id)
         self.git("commit", "--quiet", "-m", title + "\n\n" + self._summary(report, summary))
 
@@ -210,8 +218,32 @@ class Publisher:
         pr = self._find_pr(branch) or self._open_pr(branch, title, self._summary(report, summary))
         return {"changed": True, "pr_url": pr["html_url"], "report": report}
 
+    def _stage_publication(self, match_id):
+        """Keep the match and its regenerated public products in a single commit."""
+        public_match = Path("data") / self.season / "matches" / match_id
+        allowed = {str(public_match / name) for name in (
+            "manifest.json", "rallies.csv", "observations.json", "player-actions.json", "anchors.json",
+            "statistics.json")}
+        allowed.update(f"data/analytics/video/{name}.json" for name in (
+            "current", "coverage", "opponents", "reconciliation"))
+        allowed.add("data/readiness.json")
+        params, _ = authoring_bundle.params_from_readiness(self.workdir)
+        if params is not None:
+            allowed.add(authoring_bundle.bundle_path(params["season"], params["report_week"]))
+
+        # Regeneration also recomputes other matches. If any of their products
+        # differ, staging the indexes alone would leave the commit inconsistent.
+        changed = set(self.git("diff", "--name-only", "--no-renames", "-z", "HEAD").stdout.split("\0"))
+        changed.update(self.git("ls-files", "--others", "--exclude-standard", "-z").stdout.split("\0"))
+        changed.discard("")
+        if changed - allowed:
+            raise PublishError("regeneration changed files outside this match and its public indexes; "
+                               "regenerate and publish the base data before retrying")
+        if changed:
+            self.git("add", "--", *sorted(changed))
+
     def _title(self, match_id):
-        manifest = json.loads((self.workdir / "recordings/matches" / self.season / match_id / "manifest.json")
+        manifest = json.loads((tag_compile.paths(self.workdir, self.season, match_id)["published"] / "manifest.json")
                               .read_text(encoding="utf-8"))
         return f"Tags: {manifest['match_date']} {manifest['opponent']} ({match_id})"
 
@@ -239,8 +271,8 @@ class Publisher:
         always show changes; compare the rally log and the player evidence instead,
         without the hashes that install rebinds.
         """
-        pub = self.workdir / "recordings/matches" / self.season / match_id
-        ev = self.workdir / "recordings/player-evidence" / self.season / match_id
+        paths = tag_compile.paths(self.workdir, self.season, match_id)
+        pub, ev = paths["published"], paths["evidence"]
 
         def text(path):
             return path.read_text(encoding="utf-8") if path.is_file() else None

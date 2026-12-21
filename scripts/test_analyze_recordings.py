@@ -374,6 +374,49 @@ class ReconciliationTests(unittest.TestCase):
         self.assertNotIn("2017464", [m["match_id"] for m in self.load("current.json")["matches"]])
         self.assertOthersIdentical({"2017464"})
 
+    def setup_consolidated_cli(self):
+        data_dir = self.dir / "data"
+        data_dir.mkdir()
+        (data_dir / "layout.json").write_text(json.dumps({"version": 2}))
+        (data_dir / "normalized.json").write_text(json.dumps(self.data))
+        shutil.copytree(self.dir / "overlay", data_dir / "overlay")
+        folders = []
+        for season in (self.dir / "matches").iterdir():
+            target = data_dir / season.name / "matches"
+            shutil.copytree(season, target)
+            folders.extend(target.iterdir())
+        return data_dir, folders
+
+    def test_consolidated_default_input_with_custom_output(self):
+        data_dir, folders = self.setup_consolidated_cli()
+        for folder in folders:
+            (folder / "statistics.json").write_text("existing statistics")
+        custom = self.dir / "custom-output"
+        command = [sys.executable, str(REPO / "scripts/analyze_recordings.py"),
+                   "--out", str(custom), "--strict"]
+        result = subprocess.run(command, cwd=self.dir, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((custom / "current.json").read_bytes(), self.base["current.json"])
+        self.assertEqual({p.stem for p in (custom / "matches").glob("*.json")},
+                         {folder.name for folder in folders})
+        for folder in folders:
+            self.assertEqual((folder / "statistics.json").read_text(), "existing statistics")
+        self.assertFalse((data_dir / "analytics/video").exists())
+
+    def test_consolidated_absolute_default_paths_publish_statistics(self):
+        data_dir, folders = self.setup_consolidated_cli()
+        default_output = data_dir / "analytics/video"
+        command = [sys.executable, str(REPO / "scripts/analyze_recordings.py"),
+                   "--root", str(self.dir / "recordings/matches"),
+                   "--out", str(default_output), "--strict"]
+        result = subprocess.run(command, cwd=self.dir, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((default_output / "current.json").read_bytes(), self.base["current.json"])
+        self.assertFalse((default_output / "matches").exists())
+        for folder in folders:
+            match = json.loads((folder / "statistics.json").read_text())
+            self.assertEqual(match["team"]["match_id"], folder.name)
+
     def test_strict_exit_code(self):
         data = self.dir/"data.json"
         cmd = [sys.executable, str(REPO/"scripts"/"analyze_recordings.py"), "--root", str(self.dir/"matches"),

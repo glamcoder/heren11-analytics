@@ -9,7 +9,7 @@ python3 scripts/tagger_server.py            # http://127.0.0.1:8765/
 ```
 
 - Needs Python 3.11+. `ffprobe` is only needed to find local video files by duration.
-- Only matches already published under `recordings/matches/<season>/` are listed. Rally rows, scores, serving and timing come from there. The tagger never adds, removes or rescores rallies.
+- Only matches already published under `data/<season>/matches/` are listed. Rally rows, scores, serving and timing come from there. The tagger never adds, removes or rescores rallies.
 - By default the server listens on `127.0.0.1` with no login. Tags and candidate files stay in gitignored paths. To share it with the team, see [Hosting](#hosting).
 
 ### Video sources
@@ -65,7 +65,7 @@ Press **?** for all keys. **EN/RU** switches the interface language.
 
 ## AI pre-tags
 
-When the video-analysis skill has pre-tagged a match (`recordings/ai-tags/<season>/<id>.jsonl`, see [the skill](../.agents/skills/volleyball-match-analysis/SKILL.md), Stage 5), each rally in the list gets a colour:
+When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id>/ai-tags.jsonl`, see [the skill](../.agents/skills/volleyball-match-analysis/SKILL.md), Stage 5), each rally in the list gets a colour:
 
 | Dot | Meaning | What you do |
 |---|---|---|
@@ -90,7 +90,7 @@ When the video-analysis skill has pre-tagged a match (`recordings/ai-tags/<seaso
 | `recordings/work/<id>/tagging/candidate/` | Compiled work directory (`export/`, `player-evidence/`), rebuilt on every compile. |
 | `scripts/tag_compile.py` | Deterministic replay and merge (tested in `scripts/test_tag_compile.py`). |
 | `scripts/tagger_server.py`, `scripts/tagger_static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
-| `recordings/ai-tags/<season>/<id>.jsonl` | AI pre-tags from the video-analysis skill (public, read only by the tagger). |
+| `data/<season>/matches/<id>/ai-tags.jsonl` | AI pre-tags from the video-analysis skill (public, read only by the tagger). |
 | `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
 | `scripts/tagger_publish.py` | The **Publish to GitHub** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
 | `deploy/tagger/` | Hosting: `Dockerfile`, `compose.yaml` (tagger + cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |
@@ -201,7 +201,7 @@ With a GitHub token set up, the hosted page has a **Publish to GitHub** button. 
 2. Copies in the match's `tags.jsonl` and `videos.json`. They stay gitignored, and initials are never committed.
 3. Compiles, then validates. Reconciliation must be `verified`.
 4. Runs `install`, which regenerates the analytics and runs the privacy scan.
-5. Commits as "HS11 tagger", pushes `tagger/<id>` and opens a pull request into `main`, or updates the match's open one.
+5. Stages the accepted recording, evidence and statistics files under `data/<season>/matches/<id>/` together with the regenerated video indexes, readiness and active weekly bundle when available. If regeneration changes unrelated files, publication stops so the base data can be refreshed first. Commits as "HS11 tagger", pushes `tagger/<id>` and opens a pull request into `main`, or updates the match's open one.
 
 The page shows each step, then a link to the pull request. If nothing the tags decide has changed, nothing is pushed. Tags for rallies that are not in the published log are listed. Any failure stops the job before the push. It never pushes to `main`, never force-pushes and never merges: review the pull request and its CI as usual.
 

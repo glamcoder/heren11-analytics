@@ -146,9 +146,9 @@ class Updater:
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)
             raise
-        if not (tmp / "recordings/matches").is_dir():
+        if not (tmp / "recordings/matches").is_dir() and not any((tmp / "data").glob("*/matches/*/manifest.json")):
             shutil.rmtree(tmp, ignore_errors=True)
-            raise UpdateError(f"{self.base} has no recordings/matches folder")
+            raise UpdateError(f"{self.base} has no published match data")
         (tmp / META).write_text(json.dumps({"sha": sha, "date": date, "pulled_at": dt.datetime.now(
             dt.timezone.utc).isoformat(timespec="seconds")}) + "\n", encoding="utf-8")
         final = snaps / name

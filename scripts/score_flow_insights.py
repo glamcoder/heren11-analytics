@@ -7,8 +7,8 @@ Rates (side-out, break-point) are only emitted when the match is eligible for
 season rate aggregation (v1.2 analytical_eligibility); restricted matches get
 score-flow facts only. Incomplete video sets may also carry a separate, source-labelled scorecard display history. Standard library only.
 
-    python3 scripts/score_flow_insights.py data/analytics/video/matches/2017479.json
-    python3 scripts/score_flow_insights.py data/analytics/video/matches/*.json --cutoff 2026-12-01T00:00:00+01:00
+    python3 scripts/score_flow_insights.py data/2026-27/matches/2017479/statistics.json
+    python3 scripts/score_flow_insights.py data/2026-27/matches/*/statistics.json --cutoff 2026-12-01T00:00:00+01:00
 
 `--cutoff` drops matches not yet known (match date or availability after it); restricted matches stay because score flow is still valid for them. Matches held by reconciliation are dropped (`--dir` points at the analytics directory when the files are not under its `matches/`).
 """
@@ -279,7 +279,10 @@ if __name__ == "__main__":
     p.add_argument("--overlay-dir", type=Path, default=Path("data/overlay"), help="linked raw scorecard logs")
     a = p.parse_args()
     raws = [f.read_bytes() for f in a.match_json]
-    matches = [json.loads(raw) for raw in raws]
+    matches = []
+    for path, raw in zip(a.match_json, raws):
+        doc = json.loads(raw)
+        matches.append(doc["team"] if path.name == "statistics.json" else doc)
     if a.cutoff is not None:
         from recording_aggregate import known_at, parse_cutoff
         try:
@@ -287,7 +290,8 @@ if __name__ == "__main__":
         except argparse.ArgumentTypeError as ex:
             p.error(str(ex))
         from recording_aggregate import usable_ids
-        dirs = {a.dir or f.resolve().parent.parent for f in a.match_json}
+        dirs = {a.dir or (f.resolve().parents[3] / "analytics/video" if f.name == "statistics.json"
+                          else f.resolve().parent.parent) for f in a.match_json}
         if len(dirs) != 1:
             p.error("match files come from different analytics directories; pass --dir")
         analytics_dir = dirs.pop()
@@ -300,6 +304,8 @@ if __name__ == "__main__":
                 continue
             # Bind the verification to these exact bytes: the supplied file must be the snapshot's published file.
             snap_file = snapshot_dir / "matches" / f"{m.get('match_id')}.json"
+            if f.name == "statistics.json":
+                snap_file = snapshot_dir.parent.parent / m["season"] / "matches" / m["match_id"] / "statistics.json"
             if not snap_file.is_file() or hashlib.sha256(snap_file.read_bytes()).hexdigest() != hashlib.sha256(raw).hexdigest():
                 p.error(f"{f} is not byte-identical to {snap_file}; the reconciliation state cannot vouch for it")
         matches = [m for m in matches if str(m.get("match_id")) in usable

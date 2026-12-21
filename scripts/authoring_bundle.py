@@ -35,7 +35,8 @@ VIDEO = "data/analytics/video"
 READINESS = "data/readiness.json"
 CURRENT = "data/analytics/current.json"
 TOOLS = ("scripts/authoring_bundle.py", "scripts/recording_aggregate.py",
-         "scripts/score_flow_insights.py", "scripts/analyze_recordings.py")
+         "scripts/score_flow_insights.py", "scripts/analyze_recordings.py",
+         "scripts/storage.py", "scripts/readiness.py")
 BOOL_FLAGS = ("score_flow", "season_rate_aggregation", "technical_observations")
 GUARDED = ("recordings", "scripts", "reports", "match-reviews", ".github")
 SEASON_RE = re.compile(r"^\d{4}-\d{2}$")
@@ -46,6 +47,7 @@ NOTES = [
     "Use this bundle for a report only if the report cutoff is at or after knowledge_cutoff, latest_published_available_at is at or before knowledge_cutoff (every published recording was then knowable) and no input or tool path changed after the commit that last touched the bundle; otherwise request an on-demand bundle at the report cutoff or use the league-only fallback.",
     "Restricted matches (rate_eligible false) are score-flow only and are never pooled into rates.",
     "A reconciliation warning excludes held matches only; use the remaining verified recording evidence. If recording.status is blocked, do not use recording aggregates.",
+    "For player_inputs_stale entries in recording.blocking, omit player and rotation analysis for that match until regenerated. Verified team evidence remains usable.",
     "Every match obeys its own available_at: a backlog match published after its match week is included only for cutoffs at or after that time.",
     "Values are copied from the deterministic tools; do not recompute or adjust them by hand.",
 ]
@@ -149,17 +151,19 @@ def params_from_ready(ready, season_arg=None):
             "cutoff": cutoff, "cutoff_basis": "publication_snapshot"}, None
 
 
-def read_matches(match_dir):
-    """[(file name, raw bytes, parsed or None)] for every published match file, sorted."""
-    out = []
-    for p in sorted(match_dir.glob("*.json")):
-        raw = p.read_bytes()
+def read_matches(root):
+    """Stream verified products without retaining season-wide rally timelines."""
+    packed = (root / "data/layout.json").is_file()
+    pattern = "data/????-??/matches/*/statistics.json" if packed else f"{VIDEO}/matches/*.json"
+    for path in sorted(root.glob(pattern)):
+        raw = path.read_bytes()
         try:
             parsed = json.loads(raw)
+            if packed and isinstance(parsed, dict):
+                parsed = parsed.get("team")
         except ValueError:
             parsed = None
-        out.append((p.name, raw, parsed))
-    return out
+        yield path.relative_to(root).as_posix(), raw, parsed
 
 
 def recording_blocking(ready):
@@ -167,7 +171,9 @@ def recording_blocking(ready):
     if not isinstance(blocking, list):
         raise BundleError(f"{READINESS} blocking must be a list")
     return sorted(c for c in blocking if isinstance(c, str)
-                  and (c in RECORDING_CODES or c.startswith(("artifact_missing:" + VIDEO, "artifact_invalid:" + VIDEO,
+                  and (c in RECORDING_CODES or
+                       re.fullmatch(r"(?:artifact_(?:missing|invalid|stale)|player_inputs_stale):data/\d{4}-\d{2}/matches/\d+/statistics.json", c) or
+                       c.startswith(("artifact_missing:" + VIDEO, "artifact_invalid:" + VIDEO,
                                                               "artifact_stale:" + VIDEO))))
 
 
@@ -192,7 +198,8 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
     video = root / VIDEO
     usable = None
     # A verified index already isolates held matches. Only structural/staleness failures block all.
-    fatal = [code for code in blocking if code != "recording_reconciliation_attention"]
+    fatal = [code for code in blocking if code != "recording_reconciliation_attention"
+             and not code.startswith("player_inputs_stale:")]
     if not fatal:
         try:
             usable = usable_ids(video)
@@ -219,14 +226,14 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
 
     latest = latest_text = None
     if not fatal:
-        matches = read_matches(video / "matches")
         agg = aggregate(video, cutoff, season=season, revision=None, match_date_before=monday)
         for key in ("dirty", "snapshot", "source_revision"):
             agg.pop(key, None)
         for item in agg["inputs"]:
-            item["path"] = f"{VIDEO}/{item['path']}"
+            if not item["path"].startswith("data/"):
+                item["path"] = f"{VIDEO}/{item['path']}"
         agg_hashes = {i["path"]: i["sha256"] for i in agg["inputs"]}
-        mine = {f"{VIDEO}/matches/{name}": sha256(raw) for name, raw, _ in matches}
+        mine = {name: sha256(raw) for name, raw, _ in read_matches(root)}
         for rel in ("reconciliation.json", "current.json"):
             r = ref(root, f"{VIDEO}/{rel}")
             if r:
@@ -236,8 +243,10 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
         inputs.update(agg_hashes)
 
         match_insights, excluded = {}, {}
-        for name, _, match in matches:
-            mid = name[:-5]
+        for name, raw, match in read_matches(root):
+            if mine.get(name) != sha256(raw):
+                raise BundleError("analytics inputs changed during insight generation")
+            mid = Path(name).parent.name if name.endswith("/statistics.json") else Path(name).stem
             if not isinstance(match, dict):
                 excluded[mid] = ["match_file_malformed"]
                 continue

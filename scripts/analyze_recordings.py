@@ -3,6 +3,8 @@ Run from repository root. No video, network, or external dependencies.
 --check validates one local match directory without publishing or writing files.
 """
 import argparse
+import tempfile
+import storage
 import csv
 import datetime as dt
 import hashlib
@@ -188,7 +190,8 @@ def _validate(folder, data, overlay_dir, public=False):
     require(isinstance(meta["approved_for_publication"], bool), "Invalid publication flag")
     require(not public or meta["approved_for_publication"], "Not approved for public aggregation")
     if public:
-        require(folder.name == mid and folder.parent.name == meta["season"], "Folder identity mismatch")
+        season_folder = folder.parent.parent if folder.parent.name == "matches" else folder.parent
+        require(folder.name == mid and season_folder.name == meta["season"], "Folder identity mismatch")
     decisions = validate_decisions(meta)
     try:
         m, home, official = official_match(data, mid)
@@ -597,18 +600,29 @@ def write_player_products(root, out, valid, *, bind_match=None, rosters=None):
     written = set()
     for match in valid:
         mid, season = match["match_id"], match["season"]
-        evidence = root.parent / "player-evidence" / season / mid
-        if not evidence.is_dir():
-            continue
+        if (root / "layout.json").is_file():
+            export = evidence = root / season / "matches" / mid
+            if not (evidence / "player-actions.json").is_file():
+                continue
+        else:
+            export = root / season / mid
+            evidence = root.parent / "player-evidence" / season / mid
+            if not evidence.is_dir():
+                continue
         try:
-            match_roster = roster_mod.load(rosters, season, mid) if rosters else None
+            if rosters is not None:
+                match_roster = roster_mod.load(rosters, season, mid)
+            elif (root / "layout.json").is_file():
+                match_roster = roster_mod.load_path(roster_mod.data_roster_path(root, season, mid), mid)
+            else:
+                match_roster = None
         except roster_mod.RosterError as exc:
             # A roster that exists but cannot be trusted must not silently
             # disable the identity checks: withhold this match's product.
             print(f"PLAYER_ANALYTICS_UNAVAILABLE {mid}: {exc}", file=sys.stderr)
             continue
         try:
-            product = calculate_evidence(root / season / mid, out / "matches" / (mid + ".json"),
+            product = calculate_evidence(export, out / "matches" / (mid + ".json"),
                                          evidence, bind=mid == bind_match, roster=match_roster)
         except ValueError as exc:
             # Validation labels carry shirt numbers only (public-safe); show roster conflicts.
@@ -635,8 +649,12 @@ def write_player_products(root, out, valid, *, bind_match=None, rosters=None):
 def build(root, out, data, overlay, *, bind_match=None, rosters=None):
     dest=out/"matches"
     rejected=[]; records={}
-    for f in sorted(root.glob("*/*/manifest.json")):
-        rel=f.parent.relative_to(root).as_posix()
+    consolidated = (root / "layout.json").is_file()
+    pattern = "????-??/matches/*/manifest.json" if consolidated else "*/*/manifest.json"
+    for f in sorted(root.glob(pattern)):
+        rel = f.parent.relative_to(root).as_posix()
+        if consolidated:
+            rel = f"{f.parent.parent.parent.name}/{f.parent.name}"
         mid=f.parent.name
         try:
             meta=read_json(f)
@@ -652,7 +670,12 @@ def build(root, out, data, overlay, *, bind_match=None, rosters=None):
                 continue
             result,reasons,decision=_validate(f.parent,data,overlay,public=True)
             rec.update(reasons=reasons,decision_applied=decision,state="pending_review" if reasons else "verified")
-            rec["result"]=result
+            if not reasons:
+                # The full timeline is needed only for this individual output.
+                write(dest / (mid + ".json"), result)
+                for entry in result["sets"]:
+                    entry.pop("score_timeline", None)
+                rec["result"] = result
             if not reasons:
                 # Report the inputs the verified output was actually computed from.
                 rec["overlay_sha256"]=result["inputs"]["overlay_sha256"]
@@ -703,8 +726,6 @@ def build(root, out, data, overlay, *, bind_match=None, rosters=None):
           "rate_eligible_matches":len(eligible_ids),
           "matches":index,"season_metrics":{season:season_summary([m for m in valid if m["season"]==season]) for season in sorted({m["season"] for m in valid})}}
     write(out/"current.json",current)
-    for m in valid:
-        write(dest/(m["match_id"]+".json"),m)
     if dest.exists():
         for p in dest.glob("*.json"):
             if p.stem not in ids:
@@ -727,11 +748,18 @@ def main():
     p.add_argument("--out",type=Path,default=Path("data/analytics/video"))
     p.add_argument("--data",type=Path,default=Path("data/normalized.json"))
     p.add_argument("--overlay",type=Path,default=Path("data/overlay"))
-    p.add_argument("--rosters",type=Path,default=Path("data/rosters"),help="public DWF match rosters (authoritative HS11 shirt numbers)")
+    p.add_argument("--rosters",type=Path,help="override repository rosters with DIR/<season>/<id>.json")
     p.add_argument("--check",type=Path,help="Validate one local directory, print JSON only")
     p.add_argument("--bind-player-evidence", metavar="MATCH_ID", help="bind compatible accepted sidecars for this match and generate the independent data product")
     p.add_argument("--strict",action="store_true",help="Exit 3 when reconciliation status is not ok")
     a=p.parse_args()
+    repo = Path.cwd()
+    if storage.is_consolidated(repo) and a.root.resolve() == (repo / "recordings/matches").resolve():
+        a.root = Path("data")
+    if a.rosters is None and not (a.root / "layout.json").is_file():
+        a.rosters = Path("data/rosters")
+    canonical = (storage.is_consolidated(repo) and a.root.resolve() == (repo / "data").resolve()
+                 and a.out.resolve() == (repo / "data/analytics/video").resolve())
     try:
         data=read_json(a.data)
     except (ValueError, OSError):
@@ -754,8 +782,21 @@ def main():
         print(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True))
         if reasons: sys.exit(3)
     else:
-        summary=build(a.root,a.out,data,a.overlay,bind_match=a.bind_player_evidence,rosters=a.rosters)
-        if not summary["feed_ok"] or not summary["player_product_ok"]: sys.exit(1)
+        if canonical:
+            # Evidence binds to the exact team JSON bytes. Keep those intermediate
+            # products local and publish a single document per verified match.
+            with tempfile.TemporaryDirectory() as work:
+                scratch = Path(work)
+                summary = build(a.root, scratch, data, a.overlay,
+                                bind_match=a.bind_player_evidence, rosters=a.rosters)
+                if summary["feed_ok"] and summary["player_product_ok"]:
+                    storage.publish_statistics(repo, scratch)
+                    for product in scratch.glob("*.json"):
+                        storage.save(a.out / product.name, product.read_bytes())
+        else:
+            summary = build(a.root, a.out, data, a.overlay, bind_match=a.bind_player_evidence, rosters=a.rosters)
+        if not summary["feed_ok"] or not summary["player_product_ok"]:
+            sys.exit(1)
         if a.strict and summary["status"]!="ok": sys.exit(3)
 
 if __name__=="__main__":

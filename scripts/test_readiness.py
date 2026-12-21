@@ -321,6 +321,91 @@ class ReadinessTests(unittest.TestCase):
         analyze()
         self.assertEqual(readiness.recording_stale_codes(self.root), set())
 
+    def _consolidated_setup(self):
+        make_root(self.root)
+        put(self.root, "data/layout.json", {"version": 2})
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": [{"match_id": "123", "state": "verified"}]})
+        folder = self.root / "data/2026-27/matches/123"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "manifest.json").write_text('{"nevobo_match_id": "123"}')
+        put(folder, "statistics.json", {
+            "team": {"match_id": "123", "season": "2026-27", "source_sha256": {
+                "manifest.json": hashlib.sha256((folder / "manifest.json").read_bytes()).hexdigest()}},
+            "player_analysis": None,
+            "player_inputs": {"player-actions.json": None, "anchors.json": None, "roster.json": None},
+        })
+        return folder
+
+    def test_consolidated_removed_match_folder_blocks_until_index_regenerated(self):
+        import shutil
+        folder = self._consolidated_setup()
+        self.assertTrue(self.run_compute()["ready"])
+        shutil.rmtree(folder)
+        stale = "artifact_stale:data/analytics/video/reconciliation.json"
+        self.assertEqual(self.run_compute()["blocking"], [stale])
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": []})
+        self.assertTrue(self.run_compute()["ready"])
+
+    def test_consolidated_unindexed_product_blocks_until_index_regenerated(self):
+        self._consolidated_setup()
+        put(self.root, "data/analytics/video/reconciliation.json",
+            {"status": "ok", "blocking": [], "matches": []})
+        stale = "artifact_stale:data/analytics/video/reconciliation.json"
+        self.assertEqual(self.run_compute()["blocking"], [stale])
+        self._consolidated_setup()
+        self.assertTrue(self.run_compute()["ready"])
+
+    def test_consolidated_statistics_identity_must_be_valid_unique_and_in_correct_folder(self):
+        import shutil
+        folder = self._consolidated_setup()
+        stale = "artifact_stale:data/analytics/video/reconciliation.json"
+        statistics = folder / "statistics.json"
+        original = statistics.read_bytes()
+        for malformed in (b"{", b"[]", b'{"team": null}', b'{"team": {"match_id": []}}'):
+            with self.subTest(malformed=malformed):
+                statistics.write_bytes(malformed)
+                self.assertIn(stale, self.run_compute()["blocking"])
+        statistics.write_bytes(original)
+        for season, mid in (("2026-27", "456"), ("2025-26", "123")):
+            with self.subTest(season=season, mid=mid):
+                copy = self.root / f"data/{season}/matches/{mid}"
+                shutil.copytree(folder, copy)
+                self.assertIn(stale, self.run_compute()["blocking"])
+                if mid == "123":  # both products now claim their actual location, but are duplicates
+                    doc = json.loads((copy / "statistics.json").read_bytes())
+                    doc["team"]["season"] = season
+                    put(copy, "statistics.json", doc)
+                    self.assertIn(stale, self.run_compute()["blocking"])
+                shutil.rmtree(copy)
+        self.assertTrue(self.run_compute()["ready"])
+
+    def test_consolidated_duplicate_and_malformed_reconciliation_rows_block(self):
+        self._consolidated_setup()
+        valid = {"match_id": "123", "state": "verified"}
+        stale = "artifact_stale:data/analytics/video/reconciliation.json"
+        for rows in ([valid, valid], [valid, None], [valid, {"match_id": [], "state": "verified"}],
+                     [valid, {"match_id": "456", "state": "unknown"}], None):
+            with self.subTest(rows=rows):
+                put(self.root, "data/analytics/video/reconciliation.json",
+                    {"status": "ok", "blocking": [], "matches": rows})
+                self.assertIn(stale, self.run_compute()["blocking"])
+        self._consolidated_setup()
+        self.assertTrue(self.run_compute()["ready"])
+
+    def test_consolidated_rejected_and_held_exports_do_not_require_statistics(self):
+        self._consolidated_setup()
+        for mid in ("456", "789"):
+            put(self.root, f"data/2026-27/matches/{mid}/manifest.json", {"nevobo_match_id": mid})
+        put(self.root, "data/analytics/video/reconciliation.json", {
+            "status": "attention", "blocking": ["456:official_changed"],
+            "matches": [{"match_id": "123", "state": "verified"},
+                        {"match_id": "456", "state": "pending_review"}]})
+        put(self.root, "data/analytics/video/coverage.json", {
+            "rejected": [{"path": "2026-27/456"}, {"path": "2026-27/789"}]})
+        self.assertEqual(self.run_compute()["blocking"], ["recording_reconciliation_attention"])
+
     def test_snapshot_must_match_current_inputs(self):
         make_root(self.root)
         put(self.root, "data/normalized.json", {"changed": True})
@@ -456,7 +541,7 @@ class PipelineIntegrationTests(unittest.TestCase):
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for rel in ("data", "recordings", "raw"):
+            for rel in ("data", "raw"):
                 shutil.copytree(REPO / rel, root / rel, ignore=shutil.ignore_patterns("readiness.json"))
             for cmd in (["analyze.py", "--date", "2026-12-07"], ["analyze_recordings.py"]):
                 subprocess.run([sys.executable, str(REPO / "scripts" / cmd[0]), *cmd[1:]], cwd=root,

@@ -26,6 +26,21 @@ def make_roster(numbers, match_id="999999999", libero=(), captain=None):
 
 
 class RosterLoaderTests(unittest.TestCase):
+    def test_explicit_roster_directory_is_independent_of_repository_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / "layout.json").write_text('{"version":2}')
+            custom = data / "rosters"
+            expected = custom / "2099-00/999999999.json"
+            self.assertEqual(roster.roster_path(custom, "2099-00", "999999999"), expected)
+            expected.parent.mkdir(parents=True)
+            expected.write_text(json.dumps(make_roster([7])))
+            modern = data / "2099-00/matches/999999999/roster.json"
+            modern.parent.mkdir(parents=True)
+            modern.write_text(json.dumps(make_roster([8])))
+            self.assertEqual(roster.load(custom, "2099-00", "999999999")["hs11"]["numbers"], [7])
+            self.assertEqual(roster.data_roster_path(data, "2099-00", "999999999"), modern)
+
     def test_valid_roundtrip_and_summary(self):
         doc = make_roster([7, 112, 200], libero=(200,), captain=112)
         with tempfile.TemporaryDirectory() as tmp:

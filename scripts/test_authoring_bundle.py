@@ -79,6 +79,33 @@ class BundleTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         return make_repo(tmp.name, matches, **kw)
 
+    def test_player_input_removal_invalidates_bundle_but_preserves_team(self):
+        import hashlib
+        team = make_match("1")
+        root = self.repo([team])
+        (root / "data/layout.json").write_text("{}")
+        (root / "data/analytics/video/matches/1.json").unlink()
+        folder = root / "data" / SEASON / "matches/1"
+        folder.mkdir(parents=True)
+        actions = folder / "player-actions.json"
+        actions.write_bytes(b"{}")
+        (folder / "manifest.json").write_bytes(b"{}")
+        digest = hashlib.sha256(b"{}").hexdigest()
+        team["source_sha256"] = {"manifest.json": digest}
+        doc = {"team": team, "player_analysis": {"players": {}},
+               "player_inputs": {"player-actions.json": digest, "anchors.json": None, "roster.json": None}}
+        (folder / "statistics.json").write_text(json.dumps(doc))
+        args = ("--root", str(root))
+        self.assertEqual(run(*args, "--from-readiness")[0], 0)
+        self.assertEqual(run(*args, "--check-latest")[0], 0)
+        actions.unlink()
+        self.assertEqual(run(*args, "--check-latest")[0], 1)
+        bundle = generate(root)
+        code = f"player_inputs_stale:data/{SEASON}/matches/1/statistics.json"
+        self.assertEqual(bundle["recording"], {"status": "ok", "blocking": [code]})
+        self.assertEqual(bundle["aggregate"]["contributing"], ["1"])
+        self.assertEqual(authoring_bundle.recording_blocking({"blocking": [code]}), [code])
+
     def test_historical_cutoff_excludes_later_availability(self):
         root = self.repo([make_match("1"), make_match("2", available="2026-12-09T00:00:00+01:00")])
         b = generate(root, cutoff="2026-12-01T00:00:00+01:00")

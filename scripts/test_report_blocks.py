@@ -5,8 +5,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import finalize_archive as fa
+import report_storage
 import render_weekly
 from build_site import build, collect, collect_matches
 from render_match import render_match_report, validate_match_editorial
@@ -14,6 +16,13 @@ from render_weekly import render_weekly_report, validate_weekly_editorial
 from report_blocks import EditorialError, MAX_DRAWER_DEPTH, render_blocks, render_inline, validate_blocks
 
 REPO = Path(__file__).resolve().parent.parent
+def archived_json(legacy_path, section):
+    path = REPO / report_storage.document_path(legacy_path)
+    if path.is_file():
+        return json.loads(report_storage.read_document(path)[section])
+    return json.loads((REPO / legacy_path / f"{section}.json").read_text(encoding="utf-8"))
+
+
 W51_FIXTURE = REPO / "scripts" / "fixtures" / "weekly-editorial-2026-W51.json"
 M479_FIXTURE = REPO / "scripts" / "fixtures" / "match-editorial-2017479.json"
 M564_FIXTURE = REPO / "scripts" / "fixtures" / "match-editorial-2017564.json"
@@ -122,8 +131,8 @@ class ReportBlocksUnitTests(unittest.TestCase):
 class WeeklyRendererIntegrationTests(unittest.TestCase):
     def test_renders_w51_fixture_from_pinned_metrics_and_bundle(self):
         editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
-        metrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
-        meta = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metadata.json").read_text(encoding="utf-8"))
+        metrics = archived_json("reports/2026-27/2026-W51", "metrics")
+        meta = archived_json("reports/2026-27/2026-W51", "metadata")
         validate_weekly_editorial(editorial, metrics)
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -155,7 +164,7 @@ class WeeklyRendererIntegrationTests(unittest.TestCase):
         self.assertIn("9.14", html_out)
 
     def test_editorial_only_weekly_archive_passes_finalize_check_pr_and_build_site(self):
-        wmetrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
+        wmetrics = archived_json("reports/2026-27/2026-W51", "metrics")
         # The archive is pinned to its source revision; read the league snapshot
         # from there, since nightly syncs keep rewriting the live file.
         snapshot = json.loads(subprocess.run(
@@ -300,8 +309,8 @@ class ReviewFixRegressionTests(unittest.TestCase):
 
     def test_scrubber_suppresses_classifications_when_technical_observations_false(self):
         ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
-        metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metrics.json").read_text(encoding="utf-8"))
-        meta = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metadata.json").read_text(encoding="utf-8"))
+        metrics = archived_json("match-reviews/2026-27/2017479", "metrics")
+        meta = archived_json("match-reviews/2026-27/2017479", "metadata")
         self.assertTrue(metrics["analytical_eligibility"]["technical_observations"])
         with tempfile.TemporaryDirectory() as tmpdir:
             mdir = Path(tmpdir) / "2026-27" / "2017479"
@@ -347,8 +356,8 @@ class ReviewFixRegressionTests(unittest.TestCase):
 
     def test_weekly_scorecard_fallback_refuses_unpinned_newer_bundle(self):
         editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
-        metrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
-        meta = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metadata.json").read_text(encoding="utf-8"))
+        metrics = archived_json("reports/2026-27/2026-W51", "metrics")
+        meta = archived_json("reports/2026-27/2026-W51", "metadata")
         with tempfile.TemporaryDirectory() as tmpdir:
             wdir = Path(tmpdir) / "2026-27" / "2026-W51"
             wdir.mkdir(parents=True)
@@ -375,8 +384,8 @@ class ReviewFixRegressionTests(unittest.TestCase):
 
     def test_weekly_prefers_bundle_pinned_at_source_revision(self):
         editorial = json.loads(W51_FIXTURE.read_text(encoding="utf-8"))
-        metrics = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metrics.json").read_text(encoding="utf-8"))
-        meta = json.loads((REPO / "reports" / "2026-27" / "2026-W51" / "metadata.json").read_text(encoding="utf-8"))
+        metrics = archived_json("reports/2026-27/2026-W51", "metrics")
+        meta = archived_json("reports/2026-27/2026-W51", "metadata")
         with tempfile.TemporaryDirectory() as tmpdir:
             wdir = Path(tmpdir) / "2026-27" / "2026-W51"
             wdir.mkdir(parents=True)
@@ -405,7 +414,7 @@ class ReviewFixRegressionTests(unittest.TestCase):
 
 class MatchRendererIntegrationTests(unittest.TestCase):
     def test_restricted_match_rejects_rate_kpis_and_rate_widgets(self):
-        restricted_metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017564" / "metrics.json").read_text(encoding="utf-8"))
+        restricted_metrics = archived_json("match-reviews/2026-27/2017564", "metrics")
         valid_ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
         validate_match_editorial(valid_ed, restricted_metrics)
 
@@ -432,8 +441,8 @@ class MatchRendererIntegrationTests(unittest.TestCase):
 
     def test_renders_eligible_match_2017479_fixture(self):
         ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
-        metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metrics.json").read_text(encoding="utf-8"))
-        meta = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metadata.json").read_text(encoding="utf-8"))
+        metrics = archived_json("match-reviews/2026-27/2017479", "metrics")
+        meta = archived_json("match-reviews/2026-27/2017479", "metadata")
         validate_match_editorial(ed, metrics)
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -459,10 +468,37 @@ class MatchRendererIntegrationTests(unittest.TestCase):
         self.assertIn("Side-out duel &amp; set summary", out)
         self.assertIn("HS11 stayed level at 16–16", out)
 
+    def test_pinned_roster_is_optional_and_never_uses_live_roster(self):
+        ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
+        metrics = archived_json("match-reviews/2026-27/2017479", "metrics")
+        meta = archived_json("match-reviews/2026-27/2017479", "metadata")
+        valid = (REPO / "data/2026-27/matches/2017479/roster.json").read_bytes()
+        incompatible = json.loads(valid)
+        incompatible["schema_version"] = 2
+        cases = (
+            ("valid", valid, True),
+            ("missing", None, False),
+            ("malformed JSON", b"{", False),
+            ("invalid encoding", b"\xff", False),
+            ("incompatible schema", json.dumps(incompatible).encode(), False),
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            folder = Path(tmpdir) / "2026-27" / "2017479"
+            folder.mkdir(parents=True)
+            (folder / "editorial.json").write_text(json.dumps(ed), encoding="utf-8")
+            for label, roster_bytes, expected in cases:
+                with self.subTest(label=label), patch(
+                    "render_match._pinned_match_inputs", return_value=(None, roster_bytes, None)
+                ), patch("render_match._load_match_roster", return_value=json.loads(valid)) as live:
+                    out = render_match_report(folder, metrics, meta, data_root=REPO / "data")
+                    self.assertIn('id="overview"', out)
+                    self.assertEqual('id="roster"' in out, expected)
+                    live.assert_not_called()
+
     def test_renders_restricted_match_2017564_fixture(self):
         ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
-        metrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017564" / "metrics.json").read_text(encoding="utf-8"))
-        meta = json.loads((REPO / "match-reviews" / "2026-27" / "2017564" / "metadata.json").read_text(encoding="utf-8"))
+        metrics = archived_json("match-reviews/2026-27/2017564", "metrics")
+        meta = archived_json("match-reviews/2026-27/2017564", "metadata")
         validate_match_editorial(ed, metrics)
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -487,15 +523,17 @@ class MatchRendererIntegrationTests(unittest.TestCase):
         self.assertNotIn("34.6%", out)
 
     def test_editorial_only_match_archive_passes_finalize_check_pr_and_build_site(self):
-        mmetrics = json.loads((REPO / "match-reviews" / "2026-27" / "2017479" / "metrics.json").read_text(encoding="utf-8"))
+        mmetrics = archived_json("match-reviews/2026-27/2017479", "metrics")
         ed = json.loads(M479_FIXTURE.read_text(encoding="utf-8"))
         mid = "2017479"
 
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             for rel in (
-                f"data/analytics/video/matches/{mid}.json",
-                f"data/analytics/video/player-analysis/{mid}.json",
+                f"data/2026-27/matches/{mid}/statistics.json",
+                f"data/2026-27/matches/{mid}/player-actions.json",
+                f"data/2026-27/matches/{mid}/anchors.json",
+                f"data/2026-27/matches/{mid}/roster.json",
                 "data/analytics/video/reconciliation.json",
                 "team-profile.md",
             ):
@@ -520,9 +558,8 @@ class MatchRendererIntegrationTests(unittest.TestCase):
             git("commit", "-q", "-m", "base")
             base = git("rev-parse", "HEAD")
 
-            # Use exact video source JSONs so validate_report_source matches byte-for-byte
-            team_v = json.loads((root / f"data/analytics/video/matches/{mid}.json").read_text(encoding="utf-8"))
-            pa_v = json.loads((root / f"data/analytics/video/player-analysis/{mid}.json").read_text(encoding="utf-8"))
+            stats = json.loads((root / f"data/2026-27/matches/{mid}/statistics.json").read_bytes())
+            team_v, pa_v = stats["team"], stats["player_analysis"]
             clean_metrics = {**team_v, "source_revision": base, "recording_sha256": team_v["source_sha256"], "player_analysis": pa_v}
 
             mdir = root / "match-reviews" / "2026-27" / mid
@@ -559,6 +596,16 @@ class MatchRendererIntegrationTests(unittest.TestCase):
             self.assertRegex(built, r'report-base\.js\?v=[0-9a-f]{8}')
             self.assertIn('class="hs11-app-header noprint"', built)
             self.assertIn("Spaarnestad HS 11", built)
+
+            # A source-only commit must not authorize the preceding player product.
+            (root / f"data/2026-27/matches/{mid}/anchors.json").unlink()
+            git("add", "-u")
+            git("commit", "-q", "-m", "withdraw anchors")
+            stale = git("rev-parse", "HEAD")
+            clean_metrics["source_revision"] = stale
+            (mdir / "metrics.json").write_text(json.dumps(clean_metrics))
+            with self.assertRaisesRegex(fa.FinalizeError, "Stale player inputs"):
+                fa.validate_report_source(root, mdir, meta, base=stale)
 
 
 if __name__ == "__main__":
