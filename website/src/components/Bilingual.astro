@@ -1,0 +1,4 @@
+---
+const { en, ru, bilingual = true } = Astro.props;
+---
+{bilingual ? <><span lang="en" data-lang="en">{en}</span><span lang="ru" data-lang="ru">{ru}</span></> : en}

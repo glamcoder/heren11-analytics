@@ -187,7 +187,7 @@ class ActionsTest(unittest.TestCase):
         self.assertIsNone(tc.on_court_for(lineup(), row(rally="2"), tag("kill"), []))
 
 
-@unittest.skipUnless((REPO / "recordings/matches" / SEASON / MATCH / "manifest.json").is_file(), "published match missing")
+@unittest.skipUnless((REPO / "data" / SEASON / "matches" / MATCH / "manifest.json").is_file(), "published match missing")
 def ai(outcome="kill", confidence="high", doubts=None, **kw):
     ev = tag(outcome, source="ai", confidence=confidence, model="test-model",
              doubts=doubts if doubts is not None else ([] if confidence == "high" else
@@ -265,12 +265,9 @@ class AiRejectAndFallbackTest(unittest.TestCase):
     def make_repo(self, ai_lines):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root)
-        for rel in (f"recordings/matches/{SEASON}/{MATCH}", f"recordings/player-evidence/{SEASON}/{MATCH}"):
-            shutil.copytree(REPO / rel, root / rel)
-        (root / "data/rosters" / SEASON).mkdir(parents=True)
-        shutil.copy2(REPO / "data/rosters" / SEASON / f"{MATCH}.json", root / "data/rosters" / SEASON)
+        rel = Path("data") / SEASON / "matches" / MATCH
+        shutil.copytree(REPO / rel, root / rel)
         p = tc.paths(root, SEASON, MATCH)
-        p["ai"].parent.mkdir(parents=True)
         p["ai"].write_text("".join(json.dumps(e) + "\n" for e in ai_lines), encoding="utf-8")
         return root, p
 
@@ -297,7 +294,7 @@ class PublishedMatchTest(unittest.TestCase):
     """Tags on a real published match must pass the unchanged recording validators."""
 
     def setUp(self):
-        pub = REPO / "recordings/matches" / SEASON / MATCH
+        pub = REPO / "data" / SEASON / "matches" / MATCH
         with (pub / "rallies.csv").open(newline="", encoding="utf-8") as fh:
             self.rows = list(csv.DictReader(fh))
         self.roster = tc.load_roster(REPO, SEASON, MATCH)
@@ -314,12 +311,12 @@ class PublishedMatchTest(unittest.TestCase):
         self.skipTest("no suitable rally")
 
     def compile(self, state):
-        files, report = tc.compile_match(REPO / "recordings/matches" / SEASON / MATCH,
-                                         REPO / "recordings/player-evidence" / SEASON / MATCH, state, self.roster)
+        files, report = tc.compile_match(REPO / "data" / SEASON / "matches" / MATCH,
+                                         REPO / "data" / SEASON / "matches" / MATCH, state, self.roster)
         for rel, text in files.items():
             (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             (self.tmp / rel).write_text(text, encoding="utf-8")
-        shutil.copy2(REPO / "recordings/matches" / SEASON / MATCH / "observations.json", self.tmp / "export/observations.json")
+        shutil.copy2(REPO / "data" / SEASON / "matches" / MATCH / "observations.json", self.tmp / "export/observations.json")
         return files, report
 
     def test_ai_high_tags_compile_and_validate(self):
@@ -365,7 +362,7 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertEqual(json.loads(res.stdout)["reconciliation"]["state"], "verified")
 
     def test_retag_without_actions_drops_earlier_record(self):
-        doc = json.loads((REPO / "recordings/player-evidence" / SEASON / MATCH / "player-actions.json").read_text())
+        doc = json.loads((REPO / "data" / SEASON / "matches" / MATCH / "player-actions.json").read_text())
         rec = next((r for r in doc["rallies"] if r["actions"]), None)
         if rec is None:
             self.skipTest("no coded rally")
@@ -378,8 +375,10 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertEqual(len(report["replaced_records"]), 1)
 
     def test_review_counters_follow_tags(self):
-        for match in sorted(p.name for p in (REPO / "recordings/matches" / SEASON).iterdir()):
-            pub = REPO / "recordings/matches" / SEASON / match
+        for match in sorted(p.name for p in (REPO / "data" / SEASON / "matches").iterdir()):
+            pub = REPO / "data" / SEASON / "matches" / match
+            if not (pub / "rallies.csv").is_file():
+                continue
             notes = json.loads((pub / "manifest.json").read_text()).get("review_notes") or {}
             with (pub / "rallies.csv").open(newline="", encoding="utf-8") as fh:
                 rows = list(csv.DictReader(fh))
@@ -391,7 +390,7 @@ class PublishedMatchTest(unittest.TestCase):
         state = tc.replay([])
         state["rallies"][f"{r['set']}:{r['rally']}"] = tag("net_fault", set=int(r["set"]), rally=int(r["rally"]),
                                                            t_serve=None, t_end=None)
-        files, _ = tc.compile_match(pub, REPO / "recordings/player-evidence" / SEASON / match, state,
+        files, _ = tc.compile_match(pub, REPO / "data" / SEASON / "matches" / match, state,
                                     tc.load_roster(REPO, SEASON, match))
         out = json.loads(files["export/manifest.json"])["review_notes"]
         self.assertEqual(out["reviewed_rallies"], notes["reviewed_rallies"] + 1)
@@ -406,17 +405,18 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertIn(res.returncode, (0, 3), res.stderr)
 
     def test_reviewed_chronology_rebound_to_tagged_log(self):
-        match = next((d.name for d in sorted((REPO / "recordings/matches" / SEASON).iterdir())
-                      if json.loads((d / "manifest.json").read_text()).get("observed_chronology")), None)
+        match = next((d.name for d in sorted((REPO / "data" / SEASON / "matches").iterdir())
+                      if (d / "rallies.csv").is_file() and
+                      json.loads((d / "manifest.json").read_text()).get("observed_chronology")), None)
         if match is None:
             self.skipTest("no match with an observed chronology decision")
-        pub = REPO / "recordings/matches" / SEASON / match
+        pub = REPO / "data" / SEASON / "matches" / match
         with (pub / "rallies.csv").open(newline="", encoding="utf-8") as fh:
             r = next(csv.DictReader(fh))
         state = tc.replay([])
         state["rallies"][f"{r['set']}:{r['rally']}"] = tag("net_fault", set=int(r["set"]), rally=int(r["rally"]),
                                                            t_serve=None, t_end=None)
-        files, _ = tc.compile_match(pub, REPO / "recordings/player-evidence" / SEASON / match, state,
+        files, _ = tc.compile_match(pub, REPO / "data" / SEASON / "matches" / match, state,
                                     tc.load_roster(REPO, SEASON, match))
         import hashlib
         chron = json.loads(files["export/manifest.json"])["observed_chronology"]

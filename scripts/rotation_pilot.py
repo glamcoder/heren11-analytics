@@ -7,8 +7,11 @@ references, no player identifiers) and the validated analytics match file
 only; it changes no published export and models no substitutions and no
 opponent rotation. See docs/data-contract.md. Standard library only.
 
-    python3 scripts/rotation_pilot.py --rallies recordings/matches/2026-27/ID/rallies.csv \
-        --anchors anchors.json --match-json data/analytics/video/matches/ID.json --out out.json
+    work=$(mktemp -d)
+    python3 scripts/analyze_recordings.py --out "$work"
+    match=data/2026-27/matches/ID
+    python3 scripts/rotation_pilot.py --rallies "$match/rallies.csv" \
+        --anchors "$match/anchors.json" --match-json "$work/matches/ID.json" --out "$work/out.json"
 """
 import argparse
 import csv

@@ -4,6 +4,8 @@ Canonical execution procedure for scheduled and on-demand Spaarnestad HS 11 week
 
 ## Execution Procedure
 
+The active week snapshot and bundle are retained on `main`. For a historical revision, recover the pinned input from Git or regenerate the requested league snapshot locally with `scripts/analyze.py --date YYYY-MM-DD`, respecting the original knowledge cutoff. Each authored archive is one JSON document with exactly three top-level objects, `editorial`, `metrics` and `metadata`.
+
 1. **Pin `main` and load contracts:** Resolve the latest commit on `main`, pin all reads to that exact SHA, and follow:
    - `AGENTS.md`
    - `docs/data-contract.md`
@@ -18,12 +20,12 @@ Canonical execution procedure for scheduled and on-demand Spaarnestad HS 11 week
    - If stale, not ready, or if `fresh_until` expires mid-run: trigger `sync.yml` via `workflow_dispatch` (if supported), poll boundedly up to 60 minutes, and re-pin all reads and metadata to the refreshed `main` sync commit; otherwise stop, report the exact blocker, and link `https://github.com/glamcoder/heren11-analytics/actions/workflows/sync.yml`.
    - If only recording-specific blockers exist, proceed with verified league data and unaffected verified recordings while disclosing held matches.
 3. **Audit recordings & author archives:**
-   - Inspect all verified recordings eligible by the cutoff (`match_date < match_date_before`, `available_at <= knowledge_cutoff`), including backlog `data/analytics/video/player-analysis/<id>.json` updates (contract upgrades or refreshed hashes). Author or update `match-reviews/2026-27/<id>/` (`editorial.json` matching `schemas/match-editorial.schema.json`, `metrics.json`, `metadata.json`) per `post-match-review/SKILL.md`; reuse truly unchanged reviews.
-   - Author `reports/2026-27/<report_week>/` (`editorial.json` matching `schemas/weekly-editorial.schema.json`, `metrics.json`, `metadata.json`) per `weekly-championship-intelligence/SKILL.md`, `pre-game-briefing/SKILL.md`, and `docs/report-guide.md` (`scripts/render_weekly.py` + `scripts/build_site.py` render the HTML deterministically).
+   - Inspect all verified recordings eligible by the cutoff (`match_date < match_date_before`, `available_at <= knowledge_cutoff`), including updates to the `player_analysis` object in `data/<season>/matches/<id>/statistics.json` for backlog matches (contract upgrades or refreshed hashes). Author or update `reports/2026-27/matches/<id>.json` (`editorial` matching `schemas/match-editorial.schema.json`, `metrics`, `metadata`) per `post-match-review/SKILL.md`; reuse truly unchanged reviews. When comparing reviews, treat the legacy and current evidence paths for the same match as equivalent per the post-match skill. For `player_inputs_stale:<statistics path>`, keep the verified team analysis and withhold that match’s player and rotation claims. If any of the three player inputs changed after the pinned statistics were generated, wait for regeneration before using that player product, even if the previous bundle still looks ready.
+   - Author `reports/2026-27/weeks/<report_week>.json` (`editorial` matching `schemas/weekly-editorial.schema.json`, `metrics`, `metadata`) per `weekly-championship-intelligence/SKILL.md`, `pre-game-briefing/SKILL.md`, and `docs/report-guide.md` (Astro uses `scripts/render_weekly.py` to render the HTML deterministically).
    - Use exact deterministic figures from pinned JSON products; do not hand-compute rates or per-file SHA-256 hashes; obey `docs/public-data-policy.md` strictly.
 4. **Validate, open one scoped PR, and publish:**
-   - Open a single scoped branch and PR containing the weekly archive and any new/updated match reviews (running local `finalize_archive.py`, unit tests, `build_site.py`, `check_public_privacy.py`, and browser QA when shell/browser tools are available).
-   - Confirm exact-head `Pull request validation` (`ci.yml`) is green, merge into `main`, confirm GitHub Pages deployment (`pages.yml`), and return direct live URLs (`https://h11.glamcoder.org/...`) plus an EN/RU Telegram-ready caption (never post automatically).
+   - Open a single scoped branch and PR containing the weekly archive and any new/updated match reviews (running local `finalize_archive.py`, unit tests, Astro build (`npm ci --prefix website && npm run build --prefix website`), `check_public_privacy.py`, and browser QA when shell/browser tools are available).
+   - Confirm `Pull request validation` for the PR head (`ci.yml`) is green, merge into `main`, confirm GitHub Pages deployment (`pages.yml`), open and verify each direct live report page, and return direct live URLs (`https://heren11.nl/...`) plus an EN/RU Telegram-ready caption (never post automatically).
 
 ---
 

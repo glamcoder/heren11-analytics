@@ -29,3 +29,7 @@ deploy/tagger/remote.env
 # hosted tagger: local publishing clone (deploy/tagger compose default)
 .publish/
 .tagger-data/
+
+# Generated website and local build outputs
+/_site/
+/build/

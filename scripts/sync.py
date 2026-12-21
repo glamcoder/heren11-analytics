@@ -73,10 +73,6 @@ def diagnostic(label, value):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write("\n```\n"+line+"\n```\n")
 
-def node(e):
-    return {"tag": e.tag, "attributes": e.attrib, "text": e.text,
-            "tail": e.tail, "children": [node(c) for c in e]}
-
 def fetch(pair):
     name, path = pair
     url = BASE + path
@@ -94,7 +90,7 @@ def fetch(pair):
     if name == "standings" and not items:
         raise ValueError("Empty standings")
     print(f"{name}: {len(items)} items", flush=True)
-    return name, raw, {"source": url, "item_count": len(items), "rss": node(root)}
+    return name, raw, {"source": url, "item_count": len(items)}
 
 import re
 from email.utils import parsedate_to_datetime
@@ -165,6 +161,11 @@ def sync_overlay():
             if len(raw)>10_000_000:
                 raise ValueError("Response too large")
             data = json.loads(raw)
+            if filename is None:
+                game_id = str(data["id"])
+                if not re.fullmatch(r"[a-zA-Z0-9_-]+", game_id):
+                    raise ValueError("Invalid game identifier")
+                filename = f"game-{game_id}.json"
             write_json(folder / filename, data)
             record(folder / filename)
             return data
@@ -172,7 +173,7 @@ def sync_overlay():
             status["errors"][endpoint] = str(e)
             return None
     games = get("games","games.json")
-    latest = get("games/latest/log","latest.json")
+    latest = get("games/latest/log", None)
     status["games_ok"] = games is not None
     status["latest_ok"] = latest is not None
     rows = games if isinstance(games,list) else next((games[k] for k in ("games","data","items","results") if isinstance(games,dict) and isinstance(games.get(k),list)),None)
@@ -223,15 +224,10 @@ def main():
     changed = False
     for name, raw, parsed in results:
         raw_path = pathlib.Path(f"raw/{name}.xml")
-        json_path = pathlib.Path(f"data/{name}.json")
         record(raw_path)
-        record(json_path)
         if not raw_path.exists() or rss_semantic(raw_path.read_bytes()) != rss_semantic(raw):
             raw_path.write_bytes(raw)
             changed = True
-        # Keep parsed JSON consistent with the archived raw snapshot.
-        parsed["rss"] = node(ET.fromstring(raw_path.read_bytes()))
-        changed = write_json(json_path, parsed) or changed
     changed = write_json("data/normalized.json", normalized) or changed
     record("data/normalized.json")
     record("data/metadata.json")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Context and validation for AI pre-tags (recordings/ai-tags/<season>/<id>.jsonl).
+"""Context and validation for AI pre-tags (data/<season>/matches/<id>/ai-tags.jsonl).
 
 The video tagger shows these to people: high confidence = done (green, "AI"),
 low confidence = verify (yellow, with the doubts), missing = tag by hand (red).

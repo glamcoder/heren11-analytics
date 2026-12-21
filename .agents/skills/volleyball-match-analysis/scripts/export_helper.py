@@ -5,7 +5,7 @@ Subcommands:
   init       Inspect official match, local videos, and overlay; scaffold recordings/work/<id>/
   rehash     Verify rallies.csv ordering/header and update manifest sha256 + available_at
   validate   Run team, player, and rotation validators and print one compact summary
-  install    Approve, copy accepted files to recordings/, bind, regenerate, and check privacy
+  install    Approve, copy accepted files to data/<season>/matches/, bind, regenerate, and check privacy
 """
 import argparse
 import csv
@@ -156,7 +156,8 @@ def cmd_init(args):
     pe_dir.mkdir(parents=True, exist_ok=True)
 
     import roster as roster_mod
-    match_roster = roster_mod.load(repo / roster_mod.DEFAULT_DIR, args.season, args.match_id)
+    roster_file = roster_mod.data_roster_path(repo / "data", args.season, args.match_id)
+    match_roster = roster_mod.load_path(roster_file, args.match_id)
     context = {
         "match_id": args.match_id, "season": args.season, "match_date": match_date,
         "team": TEAM, "opponent": opponent, "home": home,
@@ -295,7 +296,7 @@ def _roster_path(repo, work):
     _import_scripts(repo)
     import roster as roster_mod
     manifest = json.loads((work / "export/manifest.json").read_text(encoding="utf-8"))
-    path = roster_mod.roster_path(repo / roster_mod.DEFAULT_DIR, manifest["season"], manifest["nevobo_match_id"])
+    path = roster_mod.data_roster_path(repo / "data", manifest["season"], manifest["nevobo_match_id"])
     return path if path.is_file() else None
 
 
@@ -383,21 +384,21 @@ def cmd_install(args):
 
     season = manifest["season"]
     mid = str(manifest["nevobo_match_id"])
-    dest_match = repo / "recordings/matches" / season / mid
+    dest_match = repo / "data" / season / "matches" / mid
+    sidecars = ("player-actions.json", "anchors.json")
+    has_pe = not args.no_player_evidence and all(
+        (work / "player-evidence" / name).is_file() for name in sidecars)
+    if not has_pe and any((dest_match / name).is_file() for name in sidecars):
+        raise ValueError("this match has accepted player evidence; include validated player-actions.json "
+                         "and anchors.json in the candidate to replace its recording"
+                         + (" (--no-player-evidence cannot be used to replace it)" if args.no_player_evidence else ""))
+
     dest_match.mkdir(parents=True, exist_ok=True)
     for name in ("manifest.json", "rallies.csv", "observations.json"):
         shutil.copy2(work / "export" / name, dest_match / name)
-
-    has_pe = False
-    if not args.no_player_evidence:
-        actions = work / "player-evidence/player-actions.json"
-        anchors = work / "player-evidence/anchors.json"
-        if actions.is_file() and anchors.is_file():
-            dest_pe = repo / "recordings/player-evidence" / season / mid
-            dest_pe.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(actions, dest_pe / "player-actions.json")
-            shutil.copy2(anchors, dest_pe / "anchors.json")
-            has_pe = True
+    if has_pe:
+        for name in sidecars:
+            shutil.copy2(work / "player-evidence" / name, dest_match / name)
 
     if has_pe:
         r = subprocess.run([sys.executable, str(repo / "scripts/analyze_recordings.py"),

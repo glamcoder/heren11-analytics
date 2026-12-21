@@ -314,11 +314,9 @@ class AiPretagTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
         self.data = self.tmp / "data"
         mid = "2017474"
-        shutil.copytree(REPO / "recordings/matches/2026-27" / mid, self.data / "recordings/matches/2026-27" / mid)
-        (self.data / "data/rosters/2026-27").mkdir(parents=True)
-        shutil.copy2(REPO / "data/rosters/2026-27" / f"{mid}.json", self.data / "data/rosters/2026-27")
-        self.ai_file = self.data / "recordings/ai-tags/2026-27" / f"{mid}.jsonl"
-        self.ai_file.parent.mkdir(parents=True)
+        rel = Path("data/2026-27/matches") / mid
+        shutil.copytree(REPO / rel, self.data / rel)
+        self.ai_file = self.data / rel / "ai-tags.jsonl"
         self.app = ts.Tagger(self.tmp / "app", "2026-27", updater=self.Data(self.data))
         self.shirt = self.app.match(mid)["roster"]["numbers"][0]
 

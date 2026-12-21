@@ -19,14 +19,14 @@ This discovers sibling video parts via `scripts/discover_videos.py`, probes dura
 
 Inspect `context.json`, `team-profile.md` (and `team-profile.local.md` if present), and `overlay-hint.json` before inspecting any video frames.
 
-**Official roster (`context.json.roster`):** When the nightly sync has fetched the Nevobo DWF match form (`data/rosters/<season>/<id>.json`), `context.json` lists the registered HS11 shirt `numbers`, `liberos` and `captain`. Treat it as reliable data whenever a read is in doubt:
+**Official roster (`context.json.roster`):** When the nightly sync has fetched the Nevobo DWF match form (`data/<season>/matches/<id>/roster.json`), `context.json` lists the registered HS11 shirt `numbers`, `liberos` and `captain`. Treat it as reliable data whenever a read is in doubt:
 - Only rostered shirts can appear in `participants`, `actor`, `on_court.players` or `set_destination`. `validate` rejects any other number.
 - A partially readable shirt (e.g. `1?7`) may be resolved to the single rostered number it fits; if several fit, record `null`. Never add a number that is not on the roster.
 - A libero shirt cannot serve, attack above the net or block; contacts that look like it are a misread.
 - The roster says who was registered, not who played or touched the ball: it never fills `participants_complete`, lineups or contacts on its own.
 - `roster: null` means no DWF form was fetched; shirt numbers then stay video-only and `validate` reports them as unverified.
 
-**YouTube recording link:** If the user provides the YouTube URL of the match's live stream or uploaded recording, add it to the work manifest (`recordings/work/<id>/export/manifest.json`) as a top-level `youtube_url` string before Stage 4. It is public game metadata: it must be a public `https://` YouTube video URL (`youtube.com/watch`, `youtu.be`, `/shorts/`, `/live/`), it is validated by `export_helper.py validate` / `analyze_recordings.py --check`, and it flows into `recordings/matches/<season>/<id>/manifest.json` on install. Never invent or guess a URL; omit the field when none is provided.
+**YouTube recording link:** If the user provides the YouTube URL of the match's live stream or uploaded recording, add it to the work manifest (`recordings/work/<id>/export/manifest.json`) as a top-level `youtube_url` string before Stage 4. It is public game metadata: it must be a public `https://` YouTube video URL (`youtube.com/watch`, `youtu.be`, `/shorts/`, `/live/`), it is validated by `export_helper.py validate` / `analyze_recordings.py --check`, and it flows into `data/<season>/matches/<id>/manifest.json` on install. Never invent or guess a URL; omit the field when none is provided.
 
 ## Stage 1 — Coarse timeline via CPU first
 
@@ -60,15 +60,15 @@ Set `analytical_eligibility` (`score_flow`, `season_rate_aggregation`, `technica
 ```sh
 python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py install "recordings/work/$id"
 ```
-This sets `approved_for_publication: true`, installs accepted files into `recordings/matches/<season>/<id>/` and `recordings/player-evidence/<season>/<id>/` (pass `--no-player-evidence` if unavailable), runs `analyze_recordings.py --bind-player-evidence <id>`, `regenerate.py --mode recordings`, and `check_public_privacy.py`.
+This sets `approved_for_publication: true`, installs accepted files into `data/<season>/matches/<id>/`, binds included player evidence with `analyze_recordings.py --bind-player-evidence <id>`, runs `regenerate.py --mode recordings`, and runs `check_public_privacy.py`. Pass `--no-player-evidence` if evidence is unavailable and the match has no accepted player evidence yet. If the match already has accepted player evidence, include a complete validated replacement pair in the candidate before reinstalling.
 
-Confirm `reconciliation.json` shows `state: "verified"` for `<id>`, commit accepted exports + regenerated `data/` outputs on a scoped branch/PR, verify exact-head CI is green, merge, and return the merged revision, paths, coverage, unknowns, and any reconciliation restrictions.
+Confirm generated `data/analytics/video/reconciliation.json` shows `state: "verified"` for `<id>`, commit the accepted exports and regenerated statistics from that match directory on a scoped branch/PR, verify exact-head CI is green, merge, and return the merged revision, paths, coverage, unknowns, and any reconciliation restrictions.
 
 ## Stage 5 — Pre-tags for the video tagger
 
-The video tagger ([`docs/video-tagger.md`](../../../docs/video-tagger.md)) is where people finish what the analysis could not decide. For a match whose rally log is published, write the analysis's per-rally judgement as **AI pre-tags** in the tagger's event format: `recordings/ai-tags/<season>/<id>.jsonl` (public, shirt numbers only). The tagger shows each rally as green (AI, high confidence: no check needed), yellow (AI, low confidence: a person verifies, guided by your `doubts`) or red (no AI tag: a person tags it).
+The video tagger ([`docs/video-tagger.md`](../../../docs/video-tagger.md)) is where people finish what the analysis could not decide. For a match whose rally log is published, write the analysis's per-rally judgement as **AI pre-tags** in the tagger's event format: `data/<season>/matches/<id>/ai-tags.jsonl` (public, shirt numbers only). The tagger shows each rally as green (AI, high confidence: no check needed), yellow (AI, low confidence: a person verifies, guided by your `doubts`) or red (no AI tag: a person tags it).
 
 - **Format, rules and procedure:** [`references/ai-pretag.md`](references/ai-pretag.md). It is also the exact prompt given to an agent that does the work unattended.
-- **Run it with Codex:** `scripts/run_pretag.sh <id> [sets]` runs `codex exec` (default model `gpt-6.3-astra`, `PRETAG_MODEL` to change) with that prompt. Codex cuts frames, looks at them and writes the file itself, then the script validates it. The log goes to `recordings/work/<id>/ai-pretag/` (private).
+- **Run it with Codex or Claude:** `scripts/run_pretag.sh <id> [sets]` runs `codex exec` (default model `gpt-6.3-astra`, `PRETAG_MODEL` to change) with that prompt. Codex cuts frames, looks at them and writes the file itself, then the script validates it. Set `PRETAG_ENGINE=claude` to run Claude Code (default model `claude-opus-5-5`, overridable with `PRETAG_MODEL`). The log goes to `recordings/work/<id>/ai-pretag/` (private).
 - **Any other agent:** follow the reference by hand. `scripts/ai_tags.py context --match-id <id>` lists the rallies, video and roster, and `scripts/ai_tags.py validate --match-id <id>` must pass before you commit the file.
 - **What it changes:** a person's tag always wins. High AI tags count as tagged when the tagger compiles or publishes. Low ones are never published until a person confirms them. The file itself changes no published data, so commit it on its own (scoped branch and PR) so the hosted tagger can **Pull from GitHub**.

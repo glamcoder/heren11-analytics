@@ -77,6 +77,45 @@ class Base(unittest.TestCase):
 
 
 class FinalizeTests(Base):
+    def test_player_cutoff_tracks_value_across_storage_migration_and_withdrawal(self):
+        video = self.root / "data/analytics/video"
+        legacy = video / "player-analysis/123.json"
+        legacy.parent.mkdir(parents=True)
+        (video / "reconciliation.json").write_text(json.dumps({
+            "matches": [{"match_id": "123", "state": "verified"}]}))
+        player = {"evidence_directory": "recordings/player-evidence/2026-27/123",
+                  "evidence_revision": None, "count": 1}
+        legacy.write_text(json.dumps(player))
+        with mock.patch.dict("os.environ", GIT_COMMITTER_DATE="2026-12-05T00:00:00Z"):
+            original = self.commit()
+        legacy.unlink()
+        stats = self.root / "data/2026-27/matches/123/statistics.json"
+        stats.parent.mkdir(parents=True)
+        player["evidence_directory"] = "data/2026-27/matches/123"
+        team = {"source_sha256": REC, "available_at": "2026-12-04T00:00:00Z"}
+        doc = {"team": team, "player_inputs": dict.fromkeys(fa.storage.PLAYER_INPUTS)}
+        fields = {"evidence_cutoff": "2026-12-06T00:00:00Z", "authoring_skill_revision": original}
+
+        def publish(value):
+            stats.write_text(json.dumps({**doc, "player_analysis": value}))
+            with mock.patch.dict("os.environ", GIT_COMMITTER_DATE="2026-12-07T00:00:00Z"):
+                return self.commit()
+
+        def verify(rev):
+            self.put(self.match, {**team, "recording_sha256": REC, "source_revision": rev,
+                                  "player_analysis": player}, "review")
+            fa.validate_report_source(self.root, self.match, fields)
+
+        verify(publish(player))
+        team["coverage"] = 1
+        verify(publish(player))
+        publish(None)
+        with self.assertRaisesRegex(fa.FinalizeError, "unavailable at report cutoff"):
+            verify(publish(player))
+        player["count"] = 2
+        with self.assertRaisesRegex(fa.FinalizeError, "unavailable at report cutoff"):
+            verify(publish(player))
+
     def test_single_pass_pr_accepts_new_and_revised_week_without_hashes_or_md(self):
         for f in (self.week, self.match):
             for file in f.iterdir():

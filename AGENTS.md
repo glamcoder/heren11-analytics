@@ -4,13 +4,13 @@ Read this file first before working in this repository (`CLAUDE.md` imports it).
 
 ## Reference docs
 
-- [`docs/data-contract.md`](docs/data-contract.md): Nevobo/overlay sources, video discovery, recording & player/rotation schemas, reconciliation, readiness, and authoring bundles.
+- [`docs/data-contract.md`](docs/data-contract.md): Nevobo/overlay sources, video discovery, match-centered recording & player/rotation schemas, reconciliation, readiness, and authoring bundles.
 - [`docs/report-guide.md`](docs/report-guide.md): Bilingual EN/RU policy, visual/layout rules, analytical depth standards, and single-pass PR publication.
 - [`docs/hs11-rotation-reference.md`](docs/hs11-rotation-reference.md): HS11 rotation numbering (`R1`–`R6`) and formation conventions.
 - [`docs/video-tagger.md`](docs/video-tagger.md): Browser tool for tagging outcomes, shirt numbers, receptions and starting six from match video (local, or hosted in Docker behind a Cloudflare tunnel); compiles into a validated candidate export.
 - [`docs/public-data-policy.md`](docs/public-data-policy.md): Public privacy boundaries and denylist tripwire.
 - [`docs/weekly-run-prompt.md`](docs/weekly-run-prompt.md): Canonical weekly authoring launcher and thin trigger prompt for ChatGPT and other agents.
-- [`docs/decisions/`](docs/decisions/README.md): Accepted architecture decisions (ADR 0001–0004).
+- [`docs/decisions/`](docs/decisions/README.md): Accepted architecture decisions (ADR 0001–0005).
 - Skills: `.agents/skills/volleyball-match-analysis/` (agent-agnostic local data extraction; symlinked at `.claude/skills/volleyball-match-analysis`), and `.claude/skills/` (`weekly-championship-intelligence`, `post-match-review`, `pre-game-briefing` for independent report authoring; symlinked into `.agents/skills/` for agent-agnostic discovery).
 
 ## Non-negotiable boundaries
@@ -18,7 +18,7 @@ Read this file first before working in this repository (`CLAUDE.md` imports it).
 - **Public repository.** Every tracked file, commit, issue, and PR is public. Never commit or post player names, name-to-number mappings, health/injury details, private notes, credentials, raw footage, or identifiable images. Private material stays in gitignored paths (`recordings/video/`, `recordings/work/`, `team-profile.local.md`, `.private/`).
 - **Evidence integrity.** Nevobo is authoritative for official results. The scoreboard API and video overlay are one observational source. Never change official scores, fabricate rallies, or bridge gaps.
 - **Git hygiene.** Work on a scoped branch/PR; never force-push `main` or rewrite history. Leave unrelated local changes intact.
-- **Role separation (ADR 0004).** Recording processors output validated public-safe data only (`recordings/matches/`, `recordings/player-evidence/`, `data/analytics/video/`). Report authors consume pinned deterministic products and publish web-only HTML archives (no PDF generation).
+- **Role separation (ADR 0004).** Recording processors output validated public-safe data only (`data/<season>/matches/<id>/`, `data/analytics/video/`). Report authors consume pinned deterministic products and publish single JSON report documents under `reports/<season>/{weeks,matches}/` (web-only, no PDF generation).
 
 ## Commands
 
@@ -28,6 +28,6 @@ Requires Python 3.11+ (CI uses `ubuntu-latest`).
 python3 -m unittest discover -s scripts -p 'test_*.py'   # full regression suite
 python3 scripts/regenerate.py --mode recordings           # regenerate video analytics, readiness & bundle
 python3 scripts/finalize_archive.py --check --all         # verify all report & match archives
-python3 scripts/build_site.py                             # build _site/ from verified archives
+npm ci --prefix website && npm run build --prefix website  # build _site/ from verified archives
 python3 scripts/check_public_privacy.py --rev HEAD        # public privacy scan
 ```
