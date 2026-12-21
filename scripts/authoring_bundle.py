@@ -35,7 +35,8 @@ VIDEO = "data/analytics/video"
 READINESS = "data/readiness.json"
 CURRENT = "data/analytics/current.json"
 TOOLS = ("scripts/authoring_bundle.py", "scripts/recording_aggregate.py",
-         "scripts/score_flow_insights.py", "scripts/analyze_recordings.py")
+         "scripts/score_flow_insights.py", "scripts/analyze_recordings.py",
+         "scripts/storage.py", "scripts/readiness.py")
 BOOL_FLAGS = ("score_flow", "season_rate_aggregation", "technical_observations")
 GUARDED = ("recordings", "scripts", "reports", "match-reviews", ".github")
 SEASON_RE = re.compile(r"^\d{4}-\d{2}$")
@@ -46,6 +47,7 @@ NOTES = [
     "Use this bundle for a report only if the report cutoff is at or after knowledge_cutoff, latest_published_available_at is at or before knowledge_cutoff (every published recording was then knowable) and no input or tool path changed after the commit that last touched the bundle; otherwise request an on-demand bundle at the report cutoff or use the league-only fallback.",
     "Restricted matches (rate_eligible false) are score-flow only and are never pooled into rates.",
     "A reconciliation warning excludes held matches only; use the remaining verified recording evidence. If recording.status is blocked, do not use recording aggregates.",
+    "For player_inputs_stale entries in recording.blocking, omit player and rotation analysis for that match until regenerated. Verified team evidence remains usable.",
     "Every match obeys its own available_at: a backlog match published after its match week is included only for cutoffs at or after that time.",
     "Values are copied from the deterministic tools; do not recompute or adjust them by hand.",
 ]
@@ -170,7 +172,7 @@ def recording_blocking(ready):
         raise BundleError(f"{READINESS} blocking must be a list")
     return sorted(c for c in blocking if isinstance(c, str)
                   and (c in RECORDING_CODES or
-                       re.fullmatch(r"artifact_(missing|invalid|stale):data/\d{4}-\d{2}/matches/\d+/statistics.json", c) or
+                       re.fullmatch(r"(?:artifact_(?:missing|invalid|stale)|player_inputs_stale):data/\d{4}-\d{2}/matches/\d+/statistics.json", c) or
                        c.startswith(("artifact_missing:" + VIDEO, "artifact_invalid:" + VIDEO,
                                                               "artifact_stale:" + VIDEO))))
 
@@ -196,7 +198,8 @@ def build(root, season, report_week, match_date_before, cutoff, cutoff_basis):
     video = root / VIDEO
     usable = None
     # A verified index already isolates held matches. Only structural/staleness failures block all.
-    fatal = [code for code in blocking if code != "recording_reconciliation_attention"]
+    fatal = [code for code in blocking if code != "recording_reconciliation_attention"
+             and not code.startswith("player_inputs_stale:")]
     if not fatal:
         try:
             usable = usable_ids(video)

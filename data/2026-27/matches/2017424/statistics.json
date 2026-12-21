@@ -1,5 +1,10 @@
 {
   "player_analysis": null,
+  "player_inputs": {
+    "anchors.json": null,
+    "player-actions.json": null,
+    "roster.json": "ceb0347b54422ccce96644b09e0d38af91a150931879920948ba396b90e1c156"
+  },
   "team": {
     "analytical_eligibility": {
       "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed.",

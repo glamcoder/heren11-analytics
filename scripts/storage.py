@@ -2,6 +2,7 @@
 
 The separate team and player products exist only during calculation.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,26 @@ def save(path, raw):
             staging.unlink(missing_ok=True)
 
 
+PLAYER_INPUTS = ("player-actions.json", "anchors.json", "roster.json")
+
+
+def player_inputs(folder):
+    """Fingerprint all optional evidence inputs, including their absence."""
+    folder = Path(folder)
+    inputs = {}
+    for name in PLAYER_INPUTS:
+        try:
+            inputs[name] = hashlib.sha256((folder / name).read_bytes()).hexdigest()
+        except FileNotFoundError:
+            inputs[name] = None
+    return inputs
+
+
+def player_inputs_stale(folder, doc):
+    """Detect any evidence change since statistics were published."""
+    return not isinstance(doc, dict) or doc.get("player_inputs") != player_inputs(folder)
+
+
 def publish_statistics(root, video):
     """Combine the two verified calculations. Withdraw products for held games."""
     root = Path(root)
@@ -53,4 +74,5 @@ def publish_statistics(root, video):
         extension = json.loads(player.read_bytes()) if player.exists() else None
         if extension:
             extension["evidence_directory"] = folder.relative_to(root).as_posix()
-        save(target, encode({"team": team, "player_analysis": extension}))
+        save(target, encode({"team": team, "player_analysis": extension,
+                             "player_inputs": player_inputs(folder)}))

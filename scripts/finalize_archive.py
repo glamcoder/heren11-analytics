@@ -17,6 +17,7 @@ from pathlib import Path
 
 from build_site import verify_files, verify_match, verify_week
 import report_storage
+import storage
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS = {"week": ".claude/skills/weekly-championship-intelligence/SKILL.md",
@@ -226,7 +227,8 @@ def validate_report_source(root, folder, fields, *, base="HEAD"):
         mid = folder.name
         statistics_path = f"data/{folder.parent.name}/matches/{mid}/statistics.json"
         modern = subprocess.run(["git", "cat-file", "-e", f"{rev}:{statistics_path}"], cwd=root, capture_output=True).returncode == 0
-        team = source(statistics_path)["team"] if modern else source(f"data/analytics/video/matches/{mid}.json")
+        statistics = source(statistics_path) if modern else None
+        team = statistics["team"] if modern else source(f"data/analytics/video/matches/{mid}.json")
         if not _same({k: v for k, v in metrics.items() if k not in
                       ("source_revision", "recording_sha256", "player_analysis")}, team):
             raise FinalizeError("Match metrics differ from pinned analytics")
@@ -244,7 +246,17 @@ def validate_report_source(root, folder, fields, *, base="HEAD"):
         extension = metrics.get("player_analysis")
         if extension is not None and extension.get("evidence_revision") is None:
             path = statistics_path if modern else f"data/analytics/video/player-analysis/{mid}.json"
-            player = source(path)["player_analysis"] if modern else source(path)
+            player = statistics["player_analysis"] if modern else source(path)
+            if modern:
+                # A source-only push can precede regeneration. Check the pinned tree,
+                # never the possibly newer evidence in the local working copy.
+                bound = {}
+                for name in storage.PLAYER_INPUTS:
+                    rel = Path(path).parent / name
+                    blob = subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=root, capture_output=True)
+                    bound[name] = hashlib.sha256(blob.stdout).hexdigest() if blob.returncode == 0 else None
+                if statistics.get("player_inputs") != bound:
+                    raise FinalizeError("Stale player inputs at pinned revision")
             if not _same(extension, player):
                 raise FinalizeError("Player analysis differs from pinned independent data product")
             changed = git(["log", "-1", "--format=%cI", rev, "--", path], root)

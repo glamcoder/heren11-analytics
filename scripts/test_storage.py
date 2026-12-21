@@ -1,4 +1,5 @@
 """Public migration contracts exercised without network or private files."""
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -42,6 +43,43 @@ class MatchStorageTests(unittest.TestCase):
         source.unlink()
         storage.publish_statistics(self.root, work)
         self.assertFalse(stats.exists())
+
+    def test_player_inputs_invalidate_statistics(self):
+        work = self.root / "temporary"
+        source = work / "matches/123.json"
+        storage.save(source, storage.encode({"season": "2026-27", "match_id": "123"}))
+        stats = self.match / "statistics.json"
+        names = ("player-actions.json", "anchors.json", "roster.json")
+        storage.publish_statistics(self.root, work)
+        doc = json.loads(stats.read_bytes())
+        self.assertIsNone(doc["player_analysis"])
+        self.assertEqual(doc["player_inputs"], dict.fromkeys(names))
+        self.assertFalse(storage.player_inputs_stale(self.match, doc))
+        self.assertTrue(storage.player_inputs_stale(self.match, {"player_analysis": None}))
+
+        for name in names:
+            with self.subTest(name=name):
+                path = self.match / name
+                path.write_bytes(b"first")
+                self.assertTrue(storage.player_inputs_stale(self.match, doc))
+                storage.publish_statistics(self.root, work)
+                doc = json.loads(stats.read_bytes())
+                self.assertEqual(doc["player_inputs"][name], hashlib.sha256(b"first").hexdigest())
+                self.assertFalse(storage.player_inputs_stale(self.match, doc))
+
+                path.write_bytes(b"second")
+                self.assertTrue(storage.player_inputs_stale(self.match, doc))
+                storage.publish_statistics(self.root, work)
+                doc = json.loads(stats.read_bytes())
+                self.assertEqual(doc["player_inputs"][name], hashlib.sha256(b"second").hexdigest())
+                self.assertFalse(storage.player_inputs_stale(self.match, doc))
+
+                path.unlink()
+                self.assertTrue(storage.player_inputs_stale(self.match, doc))
+                storage.publish_statistics(self.root, work)
+                doc = json.loads(stats.read_bytes())
+                self.assertIsNone(doc["player_inputs"][name])
+                self.assertFalse(storage.player_inputs_stale(self.match, doc))
 
     def test_rollover_requires_complete_new_week(self):
         (self.root / "data/readiness.json").write_text('{"report_week":"2026-W52"}')

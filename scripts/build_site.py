@@ -10,6 +10,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import storage
+
 TEAM = "Spaarnestad HS 11"
 ARCHIVE_FILES = ("report.html", "metrics.json")
 
@@ -690,7 +692,8 @@ def _studio_matches(root, reviews, current_video):
                 continue
             statistics = json.loads(metrics_path.read_text())
             metrics = statistics["team"]
-            if statistics.get("player_analysis") is not None:
+            if statistics.get("player_analysis") is not None and not storage.player_inputs_stale(
+                    metrics_path.parent, statistics):
                 metrics["player_analysis"] = statistics["player_analysis"]
         else:
             metrics_path = video_root / "matches" / f"{mid}.json"

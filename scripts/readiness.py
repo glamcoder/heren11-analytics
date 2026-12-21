@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import storage
+
 TZ = ZoneInfo("Europe/Amsterdam")
 VERSION = "1.0"
 EXIT_READY, EXIT_NOT_READY, EXIT_CRASH = 0, 10, 2
@@ -56,16 +58,27 @@ def git_revision(root):
 
 def recording_stale_codes(root):
     """artifact_stale codes for published recording sources that data/analytics/video does not reflect:
-    a changed, corrected or removed export (hash differs from the match file) or an added export
-    (directory not listed in reconciliation.json). Pure and offline; also used by authoring_bundle."""
+    a changed, corrected or removed export (hash differs from the match file), an added export,
+    or a consolidated match product inconsistent with reconciliation.json. Pure and offline;
+    also used by authoring_bundle."""
     blocking = set()
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
     consolidated = (root / "data/layout.json").is_file()
     pattern = "data/????-??/matches/*/statistics.json" if consolidated else "data/analytics/video/matches/*.json"
+    index_stale = "artifact_stale:data/analytics/video/reconciliation.json"
+    product_ids = set()
     for match_file in sorted(root.glob(pattern)):
         st, m = load(match_file)
         if consolidated:
+            if isinstance(m, dict) and storage.player_inputs_stale(match_file.parent, m):
+                blocking.add("player_inputs_stale:" + match_file.relative_to(root).as_posix())
             m = m.get("team") if isinstance(m, dict) else None
+            mid = m.get("match_id") if isinstance(m, dict) else None
+            if not isinstance(mid, str) or not mid.isdecimal() or mid != match_file.parent.name \
+                    or m.get("season") != match_file.parent.parent.parent.name or mid in product_ids:
+                blocking.add(index_stale)
+            else:
+                product_ids.add(mid)
         declared = m.get("source_sha256") if isinstance(m, dict) else None
         if st != "ok" or not isinstance(declared, dict) or not declared:
             continue
@@ -79,7 +92,24 @@ def recording_stale_codes(root):
     # it in coverage.json `rejected` (paths relative to recordings/matches; drafts and unverified exports) or a
     # published match file declares this very manifest. Judged by directory, so a duplicate match ID is not hidden.
     rec_state, rec_index = load(root / "data/analytics/video/reconciliation.json")
-    if rec_state == "ok" and isinstance(rec_index, dict) and isinstance(rec_index.get("matches"), list):
+    rows = rec_index.get("matches") if isinstance(rec_index, dict) else None
+    if consolidated:
+        verified_ids, indexed_ids = set(), set()
+        if not isinstance(rows, list):
+            blocking.add(index_stale)
+        else:
+            for row in rows:
+                mid = row.get("match_id") if isinstance(row, dict) else None
+                if not isinstance(mid, str) or not mid or mid in indexed_ids \
+                        or row.get("state") not in ("verified", "pending_review", "invalid"):
+                    blocking.add(index_stale)
+                    continue
+                indexed_ids.add(mid)
+                if row["state"] == "verified":
+                    verified_ids.add(mid)
+            if product_ids != verified_ids:
+                blocking.add(index_stale)
+    if rec_state == "ok" and isinstance(rows, list):
         _, cov = load(root / "data/analytics/video/coverage.json")
         prefix = "recordings/matches/"
         seen_rejected = {str(r.get("path")).replace("\\", "/").removeprefix(prefix) for r in (cov.get("rejected") or []) if isinstance(r, dict)} \
@@ -104,7 +134,7 @@ def recording_stale_codes(root):
                         and str(m.get("season")) == season:
                     known = True
             if not known:
-                blocking.add("artifact_stale:data/analytics/video/reconciliation.json")
+                blocking.add(index_stale)
                 break
 
     return blocking

@@ -748,8 +748,11 @@ def main():
     p.add_argument("--bind-player-evidence", metavar="MATCH_ID", help="bind compatible accepted sidecars for this match and generate the independent data product")
     p.add_argument("--strict",action="store_true",help="Exit 3 when reconciliation status is not ok")
     a=p.parse_args()
-    canonical = (storage.is_consolidated(Path.cwd()) and a.root == Path("recordings/matches")
-                 and a.out == Path("data/analytics/video"))
+    repo = Path.cwd()
+    if storage.is_consolidated(repo) and a.root.resolve() == (repo / "recordings/matches").resolve():
+        a.root = Path("data")
+    canonical = (storage.is_consolidated(repo) and a.root.resolve() == (repo / "data").resolve()
+                 and a.out.resolve() == (repo / "data/analytics/video").resolve())
     try:
         data=read_json(a.data)
     except (ValueError, OSError):
@@ -777,10 +780,10 @@ def main():
             # products local and publish a single document per verified match.
             with tempfile.TemporaryDirectory() as work:
                 scratch = Path(work)
-                summary = build(Path("data"), scratch, data, a.overlay,
+                summary = build(a.root, scratch, data, a.overlay,
                                 bind_match=a.bind_player_evidence, rosters=a.rosters)
                 if summary["feed_ok"] and summary["player_product_ok"]:
-                    storage.publish_statistics(Path.cwd(), scratch)
+                    storage.publish_statistics(repo, scratch)
                     for product in scratch.glob("*.json"):
                         storage.save(a.out / product.name, product.read_bytes())
         else:

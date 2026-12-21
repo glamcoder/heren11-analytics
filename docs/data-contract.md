@@ -33,7 +33,7 @@ Each directory is identified by the season and Nevobo match ID. Files exist only
 | `player-actions.json`, `anchors.json` | Accepted player and rotation evidence |
 | `roster.json` | Public-safe DWF match roster |
 | `ai-tags.jsonl` | Proposed tags for manual review |
-| `statistics.json` | Deterministic verified analytics (`team` object and `player_analysis`, either an object or `null`) |
+| `statistics.json` | Deterministic verified analytics (`team`, optional analysis in `player_analysis` or `null`, and `player_inputs` fingerprints) |
 
 The `team` and `player_analysis` objects retain their analytical shapes, evidence hashes, and eligibility flags. Historical pins before the migration retain their original paths in Git. Team and player evidence validation can materialize those older layouts internally.
 
@@ -70,7 +70,7 @@ python3 scripts/analyze_recordings.py --check recordings/work/<id>/export
 
 ## 5. Player Action & Rotation Evidence (`data/<season>/matches/<id>/`)
 
-HS11 individual and rotation analytics (`statistics.json.player_analysis`) are optional per match. Invalid or missing sidecars leave that section `null` without blocking team analytics.
+HS11 individual and rotation analytics (`statistics.json.player_analysis`) are optional per match. Invalid or missing sidecars leave that section `null` without blocking team analytics. The sibling `player_inputs` records SHA-256 hashes of `player-actions.json`, `anchors.json` and `roster.json`, with `null` for each absent file. Keep these fingerprints out of report metrics. A `player_inputs_stale:<statistics path>` blocker withholds only that match’s player and rotation analysis until regeneration. The verified IDs in reconciliation must exactly match the published statistics. A missing or extra product blocks the recording bundle until the indexes agree.
 
 - **`player-actions.json` (schema `"1.0"`):**
   - Root: `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `schema_version`, `source_sha256` (`match.json`, `manifest.json`, `rallies.csv`), `participants` (observed HS11 shirt numbers `0..999`; must be a subset of the DWF roster when `data/<season>/matches/<id>/roster.json` exists, section 5a), `participants_complete` (bool), `rallies`, `replay_windows`.

@@ -503,6 +503,9 @@ class MatchRendererIntegrationTests(unittest.TestCase):
             root = Path(tmpdir)
             for rel in (
                 f"data/2026-27/matches/{mid}/statistics.json",
+                f"data/2026-27/matches/{mid}/player-actions.json",
+                f"data/2026-27/matches/{mid}/anchors.json",
+                f"data/2026-27/matches/{mid}/roster.json",
                 "data/analytics/video/reconciliation.json",
                 "team-profile.md",
             ):
@@ -565,6 +568,16 @@ class MatchRendererIntegrationTests(unittest.TestCase):
             self.assertRegex(built, r'report-base\.js\?v=[0-9a-f]{8}')
             self.assertIn('class="hs11-app-header noprint"', built)
             self.assertIn("Spaarnestad HS 11", built)
+
+            # A source-only commit must not authorize the preceding player product.
+            (root / f"data/2026-27/matches/{mid}/anchors.json").unlink()
+            git("add", "-u")
+            git("commit", "-q", "-m", "withdraw anchors")
+            stale = git("rev-parse", "HEAD")
+            clean_metrics["source_revision"] = stale
+            (mdir / "metrics.json").write_text(json.dumps(clean_metrics))
+            with self.assertRaisesRegex(fa.FinalizeError, "Stale player inputs"):
+                fa.validate_report_source(root, mdir, meta, base=stale)
 
 
 if __name__ == "__main__":

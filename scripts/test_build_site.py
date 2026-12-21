@@ -275,6 +275,21 @@ class MatchArchiveTests(unittest.TestCase):
         self.assertTrue(all(m["report_href"] is None for m in payload["matches"]))
         self.assertIsNone(payload["meta"]["latest_weekly_href"])
 
+    def test_studio_omits_stale_player_analysis_and_keeps_team(self):
+        import shutil
+        from build_site import _studio_matches
+        data = self.root / "data"
+        rel = Path("2026-27/matches/2017479")
+        shutil.copytree(Path(__file__).resolve().parents[1] / "data" / rel, data / rel)
+        (data / "layout.json").write_text("{}")
+        current = {"matches": [{"match_id": "2017479", "season": "2026-27"}]}
+        before, = _studio_matches(data, [], current)
+        self.assertIn("player_analysis", before["metrics"])
+        (data / rel / "player-actions.json").unlink()
+        after, = _studio_matches(data, [], current)
+        self.assertNotIn("player_analysis", after["metrics"])
+        self.assertEqual(after["score"], before["score"])
+
     def test_studio_payload_from_rematch_and_player_evidence(self):
         weekly=self.root/"weekly"/"2026-27"/"2026-W51"
         weekly.mkdir(parents=True)
