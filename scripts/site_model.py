@@ -682,8 +682,12 @@ def widget_data(block, ctx):
             for s in (item.get("insights") or {}).get("sets") or []:
                 card = s.get("scorecard")
                 if card and (not wanted or s["set"] in wanted):
-                    figures.append({"match_id": mid, "set": s["set"], "final": card["scorecard_final"],
-                                    "board": board_paths([e["after"] for e in card["timeline"]])})
+                    figures.append({
+                        "match_id": mid, "set": s["set"], "final": card["scorecard_final"],
+                        "reference": card["chronological_reference_final"], "corrections": card["corrections"],
+                        "video": [card["video_logged"], card["video_expected"]], "runs": card["runs"],
+                        # One entry per board event. The report calls the axis "event number", so it stays one.
+                        "events": [[e["event"], *e["after"], e["type"]] for e in card["timeline"]]})
         if not figures:
             raise SiteModelError(f"{label}: the pinned bundle has no matching scoreboard sets")
         return {"figures": figures}

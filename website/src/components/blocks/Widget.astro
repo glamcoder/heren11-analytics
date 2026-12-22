@@ -2,12 +2,12 @@
 // Charts inside weekly reports. The numbers in block.data come from the report's own metrics or its
 // pinned bundle, never from today's data. Match charts have fixed places (lib/review.ts).
 import { difficulty } from '../../lib/answers';
-import { model } from '../../lib/model';
+import { matchById, model } from '../../lib/model';
 import { bi, percent, score, short, signed } from '../../lib/text';
 import Go from '../Go.astro';
-import ScoreFlow from '../match/ScoreFlow.astro';
 import SetButterfly from '../SetButterfly.astro';
 import T from '../T.astro';
+import BoardTrace from './BoardTrace.astro';
 const { block, context } = Astro.props;
 const { widget, data, caption } = block, name = data?.opponent && short(data.opponent);
 const team = t => (t === model.team ? 'HS 11' : short(t));
@@ -20,8 +20,7 @@ const ROWS = [
 ];
 const OUTCOMES: [number, number, number, number][] = [[4, 0, 5, 0], [3, 1, 4, 1], [3, 2, 3, 2], [2, 3, 2, 3], [1, 3, 1, 4], [0, 4, 0, 5]];
 const diff = widget === 'rally_diff_chart' ? [...data.rows].sort((a, b) => b.rally_diff - a.rally_diff) : [], wide = Math.max(...diff.map(r => Math.abs(r.rally_diff)), 1);
-const figures = widget === 'scorecard_fallback' ? Object.entries(Object.groupBy(data.figures, f => f.match_id)).map(([id, sets]) => ({ id, sets: sets.map(f => ({
-  number: f.set, score: f.final, flow: { segments: [], unlogged: [{ from: [0, 0], to: f.final, board: f.board }] } })) })) : [];
+const figures = widget === 'scorecard_fallback' ? Object.entries(Object.groupBy(data.figures, f => f.match_id)) : [];
 // A report with the mirrored chart needs no second table of the same sets.
 const repeated = widget === 'set_conversion_table' && context?.curves?.has(data.opponent);
 const KNOWN = ['set_win_curve', 'set_conversion_table', 'team_comparison', 'point_scenarios', 'rally_diff_chart', 'opponent_challenge_table', 'pooled_score_phases', 'scorecard_fallback'];
@@ -33,5 +32,5 @@ if (!KNOWN.includes(widget)) throw new Error(`Report widget "${widget}" has no c
 {widget === 'rally_diff_chart' && <div class="sub"><h3><T t={{ ru: 'Разница очков по командам', en: 'Point difference by team' }} /></h3><div>{diff.map(r => <div class:list={['div', { me: r.is_ours }]}><span>{team(r.team)}</span><span class="t"><i style={`${r.rally_diff < 0 ? 'right' : 'left'}:50%;width:${Math.round((50 * Math.abs(r.rally_diff)) / wide)}%`} /></span><b>{signed(r.rally_diff)}</b></div>)}</div></div>}
 {widget === 'opponent_challenge_table' && <details class="dr"><summary><span><T t={{ ru: 'Сложность соперников', en: 'How hard is each opponent' }} /></span></summary><div class="db"><div class="ts"><table class="tb"><thead><tr><th scope="col"><T t={{ ru: 'Команда', en: 'Team' }} /></th><th scope="col"><T t={{ ru: 'Сложность', en: 'Difficulty' }} /></th><th scope="col"><T t={{ ru: 'Изменение', en: 'Change' }} /></th><th scope="col"><T t={{ ru: 'Очки', en: 'Points' }} /></th></tr></thead><tbody>{data.rows.map(r => <tr><th scope="row">{short(r.team)}</th><td><T t={difficulty(r.score)} /></td><td>{r.delta ? <T t={bi(signed(r.delta).replace('.', ','), signed(r.delta))} /> : '—'}</td><td>{r.points}</td></tr>)}</tbody></table></div>{caption && <p class="mut sm"><T t={caption} rich /></p>}</div></details>}
 {widget === 'pooled_score_phases' && <div class="sub"><h3><T t={{ ru: 'Съём и своя подача по ходу сета', en: 'Side-out and break-point through the set' }} /></h3><div class="ts"><table class="tb"><thead><tr><th scope="col"><T t={{ ru: 'Счёт', en: 'Score' }} /></th><th scope="col"><T t={{ ru: 'Съём', en: 'Side-out' }} /></th><th scope="col"><T t={{ ru: 'Своя подача', en: 'Break-point' }} /></th></tr></thead><tbody>{PHASES.map(([k, label]) => <tr><th scope="row">{label}</th>{['sideout', 'breakpoint'].map(f => { const r = data.phases[k][f]; return <td>{r?.attempts ? <Fragment><b>{percent(r)}</b> <span class="mut nw">{r.won}/{r.attempts}</span></Fragment> : '—'}</td>; })}</tr>)}</tbody></table></div></div>}
-{figures.map(f => <div class="sub"><h3><T t={bi(`Ход счёта по табло, сеты ${f.sets.map(s => s.number).join(', ')}`, `Score flow from the scoreboard, sets ${f.sets.map(s => s.number).join(', ')}`)} /></h3><ScoreFlow sets={f.sets} /><Go to={`/matches/${f.id}/`} t={{ ru: 'Открыть матч', en: 'Open the match' }} /></div>)}
+{figures.map(([id, sets]) => <div class="sub">{sets.map(f => <BoardTrace figure={f} opponent={short(matchById(id)?.opponent ?? '')} />)}<Go to={`/matches/${id}/`} t={{ ru: 'Открыть матч', en: 'Open the match' }} /></div>)}
 {caption && widget !== 'opponent_challenge_table' && <p class="mut sm"><T t={caption} rich /></p>}

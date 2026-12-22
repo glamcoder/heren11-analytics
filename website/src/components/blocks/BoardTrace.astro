@@ -1,0 +1,25 @@
+---
+// One set as the scoreboard recorded it: a step per board event, corrections marked, both endings named.
+import { grid } from '../../lib/flow';
+import { bi, en, ru, score } from '../../lib/text';
+import Runs from '../match/Runs.astro';
+import T from '../T.astro';
+const { figure: f, opponent } = Astro.props;
+const LEFT = 30, RIGHT = 700, TOP = 12, BOTTOM = 148;
+const points = [{ n: 0, lead: 0 }, ...f.events.map(([n, us, them, type]) => ({ n, lead: us - them, fixed: type === 'correction' }))];
+const leads = points.map(p => p.lead), max = Math.max(...leads, 1), min = Math.min(...leads, -1), last = points.at(-1)!.n;
+const x = n => +(LEFT + ((RIGHT - LEFT) * n) / last).toFixed(1), y = v => +(TOP + ((max - v) * (BOTTOM - TOP)) / (max - min)).toFixed(1);
+const conflict = score(f.final) !== score(f.reference);
+---
+<div class="sub"><h3><T t={bi(`Сет ${f.set}: табло ${score(f.final)}, по ходу игры ${score(f.reference)}`, `Set ${f.set}: scoreboard ${score(f.final)}, as played ${score(f.reference)}`)} /></h3>
+  <div class="fw" tabindex="0" role="group" aria-label={`Табло, сет ${f.set}`} data-label-ru={`Табло, сет ${f.set}`} data-label-en={`Scoreboard, set ${f.set}`}><svg class="ch" viewBox="0 0 720 172" aria-hidden="true">
+    {grid(min, max).map(v => <Fragment><line class="gr" x1={LEFT} x2={RIGHT} y1={y(v)} y2={y(v)} /><text class="tx" x={LEFT - 5} y={y(v) + 4} text-anchor="end">{v > 0 ? `+${v}` : `−${-v}`}</text></Fragment>)}
+    <line class="zero" x1={LEFT} x2={RIGHT} y1={y(0)} y2={y(0)} />
+    <polyline class="fb" points={points.map(p => `${x(p.n)},${y(p.lead)}`).join(' ')} />
+    {points.filter(p => p.fixed).map(p => <circle class="pl" cx={x(p.n)} cy={y(p.lead)} r="5" />)}
+    {[0, Math.round(last / 2), last].map(n => <text class="tx" x={x(n)} y="168" text-anchor="middle">{n}</text>)}
+  </svg></div>
+  <p class="mut sm"><T t={bi(`${ru(f.events.length, 'событие', 'события', 'событий')} табло, исправлений: ${f.corrections} (кружки). На записи ${f.video[0]} из ${f.video[1]} розыгрышей. По горизонтали номер события, а не розыгрыша.${conflict ? ' Счёт в конце расходится, оба показаны.' : ''}`,
+    `${en(f.events.length, 'board event')}, ${en(f.corrections, 'correction')} (circles). The video has ${f.video[0]} of ${f.video[1]} rallies. The axis is the event number, not the rally.${conflict ? ' The endings differ; both are shown.' : ''}`)} /></p>
+  {f.runs ? f.runs.length > 0 && <Runs runs={f.runs.map(r => ({ set: f.set, ...r }))} {opponent} /> : <p class="mut sm"><T t={{ ru: 'Серии не считаем: одно из исправлений на табло нельзя восстановить.', en: 'Runs are not counted: one correction on the board cannot be resolved.' }} /></p>}
+</div>
