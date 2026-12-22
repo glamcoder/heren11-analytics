@@ -42,7 +42,7 @@ ROLE_KEYWORDS = (("setter", "setter"), ("outside hitter", "outside"), ("mid bloc
 # Published rate names grouped into the three dots of the design. A skill that
 # is not listed (block) has observed contacts only and never a rate.
 SKILL_BUCKETS = {
-    "serve": (("ace", "in_play"), (), ("error",)),
+    "serve": (("ace",), ("in_play",), ("error",)),
     "reception": (("positive",), ("difficult",), ("error",)),
     "attack": (("kill",), ("continued",), ("error", "blocked_terminal")),
     "set": (("playable",), ("limited",), ("error",)),
@@ -252,23 +252,40 @@ def phases_view(phases):
     return {name: {k: rate(phases[name][k]) for k in ("sideout", "breakpoint")} for name in SCORE_PHASES}
 
 
-def set_view(raw, ins, eligible):
+def set_flow(raw, card):
+    """Score path as drawn: one segment per stretch of logged rallies, starting at its score
+    before the first rally. `board` is the scoreboard path across unlogged stretches."""
+    segments, last = [], None
+    for r in raw["score_timeline"]:
+        if last is None or sum(r["before"]) != sum(last):
+            segments.append([r["before"]])
+        segments[-1].append(r["after"])
+        last = r["after"]
+    final, board = raw.get("observed_score", raw["official_score"]), []
+    bounds = [[0, 0], *(p for s in segments for p in (s[0], s[-1])), final]
+    for start, end in zip(bounds[::2], bounds[1::2]):
+        path = {sum(start): start, sum(end): end}
+        for e in card["timeline"] if card else ():
+            if sum(start) < sum(e["after"]) < sum(end):
+                path[sum(e["after"])] = e["after"]  # a correction replaces the earlier entry
+        if sum(end) > sum(start):
+            board.append({"from": start, "to": end, "path": [path[n] for n in sorted(path)] if card else None})
+    return {"segments": segments, "unlogged": board}
+
+
+def set_view(raw, ins, eligible, rotations=None):
+    rotation = {row[0]: row[2] for row in (rotations or {}).get("rows", [])}
     out = {
         "number": raw["set"], "nevobo": raw["official_score"],
         "score": raw.get("observed_score", raw["official_score"]),
         "logged": raw["logged_rallies"], "expected": raw["logged_rallies"] + raw["missing_rallies"],
-        "gaps": raw["gaps"],
-        # [rally, us, them, serving, seconds, video part]
-        "rallies": [[r["rally"], *r["after"], r["serving"], r.get("t_score_change"), r.get("video_id")]
+        "flow": set_flow(raw, ins.get("scorecard")),
+        # [rally, us, them, who serves, who wins, our rotation]
+        "rallies": [[r["rally"], *r["after"], r["serving"], r["winner"], rotation.get(r["rally"])]
                     for r in raw["score_timeline"]],
         "runs": [{k: r[k] for k in ("side", "length", "lower_bound", "from_rally", "to_rally", "before", "after")}
                  for r in ins["runs"]],
-        "scorecard": None,
     }
-    card = ins.get("scorecard")
-    if card:
-        out["scorecard"] = {"events": [[e["event"], *e["after"], e["type"]] for e in card["timeline"]],
-                            "final": card["scorecard_final"], "conflict": card["endpoint_conflict"]}
     if eligible:
         out["rates"] = rates_view(raw)
         out["phases"] = phases_view(ins["by_score_phase"])
@@ -280,7 +297,9 @@ def analysis_view(m, ins, player_analysis, index, label):
     """Video analysis of one match. Withheld rates are absent, not flagged."""
     eligible = m["analytical_eligibility"]["season_rate_aggregation"] is True
     by_set = {s["set"]: s for s in ins["sets"]}
-    sets = [set_view(s, by_set[s["set"]], eligible) for s in m["sets"]]
+    rotations = (player_analysis or {}).get("rotations") if eligible else None
+    sets = [set_view(s, by_set[s["set"]], eligible, (rotations or {}).get("sets", {}).get(str(s["set"])))
+            for s in m["sets"]]
     conceded = [{"set": s["number"], **r} for s in sets for r in s["runs"] if r["side"] == "them"]
     out = {
         "restricted": not eligible, "logged": m["logged_rallies"], "expected": m["expected_rallies"],
@@ -290,7 +309,6 @@ def analysis_view(m, ins, player_analysis, index, label):
     if eligible:
         out["rates"] = rates_view(m)
         out["phases"] = phases_view(ins["by_score_phase"])
-        rotations = (player_analysis or {}).get("rotations")
         if rotations and rotations["eligibility"]["rates_allowed"]:
             out["rotations"] = {name: {
                 "sideout": {"won": r["receive_won"], "attempts": r["receive_attempts"]},
@@ -363,6 +381,7 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
         played = row["status"] == "gespeeld" and type(row.get("home_sets")) is int
         match = {"id": mid, "season": season, "date": row["date"], "home": home,
                  "opponent": row["away"] if home else row["home"], "hall": facts.short_venue(row.get("venue")) or None,
+                 "address": row.get("venue"), "preview": None,
                  "nevobo_url": row["url"], "result": None, "nevobo_sets": None, "sets": None, "season_sets": None,
                  "league_points": None, "roster": None, "analysis": None, "review": None, "newer_data": False,
                  "result_corrected": False}
@@ -417,7 +436,7 @@ def archived_match(mid, review):
     """A review from an earlier season keeps its page after Nevobo drops the match."""
     m = review["metrics"]
     return {"id": mid, "season": m["season"], "date": m["match_date"], "home": m["home"], "opponent": m["opponent"],
-            "hall": None, "nevobo_url": m.get("official_url"), "result": m["official_result"],
+            "hall": None, "address": None, "preview": None, "nevobo_url": m.get("official_url"), "result": m["official_result"],
             "nevobo_sets": m["official_set_scores"], "sets": review_sets(m), "season_sets": review_sets(m),
             "league_points": facts.nevobo_points(*m["official_result"]), "roster": review["roster"],
             "analysis": review["analysis"], "review": review["view"], "newer_data": False,
@@ -517,6 +536,37 @@ def build_players(profile, matches, current):
     return out
 
 
+def place_after(points, team, change):
+    """Best and worst place after a result if nobody else plays. Level points share places."""
+    new = {t: p + change.get(t, 0) for t, p in points.items()}
+    return [1 + sum(p > new[team] for p in new.values()), sum(p >= new[team] for p in new.values())]
+
+
+def build_previews(matches, analytics, normalized):
+    """League facts for the page of a match that is still to be played."""
+    points = {r["team"]: r["points"] for r in facts.standings_rows(analytics)}
+    results = [r for r in normalized["results"] if r["status"] == "gespeeld"]
+
+    def against(team, other):
+        return [[r["home_sets"], r["away_sets"]] if r["home"] == team else [r["away_sets"], r["home_sets"]]
+                for r in sorted(results, key=lambda r: r["date"]) if {r["home"], r["away"]} == {team, other}]
+    for m in matches:
+        opponent = m["opponent"]
+        if m["result"] or opponent not in points:
+            continue
+        outcomes = []
+        for us, them in ((4, 0), (3, 1), (3, 2), (2, 3), (1, 3), (0, 4)):
+            ours, theirs = facts.nevobo_points(us, them), facts.nevobo_points(them, us)
+            outcomes.append({"result": [us, them], "points": [points[TEAM] + ours, points[opponent] + theirs],
+                             "place": place_after(points, TEAM, {TEAM: ours, opponent: theirs})})
+        shared = [{"team": t, "us": against(TEAM, t), "them": against(opponent, t)}
+                  for t in points if t not in (TEAM, opponent)]
+        m["preview"] = {
+            "outcomes": outcomes, "common": [s for s in shared if s["us"] and s["them"]],
+            "opponent_by_set": [{k: s[k] for k in ("number", "wins", "played")}
+                                for s in analytics["teams"][opponent]["by_set"]]}
+
+
 def standings_view(metrics):
     keep = ("pos", "pos_delta", "team", "played", "wins", "losses", "points", "ppm", "sets_won", "sets_lost",
             "rally_for", "rally_against", "rally_diff", "form", "is_ours", "ppm_rank")
@@ -609,6 +659,24 @@ def with_widget_data(value, ctx):
     return [with_widget_data(v, ctx) for v in value] if isinstance(value, list) else value
 
 
+def opponent_notes(blocks, teams):
+    """Report cards about one opponent. A card counts when its title names the team in full,
+    or starts with a club that has one team in the league. Anything else stays unassigned."""
+    def club(team):
+        return re.sub(r"\s+HS\s+\d+$", "", team)
+    clubs, notes = [club(t) for t in teams], {}
+    for grid in find_blocks(blocks, "card_grid"):
+        for card in grid["cards"]:
+            title = card["title"]["en"] if isinstance(card["title"], dict) else card["title"]
+            title = title.replace("\u2019", "'")
+            for team in teams:
+                full = re.search(re.escape(team) + r"(?!\d)", title)
+                alone = clubs.count(club(team)) == 1 and re.match(re.escape(club(team)) + r"\s*·", title)
+                if full or alone:
+                    notes.setdefault(team, card)
+    return notes
+
+
 def week_plan(editorial):
     """Priorities and opponent outlook of a report, read by card accent and never by wording."""
     grids = [b["cards"] for b in (editorial.get("next_match") or {}).get("blocks", []) if b["type"] == "card_grid"]
@@ -635,7 +703,10 @@ def week_view(root, folder):
                      "set_scores": r["scores"], "is_ours": r["is_ours"]} for r in facts.last_week_matches(metrics, monday)],
         "fixtures": [{k: f[k] for k in ("date", "home", "away", "venue", "match_id", "is_ours")}
                      for f in facts.week_fixtures(metrics, monday)],
-        "next_match": upcoming, "plan": week_plan(editorial), "editorial": with_widget_data(editorial, ctx),
+        "next_match": upcoming, "plan": week_plan(editorial),
+        "opponent_notes": opponent_notes(editorial.get("opponents_blocks") or [],
+                                         [r["team"] for r in ctx["rows"] if r["team"] != TEAM]),
+        "editorial": with_widget_data(editorial, ctx),
     }
 
 
@@ -724,6 +795,7 @@ def build_model(root, now=None):
     archived = sorted((archived_match(mid, r) for mid, r in older.items()), key=lambda m: (m["date"], m["id"]))
     matches, current = build_matches(root, season, normalized, {k: v for k, v in reviews.items() if k not in older},
                                      index, now, warnings)
+    build_previews(matches, analytics, normalized)
     return validate_model({
         "schema_version": SCHEMA_VERSION, "team": TEAM, "season": season, "today": now.date().isoformat(),
         "data_as_of": readiness["last_successful_fetch_at"],

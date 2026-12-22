@@ -1,0 +1,6 @@
+---
+import Go from '../Go.astro';
+import T from '../T.astro';
+const { card: c } = Astro.props;
+---
+<div class:list={['cd', c.accent !== 'none' && c.accent]}>{c.tag && <p class="ct"><T t={c.tag} rich /></p>}<h3><T t={c.title} rich /></h3><p><T t={c.body} rich /></p>{c.bullets && <ul>{c.bullets.map(b => <li><T t={b} rich /></li>)}</ul>}{c.pill && <p><span class="tag"><T t={c.pill.text} rich /></span></p>}{[c.link, ...(c.links ?? [])].filter(Boolean).map(l => <Go to={l.href} t={l.label} />)}</div>

@@ -1,0 +1,6 @@
+---
+// A link, not an embed: nothing loads from YouTube until someone taps.
+import T from '../T.astro';
+const { block } = Astro.props;
+---
+<a class="vid" href={block.url}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z" fill="currentColor" /></svg><T t={block.title ?? { ru: 'Запись матча на YouTube', en: 'Match video on YouTube' }} rich /></a>

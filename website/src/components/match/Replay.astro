@@ -1,0 +1,79 @@
+---
+// Any set, rally by rally. Without JavaScript all sets and their notes stay visible.
+import { grid, leads, paths, total } from '../../lib/flow';
+import { score, short } from '../../lib/text';
+import Section from '../Section.astro';
+import T from '../T.astro';
+const { match } = Astro.props;
+const W = 360, LEFT = 26, MID = 92, HALF = 80;
+const notes = match.setNotes ?? {};
+const sets = match.analysis.sets.map(s => {
+  const reach = Math.max(...leads(s.flow).map(Math.abs), 1), unit = HALF / reach, points = total(s.score);
+  const x = (n: number) => LEFT + (n * (W - LEFT)) / points;
+  return { ...s, unit, lines: grid(-reach, reach), p: paths(s.flow, { x, zero: MID, unit }), step: (W - LEFT) / points };
+});
+const data = { opponent: short(match.opponent), sets: sets.map(s => ({ step: s.step, unit: s.unit, rallies: s.rallies })) };
+---
+<Section id="replay" q={{ ru: 'Как шла игра?', en: 'How did it unfold?' }} title={{ ru: 'Любой сет, розыгрыш за розыгрышем', en: 'Any set, rally by rally' }}>
+  <div class="sub" data-replay={JSON.stringify(data)}>
+    <div class="seg" role="group" aria-label="Сет" data-label-ru="Сет" data-label-en="Set" data-sets hidden>{sets.map((s, i) => <button type="button" aria-pressed="false" data-set={i}><T t={{ ru: `Сет ${s.number}`, en: `Set ${s.number}` }} /></button>)}</div>
+    {sets.map(s => <div class:list={['p', `p${s.number}`]} id={`set${s.number}`}>
+      <p class="mut sm"><T t={{ ru: `Сет ${s.number}`, en: `Set ${s.number}` }} />, {score(s.score)}</p>
+      <svg class="ch" viewBox="0 0 360 190" aria-hidden="true">
+        {s.lines.map(v => <Fragment><line class="gr" x1={LEFT} x2={W} y1={MID - v * s.unit} y2={MID - v * s.unit} /><text class="tx" x={LEFT - 5} y={MID - v * s.unit + 4} text-anchor="end">{v > 0 ? `+${v}` : `−${-v}`}</text></Fragment>)}
+        {s.p.gaps.map(g => <rect class="hat" x={g.x} y="8" width={g.width} height="168" />)}
+        <line class="zero" x1={LEFT} x2={W} y1={MID} y2={MID} />
+        {s.p.up.map(d => <polygon class="au" points={d} />)}{s.p.down.map(d => <polygon class="ad" points={d} />)}
+        {s.p.lines.map(d => <polyline class="fl" points={d} />)}{s.p.board.map(d => <polyline class="fb" points={d} />)}
+        <g data-cursor hidden><line x1="0" x2="0" y1="6" y2="178" stroke="var(--ink)" stroke-width="2" /><circle cx="0" cy="0" r="7" fill="var(--act)" stroke="var(--ink)" stroke-width="2" /></g>
+      </svg>
+      {notes[s.number] && <p class="pr"><T t={notes[s.number]} rich /></p>}
+    </div>)}
+    <div data-controls class="sub" hidden>
+      <div class="now"><b class="big" data-score></b><span data-text></span></div>
+      <input class="rng" type="range" min="0" value="0" aria-label="Розыгрыш" data-label-ru="Розыгрыш" data-label-en="Rally" />
+      <div class="seg"><button type="button" data-move="-1">← <T t={{ ru: 'Назад', en: 'Back' }} /></button><button type="button" data-move="1"><T t={{ ru: 'Вперёд', en: 'Next' }} /> →</button></div>
+    </div>
+  </div>
+</Section>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-replay]')) {
+    const { opponent, sets } = JSON.parse(root.dataset.replay!);
+    const $ = <E extends Element = HTMLElement>(q: string) => root.querySelector<E & HTMLElement>(q)!;
+    const range = $<HTMLInputElement>('.rng'), tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-set]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.p')], place = sets.map(() => 0);
+    let set = 0;
+    const span = (lang: string, text: string) => Object.assign(document.createElement('span'), { className: lang, lang, textContent: text });
+    const show = () => {
+      const { step, unit, rallies } = sets[set], [n, us, them, serves, wins, rotation] = rallies[place[set]];
+      root.classList.remove(...sets.map((_: unknown, i: number) => `s${i + 1}`));
+      root.classList.add(`s${set + 1}`);
+      tabs.forEach((t, i) => { t.classList.toggle('on', i === set); t.setAttribute('aria-pressed', String(i === set)); });
+      const cursor = panels[set].querySelector('[data-cursor]')!, x = 26 + (us + them) * step;
+      cursor.removeAttribute('hidden');
+      cursor.querySelector('line')!.setAttribute('transform', `translate(${x} 0)`);
+      cursor.querySelector('circle')!.setAttribute('transform', `translate(${x} ${92 - (us - them) * unit})`);
+      range.max = String(rallies.length - 1);
+      range.value = String(place[set]);
+      $('[data-score]').textContent = `${us}–${them}`;
+      const side = (who: string, ru: boolean) => (who === 'us' ? (ru ? 'мы' : 'us') : who === 'them' ? opponent : ru ? 'неизвестно' : 'unknown');
+      const ru = `Розыгрыш ${n}. Подача: ${side(serves, true)}${rotation ? `, наша расстановка №${rotation.slice(1)}` : ''}. Очко: ${side(wins, true)}`;
+      const en = `Rally ${n}. Serve: ${side(serves, false)}${rotation ? `, our rotation ${rotation}` : ''}. Point: ${side(wins, false)}`;
+      $('[data-text]').replaceChildren(span('ru', ru), span('en', en));
+      range.setAttribute('aria-valuetext', `${us}–${them}. ${document.documentElement.lang === 'en' ? en : ru}`);
+    };
+    const move = (to: number) => { place[set] = Math.min(Math.max(to, 0), sets[set].rallies.length - 1); show(); };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { set = i; show(); }));
+    range.addEventListener('input', () => move(+range.value));
+    for (const b of root.querySelectorAll<HTMLElement>('[data-move]')) b.addEventListener('click', () => move(place[set] + +b.dataset.move!));
+    const fromHash = () => {
+      const i = panels.findIndex(p => `#${p.id}` === location.hash);
+      if (i < 0) return;
+      set = i; show(); root.scrollIntoView();
+    };
+    $('[data-sets]').hidden = $('[data-controls]').hidden = false;
+    addEventListener('hashchange', fromHash);
+    show();
+    fromHash();
+  }
+</script>

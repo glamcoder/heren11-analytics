@@ -5,11 +5,14 @@ CI and the Pages workflow run this on the same build; any problem stops the depl
 and the live site stays as it is. Usage: check_site.py [_site]
 """
 import argparse
+import json
 import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
+
+from site_model import SiteModelError, parse_profile
 
 REPO = Path(__file__).resolve().parent.parent
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -25,6 +28,7 @@ class Page(HTMLParser):
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
         self.ids, self.links, self.assets, self.texts, self.styles, self.spoken = set(), [], [], [], [], []
+        self.shirts, self.rates = set(), 0
         self.robots, self.languages, self._stack = "", {"ru": 0, "en": 0}, []
         self.feed(text)
         self.close()
@@ -38,6 +42,9 @@ class Page(HTMLParser):
         if tag not in VOID:
             self._stack.append((tag, language))
         self.ids.update(a[k] for k in ("id", "name") if a.get(k) and (k == "id" or tag == "a"))
+        if "data-shirt" in a:
+            self.shirts.add(a["data-shirt"])
+        self.rates += "data-rates" in a
         if tag == "a" and "href" in a:
             self.links.append(a["href"])
         elif tag == "link" and "href" in a:
@@ -90,7 +97,36 @@ def check_bilingual(page):
     return problems
 
 
-def check_site(site, old_urls, new_root="next"):
+def check_matches(site, pages, new_root, listed, restricted):
+    """Independent look at two rules of the model: substitutes and restricted matches."""
+    problems = []
+    for path, page in pages.items():
+        url = "/" + path.relative_to(site).as_posix()
+        if not url.startswith(f"/{new_root}/"):
+            continue
+        extra = sorted(page.shirts - {str(n) for n in listed})
+        if extra:
+            problems.append(f"{url}: player {extra[0]} is not in team-profile.md")
+        if page.rates and path.parent.name in restricted and path.parent.parent.name == "matches":
+            problems.append(f"{url}: team rates on a restricted match")
+    return problems
+
+
+def restricted_matches(root):
+    """Ids without season_rate_aggregation, in current statistics or in the published review."""
+    found = set()
+    for path in root.glob("data/*/matches/*/statistics.json"):
+        team = json.loads(path.read_text(encoding="utf-8"))["team"]
+        if not (root / f"reports/{path.parts[-4]}/matches/{path.parent.name}.json").is_file() \
+                and not team["analytical_eligibility"]["season_rate_aggregation"]:
+            found.add(path.parent.name)
+    for path in root.glob("reports/*/matches/*.json"):
+        if not json.loads(path.read_text(encoding="utf-8"))["metrics"]["analytical_eligibility"]["season_rate_aggregation"]:
+            found.add(path.stem)
+    return found
+
+
+def check_site(site, old_urls, new_root="next", listed=(), restricted=()):
     """All problems of a built site as "page: problem" lines."""
     site, problems = Path(site), []
     pages = {p: Page(p.read_text(encoding="utf-8")) for p in sorted(site.rglob("*.html"))}
@@ -122,7 +158,7 @@ def check_site(site, old_urls, new_root="next"):
             found += [f"loads a file from another site: {a}" for a in page.assets
                       if not a.startswith("data:") and target_file(site, url, a) is None]
         problems += [f"{url}: {problem}" for problem in dict.fromkeys(found)]
-    return problems
+    return problems + check_matches(site, pages, new_root, listed, restricted)
 
 
 def main(argv=None):
@@ -130,7 +166,12 @@ def main(argv=None):
     p.add_argument("site", nargs="?", type=Path, default=REPO / "_site")
     a = p.parse_args(argv)
     old_urls = (REPO / "website/legacy-urls.txt").read_text(encoding="utf-8").split()
-    problems = check_site(a.site, old_urls)
+    try:
+        listed = [n for player in parse_profile(REPO / "team-profile.md") for n in player["numbers"]]
+    except SiteModelError as exc:
+        print(f"SITE_CHECK: {exc}", file=sys.stderr)
+        return 1
+    problems = check_site(a.site, old_urls, listed=listed, restricted=restricted_matches(REPO))
     for problem in problems:
         print(f"SITE_CHECK: {problem}", file=sys.stderr)
     print(f"SITE_CHECK: {len(problems)} problems in {len(list(a.site.rglob('*.html')))} pages")

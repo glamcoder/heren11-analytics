@@ -1,0 +1,9 @@
+---
+import { score } from '../../lib/text';
+import T from '../T.astro';
+const { runs, opponent } = Astro.props;
+---
+<div class="ts"><table class="tb"><thead><tr><th scope="col"><T t={{ ru: 'Сет', en: 'Set' }} /></th><th scope="col"><T t={{ ru: 'Чья серия', en: 'Whose' }} /></th><th scope="col"><T t={{ ru: 'Счёт', en: 'Score' }} /></th><th scope="col"><T t={{ ru: 'Очков', en: 'Points' }} /></th></tr></thead><tbody>
+  {runs.map(r => <tr><th scope="row">{r.set}</th><td>{r.side === 'us' ? <T t={{ ru: 'мы', en: 'us' }} /> : opponent}</td><td>{score(r.before)} → {score(r.after)}</td><td><b class={r.side === 'us' ? 'us' : 'th'}>{r.length}{r.lower_bound && '+'}</b></td></tr>)}
+</tbody></table></div>
+{runs.some(r => r.lower_bound) && <p class="mut sm"><T t={{ ru: 'Плюс: рядом пропуск в записи, серия могла быть длиннее.', en: 'Plus: the video has a gap next to this run, so it may have been longer.' }} /></p>}

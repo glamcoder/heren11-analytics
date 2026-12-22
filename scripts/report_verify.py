@@ -74,8 +74,10 @@ def validate_match_editorial(editorial, metrics=None):
         raise EditorialError(f"Expected kind='match', got {editorial['kind']!r}")
 
     hero = editorial["hero"]
-    if not isinstance(hero, dict) or set(hero.keys()) - {"lede", "kpis"} or "lede" not in hero or "kpis" not in hero:
-        raise EditorialError("hero must contain exact required fields 'lede' and 'kpis'")
+    if not isinstance(hero, dict) or set(hero.keys()) - {"headline", "lede", "kpis"} or "lede" not in hero or "kpis" not in hero:
+        raise EditorialError("hero must contain 'lede' and 'kpis' (and optional 'headline')")
+    if "headline" in hero:
+        validate_bi_text(hero["headline"], "hero.headline", require_bilingual=True)
     validate_bi_text(hero["lede"], "hero.lede", require_bilingual=True)
     kpis = hero["kpis"]
     if not isinstance(kpis, list) or not (2 <= len(kpis) <= 4):

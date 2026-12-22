@@ -94,6 +94,11 @@ class SkillTest(unittest.TestCase):
         with self.assertRaisesRegex(sm.SiteModelError, "do not add up"):
             sm.skill_view(self.skill(positive=14, difficult=5, error=2), "reception", True)
 
+    def test_only_aces_are_good_serves(self):
+        rates = {k: {"numerator": n, "denominator": 10} for k, n in (("ace", 1), ("in_play", 7), ("error", 2))}
+        view = sm.skill_view({"observed_attempts": 10, "eligible_attempts": 10, "rates": rates}, "serve", True)
+        self.assertEqual([view[k] for k in ("good", "play", "bad")], [1, 7, 2])
+
     def test_eligible_block_contacts_are_observed_only(self):
         rates = {k: {"numerator": int(k == "touch"), "denominator": 1} for k in ("point", "touch", "error", "no_touch")}
         view = sm.skill_view({"observed_attempts": 3, "eligible_attempts": 1, "rates": rates}, "block", True)
@@ -128,6 +133,45 @@ class WeekPlanTest(unittest.TestCase):
         plan = sm.week_plan({"next_match": {"blocks": [grid(card("warn"), card("good")), grid(card(), card())]}})
         self.assertEqual((len(plan["priorities"]), [c["accent"] for c in plan["outlook"]]), (2, ["warn", "good"]))
         self.assertEqual(sm.week_plan({}), {"priorities": [], "outlook": []})
+
+
+class SetFlowTest(unittest.TestCase):
+    RAW = {"official_score": [3, 2], "score_timeline": [
+        {"before": [0, 0], "after": [1, 0]}, {"before": [2, 1], "after": [2, 2]}]}
+
+    def test_unlogged_rallies_are_never_joined(self):
+        flow = sm.set_flow(self.RAW, None)
+        self.assertEqual(flow["segments"], [[[0, 0], [1, 0]], [[2, 1], [2, 2]]])
+        self.assertEqual([(g["from"], g["to"], g["path"]) for g in flow["unlogged"]],
+                         [([1, 0], [2, 1], None), ([2, 2], [3, 2], None)])
+
+    def test_scoreboard_fills_only_unlogged_stretches(self):
+        events = [{"after": a} for a in ([1, 0], [2, 0], [1, 1], [2, 1], [2, 2], [3, 2])]
+        flow = sm.set_flow(self.RAW, {"timeline": events})
+        self.assertEqual(flow["unlogged"][0]["path"], [[1, 0], [1, 1], [2, 1]])
+
+
+class PreviewTest(unittest.TestCase):
+    def test_places_are_shared_on_equal_points(self):
+        points = {"us": 20, "them": 19, "a": 25, "b": 22}
+        self.assertEqual(sm.place_after(points, "us", {"us": 5}), [1, 2])
+        self.assertEqual(sm.place_after(points, "us", {"us": 2, "them": 3}), [2, 4])
+        self.assertEqual(sm.place_after(points, "us", {"them": 5}), [4, 4])
+
+
+class OpponentNotesTest(unittest.TestCase):
+    TEAMS = ["MOVE HS 3", "VVM'63 HS 1", "vc De Where HS 3", "vc De Where HS 4"]
+
+    def notes(self, *titles):
+        return sm.opponent_notes([{"type": "card_grid", "cards": [{"title": t} for t in titles]}], self.TEAMS)
+
+    def test_full_names_and_single_team_clubs(self):
+        notes = self.notes("VVM\u201963 · next direct rival", "vc De Where HS 4")
+        self.assertEqual(set(notes), {"VVM'63 HS 1", "vc De Where HS 4"})
+        self.assertEqual(set(self.notes("MOVE HS 3 & VVM'63 HS 1")), {"MOVE HS 3", "VVM'63 HS 1"})
+
+    def test_unclear_titles_are_left_out(self):
+        self.assertEqual(self.notes("vc De Where · two teams", "MOVE: uneven receive", "MOVE HS 31"), {})
 
 
 class RepositoryTest(unittest.TestCase):

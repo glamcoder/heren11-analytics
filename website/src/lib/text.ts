@@ -16,6 +16,7 @@ export const points = (n: number) => bi(ru(n, 'очко', 'очка', 'очко�
 export const percent = (r: Rate) => `${Math.round((100 * r.won) / r.attempts)}%`;
 /** A percentage never stands without its counts. */
 export const rate = (r: Rate) => `${percent(r)} (${r.won}/${r.attempts})`;
+export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 export const score = (s: [number, number]) => `${s[0]}–${s[1]}`;
 
 const MONTH = {
@@ -65,7 +66,7 @@ export function inline(text: string): string {
   let out = '', at = 0;
   for (const m of text.matchAll(/`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*/g)) {
     out += escape(text.slice(at, m.index));
-    if (m[1] !== undefined) out += `<code>${escape(m[1])}</code>`;
+    if (m[1] !== undefined) out += `<b class="n">${escape(m[1])}</b>`;
     else if (m[2] !== undefined) {
       const link = href(m[3]);
       out += link ? `<a href="${escape(link)}">${inline(m[2])}</a>` : inline(m[2]);

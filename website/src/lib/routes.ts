@@ -3,7 +3,7 @@ import { matchById, model } from './model';
 // ROLLOUT ONLY: the new site grows page by page under /next/. A link to a page that is
 // not built yet goes to the old site, or to nothing when the old site has no such page.
 // The switch PR deletes READY and oldSite().
-const READY: RegExp[] = [/^\/$/];
+const READY: RegExp[] = [/^\/$/, /^\/matches\//, /^\/card\/$/];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function oldSite(path: string): string | null {

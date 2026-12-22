@@ -1,0 +1,41 @@
+---
+// A match that is still to be played, or that waits for its Nevobo result.
+import { lastTimeTitle, matchDepth, matchPoints, meetingsBefore, outcomeTitle, setsTitle } from '../../lib/answers';
+import { model } from '../../lib/model';
+import { bi, date, score, short } from '../../lib/text';
+import ActionPanel from '../ActionPanel.astro';
+import Card from '../blocks/Card.astro';
+import Go from '../Go.astro';
+import Section from '../Section.astro';
+import T from '../T.astro';
+const { match: m } = Astro.props;
+const name = short(m.opponent), before = meetingsBefore(m).at(-1), p = m.preview, ours = model.season_analysis.by_set;
+const isNext = model.home.next_match_id === m.id, plan = isNext && model.card?.for_next_match;
+const week = model.weeks.findLast(w => w.opponent_notes[m.opponent]), note = week?.opponent_notes[m.opponent];
+const outlook = plan ? model.weeks.at(-1).plan.outlook : [];
+const share = r => (r?.played ? Math.round((62 * r.wins) / r.played) : 0);
+const them = n => p.opponent_by_set.find(s => s.number === n);
+---
+{isNext && <div class="top20">{plan
+  ? <ActionPanel q={{ ru: 'План на матч', en: 'Match plan' }} items={model.card.items}><Go class="btn" to="/card/" t={{ ru: 'Открыть на весь экран', en: 'Open full screen' }} /></ActionPanel>
+  : <ActionPanel q={{ ru: 'План на матч', en: 'Match plan' }} items={model.card?.items ?? []}><p slot="intro" class="lead"><T t={{ ru: 'Появится с отчётом игровой недели', en: 'Arrives with the match-week report' }} /></p>{model.card && <p slot="intro"><T t={{ ru: 'Пока держим правила из последнего отчёта:', en: 'Until then, the rules of the last report hold:' }} /></p>}<Go class="btn" to="/card/" t={{ ru: 'Открыть на весь экран', en: 'Open full screen' }} /></ActionPanel>}</div>}
+{outlook.length > 0 && <Section q={{ ru: 'Чего ждать от соперника?', en: 'What to expect from them?' }} title={bi(`${name}: сильные и слабые стороны`, `${name}: strengths and weaknesses`)}><div class="cg">{outlook.map(c => <Card card={c} />)}</div></Section>}
+{p && <div class="gd g2">
+  <Section q={{ ru: 'Где взять сеты?', en: 'Where can we win sets?' }} title={setsTitle(ours, p.opponent_by_set)}>
+    <div class="bf"><div class="bfr mut sm"><span><T t={{ ru: 'мы', en: 'us' }} /></span><span></span><span>{name}</span></div>{ours.map(s => <div class="bfr"><span><i style={`width:${share(s)}%`} />{s.wins}/{s.played}</span><span class="mut"><T t={bi(`Сет ${s.number}`, `Set ${s.number}`)} /></span><span><i style={`width:${share(them(s.number))}%`} />{them(s.number)?.wins ?? 0}/{them(s.number)?.played ?? 0}</span></div>)}</div>
+    <p class="mut sm"><T t={{ ru: 'Наши сеты по табло, их сеты по Nevobo.', en: 'Our sets from the scoreboard, theirs from Nevobo.' }} /></p>
+  </Section>
+  <Section q={{ ru: 'Что было в прошлый раз?', en: 'What happened last time?' }} title={before ? lastTimeTitle(before) : { ru: 'В этом сезоне ещё не играли', en: 'We have not met this season' }}>
+    {before && <Fragment><span class="chips">{before.sets.map(s => <span class={s[0] > s[1] ? 'w' : 'l'}>{score(s)}</span>)}</span><p><T t={bi(`${date(before.date).long.ru}, очки ${score(matchPoints(before))}. ${matchDepth(before).ru}.`, `${date(before.date).long.en}, points ${score(matchPoints(before))}. ${matchDepth(before).en}.`)} /></p><Go to={`/matches/${before.id}/`} t={{ ru: 'Открыть тот матч', en: 'Open that match' }} /></Fragment>}
+  </Section>
+</div>}
+{p && <div class="gd g2">
+  <Section q={{ ru: 'Что даст результат?', en: 'What would a result give us?' }} title={outcomeTitle(p.outcomes)}>
+    <div class="ts"><table class="tb"><thead><tr><th scope="col"><T t={{ ru: 'Результат', en: 'Result' }} /></th><th scope="col"><T t={{ ru: 'У нас', en: 'Us' }} /></th><th scope="col">{name}</th><th scope="col"><T t={{ ru: 'Место', en: 'Place' }} /></th></tr></thead><tbody>{p.outcomes.map(o => <tr><th scope="row"><b class={o.result[0] > o.result[1] ? 'us' : 'th'}>{score(o.result)}</b></th><td>{o.points[0]}</td><td>{o.points[1]}</td><td><b>{o.place[0] === o.place[1] ? o.place[0] : score(o.place)}</b></td></tr>)}</tbody></table></div>
+    <p class="mut sm"><T t={{ ru: 'Если остальные не сыграют. «3–4» значит равенство по очкам.', en: 'If nobody else plays. “3–4” means level on points.' }} /></p>
+  </Section>
+  {p.common.length > 0 && <Section q={{ ru: 'Общие соперники', en: 'Common opponents' }} title={{ ru: 'Как играли против одних и тех же команд', en: 'Results against the same teams' }}>
+    <div class="ts"><table class="tb"><thead><tr><th scope="col"><T t={{ ru: 'Соперник', en: 'Opponent' }} /></th><th scope="col"><T t={{ ru: 'Мы', en: 'Us' }} /></th><th scope="col">{name}</th></tr></thead><tbody>{p.common.map(c => <tr><th scope="row">{short(c.team)}</th><td>{c.us.map(score).join(', ')}</td><td>{c.them.map(score).join(', ')}</td></tr>)}</tbody></table></div>
+  </Section>}
+</div>}
+{note && <Section q={{ ru: 'Что пишут в отчёте?', en: 'What does the report say?' }} title={bi(`Заметка недели ${Number(week.slug.split('-w')[1])}`, `Week ${Number(week.slug.split('-w')[1])} note`)}><p class="pr"><T t={note.body} rich /></p>{note.bullets && <ul class="pr">{note.bullets.map(b => <li><T t={b} rich /></li>)}</ul>}<Go to={`/weeks/${week.slug}/`} t={{ ru: 'Открыть отчёт недели', en: 'Open the weekly report' }} /></Section>}

@@ -1,0 +1,15 @@
+---
+// Side-out of both teams on one track. Their side-out is what our serve did not win.
+import { percent } from '../../lib/text';
+import { MIN_RATE } from '../../lib/players';
+import T from '../T.astro';
+const { rows, opponent, totals } = Astro.props;
+const other = r => ({ won: r.attempts - r.won, attempts: r.attempts });
+const pos = r => ((100 * r.won) / r.attempts).toFixed(1);
+const lines = rows.filter(r => r.sideout?.attempts && r.breakpoint?.attempts).map(r => ({ label: r.label, us: r.sideout, them: other(r.breakpoint) }));
+---
+<div class="dumb" data-rates>{lines.map(({ label, us, them }) => {
+  const a = +pos(us), b = +pos(them), enough = r => r.attempts >= MIN_RATE;
+  return <div class="drow"><span class="dl"><T t={label} /></span><span class="dtr" aria-hidden="true"><i class="bar" style={`left:${Math.min(a, b)}%;width:${Math.abs(a - b).toFixed(1)}%`} /><i class="dot u" style={`left:${a}%`} /><i class="dot d" style={`left:${b}%`} /></span><span class="dv">{enough(us) && <b class="us">{percent(us)}</b>} <small>{us.won}/{us.attempts}</small></span><span class="dv">{enough(them) && <b class="th">{percent(them)}</b>} <small>{them.won}/{them.attempts}</small></span></div>;
+})}</div>
+<p class="leg"><span><i class="dot u static" />{totals ? <T t={{ ru: `мы, всего ${totals.sideout.won}/${totals.sideout.attempts}`, en: `us, ${totals.sideout.won}/${totals.sideout.attempts} in all` }} /> : <T t={{ ru: 'мы', en: 'us' }} />}</span><span><i class="dot d static" />{opponent}{totals && `, ${other(totals.breakpoint).won}/${totals.breakpoint.attempts}`}</span></p>

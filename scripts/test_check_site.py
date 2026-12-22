@@ -58,6 +58,21 @@ class CheckSiteTest(unittest.TestCase):
         self.assertProblem("/old.html: noindex", self.check(old='<p id="set1">1</p>'))
         self.assertProblem(".nojekyll", self.check(files=("next/a.css",)))
 
+    def test_substitutes_and_restricted_matches(self):
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)
+            page = site / "next/matches/7/index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text('<i data-shirt="54"></i><i data-shirt="102"></i><div data-rates></div>', encoding="utf-8")
+            pages = {page: check_site.Page(page.read_text(encoding="utf-8"))}
+            problems = check_site.check_matches(site, pages, "next", [45, 54], {"7"})
+            self.assertProblem("player 102 is not in team-profile.md", problems)
+            self.assertProblem("team rates on a restricted match", problems)
+            self.assertEqual(check_site.check_matches(site, pages, "next", [54, 102], {"8"}), [])
+
+    def test_restricted_matches_are_read_from_the_data(self):
+        self.assertLessEqual({"2017335", "2017564"}, check_site.restricted_matches(check_site.REPO))
+
     def test_no_files_from_other_sites(self):
         self.assertProblem("another site", self.check('<script src="https://cdn.example/x.js"></script>'))
 

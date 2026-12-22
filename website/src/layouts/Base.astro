@@ -13,7 +13,7 @@ import { both, date, local } from '../lib/text';
 import Go from '../components/Go.astro';
 import T from '../components/T.astro';
 
-const { title, section } = Astro.props;
+const { title, section, bare = false } = Astro.props;
 const name = both(title);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const checked = local(model.data_as_of), day = date(checked).short;
@@ -65,14 +65,24 @@ const pages = [
             if (url.searchParams.has('lang')) { url.searchParams.set('lang', state.lang); history.replaceState(null, '', url); }
             apply();
           });
-          document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
+          document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
             state.theme = state.theme === 'dark' ? 'light' : 'dark';
             save('hs11-theme', state.theme);
             apply();
           });
+          // A link to a closed drawer, such as #player-243, opens it.
+          const open = () => {
+            const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            if (!target) return;
+            for (let el = target; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true;
+            target.scrollIntoView();
+          };
+          addEventListener('hashchange', open);
+          open();
         });
       })();
     </script>
+    {bare ? <slot /> : <Fragment>
     <a class="skip btn" href="#main"><T t={{ ru: 'К содержанию', en: 'Skip to content' }} /></a>
     <header class="top"><div class="topi">
       <a class="logo" href={href('/')}><i>11</i>Spaarnestad</a>
@@ -93,5 +103,6 @@ const pages = [
       </footer>
     </main>
     <nav class="tabs" aria-label={NAV.ru} data-label-ru={NAV.ru} data-label-en={NAV.en}>{pages.map(p => <a href={p.link} class:list={{ on: p.on }} aria-current={p.on ? 'page' : undefined}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={p.icon} /></svg><T t={p.t} /></a>)}</nav>
+    </Fragment>}
   </body>
 </html>

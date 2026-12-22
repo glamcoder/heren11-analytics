@@ -1,0 +1,23 @@
+---
+import { meetingAfter } from '../../lib/answers';
+import { bi, date, en, ru, short, signed } from '../../lib/text';
+import Go from '../Go.astro';
+import Section from '../Section.astro';
+import T from '../T.astro';
+const { match: m } = Astro.props;
+const next = meetingAfter(m), wide = Math.max(...m.sets.map(([a, b]) => Math.abs(a - b)), 10);
+const lost = m.result[0] < m.result[1];
+---
+<div class="gd g2">
+  <Section q={{ ru: 'Что известно?', en: 'What do we know?' }} title={{ ru: 'Разница по сетам', en: 'Margin by set' }}>
+    <div>{m.sets.map(([a, b], i) => <div class="div"><span><T t={bi(`Сет ${i + 1}`, `Set ${i + 1}`)} /></span><span class="t"><i style={`${a > b ? 'left' : 'right'}:50%;width:${((50 * Math.abs(a - b)) / wide).toFixed(0)}%;background:var(${a > b ? '--us' : '--th'})`} /></span><b class={a > b ? 'us' : 'th'}>{signed(a - b)}</b></div>)}</div>
+    {m.roster?.length > 0 && <p class="mut"><T t={bi(`В протоколе ${ru(m.roster.length, 'игрок', 'игрока', 'игроков')} из состава:`, `${en(m.roster.length, 'squad player')} on the match form:`)} /> {m.roster.map((r, i) => <span data-shirt={r.number}>№{r.number}{i < m.roster.length - 1 ? ', ' : '.'}</span>)}</p>}
+  </Section>
+  <Section q={{ ru: 'Чего мы не знаем?', en: 'What do we not know?' }} title={lost ? { ru: 'Почему проиграли', en: 'Why we lost' } : { ru: 'Почему выиграли', en: 'Why we won' }}>
+    <p><T t={{ ru: 'Без записи нет хода счёта, съёма, расстановок и действий игроков. Мы ничего не додумываем. Если у кого-то сохранилось видео, матч можно разобрать.', en: 'Without video there is no score flow, side-out, rotations or player actions. We do not guess. If anyone still has a recording, the match can be reviewed.' }} /></p>
+  </Section>
+</div>
+{next && <Section q={{ ru: 'Зачем это сейчас?', en: 'Why does it matter now?' }} title={bi(`Реванш ${date(next.date).long.ru}`, `The rematch is on ${date(next.date).long.en}`)}>
+  <p><T t={bi(`Мы снова играем с ${short(next.opponent)}. Сравнение по сетам есть на странице реванша.`, `We play ${short(next.opponent)} again. The set comparison is on the rematch page.`)} /></p>
+  <Go class="btn" to={`/matches/${next.id}/`} t={{ ru: 'К реваншу', en: 'Go to the rematch' }} />
+</Section>}

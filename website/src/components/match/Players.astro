@@ -1,0 +1,26 @@
+---
+import { playersTitle } from '../../lib/answers';
+import { byRole, MIN_MATCH, playerOf, roleName, SKILLS } from '../../lib/players';
+import { bi, en, ru } from '../../lib/text';
+import Go from '../Go.astro';
+import Section from '../Section.astro';
+import T from '../T.astro';
+import Skill from './Skill.astro';
+const { match } = Astro.props;
+const { list, rated_actions } = match.analysis.players;
+const editorial = match.review?.editorial.players, notes = editorial?.notes ?? {};
+const seen = list.filter(p => p.observed).sort(byRole);
+const unseen = (match.roster ?? []).filter(r => !seen.some(p => p.number === r.number)).sort(byRole);
+const all = p => [p.number, ...p.also].join(' / ');
+---
+<Section id="players" q={{ ru: 'Кто что сделал?', en: 'Who did what?' }} title={playersTitle(rated_actions, MIN_MATCH)}>
+  {match.newer_data && <div class="co warn"><T t={{ ru: 'Разметку этого матча обновили после публикации разбора. Здесь цифры из разбора; новые учтены на страницах команды и игроков.', en: 'This match was re-tagged after the review was published. These are the numbers of the review; the new ones count on the team and player pages.' }} /></div>}
+  <p class="leg"><span><i class="sw u" /><T t={{ ru: 'хорошо', en: 'good' }} /></span><span><i class="sw o" /><T t={{ ru: 'в игре', en: 'in play' }} /></span><span><i class="sw d" /><T t={{ ru: 'ошибка', en: 'error' }} /></span><span><T t={{ ru: 'одна точка — одно действие', en: 'one dot = one action' }} /></span></p>
+  <div>{seen.map(p => <details class="dr" id={`player-${p.number}`} data-shirt={p.number}><summary><span><b class="n">№{p.number}</b> <span class="mut"><T t={roleName(playerOf(p.number).role)} /></span></span><small><T t={p.rated ? bi(ru(p.rated, 'действие', 'действия', 'действий'), en(p.rated, 'action')) : bi('без оценки', 'not rated')} /></small></summary><div class="db">
+    {Object.keys(SKILLS).filter(k => p.skills[k]).map(k => <Skill name={k} skill={p.skills[k]} />)}
+    {notes[p.number] && <div class="co"><b><T t={{ ru: 'Заметка из разбора', en: 'Note from the review' }} /></b><br /><T t={notes[p.number].takeaway} rich /></div>}
+    <Go to={`/team/${playerOf(p.number).number}/`} t={bi(`Все матчи игрока №${all(playerOf(p.number))}`, `All matches of #${all(playerOf(p.number))}`)} />
+  </div></details>)}</div>
+  {unseen.length > 0 && <p class="mut sm"><T t={{ ru: 'В протоколе, но действий на записи не видно:', en: 'On the match form, no actions seen on video:' }} /> {unseen.map((r, i) => <span id={`player-${r.number}`} data-shirt={r.number}>№{r.number}{i < unseen.length - 1 ? ', ' : '.'}</span>)}</p>}
+  {editorial?.caveat && <p class="pr muted"><T t={editorial.caveat} rich /></p>}
+</Section>

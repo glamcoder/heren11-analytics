@@ -133,3 +133,126 @@ export function setSource() {
   return bi(`Анализ сетов — по счёту на табло; в ${IN_RU[n] ?? `${n} матчах`} он отличается от Nevobo.`,
     `Set analysis uses the scoreboard; in ${COUNT_EN[n] ?? n} ${n === 1 ? 'match' : 'matches'} it differs from Nevobo.`);
 }
+
+// --- matches ---------------------------------------------------------------------
+
+const NTH_RU = ['', 'первый', 'второй', 'третий', 'четвёртый', 'пятый'];
+const HEAVY = 10, CLOSE = 3;
+const sumSets = (m: Match) => (m.sets ?? []).reduce<[number, number]>((t, s) => [t[0] + s[0], t[1] + s[1]], [0, 0]);
+export const matchPoints = sumSets;
+export const wonMatch = won;
+const seasonPoints = (m: Match) => m.season_sets!.reduce<[number, number]>((t, s) => [t[0] + s[0], t[1] + s[1]], [0, 0]);
+
+export const seasonTitle = (played: number, left: number) => bi(`${played} сыграно, ${left} впереди`, `${played} played, ${left} to go`);
+
+export function seasonSets(matches: Match[]) {
+  const [closeWon, closeLost] = model.season_analysis.records.all.close_sets;
+  const heavy = matches.flatMap(m => m.season_sets!).filter(([a, b]) => b - a >= HEAVY).length;
+  const first = closeWon > closeLost ? bi('Близкие сеты берём', 'We win close sets') : closeWon < closeLost ? bi('Близкие сеты чаще отдаём', 'We lose more close sets than we win')
+    : bi('Близкие сеты делим поровну', 'We split the close sets');
+  const unlucky = matches.filter(m => !won(m) && seasonPoints(m)[0] > seasonPoints(m)[1]).at(-1);
+  const facts = [bi(`Сеты с разницей до ${CLOSE} очков: ${closeWon} выиграли, ${closeLost} проиграли.`, `Sets decided by ${CLOSE} points or fewer: ${closeWon} won, ${closeLost} lost.`)];
+  if (unlucky) {
+    const d = date(unlucky.date).short, p = score(seasonPoints(unlucky)), s = score(unlucky.result!), name = short(unlucky.opponent);
+    facts.push(bi(`Самый обидный матч: ${name}, ${d.ru}. Набрали больше очков, ${p}, и проиграли ${s}.`, `The unlucky one: ${name}, ${d.en}. We scored more points, ${p}, and lost ${s}.`));
+  }
+  return {
+    title: heavy ? bi(`${first.ru}, крупных поражений в сетах: ${heavy}`, `${first.en}, and lost ${en(heavy, 'set')} by ${HEAVY} or more`) : first,
+    text: bi(facts.map(f => f.ru).join(' '), facts.map(f => f.en).join(' ')),
+  };
+}
+
+/** What a visitor finds behind a played match. */
+export function matchDepth(m: Match) {
+  if (m.state === 'score_only') return bi('Только счёт: записи нет', 'Score only: no video');
+  if (!m.review) return bi('Статистика есть, разбора пока нет', 'Statistics only, no review yet');
+  if (m.state === 'restricted') return bi('Разбор без процентов: запись неполная', 'Review without rates: video is incomplete');
+  return m.analysis.players?.rated_actions ? bi('Полный разбор', 'Full review') : bi('Разбор без игроков', 'Review without players');
+}
+
+export const meetingsBefore = (m: Match) => model.matches.filter(x => x.season === m.season && x.opponent === m.opponent && x.result && x.date < m.date);
+export const meetingAfter = (m: Match) => model.matches.find(x => x.season === m.season && x.opponent === m.opponent && !x.result && x.date > m.date);
+
+export function comingUp(m: Match) {
+  const before = meetingsBefore(m).at(-1), d = model.league.opponents[m.opponent]?.difficulty;
+  const last = before ? bi(`В прошлый раз ${score(before.result!)}`, `Last time ${score(before.result!)}`) : bi('Ещё не играли', 'Not played yet');
+  return d == null ? last : bi(`${last.ru} · сложность ${difficulty(d).ru}`, `${last.en} · difficulty ${difficulty(d).en}`);
+}
+export const difficulty = (d: number) => bi(`${d.toFixed(1).replace('.', ',')}/10`, `${d.toFixed(1)}/10`);
+
+export const matchQuestion = (m: Match) => (won(m) ? bi('Почему выиграли?', 'Why did we win?') : bi('Почему проиграли?', 'Why did we lose?'));
+
+const theirs = (r: { won: number; attempts: number }) => ({ won: r.attempts - r.won, attempts: r.attempts });
+export function overviewTitle(m: Match) {
+  const headline = m.review?.editorial.hero.headline;
+  if (headline) return headline as Text;
+  const rates = m.analysis.rates, [a, b] = sumSets(m);
+  if (rates?.sideout && rates?.breakpoint) {
+    const us = rate(rates.sideout), them = rate(theirs(rates.breakpoint));
+    const diff = rates.sideout.won / rates.sideout.attempts - (1 - rates.breakpoint.won / rates.breakpoint.attempts);
+    if (Math.abs(diff) < 0.02) return bi('Чужую подачу снимали одинаково часто', 'Both teams sided out equally often');
+    return diff < 0 ? bi(`Соперник снимал подачу чаще: ${them} против ${us}`, `They sided out more often: ${them} to our ${us}`)
+      : bi(`Мы снимали подачу чаще: ${us} против ${them}`, `We sided out more often: ${us} to their ${them}`);
+  }
+  if (a > b && !won(m)) return bi('Набрали больше очков, но проиграли', 'We scored more points but lost');
+  return bi(`По очкам ${a}–${b}`, `${a}–${b} on points`);
+}
+
+export function comparison(m: Match) {
+  const before = meetingsBefore(m).at(-1);
+  if (!before) return null;
+  const margin = (x: Match) => sumSets(x)[0] - sumSets(x)[1], was = margin(before), now = margin(m), s = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+  const title = now > was ? bi(`Да: разница ${s(was)} стала ${s(now)}`, `Yes: the margin went from ${s(was)} to ${s(now)}`)
+    : now < was ? bi(`Нет: разница ${s(was)} стала ${s(now)}`, `No: the margin went from ${s(was)} to ${s(now)}`)
+    : bi(`Так же: разница снова ${s(now)}`, `The same: the margin is ${s(now)} again`);
+  return { before, title, was, now };
+}
+
+export function restrictedNote(m: Match) {
+  const a = m.analysis, partial = a.sets.filter((s: any) => s.logged < s.expected).map((s: any) => s.number).join(', ');
+  const board = a.sets.some((s: any) => s.flow.unlogged.some((g: any) => g.path));
+  return bi(`На записи ${a.logged} из ${ru(a.expected, 'розыгрыша', 'розыгрышей', 'розыгрышей')}${partial ? `, неполные сеты: ${partial}` : ''}.${board ? ' Недостающий ход счёта взят с табло и показан пунктиром.' : ''}`,
+    `The video has ${a.logged} of ${en(a.expected, 'rally', 'rallies')}${partial ? `, incomplete sets: ${partial}` : ''}.${board ? ' The missing score flow comes from the scoreboard and is dashed.' : ''}`);
+}
+
+export function playersTitle(n: number, enough: number) {
+  const r = `${ru(n, 'действие', 'действия', 'действий')}`, e = en(n, 'action');
+  if (!n) return bi('Действия видны, но оценить их нельзя', 'Actions were seen, but none can be rated');
+  return n < enough ? bi(`Только ${r}: выводы делать рано`, `Only ${e}: too early to judge`) : bi(`Оценено ${r}`, `${e} rated`);
+}
+
+/** Set scores alone: what they say and nothing more. */
+export function scoreOnlyLede(m: Match) {
+  const lost = m.sets!.filter(([a, b]) => a < b), taken = m.sets!.length - lost.length, far = lost.filter(([a, b]) => b - a >= 6).length;
+  const r = [`Взяли ${ru(taken, 'сет', 'сета', 'сетов')}, отдали ${lost.length}`], e = [`We won ${en(taken, 'set')} and lost ${lost.length}`];
+  if (far) { r.push(`из них с разницей 6+: ${far}`); e.push(`${far} of them by 6 or more`); }
+  return bi(`Записи нет, поэтому знаем только счёт. ${r.join(', ')}.`, `There is no video, so we only know the score. ${e.join(', ')}.`);
+}
+
+export function previewLede(m: Match) {
+  const them = model.league.standings.find(t => t.team === m.opponent);
+  if (!them) return null;
+  const near = Math.abs(them.pos - us.pos) === 1;
+  return bi(`${near ? 'Сосед по таблице' : `Соперник на ${them.pos}-м месте`}: ${points(them.points).ru} за ${ru(them.played, 'матч', 'матча', 'матчей')}, у нас ${us.points} за ${us.played}.`,
+    `${near ? 'Our neighbour in the table' : `They are in place ${them.pos}`}: ${points(them.points).en} from ${en(them.played, 'match', 'matches')}, we have ${us.points} from ${us.played}.`);
+}
+
+export function setsTitle(ours: any[], other: any[]) {
+  const rows = ours.map(o => ({ ...o, them: other.find(t => t.number === o.number) })).filter(r => r.played >= 3 && r.them?.played >= 3)
+    .map(r => ({ ...r, edge: r.wins / r.played - r.them.wins / r.them.played })).sort((a, b) => b.edge - a.edge);
+  const best = rows[0];
+  if (!best) return bi('Данных пока мало', 'Not enough sets yet');
+  const n = best.number;
+  return bi(`${cap(NTH_RU[n])} сет: мы берём ${best.wins} из ${best.played}, они ${best.them.wins} из ${best.them.played}`,
+    `Set ${n}: we win ${best.wins} of ${best.played}, they win ${best.them.wins} of ${best.them.played}`);
+}
+
+export function outcomeTitle(outcomes: any[]) {
+  const worst = Math.max(...outcomes.filter(o => o.result[0] > o.result[1]).map(o => o.place[1]));
+  return bi(`С победой будем не ниже ${worst}-го места`, `A win keeps us in place ${worst} or higher`);
+}
+
+export function lastTimeTitle(m: Match) {
+  const at = whereSentence(m), s = score(m.result!);
+  return bi(`${won(m) ? 'Выиграли' : 'Проиграли'} ${s} ${at.ru}`, `We ${won(m) ? 'won' : 'lost'} ${s} ${at.en}`);
+}

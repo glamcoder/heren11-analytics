@@ -1,0 +1,21 @@
+---
+// Courtside card: large text for a phone next to the court.
+import T from '../components/T.astro';
+import Base from '../layouts/Base.astro';
+import { where } from '../lib/answers';
+import { matchById, model } from '../lib/model';
+import { href } from '../lib/routes';
+import { bi, date, short } from '../lib/text';
+const { card } = model, next = matchById(model.home.next_match_id), source = card && matchById(card.source.match_id);
+const week = card?.source.week && Number(card.source.week.split('-w')[1]);
+const from = card && (source ? bi(`Из разбора матча ${date(source.date).short.ru}, ${short(source.opponent)}.`, `From the review of ${date(source.date).short.en}, ${short(source.opponent)}.`) : bi(`Из отчёта недели ${week}.`, `From the week ${week} report.`));
+const later = next && card && !card.for_next_match && bi(`План на ${short(next.opponent)} выйдет в игровую неделю.`, `The ${short(next.opponent)} plan comes in match week.`);
+---
+<Base title={{ ru: 'Карточка в зал', en: 'Courtside card' }} section="matches" bare>
+  <main class="card-page" id="main">
+    <div class="bar"><a href={href(next ? `/matches/${next.id}/` : '/')}><T t={{ ru: 'Закрыть', en: 'Close' }} /></a><button type="button" data-lang-toggle aria-label="Switch to English" data-label-ru="Switch to English" data-label-en="Переключить на русский"><span class="ru" lang="en">EN</span><span class="en" lang="ru">RU</span></button></div>
+    <div><h1>{next ? short(next.opponent) : <T t={{ ru: 'Правила игры', en: 'Game rules' }} />}</h1>{next && <p class="when"><T t={bi(`${date(next.date).long.ru}, ${date(next.date).time}, ${where(next).ru}`, `${date(next.date).long.en}, ${date(next.date).time}, ${where(next).en}`)} /></p>}</div>
+    {card ? <ol>{card.items.map((item, i) => <li><span class="big" aria-hidden="true">{i + 1}</span><span><T t={item} rich /></span></li>)}</ol> : <p><T t={{ ru: 'Карточки пока нет.', en: 'There is no card yet.' }} /></p>}
+    {from && <p class="sm"><T t={from} /> {later && <T t={later} />}</p>}
+  </main>
+</Base>
