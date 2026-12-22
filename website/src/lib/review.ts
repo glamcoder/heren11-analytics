@@ -23,7 +23,7 @@ export function place(match: Match) {
     const whole = JSON.stringify(inner) === JSON.stringify(b.blocks);
     return inner.length ? [{ ...b, blocks: inner, meta: whole ? b.meta : undefined }] : [];
   });
-  if (!e) return { captions, setNotes, video: null, moments: [], overview: [], priorities: [], drills: [], coaching: [], players: [], analysis: [], remarks: [], figures: [] };
+  if (!e) return { captions, setNotes, video: null, moments: [], overview: [], priorities: [], cards: [], drills: [], coaching: [], players: [], analysis: [], remarks: [], figures: [] };
   const overview = rest(e.overview_blocks), coaching = rest(e.coaching.blocks), players = rest(e.players?.extra_blocks ?? []), analysis = rest(e.analysis.blocks);
   const moments = overview.find(b => b.type === 'card_grid'), cards = coaching.find(b => b.type === 'card_grid')?.cards ?? [];
   const goals = cards.map(goal);
@@ -31,7 +31,7 @@ export function place(match: Match) {
     captions, setNotes, moments: moments?.cards ?? [],
     video: overview.find(b => b.type === 'video_embed') ?? null,
     overview: overview.filter(b => b !== moments && b.type !== 'video_embed'),
-    priorities: goals,
+    priorities: goals, cards,
     // The panel shows a title and one text. Cards with more than that are repeated in full below it.
     drills: cards.some((c: any, i: number) => goals[i].body !== c.body || c.bullets?.length || c.tag || c.pill || c.link || c.links?.length) ? cards : [],
     coaching: coaching.filter(b => b.cards !== cards), players, analysis,
@@ -52,3 +52,11 @@ function goal(card: any): { title: Text; body: Text } {
 }
 /** "1 · Stop runs" without its number: the panel counts by itself. */
 const strip = (t: Text) => { const b = both(t), cut = (s: string) => s.replace(/^\d+\s*[·.)]\s*/, ''); return { ru: cut(b.ru), en: cut(b.en) }; };
+
+/** A three-column table with a signal column is a list of rules: situation, signal, action. */
+export const isRules = (table: any) => table.columns.length === 3 && /trigger|signal/i.test(both(table.columns[1]).en);
+export const cellsOf = (table: any): Text[][] => table.rows.map((r: any) => (Array.isArray(r) ? r : r.cells));
+export function ruleRows(blocks: any[]) {
+  const table = blocks.find(b => b.type === 'table' && isRules(b));
+  return table ? cellsOf(table) : null;
+}

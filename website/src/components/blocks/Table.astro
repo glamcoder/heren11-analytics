@@ -1,11 +1,12 @@
 ---
 import { both } from '../../lib/text';
+import { isRules } from '../../lib/review';
 import T from '../T.astro';
 import IfThen from './IfThen.astro';
 const { block } = Astro.props;
 const { columns, caption } = block;
 const rows = block.rows.map(r => (Array.isArray(r) ? { cells: r } : r));
-const rules = columns.length === 3 && /trigger|signal/i.test(both(columns[1]).en);
+const rules = isRules(block);
 const target = /target/i.test(both(columns.at(-1)).en);
 ---
 {rules ? <IfThen rows={rows.map(r => r.cells)} /> : <div class="ts"><table class:list={['tb', { tgt: target }]}>{caption && <caption><T t={caption} rich /></caption>}<thead><tr>{columns.map(c => <th scope="col"><T t={c} rich /></th>)}</tr></thead><tbody>{rows.map(r => <tr>{r.cells.map((c, i) => i ? <td>{r.row_class === 'ours' ? <b><T t={c} rich /></b> : <T t={c} rich />}</td> : <th scope="row"><T t={c} rich /></th>)}</tr>)}</tbody></table></div>}

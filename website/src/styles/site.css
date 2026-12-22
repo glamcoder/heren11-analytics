@@ -34,3 +34,6 @@
 .full{grid-column:1/-1}
 [hidden]{display:none!important}
 .co .dr{margin-top:8px}.co .dr:last-child{border-bottom:0}
+.mark{position:absolute;top:-2px!important;bottom:-2px!important;width:4px;background:var(--ink)!important}
+.hs .goal{grid-template-columns:1fr auto}.hs .goal .dtr{grid-column:1/-1;grid-row:2}.goal>small{grid-column:1/-1}
+.runs .t{background:none}

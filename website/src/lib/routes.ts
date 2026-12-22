@@ -3,7 +3,7 @@ import { matchById, model } from './model';
 // ROLLOUT ONLY: the new site grows page by page under /next/. A link to a page that is
 // not built yet goes to the old site, or to nothing when the old site has no such page.
 // The switch PR deletes READY and oldSite().
-const READY: RegExp[] = [/^\/$/, /^\/matches\//, /^\/card\/$/];
+const READY: RegExp[] = [/^\/$/, /^\/matches\//, /^\/card\/$/, /^\/train\/$/];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function oldSite(path: string): string | null {
@@ -16,7 +16,7 @@ function oldSite(path: string): string | null {
     const match = matchById(id);
     return match?.review ? `/matches/${match.season}/${match.id}/report.html` : id ? null : '/index.html#match-reviews';
   }
-  const view = { train: 'practice', league: 'hub', team: 'squad' }[section];
+  const view = { league: 'hub', team: 'squad' }[section];
   return view && !id ? `/studio.html#${view}` : null;
 }
 

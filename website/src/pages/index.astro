@@ -8,22 +8,14 @@ import SeasonTape from '../components/SeasonTape.astro';
 import Section from '../components/Section.astro';
 import T from '../components/T.astro';
 import Base from '../layouts/Base.astro';
-import { form, homeKicker, homeTitle, nextContext, nextTitle, place, planQuestion, tableTitle, weekTitle, where } from '../lib/answers';
+import { form, homeKicker, homeTitle, nextContext, nextTitle, place, tableTitle, weekTitle, where } from '../lib/answers';
 import { matchById, model, playedMatches, us } from '../lib/model';
+import { planItems, planOutlook, planReady, planTitle, weekNumber } from '../lib/plan';
 import { bi, date, en, points, ru, short } from '../lib/text';
 
-const { home, card } = model;
+const { home } = model;
 const next = matchById(home.next_match_id), last = matchById(home.last_match_id);
 const week = model.weeks.find(w => w.slug === home.latest_week);
-const weekNumber = (slug: string) => Number(slug.split('-w')[1]);
-const ready = home.match_week && card?.for_next_match;
-
-// Match plan first, then the priorities of the newest report, then its courtside card.
-const priorities = week?.plan.priorities ?? [];
-const items = ready || !priorities.length ? card?.items ?? [] : priorities;
-const from = ready || !priorities.length ? card?.source.week : week?.slug;
-const question = planQuestion(items.length, ready, from ? weekNumber(from) : 0);
-const outlook = ready ? week?.plan.outlook ?? [] : [];
 const f = form();
 const summary = week && weekTitle(week.editorial.hero.title);
 ---
@@ -34,15 +26,15 @@ const summary = week && weekTitle(week.editorial.hero.title);
       <h1><T t={homeTitle()} /></h1>
       <p class="meta"><span><b><T t={place(us.pos)} /></b></span><span><T t={points(us.points)} /></span>{home.match_week ? next.hall && <span>{next.hall}</span> : <span><T t={bi(`${ru(us.played, 'матч', 'матча', 'матчей')}, ${ru(us.wins, 'победа', 'победы', 'побед')}`, `${en(us.played, 'match', 'matches')}, ${en(us.wins, 'win')}`)} /></span>}</p>
     </div>
-    {!home.match_week && items.length > 0 && <ActionPanel q={question} {items}><Go to="/train/" t={{ ru: 'Весь план и цели', en: 'Full plan and targets' }} /></ActionPanel>}
+    {!home.match_week && planItems.length > 0 && <ActionPanel q={planTitle} items={planItems}><Go to="/train/" t={{ ru: 'Весь план и цели', en: 'Full plan and targets' }} /></ActionPanel>}
   </div></div></div>
 
   {home.match_week && <Fragment>
     <div class="gap" />
-    {items.length > 0 && <ActionPanel q={question} {items} />}
-    {!ready && <p class="co"><T t={{ ru: 'План на этот матч появится с отчётом недели.', en: 'The plan for this match comes with the weekly report.' }} /></p>}
-    {outlook.length > 0 && <Section q={{ ru: 'Чего ждать от соперника?', en: 'What to expect from them?' }} title={bi(`${short(next.opponent)}: сильные и слабые стороны`, `${short(next.opponent)}: strengths and weaknesses`)}>
-      <div class="cg">{outlook.map(c => <div class:list={['cd', c.accent]}>{c.tag && <p class="ct"><T t={c.tag} /></p>}{c.title && <h3><T t={c.title} rich /></h3>}{c.body && <p><T t={c.body} rich /></p>}</div>)}</div>
+    {planItems.length > 0 && <ActionPanel q={planTitle} items={planItems} />}
+    {!planReady && <p class="co"><T t={{ ru: 'План на этот матч появится с отчётом недели.', en: 'The plan for this match comes with the weekly report.' }} /></p>}
+    {planOutlook.length > 0 && <Section q={{ ru: 'Чего ждать от соперника?', en: 'What to expect from them?' }} title={bi(`${short(next.opponent)}: сильные и слабые стороны`, `${short(next.opponent)}: strengths and weaknesses`)}>
+      <div class="cg">{planOutlook.map(c => <div class:list={['cd', c.accent]}>{c.tag && <p class="ct"><T t={c.tag} /></p>}{c.title && <h3><T t={c.title} rich /></h3>}{c.body && <p><T t={c.body} rich /></p>}</div>)}</div>
     </Section>}
     <div class="bts"><Go class="btn" to={`/matches/${next.id}/`} t={{ ru: 'К матчу', en: 'Match preview' }} /><Go class="btn o" to="/card/" t={{ ru: 'Карточка в зал', en: 'Courtside card' }} /></div>
     {last && <LastMatch match={last} />}
