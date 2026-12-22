@@ -1,0 +1,46 @@
+---
+import Go from '../components/Go.astro';
+import Section from '../components/Section.astro';
+import T from '../components/T.astro';
+import WhatIf from '../components/WhatIf.astro';
+import Base from '../layouts/Base.astro';
+import { climbTitle, difficulty, leagueTitle, standingTitle } from '../lib/answers';
+import { matchById, model, seasonMatches, us } from '../lib/model';
+import { bi, en, ru, score, short, tiny } from '../lib/text';
+
+const { standings, opponents, results, matches_played: played, matches_total: total } = model.league;
+const left = seasonMatches.filter(m => !m.result), names = standings.map(t => t.team);
+const games = standings.map(t => t.played), [few, many] = [Math.min(...games), Math.max(...games)];
+const ppm = (n: number) => bi(n.toFixed(2).replace('.', ','), n.toFixed(2));
+// The data lists the newest result first; the design reads from left to right.
+const form = t => t.form.toReversed();
+const note = team => model.weeks.findLast(w => w.opponent_notes[team])?.opponent_notes[team];
+const met = team => (opponents[team]?.meetings ?? []).map(matchById).filter(m => m.result);
+const grid = Object.fromEntries(results.map(r => [`${r.home}|${r.away}`, r.sets]));
+const tone = (home, [a, b]) => ((home === model.team) === (a > b) ? 'us' : 'th');
+---
+<Base title={{ ru: 'Лига', en: 'League' }} section="league">
+  <div class="hero" slot="hero"><div class="heroi"><p class="q"><T t={bi(`Сыграно ${ru(played, 'матч', 'матча', 'матчей')} из ${total}`, `${played} of ${en(total, 'match', 'matches')} played`)} /></p><h1><T t={leagueTitle()} /></h1></div></div>
+  <Section q={{ ru: 'Где мы?', en: 'Where are we?' }} title={standingTitle()}>
+    <div>
+      <div class="lt lth"><span>#</span><span><T t={{ ru: 'Команда', en: 'Team' }} /></span><span class="frm"><small><T t={{ ru: 'Форма', en: 'Form' }} /></small></span><span><T t={{ ru: 'И', en: 'P' }} /></span><span><T t={{ ru: 'Очки', en: 'Pts' }} /></span><span><T t={{ ru: 'О/И', en: 'Avg' }} /></span></div>
+      {standings.map(t => { const Form = form(t).map(r => <span class={r === 'W' ? 'w' : undefined}><T t={r === 'W' ? { ru: 'В', en: 'W' } : { ru: 'П', en: 'L' }} /></span>), n = !t.is_ours && note(t.team), level = opponents[t.team]?.difficulty; return <details class:list={['dr', 'ltr', { me: t.is_ours }]}><summary><div class="lt"><b>{t.pos}</b><span>{t.is_ours ? <T t={{ ru: 'Мы, HS 11', en: 'Us, HS 11' }} /> : short(t.team)}</span><span class="frm">{Form}</span><span class="mut">{t.played}</span><b>{t.points}</b><span class="mut"><T t={ppm(t.ppm)} /></span></div></summary><div class="db">
+        {t.is_ours ? <p><T t={bi(`Осталось ${ru(left.length, 'матч', 'матча', 'матчей')}. Что нужно для подъёма, можно прикинуть ниже.`, `${en(left.length, 'match', 'matches')} left. Try out below what it takes to climb.`)} /></p>
+          : <p><strong><T t={{ ru: 'С нами:', en: 'Against us:' }} /></strong> {met(t.team).length ? met(t.team).map((m, i) => <Fragment>{i > 0 && ', '}<Go class="" to={`/matches/${m.id}/`} t={score(m.result)} /></Fragment>) : <T t={{ ru: 'ещё не играли', en: 'not played yet' }} />}{level != null && <Fragment> · <T t={bi(`сложность ${difficulty(level).ru}`, `difficulty ${difficulty(level).en}`)} /></Fragment>}</p>}
+        <p><T t={{ ru: 'Форма, новый справа:', en: 'Form, latest on the right:' }} /> <span class="fd">{Form}</span></p>
+        <p><T t={bi(`Сеты ${t.sets_won}–${t.sets_lost}, очки в играх ${t.rally_for}–${t.rally_against}.`, `Sets ${t.sets_won}–${t.sets_lost}, points in play ${t.rally_for}–${t.rally_against}.`)} /></p>
+        {n && <p><T t={n.body} rich /></p>}
+      </div></details>; })}
+    </div>
+    <p class="mut sm"><T t={bi(`О/И — очки за матч: команды сыграли от ${few} до ${many} игр. Нажмите на команду, чтобы увидеть наши встречи и заметку из отчёта.`, `Avg is points per match: teams have played ${few} to ${many} games. Tap a team for our meetings and the report note.`)} /></p>
+  </Section>
+  {left.length > 0 && <Section q={{ ru: 'Что если?', en: 'What if?' }} title={climbTitle(left.length)}><WhatIf matches={left} /></Section>}
+  <Section q={{ ru: 'Кто кого?', en: 'Who beat whom?' }} title={{ ru: 'Все результаты лиги', en: 'Every league result' }}>
+    <details class="dr"><summary><span><T t={{ ru: 'Таблица встреч', en: 'Results grid' }} /></span></summary><div class="db">
+      <div class="ts" tabindex="0" role="group" aria-label="Таблица встреч" data-label-ru="Таблица встреч" data-label-en="Results grid"><table class="tb meet"><thead><tr><th scope="col"><T t={{ ru: 'Дома ↓ В гостях →', en: 'Home ↓ Away →' }} /></th>{names.map(n => <th scope="col">{tiny(n, names, model.team)}</th>)}</tr></thead><tbody>
+        {names.map(h => <tr><th scope="row" class="nw">{tiny(h, names, model.team)}</th>{names.map(a => { const s = grid[`${h}|${a}`]; return <td>{h === a ? '·' : s && ([h, a].includes(model.team) ? <b class={tone(h, s)}>{score(s)}</b> : score(s))}</td>; })}</tr>)}
+      </tbody></table></div>
+      <p class="mut sm"><T t={{ ru: 'Счёт начинается с хозяев. Наши победы синие, поражения оранжевые.', en: 'The home team comes first. Our wins are blue, losses orange.' }} /></p>
+    </div></details>
+  </Section>
+</Base>

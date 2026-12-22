@@ -149,7 +149,7 @@ export const seasonTitle = (played: number, left: number) => bi(`${played} сы�
 export function seasonSets(matches: Match[]) {
   const [closeWon, closeLost] = model.season_analysis.records.all.close_sets;
   const heavy = matches.flatMap(m => m.season_sets!).filter(([a, b]) => b - a >= HEAVY).length;
-  const first = closeWon > closeLost ? bi('Близкие сеты берём', 'We win close sets') : closeWon < closeLost ? bi('Близкие сеты чаще отдаём', 'We lose more close sets than we win')
+  const first = !(closeWon + closeLost) ? bi('Близких сетов ещё не было', 'No close sets yet') : closeWon > closeLost ? bi('Близкие сеты берём', 'We win close sets') : closeWon < closeLost ? bi('Близкие сеты чаще отдаём', 'We lose more close sets than we win')
     : bi('Близкие сеты делим поровну', 'We split the close sets');
   const unlucky = matches.filter(m => !won(m) && seasonPoints(m)[0] > seasonPoints(m)[1]).at(-1);
   const facts = [bi(`Сеты с разницей до ${CLOSE} очков: ${closeWon} выиграли, ${closeLost} проиграли.`, `Sets decided by ${CLOSE} points or fewer: ${closeWon} won, ${closeLost} lost.`)];
@@ -283,4 +283,34 @@ export function runsTitle(runs: { length: number; incomplete: boolean }[], limit
   if (!short.length) return bi(`Ни разу не удержали соперника на ${limit} очках подряд`, `We have never held an opponent to ${limit} in a row`);
   const unknown = open ? bi(`, ещё в ${open} запись неполная`, `, ${open} more ${open === 1 ? 'has' : 'have'} incomplete video`) : bi('');
   return bi(`Серии до ${limit} очков: подтверждено в ${held} из ${runs.length} матчей${unknown.ru}`, `Runs held to ${limit}: confirmed in ${held} of ${runs.length} matches${unknown.en}`);
+}
+
+// --- league ----------------------------------------------------------------------
+
+const weAre = (n: number) => bi(WE_ARE_RU[n - 1] ?? `на ${n}-м месте`, NTH_EN[n - 1] ?? `number ${n}`);
+
+export function leagueTitle() {
+  const table = model.league.standings, first = Math.max(1, us.pos - 2), last = Math.min(table.length, us.pos + 2);
+  const at = (pos: number) => table.find(t => t.pos === pos)!.points, gap = at(first) - at(last), w = weAre(us.pos);
+  return bi(`${cap(w.ru)}. С ${first}-го по ${last}-е место ${points(gap).ru}`, `${cap(w.en)}. ${cap(points(gap).en)} cover places ${first} to ${last}`);
+}
+
+export function standingTitle() {
+  const a = weAre(us.pos), b = weAre(us.ppm_rank);
+  return us.pos === us.ppm_rank ? bi(`${cap(a.ru)} и по очкам, и по очкам за матч`, `${cap(a.en)} on points and on points per match`)
+    : bi(`По очкам ${a.ru}, по очкам за матч ${b.ru}`, `${cap(a.en)} on points, ${b.en} on points per match`);
+}
+
+/** Points per match we need for a better place, if every rival keeps its own pace. */
+export function climbTitle(left: number) {
+  const rivals = model.league.standings.filter(t => !t.is_ours).map(t => model.league.projected[t.team]).sort((a: number, b: number) => b - a);
+  if (!left) return bi('Все наши матчи сыграны', 'All our matches are played');
+  for (let place = Math.max(1, us.pos - 2); place <= rivals.length; place++) {
+    const need = (rivals[place - 1] - us.points) / left;
+    if (need > 5) continue;
+    if (need <= us.ppm) return bi(`Наш темп уже даёт ${place}-е место`, `Our pace is already enough for place ${place}`);
+    const n = Math.ceil(need * 10) / 10;
+    return bi(`Для ${place}-го места нужно ${n.toFixed(1).replace('.', ',')} очка за матч`, `Place ${place} needs ${n.toFixed(1)} points per match`);
+  }
+  return bi('Выше подняться уже не получится', 'We can no longer climb');
 }

@@ -1,15 +1,17 @@
 ---
-// Every team on one points axis. Labels take the nearest free lane above or below the line.
+// Teams on one points axis. Labels take the nearest free lane above or below the line.
 import { model } from '../lib/model';
 import { bi, tiny } from '../lib/text';
 import T from './T.astro';
-const teams = [...model.league.standings].sort((a, b) => a.points - b.points);
+// `points` replaces the current points; `movable` leaves our label out, because a script moves our dot.
+const { points = null, max = null, movable = false } = Astro.props;
+const teams = model.league.standings.map(t => ({ ...t, points: points ? points[t.team] : t.points })).sort((a, b) => a.points - b.points);
 const names = teams.map(t => t.team);
-const top = Math.ceil((Math.max(...teams.map(t => t.points)) + 1) / 5) * 5;
+const top = max ?? Math.ceil((Math.max(...teams.map(t => t.points)) + 1) / 5) * 5;
 const WIDTH = 330, CHAR = 6.8, LANES = { up: [42, 28, 14, 0], down: [72, 86, 100, 114] };
 const taken: { lane: number; from: number; to: number }[] = [];
-const labels = teams.map((t, i) => {
-  const text = t.is_ours ? bi(`мы ${t.points}`, `us ${t.points}`) : bi(`${tiny(t.team, names, model.team)} ${t.points}`);
+const labels = teams.filter(t => !movable || !t.is_ours).map((t, i) => {
+  const n = Math.round(t.points), text = t.is_ours ? bi(`мы ${n}`, `us ${n}`) : bi(`${tiny(t.team, names, model.team)} ${n}`);
   const half = (text.ru.length * CHAR) / 2, x = Math.min(Math.max((t.points / top) * WIDTH, half - 8), WIDTH + 8 - half);
   const lanes = i % 2 ? [...LANES.down, ...LANES.up] : [...LANES.up, ...LANES.down];
   const free = (lane: number) => taken.every(o => o.lane !== lane || x + half + 4 < o.from || x - half - 4 > o.to);
@@ -19,4 +21,4 @@ const labels = teams.map((t, i) => {
 });
 ---
 <div class="race" aria-hidden="true">{teams.map(t => <i class={t.is_ours ? 'm' : undefined} style={`left:${((100 * t.points) / top).toFixed(1)}%`} />)}{labels.map(l => <span class={l.me ? 'me' : undefined} style={`left:${l.left}%;top:${l.lane}px`}>{l.me ? <T t={l.text} /> : l.text.en}</span>)}</div>
-<span class="sr">{model.league.standings.map(t => `${t.team} ${t.points}`).join('; ')}</span>
+<span class="sr">{[...teams].reverse().map(t => `${t.team} ${Math.round(t.points)}`).join('; ')}</span>
