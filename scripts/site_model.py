@@ -252,25 +252,40 @@ def phases_view(phases):
     return {name: {k: rate(phases[name][k]) for k in ("sideout", "breakpoint")} for name in SCORE_PHASES}
 
 
+def board_paths(events):
+    """Scoreboard scores as recorded, cut at every correction or skipped point. Nothing is joined."""
+    paths = []
+    for score in events:
+        last = paths[-1][-1] if paths else None
+        if last and sorted([score[0] - last[0], score[1] - last[1]]) == [0, 1]:
+            paths[-1].append(score)
+        else:
+            paths.append([score])
+    return paths
+
+
 def set_flow(raw, card):
     """Score path as drawn: one segment per stretch of logged rallies, starting at its score
-    before the first rally. `board` is the scoreboard path across unlogged stretches."""
+    before the first rally. `board` holds what the scoreboard showed across unlogged stretches.
+    It is never bent towards the reference score: a different ending stays visible as such."""
     segments, last = [], None
     for r in raw["score_timeline"]:
         if last is None or sum(r["before"]) != sum(last):
             segments.append([r["before"]])
         segments[-1].append(r["after"])
         last = r["after"]
-    final, board = raw.get("observed_score", raw["official_score"]), []
+    final, gaps = raw.get("observed_score", raw["official_score"]), []
     bounds = [[0, 0], *(p for s in segments for p in (s[0], s[-1])), final]
-    for start, end in zip(bounds[::2], bounds[1::2]):
-        path = {sum(start): start, sum(end): end}
-        for e in card["timeline"] if card else ():
-            if sum(start) < sum(e["after"]) < sum(end):
-                path[sum(e["after"])] = e["after"]  # a correction replaces the earlier entry
-        if sum(end) > sum(start):
-            board.append({"from": start, "to": end, "path": [path[n] for n in sorted(path)] if card else None})
-    return {"segments": segments, "unlogged": board}
+    events = [e["after"] for e in card["timeline"]] if card else []
+    for i in range(0, len(bounds), 2):
+        start, end = bounds[i], bounds[i + 1]
+        if sum(end) <= sum(start):
+            continue
+        # The last stretch keeps every later board entry, also beyond the reference score.
+        open_end = i + 2 == len(bounds)
+        inside = [e for e in events if sum(e) >= sum(start) and (open_end or sum(e) <= sum(end))]
+        gaps.append({"from": start, "to": end, "board": board_paths(inside)})
+    return {"segments": segments, "unlogged": gaps}
 
 
 def set_view(raw, ins, eligible, rotations=None):
@@ -280,6 +295,7 @@ def set_view(raw, ins, eligible, rotations=None):
         "score": raw.get("observed_score", raw["official_score"]),
         "logged": raw["logged_rallies"], "expected": raw["logged_rallies"] + raw["missing_rallies"],
         "flow": set_flow(raw, ins.get("scorecard")),
+        "board_final": (ins.get("scorecard") or {}).get("scorecard_final"),
         # [rally, us, them, who serves, who wins, our rotation]
         "rallies": [[r["rally"], *r["after"], r["serving"], r["winner"], rotation.get(r["rally"])]
                     for r in raw["score_timeline"]],

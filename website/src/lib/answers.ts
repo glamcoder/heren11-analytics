@@ -187,7 +187,7 @@ export function overviewTitle(m: Match) {
   const headline = m.review?.editorial.hero.headline;
   if (headline) return headline as Text;
   const rates = m.analysis.rates, [a, b] = sumSets(m);
-  if (rates?.sideout && rates?.breakpoint) {
+  if (rates?.sideout?.attempts && rates?.breakpoint?.attempts) {
     const us = rate(rates.sideout), them = rate(theirs(rates.breakpoint));
     const diff = rates.sideout.won / rates.sideout.attempts - (1 - rates.breakpoint.won / rates.breakpoint.attempts);
     if (Math.abs(diff) < 0.02) return bi('Чужую подачу снимали одинаково часто', 'Both teams sided out equally often');
@@ -210,7 +210,7 @@ export function comparison(m: Match) {
 
 export function restrictedNote(m: Match) {
   const a = m.analysis, partial = a.sets.filter((s: any) => s.logged < s.expected).map((s: any) => s.number).join(', ');
-  const board = a.sets.some((s: any) => s.flow.unlogged.some((g: any) => g.path));
+  const board = a.sets.some((s: any) => s.flow.unlogged.some((g: any) => g.board.length));
   return bi(`На записи ${a.logged} из ${ru(a.expected, 'розыгрыша', 'розыгрышей', 'розыгрышей')}${partial ? `, неполные сеты: ${partial}` : ''}.${board ? ' Недостающий ход счёта взят с табло и показан пунктиром.' : ''}`,
     `The video has ${a.logged} of ${en(a.expected, 'rally', 'rallies')}${partial ? `, incomplete sets: ${partial}` : ''}.${board ? ' The missing score flow comes from the scoreboard and is dashed.' : ''}`);
 }

@@ -142,13 +142,20 @@ class SetFlowTest(unittest.TestCase):
     def test_unlogged_rallies_are_never_joined(self):
         flow = sm.set_flow(self.RAW, None)
         self.assertEqual(flow["segments"], [[[0, 0], [1, 0]], [[2, 1], [2, 2]]])
-        self.assertEqual([(g["from"], g["to"], g["path"]) for g in flow["unlogged"]],
-                         [([1, 0], [2, 1], None), ([2, 2], [3, 2], None)])
+        self.assertEqual(flow["unlogged"], [{"from": [1, 0], "to": [2, 1], "board": []},
+                                            {"from": [2, 2], "to": [3, 2], "board": []}])
 
     def test_scoreboard_fills_only_unlogged_stretches(self):
-        events = [{"after": a} for a in ([1, 0], [2, 0], [1, 1], [2, 1], [2, 2], [3, 2])]
+        events = [{"after": a} for a in ([1, 0], [1, 1], [2, 1], [2, 2], [3, 2])]
         flow = sm.set_flow(self.RAW, {"timeline": events})
-        self.assertEqual(flow["unlogged"][0]["path"], [[1, 0], [1, 1], [2, 1]])
+        self.assertEqual([g["board"] for g in flow["unlogged"]], [[[[1, 0], [1, 1], [2, 1]]], [[[2, 2], [3, 2]]]])
+
+    def test_a_different_scoreboard_ending_is_kept(self):
+        flow = sm.set_flow(self.RAW, {"timeline": [{"after": a} for a in ([2, 2], [2, 3], [2, 4])]})
+        self.assertEqual(flow["unlogged"][-1], {"from": [2, 2], "to": [3, 2], "board": [[[2, 2], [2, 3], [2, 4]]]})
+
+    def test_corrections_cut_the_scoreboard_line(self):
+        self.assertEqual(sm.board_paths([[24, 20], [24, 19], [25, 19], [25, 21]]), [[[24, 20]], [[24, 19], [25, 19]], [[25, 21]]])
 
 
 class PreviewTest(unittest.TestCase):
@@ -230,6 +237,12 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual((match["result"], match["league_points"]), ([2, 3], 2))
         self.assertEqual(match["nevobo_sets"][0], [18, 25])
         self.assertEqual(match["sets"][0], [28, 30])
+
+    def test_scoreboard_conflict_of_a_published_review_stays_visible(self):
+        third = self.by_id["2017564"]["analysis"]["sets"][2]
+        self.assertEqual((third["score"], third["board_final"]), ([25, 18], [25, 19]))
+        self.assertEqual(third["flow"]["unlogged"][-1]["board"][-1][-1], [25, 19])
+        self.assertNotIn([25, 18], [p for path in third["flow"]["unlogged"][-1]["board"] for p in path])
 
     def test_restricted_match_has_no_rates_anywhere(self):
         for mid in ("2017564", "2017335"):

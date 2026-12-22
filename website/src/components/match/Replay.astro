@@ -29,6 +29,7 @@ const data = { opponent: short(match.opponent), sets: sets.map(s => ({ step: s.s
       </svg>
       {notes[s.number] && <p class="pr"><T t={notes[s.number]} rich /></p>}
     </div>)}
+    <p class="mut" data-empty hidden><T t={{ ru: 'Розыгрышей этого сета на записи нет.', en: 'The video has no rallies of this set.' }} /></p>
     <div data-controls class="sub" hidden>
       <div class="now"><b class="big" data-score></b><span data-text></span></div>
       <input class="rng" type="range" min="0" value="0" aria-label="Розыгрыш" data-label-ru="Розыгрыш" data-label-en="Rally" />
@@ -42,13 +43,17 @@ const data = { opponent: short(match.opponent), sets: sets.map(s => ({ step: s.s
     const $ = <E extends Element = HTMLElement>(q: string) => root.querySelector<E & HTMLElement>(q)!;
     const range = $<HTMLInputElement>('.rng'), tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-set]')];
     const panels = [...root.querySelectorAll<HTMLElement>('.p')], place = sets.map(() => 0);
-    let set = 0;
+    let set = Math.max(sets.findIndex((s: any) => s.rallies.length), 0);
     const span = (lang: string, text: string) => Object.assign(document.createElement('span'), { className: lang, lang, textContent: text });
     const show = () => {
-      const { step, unit, rallies } = sets[set], [n, us, them, serves, wins, rotation] = rallies[place[set]];
+      const { step, unit, rallies } = sets[set];
       root.classList.remove(...sets.map((_: unknown, i: number) => `s${i + 1}`));
       root.classList.add(`s${set + 1}`);
       tabs.forEach((t, i) => { t.classList.toggle('on', i === set); t.setAttribute('aria-pressed', String(i === set)); });
+      $('[data-controls]').hidden = !rallies.length;
+      $('[data-empty]').hidden = !!rallies.length;
+      if (!rallies.length) return;
+      const [n, us, them, serves, wins, rotation] = rallies[place[set]];
       const cursor = panels[set].querySelector('[data-cursor]')!, x = 26 + (us + them) * step;
       cursor.removeAttribute('hidden');
       cursor.querySelector('line')!.setAttribute('transform', `translate(${x} 0)`);
@@ -71,7 +76,7 @@ const data = { opponent: short(match.opponent), sets: sets.map(s => ({ step: s.s
       if (i < 0) return;
       set = i; show(); root.scrollIntoView();
     };
-    $('[data-sets]').hidden = $('[data-controls]').hidden = false;
+    $('[data-sets]').hidden = false;
     addEventListener('hashchange', fromHash);
     show();
     fromHash();

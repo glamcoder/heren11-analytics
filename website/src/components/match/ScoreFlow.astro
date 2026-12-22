@@ -1,7 +1,7 @@
 ---
 // The whole match on one line: lead per rally, one block per set.
 import { grid, leads, paths, total } from '../../lib/flow';
-import { score } from '../../lib/text';
+import { bi, score } from '../../lib/text';
 import T from '../T.astro';
 const { sets } = Astro.props;
 const LEFT = 26, RIGHT = 720, SPACE = 15.2, TOP = 8, BOTTOM = 144;
@@ -14,6 +14,7 @@ const drawn = sets.map(s => {
   left += width + SPACE;
   return { ...s, middle: from + width / 2, p: paths(s.flow, { x: n => from + n * step, zero, unit }) };
 });
+const conflicts = sets.filter(s => s.board_final && score(s.board_final) !== score(s.score));
 const gaps = drawn.some(s => s.p.gaps.length), board = drawn.some(s => s.p.board.length);
 ---
 <div class="fw" tabindex="0" role="group" aria-label="Ход счёта по сетам" data-label-ru="Ход счёта по сетам" data-label-en="Score flow by set"><svg class="ch" viewBox="0 0 720 170" aria-hidden="true">
@@ -27,3 +28,4 @@ const gaps = drawn.some(s => s.p.gaps.length), board = drawn.some(s => s.p.board
   </Fragment>)}
 </svg></div>
 <p class="leg"><span><i class="sw u" /><T t={{ ru: 'ведём мы', en: 'we lead' }} /></span><span><i class="sw d" /><T t={{ ru: 'ведёт соперник', en: 'they lead' }} /></span>{gaps && <span><i class="sw h" /><T t={board ? { ru: 'нет записи, пунктир — табло', en: 'no video, dashed = scoreboard' } : { ru: 'нет записи', en: 'no video' }} /></span>}</p>
+{conflicts.length > 0 && <p class="mut sm"><T t={bi(`Табло закончило иначе, чем протокол: ${conflicts.map(s => `сет ${s.number} — ${score(s.board_final)} вместо ${score(s.score)}`).join(', ')}. Пунктир показывает табло как есть.`, `The scoreboard ended differently from the match form: ${conflicts.map(s => `set ${s.number}, ${score(s.board_final)} instead of ${score(s.score)}`).join('; ')}. The dashed line shows the scoreboard as it was.`)} /></p>}
