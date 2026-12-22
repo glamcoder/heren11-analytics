@@ -1,0 +1,56 @@
+---
+// Pick results of our remaining matches. Rivals and unpicked matches keep their pace.
+import { meetingsBefore, where } from '../lib/answers';
+import { model, us } from '../lib/model';
+import { bi, date, score, short } from '../lib/text';
+import PointsRace from './PointsRace.astro';
+import T from './T.astro';
+const { matches } = Astro.props;
+const RESULTS: [number, number][] = [[4, 0], [3, 1], [3, 2], [2, 3], [1, 3], [0, 4]];
+const { projected } = model.league, rivals = model.league.standings.filter(t => !t.is_ours).map(t => projected[t.team]);
+const last = matches.map(m => { const r = meetingsBefore(m).at(-1)?.result; return r ? RESULTS.findIndex(x => x[0] === r[0] && x[1] === r[1]) : -1; });
+const pace = us.played ? us.points / us.played : 0, max = model.league.matches_per_team * 5;
+const total = us.points + matches.length * pace, place = 1 + rivals.filter(r => r > total).length;
+const text = (n: number) => bi(`Выбрано ${n} из ${matches.length}. Остальные считаем в нашем темпе, ${pace.toFixed(2).replace('.', ',')} очка за матч.`, `${n} of ${matches.length} picked. The rest are counted at our pace, ${pace.toFixed(2)} points per match.`);
+---
+<div class="gd g23 whatif" data-whatif={JSON.stringify({ points: us.points, pace, rivals, last, max })}>
+  <div class="sub">
+    <div class="kv two" role="status"><div><b data-total>≈{Math.round(total)}</b><span><T t={{ ru: 'очков в конце сезона', en: 'points at season end' }} /></span></div><div><b data-place><T t={bi(`${place}-е`, `#${place}`)} /></b><span><T t={{ ru: 'место, если соперники сохранят темп', en: 'place, if rivals keep their pace' }} /></span></div></div>
+    <PointsRace points={projected} {max} movable />
+    <p class="mut sm" data-picked><T t={text(0)} /></p>
+    <div class="bts" data-controls hidden><button type="button" class="btn o" data-repeat><T t={{ ru: 'Как в прошлый раз', en: 'Repeat last meetings' }} /></button><button type="button" class="btn o" data-reset><T t={{ ru: 'Сбросить', en: 'Reset' }} /></button></div>
+  </div>
+  <div data-controls hidden>{matches.map((m, i) => <div class="wf"><span><strong>{short(m.opponent)}</strong> <span class="mut sm"><T t={date(m.date).short} />, <T t={where(m)} /></span></span><div class="seg" role="group" aria-label={`${short(m.opponent)}, ${m.date.slice(0, 10)}`}>{RESULTS.map((r, j) => <button type="button" aria-pressed="false" data-match={i} data-result={j}>{score(r)}</button>)}</div></div>)}</div>
+</div>
+<script>
+  const POINTS = [5, 4, 3, 2, 1, 0];
+  for (const root of document.querySelectorAll<HTMLElement>('[data-whatif]')) {
+    const { points, pace, rivals, last, max } = JSON.parse(root.dataset.whatif!);
+    const $ = (q: string) => root.querySelector<HTMLElement>(q)!;
+    let picks: number[] = last.map(() => -1);
+    const both = (ru: string, en: string) => ['ru', 'en'].map((lang, i) => Object.assign(document.createElement('span'), { className: lang, lang, textContent: [ru, en][i] }));
+    const decimal = pace.toFixed(2);
+    const show = () => {
+      const picked = picks.filter(p => p >= 0), open = picks.length - picked.length;
+      const total = points + picked.reduce((n, p) => n + POINTS[p], 0) + open * pace, place = 1 + rivals.filter((r: number) => r > total).length;
+      $('[data-total]').textContent = `${open ? '≈' : ''}${Math.round(total)}`;
+      $('[data-place]').replaceChildren(...both(`${place}-е`, `#${place}`));
+      $('[data-picked]').replaceChildren(...(open ? both(`Выбрано ${picked.length} из ${picks.length}. Остальные считаем в нашем темпе, ${decimal.replace('.', ',')} очка за матч.`, `${picked.length} of ${picks.length} picked. The rest are counted at our pace, ${decimal} points per match.`)
+        : both('Выбраны все матчи.', 'All matches are picked.')));
+      $('.race .m').style.left = `${((100 * total) / max).toFixed(1)}%`;
+      for (const b of root.querySelectorAll<HTMLElement>('[data-match]')) {
+        const on = picks[+b.dataset.match!] === +b.dataset.result!;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+    };
+    root.addEventListener('click', event => {
+      const b = (event.target as Element).closest<HTMLElement>('button');
+      if (!b) return;
+      if (b.dataset.match) { const i = +b.dataset.match, r = +b.dataset.result!; picks[i] = picks[i] === r ? -1 : r; }
+      else picks = 'repeat' in b.dataset ? [...last] : last.map(() => -1);
+      show();
+    });
+    for (const c of root.querySelectorAll<HTMLElement>('[data-controls]')) c.hidden = false;
+  }
+</script>

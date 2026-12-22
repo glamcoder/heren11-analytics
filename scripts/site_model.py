@@ -613,8 +613,12 @@ def build_league(analytics, normalized, matches):
     for m in matches:
         meetings.setdefault(m["opponent"], []).append(m["id"])
     results = [r for r in normalized["results"] if r["status"] == "gespeeld"]
+    # Every team meets every other team twice.
+    season = 2 * (len(standings) - 1)
+    projected = {r["team"]: round(r["points"] + max(season - r["played"], 0) * r["points"] / r["played"], 1)
+                 if r["played"] else r["points"] for r in standings}
     return {
-        "standings": standings, "matches_played": len(results), "matches_total": len(results) + len(
+        "standings": standings, "projected": projected, "matches_per_team": season, "matches_played": len(results), "matches_total": len(results) + len(
             {match_id_of(f) for f in normalized["fixtures"]} - {match_id_of(r) for r in results}),
         "results": [{"id": match_id_of(r), "date": r["date"], "home": r["home"], "away": r["away"],
                      "sets": [r["home_sets"], r["away_sets"]]} for r in sorted(results, key=lambda r: (r["date"], r["url"]))],

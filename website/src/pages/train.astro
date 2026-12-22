@@ -32,6 +32,7 @@ const limit = training?.targets.run, top = Math.max(10, ...runs.map(r => r.lengt
 <Base title={{ ru: 'Тренировка', en: 'Train' }} section="train">
   <div class="hero" slot="hero"><div class="heroi"><p class="q"><T t={trainKicker(next)} /></p><h1><T t={title} /></h1>{lede && <p class="lede"><T t={lede} /></p>}</div></div>
   {planItems.length > 0 && <div class="top20"><ActionPanel q={planTitle} items={planItems} wide /></div>}
+  {!planItems.length && !parts && <p class="co top20"><T t={{ ru: 'План появится с первым отчётом недели или разбором матча.', en: 'The plan comes with the first weekly report or match review.' }} /></p>}
   <div class="gd g2">
     {goals.length > 0 && <Section q={{ ru: 'Помогает ли это?', en: 'Is it working?' }} title={targetTitle(goals[0].rate, goals[0].target)}>
       <EvidenceChip slot="evidence" used={season.rated_match_ids.length} total={playedMatches.length} />

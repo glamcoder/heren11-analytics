@@ -37,3 +37,9 @@
 .mark{position:absolute;top:-2px!important;bottom:-2px!important;width:4px;background:var(--ink)!important}
 .hs .goal{grid-template-columns:1fr auto}.hs .goal .dtr{grid-column:1/-1;grid-row:2}.goal>small{grid-column:1/-1}
 .runs .t{background:none}
+.ltr{margin-top:0!important}.ltr summary>.lt{flex:1}
+.whatif{gap:20px 40px;align-items:start}
+.hs .kv.two{grid-template-columns:1fr 1fr}
+button.btn{background:none;cursor:pointer;font-family:inherit}
+[hidden]{display:none!important}
+.meet{min-width:720px;text-align:center}

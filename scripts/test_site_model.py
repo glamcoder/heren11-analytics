@@ -292,6 +292,12 @@ class RepositoryTest(unittest.TestCase):
         with self.assertRaisesRegex(sm.SiteModelError, "2017564: rates must not"):
             sm.validate_model(model)
 
+    def test_projection_extends_the_pace_of_each_team(self):
+        league = self.model["league"]
+        for row in league["standings"]:
+            expected = row["points"] / row["played"] * league["matches_per_team"]
+            self.assertAlmostEqual(league["projected"][row["team"]], expected, delta=0.06)
+
     def test_match_without_video_is_score_only(self):
         path = self.root / "data/2026-27/matches/2017424/statistics.json"
         raw = path.read_bytes()
