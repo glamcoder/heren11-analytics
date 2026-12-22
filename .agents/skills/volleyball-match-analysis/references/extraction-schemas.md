@@ -47,3 +47,18 @@ Keep prose strictly team-level and anonymized (no player names, shirt numbers, o
 ## 6. `checkpoint.json` (local only)
 
 `{"match_id": "...", "season": "...", "stage": "survey|refinement|ready", "completed_sets": [1, 2], "next_action": "...", "open_questions": [...]}`
+
+## 7. `team-sheet.json` (schema `"1.0"`, written by `scripts/team_sheet.py save`)
+
+What the team told us before the analysis. Answers passed to `save` hold only `kit` and `sets`; the script adds the rest. New answers for a set replace that set.
+
+```json
+{"kit": {"us": "black/red/blue", "libero": "green", "them": "white/navy"},
+ "sets": {"1": {"zones": [1, 2, 3, 4, 5, 6], "setter": 2, "libero": 9, "libero_for": [1, 4],
+                "first_server": "them", "camera_corner": "right",
+                "substitutions": [{"out": 5, "in": 7, "at_score": [12, 15]}, {"out": 7, "in": 5, "at_score": null}]}}}
+```
+
+- `zones`: the six in zone order 1–6 at the first serve of the set, without the libero. `libero_for`: the one or two players the libero replaces in the back row. No libero: `null` and `[]`.
+- `at_score`: `[us, them]` when the player came on, or `null` when unknown. Then that place in the rotation stays unknown for the whole set.
+- `camera_corner`: `left`, `right`, `centre` or `other`, seen from behind our team, or `null`. `kit`: colours in lower-case English, or `null`. There is no field for notes: the file is public.

@@ -20,6 +20,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 import tag_compile  # noqa: E402
 import tagger_server  # noqa: E402
+import team_sheet  # noqa: E402
 
 
 def _paths(season, match_id):
@@ -34,6 +35,8 @@ def context(season, match_id, sets=None):
     roster = tag_compile.load_roster(REPO, season, match_id)
     found = tagger_server.find_videos(manifest, match_id, repo=REPO)
     num = lambda v: float(v) if v not in ("", None) else None
+    sheet = team_sheet.load(p["sheet"], match_id, roster)
+    lineups = team_sheet.all_states(sheet, rows)
     rallies = []
     for r in rows:
         if sets and int(r["set"]) not in sets:
@@ -43,12 +46,15 @@ def context(season, match_id, sets=None):
             "t_serve": num(r["t_serve"]), "t_end": num(r["t_end"]), "t_score_change": num(r["t_score_change"]),
             "score_before": [int(r["score_us_before"]), int(r["score_them_before"])],
             "score_after": [int(r["score_us_after"]), int(r["score_them_after"])],
-            "serving": r["serving"], "winner": r["winner"]})
+            "serving": r["serving"], "winner": r["winner"],
+            "line_up": lineups.get(f"{r['set']}:{r['rally']}")})
     return {
         "match_id": match_id, "season": season, "date": manifest["match_date"],
         "team": manifest["team"], "opponent": manifest["opponent"],
         "official_set_scores": manifest["official_set_scores"],
         "roster": roster,
+        "team_sheet": {"kit": sheet["kit"], "camera_corner": {s: v["camera_corner"] for s, v in sheet["sets"].items()}}
+        if sheet else None,
         "videos": [{"video_id": v["video_id"], "duration_seconds": v["duration_seconds"],
                     "local_path": str(found[v["video_id"]]) if v["video_id"] in found else None}
                    for v in manifest["videos"]],
@@ -79,6 +85,24 @@ def fit_problems(state, rows):
     return problems
 
 
+def line_up_problems(state, lineups):
+    """AI rally tags that contradict the team sheet (lineups: team_sheet.all_states)."""
+    problems = []
+    for key, ev in sorted(state["rallies"].items()):
+        now = lineups.get(key)
+        if now is None or None in now["zones"]:
+            continue
+        on_court = set(now["zones"]) | ({now["libero"]} - {None})
+        shirts = {"player": ev.get("player"), "server": ev.get("server"),
+                  "reception": (ev.get("reception") or {}).get("player")}
+        for field, shirt in shirts.items():
+            if shirt is not None and shirt not in on_court:
+                problems.append(f"rally {key}: {field} #{shirt} is not on court according to the team sheet")
+        if now["server"] is not None and ev.get("server") not in (None, now["server"]):
+            problems.append(f"rally {key}: server #{ev['server']}, but the rotation gives #{now['server']}")
+    return problems
+
+
 def validate(season, match_id):
     """Returns (ok, summary)."""
     p = _paths(season, match_id)
@@ -92,6 +116,11 @@ def validate(season, match_id):
     with (p["published"] / "rallies.csv").open(newline="", encoding="utf-8") as fh:
         rows = {f"{r['set']}:{r['rally']}": r for r in csv.DictReader(fh)}
     problems = fit_problems(state, rows)
+    try:
+        lineups = team_sheet.all_states(team_sheet.load(p["sheet"], match_id, roster), list(rows.values()))
+        problems += line_up_problems(state, lineups)
+    except team_sheet.SheetError as exc:
+        problems.append(f"team sheet: {exc}")
     by_set = {}
     for key, ev in state["rallies"].items():
         s = key.split(":")[0]

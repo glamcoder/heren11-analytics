@@ -31,6 +31,7 @@ sys.path.insert(0, str(HERE))
 
 from analyze_recordings import EARNED, ERRORS, FIELDS_V11  # noqa: E402
 import roster as roster_mod  # noqa: E402
+import team_sheet  # noqa: E402
 
 SKILLS = ("serve", "reception", "attack", "set", "block", "dig")
 LABEL_BY_SETTER_ZONE = {1: "R1", 6: "R2", 5: "R3", 4: "R4", 3: "R5", 2: "R6"}
@@ -186,6 +187,21 @@ def effective_state(human, ai):
             else:
                 report["ai_pending"].append(prefix + key)
     return state, report
+
+
+def with_sheet(human, sheet):
+    """Human tags plus the team sheet's line-ups and substitutions (team_sheet.tag_events).
+
+    A line-up a person entered in the tagger replaces the sheet's for that set,
+    with its substitutions. A substitution a person also entered counts once."""
+    state = {k: dict(v) for k, v in human.items()}
+    for s, ev in sheet["lineups"].items():
+        state["lineups"].setdefault(s, ev)
+    entered = {(e["set"], e["out"], e["in"]) for e in human["subs"].values()}
+    for i, ev in sheet["subs"].items():
+        if str(ev["set"]) not in human["lineups"] and (ev["set"], ev["out"], ev["in"]) not in entered:
+            state["subs"][i] = ev
+    return state
 
 
 _NO_TIME = dt.datetime.min.replace(tzinfo=dt.timezone.utc)
@@ -426,6 +442,9 @@ def anchor_for(lineup, rows_in_set):
          f"set {lineup['set']}: lineup says {lineup['first_server']} served first, log says {server}")
     label = LABEL_BY_SETTER_ZONE[lineup["zones"].index(lineup["setter"]) + 1]
     ev = {"video_id": lineup["video_id"], "time": round(float(lineup["time"]), 2), "confidence": "medium"}
+    if lineup.get("source") == "sheet":  # told by the team, not seen in the video
+        told = {"source": "derived", "evidence": dict(ev, basis="verified_lineup")}
+        return {"first_server": {"team": server, **told}, "start_rotation": {"label": label, **told}}
     return {
         "first_server": {"team": server, "source": "observed", "evidence": dict(ev, basis="visible_first_serve")},
         "start_rotation": {"label": label, "source": "observed", "evidence": dict(ev, basis="visible_formation")},
@@ -435,7 +454,7 @@ def anchor_for(lineup, rows_in_set):
 def on_court_for(lineup, row, tag, acts):
     """Observed six at the first serve of a set, or None when not provable."""
     ts = tag.get("t_serve") if tag else None
-    if ts is None or row["rally"] != "1" or lineup["time"] > ts:
+    if ts is None or row["rally"] != "1" or lineup["time"] > ts or lineup.get("source") == "sheet":
         return None
     six = [lineup["libero"] if p == lineup.get("libero_for") else p for p in lineup["zones"]]
     if any(a["side"] == "us" and a["actor"] is not None and a["actor"] not in six for a in acts):
@@ -570,6 +589,7 @@ def paths(repo, season, match_id, work=None):
             "tagging": work / match_id / "tagging",
             "roster": canonical / "roster.json",
             "ai": canonical / "ai-tags.jsonl",
+            "sheet": canonical / team_sheet.NAME,
         }
     return {
         "published": repo / "recordings/matches" / season / match_id,
@@ -577,6 +597,7 @@ def paths(repo, season, match_id, work=None):
         "tagging": work / match_id / "tagging",
         "roster": roster_mod.data_roster_path(repo / "data", season, match_id),
         "ai": repo / "recordings/ai-tags" / season / f"{match_id}.jsonl",
+        "sheet": repo / "data" / season / "matches" / match_id / team_sheet.NAME,
     }
 
 
@@ -589,6 +610,14 @@ def load_roster(repo, season, match_id):
     except ValueError as exc:
         raise roster_mod.RosterError(f"roster {match_id}: unreadable JSON") from exc
     return roster_mod.summary(roster_mod.validate(doc, match_id))
+
+
+def load_sheet(path, match_id, roster, rows):
+    """(the team sheet as tagger events, None), or (nothing, reason) when it is invalid."""
+    try:
+        return team_sheet.tag_events(team_sheet.load(path, match_id, roster), rows), None
+    except team_sheet.SheetError as exc:
+        return {"lineups": {}, "subs": {}}, str(exc)
 
 
 def has_tags(repo, season, match_id, work=None):
@@ -612,9 +641,12 @@ def build_candidate(repo, season, match_id, work=None):
         ai, ai_error = load_ai_state(p["ai"], roster), None
     except TagError as exc:  # optional input: an invalid file must not block people's tags
         ai, ai_error = {"rallies": {}, "lineups": {}}, f"AI pre-tags ignored: {exc}"
-    state, ai_report = effective_state(load_state(p["tagging"] / "tags.jsonl"), ai)
+    with (p["published"] / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+        sheet, sheet_error = load_sheet(p["sheet"], match_id, roster, list(csv.DictReader(fh)))
+    human = with_sheet(load_state(p["tagging"] / "tags.jsonl"), sheet)
+    state, ai_report = effective_state(human, ai)
     files, report = compile_match(p["published"], p["evidence"], state, roster)
-    report.update(ai_report, ai_error=ai_error)
+    report.update(ai_report, ai_error=ai_error, sheet_error=sheet_error)
     cand = p["tagging"] / "candidate"
     if cand.exists():
         shutil.rmtree(cand)

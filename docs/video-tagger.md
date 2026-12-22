@@ -50,7 +50,7 @@ Align (A) also saves for the current set. A set without its own offset uses the 
 ## Tagging a match
 
 1. Pick the match. The page jumps to the first untagged rally and plays it from just after the previous point. With "stop at point" on, it pauses about 2 s after the scoreboard changed.
-2. At the start of each set, press **L** and enter the six shirt numbers by zone, the setter, and the first server. A libero and the player they replace at the first serve are optional. From then on, the page suggests our server for every rally on our serve. It tracks the rotation from the score log and substitutions, and stops at the first gap in the log.
+2. At the start of each set, press **L** and enter the six shirt numbers by zone, the setter, and the first server. A libero and the player they replace at the first serve are optional. If the match has a team sheet (`team-sheet.json`), the six and the substitutions are already there; press **L** only to correct them, which then replaces the sheet for that set. From then on, the page suggests our server for every rally on our serve. It tracks the rotation from the score log and substitutions, and stops at the first gap in the log.
 3. For each rally:
    - Optionally press **S** at the serve. Without it, our server on a non-serve point is not recorded, because the validators need an action time.
    - Press **1–9** for how the point ended. The list only offers outcomes that fit who served and who won. Choosing one also marks the rally end at the current frame (or press **E**).
@@ -91,6 +91,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 | `scripts/tag_compile.py` | Deterministic replay and merge (tested in `scripts/test_tag_compile.py`). |
 | `scripts/tagger_server.py`, `scripts/tagger_static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
 | `data/<season>/matches/<id>/ai-tags.jsonl` | AI pre-tags from the video-analysis skill (public, read only by the tagger). |
+| `data/<season>/matches/<id>/team-sheet.json` | Line-ups and substitutions the team gave before the analysis (public, read only by the tagger). |
 | `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
 | `scripts/tagger_publish.py` | The **Publish to GitHub** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
 | `deploy/tagger/` | Hosting: `Dockerfile`, `compose.yaml` (tagger + cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |
@@ -108,7 +109,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
   - `on_court` is written only for rally 1 of a set: the observed starting six, with the libero swapped in, when the lineup was taken before the marked serve. Later rallies get `null`, because libero swaps are not tracked.
   - A tagged rally replaces any earlier record for that rally, and the compile report lists these. Untagged rallies keep their published records.
 - **`anchors.json`:** per set, `first_server` and `start_rotation` (`R1`–`R6` from the setter's zone, per [`hs11-rotation-reference.md`](hs11-rotation-reference.md)), both `observed`. Existing checkpoints are kept.
-- **Kept private:** substitutions and timeouts stay in `tags.jsonl`. No public schema exists for them yet (issue #9).
+- **Kept private:** substitutions and timeouts entered here stay in `tags.jsonl`. Substitutions the team gave before the analysis are public, in `team-sheet.json`.
 
 Compiling refuses: shirts not on the DWF roster, a libero serving or blocking, an ace or serve error by the team that did not serve, and a starting six that contradicts the logged first server.
 

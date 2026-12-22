@@ -28,6 +28,20 @@ Inspect `context.json`, `team-profile.md` (and `team-profile.local.md` if presen
 
 **YouTube recording link:** If the user provides the YouTube URL of the match's live stream or uploaded recording, add it to the work manifest (`recordings/work/<id>/export/manifest.json`) as a top-level `youtube_url` string before Stage 4. It is public game metadata: it must be a public `https://` YouTube video URL (`youtube.com/watch`, `youtu.be`, `/shorts/`, `/live/`), it is validated by `export_helper.py validate` / `analyze_recordings.py --check`, and it flows into `data/<season>/matches/<id>/manifest.json` on install. Never invent or guess a URL; omit the field when none is provided.
 
+## Stage 0b — Ask the team first (before every analysis)
+
+Never look at video, or start a pre-tag run, before the user has been asked what they know. Shirt numbers are the weak spot of every video model; the line-up settles most of them for free.
+
+1. Run `python3 scripts/team_sheet.py questions --match-id <id>`. It lists the sets still to ask about, the questions, the roster, and the season's latest other sheet.
+2. Ask the user those questions and **wait for the answers**. Use the question tool if you have one (`AskUserQuestion`), otherwise ask in chat. Ask one set at a time, or all sets in one message if the user prefers to type. Offer the previous set's or previous match's six as something to confirm. Never fill in an answer yourself.
+3. Turn the answers into JSON and store them: `python3 scripts/team_sheet.py save --match-id <id> --answers <file>`. This validates them against the roster and the score log and writes `data/<season>/matches/<id>/team-sheet.json` (public: shirt numbers only). Format: `references/extraction-schemas.md` §7.
+4. If it refuses, or `show` contradicts what you see later (another server, a player who is not on court), tell the user and ask. Do not work around it.
+5. Put the YouTube link in the manifest (Stage 0). Keep "anything unusual" in `recordings/work/<id>/`, which is private; it may contain names.
+
+If the user does not know something: leave the whole set out when the six, the setter or the first server is unknown; use `at_score: null` for a substitution without a known score. Sets left out are asked again next time. Stage 5 stops while a set has no answers (`PRETAG_WITHOUT_SHEET=1` overrides it, only when the user said they cannot answer).
+
+Commit `team-sheet.json` with the match's data PR (Stage 4), or with the pre-tags when the match is already published.
+
 ## Stage 1 — Coarse timeline via CPU first
 
 Use local scripts under `.agents/skills/volleyball-match-analysis/scripts/` before loading dense imagery:

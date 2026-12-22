@@ -177,6 +177,7 @@ const S = {
   match: null, rows: [], idx: 0, state: null, draft: null, target: "player", typed: "",
   stopAt: null, player: null, players: {}, config: { hosted: false },
   ai: { rallies: {}, lineups: {} },
+  sheet: { lineups: {}, subs: {} },
   by: localStorage.getItem("tagger.by") || null,
 };
 
@@ -300,19 +301,26 @@ async function renderMatches() {
 /* ---------------- rotation tracking ---------------- */
 // Per set: walk logged rallies in order from the starting six. Rotate when we
 // win a rally on their serve. Stops at the first gap in the rally log.
-// The set's starting six: a person's, else an AI one with high confidence.
+// The set's starting six: one entered here, else the team sheet's, else an AI one with high confidence.
 function lineupFor(set) {
-  const own = S.state.lineups[String(set)];
+  const own = S.state.lineups[String(set)] || S.sheet.lineups[String(set)];
   if (own) return own;
   const ai = S.ai.lineups[String(set)];
   return ai?.confidence === "high" ? ai : null;
+}
+// Substitutions entered here, plus the team sheet's (same rule as tag_compile.with_sheet).
+function subsFor(set) {
+  const own = Object.values(S.state.subs).filter((s) => s.set === set);
+  if (S.state.lineups[String(set)]) return own;
+  return own.concat(Object.values(S.sheet.subs).filter((s) => s.set === set
+    && !own.some((o) => o.out === s.out && o.in === s.in)));
 }
 function rotationFor(set) {
   const lineup = lineupFor(set);
   const out = {};
   if (!lineup) return out;
   let zones = lineup.zones.slice();
-  const subs = Object.values(S.state.subs).filter((s) => s.set === set);
+  const subs = subsFor(set);
   const rows = S.rows.filter((r) => r.set === set);
   let expect = 1;
   for (const r of rows) {
@@ -807,7 +815,7 @@ function renderRally() {
 function renderAiBox(ai, r) {
   const box = $("#aiBox");
   const lineup = S.ai.lineups[String(r.set)];
-  const lineupNote = !S.state.lineups[String(r.set)] && lineup?.confidence === "high" && r.rally === 1 ? t("aiLineupHigh") : "";
+  const lineupNote = !S.state.lineups[String(r.set)] && !S.sheet.lineups[String(r.set)] && lineup?.confidence === "high" && r.rally === 1 ? t("aiLineupHigh") : "";
   if (S.match.ai_error) {
     box.hidden = false; box.className = "ai-box low";
     return box.replaceChildren(t("aiError", { e: S.match.ai_error }));
@@ -871,9 +879,9 @@ function renderSetPanel() {
     onclick: () => { const i = S.rows.findIndex((x) => x.set === s); if (i >= 0) go(i); },
   }, `${s}: ${S.match.sets[s - 1].join("–")}`, setCounts(s))));
   const chips = [];
-  for (const sb of Object.values(S.state.subs).filter((x) => x.set === r.set).sort((a, b) => a.before_rally - b.before_rally)) {
+  for (const sb of subsFor(r.set).sort((a, b) => a.before_rally - b.before_rally)) {
     chips.push(el("span", { class: "chip" }, `⇄ R${sb.before_rally}: #${sb.out} → #${sb.in}`,
-      el("button", { onclick: () => removeEvent(sb.id, "subs") }, "×")));
+      sb.source === "sheet" ? "" : el("button", { onclick: () => removeEvent(sb.id, "subs") }, "×")));
   }
   for (const to of Object.values(S.state.timeouts).filter((x) => x.set === r.set).sort((a, b) => a.before_rally - b.before_rally)) {
     chips.push(el("span", { class: "chip" }, `⏸ R${to.before_rally}: ${t(to.team)}`,
@@ -942,8 +950,9 @@ function shirtInput(name, value, required = true) {
 
 function lineupDialog() {
   const r = cur();
-  const ai = S.state.lineups[String(r.set)] ? null : S.ai.lineups[String(r.set)];
-  const old = S.state.lineups[String(r.set)] || ai;
+  const told = S.state.lineups[String(r.set)] || S.sheet.lineups[String(r.set)];
+  const ai = told ? null : S.ai.lineups[String(r.set)];
+  const old = told || ai;
   const first = S.rows.find((x) => x.set === r.set && x.rally === 1);
   const at = round(now() ?? 0);
   const doubted = new Set(ai?.confidence === "low" ? ai.doubts.map((x) => x.field) : []);
@@ -1137,6 +1146,7 @@ async function boot() {
   renderInitials();
   S.state = S.match.state;
   S.ai = S.match.ai || { rallies: {}, lineups: {} };
+  S.sheet = S.match.sheet || { lineups: {}, subs: {} };
   S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally) }));
   S.players = { file: filePlayer($("#video")), youtube: youtubePlayer($("#ytWrap")) };
   $("#source").onchange = (e) => { localStorage.setItem("tagger.source", e.target.value); e.target.blur(); playRally(); };

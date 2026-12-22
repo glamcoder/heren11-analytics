@@ -113,6 +113,7 @@ def cmd_init(args):
     _import_scripts(repo)
     from analyze_recordings import FIELDS_V11, official_match
     import discover_videos
+    import team_sheet
     import vbutil
 
     norm_path = repo / "data/normalized.json"
@@ -158,6 +159,8 @@ def cmd_init(args):
     import roster as roster_mod
     roster_file = roster_mod.data_roster_path(repo / "data", args.season, args.match_id)
     match_roster = roster_mod.load_path(roster_file, args.match_id)
+    sheet_file = roster_file.parent / team_sheet.NAME
+    match_roster_summary = roster_mod.summary(match_roster) if match_roster else None
     context = {
         "match_id": args.match_id, "season": args.season, "match_date": match_date,
         "team": TEAM, "opponent": opponent, "home": home,
@@ -165,7 +168,9 @@ def cmd_init(args):
         "expected_rallies": sum(sum(s) for s in official_scores),
         "overlay_game_id": overlay_id,
         # Official DWF match form: the only shirt numbers HS11 may have used.
-        "roster": roster_mod.summary(match_roster) if match_roster else None,
+        "roster": match_roster_summary,
+        # What the team told us (line-ups, substitutions, camera); null until asked.
+        "team_sheet": team_sheet.load(sheet_file, args.match_id, match_roster_summary),
         "videos": videos,
     }
     write_json(work / "context.json", context)
@@ -236,6 +241,8 @@ def cmd_init(args):
         "overlay_game_id": overlay_id, "video_parts": len(videos),
         "overlay_hint": (work / "overlay-hint.json").is_file(),
         "roster_numbers": context["roster"]["numbers"] if context["roster"] else None,
+        "team_sheet": "stored" if context["team_sheet"] else
+        f"MISSING: ask the user first (scripts/team_sheet.py questions --match-id {args.match_id})",
     }, ensure_ascii=False))
     return 0
 
