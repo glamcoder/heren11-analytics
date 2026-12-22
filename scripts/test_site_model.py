@@ -471,6 +471,49 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(sum("2017479" in w for w in model["warnings"]), 2)
         self.assertFalse(self.by_id["2017479"]["result_corrected"])
 
+    def edit_rows(self, mid, change):
+        def edit(doc):
+            for name in ("results", "hs11_results", "fixtures", "hs11_fixtures"):
+                doc[name] = [r for r in (change(dict(r)) if sm.match_id_of(r) == mid else r for r in doc[name]) if r]
+        self.edit("data/normalized.json", edit)
+        model = self.build()
+        return model, next((m for m in model["matches"] if m["id"] == mid), None)
+
+    def test_impossible_or_missing_result_waits_and_never_blocks_the_site(self):
+        for sets in ({"home_sets": 0, "away_sets": 3}, {"home_sets": None, "away_sets": None}):
+            model, match = self.edit_rows("2017494", lambda r: {**r, **sets})
+            self.assertEqual((match["result"], match["state"]), (None, "awaiting_result"))
+            self.assertEqual(sum("2017494" in w for w in model["warnings"]), 1)
+
+    def test_odd_result_of_two_other_teams_never_blocks_the_site(self):
+        row = next(r for r in json.loads((self.root / "data/normalized.json").read_text())["results"]
+                   if sm.TEAM not in (r["home"], r["away"]) and r["status"] == "gespeeld")
+        mid = sm.match_id_of(row)
+        model, _ = self.edit_rows(mid, lambda r: {**r, "home_sets": 0, "away_sets": 3})
+        self.assertNotIn(mid, [r["id"] for r in model["league"]["results"]])
+
+    def test_review_without_a_nevobo_result_keeps_its_page_outside_the_season(self):
+        def annul(row):
+            return {**{k: v for k, v in row.items() if k not in ("home_sets", "away_sets")}, "status": "uitgesteld"}
+        for change in (annul, lambda row: None):
+            model, match = self.edit_rows("2017479", change)
+            self.assertTrue(match["withdrawn"])
+            self.assertEqual(match["review"], self.by_id["2017479"]["review"])
+            self.assertEqual(sum(m["id"] == "2017479" for m in model["matches"]), 1)
+            self.assertNotIn("2017479", model["season_analysis"]["records"]["all"]["match_ids"])
+            self.assertNotIn("2017479", model["season_analysis"]["rated_match_ids"])
+        self.assertFalse(self.by_id["2017479"]["withdrawn"])
+
+    def test_unreadable_nevobo_rows_are_left_out_with_a_warning(self):
+        def add(doc):
+            row = {"title": "?", "description": "", "status": "gepland", "date": "2027-02-02T20:00:00+01:00"}
+            for name in ("fixtures", "hs11_fixtures"):
+                doc[name] += [{**row, "url": "https://example.test/9999998"}, {**row, "url": None}]
+        self.edit("data/normalized.json", add)
+        model = self.build()
+        self.assertEqual(len(model["matches"]), len(self.model["matches"]))
+        self.assertEqual(len(model["warnings"]), len(self.model["warnings"]) + 2)
+
     def test_not_finite_numbers_and_duplicates_fail(self):
         model = copy.deepcopy(self.model)
         model["season_analysis"]["rates"]["sideout"]["won"] = float("nan")

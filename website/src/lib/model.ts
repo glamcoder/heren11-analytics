@@ -9,7 +9,7 @@ export interface Rate { won: number; attempts: number }
 export interface Match {
   id: string; season: string; date: string; home: boolean; opponent: string; hall: string | null;
   state: 'upcoming' | 'awaiting_result' | 'postponed' | 'score_only' | 'restricted' | 'analysed';
-  result: [number, number] | null; league_points: number | null;
+  result: [number, number] | null; league_points: number | null; withdrawn: boolean;
   nevobo_sets: [number, number][] | null; sets: [number, number][] | null; season_sets: [number, number][] | null;
   review: { editorial: any } | null; [key: string]: any;
 }
@@ -22,6 +22,6 @@ export const model: {
 } = JSON.parse(readFileSync(path, 'utf8'));
 
 export const matchById = (id: string | null) => model.matches.find(m => m.id === id);
-export const seasonMatches = model.matches.filter(m => m.season === model.season);
+export const seasonMatches = model.matches.filter(m => m.season === model.season && !m.withdrawn);
 export const playedMatches = seasonMatches.filter(m => m.result);
 export const us = model.league.standings.find(t => t.is_ours)!;

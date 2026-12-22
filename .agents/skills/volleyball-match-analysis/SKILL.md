@@ -5,7 +5,7 @@ description: Extract validated volleyball recording data and publish structured 
 
 # Volleyball match analysis
 
-Agent-agnostic local recording processor (ADR 0003 / ADR 0004). Extract and validate structured, public-safe match evidence and deterministic statistics — **never** author coaching prose, MVP picks, HTML/Markdown reports, or `site/` changes. Complete the data-only PR and merge once CI is green.
+Agent-agnostic local recording processor (ADR 0003 / ADR 0004). Extract and validate structured, public-safe match evidence and deterministic statistics — **never** author coaching prose, MVP picks, HTML/Markdown reports, or `website/` changes. Complete the data-only PR and merge once CI is green.
 
 Read `AGENTS.md`, `docs/data-contract.md`, `docs/public-data-policy.md`, `docs/hs11-rotation-reference.md`, and `references/extraction-schemas.md` in this skill directory. Keep raw footage (`recordings/video/`) and working files (`recordings/work/<id>/`) local and gitignored.
 

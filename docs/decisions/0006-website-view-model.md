@@ -18,6 +18,7 @@ The model enforces these rules. A violation fails the build, so the live site st
 - **Player percentages.** They use rate-eligible actions. Outcome totals also contain ineligible contacts.
 - **Published reports are frozen.** A report uses its own metrics, and the overlay log, match form and authoring bundle at its `source_revision`. There is no fallback to a newer file. Player identity is the one exception: it follows the current profile.
 - **A Nevobo correction never blocks the site.** The new result is shown at once. Statistics with the old result are left out of season pages until they are regenerated, and a review with the old result is marked until it is revised.
+- **An odd Nevobo row never blocks the site.** A row without readable teams is left out. A played match without a possible result waits for one. A published review whose result disappears keeps its page with a note, and the season numbers leave the match out. The build prints a warning for each.
 - **Season pages** (home, league, team, players) use current data. A match page with a review can therefore show older numbers than a player page; `newer_data` marks this.
 
 New weeks, matches, fixtures and players get pages from the data, without code changes.

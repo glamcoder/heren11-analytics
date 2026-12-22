@@ -94,7 +94,7 @@ export function nextTitle(m: Match) {
 }
 
 export function nextContext(m: Match) {
-  const before = model.matches.filter(x => x.opponent === m.opponent && x.result && x.date < m.date).at(-1);
+  const before = model.matches.filter(x => !x.withdrawn && x.opponent === m.opponent && x.result && x.date < m.date).at(-1);
   const them = model.league.standings.find(t => t.team === m.opponent);
   const parts = [];
   if (before) {
@@ -129,7 +129,7 @@ export function weekTitle(title: Text) {
 }
 
 export function setSource() {
-  const n = model.matches.filter(m => m.season_sets && JSON.stringify(m.season_sets) !== JSON.stringify(m.nevobo_sets)).length;
+  const n = model.matches.filter(m => !m.withdrawn && m.season_sets && JSON.stringify(m.season_sets) !== JSON.stringify(m.nevobo_sets)).length;
   if (!n) return bi('Анализ сетов — по счёту на табло.', 'Set analysis uses the scoreboard.');
   return bi(`Анализ сетов — по счёту на табло; в ${IN_RU[n] ?? `${n} матчах`} он отличается от Nevobo.`,
     `Set analysis uses the scoreboard; in ${COUNT_EN[n] ?? n} ${n === 1 ? 'match' : 'matches'} it differs from Nevobo.`);
@@ -171,7 +171,7 @@ export function matchDepth(m: Match) {
   return m.analysis.players?.rated_actions ? bi('Полный разбор', 'Full review') : bi('Разбор без игроков', 'Review without players');
 }
 
-export const meetingsBefore = (m: Match) => model.matches.filter(x => x.season === m.season && x.opponent === m.opponent && x.result && x.date < m.date);
+export const meetingsBefore = (m: Match) => model.matches.filter(x => !x.withdrawn && x.season === m.season && x.opponent === m.opponent && x.result && x.date < m.date);
 export const meetingAfter = (m: Match) => model.matches.find(x => x.season === m.season && x.opponent === m.opponent && !x.result && x.date > m.date);
 
 export function comingUp(m: Match) {
