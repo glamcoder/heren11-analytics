@@ -51,7 +51,7 @@ class WorkflowTest(unittest.TestCase):
     def test_every_script_of_the_build_starts_a_deploy(self):
         # recordings.yml counts too: pages.yml follows it through workflow_run.
         triggers = (WORKFLOWS / "pages.yml").read_text() + (WORKFLOWS / "recordings.yml").read_text()
-        for name in sorted(local_imports("build_site", "site_model", "check_site")):
+        for name in sorted(local_imports("site_model", "check_site", "deploy_gate")):
             self.assertIn(f"'scripts/{name}.py'", triggers, f"{name}.py is used by the site build")
 
     def test_raw_data_never_starts_a_deploy_directly(self):

@@ -329,6 +329,12 @@ class RepositoryTest(unittest.TestCase):
         self.assertIn("2017494", season["records"]["all"]["match_ids"])
         self.assertNotIn("2017494", season["form_match_ids"])
 
+    def test_registered_players_without_actions_are_not_shown_as_observed(self):
+        match = self.by_id["2017479"]
+        silent = {p["number"] for p in match["analysis"]["players"]["list"] if not p["observed"]}
+        self.assertTrue(silent)
+        self.assertLessEqual(silent, {r["number"] for r in match["roster"]})
+
     def test_two_shirts_are_one_player_with_one_page(self):
         found = [p for p in self.model["players"] if 54 in [p["number"], *p["also"]]]
         self.assertEqual(len(found), 1)
