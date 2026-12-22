@@ -683,7 +683,7 @@ def widget_data(block, ctx):
                 card = s.get("scorecard")
                 if card and (not wanted or s["set"] in wanted):
                     figures.append({"match_id": mid, "set": s["set"], "final": card["scorecard_final"],
-                                    "events": [[e["event"], *e["after"], e["type"]] for e in card["timeline"]]})
+                                    "board": board_paths([e["after"] for e in card["timeline"]])})
         if not figures:
             raise SiteModelError(f"{label}: the pinned bundle has no matching scoreboard sets")
         return {"figures": figures}

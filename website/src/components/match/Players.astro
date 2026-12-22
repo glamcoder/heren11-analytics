@@ -12,6 +12,8 @@ const { list, rated_actions } = match.analysis.players;
 const editorial = match.review?.editorial.players, notes = editorial?.notes ?? {};
 const seen = list.filter(p => p.observed).sort(byRole);
 const unseen = (match.roster ?? []).filter(r => !seen.some(p => p.number === r.number)).sort(byRole);
+// Notes about players without seen actions, also when the match form is not stored.
+const silent = Object.keys(notes).map(n => ({ number: Number(n) })).filter(n => !seen.some(p => p.number === n.number)).sort(byRole);
 const all = p => [p.number, ...p.also].join(' / ');
 ---
 <Section id="players" q={{ ru: 'Кто что сделал?', en: 'Who did what?' }} title={playersTitle(rated_actions, MIN_MATCH)}>
@@ -23,7 +25,7 @@ const all = p => [p.number, ...p.also].join(' / ');
     <Go to={`/team/${playerOf(p.number).number}/`} t={bi(`Все матчи игрока №${all(playerOf(p.number))}`, `All matches of #${all(playerOf(p.number))}`)} />
   </div></details>)}</div>
   {unseen.length > 0 && <p class="mut sm"><T t={{ ru: 'В протоколе, но действий на записи не видно:', en: 'On the match form, no actions seen on video:' }} /> {unseen.map((r, i) => <span id={`player-${r.number}`} data-shirt={r.number}>№{r.number}{i < unseen.length - 1 ? ', ' : '.'}</span>)}</p>}
-  {unseen.filter(r => notes[r.number]).map(r => <details class="dr"><summary><span><b class="n">№{r.number}</b> <span class="mut"><T t={{ ru: 'заметка из разбора', en: 'note from the review' }} /></span></span></summary><div class="db"><p><T t={notes[r.number].takeaway} rich /></p><p><strong><T t={notes[r.number].focus} rich /></strong></p><p><T t={notes[r.number].detail} rich /></p></div></details>)}
+  {silent.map(r => <details class="dr"><summary><span><b class="n">№{r.number}</b> <span class="mut"><T t={{ ru: 'заметка из разбора', en: 'note from the review' }} /></span></span></summary><div class="db"><p><T t={notes[r.number].takeaway} rich /></p><p><strong><T t={notes[r.number].focus} rich /></strong></p><p><T t={notes[r.number].detail} rich /></p></div></details>)}
   {editorial?.subtitle && <p class="pr muted"><T t={editorial.subtitle} rich /></p>}
   {editorial?.caveat && <p class="pr muted"><T t={editorial.caveat} rich /></p>}
 </Section>

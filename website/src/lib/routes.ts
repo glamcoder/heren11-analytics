@@ -1,22 +1,16 @@
 import { matchById, model } from './model';
 
-// ROLLOUT ONLY: the new site grows page by page under /next/. A link to a page that is
-// not built yet goes to the old site, or to nothing when the old site has no such page.
-// The switch PR deletes READY and oldSite().
-const READY: RegExp[] = [/^\/$/, /^\/matches\//, /^\/card\/$/, /^\/train\/$/, /^\/league\/$/, /^\/team\//];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const SECTIONS = ['', 'matches', 'train', 'league', 'team', 'weeks', 'card'];
 
-function oldSite(path: string): string | null {
+/** Frozen report text can point to a match or week that has no page; its words then stay without a link. */
+function exists(path: string) {
   const [, section, id] = path.split('/');
-  if (section === 'weeks') {
-    const week = model.weeks.find(w => w.slug === id);
-    return week ? `/reports/${week.season}/${week.week}/report.html` : id ? null : '/index.html#weekly-reports';
-  }
-  if (section === 'matches') {
-    const match = matchById(id);
-    return match?.review ? `/matches/${match.season}/${match.id}/report.html` : id ? null : '/index.html#match-reviews';
-  }
-  return null;
+  if (!SECTIONS.includes(section)) return false;
+  if (!id) return true;
+  if (section === 'weeks') return model.weeks.some(w => w.slug === id);
+  if (section === 'matches') return !!matchById(id.replace(/\.ics$/, ''));
+  return section === 'team' && model.players.some((p: any) => [p.number, ...p.also].includes(Number(id)));
 }
 
 /** Address of a page of this site, written as '/matches/2017479/#set2'. External links stay. */
@@ -24,7 +18,5 @@ export function href(link: string): string | null {
   if (!link.startsWith('/')) return link;
   const at = link.search(/[?#]/);
   const [path, tail] = at < 0 ? [link, ''] : [link.slice(0, at), link.slice(at)];
-  if (READY.some(page => page.test(path))) return base + path + tail;
-  const old = oldSite(path);
-  return old && !old.includes('#') ? old + tail : old;
+  return exists(path) ? base + path + tail : null;
 }

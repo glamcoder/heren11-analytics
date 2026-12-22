@@ -48,3 +48,5 @@ button.btn{background:none;cursor:pointer;font-family:inherit}
 .hs .squad{grid-template-columns:64px 1fr}.hs .squad .dn{font-size:34px}.squad>span:last-child{display:grid;gap:6px}.hs .squad strong{font-size:15px}
 .hs h1.shirt{font-size:96px}
 .seen{padding:12px 0;border-bottom:1px solid var(--ln)}.seenrow{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;padding:3px 0}
+.ends{justify-content:space-between}
+.places{max-width:720px}

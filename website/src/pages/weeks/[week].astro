@@ -1,0 +1,55 @@
+---
+import Blocks from '../../components/blocks/Blocks.astro';
+import CardBody from '../../components/blocks/CardBody.astro';
+import Go from '../../components/Go.astro';
+import Section from '../../components/Section.astro';
+import T from '../../components/T.astro';
+import Base from '../../layouts/Base.astro';
+import { briefingTitle, place, weekTitle } from '../../lib/answers';
+import { model } from '../../lib/model';
+import { weekNumber } from '../../lib/plan';
+import { bi, date, points, range, score, short, signed } from '../../lib/text';
+
+export const getStaticPaths = () => model.weeks.map((week, i) => ({ params: { week: week.slug }, props: { week, before: model.weeks[i - 1], after: model.weeks[i + 1] } }));
+const { week: w, before, after } = Astro.props;
+const e = w.editorial, n = weekNumber(w.slug), ours = w.standings.find(t => t.is_ours), title = weekTitle(e.hero.title);
+// Shared by all blocks of this report: opponents whose sets are drawn as a mirrored chart.
+const curves = new Set<string>();
+JSON.stringify(e, (_, v) => { if (v?.widget === 'set_win_curve') curves.add(v.data.opponent); return v; });
+const context = { curves };
+const cards = e.opponents_blocks.find(b => b.type === 'card_grid'), others = e.opponents_blocks.filter(b => b !== cards && b.type !== 'widget'), tables = e.opponents_blocks.filter(b => b.type === 'widget');
+const figures = e.hero.kpis.filter(k => !k.metric), notes = e.edition_notes ?? [], fixtureNotes = e.league.fixture_notes ?? {};
+const ppm = v => bi(v.toFixed(2).replace('.', ','), v.toFixed(2)), team = t => (t === model.team ? 'HS 11' : short(t));
+const written = w.knowledge_cutoff && date(w.knowledge_cutoff).short;
+const sections = [['overview', bi('Главное', 'Main')], ['league', bi('Лига', 'League')], ['next-match', bi('Матч', 'Match')], ['team-performance', bi('Команда', 'Team')], ['opponents', bi('Соперники', 'Opponents')]];
+---
+<Base title={bi(`Неделя ${n}: ${title.ru}`, `Week ${n}: ${title.en}`)} section="now">
+  <div class="hero" slot="hero"><div class="heroi">
+    <div class="bts ends">{before && <Go class="back" to={`/weeks/${before.slug}/`} t={bi(`← Неделя ${weekNumber(before.slug)}`, `← Week ${weekNumber(before.slug)}`)} />}{after && <Go class="back" to={`/weeks/${after.slug}/`} t={bi(`Неделя ${weekNumber(after.slug)} →`, `Week ${weekNumber(after.slug)} →`)} />}<Go class="back" to="/weeks/" t={{ ru: 'Все недели', en: 'All weeks' }} /></div>
+    <p class="q"><T t={bi(`Неделя ${n}, ${range(w.monday, w.sunday).ru}`, `Week ${n}, ${range(w.monday, w.sunday).en}`)} /></p>
+    <h1><T t={title} /></h1>
+    <p class="lede"><T t={e.hero.lede} rich /></p>
+    {ours && <p class="meta"><span><T t={place(ours.pos)} /></span><span><T t={points(ours.points)} /></span><span><T t={bi(`разница очков ${signed(ours.rally_diff)}`, `point difference ${signed(ours.rally_diff)}`)} /></span></p>}
+  </div></div>
+  <nav class="toc" aria-label="Разделы отчёта" data-label-ru="Разделы отчёта" data-label-en="Report sections">{sections.map(([id, t]) => <Go class="" to={`#${id}`} {t} />)}</nav>
+  <div class="co top20"><T t={written ? bi(`Отчёт написан по данным на ${written.ru} и не меняется. Сеты в тексте посчитаны по протоколу Nevobo, поэтому могут отличаться от страницы «Команда».`, `Written with data up to ${written.en} and not changed since. Set counts in the text follow Nevobo, so they can differ from the Team page.`) : bi('Отчёт не меняется после публикации.', 'The report does not change after publication.')} /></div>
+  <Section id="overview" q={{ ru: 'Главное', en: 'The main thing' }} title={{ ru: 'Прошлая неделя и следующая', en: 'Last week and next' }}><Blocks blocks={e.overview_blocks} {context} /></Section>
+  <Section id="league" q={{ ru: 'Что в лиге?', en: 'What happened in the league?' }} title={{ ru: 'Таблица и результаты недели', en: 'Table and results' }}>
+    <p class="pr"><T t={e.league.commentary} rich /></p>
+    {e.league.schedule_note && <p class="pr muted"><T t={e.league.schedule_note} rich /></p>}
+    <Blocks blocks={e.league.extra_blocks ?? []} {context} />
+    <div>
+      <details class="dr"><summary><span><T t={{ ru: 'Таблица на тот момент', en: 'Table at that time' }} /></span></summary><div class="db"><div class="ts"><table class="tb"><thead><tr><th scope="col">#</th><th scope="col"><T t={{ ru: 'Команда', en: 'Team' }} /></th><th scope="col"><T t={{ ru: 'И', en: 'P' }} /></th><th scope="col"><T t={{ ru: 'Очки', en: 'Pts' }} /></th><th scope="col"><T t={{ ru: 'О/И', en: 'Avg' }} /></th></tr></thead><tbody>{w.standings.map(t => <tr><th scope="row">{t.pos}</th><td>{t.is_ours ? <b class="us">HS 11</b> : short(t.team)}</td><td>{t.played}</td><td><b>{t.points}</b></td><td><T t={ppm(t.ppm)} /></td></tr>)}</tbody></table></div></div></details>
+      {w.results.length > 0 && <details class="dr"><summary><span><T t={{ ru: 'Результаты прошлой недели', en: 'Results of the week before' }} /></span><small>{w.results.length}</small></summary><div class="db"><div class="ts"><table class="tb"><tbody>{w.results.map(r => <tr><th scope="row"><T t={date(r.date).short} /></th><td>{r.is_ours ? <b>{team(r.home)} – {team(r.away)}</b> : `${team(r.home)} – ${team(r.away)}`}</td><td><b>{score(r.sets)}</b></td></tr>)}</tbody></table></div></div></details>}
+      {w.fixtures.length > 0 && <details class="dr"><summary><span><T t={{ ru: 'Матчи этой недели', en: 'Matches of this week' }} /></span><small>{w.fixtures.length}</small></summary><div class="db"><div class="ts"><table class="tb"><tbody>{w.fixtures.map(f => <tr><th scope="row"><T t={date(f.date).short} />, {date(f.date).time}</th><td>{f.is_ours ? <b>{team(f.home)} – {team(f.away)}</b> : `${team(f.home)} – ${team(f.away)}`}{fixtureNotes[f.match_id] && <Fragment><br /><span class="mut sm"><T t={fixtureNotes[f.match_id]} rich /></span></Fragment>}</td></tr>)}</tbody></table></div></div></details>}
+    </div>
+  </Section>
+  <Section id="next-match" q={{ ru: 'Что делать в следующем матче?', en: 'What to do in the next match?' }} title={briefingTitle(e.next_match?.title)}>{e.next_match?.subtitle && <p class="pr muted"><T t={e.next_match.subtitle} rich /></p>}<Blocks blocks={e.next_match?.blocks ?? []} {context} />{w.next_match?.match_id && <Go to={`/matches/${w.next_match.match_id}/`} t={{ ru: 'Страница матча', en: 'Match page' }} />}</Section>
+  <Section id="team-performance" q={{ ru: 'Как играли?', en: 'How did we play?' }} title={{ ru: 'Команда за сезон', en: 'The team so far' }}><Blocks blocks={e.team_performance_blocks} {context} /></Section>
+  <Section id="opponents" q={{ ru: 'Кто соперники?', en: 'Who are the opponents?' }} title={{ ru: 'Ближайшие соперники', en: 'Nearest rivals' }}>
+    <Blocks blocks={tables} {context} />
+    {cards && <div>{cards.cards.map(c => <details class="dr"><summary><span><T t={c.title} rich /></span>{c.tag && <small><T t={c.tag} rich /></small>}</summary><div class="db"><CardBody card={c} /></div></details>)}</div>}
+    <Blocks blocks={others} {context} />
+  </Section>
+  {(notes.length > 0 || figures.length > 0) && <section class="sec"><details class="dr" id="edition-history"><summary><span><T t={{ ru: 'Откуда цифры и что менялось', en: 'Sources and revisions' }} /></span></summary><div class="db">{figures.length > 0 && <div class="kv">{figures.map(k => <div><b><T t={k.value} rich /></b><span><T t={k.label} rich /></span>{k.note && <span><T t={k.note} rich /></span>}</div>)}</div>}{notes.map(t => <p class="pr"><T {t} rich /></p>)}</div></details></section>}
+</Base>

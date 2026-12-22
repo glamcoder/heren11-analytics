@@ -1,0 +1,30 @@
+---
+import Section from '../../components/Section.astro';
+import T from '../../components/T.astro';
+import Base from '../../layouts/Base.astro';
+import { placesTitle, weekTitle } from '../../lib/answers';
+import { model } from '../../lib/model';
+import { weekNumber } from '../../lib/plan';
+import { href } from '../../lib/routes';
+import { bi, range, score, short } from '../../lib/text';
+const rows = model.weeks.map(w => ({ w, number: weekNumber(w.slug), pos: w.standings.find(t => t.is_ours)?.pos }));
+const season = rows.filter(r => r.w.season === model.season && r.pos), teams = Math.max(...season.map(r => r.w.standings.length), 2);
+const x = i => (season.length > 1 ? 22 + (i * 320) / (season.length - 1) : 180), y = pos => 20 + ((pos - 1) * 130) / (teams - 1);
+const every = Math.ceil(season.length / 14), lines = [1, Math.round(teams / 2), teams];
+const match = w => model.matches.find(m => m.date.slice(0, 10) >= w.monday && m.date.slice(0, 10) <= w.sunday);
+---
+<Base title={{ ru: 'Недельные отчёты', en: 'Weekly reports' }} section="now">
+  <div class="hero" slot="hero"><div class="heroi"><p class="q"><T t={{ ru: 'Недельные отчёты', en: 'Weekly reports' }} /></p><h1><T t={{ ru: 'Сезон, неделя за неделей', en: 'The season, week by week' }} /></h1></div></div>
+  {season.length > 1 && <Section q={{ ru: 'Как менялось место?', en: 'How did our place change?' }} title={placesTitle(season)}>
+    <svg class="ch places" viewBox="0 0 360 190" aria-hidden="true">
+      {lines.map(p => <Fragment><line class="gr" x1="16" x2="360" y1={y(p)} y2={y(p)} /><text class="tx" x="0" y={y(p) + 4}>{p}</text></Fragment>)}
+      <polyline class="ln" points={season.map((r, i) => `${x(i).toFixed(0)},${y(r.pos).toFixed(0)}`).join(' ')} />
+      {season.map((r, i) => <Fragment><circle class="pt" cx={x(i)} cy={y(r.pos)} r="5" />{i % every === 0 && <Fragment><text class="tv" x={x(i)} y={y(r.pos) - 10} text-anchor="middle">{r.pos}</text><text class="tx" x={x(i)} y="184" text-anchor="middle">{r.number}</text></Fragment>}</Fragment>)}
+    </svg>
+    <span class="sr">{season.map(r => r.pos).join(', ')}</span>
+    <p class="mut sm"><T t={{ ru: 'Место на утро понедельника каждой недели, по данным отчёта.', en: 'Place on each Monday morning, as the report had it.' }} /></p>
+  </Section>}
+  <Section q={{ ru: 'Все выпуски', en: 'All issues' }} title={{ ru: 'Последний сверху', en: 'Latest first' }}>
+    <div>{rows.toReversed().map(({ w, number, pos }) => { const m = match(w); return <a class="row" href={href(`/weeks/${w.slug}/`)}><span class="dn"><T t={bi(`Н${number}`, `W${number}`)} /></span><strong><T t={weekTitle(w.editorial.hero.title)} /></strong><span class="mut sm nw">{pos && <T t={bi(`${pos}-е`, `#${pos}`)} />}</span><p><T t={range(w.monday, w.sunday)} /> · {m ? `${short(m.opponent)}${m.result ? ` ${score(m.result)}` : ''}` : <T t={{ ru: 'без матча', en: 'no match' }} />}</p></a>; })}</div>
+  </Section>
+</Base>

@@ -32,6 +32,13 @@ class WebsiteSourceTest(unittest.TestCase):
         self.assertEqual(listed, schema_names("match", "widget"))
         self.assertEqual(listed, set(report_verify.MATCH_WIDGETS))
 
+    def test_every_weekly_widget_has_a_component(self):
+        text = (SOURCE / "components/blocks/Widget.astro").read_text(encoding="utf-8")
+        known = set(re.findall(r"'(\w+)'", re.search(r"KNOWN = \[(.*?)\]", text, re.S)[1]))
+        self.assertEqual(known, schema_names("weekly", "widget"))
+        for name in known:
+            self.assertIn(f"widget === '{name}'", text)
+
     def test_unknown_blocks_and_widgets_stop_the_build(self):
         for name in ("components/blocks/Blocks.astro", "components/blocks/Widget.astro", "lib/review.ts"):
             self.assertIn("throw new Error", (SOURCE / name).read_text(encoding="utf-8"), name)

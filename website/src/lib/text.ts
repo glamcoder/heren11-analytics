@@ -75,3 +75,10 @@ export function inline(text: string): string {
   }
   return out + escape(text.slice(at));
 }
+
+/** "21 – 27 дек" or "30 ноя – 6 дек". */
+export function range(from: string, to: string) {
+  const a = date(from), b = date(to);
+  const start = a.month.en === b.month.en ? bi(a.day) : a.short;
+  return bi(`${start.ru} – ${b.short.ru}`, `${start.en} – ${b.short.en}`);
+}

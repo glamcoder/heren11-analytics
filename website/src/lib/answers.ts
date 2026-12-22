@@ -354,3 +354,17 @@ export function rotationTitle(pooled: Record<string, any>) {
   const [name, r] = rows[0];
   return bi(`Слабее всего на приёме №${name.slice(1)}: ${rate(r.sideout)}`, `${name} is our weakest on reception: ${rate(r.sideout)}`);
 }
+
+// --- weeks -------------------------------------------------------------------------
+
+export function placesTitle(weeks: { number: number; pos: number }[]) {
+  const now = weeks.at(-1)!, best = weeks.reduce((a, b) => (b.pos <= a.pos ? b : a));
+  return best.pos === now.pos ? bi(`Сейчас ${now.pos}-е место, лучшее за сезон`, `Place ${now.pos} now, our best this season`)
+    : bi(`Сейчас ${now.pos}-е место, лучшее было ${best.pos}-е на неделе ${best.number}`, `Place ${now.pos} now, our best was ${best.pos} in week ${best.number}`);
+}
+/** "Next Match Briefing · vs MOVE HS 3" keeps its second half: the section already names the first. */
+export function briefingTitle(title?: Text) {
+  if (!title) return bi('План на матч', 'The match plan');
+  const t = both(title), cut = (s: string) => cap(s.split(' · ').slice(1).join(' · ') || s);
+  return bi(cut(t.ru), cut(t.en));
+}
