@@ -1,0 +1,14 @@
+/* Glue for the static build only. Colours, type and components come from hs11.css. */
+.skip{position:absolute;left:-999px;top:8px;z-index:3}
+.skip:focus{left:16px}
+.hs :focus-visible{outline:3px solid var(--us);outline-offset:2px}
+.hero :focus-visible{outline-color:var(--act)}
+.act :focus-visible{outline-color:var(--afg)}
+.hs h1,.hs h2,.hs h3,.hs p{overflow-wrap:break-word}
+.hs code{font:inherit;font-weight:700}
+.hero .meta b{color:var(--kfg)}
+.gap{height:20px}
+.act+.co{margin-top:12px}
+.mline{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.big-line{font-size:18px}
+.tgi{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;text-decoration:none}

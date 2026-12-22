@@ -25,6 +25,11 @@ on:
       - 'scripts/render_weekly.py'
       - 'scripts/render_match.py'
       - 'scripts/score_flow_insights.py'
+      - 'scripts/site_model.py'
+      - 'scripts/check_site.py'
+      - 'scripts/deploy_gate.py'
+      - 'schemas/**'
+      - 'docs/hs11-rotation-reference.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -38,28 +43,45 @@ jobs:
   build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    outputs:
+      stale: ${{ steps.gate.outputs.stale }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+      # A push with new recordings also starts "Analyze recordings". Leave the deploy to
+      # the workflow_run that follows it, so old statistics are never published.
+      - name: Wait for new statistics
+        id: gate
+        if: github.event_name == 'push'
+        run: python3 scripts/deploy_gate.py >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.stale != 'true'
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci --prefix website
+        if: steps.gate.outputs.stale != 'true'
       - name: Test archive builder
+        if: steps.gate.outputs.stale != 'true'
         run: |
           python3 -m unittest discover -s scripts -p test_build_site.py
           python3 -m unittest discover -s scripts -p test_report_blocks.py
       - name: Build verified archive
+        if: steps.gate.outputs.stale != 'true'
         run: npm run build --prefix website
+      - name: Check built website
+        if: steps.gate.outputs.stale != 'true'
+        run: python3 scripts/check_site.py
       - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.stale != 'true'
         with:
           path: _site
   deploy:
     needs: build
+    if: needs.build.outputs.stale != 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

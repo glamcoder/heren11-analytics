@@ -1,0 +1,7 @@
+---
+// How many of our played matches a team rate rests on.
+import { ru } from '../lib/text';
+import T from './T.astro';
+const { used, total } = Astro.props;
+---
+<span class="ev"><span class="pips" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i class:list={{ on: i < used }} />)}</span><T t={{ ru: `${used} из ${ru(total, 'матча', 'матчей', 'матчей')}`, en: `${used} of ${total} matches` }} /></span>

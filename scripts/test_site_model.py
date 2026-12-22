@@ -104,6 +104,32 @@ class SkillTest(unittest.TestCase):
         self.assertEqual([view["observed"], view["rated"], view["good"]], [24, 0, 0])
 
 
+class TrendTest(unittest.TestCase):
+    def trend(self, *shares):
+        rates = lambda n: {k: {"won": n, "attempts": 100} for k in ("sideout", "breakpoint", "recovery")}
+        return sm.build_trend([(str(i), {"rates": rates(n)}) for i, n in enumerate(shares)])
+
+    def test_direction_needs_both_rates_and_enough_matches(self):
+        self.assertIsNone(self.trend(50, 60, 70))
+        self.assertEqual(self.trend(50, 50, 55, 55)["direction"], "up")
+        self.assertEqual(self.trend(55, 55, 50, 50)["direction"], "down")
+        self.assertEqual(self.trend(50, 50, 51, 51)["direction"], "unclear")
+
+    def test_first_and_last_matches_do_not_overlap(self):
+        trend = self.trend(10, 20, 30, 40, 50, 60, 70)
+        self.assertEqual((trend["first"]["match_ids"], trend["last"]["match_ids"]), (["0", "1", "2"], ["4", "5", "6"]))
+        self.assertEqual(trend["first"]["sideout"], {"won": 60, "attempts": 300})
+
+
+class WeekPlanTest(unittest.TestCase):
+    def test_cards_are_sorted_by_accent(self):
+        card = lambda accent=None: {"title": "t", "body": "b", **({"accent": accent} if accent else {})}
+        grid = lambda *cards: {"type": "card_grid", "cards": list(cards)}
+        plan = sm.week_plan({"next_match": {"blocks": [grid(card("warn"), card("good")), grid(card(), card())]}})
+        self.assertEqual((len(plan["priorities"]), [c["accent"] for c in plan["outlook"]]), (2, ["warn", "good"]))
+        self.assertEqual(sm.week_plan({}), {"priorities": [], "outlook": []})
+
+
 class RepositoryTest(unittest.TestCase):
     """Behaviour on real published data, checked by rule and not by season totals."""
 
@@ -234,6 +260,7 @@ class RepositoryTest(unittest.TestCase):
         model = self.build()
         after = next(m for m in model["matches"] if m["id"] == "2017564")
         self.assertEqual(after["sets"], before["sets"])
+        self.assertEqual(after["season_sets"][0], [31, 33])
         self.assertTrue(after["newer_data"])
         points = [m["season_analysis"]["records"]["all"]["points"] for m in (self.model, model)]
         self.assertEqual([b - a for a, b in zip(*points)], [31 - before["sets"][0][0], 33 - before["sets"][0][1]])
@@ -311,10 +338,19 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(set(match), set(self.by_id["2017479"]))
         self.assertEqual((match["result"], match["state"]), ([1, 3], "analysed"))
 
-    def test_disagreement_with_nevobo_fails(self):
-        self.edit("data/2026-27/matches/2017479/statistics.json", lambda doc: doc["team"].update(official_result=[3, 1]))
-        with self.assertRaisesRegex(sm.SiteModelError, "2017479: analysis has result"):
-            self.build()
+    def test_nevobo_correction_is_shown_and_never_blocks_the_site(self):
+        def correct(doc):
+            for row in doc["results"] + doc["hs11_results"]:
+                if sm.match_id_of(row) == "2017479":
+                    row["home_sets"], row["away_sets"] = 2, 3
+        self.edit("data/normalized.json", correct)
+        model = self.build()
+        match = next(m for m in model["matches"] if m["id"] == "2017479")
+        self.assertEqual((match["result"], match["league_points"], match["result_corrected"]), ([2, 3], 2, True))
+        self.assertEqual(match["analysis"], self.by_id["2017479"]["analysis"])  # the review stays frozen
+        self.assertNotIn("2017479", model["season_analysis"]["rated_match_ids"])
+        self.assertEqual(sum("2017479" in w for w in model["warnings"]), 2)
+        self.assertFalse(self.by_id["2017479"]["result_corrected"])
 
     def test_not_finite_numbers_and_duplicates_fail(self):
         model = copy.deepcopy(self.model)

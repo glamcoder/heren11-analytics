@@ -33,6 +33,8 @@ TEAM = "Spaarnestad HS 11"
 SCHEMA_VERSION = 1
 ZONE = ZoneInfo("Europe/Amsterdam")
 CLOSE_SET_MARGIN = 3
+# A trend needs both rates to move by this many percentage points in one direction.
+TREND_STEP = 2
 SCORE_PHASES = ("opening", "middle", "closing")
 ROTATIONS = ("R1", "R2", "R3", "R4", "R5", "R6")
 ROLE_KEYWORDS = (("setter", "setter"), ("outside hitter", "outside"), ("mid blocker", "middle"),
@@ -360,9 +362,10 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
         home = row["home"] == TEAM
         played = row["status"] == "gespeeld" and type(row.get("home_sets")) is int
         match = {"id": mid, "season": season, "date": row["date"], "home": home,
-                 "opponent": row["away"] if home else row["home"], "venue": row.get("venue"),
-                 "nevobo_url": row["url"], "result": None, "nevobo_sets": None, "sets": None, "league_points": None,
-                 "roster": None, "analysis": None, "review": None, "newer_data": False}
+                 "opponent": row["away"] if home else row["home"], "hall": facts.short_venue(row.get("venue")) or None,
+                 "nevobo_url": row["url"], "result": None, "nevobo_sets": None, "sets": None, "season_sets": None,
+                 "league_points": None, "roster": None, "analysis": None, "review": None, "newer_data": False,
+                 "result_corrected": False}
         if played:
             result = [row["home_sets"], row["away_sets"]]
             sets = row.get("set_scores") or []
@@ -375,14 +378,20 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
         review = reviews.pop(mid, None)
         if (analysis or review) and not played:
             raise SiteModelError(f"match {mid}: there is analysis or a review but no Nevobo result")
-        for source in (team, review and review["metrics"]):
-            if source and source["official_result"] != match["result"]:
-                raise SiteModelError(f"match {mid}: analysis has result {source['official_result']}, "
-                                     f"Nevobo has {match['result']}")
+        # A later Nevobo correction must not block every other page. The result follows
+        # Nevobo, and work based on the old result is withheld or marked until it is redone.
+        if team and team["official_result"] != match["result"]:
+            warnings.append(f"match {mid}: statistics have result {team['official_result']}, Nevobo has "
+                            f"{match['result']}; the statistics are left out until they are regenerated")
+            team = analysis = None
+        if review and review["metrics"]["official_result"] != match["result"]:
+            warnings.append(f"match {mid}: the review has result {review['metrics']['official_result']}, "
+                            f"Nevobo has {match['result']}; revise the review")
+            match["result_corrected"] = True
         # Season pages use the current set scores, a published review its own.
         sets_now = (team or {}).get("observed_set_scores") or match["nevobo_sets"]
         current[mid] = {"form": form, "analysis": analysis, "sets": sets_now}
-        match["sets"] = sets_now
+        match["sets"] = match["season_sets"] = sets_now
         match["roster"], match["analysis"] = form, analysis
         if review:
             match.update(roster=review["roster"], analysis=review["analysis"], review=review["view"],
@@ -408,11 +417,11 @@ def archived_match(mid, review):
     """A review from an earlier season keeps its page after Nevobo drops the match."""
     m = review["metrics"]
     return {"id": mid, "season": m["season"], "date": m["match_date"], "home": m["home"], "opponent": m["opponent"],
-            "venue": None, "nevobo_url": m.get("official_url"), "result": m["official_result"],
-            "nevobo_sets": m["official_set_scores"], "sets": review_sets(m),
+            "hall": None, "nevobo_url": m.get("official_url"), "result": m["official_result"],
+            "nevobo_sets": m["official_set_scores"], "sets": review_sets(m), "season_sets": review_sets(m),
             "league_points": facts.nevobo_points(*m["official_result"]), "roster": review["roster"],
             "analysis": review["analysis"], "review": review["view"], "newer_data": False,
-            "state": "restricted" if review["analysis"]["restricted"] else "analysed"}
+            "result_corrected": False, "state": "restricted" if review["analysis"]["restricted"] else "analysed"}
 
 
 # --- season pages (current data) ----------------------------------------------
@@ -433,6 +442,22 @@ def record_view(matches, current):
             "close_sets": [sum(close), len(close) - sum(close)]}
 
 
+def build_trend(rated):
+    """First against last fully recorded matches of the season; None below four matches."""
+    size = min(3, len(rated) // 2)
+    if size < 2:
+        return None
+    first, last = ({"match_ids": [mid for mid, _ in part],
+                    **{k: add(a["rates"][k] for _, a in part) for k in ("sideout", "breakpoint")}}
+                   for part in (rated[:size], rated[-size:]))
+    if not all(part[k]["attempts"] for part in (first, last) for k in ("sideout", "breakpoint")):
+        return None
+    steps = [100 * (last[k]["won"] / last[k]["attempts"] - first[k]["won"] / first[k]["attempts"])
+             for k in ("sideout", "breakpoint")]
+    direction = "up" if min(steps) >= TREND_STEP else "down" if max(steps) <= -TREND_STEP else "unclear"
+    return {"direction": direction, "first": first, "last": last}
+
+
 def build_team(matches, current):
     """Season totals. Rates pool only matches with season_rate_aggregation."""
     played = [m for m in matches if m["result"]]
@@ -447,7 +472,7 @@ def build_team(matches, current):
     return {
         "records": {"all": record_view(played, current), "home": record_view([m for m in played if m["home"]], current),
                     "away": record_view([m for m in played if not m["home"]], current), "last5": record_view(played[-5:], current)},
-        "by_set": by_set, "rated_match_ids": [mid for mid, _ in rated],
+        "by_set": by_set, "trend": build_trend(rated), "rated_match_ids": [mid for mid, _ in rated],
         "rates": {k: add(a["rates"][k] for _, a in rated) for k in ("sideout", "breakpoint", "recovery")},
         "phases": {p: {k: add(a["phases"][p][k] for _, a in rated) for k in ("sideout", "breakpoint")}
                    for p in SCORE_PHASES},
@@ -584,6 +609,15 @@ def with_widget_data(value, ctx):
     return [with_widget_data(v, ctx) for v in value] if isinstance(value, list) else value
 
 
+def week_plan(editorial):
+    """Priorities and opponent outlook of a report, read by card accent and never by wording."""
+    grids = [b["cards"] for b in (editorial.get("next_match") or {}).get("blocks", []) if b["type"] == "card_grid"]
+    outlook = [c for cards in grids for c in cards if c.get("accent") in ("warn", "bad", "good")]
+    plain = next((cards for cards in grids if all(c.get("accent", "none") in ("none", "plan") for c in cards)), [])
+    return {"priorities": [{"title": c["title"], "body": c["body"]} for c in plain if c.get("title") and c.get("body")],
+            "outlook": outlook}
+
+
 def week_view(root, folder):
     meta, season, week = read_json(folder / "metadata.json"), folder.parent.name, folder.name
     metrics = verify_week(folder, meta)
@@ -601,7 +635,7 @@ def week_view(root, folder):
                      "set_scores": r["scores"], "is_ours": r["is_ours"]} for r in facts.last_week_matches(metrics, monday)],
         "fixtures": [{k: f[k] for k in ("date", "home", "away", "venue", "match_id", "is_ours")}
                      for f in facts.week_fixtures(metrics, monday)],
-        "next_match": upcoming, "editorial": with_widget_data(editorial, ctx),
+        "next_match": upcoming, "plan": week_plan(editorial), "editorial": with_widget_data(editorial, ctx),
     }
 
 
@@ -632,9 +666,12 @@ def build_card(weeks, matches):
 def build_home(matches, weeks, today):
     upcoming = next((m for m in matches if m["state"] == "upcoming"), None)
     last = next((m for m in reversed(matches) if m["result"]), None)
-    in_week = bool(upcoming and dt.date.fromisoformat(upcoming["date"][:10]).isocalendar()[:2] == today.isocalendar()[:2])
-    return {"next_match_id": upcoming and upcoming["id"], "last_match_id": last and last["id"],
-            "latest_week": weeks[-1]["slug"] if weeks else None, "match_week": in_week}
+
+    def this_week(match):
+        return bool(match) and dt.date.fromisoformat(match["date"][:10]).isocalendar()[:2] == today.isocalendar()[:2]
+    return {"week_number": today.isocalendar()[1], "match_week": this_week(upcoming), "played_this_week": this_week(last),
+            "next_match_id": upcoming and upcoming["id"], "last_match_id": last and last["id"],
+            "latest_week": weeks[-1]["slug"] if weeks else None}
 
 
 # --- assembly and validation ------------------------------------------------------

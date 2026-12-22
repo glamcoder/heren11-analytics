@@ -17,6 +17,7 @@ The model enforces these rules. A violation fails the build, so the live site st
 - **Players.** The table in the current `team-profile.md` is the player list. A row with several shirts is one player. Other shirts are substitutes and appear in no list, chart or count. Two shirts of one player in one match are a data error.
 - **Player percentages.** They use rate-eligible actions. Outcome totals also contain ineligible contacts.
 - **Published reports are frozen.** A report uses its own metrics, and the overlay log, match form and authoring bundle at its `source_revision`. There is no fallback to a newer file. Player identity is the one exception: it follows the current profile.
+- **A Nevobo correction never blocks the site.** The new result is shown at once. Statistics with the old result are left out of season pages until they are regenerated, and a review with the old result is marked until it is revised.
 - **Season pages** (home, league, team, players) use current data. A match page with a review can therefore show older numbers than a player page; `newer_data` marks this.
 
 New weeks, matches, fixtures and players get pages from the data, without code changes.
