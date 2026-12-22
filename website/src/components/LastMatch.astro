@@ -7,7 +7,7 @@ import T from './T.astro';
 const { match } = Astro.props;
 const story = matchStory(match), d = date(match.date), won = match.result[0] > match.result[1];
 ---
-<Section q={lastQuestion(match)} title={story.title}>
+<Section id="match-reviews" q={lastQuestion(match)} title={story.title}>
   <div class="sub">
     <div class="mline"><span class="sc"><b class={won ? 'us' : ''}>{match.result[0]}</b><i>–</i><b class={won ? '' : 'th'}>{match.result[1]}</b></span><div><strong><T t={where(match)} />, {short(match.opponent)}</strong><br /><span class="mut sm"><T t={{ ru: `${d.weekdayShort.ru} ${d.short.ru}`, en: `${d.weekdayShort.en} ${d.short.en}` }} /> · <T t={leaguePoints(match.league_points)} /></span></div></div>
     <span class="chips">{match.sets.map(s => <span class={s[0] > s[1] ? 'w' : 'l'}>{score(s)}</span>)}</span>

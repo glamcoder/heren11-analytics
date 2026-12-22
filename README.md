@@ -21,14 +21,15 @@ reports/2026-27/matches/<Nevobo match ID>.json
 
 Each document contains `editorial` (bilingual structured report), `metrics` (frozen pinned evidence), and `metadata` (edition, cutoff, source and authoring revisions, QA). Historical HTML and Markdown are retained in Git history. Match inputs and derived products are co-located under `data/<season>/matches/<id>/` as specified in the data contract.
 
-- **Single-pass PR validation** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the archive revision guard, unit tests, `finalize_archive.py --check --all`, Astro build and public privacy scan.
-- **Website** ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) builds and always deploys to [heren11.nl](https://heren11.nl/) following successful sync and recording workflows and report changes on `main`. Publication is complete after the deployment succeeds and the direct live report pages have been checked.
+- **Single-pass PR validation** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the archive revision guard, unit tests, `finalize_archive.py --check --all`, the website build, the site check and public privacy scan.
+- **Website** ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) runs the same build and site check and deploys to [heren11.nl](https://heren11.nl/) following successful sync and recording workflows and report changes on `main`. If anything fails, the live site stays as it is. A push with new recordings waits for "Analyze recordings", so old statistics are never published. How the site is made: [`website/README.md`](website/README.md). Publication is complete after the deployment succeeds and the direct live report pages have been checked.
 
 Preview locally from the repo root.
 
 ```sh
 npm ci --prefix website
 npm run build --prefix website
+python3 scripts/check_site.py
 python3 -m http.server 8000 --directory _site
 ```
 

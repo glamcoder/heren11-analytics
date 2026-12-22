@@ -7,18 +7,14 @@ import Skill from '../../components/match/Skill.astro';
 import Section from '../../components/Section.astro';
 import T from '../../components/T.astro';
 import Base from '../../layouts/Base.astro';
-import Redirect from '../../layouts/Redirect.astro';
 import { matchById, model, playedMatches } from '../../lib/model';
 import { MIN_SKILL, roleName, SKILLS } from '../../lib/players';
 import { href } from '../../lib/routes';
 import { bi, both, date, en, rate, ru, short } from '../../lib/text';
 
-// One page per person. Every other shirt of that person leads to it.
-export const getStaticPaths = () => model.players.flatMap(player => [
-  { params: { number: String(player.number) }, props: { player } },
-  ...player.also.map(n => ({ params: { number: String(n) }, props: { player, moved: true } })),
-]);
-const { player: p, moved } = Astro.props;
+// One page per person. [shirt]/index.html.ts leads every other shirt of that person here.
+export const getStaticPaths = () => model.players.map(player => ({ params: { number: String(player.number) }, props: { player } }));
+const { player: p } = Astro.props;
 const shirts = [p.number, ...p.also], total = playedMatches.length, tagged = model.season_analysis.tagged_match_ids, forms = model.season_analysis.form_match_ids.length;
 const role = both(roleName(p.role)), seen = p.appearances.filter(a => tagged.includes(a.match_id)).map(a => ({ ...a, match: matchById(a.match_id) }));
 const rated = seen.filter(a => a.rated).length;
@@ -29,7 +25,7 @@ const notes = playedMatches.toReversed().flatMap(m => shirts.map(n => m.review?.
 const older = notes.filter(n => n.m.newer_data);
 const day = m => date(m.date).short;
 ---
-{moved ? <Redirect to={href(`/team/${p.number}/`)} /> : <Base title={bi(`№${p.number}`, `#${p.number}`)} section="team">
+<Base title={bi(`№${p.number}`, `#${p.number}`)} section="team">
   <div class="hero" slot="hero"><div class="heroi" data-shirt={p.number}><a class="back" href={href('/team/#players')}>← <T t={{ ru: 'Состав', en: 'Squad' }} /></a><h1 class="shirt">{shirts.join(' / ')}</h1><p class="lead"><T t={p.captain ? bi(`${role.ru}, капитан`, `${role.en}, captain`) : role} /></p><p class="meta"><span><T t={bi(`В протоколе ${p.matches_on_form} из ${ru(forms, 'матча', 'матчей', 'матчей')}`, `On the form in ${p.matches_on_form} of ${forms} matches`)} /></span><span><T t={bi(`Оценено действий: ${p.rated}`, `Rated actions: ${p.rated}`)} /></span></p></div></div>
   {shirts.length > 1 && <p class="mut sm top20"><T t={{ ru: 'Один игрок, две майки: в разных матчах номер разный.', en: 'One player, two shirts: the number changes between matches.' }} /></p>}
   <div class="gd g2">
@@ -46,4 +42,4 @@ const day = m => date(m.date).short;
     <div class="cg c3">{notes.map(({ m, note }) => <div class="cd"><p class="ct"><T t={day(m)} />, {short(m.opponent)}</p><p><T t={note.takeaway} rich /></p><details class="dr"><summary><span><T t={{ ru: 'Подробно', en: 'Details' }} /></span></summary><div class="db"><p><strong><T t={note.focus} rich /></strong></p><p><T t={note.detail} rich /></p></div></details></div>)}</div>
     {older.length > 0 && <p class="mut sm"><T t={bi(`Заметка за ${older.map(o => day(o.m).ru).join(', ')} написана до обновления разметки, числа могут отличаться от точек выше.`, `The ${older.map(o => day(o.m).en).join(', ')} note predates the latest tagging, so its numbers may differ from the dots above.`)} /></p>}
   </Section>}
-</Base>}
+</Base>

@@ -18,8 +18,6 @@ REPO = Path(__file__).resolve().parent.parent
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 BROKEN = re.compile(r"\b(?:NaN|undefined|null|Infinity)\b|\[object ")
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
-# Views of the old Studio page, opened by its script. Removed together with that page.
-STUDIO_VIEWS = {"locker", "hub", "warroom", "court", "momentum", "squad", "practice"}
 # Attributes a visitor sees or hears.
 SPOKEN = ("aria-label", "title", "alt", "placeholder")
 
@@ -28,7 +26,7 @@ class Page(HTMLParser):
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
         self.ids, self.links, self.assets, self.texts, self.styles, self.spoken = set(), [], [], [], [], []
-        self.shirts, self.rates = set(), 0
+        self.shirts, self.rates, self.redirect = set(), 0, None
         self.robots, self.languages, self._stack = "", {"ru": 0, "en": 0}, []
         self.feed(text)
         self.close()
@@ -53,6 +51,9 @@ class Page(HTMLParser):
             self.assets.append(a["src"])
         if tag == "meta" and a.get("name") == "robots":
             self.robots = a.get("content", "")
+        if tag == "meta" and a.get("http-equiv") == "refresh":
+            self.redirect = a.get("content", "").partition("url=")[2]
+            self.links.append(self.redirect)
         self.styles.append(a.get("style", ""))
         for key in SPOKEN:
             if a.get(key):
@@ -97,13 +98,11 @@ def check_bilingual(page):
     return problems
 
 
-def check_matches(site, pages, new_root, listed, restricted):
+def check_matches(site, pages, listed, restricted):
     """Independent look at two rules of the model: substitutes and restricted matches."""
     problems = []
     for path, page in pages.items():
         url = "/" + path.relative_to(site).as_posix()
-        if not url.startswith(f"/{new_root}/"):
-            continue
         extra = sorted(page.shirts - {str(n) for n in listed})
         if extra:
             problems.append(f"{url}: player {extra[0]} is not in team-profile.md")
@@ -126,16 +125,18 @@ def restricted_matches(root):
     return found
 
 
-def check_site(site, old_urls, new_root="next", listed=(), restricted=()):
+def check_site(site, old_urls, listed=(), restricted=()):
     """All problems of a built site as "page: problem" lines."""
     site, problems = Path(site), []
     pages = {p: Page(p.read_text(encoding="utf-8")) for p in sorted(site.rglob("*.html"))}
-    new_pages = [p for p in pages if p.relative_to(site).parts[0] == new_root]
     if not (site / ".nojekyll").is_file():
         problems.append(".nojekyll is missing")
-    if not (site / new_root / "index.html").is_file():
-        problems.append(f"/{new_root}/ has no home page")
-    problems += [f"{url}: published address is gone" for url in old_urls if not (site / url.lstrip("/")).is_file()]
+    for url in old_urls:
+        page = pages.get(site / url.lstrip("/"))
+        if page is None:
+            problems.append(f"{url}: published address is gone")
+        elif url != "/index.html" and not page.redirect:
+            problems.append(f"{url}: published address does not lead to its new page")
     for path, page in pages.items():
         url = "/" + path.relative_to(site).as_posix()
         found = []
@@ -150,15 +151,13 @@ def check_site(site, old_urls, new_root="next", listed=(), restricted=()):
             file, anchor = target
             if not file.is_file():
                 found.append(f"link to a missing page: {link}")
-            elif anchor and file in pages and anchor not in pages[file].ids | (
-                    STUDIO_VIEWS if file == site / "studio.html" else set()):
+            elif anchor and file in pages and anchor not in pages[file].ids:
                 found.append(f"link to a missing anchor: {link}")
-        if path in new_pages:
-            found += check_bilingual(page)
-            found += [f"loads a file from another site: {a}" for a in page.assets
-                      if not a.startswith("data:") and target_file(site, url, a) is None]
+        found += check_bilingual(page)
+        found += [f"loads a file from another site: {a}" for a in page.assets
+                  if not a.startswith("data:") and target_file(site, url, a) is None]
         problems += [f"{url}: {problem}" for problem in dict.fromkeys(found)]
-    return problems + check_matches(site, pages, new_root, listed, restricted)
+    return problems + check_matches(site, pages, listed, restricted)
 
 
 def main(argv=None):

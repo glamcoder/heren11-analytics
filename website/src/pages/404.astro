@@ -1,0 +1,13 @@
+---
+import Go from '../components/Go.astro';
+import T from '../components/T.astro';
+import Base from '../layouts/Base.astro';
+---
+<Base title={{ ru: 'Страница не найдена', en: 'Page not found' }}>
+  <div class="hero" slot="hero"><div class="heroi"><h1><T t={{ ru: 'Такой страницы нет', en: 'There is no such page' }} /></h1></div></div>
+  <script is:inline>
+    // The new site was built under /next/ before it moved to the root.
+    if (location.pathname.startsWith('/next/')) location.replace(location.pathname.slice(5) + location.search + location.hash);
+  </script>
+  <div class="bts top20"><Go class="btn" to="/" t={{ ru: 'На главную', en: 'Go to the home page' }} /><Go class="btn o" to="/matches/" t={{ ru: 'Все матчи', en: 'All matches' }} /></div>
+</Base>

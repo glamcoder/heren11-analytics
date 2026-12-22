@@ -153,11 +153,13 @@ _OLD_PAGES = (
     (re.compile(r"/reports/\d{4}-\d{2}/(\d{4})-W(\d{2})/report\.html"), r"/weeks/\1-w\2/"),
     (re.compile(r"/(?:matches|match-reviews)/\d{4}-\d{2}/(\d+)/report\.html"), r"/matches/\1/"),
     (re.compile(r"/(?:index|studio)\.html|/"), "/"),
+    # Addresses of this site pass through. Pages that do not exist lose the link when rendered.
+    (re.compile(r"/((?:weeks|matches|team)(?:/[\w-]+)?|train|league|card)"), r"/\1/"),
 )
 
 
 def new_href(href, old_page):
-    """Translate a link written for the old site. External links and #anchors stay."""
+    """Address on this site for a link in report text. External links and #anchors stay."""
     parts = urlsplit(href)
     if parts.scheme or parts.netloc or not parts.path:
         return href

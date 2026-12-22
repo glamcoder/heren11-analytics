@@ -62,7 +62,7 @@ const summary = week && weekTitle(week.editorial.hero.title);
         <PointsRace />
         <Go to="/league/" t={{ ru: 'Таблица и «Что если»', en: 'Table and What if' }} />
       </Section>
-      {week && <Section q={{ ru: 'Отчёт недели', en: 'Weekly report' }} title={summary}>
+      {week && <Section id="weekly-reports" q={{ ru: 'Отчёт недели', en: 'Weekly report' }} title={summary}>
         <p><T t={week.editorial.league?.schedule_note ?? week.editorial.hero.lede} rich /></p>
         <nav class="toc" aria-label="Недели" data-label-ru="Недели" data-label-en="Weeks">{model.weeks.slice(-4).reverse().map(w => <Go class={w === week ? 'on' : ''} to={`/weeks/${w.slug}/`} t={bi(`Нед. ${weekNumber(w.slug)}`, `Wk ${weekNumber(w.slug)}`)} />)}<Go class="" to="/weeks/" t={{ ru: 'Все', en: 'All' }} /></nav>
       </Section>}

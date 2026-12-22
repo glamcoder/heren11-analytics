@@ -119,7 +119,7 @@ class SiteBuildTest(unittest.TestCase):
                            encoding="utf-8")
 
     def page(self, path):
-        return (self.site / "next" / path / "index.html").read_text(encoding="utf-8")
+        return (self.site / path / "index.html").read_text(encoding="utf-8")
 
     def test_new_match_week_and_player_have_pages_and_links(self):
         self.assertIn("Croonenburg", self.page("matches/2017479"))
@@ -128,8 +128,8 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn("data-replay", self.page(f"matches/{MATCH}"))
         self.assertIn('id="next-match"', self.page(f"weeks/{WEEK.lower()}"))
         self.assertIn(f'data-shirt="{PLAYER}"', self.page(f"team/{PLAYER}"))
-        for path, link in (("matches", f"/next/matches/{MATCH}/"), ("weeks", f"/next/weeks/{WEEK.lower()}/"),
-                           ("team", f"/next/team/{PLAYER}/"), ("", f"/next/weeks/{WEEK.lower()}/")):
+        for path, link in (("matches", f"/matches/{MATCH}/"), ("weeks", f"/weeks/{WEEK.lower()}/"),
+                           ("team", f"/team/{PLAYER}/"), ("", f"/weeks/{WEEK.lower()}/")):
             self.assertIn(f'href="{link}"', self.page(path), path or "home")
 
     def test_no_text_of_a_published_report_is_lost(self):

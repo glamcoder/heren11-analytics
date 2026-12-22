@@ -66,6 +66,8 @@ class LinkTest(unittest.TestCase):
                 ("../2017479/report.html", self.MATCH, "/matches/2017479/"),
                 ("../2026-W51/report.html?lang=ru#league", self.WEEK, "/weeks/2026-w51/?lang=ru#league"),
                 ("../../../studio.html", self.WEEK, "/"),
+                ("/matches/2017479/#coaching", self.WEEK, "/matches/2017479/#coaching"),
+                ("/weeks/2026-w51/", self.MATCH, "/weeks/2026-w51/"), ("/train/", self.WEEK, "/train/"),
                 ("#next-match", self.WEEK, "#next-match"),
                 ("https://api.nevobo.nl/x", self.WEEK, "https://api.nevobo.nl/x")):
             with self.subTest(href=href):
