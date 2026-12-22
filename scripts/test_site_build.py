@@ -132,6 +132,24 @@ class SiteBuildTest(unittest.TestCase):
                            ("team", f"/team/{PLAYER}/"), ("", f"/weeks/{WEEK.lower()}/")):
             self.assertIn(f'href="{link}"', self.page(path), path or "home")
 
+    def follow(self, address):
+        """Where the script of a redirect page sends a visitor."""
+        path = re.split(r"[?#]", address)[0]
+        page = (self.site / path.lstrip("/")).read_text(encoding="utf-8")
+        program = (f"const location=new URL({json.dumps('https://heren11.nl' + address)});"
+                   f"location.replace=to=>console.log(to);{re.search(r'<script>(.*?)</script>', page, re.S)[1]}")
+        return subprocess.run(["node", "-e", program], capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_old_links_keep_their_query_and_anchor(self):
+        for old, new in (
+                ("/studio.html", "/"), ("/studio.html?lang=en", "/?lang=en"),
+                ("/studio.html?lang=en#squad", "/team/?lang=en#players"), ("/studio.html?lang=en#practice", "/train/?lang=en"),
+                ("/reports/2026-27/2026-W52/report.html?lang=en#next-match", "/weeks/2026-w52/?lang=en#next-match"),
+                ("/matches/2026-27/2017479/report.html#player-243", "/matches/2017479/#player-243"),
+                ("/team/45/index.html?lang=en", "/team/54/?lang=en")):
+            with self.subTest(old=old):
+                self.assertEqual(self.follow(old), new)
+
     def test_no_text_of_a_published_report_is_lost(self):
         listed = {str(n) for p in sm.parse_profile(self.root / "team-profile.md") for n in p["numbers"]}
         for path in sorted((self.root / "reports").glob("*/*/*.json")):
