@@ -7,7 +7,7 @@
     "evidence_directory": "data/2026-27/matches/2017474",
     "evidence_revision": null,
     "players": {
-      "action_sha256": "b64a36e1199ced63b4417ad2c122e106594b51376ff5eb8abdcee9dff68e426f",
+      "action_sha256": "dd2f5bad22542b934f1db561c78ef580223d921a38ea135c53f0ba494d97eec7",
       "coverage": {
         "logged_rallies": 189,
         "missing_rallies": 4,
@@ -712,15 +712,15 @@
               "eligible_attempts": 7,
               "observed_attempts": 7,
               "outcomes": {
-                "difficult": 2,
+                "difficult": 3,
                 "error": 1,
-                "positive": 4
+                "positive": 3
               },
               "rates": {
                 "difficult": {
                   "denominator": 7,
-                  "numerator": 2,
-                  "rate": 0.2857142857142857
+                  "numerator": 3,
+                  "rate": 0.42857142857142855
                 },
                 "error": {
                   "denominator": 7,
@@ -729,8 +729,8 @@
                 },
                 "positive": {
                   "denominator": 7,
-                  "numerator": 4,
-                  "rate": 0.5714285714285714
+                  "numerator": 3,
+                  "rate": 0.42857142857142855
                 }
               },
               "unknown_outcome": 0
@@ -3676,7 +3676,7 @@
   },
   "player_inputs": {
     "anchors.json": "f0a65fbd2488c6b0ae0e75a03da6ec1e0bb15ed323e7792223ecce8e94d89285",
-    "player-actions.json": "b64a36e1199ced63b4417ad2c122e106594b51376ff5eb8abdcee9dff68e426f",
+    "player-actions.json": "dd2f5bad22542b934f1db561c78ef580223d921a38ea135c53f0ba494d97eec7",
     "roster.json": "40f6a8dd117dd7b23b07f5b6b478ae371bc745866389ede77227635a39e6fe36"
   },
   "team": {
