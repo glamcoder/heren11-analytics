@@ -1,0 +1,6 @@
+---
+// A table with a signal column does not fit a phone, so each row becomes a rule.
+import T from '../T.astro';
+const { rows } = Astro.props;
+---
+<div class="ift">{rows.map(([when, signal, action]) => <div class="ifr"><p class="mut sm"><T t={when} rich /></p><p><b class="tag"><T t={{ ru: 'Если', en: 'If' }} /></b> <T t={signal} rich /></p><p><b class="tag y"><T t={{ ru: 'То', en: 'Then' }} /></b> <T t={action} rich /></p></div>)}</div>

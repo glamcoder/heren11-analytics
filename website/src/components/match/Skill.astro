@@ -1,0 +1,15 @@
+---
+// One skill: a dot per rated action, a percentage only from ten.
+import { MIN_SKILL, SKILLS } from '../../lib/players';
+import { both, percent } from '../../lib/text';
+import T from '../T.astro';
+const { name, skill: s } = Astro.props;
+const def = SKILLS[name];
+if (!def) throw new Error(`Skill "${name}" has no names in src/lib/players.ts`);
+const parts = [[def.good, s.good], [def.play, s.play], [def.bad, s.bad]].filter(([, n]) => n);
+const join = lang => parts.map(([t, n]) => `${both(t)[lang]} ${n}`).join(', ');
+const share = def.share && s.rated >= MIN_SKILL && { won: def.share.count(s), attempts: s.rated };
+---
+<div class="sk"><div class="skh"><strong><T t={def.name} /></strong><span>{share ? <Fragment><b class="n">{percent(share)}</b> <span class="mut"><T t={def.share.text} /></span></Fragment> : s.rated > 0 && <span class="few"><T t={{ ru: `мало данных: ${s.rated}`, en: `thin data: ${s.rated}` }} /></span>}</span></div>
+{s.rated > 0 ? <Fragment><span class="ud" aria-hidden="true">{[['g', s.good], ['o', s.play], ['b', s.bad]].map(([c, n]) => Array.from({ length: n }, () => <i class={c} />))}</span><small class="mut"><T t={{ ru: join('ru'), en: join('en') }} />{s.observed > s.rated && <Fragment> · <T t={{ ru: `всего видели ${s.observed}`, en: `${s.observed} seen in all` }} /></Fragment>}</small></Fragment>
+  : <span class="mut sm"><T t={{ ru: `видели ${s.observed}, оценить нельзя`, en: `${s.observed} seen, none can be rated` }} /></span>}</div>

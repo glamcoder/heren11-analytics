@@ -1,0 +1,21 @@
+---
+import { comparison, matchPoints } from '../../lib/answers';
+import { date, score, signed } from '../../lib/text';
+import Go from '../Go.astro';
+import Section from '../Section.astro';
+import T from '../T.astro';
+const { match } = Astro.props;
+const { before, title, was, now } = comparison(match)!;
+const run = m => { const r = m.analysis?.longest_conceded_run; return r ? `${r.length}${r.lower_bound ? '+' : ''}` : '—'; };
+const rows = [
+  [{ ru: 'Счёт', en: 'Result' }, score(before.result), score(match.result)],
+  [{ ru: 'Очки в таблицу', en: 'League points' }, before.league_points, match.league_points],
+  [{ ru: 'Очки в игре', en: 'Points' }, score(matchPoints(before)), score(matchPoints(match))],
+  [{ ru: 'Разница', en: 'Margin' }, signed(was), signed(now)],
+  [{ ru: 'Макс. серия соперника', en: 'Their longest run' }, run(before), run(match)],
+];
+---
+<Section q={{ ru: 'Стало ли лучше, чем в прошлый раз?', en: 'Better than the previous meeting?' }} {title}>
+  <div class="ts"><table class="tb"><thead><tr><td></td><th scope="col"><T t={date(before.date).short} /></th><th scope="col"><T t={date(match.date).short} /></th></tr></thead><tbody>{rows.map(([t, a, b]) => <tr><th scope="row"><T {t} /></th><td>{a}</td><td><b>{b}</b></td></tr>)}</tbody></table></div>
+  <Go to={`/matches/${before.id}/`} t={{ ru: 'Открыть прошлый матч', en: 'Open the previous match' }} />
+</Section>

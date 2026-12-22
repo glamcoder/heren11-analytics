@@ -1,0 +1,6 @@
+---
+import T from '../T.astro';
+import CardBody from './CardBody.astro';
+const { card: c } = Astro.props;
+---
+<div class:list={['cd', c.accent !== 'none' && c.accent]}>{c.tag && <p class="ct"><T t={c.tag} rich /></p>}<h3><T t={c.title} rich /></h3><CardBody card={c} /></div>

@@ -94,6 +94,11 @@ class SkillTest(unittest.TestCase):
         with self.assertRaisesRegex(sm.SiteModelError, "do not add up"):
             sm.skill_view(self.skill(positive=14, difficult=5, error=2), "reception", True)
 
+    def test_only_aces_are_good_serves(self):
+        rates = {k: {"numerator": n, "denominator": 10} for k, n in (("ace", 1), ("in_play", 7), ("error", 2))}
+        view = sm.skill_view({"observed_attempts": 10, "eligible_attempts": 10, "rates": rates}, "serve", True)
+        self.assertEqual([view[k] for k in ("good", "play", "bad")], [1, 7, 2])
+
     def test_eligible_block_contacts_are_observed_only(self):
         rates = {k: {"numerator": int(k == "touch"), "denominator": 1} for k in ("point", "touch", "error", "no_touch")}
         view = sm.skill_view({"observed_attempts": 3, "eligible_attempts": 1, "rates": rates}, "block", True)
@@ -128,6 +133,52 @@ class WeekPlanTest(unittest.TestCase):
         plan = sm.week_plan({"next_match": {"blocks": [grid(card("warn"), card("good")), grid(card(), card())]}})
         self.assertEqual((len(plan["priorities"]), [c["accent"] for c in plan["outlook"]]), (2, ["warn", "good"]))
         self.assertEqual(sm.week_plan({}), {"priorities": [], "outlook": []})
+
+
+class SetFlowTest(unittest.TestCase):
+    RAW = {"official_score": [3, 2], "score_timeline": [
+        {"before": [0, 0], "after": [1, 0]}, {"before": [2, 1], "after": [2, 2]}]}
+
+    def test_unlogged_rallies_are_never_joined(self):
+        flow = sm.set_flow(self.RAW, None)
+        self.assertEqual(flow["segments"], [[[0, 0], [1, 0]], [[2, 1], [2, 2]]])
+        self.assertEqual(flow["unlogged"], [{"from": [1, 0], "to": [2, 1], "board": []},
+                                            {"from": [2, 2], "to": [3, 2], "board": []}])
+
+    def test_scoreboard_fills_only_unlogged_stretches(self):
+        events = [{"after": a} for a in ([1, 0], [1, 1], [2, 1], [2, 2], [3, 2])]
+        flow = sm.set_flow(self.RAW, {"timeline": events})
+        self.assertEqual([g["board"] for g in flow["unlogged"]], [[[[1, 0], [1, 1], [2, 1]]], [[[2, 2], [3, 2]]]])
+
+    def test_a_different_scoreboard_ending_is_kept(self):
+        flow = sm.set_flow(self.RAW, {"timeline": [{"after": a} for a in ([2, 2], [2, 3], [2, 4])]})
+        self.assertEqual(flow["unlogged"][-1], {"from": [2, 2], "to": [3, 2], "board": [[[2, 2], [2, 3], [2, 4]]]})
+
+    def test_corrections_cut_the_scoreboard_line(self):
+        self.assertEqual(sm.board_paths([[24, 20], [24, 19], [25, 19], [25, 21]]), [[[24, 20]], [[24, 19], [25, 19]], [[25, 21]]])
+
+
+class PreviewTest(unittest.TestCase):
+    def test_places_are_shared_on_equal_points(self):
+        points = {"us": 20, "them": 19, "a": 25, "b": 22}
+        self.assertEqual(sm.place_after(points, "us", {"us": 5}), [1, 2])
+        self.assertEqual(sm.place_after(points, "us", {"us": 2, "them": 3}), [2, 4])
+        self.assertEqual(sm.place_after(points, "us", {"them": 5}), [4, 4])
+
+
+class OpponentNotesTest(unittest.TestCase):
+    TEAMS = ["MOVE HS 3", "VVM'63 HS 1", "vc De Where HS 3", "vc De Where HS 4"]
+
+    def notes(self, *titles):
+        return sm.opponent_notes([{"type": "card_grid", "cards": [{"title": t} for t in titles]}], self.TEAMS)
+
+    def test_full_names_and_single_team_clubs(self):
+        notes = self.notes("VVM\u201963 · next direct rival", "vc De Where HS 4")
+        self.assertEqual(set(notes), {"VVM'63 HS 1", "vc De Where HS 4"})
+        self.assertEqual(set(self.notes("MOVE HS 3 & VVM'63 HS 1")), {"MOVE HS 3", "VVM'63 HS 1"})
+
+    def test_unclear_titles_are_left_out(self):
+        self.assertEqual(self.notes("vc De Where · two teams", "MOVE: uneven receive", "MOVE HS 31"), {})
 
 
 class RepositoryTest(unittest.TestCase):
@@ -186,6 +237,18 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual((match["result"], match["league_points"]), ([2, 3], 2))
         self.assertEqual(match["nevobo_sets"][0], [18, 25])
         self.assertEqual(match["sets"][0], [28, 30])
+
+    def test_restricted_match_keeps_descriptive_rotations(self):
+        context = self.by_id["2017564"]["analysis"]["rotation_context"]
+        self.assertEqual((context["known"], context["rallies"]), (149, 217))
+        self.assertEqual([(s["first_server"], s["start"]) for s in context["sets"][:2]], [("us", "R1"), ("them", "R6")])
+        self.assertEqual({k for s in context["sets"] for k in s}, {"number", "first_server", "start", "checkpoints"})
+
+    def test_scoreboard_conflict_of_a_published_review_stays_visible(self):
+        third = self.by_id["2017564"]["analysis"]["sets"][2]
+        self.assertEqual((third["score"], third["board_final"]), ([25, 18], [25, 19]))
+        self.assertEqual(third["flow"]["unlogged"][-1]["board"][-1][-1], [25, 19])
+        self.assertNotIn([25, 18], [p for path in third["flow"]["unlogged"][-1]["board"] for p in path])
 
     def test_restricted_match_has_no_rates_anywhere(self):
         for mid in ("2017564", "2017335"):

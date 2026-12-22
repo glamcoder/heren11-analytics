@@ -1,0 +1,11 @@
+---
+// Descriptive only: how each set started and where the video confirms the rotation.
+import { bi } from '../../lib/text';
+import T from '../T.astro';
+const { context, opponent } = Astro.props;
+const label = r => bi(`№${r.slice(1)}`, r);
+---
+<div class="ts"><table class="tb"><thead><tr><th scope="col"><T t={{ ru: 'Сет', en: 'Set' }} /></th><th scope="col"><T t={{ ru: 'Первая подача', en: 'First serve' }} /></th><th scope="col"><T t={{ ru: 'Старт', en: 'Start' }} /></th><th scope="col"><T t={{ ru: 'Подтверждена на розыгрышах', en: 'Confirmed at rallies' }} /></th></tr></thead><tbody>
+  {context.sets.map(s => <tr><th scope="row">{s.number}</th><td>{s.first_server === 'us' ? <T t={{ ru: 'мы', en: 'us' }} /> : s.first_server === 'them' ? opponent : '—'}</td><td>{s.start ? <T t={label(s.start)} /> : '—'}</td><td>{s.checkpoints.length ? s.checkpoints.map((c, i) => <Fragment>{i > 0 && ', '}<T t={bi(`${c.rally} (№${c.rotation.slice(1)})`, `${c.rally} (${c.rotation})`)} /></Fragment>) : '—'}</td></tr>)}
+</tbody></table></div>
+<p class="mut sm"><T t={bi(`Расстановка известна в ${context.known} из ${context.rallies} розыгрышей.`, `The rotation is known in ${context.known} of ${context.rallies} rallies.`)} /></p>

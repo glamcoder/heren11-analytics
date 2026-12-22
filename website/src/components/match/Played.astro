@@ -1,0 +1,79 @@
+---
+// A match with video analysis. Restricted matches carry no rates in the model, so nothing here can show one.
+import { comparison, matchQuestion, overviewTitle, restrictedNote } from '../../lib/answers';
+import { place } from '../../lib/review';
+import { bi, en, ru, short } from '../../lib/text';
+import ActionPanel from '../ActionPanel.astro';
+import Blocks from '../blocks/Blocks.astro';
+import Card from '../blocks/Card.astro';
+import CardBody from '../blocks/CardBody.astro';
+import Section from '../Section.astro';
+import T from '../T.astro';
+import Comparison from './Comparison.astro';
+import Duel from './Duel.astro';
+import Players from './Players.astro';
+import Replay from './Replay.astro';
+import Rotations from './Rotations.astro';
+import RotationStarts from './RotationStarts.astro';
+import Runs from './Runs.astro';
+import ScoreFlow from './ScoreFlow.astro';
+import ServeTurns from './ServeTurns.astro';
+import SetScores from './SetScores.astro';
+const { match } = Astro.props;
+const a = match.analysis, name = short(match.opponent), r = place(match);
+const runs = a.sets.flatMap(s => s.runs.filter(x => x.length >= 4).map(x => ({ set: s.number, ...x }))).sort((x, y) => y.length - x.length || x.set - y.set);
+const PHASES = { opening: bi('Начало, 0–7', 'Start, 0–7'), middle: bi('Середина, 8–15', 'Middle, 8–15'), closing: bi('Концовка, 16+', 'End, 16+') };
+// Rates exist but are empty when the recording never shows who serves.
+const rated = a.rates?.sideout?.attempts > 0 && a.rates?.breakpoint?.attempts > 0;
+const phases = a.phases ? Object.entries(PHASES).map(([k, label]) => ({ label, ...a.phases[k] })).filter(p => p.sideout?.attempts && p.breakpoint?.attempts) : [];
+const setRows = a.sets.filter(s => s.rates).map(s => ({ label: bi(`Сет ${s.number}`, `Set ${s.number}`), ...s.rates }));
+const COUNT = [, bi('Один', 'One'), bi('Два', 'Two'), bi('Три', 'Three'), bi('Четыре', 'Four'), bi('Пять', 'Five')];
+const count = (n, r1, r2, r5, e1) => bi(`${COUNT[n]?.ru ?? n} ${ru(n, r1, r2, r5).split('\u00a0')[1]}`, `${COUNT[n]?.en ?? n} ${en(n, e1, e1 === 'priority' ? 'priorities' : undefined).split('\u00a0')[1]}`);
+const [tables, texts] = [r.coaching.filter(b => b.type === 'table'), r.coaching.filter(b => b.type !== 'table')];
+const e = match.review?.editorial, hasPlayers = a.players?.list.some(p => p.observed);
+const noteSets = Object.entries(r.setNotes);
+const compared = comparison(match);
+const replayed = { ...match, setNotes: r.setNotes };
+const Pair = !a.restricted && hasPlayers ? 'div' : Fragment;
+---
+{a.restricted && <div class="co warn top20"><strong><T t={{ ru: 'Проценты команды здесь не считаем.', en: 'No team percentages here.' }} /></strong> <T t={restrictedNote(match)} /></div>}
+<Section id="overview" q={matchQuestion(match)} title={overviewTitle(match)}>
+  {!a.restricted && <span class="ev" slot="evidence"><T t={bi(`записано ${a.logged} из ${ru(a.expected, 'розыгрыша', 'розыгрышей', 'розыгрышей')}`, `${a.logged} of ${en(a.expected, 'rally', 'rallies')} logged`)} /></span>}
+  <ScoreFlow sets={a.sets} />
+  {r.captions.score_flow_overview && <p class="pr muted"><T t={r.captions.score_flow_overview} rich /></p>}
+  <div class:list={{ gd: rated, g23: rated, roomy: rated }}>
+    {rated && <div class="sub"><h3><T t={{ ru: 'Кто чаще выигрывал на чужой подаче', en: 'Who won more points when receiving' }} /></h3><Duel rows={setRows} opponent={name} totals={a.rates} />{r.captions.sideout_duel && <p class="pr muted"><T t={r.captions.sideout_duel} rich /></p>}</div>}
+    {r.moments.length > 0 && <div class="sub"><h3><T t={count(r.moments.length, 'момент', 'момента', 'моментов', 'moment')} /></h3><div class="mo">{r.moments.map(c => <details class="dr"><summary><span>{c.tag && <small class={c.accent === 'good' ? 'us' : 'th'}><b><T t={c.tag} rich /></b></small>}<span><T t={c.title} rich /></span></span></summary><div class="db"><CardBody card={c} /></div></details>)}</div></div>}
+  </div>
+</Section>
+{compared && !(a.restricted && hasPlayers) && <Comparison {match} />}
+{a.restricted && hasPlayers && (compared ? <div class="gd g23"><Comparison {match} /><Players {match} /></div> : <Players {match} />)}
+{r.priorities.length + r.coaching.length > 0 && <Section id="coaching" q={{ ru: 'Что делать иначе?', en: 'What should we do differently?' }} title={r.priorities.length ? count(r.priorities.length, 'приоритет', 'приоритета', 'приоритетов', 'priority') : bi('План из разбора', 'The plan from the review')}>
+  {e.coaching.subtitle && <p class="pr"><T t={e.coaching.subtitle} rich /></p>}
+  {r.priorities.length > 0 && <ActionPanel items={r.priorities} wide />}
+  <div>
+    {r.drills.length > 0 && <details class="dr"><summary><span><T t={{ ru: 'Как это отработать', en: 'How to drill it' }} /></span></summary><div class="db"><div class="cg">{r.drills.map(c => <Card card={c} />)}</div></div></details>}
+    {tables.map(b => <details class="dr"><summary><span><T t={b.title ?? { ru: 'Таблица', en: 'Table' }} rich /></span></summary><div class="db"><Blocks blocks={[{ ...b, title: undefined }]} /></div></details>)}
+  </div>
+  <Blocks blocks={texts} />
+</Section>}
+{!a.restricted && <Pair {...(Pair === 'div' ? { class: 'gd g2' } : {})}><Replay match={replayed} />{hasPlayers && <Players {match} />}</Pair>}
+<Section id="analysis" q={{ ru: 'Хочу разобраться глубже', en: 'I want to dig deeper' }} title={a.restricted ? { ru: 'Серии и источники', en: 'Runs and sources' } : a.rotations ? { ru: 'Фазы, расстановки, серии', en: 'Phases, rotations, runs' } : { ru: 'Фазы, серии, источники', en: 'Phases, runs, sources' }}><div>
+  {phases.length > 0 && <details class="dr"><summary><span><T t={{ ru: 'Съём в начале, середине и концовке', en: 'Side-out at the start, middle and end' }} /></span><small><T t={{ ru: 'мы и соперник', en: 'us and them' }} /></small></summary><div class="db"><Duel rows={phases} opponent={name} />{r.captions.score_phase_rates && <p class="pr muted"><T t={r.captions.score_phase_rates} rich /></p>}</div></details>}
+  {a.rotations && <details class="dr"><summary><span><T t={{ ru: 'Расстановки №1–6', en: 'Rotations R1–R6' }} /></span><small><T t={{ ru: 'съём и своя подача', en: 'side-out and break-point' }} /></small></summary><div class="db"><Rotations rotations={a.rotations} />{a.rotation_context && <RotationStarts context={a.rotation_context} opponent={name} />}{r.captions.rotation_analysis && <p class="pr muted"><T t={r.captions.rotation_analysis} rich /></p>}</div></details>}
+  {runs.length > 0 && <details class="dr"><summary><span><T t={a.restricted ? { ru: 'Серии от четырёх очков, только по записи', en: 'Runs of four or more, video only' } : { ru: 'Серии от четырёх очков', en: 'Runs of four or more' }} /></span><small>{runs.length}</small></summary><div class="db"><Runs {runs} opponent={name} /></div></details>}
+  {!a.restricted && <details class="dr"><summary><span><T t={{ ru: 'Подачи соперника', en: 'Their serve turns' }} /></span></summary><div class="db"><ServeTurns sets={a.sets} />{r.captions.opponent_serve_turns && <p class="pr muted"><T t={r.captions.opponent_serve_turns} rich /></p>}</div></details>}
+  <details class="dr"><summary><span><T t={{ ru: 'Счёт по сетам: табло, Nevobo, запись', en: 'Set scores: scoreboard, Nevobo, video' }} /></span></summary><div class="db"><SetScores sets={a.sets} />{r.captions.chronology_summary && <p class="pr muted"><T t={r.captions.chronology_summary} rich /></p>}</div></details>
+  {a.restricted && noteSets.length > 0 && <details class="dr"><summary><span><T t={{ ru: 'Каждый сет коротко', en: 'Each set in short' }} /></span></summary><div class="db">{noteSets.map(([n, t]) => <div id={`set${n}`}><h3><T t={{ ru: `Сет ${n}`, en: `Set ${n}` }} /></h3><p class="pr"><T {t} rich /></p></div>)}</div></details>}
+  {!a.rotations && a.rotation_context && <details class="dr"><summary><span><T t={{ ru: 'Расстановки', en: 'Rotations' }} /></span></summary><div class="db"><p><T t={{ ru: 'Проценты расстановок по неполному матчу не публикуем.', en: 'We do not publish rotation rates for an incomplete match.' }} /></p><RotationStarts context={a.rotation_context} opponent={name} />{r.captions.rotation_analysis && <p class="pr muted"><T t={r.captions.rotation_analysis} rich /></p>}</div></details>}
+  {r.players.length + r.analysis.length + r.figures.length + r.remarks.length > 0 && <details class="dr"><summary><span><T t={{ ru: 'Заметки и таблицы разбора', en: 'Notes and tables from the review' }} /></span></summary><div class="db">
+    {r.figures.length > 0 && <div class="kv">{r.figures.map(k => <div><b><T t={k.value} rich /></b><span><T t={k.label} rich /></span>{k.note && <span><T t={k.note} rich /></span>}</div>)}</div>}
+    {r.remarks.map(t => <p class="pr"><T {t} rich /></p>)}
+    <Blocks blocks={[...r.players, ...r.analysis]} />
+  </div></details>}
+  <details class="dr" id="edition-history"><summary><span><T t={{ ru: 'Откуда цифры и что менялось', en: 'Sources and revisions' }} /></span></summary><div class="db">
+    <p class="mut sm"><T t={{ ru: 'Результат: Nevobo. Ход счёта: запись матча.', en: 'Result: Nevobo. Score flow: match video.' }} /></p>
+    <Blocks blocks={r.overview} />
+    {(e?.edition_notes ?? []).map(n => <p class="pr"><T t={n} rich /></p>)}
+  </div></details>
+</div></Section>

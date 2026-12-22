@@ -1,0 +1,23 @@
+---
+import SeasonTape from '../../components/SeasonTape.astro';
+import Section from '../../components/Section.astro';
+import T from '../../components/T.astro';
+import Base from '../../layouts/Base.astro';
+import { comingUp, matchDepth, seasonSets, seasonTitle, where, wonMatch } from '../../lib/answers';
+import { playedMatches, seasonMatches, model } from '../../lib/model';
+import { href } from '../../lib/routes';
+import { bi, date, en, ru, score, short } from '../../lib/text';
+const ahead = seasonMatches.filter(m => !m.result), wins = playedMatches.filter(wonMatch).length, losses = playedMatches.length - wins;
+const next = ahead.find(m => m.state === 'upcoming'), sets = playedMatches.length > 0 && seasonSets(playedMatches);
+const [from, to] = model.season.split('-');
+const status = { postponed: bi('Перенесён', 'Postponed'), awaiting_result: bi('Ждём результат', 'Waiting for the result') };
+---
+<Base title={{ ru: 'Матчи', en: 'Matches' }} section="matches">
+  <div class="hero" slot="hero"><div class="heroi"><p class="q"><T t={bi(`Сезон ${from}–${to}`, `Season ${from}–${to}`)} /></p><h1><T t={seasonTitle(playedMatches.length, ahead.length)} /></h1><p class="meta"><span><T t={bi(ru(wins, 'победа', 'победы', 'побед'), en(wins, 'win'))} /></span><span><T t={bi(ru(losses, 'поражение', 'поражения', 'поражений'), en(losses, 'loss', 'losses'))} /></span></p></div></div>
+  {sets && <Section q={{ ru: 'Весь сезон по сетам', en: 'The season, set by set' }} title={sets.title}><SeasonTape matches={playedMatches} /><p><T t={sets.text} /></p></Section>}
+  <div class="gd g2">
+    {playedMatches.length > 0 && <Section q={{ ru: 'Сыграно', en: 'Played' }} title={{ ru: 'От последнего к первому', en: 'Latest first' }}><div>{playedMatches.toReversed().map(m => <a class="row" href={href(`/matches/${m.id}/`)}><span class="dn"><T t={date(m.date).short} /></span><strong>{short(m.opponent)} <span class="mut sm"><T t={where(m)} /></span></strong><span class="sc"><b class={wonMatch(m) ? 'us' : undefined}>{m.result[0]}</b><i>–</i><b class={wonMatch(m) ? undefined : 'th'}>{m.result[1]}</b></span><p><span class="chips">{m.sets.map(s => <span class={s[0] > s[1] ? 'w' : 'l'}>{score(s)}</span>)}</span><br /><T t={matchDepth(m)} /></p></a>)}</div></Section>}
+    {ahead.length > 0 && <Section q={{ ru: 'Впереди', en: 'Coming up' }} title={next ? bi(`Следующий — ${short(next.opponent)}, ${date(next.date).long.ru}`, `Next: ${short(next.opponent)}, ${date(next.date).long.en}`) : bi('Ждём новостей от Nevobo', 'Waiting for news from Nevobo')}><div>{ahead.map(m => <a class="row" href={href(`/matches/${m.id}/`)}><span class="dn"><T t={date(m.date).short} /></span><strong>{short(m.opponent)}</strong><span class="mut sm"><T t={where(m)} />, {date(m.date).time}</span><p>{status[m.state] && <Fragment><T t={status[m.state]} /> · </Fragment>}<T t={comingUp(m)} /></p></a>)}</div>
+      <p class="mut sm"><T t={{ ru: 'Сложность — формула из результатов лиги, не вероятность победы.', en: 'Difficulty is a formula built from league results, not a win probability.' }} /></p></Section>}
+  </div>
+</Base>

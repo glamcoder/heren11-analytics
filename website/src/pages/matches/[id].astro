@@ -1,0 +1,38 @@
+---
+import Go from '../../components/Go.astro';
+import Facts from '../../components/match/Facts.astro';
+import Played from '../../components/match/Played.astro';
+import ScoreOnly from '../../components/match/ScoreOnly.astro';
+import Upcoming from '../../components/match/Upcoming.astro';
+import T from '../../components/T.astro';
+import Base from '../../layouts/Base.astro';
+import { difficulty, previewLede, where } from '../../lib/answers';
+import { model } from '../../lib/model';
+import { place } from '../../lib/review';
+import { href } from '../../lib/routes';
+import { bi, date, score, short } from '../../lib/text';
+
+export const getStaticPaths = () => model.matches.map(match => ({ params: { id: match.id }, props: { match } }));
+const { match: m } = Astro.props;
+const name = short(m.opponent), d = date(m.date), played = !!m.result, analysed = !!m.analysis;
+const title = played ? bi(`HS 11 – ${name} ${score(m.result)}`) : bi(`${name}, ${d.short.ru}`, `${name}, ${d.short.en}`);
+const level = model.league.opponents[m.opponent]?.difficulty, lede = !played && previewLede(m);
+const status = { postponed: bi('Матч перенесён, новой даты в Nevobo пока нет.', 'Postponed. Nevobo has no new date yet.'), awaiting_result: bi('Матч сыгран или идёт. Ждём результат от Nevobo.', 'Played or in progress. Waiting for the Nevobo result.') }[m.state];
+const parts = place(m);
+const sections = analysed && [
+  ['overview', bi('Почему', 'Why')], ['coaching', bi('Что делать', 'What to do'), parts.priorities.length + parts.coaching.length], ['replay', bi('Ход игры', 'Replay'), !m.analysis.restricted],
+  ['players', bi('Игроки', 'Players'), m.analysis.players?.list.some(p => p.observed)], ['analysis', bi('Глубже', 'Deeper')],
+].filter(s => s.length < 3 || s[2]);
+---
+<Base {title} section="matches">
+  <div class="hero" slot="hero"><div class="heroi">
+    <a class="back" href={href('/matches/')}>← <T t={{ ru: 'Все матчи', en: 'All matches' }} /></a>
+    {played ? <Facts match={m} video={parts.video} /> : <div class="herog">
+      <div class="sub"><p class="q"><T t={bi(`${d.weekdayShort.ru} ${d.short.ru}`, `${d.weekdayShort.en} ${d.short.en}`)} />, {d.time} · <T t={where(m)} /></p><h1>{m.home ? `HS 11 – ${name}` : `${name} – HS 11`}</h1>{m.address && <p>{m.address}</p>}
+        {m.state === 'upcoming' && <div class="bts">{m.address && <a class="btn o" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.address)}`}><T t={{ ru: 'Маршрут', en: 'Directions' }} /></a>}<a class="btn o" href={href(`/matches/${m.id}.ics`)}><T t={{ ru: 'В календарь', en: 'Add to calendar' }} /></a></div>}</div>
+      <div class="sub">{status && <p class="lede"><T t={status} /></p>}{lede && <p class="lede"><T t={lede} /></p>}{level != null && <p class="meta"><span><T t={bi(`Сложность ${difficulty(level).ru}`, `Difficulty ${difficulty(level).en}`)} /></span></p>}</div>
+    </div>}
+  </div></div>
+  {sections && <nav class="toc" aria-label="Разделы матча" data-label-ru="Разделы матча" data-label-en="Match sections">{sections.map(([id, t]) => <Go class="" to={`#${id}`} {t} />)}</nav>}
+  {analysed ? <Played match={m} /> : played ? <ScoreOnly match={m} /> : <Upcoming match={m} />}
+</Base>

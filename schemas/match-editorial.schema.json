@@ -20,6 +20,7 @@
       "additionalProperties": false,
       "required": ["lede", "kpis"],
       "properties": {
+        "headline": { "$ref": "#/$defs/BiTextRequired" },
         "lede": { "$ref": "#/$defs/BiTextRequired" },
         "kpis": {
           "type": "array",

@@ -418,6 +418,14 @@ class MatchRendererIntegrationTests(unittest.TestCase):
         valid_ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
         validate_match_editorial(valid_ed, restricted_metrics)
 
+        # An optional headline needs both languages.
+        titled = json.loads(json.dumps(valid_ed))
+        titled["hero"]["headline"] = {"en": "Reception broke in two sets", "ru": "В двух сетах развалился приём"}
+        validate_match_editorial(titled, restricted_metrics)
+        del titled["hero"]["headline"]["ru"]
+        with self.assertRaises(EditorialError):
+            validate_match_editorial(titled, restricted_metrics)
+
         bad_kpi = json.loads(json.dumps(valid_ed))
         bad_kpi["hero"]["kpis"][1] = {"metric": "side_out"}
         with self.assertRaisesRegex(EditorialError, "Rate-gated KPI"):

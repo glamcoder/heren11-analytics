@@ -1,0 +1,21 @@
+---
+// Hero of a played match: who, when, the score and one sentence why.
+import { leaguePoints, matchPoints, scoreOnlyLede, where, wonMatch } from '../../lib/answers';
+import { bi, date, score, short } from '../../lib/text';
+import T from '../T.astro';
+const { match: m, video } = Astro.props;
+const d = date(m.date), won = wonMatch(m);
+const differs = JSON.stringify(m.sets) !== JSON.stringify(m.nevobo_sets);
+const chips = (sets: [number, number][]) => sets.map(s => ({ s, c: s[0] > s[1] ? 'w' : 'l' }));
+---
+<div class="herog">
+  <div class="sub"><p class="q"><T t={bi(`${d.weekdayShort.ru} ${d.short.ru}`, `${d.weekdayShort.en} ${d.short.en}`)} />, {d.time} · <T t={where(m)} />{m.hall && ` · ${m.hall}`}</p><h1>HS 11 – {short(m.opponent)}</h1><span class="sc"><b class={won ? 'us' : undefined}>{m.result[0]}</b><i>–</i><b class={won ? undefined : 'th'}>{m.result[1]}</b></span></div>
+  <div class="sub">
+    {differs ? <div class="scores"><span class="mut"><T t={{ ru: 'Как шла игра, по табло', en: 'As played, from the scoreboard' }} /></span><span class="chips">{chips(m.sets).map(({ s, c }) => <span class={c}>{score(s)}</span>)}</span><span class="mut"><T t={{ ru: 'В протоколе Nevobo сеты записаны иначе.', en: 'Nevobo lists the sets differently.' }} /></span><span class="chips">{chips(m.nevobo_sets).map(({ s, c }) => <span class={c}>{score(s)}</span>)}</span></div>
+      : <span class="chips">{chips(m.sets).map(({ s, c }) => <span class={c}>{score(s)}</span>)}</span>}
+    <p class="meta"><span><T t={{ ru: 'Очки', en: 'Points' }} /> {score(matchPoints(m))}</span><span><T t={leaguePoints(m.league_points)} /></span></p>
+    {m.result_corrected && <p class="co warn"><T t={{ ru: 'Nevobo исправил результат после публикации разбора. Разбор описывает прежний счёт.', en: 'Nevobo corrected this result after the review was published. The review describes the old score.' }} /></p>}
+    {m.review ? <p class="lede"><T t={m.review.editorial.hero.lede} rich /></p> : m.state === 'score_only' && <p class="lede"><T t={scoreOnlyLede(m)} /></p>}
+    {video && <div class="bts"><a class="btn o" href={video.url}><T t={{ ru: 'Смотреть запись', en: 'Watch the video' }} /></a></div>}
+  </div>
+</div>

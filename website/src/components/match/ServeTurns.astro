@@ -1,0 +1,7 @@
+---
+import T from '../T.astro';
+const { sets } = Astro.props;
+---
+<div class="ts" data-rates><table class="tb"><thead><tr><th scope="col"><T t={{ ru: 'Подачи соперника', en: 'Their serve turns' }} /></th><th scope="col"><T t={{ ru: '0 очков', en: '0 points' }} /></th><th scope="col"><T t={{ ru: '1 очко', en: '1 point' }} /></th><th scope="col">2+</th><th scope="col"><T t={{ ru: 'Макс.', en: 'Most' }} /></th></tr></thead><tbody>
+  {sets.map(s => { const t = s.opponent_serve_turns; return <tr><th scope="row"><T t={{ ru: `Сет ${s.number}`, en: `Set ${s.number}` }} /></th><td>{t.scored_0}</td><td>{t.scored_1}</td><td>{t.scored_2plus}</td><td>{t.max}</td></tr>; })}
+</tbody></table></div>

@@ -1,6 +1,6 @@
 ---
 // The yellow panel: what to do. Items are report text, either plain lines or a title with a body.
 import T from './T.astro';
-const { q, items } = Astro.props;
+const { q, items, wide = false } = Astro.props;
 ---
-<div class="act"><p class="q"><T t={q} /></p><ol>{items.map(item => item.title ? <li><h3><T t={item.title} rich /></h3><p><T t={item.body} rich /></p></li> : <li><T t={item} rich /></li>)}</ol><slot /></div>
+<div class:list={['act', { wide }]}>{q && <p class="q"><T t={q} rich /></p>}<slot name="intro" />{items.length > 0 && <ol>{items.map(item => item.title ? <li><h3><T t={item.title} rich /></h3><p><T t={item.body} rich /></p></li> : <li><T t={item} rich /></li>)}</ol>}<slot /></div>

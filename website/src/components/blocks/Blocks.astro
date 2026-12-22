@@ -1,0 +1,30 @@
+---
+// Every report block type of schemas/ has one form here. scripts/test_website.py compares
+// this switch with the schemas; an unknown type stops the build.
+import ActionPanel from '../ActionPanel.astro';
+import T from '../T.astro';
+import Card from './Card.astro';
+import Table from './Table.astro';
+import Video from './Video.astro';
+import Widget from './Widget.astro';
+const { blocks, context } = Astro.props;
+const FILL = { us: '--us', them: '--th', muted: '--neu', gap: '--ln', serve: '--us', rec: '--neu', fa: '--ink', tr: '--th', unk: '--ln' };
+const PHASE = { serve: { ru: 'подача', en: 'serve' }, rec: { ru: 'приём', en: 'reception' }, fa: { ru: 'первая атака', en: 'first attack' }, tr: { ru: 'доигровка', en: 'transition' }, unk: { ru: 'неизвестно', en: 'unknown' } };
+const top = b => b.max ?? Math.max(...b.rows.flatMap(r => [r.value, r.ref ?? 0]), 1);
+---
+{blocks.map(b => {
+  switch (b.type) {
+    case 'prose': return <p class:list={['pr', { muted: b.tone === 'muted' || b.tone === 'small' }]}><T t={b.text} rich /></p>;
+    case 'callout': return <div class:list={['co', b.tone]}>{b.title && <Fragment><strong><T t={b.title} rich /></strong> </Fragment>}<T t={b.body} rich /></div>;
+    case 'courtside_card': return <ActionPanel q={b.tag ?? { ru: 'Карточка в зал', en: 'Courtside card' }} items={b.items} />;
+    case 'priority_list': return <ActionPanel q={b.title ?? { ru: 'Приоритеты', en: 'Priorities' }} items={b.items} />;
+    case 'card_grid': return <div class="cg">{b.cards.map(c => <Card card={c} />)}</div>;
+    case 'table': return <div class="sub">{b.title && <h3><T t={b.title} rich /></h3>}<Table block={b} /></div>;
+    case 'bar_chart': return <div class="sub">{b.title && <h3><T t={b.title} rich /></h3>}{b.subtitle && <p class="mut sm"><T t={b.subtitle} rich /></p>}<div class="dumb">{b.rows.map(r => <div class="drow"><span class="dl"><T t={r.label} rich /></span><span class="dtr" aria-hidden="true"><i class="bar" style={`left:0;width:${((100 * r.value) / top(b)).toFixed(1)}%;background:var(${FILL[r.tone ?? 'muted']})`} />{r.ref != null && <i class="bar" style={`left:${((100 * r.ref) / top(b)).toFixed(1)}%;width:2px;top:0;height:16px;background:var(--ink)`} />}</span><span class="dv"><b><T t={r.display} rich /></b></span></div>)}</div></div>;
+    case 'phase_stack': return <div class="sub">{b.title && <h3><T t={b.title} rich /></h3>}<div class="dumb">{b.rows.map(r => { const all = r.segments.reduce((n, s) => n + s.count, 0); let at = 0; return <div class="drow"><span class="dl"><T t={r.label} rich /></span><span class="dtr" aria-hidden="true">{r.segments.map(s => { const left = (100 * at) / all; at += s.count; return <i class="bar" style={`left:${left.toFixed(1)}%;width:${((100 * s.count) / all).toFixed(1)}%;height:10px;top:3px;background:var(${FILL[s.kind]})`} />; })}</span><small class="mut full">{r.segments.map((s, i) => <Fragment>{i > 0 && ', '}<T t={s.label ?? PHASE[s.kind]} /> {s.count}</Fragment>)}</small>{r.note && <span class="mut sm full"><T t={r.note} rich /></span>}</div>; })}</div></div>;
+    case 'drawer': return <details class="dr" id={b.id} open={b.open}><summary><span><T t={b.summary} rich /></span>{b.meta && <small><T t={b.meta} rich /></small>}</summary><div class="db"><Astro.self blocks={b.blocks} {context} /></div></details>;
+    case 'video_embed': return <Video block={b} />;
+    case 'widget': return <Widget block={b} {context} />;
+    default: throw new Error(`Report block type "${b.type}" has no component. Add it to src/components/blocks/Blocks.astro`);
+  }
+})}
