@@ -22,7 +22,14 @@ It prints JSON: the match, the official HS11 roster (`roster.numbers`, `roster.l
 
 - `set`, `rally`, `video_id`;
 - `t_serve`, `t_end`, `t_score_change`: seconds in that video file. Any of them may be null. The scoreboard changes a few seconds after the rally ends;
-- `score_before` and `score_after` as `[HS11, opponent]`, `serving` (`us`, `them` or `unknown`) and `winner` (`us` or `them`). These come from the official score log: trust them. "us" is always HS11 (Spaarnestad HS 11).
+- `score_before` and `score_after` as `[HS11, opponent]`, `serving` (`us`, `them` or `unknown`) and `winner` (`us` or `them`). These come from the official score log: trust them. "us" is always HS11 (Spaarnestad HS 11);
+- `line_up`: who is on court just before the serve, worked out from the line-up the team gave us and the score log, or null when unknown. It has `zones` (shirts in zones 1–6), `server` (ours, when we serve), `libero` and `libero_for` (who the libero replaces now), `roles`, and `passing_left_to_right` (our usual passers seen from behind HS11).
+
+Use `line_up` like this:
+
+- `server` is the rotation's answer. Copy it. If the video clearly shows somebody else serving, tag the rally low and say so.
+- Only the six (with the libero in place of `libero_for`) can be `player` or `reception.player`. When a number is unreadable, the place on court, the role and who else is visible elsewhere can still settle it. If two players remain possible, use null and a doubt.
+- `team_sheet.kit` gives the shirt colours and `team_sheet.camera_corner` the camera corner per set. The camera stands behind HS11, so HS11 is the near team.
 
 ## Looking at the video
 
@@ -70,12 +77,12 @@ HS11 shirt fields (null when not applicable or not readable):
   - opponent `ace`: the HS11 player who was aced (optional);
   - opponent `block`: the HS11 attacker who was blocked (optional);
   - otherwise null.
-- `reception`: only when the opponent served and the serve was received by HS11: `{"player": <shirt>, "grade": "positive" | "difficult" | "error"}`. "positive" means the setter can choose any attacker, "difficult" means the setter is limited, and "error" means the ball could not be played on. Otherwise null.
+- `reception`: only when the opponent served and the serve was received by HS11: `{"player": <shirt>, "grade": "positive" | "difficult" | "error"}`. "positive" means the pass goes towards the setter's place at the net, between zones 2 and 3: near it is enough, it does not have to reach the setter's hands. "difficult" means it was playable but went well away from there, and "error" means the ball could not be played on. Otherwise null.
 - `t_serve` and `t_end`: the video time (seconds, one decimal) of the serve contact and of the moment the rally ended (ball down or whistle). Use `index.txt` for the tile times. Null if not seen.
 
 ## Starting six (one per set)
 
-From the frames just before the first serve of each set (`rallies` with `rally: 1`; look from `t_serve - 20` to `t_serve`), propose the HS11 starting line-up:
+From the frames just before the first serve of each set (`rallies` with `rally: 1`; look from `t_serve - 20` to `t_serve`), propose the HS11 starting line-up. Skip this for a set whose rallies have a `line_up`: the team already gave it.
 
 - `zones`: six distinct shirts in zone order 1–6. Zone 1 is right back (the server when HS11 serves), 2 right front, 3 middle front, 4 left front, 5 left back, 6 middle back, all seen from HS11's own side.
 - `setter`: one of the six. `first_server`: `us` or `them`, taken from the score log's first rally.

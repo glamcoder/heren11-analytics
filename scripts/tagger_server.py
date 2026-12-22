@@ -302,17 +302,19 @@ class Tagger:
         keep = ("set", "rally", "video_id", "t_serve", "t_end", "score_us_before", "score_them_before",
                 "score_us_after", "score_them_after", "serving", "winner", "outcome", "actor",
                 "visibility", "t_score_change", "timing_confidence")
+        roster = tag_compile.load_roster(data, self.season, match_id)
+        sheet, sheet_error = tag_compile.load_sheet(p["sheet"], match_id, roster, rows)
         return {
             "match_id": match_id, "season": self.season, "date": manifest["match_date"],
             "opponent": manifest["opponent"], "sets": manifest["official_set_scores"],
-            "roster": tag_compile.load_roster(data, self.season, match_id),
+            "roster": roster, "sheet": sheet, "sheet_error": sheet_error,
             "videos": [{"video_id": v["video_id"], "duration": v["duration_seconds"],
                         "available": v["video_id"] in found, "youtube": youtube.get(v["video_id"])}
                        for v in manifest["videos"]],
             "rows": [{k: r[k] for k in keep} for r in rows],
             "existing_actions": existing,
             "state": tag_compile.load_state(p["tagging"] / "tags.jsonl"),
-            **dict(zip(("ai", "ai_error"), self.ai_state(p["ai"], tag_compile.load_roster(data, self.season, match_id)))),
+            **dict(zip(("ai", "ai_error"), self.ai_state(p["ai"], roster))),
         }
 
     def append(self, match_id, event):

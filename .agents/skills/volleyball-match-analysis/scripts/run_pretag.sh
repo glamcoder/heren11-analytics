@@ -6,6 +6,8 @@
 # The agent does all the video work itself: it reads the prompt, cuts frames, looks
 # at them and writes data/<season>/matches/<id>/ai-tags.jsonl. Its log goes to
 # recordings/work/<id>/ai-pretag/<engine>.log (private).
+# Needs the match's team sheet (SKILL.md, Stage 0b): the agent here cannot ask anyone.
+# PRETAG_WITHOUT_SHEET=1 runs without it, only when the user said they cannot answer.
 set -euo pipefail
 id=${1:?usage: run_pretag.sh <match_id> [sets]}
 sets=${2:-}
@@ -22,6 +24,14 @@ season=${PRETAG_SEASON:-2026-27}
 repo=$(cd "$(dirname "$0")/../../../.." && pwd)
 work="$repo/recordings/work/$id/ai-pretag"
 mkdir -p "$work"
+if [ "${PRETAG_WITHOUT_SHEET:-}" != 1 ]; then
+  open=$(python3 "$repo/scripts/team_sheet.py" questions --match-id "$id" --season "$season" |
+    python3 -c 'import json,sys; want=[s for s in sys.argv[1].split(",") if s]; print(" ".join(s for s in json.load(sys.stdin)["sets_to_ask"] if not want or s in want))' "$sets")
+  if [ -n "$open" ]; then
+    echo "No team sheet for set(s) $open. Ask the user first: python3 scripts/team_sheet.py questions --match-id $id" >&2
+    exit 4
+  fi
+fi
 scope="all sets"
 ctx="--match-id $id --season $season"
 if [ -n "$sets" ]; then scope="sets $sets only"; ctx="$ctx --sets $sets"; fi

@@ -34,7 +34,7 @@ Keep prose strictly team-level and anonymized (no player names, shirt numbers, o
 - Root (exact keys): `schema_version` (`"1.0"`), `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `source_sha256` (auto-bound by `export_helper.py`), `participants` (distinct observed HS11 shirt ints `0..999`; must be on the official DWF roster when `context.json.roster` is set), `participants_complete` (bool), `rallies`, `replay_windows` (`[{"video_id": "part1", "start": float, "end": float}]`).
 - Per rally: `set`, `rally`, `review` (`not_reviewed` | `partial` | `complete`), `coverage` (all 6 keys `serve`, `reception`, `attack`, `set`, `block`, `dig` -> `not_reviewed` | `partial` | `complete`), `actions`, `on_court` (`null` or `{"players": [6 distinct ints], "video_id": "part1", "time": float, "observation": "observed", "confidence": "high"|"medium"}`).
 - Per action: `contact` (1-based), `side` (`us` | `them`), `skill` (`serve` | `reception` | `attack` | `set` | `block` | `dig`), `actor` (int shirt number or `null`), `outcome` (or `null`), `video_id`, `time` (action timestamp, not scoreboard update), `visibility` (`full` | `partial`), `observation` (`observed` | `inferred`), `confidence` (`high` | `medium` | `low` | `unknown`), optional `attack_phase` (`first` | `transition` | `null`), `target_zone` (`1..6` | `null`), `set_destination` (int | `null`).
-- **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `error`).
+- **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `error`). A `positive` reception goes towards the setter's place at the net, between zones 2 and 3; it need not reach the setter's hands.
 
 ## 5. `player-evidence/anchors.json` (schema `"pilot-0.2"`)
 
@@ -47,3 +47,18 @@ Keep prose strictly team-level and anonymized (no player names, shirt numbers, o
 ## 6. `checkpoint.json` (local only)
 
 `{"match_id": "...", "season": "...", "stage": "survey|refinement|ready", "completed_sets": [1, 2], "next_action": "...", "open_questions": [...]}`
+
+## 7. `team-sheet.json` (schema `"1.0"`, written by `scripts/team_sheet.py save`)
+
+What the team told us before the analysis. Answers passed to `save` hold only `kit` and `sets`; the script adds the rest. New answers for a set replace that set.
+
+```json
+{"kit": {"us": "black/red/blue", "libero": "green", "them": "white/navy"},
+ "sets": {"1": {"zones": [1, 2, 3, 4, 5, 6], "setter": 2, "libero": 9, "libero_for": [1, 4],
+                "first_server": "them", "camera_corner": "right",
+                "substitutions": [{"out": 5, "in": 7, "at_score": [12, 15]}, {"out": 7, "in": 5, "at_score": null}]}}}
+```
+
+- `zones`: the six in zone order 1–6 at the first serve of the set, without the libero. `libero_for`: the one or two players the libero replaces in the back row. No libero: `null` and `[]`.
+- `at_score`: `[us, them]` when the player came on, or `null` when unknown. Then that place in the rotation stays unknown for the whole set.
+- `camera_corner`: `left`, `right`, `centre` or `other`, seen from behind our team, or `null`. `kit`: colours in lower-case English, or `null`. There is no field for notes: the file is public.

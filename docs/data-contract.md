@@ -33,6 +33,7 @@ Each directory is identified by the season and Nevobo match ID. Files exist only
 | `player-actions.json`, `anchors.json` | Accepted player and rotation evidence |
 | `roster.json` | Public-safe DWF match roster |
 | `ai-tags.jsonl` | Proposed tags for manual review |
+| `team-sheet.json` | Line-ups, substitutions and camera corner, as told by the team |
 | `statistics.json` | Deterministic verified analytics (`team`, optional analysis in `player_analysis` or `null`, and `player_inputs` fingerprints) |
 
 The `team` and `player_analysis` objects retain their analytical shapes, evidence hashes, and eligibility flags. Historical pins before the migration retain their original paths in Git. Team and player evidence validation can materialize those older layouts internally.
@@ -76,7 +77,7 @@ HS11 individual and rotation analytics (`statistics.json.player_analysis`) are o
   - Root: `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `schema_version`, `source_sha256` (`match.json`, `manifest.json`, `rallies.csv`), `participants` (observed HS11 shirt numbers `0..999`; must be a subset of the DWF roster when `data/<season>/matches/<id>/roster.json` exists, section 5a), `participants_complete` (bool), `rallies`, `replay_windows`.
   - Per-rally: `set`, `rally`, `review` (`not_reviewed`/`partial`/`complete`), `coverage` (all 6 skills: `serve`, `reception`, `attack`, `set`, `block`, `dig`), `actions`, `on_court` (null or `{players: [6 distinct ints], video_id, time, observation, confidence}`).
   - Per-action: `contact` (1-based), `side` (`us`/`them`), `skill`, `actor` (int shirt number or null), `outcome` (null if unknown), `video_id`, `time`, `visibility` (`full`/`partial`), `observation` (`observed`/`inferred`), `confidence` (`high`/`medium`/`low`/`unknown`), plus optional `attack_phase` (`first`/`transition`/null), `target_zone` (1–6/null), `set_destination` (int/null).
-  - **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `error`).
+  - **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `error`). A `positive` reception goes towards the setter's place at the net, between zones 2 and 3; it need not reach the setter's hands.
   - **Eligibility:** Only directly `observed` `high`/`medium` confidence contacts in complete skill-rallies enter skill rate denominators. `technical_observations=true` enables individual skill rates even on team-restricted matches; on-court score associations remain suppressed when `season_rate_aggregation=false`.
 - **`anchors.json` (schema `"pilot-0.2"`):** `{schema_version, match_id, source_sha256: {rallies.csv, match.json}, sets: {"1": {first_server, start_rotation, checkpoints}}}` using HS11 rotations `R1`–`R6` (`docs/hs11-rotation-reference.md`). Serving/rotation contradictions void that set's rotation rates.
 - **Manual tagging:** [`docs/video-tagger.md`](video-tagger.md) produces both files (plus tagged `rallies.csv` columns) as a candidate in `recordings/work/<id>/tagging/candidate/` for the commands below.
@@ -94,6 +95,14 @@ HS11 individual and rotation analytics (`statistics.json.player_analysis`) are o
 Proposed tags from the video-analysis skill for the video tagger (`.agents/skills/volleyball-match-analysis/references/ai-pretag.md`). One JSON object per line, in the tagger's `rally` or `lineup` event shape, plus `source: "ai"`, `confidence` (`high` or `low`), `doubts` (`[{field, note}]`, required for `low`; notes up to 300 characters, shirt numbers only, no names), and optional `model`. The last line for a rally or set wins. A rally with no line is untagged.
 
 They are not published evidence. They enter `rallies.csv`, `player-actions.json`, and `anchors.json` only through the tagger's compile: a human tag wins, `high` counts where there is none, and `low` waits for a human. `scripts/tag_compile.py` (`validate_ai_event`, `load_ai_state`, `effective_state`) is the reference. `ai_tags.py validate` also checks the roster and that each outcome fits who served and won.
+
+## 5c. Team Sheet (`data/<season>/matches/<id>/team-sheet.json`)
+
+What the team tells the recording processor before a match is analysed: per set the six by zone, setter, libero and the players they replace, first server, substitutions with their score, and the camera corner; per match the shirt colours. Shirt numbers only, no names and no free text. `scripts/team_sheet.py` (`questions`, `save`, `show`, `check`) is the reference; the field list is in the skill's `references/extraction-schemas.md` §7.
+
+- With the score log it gives the on-court six, server, rotation and usual passers for every rally up to the first gap in the log (`team_sheet.states`). It never bridges a gap and never changes a score or who served.
+- It is told, not observed. On compile a set's line-up becomes an `anchors.json` entry with source `derived` and basis `verified_lineup`. It never fills `on_court` or player actions on its own.
+- A line-up entered by a person in the tagger replaces the sheet's for that set, and the sheet's comes before an AI one. An invalid sheet is reported (`sheet_error`) and ignored; it never blocks tags.
 
 ## 5a. DWF Match Rosters (`data/<season>/matches/<id>/roster.json`)
 
