@@ -314,3 +314,43 @@ export function climbTitle(left: number) {
   }
   return bi('Выше подняться уже не получится', 'We can no longer climb');
 }
+
+// --- team and players --------------------------------------------------------------
+
+export function teamTitle() {
+  const r = model.season_analysis.records.all, n = r.match_ids.length, all = r.points[0] + r.points[1];
+  const share = `${Math.round((100 * r.points[0]) / all)}%`;
+  return bi(`${share} очков и ${ru(r.wins, 'победа', 'победы', 'побед')} из ${n}`, `${share} of the points and ${en(r.wins, 'win')} from ${n}`);
+}
+export function teamLede() {
+  const r = model.season_analysis.records.all, [a, b] = r.close_sets;
+  return bi(`Очки в играх ${score(r.points)}. Сеты с разницей до ${CLOSE} очков: ${a} выиграли, ${b} проиграли.`, `Points in play ${score(r.points)}. Sets decided by ${CLOSE} points or fewer: ${a} won, ${b} lost.`);
+}
+export function trendTitle() {
+  const t = model.season_analysis.trend;
+  return { down: bi('Съём и своя подача пока идут вниз', 'Side-out and break-point are drifting down'), up: bi('Съём и своя подача растут', 'Side-out and break-point are rising'),
+    unclear: bi('Явного движения пока нет', 'No clear movement yet'), none: bi('Для тренда мало записей', 'Too few recordings for a trend') }[(t?.direction ?? 'none') as 'down' | 'up' | 'unclear' | 'none'];
+}
+export function setNumbersTitle() {
+  const rows = model.season_analysis.by_set.filter((s: any) => s.played >= 3).sort((a: any, b: any) => b.wins / b.played - a.wins / a.played);
+  if (rows.length < 2) return bi('Сетов пока мало', 'Not enough sets yet');
+  const best = rows[0].number, worst = rows.at(-1).number;
+  return bi(`Лучший сет ${NTH_RU[best]}, самый слабый ${NTH_RU[worst]}`, `Set ${best} is our best, set ${worst} our weakest`);
+}
+export function heavyLosses(matches: Match[]) {
+  return matches.flatMap(m => m.season_sets!.filter(([a, b]) => b - a >= HEAVY).map(s => `${short(m.opponent)} ${score(s)}`)).join(', ');
+}
+export function phasesTitle() {
+  if (Object.values<any>(model.season_analysis.phases).some(p => !p.sideout.attempts)) return bi('Данных пока мало', 'Not enough data yet');
+  const share = (k: string) => { const r = model.season_analysis.phases[k].sideout; return (100 * r.won) / r.attempts; };
+  const names = { opening: bi('в начале', 'early'), middle: bi('в середине', 'mid-set'), closing: bi('в концовке', 'late') };
+  const sorted = (Object.keys(names) as (keyof typeof names)[]).sort((a, b) => share(b) - share(a)), gap = share(sorted[0]) - share(sorted[2]);
+  return gap < 6 ? bi('Съём ровный весь сет', 'Side-out is steady through the set')
+    : bi(`Съём лучше всего ${names[sorted[0]].ru}, хуже ${names[sorted[2]].ru}`, `Side-out is best ${names[sorted[0]].en}, worst ${names[sorted[2]].en}`);
+}
+export function rotationTitle(pooled: Record<string, any>) {
+  const rows = Object.entries(pooled).filter(([, r]) => r.sideout.attempts >= 10).sort(([, a], [, b]) => a.sideout.won / a.sideout.attempts - b.sideout.won / b.sideout.attempts);
+  if (!rows.length) return bi('Попыток пока мало', 'Not enough attempts yet');
+  const [name, r] = rows[0];
+  return bi(`Слабее всего на приёме №${name.slice(1)}: ${rate(r.sideout)}`, `${name} is our weakest on reception: ${rate(r.sideout)}`);
+}

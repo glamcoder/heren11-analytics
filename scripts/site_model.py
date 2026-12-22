@@ -524,6 +524,8 @@ def build_team(matches, current):
         "records": {"all": record_view(played, current), "home": record_view([m for m in played if m["home"]], current),
                     "away": record_view([m for m in played if not m["home"]], current), "last5": record_view(played[-5:], current)},
         "by_set": by_set, "trend": build_trend(rated), "rated_match_ids": [mid for mid, _ in rated],
+        "form_match_ids": [m["id"] for m in played if current[m["id"]]["form"]],
+        "tagged_match_ids": [m["id"] for m in played if (current[m["id"]]["analysis"] or {}).get("players")],
         "rates": {k: add(a["rates"][k] for _, a in rated) for k in ("sideout", "breakpoint", "recovery")},
         "phases": {p: {k: add(a["phases"][p][k] for _, a in rated) for k in ("sideout", "breakpoint")}
                    for p in SCORE_PHASES},

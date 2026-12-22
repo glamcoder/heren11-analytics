@@ -1,0 +1,5 @@
+---
+// One dot per rated action: good, in play, error.
+const { skill: s } = Astro.props;
+---
+<span class="ud" aria-hidden="true">{[['g', s.good], ['o', s.play], ['b', s.bad]].map(([c, n]) => Array.from({ length: n }, () => <i class={c} />))}</span>

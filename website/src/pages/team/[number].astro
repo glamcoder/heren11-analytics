@@ -1,0 +1,49 @@
+---
+import DotLegend from '../../components/DotLegend.astro';
+import Dots from '../../components/Dots.astro';
+import EvidenceChip from '../../components/EvidenceChip.astro';
+import Go from '../../components/Go.astro';
+import Skill from '../../components/match/Skill.astro';
+import Section from '../../components/Section.astro';
+import T from '../../components/T.astro';
+import Base from '../../layouts/Base.astro';
+import Redirect from '../../layouts/Redirect.astro';
+import { matchById, model, playedMatches } from '../../lib/model';
+import { MIN_SKILL, roleName, SKILLS } from '../../lib/players';
+import { href } from '../../lib/routes';
+import { bi, both, date, en, rate, ru, short } from '../../lib/text';
+
+// One page per person. Every other shirt of that person leads to it.
+export const getStaticPaths = () => model.players.flatMap(player => [
+  { params: { number: String(player.number) }, props: { player } },
+  ...player.also.map(n => ({ params: { number: String(n) }, props: { player, moved: true } })),
+]);
+const { player: p, moved } = Astro.props;
+const shirts = [p.number, ...p.also], total = playedMatches.length, tagged = model.season_analysis.tagged_match_ids, forms = model.season_analysis.form_match_ids.length;
+const role = both(roleName(p.role)), seen = p.appearances.filter(a => tagged.includes(a.match_id)).map(a => ({ ...a, match: matchById(a.match_id) }));
+const rated = seen.filter(a => a.rated).length;
+const [top, best] = Object.entries(p.skills).filter(([, s]) => s.rated >= MIN_SKILL).sort(([, a], [, b]) => b.rated - a.rated)[0] ?? [];
+const share = best && rate({ won: SKILLS[top].share!.count(best), attempts: best.rated }), skill = best && both(SKILLS[top].name), what = best && both((top === 'serve' ? SKILLS[top].play : SKILLS[top].good)!);
+const title = best ? bi(`${skill.ru}: ${what.ru} ${share}`, `${skill.en}: ${what.en} ${share}`) : p.rated ? bi('Что видно на записи', 'What the video shows') : bi('Оценить пока нечего', 'Nothing to rate yet');
+const notes = playedMatches.toReversed().flatMap(m => shirts.map(n => m.review?.editorial.players?.notes[n]).filter(Boolean).map(note => ({ m, note })));
+const older = notes.filter(n => n.m.newer_data);
+const day = m => date(m.date).short;
+---
+{moved ? <Redirect to={href(`/team/${p.number}/`)} /> : <Base title={bi(`№${p.number}`, `#${p.number}`)} section="team">
+  <div class="hero" slot="hero"><div class="heroi" data-shirt={p.number}><a class="back" href={href('/team/#players')}>← <T t={{ ru: 'Состав', en: 'Squad' }} /></a><h1 class="shirt">{shirts.join(' / ')}</h1><p class="lead"><T t={p.captain ? bi(`${role.ru}, капитан`, `${role.en}, captain`) : role} /></p><p class="meta"><span><T t={bi(`В протоколе ${p.matches_on_form} из ${ru(forms, 'матча', 'матчей', 'матчей')}`, `On the form in ${p.matches_on_form} of ${forms} matches`)} /></span><span><T t={bi(`Оценено действий: ${p.rated}`, `Rated actions: ${p.rated}`)} /></span></p></div></div>
+  {shirts.length > 1 && <p class="mut sm top20"><T t={{ ru: 'Один игрок, две майки: в разных матчах номер разный.', en: 'One player, two shirts: the number changes between matches.' }} /></p>}
+  <div class="gd g2">
+    <Section q={{ ru: 'Что делает для команды?', en: 'What does this player contribute?' }} {title}>
+      {p.rated > 0 ? <DotLegend /> : <p><T t={p.appearances.length ? { ru: 'Игрок участвовал в матчах, но на размеченных записях нет действий, которые можно оценить. Это пробел в данных, а не оценка игры.', en: 'The player took part in matches, but the tagged videos have no actions we can rate. That is a gap in the data, not a judgement.' } : { ru: 'В известных нам протоколах этого сезона игрока ещё не было.', en: 'The player is on none of the match forms we have for this season.' }} /></p>}
+      <div>{Object.keys(SKILLS).filter(k => p.skills[k]).map(k => <Skill name={k} skill={p.skills[k]} />)}</div>
+    </Section>
+    {total > 0 && <Section q={{ ru: 'Насколько мы уверены?', en: 'How sure are we?' }} title={bi(`${ru(rated, 'матч', 'матча', 'матчей')} из ${total}, ${ru(p.rated, 'действие', 'действия', 'действий')}`, `${rated} of ${total} matches, ${en(p.rated, 'action')}`)}>
+      <EvidenceChip slot="evidence" used={tagged.length} {total} />
+      <div>{seen.map(a => <div class="seen"><Go to={`/matches/${a.match_id}/`} t={bi(`${day(a.match).ru}, ${short(a.match.opponent)}`, `${day(a.match).en}, ${short(a.match.opponent)}`)} />{shirts.length > 1 && <Fragment> <span class="mut sm"><T t={bi(`в майке №${a.number}`, `wearing #${a.number}`)} /></span></Fragment>}{Object.keys(SKILLS).filter(k => a.skills[k]?.rated).map(k => <div class="seenrow"><span class="sm"><T t={SKILLS[k].name} /></span><Dots skill={a.skills[k]} /></div>)}{!a.rated && <p class="mut sm"><T t={{ ru: 'Оценённых действий нет', en: 'No rated actions' }} /></p>}</div>)}</div>
+    </Section>}
+  </div>
+  {notes.length > 0 && <Section q={{ ru: 'Над чем работать?', en: 'What to work on?' }} title={{ ru: 'Заметки из разборов', en: 'Notes from the reviews' }}>
+    <div class="cg c3">{notes.map(({ m, note }) => <div class="cd"><p class="ct"><T t={day(m)} />, {short(m.opponent)}</p><p><T t={note.takeaway} rich /></p><details class="dr"><summary><span><T t={{ ru: 'Подробно', en: 'Details' }} /></span></summary><div class="db"><p><strong><T t={note.focus} rich /></strong></p><p><T t={note.detail} rich /></p></div></details></div>)}</div>
+    {older.length > 0 && <p class="mut sm"><T t={bi(`Заметка за ${older.map(o => day(o.m).ru).join(', ')} написана до обновления разметки, числа могут отличаться от точек выше.`, `The ${older.map(o => day(o.m).en).join(', ')} note predates the latest tagging, so its numbers may differ from the dots above.`)} /></p>}
+  </Section>}
+</Base>}

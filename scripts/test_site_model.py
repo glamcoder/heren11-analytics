@@ -318,6 +318,15 @@ class RepositoryTest(unittest.TestCase):
         self.assertNotIn("102", match["review"]["editorial"]["players"]["notes"])
         self.assertEqual(match["analysis"]["players"]["rated_actions"], sum(p["rated"] for p in listed))
 
+    def test_matches_without_a_form_are_not_counted_as_absence(self):
+        path = self.root / "data/2026-27/matches/2017494/roster.json"
+        raw = path.read_bytes()
+        self.addCleanup(path.write_bytes, raw)
+        path.unlink()
+        season = self.build()["season_analysis"]
+        self.assertIn("2017494", season["records"]["all"]["match_ids"])
+        self.assertNotIn("2017494", season["form_match_ids"])
+
     def test_two_shirts_are_one_player_with_one_page(self):
         found = [p for p in self.model["players"] if 54 in [p["number"], *p["also"]]]
         self.assertEqual(len(found), 1)
@@ -361,6 +370,7 @@ class RepositoryTest(unittest.TestCase):
         self.edit("data/2026-27/matches/2017479/player-actions.json", lambda doc: doc.update(note="changed"))
         model = self.build()
         self.assertTrue(any("2017479" in w for w in model["warnings"]))
+        self.assertNotIn("2017479", model["season_analysis"]["tagged_match_ids"])
         self.assertFalse(any(a["rated"] for p in model["players"] for a in p["appearances"] if a["match_id"] == "2017479"))
         review = next(m for m in model["matches"] if m["id"] == "2017479")
         self.assertEqual(review["analysis"], self.by_id["2017479"]["analysis"])

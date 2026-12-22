@@ -1,0 +1,26 @@
+---
+// One team rate per match. Matches without a full recording are hatched and have no value.
+import { date, percent, score } from '../lib/text';
+import T from './T.astro';
+const { title, matches, rates, field, target } = Astro.props;
+const LEFT = 30, RIGHT = 352, TOP = 14, BOTTOM = 116, slot = (RIGHT - LEFT) / matches.length;
+const values = matches.map((m, i) => { const r = rates[m.id]?.[field]; return { m, r, v: r?.attempts ? (100 * r.won) / r.attempts : null, x: LEFT + (i + 0.5) * slot }; });
+const shown = values.filter(p => p.v !== null);
+// The line stops at a match without a value: nothing is assumed in between.
+const parts = values.reduce((all, p) => { if (p.v === null) all.push([]); else all.at(-1).push(p); return all; }, [[]]).filter(part => part.length > 1);
+const all = [...shown.map(p => p.v), target ?? 50];
+const low = Math.min(30, Math.floor(Math.min(...all) / 10) * 10), high = Math.max(75, Math.ceil(Math.max(...all) / 10) * 10 + 5);
+const y = v => +(BOTTOM - ((v - low) * (BOTTOM - TOP)) / (high - low)).toFixed(1);
+const lines = Array.from({ length: 10 }, (_, i) => i * 10).filter(v => v > low && v < high);
+const every = Math.ceil(matches.length / 10), label = m => { const [, mo, d] = m.date.slice(0, 10).split('-'); return `${+d}.${mo}`; };
+---
+<div class="sub"><h3><T t={title} /></h3>
+  <svg class="ch" viewBox="0 0 360 150" aria-hidden="true">
+    {lines.map(v => <Fragment><line class="gr" x1={LEFT} x2={RIGHT} y1={y(v)} y2={y(v)} /><text class="tx" x={LEFT - 5} y={y(v) + 4} text-anchor="end">{v}</text></Fragment>)}
+    {values.map((p, i) => <Fragment>{p.v === null && <rect class="hat" x={p.x - slot / 2 + 2} y={TOP} width={slot - 4} height={BOTTOM - TOP} />}{i % every === 0 && <text class="tx" x={p.x} y="132" text-anchor="middle">{label(p.m)}</text>}</Fragment>)}
+    {target && <line class="tar" x1={LEFT} x2={RIGHT} y1={y(target)} y2={y(target)} />}
+    {parts.map(part => <polyline class="ln" points={part.map(p => `${p.x.toFixed(1)},${y(p.v)}`).join(' ')} />)}
+    {shown.map(p => <Fragment><circle class="pt" cx={p.x} cy={y(p.v)} r="5" /><text class="tv" x={p.x} y={y(p.v) - 10} text-anchor="middle">{Math.round(p.v)}</text></Fragment>)}
+  </svg>
+  <span class="sr">{values.map((p, i) => <Fragment>{i > 0 && '; '}<T t={date(p.m.date).short} /> {score(p.m.result)}: {p.r ? `${percent(p.r)} ${p.r.won}/${p.r.attempts}` : '—'}</Fragment>)}</span>
+</div>
