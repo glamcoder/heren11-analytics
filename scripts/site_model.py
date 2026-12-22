@@ -69,6 +69,9 @@ def read_json(path):
         raise SiteModelError(f"Cannot read {path}: {exc}") from exc
 
 
+NO_RESULT = "no_result"  # our own status: Nevobo says played, but gives no usable result
+
+
 def match_id_of(row):
     mid = str(row.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
     if not mid.isdecimal():
@@ -399,8 +402,39 @@ def current_match(root, season, mid, index, warnings):
     return form, team, analysis_view(team, ins, players, index, f"match {mid}")
 
 
+def usable_feeds(normalized, warnings):
+    """Nevobo rows the site can show. One odd row must never stop every later deploy."""
+    def raw_id(row):
+        return str(row.get("url") or "").rstrip("/").rsplit("/", 1)[-1]
+
+    out, seen = dict(normalized), set()
+    league = {raw_id(row) for name in ("results", "fixtures") for row in normalized[name]}
+    for name in ("results", "fixtures", "hs11_results", "hs11_fixtures"):
+        out[name] = []
+        for row in normalized[name]:
+            problem, mid = None, raw_id(row)
+            if mid not in league:  # friendlies and cup matches are not on the site
+                continue
+            if not mid.isdecimal():
+                problem, mid = "has no match id and is left out", row.get("title")
+            elif not row.get("home") or not row.get("away"):
+                problem = "has no readable teams and is left out"
+            else:
+                if row["status"] == "gespeeld" and facts.nevobo_points(row.get("home_sets"), row.get("away_sets")) is None:
+                    problem = f"has no possible result ({row.get('home_sets')}-{row.get('away_sets')}) and waits for one"
+                    row = {k: v for k, v in row.items() if k not in ("home_sets", "away_sets", "set_scores")}
+                    row["status"] = NO_RESULT
+                out[name].append(row)
+            if problem and (mid, problem) not in seen:
+                seen.add((mid, problem))
+                warnings.append(f"match {mid}: the Nevobo row {problem}")
+    return out
+
+
 def build_matches(root, season, normalized, reviews, index, now, warnings):
-    """League matches, oldest first. Results and league points come from Nevobo."""
+    """League matches, oldest first. Results and league points come from Nevobo.
+
+    Also returns the reviews whose result is no longer in the Nevobo data."""
     league_results = {match_id_of(r) for r in normalized["results"]}
     league_fixtures = {match_id_of(f) for f in normalized["fixtures"]}
     rows = {}
@@ -409,7 +443,7 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
             if match_id_of(row) in ids:  # friendlies and cup matches are not league matches
                 previous = rows.get(match_id_of(row), {})
                 rows[match_id_of(row)] = {**previous, **row}
-    out, current = [], {}
+    out, current, withdrawn = [], {}, {}
     for mid, row in sorted(rows.items(), key=lambda x: (x[1]["date"], x[0])):
         home = row["home"] == TEAM
         played = row["status"] == "gespeeld" and type(row.get("home_sets")) is int
@@ -418,19 +452,21 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
                  "address": row.get("venue"), "preview": None,
                  "nevobo_url": row["url"], "result": None, "nevobo_sets": None, "sets": None, "season_sets": None,
                  "league_points": None, "roster": None, "analysis": None, "review": None, "newer_data": False,
-                 "result_corrected": False}
+                 "result_corrected": False, "withdrawn": False}
         if played:
             result = [row["home_sets"], row["away_sets"]]
             sets = row.get("set_scores") or []
             match["result"] = result if home else result[::-1]
             match["nevobo_sets"] = [s if home else s[::-1] for s in sets]
             match["league_points"] = facts.nevobo_points(*match["result"])
-            if match["league_points"] is None:
-                raise SiteModelError(f"match {mid}: {match['result']} is not a possible Nevobo result")
         form, team, analysis = current_match(root, season, mid, index, warnings)
         review = reviews.pop(mid, None)
-        if (analysis or review) and not played:
-            raise SiteModelError(f"match {mid}: there is analysis or a review but no Nevobo result")
+        if review and not played:
+            withdrawn[mid] = review
+            continue
+        if analysis and not played:
+            warnings.append(f"match {mid}: there are statistics but no Nevobo result; they are left out")
+            team = analysis = None
         # A later Nevobo correction must not block every other page. The result follows
         # Nevobo, and work based on the old result is withheld or marked until it is redone.
         if team and team["official_result"] != match["result"]:
@@ -453,28 +489,31 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
                 analysis != review["analysis"] or sets_now != match["sets"])
         shown = match["analysis"]
         match["state"] = (
-            ("postponed" if row["status"] != "gepland" else
+            ("postponed" if row["status"] not in ("gepland", NO_RESULT) else
              "upcoming" if dt.datetime.fromisoformat(row["date"]) > now else "awaiting_result") if not played
             else "score_only" if shown is None else "restricted" if shown["restricted"] else "analysed")
         out.append(match)
-    if reviews:
-        raise SiteModelError(f"review {sorted(reviews)[0]} has no league match in the Nevobo data")
-    return out, current
+    withdrawn.update(reviews)
+    for mid in sorted(withdrawn):
+        warnings.append(f"match {mid}: Nevobo has no result for this reviewed match; "
+                        "its page stays, the season numbers leave it out")
+    return out, current, withdrawn
 
 
 def review_sets(metrics):
     return metrics.get("observed_set_scores") or metrics["official_set_scores"]
 
 
-def archived_match(mid, review):
-    """A review from an earlier season keeps its page after Nevobo drops the match."""
+def archived_match(mid, review, withdrawn=False):
+    """A published review keeps its page after Nevobo drops the match or its result."""
     m = review["metrics"]
     return {"id": mid, "season": m["season"], "date": m["match_date"], "home": m["home"], "opponent": m["opponent"],
             "hall": None, "address": None, "preview": None, "nevobo_url": m.get("official_url"), "result": m["official_result"],
             "nevobo_sets": m["official_set_scores"], "sets": review_sets(m), "season_sets": review_sets(m),
             "league_points": facts.nevobo_points(*m["official_result"]), "roster": review["roster"],
             "analysis": review["analysis"], "review": review["view"], "newer_data": False,
-            "result_corrected": False, "state": "restricted" if review["analysis"]["restricted"] else "analysed"}
+            "result_corrected": False, "withdrawn": withdrawn,
+            "state": "restricted" if review["analysis"]["restricted"] else "analysed"}
 
 
 # --- season pages (current data) ----------------------------------------------
@@ -865,9 +904,12 @@ def build_model(root, now=None):
         weeks = [week_view(root, f) for f in report_storage.legacy_folders(archive) if f.parent.parent.name == "reports"]
         weeks.sort(key=lambda w: w["week"])
     older = {mid: r for mid, r in reviews.items() if r["metrics"]["season"] != season}
-    archived = sorted((archived_match(mid, r) for mid, r in older.items()), key=lambda m: (m["date"], m["id"]))
-    matches, current = build_matches(root, season, normalized, {k: v for k, v in reviews.items() if k not in older},
-                                     index, now, warnings)
+    normalized = usable_feeds(normalized, warnings)
+    matches, current, withdrawn = build_matches(root, season, normalized, {k: v for k, v in reviews.items() if k not in older},
+                                                index, now, warnings)
+    archived = sorted([archived_match(mid, r) for mid, r in older.items()]
+                      + [archived_match(mid, r, withdrawn=True) for mid, r in withdrawn.items()],
+                      key=lambda m: (m["date"], m["id"]))
     build_previews(matches, analytics, normalized)
     return validate_model({
         "schema_version": SCHEMA_VERSION, "team": TEAM, "season": season, "today": now.date().isoformat(),
