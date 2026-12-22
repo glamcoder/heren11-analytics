@@ -1,0 +1,335 @@
+"""Rules of the website view model. Integration cases run on a private copy of this repository."""
+import copy
+import datetime as dt
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+import site_model as sm
+
+REPO = Path(__file__).resolve().parent.parent
+NOW = dt.datetime(2026, 12, 21, 12, tzinfo=sm.ZONE)
+PROFILE = """# Team
+## Shirt numbers and positions
+| # | Position / role |
+|---|---|
+| 36 | mid blocker |
+| 45, 54 | diagonal (same person) |
+| 200 | libero shirt number |
+| 241 | outside hitter; may also wear the libero shirt |
+| 262 | diagonal; team captain |
+
+Other text | with a pipe |
+"""
+
+
+def profile(text):
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "team-profile.md"
+        path.write_text(text, encoding="utf-8")
+        return sm.parse_profile(path)
+
+
+class ProfileTest(unittest.TestCase):
+    def test_a_row_is_one_player(self):
+        players = profile(PROFILE)
+        self.assertEqual([p["numbers"] for p in players], [[36], [45, 54], [200], [241], [262]])
+        self.assertEqual([p["role"] for p in players], ["middle", "opposite", "libero", "outside", "opposite"])
+        self.assertEqual([p["captain"] for p in players], [False] * 4 + [True])
+        index = sm.player_index(players)
+        self.assertEqual(index[45], index[54])
+
+    def test_unreadable_or_repeated_shirts_fail(self):
+        for row, message in (("| 45/54 | diagonal |", "cannot read"), ("| 36 | setter |", "listed twice")):
+            with self.subTest(row=row), self.assertRaisesRegex(sm.SiteModelError, message):
+                profile(PROFILE.replace("| 200 |", row + "\n| 200 |"))
+
+    def test_unknown_role_is_shown_as_unlisted(self):
+        self.assertEqual(profile(PROFILE.replace("mid blocker", "joker"))[0]["role"], "unlisted")
+
+    def test_two_shirts_of_one_player_in_one_match_fail(self):
+        index = sm.player_index(profile(PROFILE))
+        sm.check_one_shirt([36, 45, 102], index, "match 1")
+        with self.assertRaisesRegex(sm.SiteModelError, "match 1: shirts 45 and 54"):
+            sm.check_one_shirt([54, 36, 45], index, "match 1")
+
+
+class LinkTest(unittest.TestCase):
+    WEEK, MATCH = "/reports/2026-27/2026-W52/report.html", "/matches/2026-27/2017564/report.html"
+
+    def test_old_links_get_new_urls(self):
+        for href, page, expected in (
+                ("../../../matches/2026-27/2017479/report.html#set2", self.WEEK, "/matches/2017479/#set2"),
+                ("../2017479/report.html", self.MATCH, "/matches/2017479/"),
+                ("../2026-W51/report.html?lang=ru#league", self.WEEK, "/weeks/2026-w51/?lang=ru#league"),
+                ("../../../studio.html", self.WEEK, "/"),
+                ("#next-match", self.WEEK, "#next-match"),
+                ("https://api.nevobo.nl/x", self.WEEK, "https://api.nevobo.nl/x")):
+            with self.subTest(href=href):
+                self.assertEqual(sm.new_href(href, page), expected)
+
+    def test_unknown_relative_link_fails(self):
+        with self.assertRaisesRegex(sm.SiteModelError, "no page"):
+            sm.new_href("../notes.html", self.WEEK)
+
+    def test_links_are_translated_in_fields_and_inline_text(self):
+        block = {"href": "../2017479/report.html", "text": {"en": "See [the review](../2017479/report.html) and `code`"}}
+        self.assertEqual(sm.translate_links(block, self.MATCH), {
+            "href": "/matches/2017479/", "text": {"en": "See [the review](/matches/2017479/) and `code`"}})
+
+
+class SkillTest(unittest.TestCase):
+    def skill(self, **rates):
+        return {"observed_attempts": 24, "eligible_attempts": 20, "outcomes": {"positive": 14, "difficult": 5, "error": 2},
+                "rates": {k: {"numerator": v, "denominator": 20} for k, v in rates.items()}}
+
+    def test_counts_use_eligible_actions_not_outcome_totals(self):
+        view = sm.skill_view(self.skill(positive=14, difficult=5, error=1), "reception", True)
+        self.assertEqual([view[k] for k in ("observed", "rated", "good", "play", "bad")], [24, 20, 14, 5, 1])
+
+    def test_inconsistent_counts_fail(self):
+        with self.assertRaisesRegex(sm.SiteModelError, "do not add up"):
+            sm.skill_view(self.skill(positive=14, difficult=5, error=2), "reception", True)
+
+    def test_eligible_block_contacts_are_observed_only(self):
+        rates = {k: {"numerator": int(k == "touch"), "denominator": 1} for k in ("point", "touch", "error", "no_touch")}
+        view = sm.skill_view({"observed_attempts": 3, "eligible_attempts": 1, "rates": rates}, "block", True)
+        self.assertEqual(view, {"observed": 3, "rated": 0, "good": 0, "play": 0, "bad": 0, "outcomes": {}})
+
+    def test_no_rates_without_permission(self):
+        view = sm.skill_view(self.skill(positive=14, difficult=5, error=1), "reception", False)
+        self.assertEqual([view["observed"], view["rated"], view["good"]], [24, 0, 0])
+
+
+class RepositoryTest(unittest.TestCase):
+    """Behaviour on real published data, checked by rule and not by season totals."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.root = Path(cls.temp.name) / "repo"
+        # Shared objects give access to every pinned source_revision.
+        subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", str(REPO), str(cls.root)], check=True)
+        for name in ("data", "reports"):
+            shutil.copytree(REPO / name, cls.root / name)
+        for name in ("team-profile.md", "docs/hs11-rotation-reference.md"):
+            (cls.root / name).parent.mkdir(exist_ok=True)
+            shutil.copy(REPO / name, cls.root / name)
+        cls.model = sm.build_model(cls.root, NOW)
+        cls.by_id = {m["id"]: m for m in cls.model["matches"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
+
+    def edit(self, name, change):
+        """Change one JSON input for this test only."""
+        path = self.root / name
+        raw = path.read_bytes()
+        self.addCleanup(path.write_bytes, raw)
+        doc = json.loads(raw)
+        change(doc)
+        path.write_text(json.dumps(doc), encoding="utf-8")
+
+    def build(self, now=NOW):
+        return sm.build_model(self.root, now)
+
+    def add_fixture(self):
+        """A league fixture three days after NOW, so the tests outlive the season calendar."""
+        row = {"home": "MOVE HS 3", "away": sm.TEAM, "date": "2026-12-24T20:00:00+01:00", "status": "gepland",
+               "url": "https://api.nevobo.nl/permalink/wedstrijd/9999999", "venue": "Hall"}
+
+        def change(doc):
+            for key in ("fixtures", "hs11_fixtures"):
+                doc[key].insert(0, row)
+        self.edit("data/normalized.json", change)
+        return row
+
+    def test_every_report_and_league_match_has_a_page(self):
+        weeks = {p.stem.lower() for p in (REPO / "reports").glob("*/weeks/*.json")}
+        self.assertEqual({w["slug"] for w in self.model["weeks"]}, weeks)
+        reviews = {p.stem for p in (REPO / "reports").glob("*/matches/*.json")}
+        self.assertEqual({m["id"] for m in self.model["matches"] if m["review"]}, reviews)
+        self.assertNotIn("2010565", self.by_id)  # a friendly with a match form
+
+    def test_results_from_nevobo_and_sets_from_observed_chronology(self):
+        match = self.by_id["2017564"]
+        self.assertEqual((match["result"], match["league_points"]), ([2, 3], 2))
+        self.assertEqual(match["nevobo_sets"][0], [18, 25])
+        self.assertEqual(match["sets"][0], [28, 30])
+
+    def test_restricted_match_has_no_rates_anywhere(self):
+        for mid in ("2017564", "2017335"):
+            match = self.by_id[mid]
+            self.assertEqual(match["state"], "restricted")
+            for part in [match["analysis"], *match["analysis"]["sets"]]:
+                self.assertFalse(set(part) & set(sm.RATE_FIELDS))
+        season = self.model["season_analysis"]
+        for path in (REPO / "data/2026-27/matches").glob("*/statistics.json"):
+            if not json.loads(path.read_text())["team"]["analytical_eligibility"]["season_rate_aggregation"]:
+                for key in ("rated_match_ids", "rates_by_match", "rotations_by_match"):
+                    self.assertNotIn(path.parent.name, season[key])
+        self.assertIn("rates", self.by_id["2017479"]["analysis"])
+
+    def test_a_restricted_match_with_rates_is_rejected(self):
+        model = copy.deepcopy(self.model)
+        next(m for m in model["matches"] if m["id"] == "2017564")["analysis"]["sets"][0]["rates"] = {}
+        with self.assertRaisesRegex(sm.SiteModelError, "2017564: rates must not"):
+            sm.validate_model(model)
+
+    def test_match_without_video_is_score_only(self):
+        path = self.root / "data/2026-27/matches/2017424/statistics.json"
+        raw = path.read_bytes()
+        self.addCleanup(path.write_bytes, raw)
+        path.unlink()
+        reviewed = self.root / "reports/2026-27/matches/2017424.json"
+        self.addCleanup(reviewed.write_bytes, reviewed.read_bytes())
+        reviewed.unlink()
+        match = next(m for m in self.build()["matches"] if m["id"] == "2017424")
+        self.assertEqual((match["state"], match["analysis"], match["result"]), ("score_only", None, [3, 2]))
+
+    def test_substitutes_are_left_out_of_lists_notes_and_counts(self):
+        raw = json.loads((REPO / "reports/2026-27/matches/2017474.json").read_text())
+        self.assertIn("102", raw["editorial"]["players"]["notes"])
+        match = self.by_id["2017474"]
+        listed = match["analysis"]["players"]["list"]
+        self.assertNotIn(102, [p["number"] for p in listed])
+        self.assertNotIn("102", match["review"]["editorial"]["players"]["notes"])
+        self.assertEqual(match["analysis"]["players"]["rated_actions"], sum(p["rated"] for p in listed))
+
+    def test_two_shirts_are_one_player_with_one_page(self):
+        found = [p for p in self.model["players"] if 54 in [p["number"], *p["also"]]]
+        self.assertEqual(len(found), 1)
+        self.assertEqual({found[0]["number"], *found[0]["also"]}, {45, 54})
+        self.assertEqual({a["number"] for a in found[0]["appearances"]}, {45, 54})
+
+    def test_two_shirts_on_one_match_form_fail_the_build(self):
+        def add(doc):
+            players = doc["hs11"]["players"]
+            players.append({**next(p for p in players if p["number"] == 54), "number": 45})
+            doc["hs11"]["numbers"] = sorted(p["number"] for p in players if p["number"] is not None)
+        self.edit("data/2026-27/matches/2017479/roster.json", add)
+        with self.assertRaisesRegex(sm.SiteModelError, "match 2017479: shirts 45 and 54"):
+            self.build()
+
+    def test_published_review_stays_frozen(self):
+        def change(doc):
+            doc["team"]["sideout"]["won"] -= 1
+        before = self.by_id["2017479"]
+        self.edit("data/2026-27/matches/2017479/statistics.json", change)
+        model = self.build()
+        after = next(m for m in model["matches"] if m["id"] == "2017479")
+        self.assertTrue(after["newer_data"])
+        self.assertEqual(after["analysis"], before["analysis"])
+        self.assertEqual(model["season_analysis"]["rates"]["sideout"]["won"],
+                         self.model["season_analysis"]["rates"]["sideout"]["won"] - 1)
+
+    def test_reviewed_match_keeps_its_own_set_scores(self):
+        before = self.by_id["2017564"]
+        self.edit("data/2026-27/matches/2017564/statistics.json",
+                  lambda doc: doc["team"]["observed_set_scores"].__setitem__(0, [31, 33]))
+        model = self.build()
+        after = next(m for m in model["matches"] if m["id"] == "2017564")
+        self.assertEqual(after["sets"], before["sets"])
+        self.assertTrue(after["newer_data"])
+        points = [m["season_analysis"]["records"]["all"]["points"] for m in (self.model, model)]
+        self.assertEqual([b - a for a, b in zip(*points)], [31 - before["sets"][0][0], 33 - before["sets"][0][1]])
+
+    def test_stale_player_statistics_are_withdrawn_from_season_pages(self):
+        self.edit("data/2026-27/matches/2017479/player-actions.json", lambda doc: doc.update(note="changed"))
+        model = self.build()
+        self.assertTrue(any("2017479" in w for w in model["warnings"]))
+        self.assertFalse(any(a["rated"] for p in model["players"] for a in p["appearances"] if a["match_id"] == "2017479"))
+        review = next(m for m in model["matches"] if m["id"] == "2017479")
+        self.assertEqual(review["analysis"], self.by_id["2017479"]["analysis"])
+
+    def test_missing_pinned_bundle_fails_instead_of_using_a_newer_one(self):
+        # The W40 revision predates authoring bundles; a current bundle for that week must be ignored.
+        bundle = self.root / "data/authoring/2026-27/2026-W40.json"
+        shutil.copy(next(bundle.parent.glob("*.json")), bundle)
+        self.addCleanup(bundle.unlink)
+        self.edit("reports/2026-27/weeks/2026-W40.json", lambda doc: doc["editorial"]["overview_blocks"].append(
+            {"type": "widget", "widget": "scorecard_fallback"}))
+        with self.assertRaisesRegex(sm.SiteModelError, "2026-W40, widget scorecard_fallback: no authoring bundle"):
+            self.build()
+
+    def test_missing_source_revision_fails(self):
+        with self.assertRaisesRegex(sm.SiteModelError, "full git history"):
+            sm.pinned_file(self.root, "0" * 40, "team-profile.md")
+
+    def test_unknown_widget_fails_with_its_name(self):
+        ctx = {"metrics": {}, "week": "2027-W01", "rows": [], "next": None}
+        with self.assertRaisesRegex(sm.SiteModelError, "2027-W01, widget sparkle: unknown widget"):
+            sm.widget_data({"type": "widget", "widget": "sparkle"}, ctx)
+
+    def test_every_weekly_widget_in_the_schema_has_data(self):
+        import report_verify
+        schema = (REPO / "schemas/weekly-editorial.schema.json").read_text()
+        source = Path(sm.__file__).read_text()
+        for name in report_verify.WEEKLY_WIDGETS:
+            self.assertIn(f'"{name}"', schema)
+            self.assertIn(f'"{name}"', source)
+
+    def test_match_state_follows_the_clock(self):
+        fixture = {"id": "9999999", "date": self.add_fixture()["date"]}
+        start = dt.datetime.fromisoformat(fixture["date"])
+        before, after = self.build(start - dt.timedelta(hours=1)), self.build(start + dt.timedelta(hours=1))
+        self.assertTrue(before["home"]["match_week"])
+        self.assertEqual(before["home"]["next_match_id"], fixture["id"])
+        state = {m["id"]: m["state"] for m in after["matches"]}
+        self.assertEqual(state[fixture["id"]], "awaiting_result")
+        self.assertNotEqual(after["home"]["next_match_id"], fixture["id"])
+
+    def test_new_fixture_result_and_player_need_no_code(self):
+        row = self.add_fixture()
+
+        def play(doc):
+            result = {**row, "status": "gespeeld", "home_sets": 0, "away_sets": 4, "set_scores": [[20, 25]] * 4}
+            for key in ("hs11_results", "results"):
+                doc[key].append(result)
+            for key in ("hs11_fixtures", "fixtures"):
+                doc[key].remove(row)
+        self.assertEqual(next(m for m in self.build()["matches"] if m["id"] == "9999999")["state"], "upcoming")
+        self.edit("data/normalized.json", play)
+        path = self.root / "team-profile.md"
+        text = path.read_text()
+        self.addCleanup(path.write_text, text)
+        path.write_text(text.replace("| 277 | mid blocker |", "| 277 | mid blocker |\n| 999 | setter |"))
+        model = self.build()
+        match = next(m for m in model["matches"] if m["id"] == "9999999")
+        self.assertEqual((match["state"], match["result"], match["league_points"]), ("score_only", [4, 0], 5))
+        self.assertEqual(match["sets"][0], [25, 20])
+        self.assertIn(999, [p["number"] for p in model["players"]])
+
+    def test_reviews_of_an_earlier_season_keep_their_pages(self):
+        review = {"metrics": json.loads((REPO / "reports/2026-27/matches/2017479.json").read_text())["metrics"],
+                  "roster": None, "analysis": self.by_id["2017479"]["analysis"], "view": {}}
+        match = sm.archived_match("2017479", review)
+        self.assertEqual(set(match), set(self.by_id["2017479"]))
+        self.assertEqual((match["result"], match["state"]), ([1, 3], "analysed"))
+
+    def test_disagreement_with_nevobo_fails(self):
+        self.edit("data/2026-27/matches/2017479/statistics.json", lambda doc: doc["team"].update(official_result=[3, 1]))
+        with self.assertRaisesRegex(sm.SiteModelError, "2017479: analysis has result"):
+            self.build()
+
+    def test_not_finite_numbers_and_duplicates_fail(self):
+        model = copy.deepcopy(self.model)
+        model["season_analysis"]["rates"]["sideout"]["won"] = float("nan")
+        with self.assertRaisesRegex(sm.SiteModelError, "season_analysis.rates.sideout.won: not a finite"):
+            sm.validate_model(model)
+        model = copy.deepcopy(self.model)
+        model["weeks"].append(model["weeks"][0])
+        with self.assertRaisesRegex(sm.SiteModelError, "Duplicate week"):
+            sm.validate_model(model)
+
+    def test_formations_come_from_the_rotation_reference(self):
+        self.assertEqual(set(self.model["formations"]), set(sm.ROTATIONS))
+        self.assertIn({"role": "OPP", "x": 20, "y": 14}, self.model["formations"]["R1"]["receive"])
+
+
+if __name__ == "__main__":
+    unittest.main()
