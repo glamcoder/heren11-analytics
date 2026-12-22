@@ -1,0 +1,25 @@
+---
+// Season figures for all, home, away and last five matches, with the tape dimming the rest.
+import { model, playedMatches } from '../lib/model';
+import { bi, percent, score } from '../lib/text';
+import SeasonTape from './SeasonTape.astro';
+import T from './T.astro';
+const FILTERS = [['all', 'fa', 'f-all', bi('Весь сезон', 'All')], ['home', 'fh', 'f-home', bi('Дома', 'Home')], ['away', 'fw_', 'f-away', bi('В гостях', 'Away')], ['last5', 'fl_', 'f-last', bi('Последние 5', 'Last 5')]];
+const { records } = model.season_analysis;
+const ppm = r => (r.league_points / r.match_ids.length).toFixed(2);
+---
+<div class="fa sub" data-filter>
+  <div class="seg" role="group" aria-label="Какие матчи" data-label-ru="Какие матчи" data-label-en="Which matches" data-buttons hidden>{FILTERS.map(([, c, , t], i) => <button type="button" data-class={c} class:list={{ on: !i }} aria-pressed={String(!i)}><T {t} /></button>)}</div>
+  {FILTERS.map(([key, , c, t]) => { const r = records[key], all = r.points[0] + r.points[1]; return <div class={`f ${c}`} role="group"><p class="sr"><T {t} /></p>{r.match_ids.length ? <div class="kv"><div><b>{r.wins}–{r.losses}</b><span><T t={{ ru: 'победы и поражения', en: 'wins and losses' }} /></span></div><div><b><T t={bi(ppm(r).replace('.', ','), ppm(r))} /></b><span><T t={{ ru: 'очка в таблицу за матч', en: 'league points per match' }} /></span></div><div><b>{percent({ won: r.points[0], attempts: all })}</b><span><T t={bi(`выигранных очков, ${r.points[0]}/${all}`, `of points won, ${r.points[0]}/${all}`)} /></span></div><div><b>{score(r.close_sets)}</b><span><T t={{ ru: 'сеты с разницей до 3 очков', en: 'sets decided by 3 or fewer' }} /></span></div></div> : <p><T t={{ ru: 'Таких матчей ещё не было.', en: 'No such matches yet.' }} /></p>}</div>; })}
+  <SeasonTape matches={playedMatches} marked />
+</div>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-filter]')) {
+    const buttons = [...root.querySelectorAll<HTMLElement>('[data-class]')];
+    root.querySelector<HTMLElement>('[data-buttons]')!.hidden = false;
+    for (const b of buttons) b.addEventListener('click', () => {
+      root.className = `${b.dataset.class} sub`;
+      for (const x of buttons) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }
+    });
+  }
+</script>

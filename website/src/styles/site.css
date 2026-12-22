@@ -41,5 +41,10 @@
 .whatif{gap:20px 40px;align-items:start}
 .hs .kv.two{grid-template-columns:1fr 1fr}
 button.btn{background:none;cursor:pointer;font-family:inherit}
-[hidden]{display:none!important}
 .meet{min-width:720px;text-align:center}
+.setrow{display:grid;grid-template-columns:60px 1fr 40px;gap:10px;align-items:center;padding:6px 0}.setrow b{text-align:right}
+.courts{max-width:380px}
+.rotrow{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln);align-items:center}.rotrow>div>div{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center}.rotrow .dtr{grid-column:auto;grid-row:auto}.rotrow .dv{text-align:right}
+.hs .squad{grid-template-columns:64px 1fr}.hs .squad .dn{font-size:34px}.squad>span:last-child{display:grid;gap:6px}.hs .squad strong{font-size:15px}
+.hs h1.shirt{font-size:96px}
+.seen{padding:12px 0;border-bottom:1px solid var(--ln)}.seenrow{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;padding:3px 0}
