@@ -49,6 +49,9 @@ SKILL_BUCKETS = {
     "dig": (("controlled",), (), ("error",)),
     "block": ((), (), ()),
 }
+# Row labels of the target table in weekly reports. Other rows are shown in the report only.
+TARGET_LABELS = {"sideout": r"side-out$", "recovery": r"immediate recovery\b", "breakpoint": r"break-point$",
+                 "run": r"(?:max(?:imum)? )?conceded run\b"}
 # Fields that must never appear for a match without season_rate_aggregation.
 RATE_FIELDS = ("rates", "phases", "opponent_serve_turns", "rotations")
 _MD_LINK = re.compile(r"(\[[^\]]+\]\()([^)\s]+)(\))")
@@ -749,6 +752,35 @@ def find_blocks(value, kind):
             yield from find_blocks(v, kind)
 
 
+def report_targets(editorial):
+    """Targets a report sets, read from a table whose last column is called a target."""
+    def english(cell):
+        return (cell["en"] if isinstance(cell, dict) else cell).strip()
+    found = {}
+    for table in find_blocks(editorial, "table"):
+        if not re.search(r"\btarget\b", english(table["columns"][-1]), re.I):
+            continue
+        for row in table["rows"]:
+            cells = row if isinstance(row, list) else row["cells"]
+            unit = {"run": r"[≤<]?\s*(\d+)$"}
+            for key, label in TARGET_LABELS.items():
+                value = re.match(unit.get(key, r"[≥>]?\s*(\d+(?:\.\d+)?)\s*%$"), english(cells[-1]))
+                if value and re.match(label, english(cells[0]), re.I):
+                    found.setdefault(key, float(value[1]))
+    return found
+
+
+def build_training(weeks, warnings):
+    """Newest report with a side-out target. An older one is named by its week on the page."""
+    for week in reversed(weeks):
+        targets = report_targets(week["editorial"])
+        if "sideout" in targets:
+            if week is not weeks[-1]:
+                warnings.append(f"week {weeks[-1]['week']}: no side-out target found; targets come from {week['week']}")
+            return {"week": week["slug"], "targets": targets}
+    return None
+
+
 def build_card(weeks, matches):
     """Courtside card of the newest report: weekly first, else the last review."""
     played = [m for m in matches if m["result"]]
@@ -829,6 +861,7 @@ def build_model(root, now=None):
         "schema_version": SCHEMA_VERSION, "team": TEAM, "season": season, "today": now.date().isoformat(),
         "data_as_of": readiness["last_successful_fetch_at"],
         "home": build_home(matches, weeks, now.date()), "card": build_card(weeks, matches),
+        "training": build_training(weeks, warnings),
         "matches": archived + matches, "league": build_league(analytics, normalized, matches),
         "season_analysis": build_team(matches, current), "players": build_players(profile, matches, current),
         "weeks": weeks, "formations": parse_formations(root / "docs/hs11-rotation-reference.md"), "warnings": warnings,

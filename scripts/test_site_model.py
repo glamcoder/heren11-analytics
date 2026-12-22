@@ -126,6 +126,29 @@ class TrendTest(unittest.TestCase):
         self.assertEqual(trend["first"]["sideout"], {"won": 60, "attempts": 300})
 
 
+class TargetsTest(unittest.TestCase):
+    def editorial(self, *rows, column="Target"):
+        return {"blocks": [{"type": "drawer", "blocks": [{"type": "table", "columns": ["Metric", "Baseline", {"en": column, "ru": "Цель"}],
+                                                          "rows": [[a, "x", b] for a, b in rows]}]}]}
+
+    def test_known_rows_are_read(self):
+        report = self.editorial(("Side-out", "≥55%"), ("Immediate recovery", "60%"), ("Break-point", "45%"),
+                                ("Conceded run vs MOVE", "≤3"), ("First ten rallies", "4/4"), column="Training target")
+        self.assertEqual(sm.report_targets(report), {"sideout": 55, "recovery": 60, "breakpoint": 45, "run": 3})
+
+    def test_other_tables_and_unclear_values_are_ignored(self):
+        self.assertEqual(sm.report_targets(self.editorial(("Side-out", "≥55%"), column="Result")), {})
+        self.assertEqual(sm.report_targets(self.editorial(("Side-out", "better"), ("Side-out in R1", "50%"))), {})
+
+    def test_an_older_report_is_used_and_named(self):
+        weeks = [{"week": f"2026-W{n}", "slug": f"2026-w{n}", "editorial": e} for n, e in
+                 ((51, self.editorial(("Side-out", "55%"))), (52, {}))]
+        warnings = []
+        self.assertEqual(sm.build_training(weeks, warnings)["week"], "2026-w51")
+        self.assertIn("2026-W52", warnings[0])
+        self.assertIsNone(sm.build_training([weeks[1]], []))
+
+
 class WeekPlanTest(unittest.TestCase):
     def test_cards_are_sorted_by_accent(self):
         card = lambda accent=None: {"title": "t", "body": "b", **({"accent": accent} if accent else {})}

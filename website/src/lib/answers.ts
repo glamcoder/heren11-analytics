@@ -15,9 +15,10 @@ const won = (m: Match) => m.result![0] > m.result![1];
 
 const THINGS_RU = ['', 'Одна вещь', 'Две вещи', 'Три вещи', 'Четыре вещи', 'Пять вещей'];
 /** Heading of the yellow panel: a match plan, this week's plan, or the last plan we have. */
-export function planQuestion(n: number, forMatch: boolean, fromWeek: number) {
+export function planQuestion(n: number, forMatch: boolean, fromWeek: number | null) {
   const r = THINGS_RU[n] ?? `Вещей: ${n}`, e = `${COUNT_EN[n] ? cap(COUNT_EN[n]) : n} ${n === 1 ? 'thing' : 'things'}`;
   if (forMatch) return bi(`${r} на матч`, `${e} for the match`);
+  if (!fromWeek) return bi(`${r} из последнего разбора`, `${e} from the last review`);
   if (fromWeek === model.home.week_number) return bi(`${r} на эту неделю`, `${e} this week`);
   return bi(`${r} из отчёта недели ${fromWeek}`, `${e} from the week ${fromWeek} report`);
 }
@@ -255,4 +256,31 @@ export function outcomeTitle(outcomes: any[]) {
 export function lastTimeTitle(m: Match) {
   const at = whereSentence(m), s = score(m.result!);
   return bi(`${won(m) ? 'Выиграли' : 'Проиграли'} ${s} ${at.ru}`, `We ${won(m) ? 'won' : 'lost'} ${s} ${at.en}`);
+}
+
+// --- training --------------------------------------------------------------------
+
+export function trainKicker(next?: Match) {
+  if (!next) return bi('Без матча впереди', 'No match ahead');
+  const d = date(next.date).long, name = short(next.opponent);
+  return model.home.match_week ? bi(`Игровая неделя, ${name}, ${d.ru}`, `Match week, ${name}, ${d.en}`) : bi(`До матча ${d.ru}, ${name}`, `Until the match on ${d.en}, ${name}`);
+}
+
+const POINTS_RU = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'пункта' : 'пунктов');
+/** Whole percentage points still missing; zero or less means the target is met. */
+export const missing = (r: { won: number; attempts: number }, target: number) => {
+  const gap = target - (100 * r.won) / r.attempts;
+  return gap > 0 ? Math.max(1, Math.round(gap)) : 0;
+};
+export function targetTitle(r: { won: number; attempts: number }, target: number) {
+  const n = missing(r, target);
+  return n ? bi(`До цели по съёму не хватает ${n} ${POINTS_RU(n)}`, `${n} ${n === 1 ? 'point' : 'points'} short of the side-out target`)
+    : bi('Цель по съёму достигнута', 'The side-out target is met');
+}
+/** An incomplete video can hide a longer run, so a short one there is unknown, not a success. */
+export function runsTitle(runs: { length: number; incomplete: boolean }[], limit: number) {
+  const short = runs.filter(r => r.length <= limit), held = short.filter(r => !r.incomplete).length, open = short.length - held;
+  if (!short.length) return bi(`Ни разу не удержали соперника на ${limit} очках подряд`, `We have never held an opponent to ${limit} in a row`);
+  const unknown = open ? bi(`, ещё в ${open} запись неполная`, `, ${open} more ${open === 1 ? 'has' : 'have'} incomplete video`) : bi('');
+  return bi(`Серии до ${limit} очков: подтверждено в ${held} из ${runs.length} матчей${unknown.ru}`, `Runs held to ${limit}: confirmed in ${held} of ${runs.length} matches${unknown.en}`);
 }

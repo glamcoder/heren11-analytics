@@ -1,0 +1,51 @@
+---
+import ActionPanel from '../components/ActionPanel.astro';
+import CardBody from '../components/blocks/CardBody.astro';
+import IfThen from '../components/blocks/IfThen.astro';
+import EvidenceChip from '../components/EvidenceChip.astro';
+import Go from '../components/Go.astro';
+import Section from '../components/Section.astro';
+import T from '../components/T.astro';
+import Base from '../layouts/Base.astro';
+import { missing, runsTitle, targetTitle, trainKicker } from '../lib/answers';
+import { matchById, model, playedMatches } from '../lib/model';
+import { planItems, planReady, planTitle, planWeek, weekNumber } from '../lib/plan';
+import { place, ruleRows } from '../lib/review';
+import { bi, both, date, percent, short } from '../lib/text';
+
+const next = matchById(model.home.next_match_id), season = model.season_analysis, training = model.training;
+const review = playedMatches.findLast(m => m.review && place(m).cards.length), parts = review && place(review);
+const name = review && short(review.opponent), rules = parts && ruleRows(parts.coaching);
+const titles = planItems.map(i => i.title && both(i.title)).filter(Boolean);
+const title = planReady && next ? bi(`План на ${short(next.opponent)}`, `The plan for ${short(next.opponent)}`)
+  : titles.length ? bi(titles.map(t => t.ru).join('. '), titles.map(t => t.en).join('. ')) : bi('Что тренировать', 'What to train');
+const from = [planWeek && bi(`отчёта недели ${planWeek}`, `the week ${planWeek} report`), review && bi(`разбора матча с ${name}`, `the ${name} review`)].filter(Boolean);
+const lede = from.length > 0 && bi(`План из ${from.map(f => f.ru).join(' и ')}.`, `Plan from ${from.map(f => f.en).join(' and ')}.`);
+
+const METRICS = [['sideout', bi('Съём', 'Side-out')], ['recovery', bi('Первый съём', 'Immediate recovery')], ['breakpoint', bi('Очки на подаче', 'Break-point')]];
+const goals = training ? METRICS.filter(([key]) => training.targets[key] && season.rates[key].attempts).map(([key, label]) => ({ label, rate: season.rates[key], target: training.targets[key] })) : [];
+// The track shows 30 to 70 percent: every team rate of a season lies inside it.
+const at = (v: number) => Math.min(Math.max(((v - 30) / 40) * 100, 0), 100).toFixed(1);
+const runs = playedMatches.filter(m => season.conceded_runs[m.id]).map(m => ({ m, ...season.conceded_runs[m.id] }));
+const limit = training?.targets.run, top = Math.max(10, ...runs.map(r => r.length));
+---
+<Base title={{ ru: 'Тренировка', en: 'Train' }} section="train">
+  <div class="hero" slot="hero"><div class="heroi"><p class="q"><T t={trainKicker(next)} /></p><h1><T t={title} /></h1>{lede && <p class="lede"><T t={lede} /></p>}</div></div>
+  {planItems.length > 0 && <div class="top20"><ActionPanel q={planTitle} items={planItems} wide /></div>}
+  <div class="gd g2">
+    {goals.length > 0 && <Section q={{ ru: 'Помогает ли это?', en: 'Is it working?' }} title={targetTitle(goals[0].rate, goals[0].target)}>
+      <EvidenceChip slot="evidence" used={season.rated_match_ids.length} total={playedMatches.length} />
+      <div>{goals.map(({ label, rate, target }) => { const n = missing(rate, target); return <div class="drow goal"><span class="dl"><T t={label} /></span><span class="dv"><b>{percent(rate)}</b> <small>{rate.won}/{rate.attempts}</small> · <T t={bi(`цель ${target}%`, `target ${target}%`)} /></span><span class="dtr" aria-hidden="true"><i class="bar" style={`left:0;width:${at((100 * rate.won) / rate.attempts)}%;background:var(--us)`} /><i class="mark" style={`left:${at(target)}%`} /></span><small class="mut"><T t={n ? bi(`не хватает ${n} п. п.`, `${n} ${n === 1 ? 'point' : 'points'} short`) : bi('цель уже достигнута, пора поднять планку', 'target already met, time to raise it')} /></small></div>; })}</div>
+      <p class="mut sm"><T t={bi(`Сезон, матчи с полной записью. Чёрная черта — цель из отчёта недели ${weekNumber(training.week)}. Шкала от 30 до 70%.`, `Season, fully recorded matches. The black mark is the target from the week ${weekNumber(training.week)} report. The scale runs from 30 to 70%.`)} /></p>
+    </Section>}
+    {runs.length > 0 && limit && <Section q={{ ru: 'Где рвутся сеты?', en: 'Where do sets break?' }} title={runsTitle(runs, limit)}>
+      <div>{runs.map(r => <div class="div runs"><span><T t={date(r.m.date).short} /><span class="sr">, {short(r.m.opponent)}</span></span><span class="t"><i style={`left:0;width:${((100 * r.length) / top).toFixed(0)}%;background:var(--th)`} /><i class="mark" style={`left:${((100 * limit) / top).toFixed(0)}%`} /></span><b>{r.length}{r.incomplete && '+'}</b></div>)}</div>
+      <p class="mut sm"><T t={bi(`Самая длинная серия соперника в матче. Черта — цель: не больше ${limit}. Плюс значит, что запись неполная и серия могла быть длиннее.`, `Their longest run in each match. The mark is the target: ${limit} at most. A plus means the video is incomplete and the run may have been longer.`)} /></p>
+    </Section>}
+  </div>
+  {parts && <Section q={{ ru: 'Ещё упражнения', en: 'More drills' }} title={bi(`Из разбора матча с ${name}`, `From the ${name} review`)}>
+    <div>{parts.cards.map((c, i) => <details class="dr"><summary><span>{i + 1} · <T t={parts.priorities[i].title} rich /></span></summary><div class="db"><CardBody card={c} /></div></details>)}</div>
+    <Go to={`/matches/${review.id}/#coaching`} t={{ ru: 'Открыть разбор', en: 'Open the review' }} />
+  </Section>}
+  {rules && <Section q={{ ru: 'Когда что-то ломается', en: 'When something breaks' }} title={{ ru: 'Если → то, для тренировок и матча', en: 'If → then, for practice and match' }}><IfThen rows={rules} /></Section>}
+</Base>
