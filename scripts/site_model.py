@@ -309,6 +309,18 @@ def set_view(raw, ins, eligible, rotations=None):
     return out
 
 
+def rotation_context(rotations):
+    """How each set started and where the rotation was confirmed. Descriptive: no wins, no attempts."""
+    if not rotations:
+        return None
+    provenance, coverage = rotations["anchor_provenance"], rotations["coverage"]
+    return {"known": coverage["known_rotation"], "rallies": coverage["official_rallies"], "sets": [{
+        "number": int(n), "first_server": (provenance[n].get("first_server") or {}).get("team"),
+        "start": (provenance[n].get("start_rotation") or {}).get("label"),
+        "checkpoints": [{"rotation": c["label"], "rally": c["rally"]} for c in provenance[n].get("checkpoints") or []],
+    } for n in sorted(provenance, key=int)]}
+
+
 def analysis_view(m, ins, player_analysis, index, label):
     """Video analysis of one match. Withheld rates are absent, not flagged."""
     eligible = m["analytical_eligibility"]["season_rate_aggregation"] is True
@@ -321,6 +333,7 @@ def analysis_view(m, ins, player_analysis, index, label):
         "restricted": not eligible, "logged": m["logged_rallies"], "expected": m["expected_rallies"],
         "sets": sets, "longest_conceded_run": max(conceded, key=lambda r: r["length"], default=None),
         "players": match_players(player_analysis, index, label),
+        "rotation_context": rotation_context((player_analysis or {}).get("rotations")),
     }
     if eligible:
         out["rates"] = rates_view(m)

@@ -238,6 +238,12 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(match["nevobo_sets"][0], [18, 25])
         self.assertEqual(match["sets"][0], [28, 30])
 
+    def test_restricted_match_keeps_descriptive_rotations(self):
+        context = self.by_id["2017564"]["analysis"]["rotation_context"]
+        self.assertEqual((context["known"], context["rallies"]), (149, 217))
+        self.assertEqual([(s["first_server"], s["start"]) for s in context["sets"][:2]], [("us", "R1"), ("them", "R6")])
+        self.assertEqual({k for s in context["sets"] for k in s}, {"number", "first_server", "start", "checkpoints"})
+
     def test_scoreboard_conflict_of_a_published_review_stays_visible(self):
         third = self.by_id["2017564"]["analysis"]["sets"][2]
         self.assertEqual((third["score"], third["board_final"]), ([25, 18], [25, 19]))

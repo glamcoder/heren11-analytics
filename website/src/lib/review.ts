@@ -23,16 +23,20 @@ export function place(match: Match) {
     const whole = JSON.stringify(inner) === JSON.stringify(b.blocks);
     return inner.length ? [{ ...b, blocks: inner, meta: whole ? b.meta : undefined }] : [];
   });
-  if (!e) return { captions, setNotes, video: null, moments: [], overview: [], priorities: [], drills: [], coaching: [], players: [], analysis: [], figures: [] };
-  const overview = rest(e.overview_blocks), coaching = rest(e.coaching.blocks);
+  if (!e) return { captions, setNotes, video: null, moments: [], overview: [], priorities: [], drills: [], coaching: [], players: [], analysis: [], remarks: [], figures: [] };
+  const overview = rest(e.overview_blocks), coaching = rest(e.coaching.blocks), players = rest(e.players?.extra_blocks ?? []), analysis = rest(e.analysis.blocks);
   const moments = overview.find(b => b.type === 'card_grid'), cards = coaching.find(b => b.type === 'card_grid')?.cards ?? [];
   const goals = cards.map(goal);
   return {
     captions, setNotes, moments: moments?.cards ?? [],
     video: overview.find(b => b.type === 'video_embed') ?? null,
     overview: overview.filter(b => b !== moments && b.type !== 'video_embed'),
-    priorities: goals, drills: goals.some((g, i) => g.body !== cards[i].body) ? cards : [],
-    coaching: coaching.filter(b => b.cards !== cards), players: rest(e.players?.extra_blocks ?? []), analysis: rest(e.analysis.blocks),
+    priorities: goals,
+    // The panel shows a title and one text. Cards with more than that are repeated in full below it.
+    drills: cards.some((c: any, i: number) => goals[i].body !== c.body || c.bullets?.length || c.tag || c.pill || c.link || c.links?.length) ? cards : [],
+    coaching: coaching.filter(b => b.cards !== cards), players, analysis,
+    // Captions of charts that show none of their own.
+    remarks: ['set_flow_scrubbers', 'player_skills_audit'].map(name => captions[name]).filter(Boolean),
     figures: e.hero.kpis.filter((k: any) => !k.metric),
   };
 }
