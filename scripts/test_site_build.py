@@ -119,7 +119,7 @@ class SiteBuildTest(unittest.TestCase):
                            encoding="utf-8")
 
     def page(self, path):
-        return (self.site / "next" / path / "index.html").read_text(encoding="utf-8")
+        return (self.site / path / "index.html").read_text(encoding="utf-8")
 
     def test_new_match_week_and_player_have_pages_and_links(self):
         self.assertIn("Croonenburg", self.page("matches/2017479"))
@@ -128,9 +128,27 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn("data-replay", self.page(f"matches/{MATCH}"))
         self.assertIn('id="next-match"', self.page(f"weeks/{WEEK.lower()}"))
         self.assertIn(f'data-shirt="{PLAYER}"', self.page(f"team/{PLAYER}"))
-        for path, link in (("matches", f"/next/matches/{MATCH}/"), ("weeks", f"/next/weeks/{WEEK.lower()}/"),
-                           ("team", f"/next/team/{PLAYER}/"), ("", f"/next/weeks/{WEEK.lower()}/")):
+        for path, link in (("matches", f"/matches/{MATCH}/"), ("weeks", f"/weeks/{WEEK.lower()}/"),
+                           ("team", f"/team/{PLAYER}/"), ("", f"/weeks/{WEEK.lower()}/")):
             self.assertIn(f'href="{link}"', self.page(path), path or "home")
+
+    def follow(self, address):
+        """Where the script of a redirect page sends a visitor."""
+        path = re.split(r"[?#]", address)[0]
+        page = (self.site / path.lstrip("/")).read_text(encoding="utf-8")
+        program = (f"const location=new URL({json.dumps('https://heren11.nl' + address)});"
+                   f"location.replace=to=>console.log(to);{re.search(r'<script>(.*?)</script>', page, re.S)[1]}")
+        return subprocess.run(["node", "-e", program], capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_old_links_keep_their_query_and_anchor(self):
+        for old, new in (
+                ("/studio.html", "/"), ("/studio.html?lang=en", "/?lang=en"),
+                ("/studio.html?lang=en#squad", "/team/?lang=en#players"), ("/studio.html?lang=en#practice", "/train/?lang=en"),
+                ("/reports/2026-27/2026-W52/report.html?lang=en#next-match", "/weeks/2026-w52/?lang=en#next-match"),
+                ("/matches/2026-27/2017479/report.html#player-243", "/matches/2017479/#player-243"),
+                ("/team/45/index.html?lang=en", "/team/54/?lang=en")):
+            with self.subTest(old=old):
+                self.assertEqual(self.follow(old), new)
 
     def test_no_text_of_a_published_report_is_lost(self):
         listed = {str(n) for p in sm.parse_profile(self.root / "team-profile.md") for n in p["numbers"]}

@@ -1,6 +1,6 @@
 # ADR 0006 — Website view model and Astro rendering
 
-**Status:** Accepted, 22 December 2026. Implementation is staged; until the switch PR, `https://heren11.nl/` still uses the renderers of ADR 0005.
+**Status:** Accepted, 22 December 2026. In use on `https://heren11.nl/`.
 
 ## Context
 
@@ -26,6 +26,7 @@ New weeks, matches, fixtures and players get pages from the data, without code c
 
 ## Consequences
 
-- This ADR supersedes the sentence in ADR 0005 about deterministic Python charts and editorial renderers once the switch PR is merged. The storage layout of ADR 0005 is unchanged.
+- This ADR supersedes the sentences in ADR 0005 about Python charts and editorial renderers and about public report URL paths. The storage layout of ADR 0005 is unchanged.
+- Pages have short addresses (`/weeks/2026-w52/`, `/matches/2017479/`). Every address from before the rebuild stays alive as a static redirect page (`website/legacy-urls.txt`).
 - Builds need the full git history, because pinned inputs are read with `git show`.
 - Report JSON is never edited for the website. Links written for the old site are translated when the model is built.
