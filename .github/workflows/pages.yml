@@ -12,18 +12,14 @@ on:
       - 'website/**'
       - 'scripts/storage.py'
       - 'scripts/report_storage.py'
-      - 'match-reviews/**'
       - 'scripts/roster.py'
-      - 'site/**'
       - 'team-profile.md'
-      - 'scripts/test_build_site.py'
       - 'scripts/test_report_blocks.py'
-      - 'scripts/build_site.py'
+      - 'scripts/test_report_verify.py'
+      - 'scripts/test_check_site.py'
       - 'scripts/report_blocks.py'
       - 'scripts/report_facts.py'
       - 'scripts/report_verify.py'
-      - 'scripts/render_weekly.py'
-      - 'scripts/render_match.py'
       - 'scripts/score_flow_insights.py'
       - 'scripts/site_model.py'
       - 'scripts/check_site.py'
@@ -64,12 +60,13 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - run: npm ci --prefix website
         if: steps.gate.outputs.stale != 'true'
-      - name: Test archive builder
+      - name: Test report validation and site checks
         if: steps.gate.outputs.stale != 'true'
         run: |
-          python3 -m unittest discover -s scripts -p test_build_site.py
+          python3 -m unittest discover -s scripts -p test_report_verify.py
           python3 -m unittest discover -s scripts -p test_report_blocks.py
-      - name: Build verified archive
+          python3 -m unittest discover -s scripts -p test_check_site.py
+      - name: Build website
         if: steps.gate.outputs.stale != 'true'
         run: npm run build --prefix website
       - name: Check built website
@@ -88,6 +85,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@v5
-      - name: Deploy report archive
+      - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4

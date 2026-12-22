@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 import finalize_archive as fa
-from build_site import collect, collect_matches
+from report_verify import verify_match, verify_week
 
 REPO = Path(__file__).resolve().parent.parent
 SRC = "a" * 40
@@ -282,8 +282,8 @@ class FinalizeTests(Base):
         mm = self.meta(self.match)
         self.assertEqual(mm["publication_scope"], "team_only")
         self.assertEqual(mm["recording_sha256"], REC)
-        self.assertEqual(collect(self.root / "reports")[0]["week"], "2026-W50")
-        self.assertEqual(collect_matches(self.root / "match-reviews")[0]["match_id"], "123")
+        self.assertIn(TEAM, verify_week(self.week, m)["teams"])
+        self.assertEqual(verify_match(self.match, mm)["match_id"], "123")
         # Idempotent rerun does not rewrite.
         with mock.patch.object(fa, "write_atomic", side_effect=AssertionError("rewrote")):
             self.assertEqual(fa.finalize(self.week, self.fields(generated_at="2027-01-01T00:00:00Z")), "unchanged")

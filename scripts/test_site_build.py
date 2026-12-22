@@ -19,8 +19,9 @@ import site_model as sm
 REPO = Path(__file__).resolve().parent.parent
 MODULES = REPO / "website/node_modules"
 MATCH, WEEK, PLAYER = "9999999", "2027-W03", 999
+EVIL = "Safe **<img src=x onerror=alert(1)>** & `a < b`"
 NOW = "2027-01-23T12:00:00+01:00"
-FILES = ("data", "reports", "schemas", "scripts", "site", "website", "docs/hs11-rotation-reference.md", "team-profile.md")
+FILES = ("data", "reports", "schemas", "scripts", "website", "docs/hs11-rotation-reference.md", "team-profile.md")
 
 
 # Report text that the site shows in another form, by its place in `editorial`.
@@ -114,6 +115,7 @@ class SiteBuildTest(unittest.TestCase):
         target.write_text(latest.read_text(encoding="utf-8").replace(latest.stem, WEEK), encoding="utf-8")
         monday = facts.week_dates(WEEK)[0].isoformat()
         change(target, lambda doc: doc["metrics"].update(cutoff_exclusive=monday))
+        change(target, lambda doc: doc["editorial"]["hero"].update(lede={"en": EVIL, "ru": EVIL}))
         profile = root / "team-profile.md"
         profile.write_text(profile.read_text(encoding="utf-8").replace("| 277 | mid blocker |", f"| 277 | mid blocker |\n| {PLAYER} | setter |"),
                            encoding="utf-8")
@@ -163,6 +165,11 @@ class SiteBuildTest(unittest.TestCase):
                 plain = re.sub(r"`([^`]+)`|\[([^\]]+)\]\([^)\s]+\)|\*\*(.+?)\*\*", lambda m: m[1] or m[2] or m[3], text)
                 if not REPLACED.search(place):
                     self.assertIn(squeeze(plain.replace("`", "")), page.replace("`", ""), f"{path.name}{place}")
+
+    def test_report_text_is_escaped(self):
+        page = self.page(f"weeks/{WEEK.lower()}")
+        self.assertNotIn("<img", page)
+        self.assertIn("<strong>&lt;img src=x onerror=alert(1)&gt;</strong> &amp; <b class=\"n\">a &lt; b</b>", page)
 
     def test_the_site_passes_every_site_check(self):
         players = sm.parse_profile(self.root / "team-profile.md")

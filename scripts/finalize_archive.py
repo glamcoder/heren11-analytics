@@ -15,7 +15,7 @@ import tempfile
 from decimal import Decimal
 from pathlib import Path
 
-from build_site import verify_files, verify_match, verify_week
+from report_verify import verify_files, verify_match, verify_week
 import report_storage
 import storage
 
