@@ -7,14 +7,13 @@ import ActionPanel from '../ActionPanel.astro';
 import Card from '../blocks/Card.astro';
 import Go from '../Go.astro';
 import Section from '../Section.astro';
+import SetButterfly from '../SetButterfly.astro';
 import T from '../T.astro';
 const { match: m } = Astro.props;
 const name = short(m.opponent), before = meetingsBefore(m).at(-1), p = m.preview, ours = model.season_analysis.by_set;
 const isNext = model.home.next_match_id === m.id, plan = isNext && model.card?.for_next_match;
 const week = model.weeks.findLast(w => w.opponent_notes[m.opponent]), note = week?.opponent_notes[m.opponent];
 const outlook = plan ? model.weeks.at(-1).plan.outlook : [];
-const share = r => (r?.played ? Math.round((62 * r.wins) / r.played) : 0);
-const them = n => p.opponent_by_set.find(s => s.number === n);
 ---
 {isNext && <div class="top20">{plan
   ? <ActionPanel q={{ ru: 'План на матч', en: 'Match plan' }} items={model.card.items}><Go class="btn" to="/card/" t={{ ru: 'Открыть на весь экран', en: 'Open full screen' }} /></ActionPanel>
@@ -22,7 +21,7 @@ const them = n => p.opponent_by_set.find(s => s.number === n);
 {outlook.length > 0 && <Section q={{ ru: 'Чего ждать от соперника?', en: 'What to expect from them?' }} title={bi(`${name}: сильные и слабые стороны`, `${name}: strengths and weaknesses`)}><div class="cg">{outlook.map(c => <Card card={c} />)}</div></Section>}
 {p && <div class="gd g2">
   <Section q={{ ru: 'Где взять сеты?', en: 'Where can we win sets?' }} title={setsTitle(ours, p.opponent_by_set)}>
-    <div class="bf"><div class="bfr mut sm"><span><T t={{ ru: 'мы', en: 'us' }} /></span><span></span><span>{name}</span></div>{ours.map(s => <div class="bfr"><span><i style={`width:${share(s)}%`} />{s.wins}/{s.played}</span><span class="mut"><T t={bi(`Сет ${s.number}`, `Set ${s.number}`)} /></span><span><i style={`width:${share(them(s.number))}%`} />{them(s.number)?.wins ?? 0}/{them(s.number)?.played ?? 0}</span></div>)}</div>
+    <SetButterfly {ours} theirs={p.opponent_by_set} {name} />
     <p class="mut sm"><T t={{ ru: 'Наши сеты по табло, их сеты по Nevobo.', en: 'Our sets from the scoreboard, theirs from Nevobo.' }} /></p>
   </Section>
   <Section q={{ ru: 'Что было в прошлый раз?', en: 'What happened last time?' }} title={before ? lastTimeTitle(before) : { ru: 'В этом сезоне ещё не играли', en: 'We have not met this season' }}>

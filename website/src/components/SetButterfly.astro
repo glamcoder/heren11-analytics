@@ -1,0 +1,8 @@
+---
+// Sets won by number, us to the left and them to the right.
+import { bi } from '../lib/text';
+import T from './T.astro';
+const { ours, theirs, name } = Astro.props;
+const width = r => (r?.played ? Math.round((62 * r.wins) / r.played) : 0), them = n => theirs.find(s => s.number === n);
+---
+<div class="bf"><div class="bfr mut sm"><span><T t={{ ru: 'мы', en: 'us' }} /></span><span></span><span>{name}</span></div>{ours.map(s => <div class="bfr"><span><i style={`width:${width(s)}%`} />{s.wins}/{s.played}</span><span class="mut"><T t={bi(`Сет ${s.number}`, `Set ${s.number}`)} /></span><span><i style={`width:${width(them(s.number))}%`} />{them(s.number)?.wins ?? 0}/{them(s.number)?.played ?? 0}</span></div>)}</div>

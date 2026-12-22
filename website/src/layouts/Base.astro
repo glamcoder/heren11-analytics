@@ -99,7 +99,7 @@ const pages = [
         <span><T t={{ ru: `Данные проверены ${day.ru}, ${checked.slice(11, 16)}. Результаты, таблица и очки — Nevobo.`, en: `Data checked ${day.en}, ${checked.slice(11, 16)}. Results, table and league points: Nevobo.` }} /></span>
         <span><T t={setSource()} /></span>
         <Go to="/weeks/" t={{ ru: 'Все недельные отчёты', en: 'All weekly reports' }} />
-        {base && <a class="lk" href="/"><T t={{ ru: 'Это новая версия сайта, часть страниц ещё старая. Открыть текущий сайт', en: 'This is the new version; some pages are still the old ones. Open the current site' }} /></a>}
+        {base && <a class="lk" href="/"><T t={{ ru: 'Это новая версия сайта. Открыть текущий сайт', en: 'This is the new version. Open the current site' }} /></a>}
       </footer>
     </main>
     <nav class="tabs" aria-label={NAV.ru} data-label-ru={NAV.ru} data-label-en={NAV.en}>{pages.map(p => <a href={p.link} class:list={{ on: p.on }} aria-current={p.on ? 'page' : undefined}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={p.icon} /></svg><T t={p.t} /></a>)}</nav>

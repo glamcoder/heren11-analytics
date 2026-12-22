@@ -385,6 +385,15 @@ class RepositoryTest(unittest.TestCase):
         with self.assertRaisesRegex(sm.SiteModelError, "2026-W40, widget scorecard_fallback: no authoring bundle"):
             self.build()
 
+    def test_weekly_scoreboard_keeps_events_and_both_endings(self):
+        week = next(w for w in self.model["weeks"] if w["week"] == "2026-W51")
+        widget = next(b for b in sm.find_blocks(week["editorial"], "widget") if b["widget"] == "scorecard_fallback")
+        third, fourth = widget["data"]["figures"]
+        self.assertEqual((third["final"], third["reference"]), ([25, 19], [25, 18]))
+        self.assertEqual((fourth["final"], fourth["reference"]), ([25, 21], [25, 20]))
+        self.assertEqual([e[0] for e in third["events"]], list(range(1, 51)))
+        self.assertEqual(sum(e[3] == "correction" for e in third["events"]), third["corrections"])
+
     def test_missing_source_revision_fails(self):
         with self.assertRaisesRegex(sm.SiteModelError, "full git history"):
             sm.pinned_file(self.root, "0" * 40, "team-profile.md")

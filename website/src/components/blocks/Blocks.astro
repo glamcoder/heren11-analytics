@@ -7,6 +7,7 @@ import Card from './Card.astro';
 import Table from './Table.astro';
 import Video from './Video.astro';
 import Widget from './Widget.astro';
+// `context` is shared by the blocks of one report.
 const { blocks, context } = Astro.props;
 const FILL = { us: '--us', them: '--th', muted: '--neu', gap: '--ln', serve: '--us', rec: '--neu', fa: '--ink', tr: '--th', unk: '--ln' };
 const PHASE = { serve: { ru: 'подача', en: 'serve' }, rec: { ru: 'приём', en: 'reception' }, fa: { ru: 'первая атака', en: 'first attack' }, tr: { ru: 'доигровка', en: 'transition' }, unk: { ru: 'неизвестно', en: 'unknown' } };
