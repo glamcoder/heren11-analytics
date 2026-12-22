@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
-# Pre-tag a match for the video tagger with an agent CLI (references/ai-pretag.md).
+# Pre-tag a match for the video tagger (references/ai-pretag.md).
 #   run_pretag.sh <match_id> [sets, e.g. 1 or 1,2]   (default: all sets)
-# Env: PRETAG_ENGINE codex (default) or claude; PRETAG_MODEL (default gpt-6.3-astra
-# for codex, claude-opus-5-5 for claude); PRETAG_SEASON (default 2026-27).
-# The agent does all the video work itself: it reads the prompt, cuts frames, looks
-# at them and writes data/<season>/matches/<id>/ai-tags.jsonl. Its log goes to
-# recordings/work/<id>/ai-pretag/<engine>.log (private).
+# Env: PRETAG_ENGINE pair (default), codex or claude; PRETAG_SEASON (default 2026-27).
+# pair: Codex and Gemini Neon read every rally independently and fixed rules compare
+#   them (pretag_pair.py). Exit 75 = a subscription limit was reached: run the same
+#   command again later. PRETAG_WAIT=1 sleeps until the 5-hour window resets instead.
+# codex, claude: one agent does all the work itself from the prompt and writes
+#   data/<season>/matches/<id>/ai-tags.jsonl. PRETAG_MODEL sets its model (default
+#   gpt-6.3-astra for codex, claude-opus-5-5 for claude).
+# Logs go to recordings/work/<id>/ai-pretag/ (private).
 # Needs the match's team sheet (SKILL.md, Stage 0b): the agent here cannot ask anyone.
 # PRETAG_WITHOUT_SHEET=1 runs without it, only when the user said they cannot answer.
 set -euo pipefail
 id=${1:?usage: run_pretag.sh <match_id> [sets]}
 sets=${2:-}
-engine=${PRETAG_ENGINE:-codex}
+engine=${PRETAG_ENGINE:-pair}
 case $engine in
+  pair) model= ;;
   codex) model=${PRETAG_MODEL:-gpt-6.3-astra} ;;
   claude) model=${PRETAG_MODEL:-claude-opus-5-5} ;;
-  *) echo "PRETAG_ENGINE must be codex or claude" >&2; exit 2 ;;
+  *) echo "PRETAG_ENGINE must be pair, codex or claude" >&2; exit 2 ;;
 esac
 season=${PRETAG_SEASON:-2026-27}
 [[ $id =~ ^[0-9]+$ ]] || { echo "match id must be digits" >&2; exit 2; }
@@ -31,6 +35,18 @@ if [ "${PRETAG_WITHOUT_SHEET:-}" != 1 ]; then
     echo "No team sheet for set(s) $open. Ask the user first: python3 scripts/team_sheet.py questions --match-id $id" >&2
     exit 4
   fi
+fi
+if [ "$engine" = pair ]; then
+  cd "$repo"
+  here=.agents/skills/volleyball-match-analysis/scripts
+  args=(--match-id "$id" --season "$season")
+  if [ -n "$sets" ]; then args+=(--sets "$sets"); fi
+  code=0
+  python3 "$here/pretag_pair.py" run "${args[@]}" ${PRETAG_WAIT:+--wait} || code=$?
+  if [ "$code" != 0 ] && [ "$code" != 75 ]; then exit "$code"; fi
+  python3 "$here/pretag_pair.py" merge "${args[@]}"
+  if [ -f "data/$season/matches/$id/ai-tags.jsonl" ]; then python3 "$here/ai_tags.py" validate --match-id "$id" --season "$season"; fi
+  exit "$code"
 fi
 scope="all sets"
 ctx="--match-id $id --season $season"

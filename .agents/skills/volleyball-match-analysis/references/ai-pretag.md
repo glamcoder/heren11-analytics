@@ -108,6 +108,17 @@ Rules:
 - Public file. Refer to players only by HS11 shirt number. Never write names, never describe faces, bodies or anyone in the crowd, and nothing about anyone's physical condition. Write about the opponent only as "the opponent" or "their" (no shirt numbers).
 - Write nothing else to the repository. Frames and notes go in `work_dir`, which is private and gitignored. Do not commit.
 
+## Two models (`scripts/pretag_pair.py`)
+
+This section describes the default run. An agent working alone from this document can skip it.
+
+- **Independent readers.** Codex gets contact sheets and the team's line-up. Neon gets the clip and only the roster. Neither sees the other's answer, earlier tags or anyone's labels.
+- **What the rules fix.** Our server comes from the team sheet and the score log. A shirt that is not on court (without a team sheet: not on the roster) is dropped. So is an ending that does not fit who served and who won.
+- **What must match:** `outcome`, `player`, `server` and the receiver. Where they differ, the tag shows Codex's value and the doubt gives both.
+- **Colour.** Every rally is `low` for now, also when both agree. `GREEN` in `pretag_pair.py` turns agreed rallies `high`. Switch it on only after a blind test against people's tags that were made without seeing AI suggestions. Even then a rally stays `low` when the pass grades or times differ, something was dropped, or neither model read the player's number (named by elimination).
+- **Public text.** Doubts are fixed sentences. The models' own descriptions stay in the private work folder.
+- **Neither can tell:** the rally is left out, and an older AI tag for it is removed.
+
 ## Check your work
 
 After each set, and before finishing:
