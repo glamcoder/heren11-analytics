@@ -61,7 +61,8 @@ const T = {
     progressAi: "{t} of {n} rallies done ({h} by people, {a} by AI) · {v} to verify · {o} to tag",
     lgHuman: "tagged", lgAi: "AI, no check needed", lgVerify: "AI, verify", lgTodo: "to tag",
     kN: "next rally that needs you (red or yellow)",
-    blind: "AI suggestions hidden",
+    blindOff: "Hide AI suggestions", blindOn: "AI suggestions hidden",
+    blindTitle: "Tag without seeing what the AI suggested. Click again to show it.",
     aiHigh: "AI suggestion, high confidence: no check needed. Enter keeps it as your tag; change anything to correct it.",
     aiLow: "AI suggestion to verify. Check, correct if needed, then Enter. In doubt:",
     aiLineupHigh: "AI line-up (high confidence) used for this set. L to check or change it.",
@@ -133,7 +134,8 @@ const T = {
     progressAi: "Готово {t} из {n} ({h} людьми, {a} ИИ) · {v} проверить · {o} разметить",
     lgHuman: "размечено", lgAi: "ИИ, проверка не нужна", lgVerify: "ИИ, проверить", lgTodo: "разметить",
     kN: "следующий розыгрыш, где нужны вы (красный или жёлтый)",
-    blind: "подсказки ИИ скрыты",
+    blindOff: "Скрыть подсказки ИИ", blindOn: "Подсказки ИИ скрыты",
+    blindTitle: "Размечать, не видя подсказок ИИ. Нажмите ещё раз, чтобы показать их.",
     aiHigh: "Предложение ИИ, высокая уверенность: проверка не нужна. Enter сохранит как вашу разметку; измените что-то, чтобы исправить.",
     aiLow: "Предложение ИИ на проверку. Проверьте, исправьте при необходимости и нажмите Enter. Сомнения:",
     aiLineupHigh: "Расстановка ИИ (высокая уверенность) используется для партии. L — проверить или изменить.",
@@ -184,10 +186,27 @@ const S = {
 };
 
 /* ---------------- i18n ---------------- */
+// Hides every AI suggestion and earlier published ending, for tags that will test the AI.
+// Remembered in this browser; ?blind=1 or ?blind=0 in a link sets it.
+function setBlind(on) {
+  S.blind = on;
+  localStorage.setItem("tagger.blind", on ? "1" : "");
+  if (S.match) S.ai = (!on && S.match.ai) || { rallies: {}, lineups: {} };
+  renderBlind();
+}
+function renderBlind() {
+  const b = $("#blindBtn");
+  b.textContent = t(S.blind ? "blindOn" : "blindOff");
+  b.title = t("blindTitle");
+  b.className = `btn ${S.blind ? "on" : "ghost"}`;
+  b.setAttribute("aria-pressed", String(!!S.blind));
+}
+
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = t(n.dataset.i18n); });
   $("#langBtn").textContent = lang === "en" ? "RU" : "EN";
+  renderBlind();
   if (S.match) renderAll();
 }
 
@@ -1139,6 +1158,13 @@ function renderInitials() {
 async function boot() {
   $("#langBtn").onclick = () => { lang = lang === "en" ? "ru" : "en"; localStorage.setItem("tagger.lang", lang); applyLang(); };
   $("#helpBtn").onclick = () => $("#help").showModal();
+  const link = new URLSearchParams(location.search).get("blind");
+  setBlind(link == null ? localStorage.getItem("tagger.blind") === "1" : link === "1");
+  $("#blindBtn").onclick = (e) => {
+    e.currentTarget.blur();
+    setBlind(!S.blind);
+    if (S.match) { loadDraft(); renderAll(); }
+  };
   applyLang();
   S.config = await api("/api/config");
   const id = new URLSearchParams(location.search).get("m");
@@ -1147,9 +1173,7 @@ async function boot() {
   if (S.config.hosted && !S.by) askInitials();
   renderInitials();
   S.state = S.match.state;
-  // &blind=1 hides every AI suggestion and earlier published ending, for tags that will test the AI.
-  S.blind = new URLSearchParams(location.search).get("blind") === "1";
-  S.ai = (!S.blind && S.match.ai) || { rallies: {}, lineups: {} };
+  setBlind(S.blind);  // now that the match and its AI tags are loaded
   S.sheet = S.match.sheet || { lineups: {}, subs: {} };
   S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally) }));
   S.players = { file: filePlayer($("#video")), youtube: youtubePlayer($("#ytWrap")) };
@@ -1166,7 +1190,7 @@ async function boot() {
     $("#publishBtn").onclick = (e) => { e.currentTarget.blur(); publishNow(); };
     pollPublish();  // show the last result, or follow a job already running
   }
-  $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}${S.blind ? ` · ${t("blind")}` : ""}`;
+  $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}`;
   document.addEventListener("keydown", onKey);
   // Unsent saves live only in this page's queue: warn before leaving while any are pending.
   window.addEventListener("beforeunload", (e) => { if (pending > 0) { e.preventDefault(); e.returnValue = ""; } });
