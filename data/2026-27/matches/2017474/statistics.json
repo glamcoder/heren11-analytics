@@ -7,7 +7,7 @@
     "evidence_directory": "data/2026-27/matches/2017474",
     "evidence_revision": null,
     "players": {
-      "action_sha256": "2e6b9cf5f0290746a34a10f2b6596ac0ac9a816cfc926417f58d7091686bfa3d",
+      "action_sha256": "b64a36e1199ced63b4417ad2c122e106594b51376ff5eb8abdcee9dff68e426f",
       "coverage": {
         "logged_rallies": 189,
         "missing_rallies": 4,
@@ -120,29 +120,29 @@
           },
           "skills": {
             "attack": {
-              "classified_attempts": 1,
+              "classified_attempts": 2,
               "confidence": {
-                "medium": 1
+                "medium": 2
               },
               "context": {
                 "by_phase": {
                   "first": {},
                   "transition": {},
                   "unknown": {
-                    "kill": 1
+                    "kill": 2
                   }
                 },
                 "target_zones": {
-                  "unknown": 1
+                  "unknown": 2
                 }
               },
               "eligible_attempts": 0,
-              "observed_attempts": 1,
+              "observed_attempts": 2,
               "outcomes": {
                 "blocked_terminal": 0,
                 "continued": 0,
                 "error": 0,
-                "kill": 1
+                "kill": 2
               },
               "rates": null,
               "unknown_outcome": 0
@@ -807,29 +807,29 @@
           },
           "skills": {
             "attack": {
-              "classified_attempts": 2,
+              "classified_attempts": 1,
               "confidence": {
-                "medium": 2
+                "medium": 1
               },
               "context": {
                 "by_phase": {
                   "first": {},
                   "transition": {},
                   "unknown": {
-                    "kill": 2
+                    "kill": 1
                   }
                 },
                 "target_zones": {
-                  "unknown": 2
+                  "unknown": 1
                 }
               },
               "eligible_attempts": 0,
-              "observed_attempts": 2,
+              "observed_attempts": 1,
               "outcomes": {
                 "blocked_terminal": 0,
                 "continued": 0,
                 "error": 0,
-                "kill": 2
+                "kill": 1
               },
               "rates": null,
               "unknown_outcome": 0
@@ -3676,7 +3676,7 @@
   },
   "player_inputs": {
     "anchors.json": "f0a65fbd2488c6b0ae0e75a03da6ec1e0bb15ed323e7792223ecce8e94d89285",
-    "player-actions.json": "2e6b9cf5f0290746a34a10f2b6596ac0ac9a816cfc926417f58d7091686bfa3d",
+    "player-actions.json": "b64a36e1199ced63b4417ad2c122e106594b51376ff5eb8abdcee9dff68e426f",
     "roster.json": "40f6a8dd117dd7b23b07f5b6b478ae371bc745866389ede77227635a39e6fe36"
   },
   "team": {

@@ -77,7 +77,7 @@ HS11 shirt fields (null when not applicable or not readable):
   - opponent `ace`: the HS11 player who was aced (optional);
   - opponent `block`: the HS11 attacker who was blocked (optional);
   - otherwise null.
-- `reception`: only when the opponent served and the serve was received by HS11: `{"player": <shirt>, "grade": "positive" | "difficult" | "error"}`. "positive" means the setter can choose any attacker, "difficult" means the setter is limited, and "error" means the ball could not be played on. Otherwise null.
+- `reception`: only when the opponent served and the serve was received by HS11: `{"player": <shirt>, "grade": "positive" | "difficult" | "error"}`. "positive" means the pass goes towards the setter's place at the net, between zones 2 and 3: near it is enough, it does not have to reach the setter's hands. "difficult" means it was playable but went well away from there, and "error" means the ball could not be played on. Otherwise null.
 - `t_serve` and `t_end`: the video time (seconds, one decimal) of the serve contact and of the moment the rally ended (ball down or whistle). Use `index.txt` for the tile times. Null if not seen.
 
 ## Starting six (one per set)
