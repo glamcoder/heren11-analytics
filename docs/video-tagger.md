@@ -81,6 +81,8 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 - On the match list, the Tagged column adds the AI counts.
 - **Compile & validate** and **Publish to GitHub** use your tags plus the green AI ones. The report lists the AI tags used (`ai_used`) and the yellow ones still waiting (`ai_pending`), which are not published.
 - If the AI file is invalid, the page says so and works without it.
+- **Blind mode:** add `&blind=1` to the match link (`?m=2017474&blind=1`) to hide every AI suggestion, its colours, and the endings published earlier (some came from an AI analysis). Use it for rallies that will test the AI. The title says "AI suggestions hidden". It only changes what you see: compiling and publishing still use the green AI tags.
+- When two models pre-tagged the match, a yellow rally that starts with "Both models agree" needs only a quick look. The others say where the models differ.
 
 ## Files
 

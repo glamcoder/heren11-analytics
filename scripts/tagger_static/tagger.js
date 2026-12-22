@@ -61,6 +61,7 @@ const T = {
     progressAi: "{t} of {n} rallies done ({h} by people, {a} by AI) · {v} to verify · {o} to tag",
     lgHuman: "tagged", lgAi: "AI, no check needed", lgVerify: "AI, verify", lgTodo: "to tag",
     kN: "next rally that needs you (red or yellow)",
+    blind: "AI suggestions hidden",
     aiHigh: "AI suggestion, high confidence: no check needed. Enter keeps it as your tag; change anything to correct it.",
     aiLow: "AI suggestion to verify. Check, correct if needed, then Enter. In doubt:",
     aiLineupHigh: "AI line-up (high confidence) used for this set. L to check or change it.",
@@ -132,6 +133,7 @@ const T = {
     progressAi: "Готово {t} из {n} ({h} людьми, {a} ИИ) · {v} проверить · {o} разметить",
     lgHuman: "размечено", lgAi: "ИИ, проверка не нужна", lgVerify: "ИИ, проверить", lgTodo: "разметить",
     kN: "следующий розыгрыш, где нужны вы (красный или жёлтый)",
+    blind: "подсказки ИИ скрыты",
     aiHigh: "Предложение ИИ, высокая уверенность: проверка не нужна. Enter сохранит как вашу разметку; измените что-то, чтобы исправить.",
     aiLow: "Предложение ИИ на проверку. Проверьте, исправьте при необходимости и нажмите Enter. Сомнения:",
     aiLineupHigh: "Расстановка ИИ (высокая уверенность) используется для партии. L — проверить или изменить.",
@@ -750,7 +752,7 @@ function renderRally() {
   $("#rallyTitle").replaceChildren(
     `${t("set")} ${r.set} · ${t("rally")} ${r.rally} · ${sc(r.score_us_before, r.score_them_before)} → `,
     el("span", { class: r.winner }, sc(r.score_us_after, r.score_them_after)));
-  const old = r.outcome !== "unknown" ? ` · ${t("oldOutcome")}: ${outcomeLabel(r.outcome, r.actor)}` : "";
+  const old = r.outcome !== "unknown" && !S.blind ? ` · ${t("oldOutcome")}: ${outcomeLabel(r.outcome, r.actor)}` : "";
   $("#rallyMeta").textContent = `${t("serving")}: ${t(r.serving === "unknown" ? "none" : r.serving)} · ${t("won")} ${t(r.winner)}${old}`;
   $("#tServe").textContent = fmt(d.t_serve);
   $("#tEnd").textContent = fmt(d.t_end);
@@ -916,7 +918,7 @@ function renderList() {
     const gap = prev && prev.set === r.set && prev.rally !== r.rally - 1;
     const s = st[i];
     const dot = s === "human" ? (tag.unsure ? "dot unsure" : "dot done")
-      : hasAi ? `dot ${s}` : r.outcome !== "unknown" ? "dot old" : "dot";
+      : hasAi ? `dot ${s}` : r.outcome !== "unknown" && !S.blind ? "dot old" : "dot";
     const what = tag ? `${outcomeLabel(tag.outcome, actorOf(tag.outcome, r.winner))}${tag.player != null ? ` #${tag.player}` : ""}` : "";
     const aiTag = s === "ai" || s === "verify" ? el("span", { class: `ai-tag${s === "verify" ? " low" : ""}` }, "AI") : "";
     return el("li", { "data-i": i, class: `${i === S.idx ? "cur" : ""}${gap ? " gap" : ""}`, title: gap ? t("gap") : "", onclick: () => go(i) },
@@ -1145,7 +1147,9 @@ async function boot() {
   if (S.config.hosted && !S.by) askInitials();
   renderInitials();
   S.state = S.match.state;
-  S.ai = S.match.ai || { rallies: {}, lineups: {} };
+  // &blind=1 hides every AI suggestion and earlier published ending, for tags that will test the AI.
+  S.blind = new URLSearchParams(location.search).get("blind") === "1";
+  S.ai = (!S.blind && S.match.ai) || { rallies: {}, lineups: {} };
   S.sheet = S.match.sheet || { lineups: {}, subs: {} };
   S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally) }));
   S.players = { file: filePlayer($("#video")), youtube: youtubePlayer($("#ytWrap")) };
@@ -1162,7 +1166,7 @@ async function boot() {
     $("#publishBtn").onclick = (e) => { e.currentTarget.blur(); publishNow(); };
     pollPublish();  // show the last result, or follow a job already running
   }
-  $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}`;
+  $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}${S.blind ? ` · ${t("blind")}` : ""}`;
   document.addEventListener("keydown", onKey);
   // Unsent saves live only in this page's queue: warn before leaving while any are pending.
   window.addEventListener("beforeunload", (e) => { if (pending > 0) { e.preventDefault(); e.returnValue = ""; } });
