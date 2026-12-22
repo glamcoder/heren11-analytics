@@ -94,6 +94,11 @@ class SkillTest(unittest.TestCase):
         with self.assertRaisesRegex(sm.SiteModelError, "do not add up"):
             sm.skill_view(self.skill(positive=14, difficult=5, error=2), "reception", True)
 
+    def test_eligible_block_contacts_are_observed_only(self):
+        rates = {k: {"numerator": int(k == "touch"), "denominator": 1} for k in ("point", "touch", "error", "no_touch")}
+        view = sm.skill_view({"observed_attempts": 3, "eligible_attempts": 1, "rates": rates}, "block", True)
+        self.assertEqual(view, {"observed": 3, "rated": 0, "good": 0, "play": 0, "bad": 0, "outcomes": {}})
+
     def test_no_rates_without_permission(self):
         view = sm.skill_view(self.skill(positive=14, difficult=5, error=1), "reception", False)
         self.assertEqual([view["observed"], view["rated"], view["good"]], [24, 0, 0])
@@ -221,6 +226,17 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(after["analysis"], before["analysis"])
         self.assertEqual(model["season_analysis"]["rates"]["sideout"]["won"],
                          self.model["season_analysis"]["rates"]["sideout"]["won"] - 1)
+
+    def test_reviewed_match_keeps_its_own_set_scores(self):
+        before = self.by_id["2017564"]
+        self.edit("data/2026-27/matches/2017564/statistics.json",
+                  lambda doc: doc["team"]["observed_set_scores"].__setitem__(0, [31, 33]))
+        model = self.build()
+        after = next(m for m in model["matches"] if m["id"] == "2017564")
+        self.assertEqual(after["sets"], before["sets"])
+        self.assertTrue(after["newer_data"])
+        points = [m["season_analysis"]["records"]["all"]["points"] for m in (self.model, model)]
+        self.assertEqual([b - a for a, b in zip(*points)], [31 - before["sets"][0][0], 33 - before["sets"][0][1]])
 
     def test_stale_player_statistics_are_withdrawn_from_season_pages(self):
         self.edit("data/2026-27/matches/2017479/player-actions.json", lambda doc: doc.update(note="changed"))

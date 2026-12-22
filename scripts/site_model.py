@@ -192,7 +192,8 @@ def check_one_shirt(numbers, index, label):
 def skill_view(skill, name, allowed):
     """Rate-eligible counts only. Outcome counts also hold ineligible contacts."""
     observed = skill.get("observed_attempts") or 0
-    rates = skill.get("rates") if allowed else None
+    # Block outcomes are never rated on the site, also when the source has rates for them.
+    rates = skill.get("rates") if allowed and any(SKILL_BUCKETS[name]) else None
     good, play, bad = (sum(rates[k]["numerator"] for k in keys) if rates else 0 for keys in SKILL_BUCKETS[name])
     rated = (skill.get("eligible_attempts") or 0) if rates else 0
     if good + play + bad != rated:
@@ -378,12 +379,16 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
             if source and source["official_result"] != match["result"]:
                 raise SiteModelError(f"match {mid}: analysis has result {source['official_result']}, "
                                      f"Nevobo has {match['result']}")
-        current[mid] = {"form": form, "team": team, "analysis": analysis}
-        match["sets"] = (team or {}).get("observed_set_scores") or match["nevobo_sets"]
+        # Season pages use the current set scores, a published review its own.
+        sets_now = (team or {}).get("observed_set_scores") or match["nevobo_sets"]
+        current[mid] = {"form": form, "analysis": analysis, "sets": sets_now}
+        match["sets"] = sets_now
         match["roster"], match["analysis"] = form, analysis
         if review:
             match.update(roster=review["roster"], analysis=review["analysis"], review=review["view"],
-                         newer_data=analysis is not None and analysis != review["analysis"])
+                         sets=review_sets(review["metrics"]))
+            match["newer_data"] = analysis is not None and (
+                analysis != review["analysis"] or sets_now != match["sets"])
         shown = match["analysis"]
         match["state"] = (
             ("postponed" if row["status"] != "gepland" else
@@ -395,12 +400,16 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
     return out, current
 
 
+def review_sets(metrics):
+    return metrics.get("observed_set_scores") or metrics["official_set_scores"]
+
+
 def archived_match(mid, review):
     """A review from an earlier season keeps its page after Nevobo drops the match."""
     m = review["metrics"]
     return {"id": mid, "season": m["season"], "date": m["match_date"], "home": m["home"], "opponent": m["opponent"],
             "venue": None, "nevobo_url": m.get("official_url"), "result": m["official_result"],
-            "nevobo_sets": m["official_set_scores"], "sets": m.get("observed_set_scores") or m["official_set_scores"],
+            "nevobo_sets": m["official_set_scores"], "sets": review_sets(m),
             "league_points": facts.nevobo_points(*m["official_result"]), "roster": review["roster"],
             "analysis": review["analysis"], "review": review["view"], "newer_data": False,
             "state": "restricted" if review["analysis"]["restricted"] else "analysed"}
@@ -413,8 +422,8 @@ def add(rates):
     return {"won": sum(r["won"] for r in rates), "attempts": sum(r["attempts"] for r in rates)}
 
 
-def record_view(matches):
-    sets = [s for m in matches for s in m["sets"]]
+def record_view(matches, current):
+    sets = [s for m in matches for s in current[m["id"]]["sets"]]
     close = [a > b for a, b in sets if abs(a - b) <= CLOSE_SET_MARGIN]
     return {"match_ids": [m["id"] for m in matches],
             "wins": sum(m["result"][0] > m["result"][1] for m in matches),
@@ -429,14 +438,15 @@ def build_team(matches, current):
     played = [m for m in matches if m["result"]]
     rated = [(m["id"], current[m["id"]]["analysis"]) for m in played
              if current[m["id"]]["analysis"] and not current[m["id"]]["analysis"]["restricted"]]
-    numbers = range(1, max((len(m["sets"]) for m in played), default=0) + 1)
+    set_scores = [current[m["id"]]["sets"] for m in played]
+    numbers = range(1, max(map(len, set_scores), default=0) + 1)
     by_set = []
     for n in numbers:
-        pairs = [m["sets"][n - 1] for m in played if len(m["sets"]) >= n]
+        pairs = [sets[n - 1] for sets in set_scores if len(sets) >= n]
         by_set.append({"number": n, "wins": sum(a > b for a, b in pairs), "played": len(pairs)})
     return {
-        "records": {"all": record_view(played), "home": record_view([m for m in played if m["home"]]),
-                    "away": record_view([m for m in played if not m["home"]]), "last5": record_view(played[-5:])},
+        "records": {"all": record_view(played, current), "home": record_view([m for m in played if m["home"]], current),
+                    "away": record_view([m for m in played if not m["home"]], current), "last5": record_view(played[-5:], current)},
         "by_set": by_set, "rated_match_ids": [mid for mid, _ in rated],
         "rates": {k: add(a["rates"][k] for _, a in rated) for k in ("sideout", "breakpoint", "recovery")},
         "phases": {p: {k: add(a["phases"][p][k] for _, a in rated) for k in ("sideout", "breakpoint")}
