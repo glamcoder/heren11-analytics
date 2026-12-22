@@ -277,8 +277,10 @@ export function targetTitle(r: { won: number; attempts: number }, target: number
   return n ? bi(`До цели по съёму не хватает ${n} ${POINTS_RU(n)}`, `${n} ${n === 1 ? 'point' : 'points'} short of the side-out target`)
     : bi('Цель по съёму достигнута', 'The side-out target is met');
 }
-export function runsTitle(lengths: number[], limit: number) {
-  const held = lengths.filter(n => n <= limit).length;
-  return held ? bi(`Удержали серию до ${limit} очков в ${held} из ${lengths.length} матчей`, `We held their runs to ${limit} in ${held} of ${lengths.length} matches`)
-    : bi(`Ни разу не удержали соперника на ${limit} очках подряд`, `We have never held an opponent to ${limit} in a row`);
+/** An incomplete video can hide a longer run, so a short one there is unknown, not a success. */
+export function runsTitle(runs: { length: number; incomplete: boolean }[], limit: number) {
+  const short = runs.filter(r => r.length <= limit), held = short.filter(r => !r.incomplete).length, open = short.length - held;
+  if (!short.length) return bi(`Ни разу не удержали соперника на ${limit} очках подряд`, `We have never held an opponent to ${limit} in a row`);
+  const unknown = open ? bi(`, ещё в ${open} запись неполная`, `, ${open} more ${open === 1 ? 'has' : 'have'} incomplete video`) : bi('');
+  return bi(`Серии до ${limit} очков: подтверждено в ${held} из ${runs.length} матчей${unknown.ru}`, `Runs held to ${limit}: confirmed in ${held} of ${runs.length} matches${unknown.en}`);
 }
