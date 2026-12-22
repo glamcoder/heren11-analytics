@@ -29,5 +29,6 @@ python3 -m unittest discover -s scripts -p 'test_*.py'   # full regression suite
 python3 scripts/regenerate.py --mode recordings           # regenerate video analytics, readiness & bundle
 python3 scripts/finalize_archive.py --check --all         # verify all report & match archives
 npm ci --prefix website && npm run build --prefix website  # build _site/ from verified archives
+python3 scripts/check_site.py                            # check links, languages and old URLs of the built site
 python3 scripts/check_public_privacy.py --rev HEAD        # public privacy scan
 ```

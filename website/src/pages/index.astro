@@ -1,0 +1,79 @@
+---
+import ActionPanel from '../components/ActionPanel.astro';
+import EvidenceChip from '../components/EvidenceChip.astro';
+import Go from '../components/Go.astro';
+import LastMatch from '../components/LastMatch.astro';
+import PointsRace from '../components/PointsRace.astro';
+import SeasonTape from '../components/SeasonTape.astro';
+import Section from '../components/Section.astro';
+import T from '../components/T.astro';
+import Base from '../layouts/Base.astro';
+import { form, homeKicker, homeTitle, nextContext, nextTitle, place, planQuestion, tableTitle, weekTitle, where } from '../lib/answers';
+import { matchById, model, playedMatches, us } from '../lib/model';
+import { bi, date, en, points, ru, short } from '../lib/text';
+
+const { home, card } = model;
+const next = matchById(home.next_match_id), last = matchById(home.last_match_id);
+const week = model.weeks.find(w => w.slug === home.latest_week);
+const weekNumber = (slug: string) => Number(slug.split('-w')[1]);
+const ready = home.match_week && card?.for_next_match;
+
+// Match plan first, then the priorities of the newest report, then its courtside card.
+const priorities = week?.plan.priorities ?? [];
+const items = ready || !priorities.length ? card?.items ?? [] : priorities;
+const from = ready || !priorities.length ? card?.source.week : week?.slug;
+const question = planQuestion(items.length, ready, from ? weekNumber(from) : 0);
+const outlook = ready ? week?.plan.outlook ?? [] : [];
+const f = form();
+const summary = week && weekTitle(week.editorial.hero.title);
+---
+<Base title={{ ru: 'Сейчас', en: 'Now' }} section="now">
+  <div class="hero" slot="hero"><div class="heroi"><div class:list={{ herog: !home.match_week }}>
+    <div class="sub">
+      <p class="q"><T t={homeKicker()} /></p>
+      <h1><T t={homeTitle()} /></h1>
+      <p class="meta"><span><b><T t={place(us.pos)} /></b></span><span><T t={points(us.points)} /></span>{home.match_week ? next.hall && <span>{next.hall}</span> : <span><T t={bi(`${ru(us.played, 'матч', 'матча', 'матчей')}, ${ru(us.wins, 'победа', 'победы', 'побед')}`, `${en(us.played, 'match', 'matches')}, ${en(us.wins, 'win')}`)} /></span>}</p>
+    </div>
+    {!home.match_week && items.length > 0 && <ActionPanel q={question} {items}><Go to="/train/" t={{ ru: 'Весь план и цели', en: 'Full plan and targets' }} /></ActionPanel>}
+  </div></div></div>
+
+  {home.match_week && <Fragment>
+    <div class="gap" />
+    {items.length > 0 && <ActionPanel q={question} {items} />}
+    {!ready && <p class="co"><T t={{ ru: 'План на этот матч появится с отчётом недели.', en: 'The plan for this match comes with the weekly report.' }} /></p>}
+    {outlook.length > 0 && <Section q={{ ru: 'Чего ждать от соперника?', en: 'What to expect from them?' }} title={bi(`${short(next.opponent)}: сильные и слабые стороны`, `${short(next.opponent)}: strengths and weaknesses`)}>
+      <div class="cg">{outlook.map(c => <div class:list={['cd', c.accent]}>{c.tag && <p class="ct"><T t={c.tag} /></p>}{c.title && <h3><T t={c.title} rich /></h3>}{c.body && <p><T t={c.body} rich /></p>}</div>)}</div>
+    </Section>}
+    <div class="bts"><Go class="btn" to={`/matches/${next.id}/`} t={{ ru: 'К матчу', en: 'Match preview' }} /><Go class="btn o" to="/card/" t={{ ru: 'Карточка в зал', en: 'Courtside card' }} /></div>
+    {last && <LastMatch match={last} />}
+  </Fragment>}
+
+  {!home.match_week && <Fragment>
+    {playedMatches.length > 0 && <Section q={{ ru: 'Как у нас дела? Становится лучше?', en: 'How are we doing? Is it getting better?' }} title={f.heading}>
+      <EvidenceChip slot="evidence" used={model.season_analysis.rated_match_ids.length} total={playedMatches.length} />
+      <SeasonTape matches={playedMatches} last={9} />
+      {f.text && <p><T t={f.text} /></p>}
+      <Go to="/team/" t={{ ru: 'Все показатели команды', en: 'All team numbers' }} />
+    </Section>}
+    <div class="gd g2">
+      {last && <LastMatch match={last} />}
+      {next && <Section q={{ ru: 'Что дальше?', en: 'What is next?' }} title={nextTitle(next)}>
+        <div class="sub">
+          <p class="big-line"><strong>{short(next.opponent)}, <T t={where(next)} /></strong><br /><T t={bi(`${date(next.date).weekdayShort.ru} ${date(next.date).short.ru}`, `${date(next.date).weekdayShort.en} ${date(next.date).short.en}`)} />, {date(next.date).time}{next.hall && ` · ${next.hall}`}</p>
+          <p><T t={nextContext(next)} /></p>
+          <div class="bts"><Go class="btn" to={`/matches/${next.id}/`} t={{ ru: 'К матчу', en: 'Match preview' }} /><Go class="btn o" to="/card/" t={{ ru: 'Карточка в зал', en: 'Courtside card' }} /></div>
+        </div>
+      </Section>}
+    </div>
+    <div class="gd g2">
+      <Section q={{ ru: 'Где мы в таблице?', en: 'Where are we in the table?' }} title={tableTitle()}>
+        <PointsRace />
+        <Go to="/league/" t={{ ru: 'Таблица и «Что если»', en: 'Table and What if' }} />
+      </Section>
+      {week && <Section q={{ ru: 'Отчёт недели', en: 'Weekly report' }} title={summary}>
+        <p><T t={week.editorial.league?.schedule_note ?? week.editorial.hero.lede} rich /></p>
+        <nav class="toc" aria-label="Недели" data-label-ru="Недели" data-label-en="Weeks">{model.weeks.slice(-4).reverse().map(w => <Go class={w === week ? 'on' : ''} to={`/weeks/${w.slug}/`} t={bi(`Нед. ${weekNumber(w.slug)}`, `Wk ${weekNumber(w.slug)}`)} />)}<Go class="" to="/weeks/" t={{ ru: 'Все', en: 'All' }} /></nav>
+      </Section>}
+    </div>
+  </Fragment>}
+</Base>

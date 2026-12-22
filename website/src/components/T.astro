@@ -1,0 +1,9 @@
+---
+// Both languages are in the page; hs11.css hides one. `rich` allows the inline marks of report text.
+import { both, inline } from '../lib/text';
+const { t, rich = false } = Astro.props;
+const text = both(t);
+const same = text.ru === text.en && !/\p{L}/u.test(text.ru);
+const html = (s: string) => (rich ? inline(s) : s.replace(/&/g, '&amp;').replace(/</g, '&lt;'));
+---
+{same ? <Fragment set:html={html(text.ru)} /> : <Fragment><span class="ru" lang="ru" set:html={html(text.ru)} /><span class="en" lang="en" set:html={html(text.en)} /></Fragment>}

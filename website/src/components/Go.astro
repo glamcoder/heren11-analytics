@@ -1,0 +1,8 @@
+---
+// A link that disappears when its page does not exist.
+import { href } from '../lib/routes';
+import T from './T.astro';
+const { to, t, class: name = 'lk', current = false } = Astro.props;
+const link = href(to);
+---
+{link && <a class={name} href={link} aria-current={current ? 'page' : undefined}><T {t} /></a>}

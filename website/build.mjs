@@ -44,10 +44,15 @@ try {
   ], { cwd: repository, stdio: 'inherit' });
   if (result.status !== 0) throw result.error || new Error('Python content preparation failed');
   await collectPages(publicDir);
+  // One validated model for the new site. A broken rule stops the build before anything is written.
+  const model = join(work, 'site-model.json');
+  const prepared = spawnSync(process.env.PYTHON || 'python3', ['scripts/site_model.py', '--output', model], { cwd: repository, stdio: 'inherit' });
+  if (prepared.status !== 0) throw prepared.error || new Error('Site model failed');
   await writeFile(join(work, 'routes.json'), JSON.stringify(pagePaths.sort()));
   process.env.HS11_ASTRO_CONTENT = work;
   await build({
     root: website,
+    srcDir: join(website, 'legacy'),
     publicDir,
     outDir: output,
     output: 'static',
@@ -55,6 +60,17 @@ try {
     site: undefined,
     compressHTML: false,
   });
+  // The new site grows under /next/ until it replaces the old one (docs/decisions/0006).
+  process.env.HS11_SITE_MODEL = model;
+  await build({
+    root: website,
+    base: '/next',
+    outDir: join(output, 'next'),
+    output: 'static',
+    trailingSlash: 'always',
+    build: { format: 'directory', inlineStylesheets: 'never' },
+  });
+  await readFile(join(output, 'next', 'index.html'));
   for (const path of pagePaths) await readFile(join(output, path));
 } finally {
   await rm(work, { recursive: true, force: true });

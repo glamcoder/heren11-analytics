@@ -1,0 +1,18 @@
+---
+// One column per match, one bar per set. Height is the point margin.
+import { date, score, short } from '../lib/text';
+import { href } from '../lib/routes';
+import T from './T.astro';
+const { matches: all, last = all.length } = Astro.props; // a phone has room for about nine columns
+const matches = all.slice(-last);
+---
+<div class="tape" role="list">{matches.map(m => {
+  const d = date(m.date), link = href(`/matches/${m.id}/`), Tag = link ? 'a' : 'span';
+  return <div role="listitem" class="tg" style={`--n:${m.season_sets.length}`}><Tag class="tgi" href={link ?? undefined}>
+    <span class="bars" aria-hidden="true">{m.season_sets.map(([a, b]) => <i class={a > b ? 'u' : 'd'} style={`--h:${Math.min(Math.abs(a - b), 16)}`} />)}</span>
+    <b class={m.result[0] > m.result[1] ? 'us' : 'th'}>{score(m.result)}</b><small class="op">{short(m.opponent)}</small>
+    <small>{d.day} <br /><T t={d.month} /></small>
+    <span class="sr">{short(m.opponent)}, <T t={{ ru: 'по сетам', en: 'sets' }} /> {m.season_sets.map(score).join(' ')}</span>
+  </Tag></div>;
+})}</div>
+<p class="leg"><span><i class="sw u" /><T t={{ ru: 'сет выигран', en: 'set won' }} /></span><span><i class="sw d" /><T t={{ ru: 'сет проигран', en: 'set lost' }} /></span><span><T t={{ ru: 'высота — разница в очках', en: 'height = point margin' }} /></span>{matches.length < all.length && <span><T t={{ ru: `последние матчи: ${last}`, en: `last ${last} matches` }} /></span>}</p>

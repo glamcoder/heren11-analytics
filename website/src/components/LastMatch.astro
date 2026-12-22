@@ -1,0 +1,18 @@
+---
+import { lastQuestion, leaguePoints, matchStory, where } from '../lib/answers';
+import { date, score, short } from '../lib/text';
+import Go from './Go.astro';
+import Section from './Section.astro';
+import T from './T.astro';
+const { match } = Astro.props;
+const story = matchStory(match), d = date(match.date), won = match.result[0] > match.result[1];
+---
+<Section q={lastQuestion(match)} title={story.title}>
+  <div class="sub">
+    <div class="mline"><span class="sc"><b class={won ? 'us' : ''}>{match.result[0]}</b><i>–</i><b class={won ? '' : 'th'}>{match.result[1]}</b></span><div><strong><T t={where(match)} />, {short(match.opponent)}</strong><br /><span class="mut sm"><T t={{ ru: `${d.weekdayShort.ru} ${d.short.ru}`, en: `${d.weekdayShort.en} ${d.short.en}` }} /> · <T t={leaguePoints(match.league_points)} /></span></div></div>
+    <span class="chips">{match.sets.map(s => <span class={s[0] > s[1] ? 'w' : 'l'}>{score(s)}</span>)}</span>
+    {match.result_corrected && <p class="co warn"><T t={{ ru: 'Nevobo исправил результат после публикации разбора. Текст ниже описывает прежний счёт.', en: 'Nevobo corrected this result after the review was published. The text below describes the old score.' }} /></p>}
+    {story.body && <p><T t={story.body} rich /></p>}
+    <Go to={`/matches/${match.id}/`} t={{ ru: 'Почему так вышло', en: 'Why it went that way' }} />
+  </div>
+</Section>
