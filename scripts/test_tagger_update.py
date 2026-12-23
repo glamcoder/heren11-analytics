@@ -1,4 +1,3 @@
-import base64
 import http.client
 import io
 import json
@@ -15,10 +14,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "apps/tagger"))
 import tagger_server as ts  # noqa: E402
 import tagger_update as tu  # noqa: E402
+from test_tagger_access import EMAIL, checker, pass_for  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 SEASON, MATCH = "2026-27", "2017474"
-PW = "correct-horse-battery"
 TOKEN = "github_pat_TESTSECRET123"
 
 
@@ -133,7 +132,7 @@ class UpdateEndpointTest(unittest.TestCase):
             return {"state": "running"}
 
     def serve(self, updater):
-        app = ts.Tagger(REPO, SEASON, ts.Auth("hs11", PW), updater=updater)
+        app = ts.Tagger(REPO, SEASON, checker(), updater=updater)
         httpd = ThreadingHTTPServer(("127.0.0.1", 0), ts.make_handler(app))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         self.addCleanup(httpd.server_close)
@@ -141,10 +140,9 @@ class UpdateEndpointTest(unittest.TestCase):
         self.port = httpd.server_address[1]
 
     def call(self, method, path, body=None, **hdrs):
-        auth = "Basic " + base64.b64encode(f"hs11:{PW}".encode()).decode()
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
         with redirect_stderr(io.StringIO()):
-            c.request(method, path, body=body, headers={"Authorization": auth, **hdrs})
+            c.request(method, path, body=body, headers={"Cf-Access-Jwt-Assertion": pass_for(), **hdrs})
             r = c.getresponse()
             data = json.loads(r.read() or b"null")
         c.close()
@@ -157,12 +155,12 @@ class UpdateEndpointTest(unittest.TestCase):
         self.assertTrue(self.call("GET", "/api/config")[1]["update"])
         self.assertEqual(self.call("GET", "/api/update")[1]["state"], "idle")
         self.assertEqual(self.call("POST", "/api/update", '{"by": "ZQ"}', **json_hdr)[0], 202)
-        self.assertEqual(up.started, ["ZQ"])
+        self.assertEqual(up.started, [EMAIL])
         up.busy = True
         self.assertEqual(self.call("POST", "/api/update", "{}", **json_hdr)[0], 409)
         # A cross-site request never reaches the job.
         self.assertEqual(self.call("POST", "/api/update", "{}", **json_hdr, Origin="https://evil.example")[0], 403)
-        self.assertEqual(up.started, ["ZQ"])
+        self.assertEqual(up.started, [EMAIL])
 
     def test_off_without_data_dir(self):
         self.serve(None)
@@ -170,7 +168,7 @@ class UpdateEndpointTest(unittest.TestCase):
         self.assertEqual(self.call("GET", "/api/update")[0], 404)
         self.assertEqual(self.call("POST", "/api/update", "{}", **{"Content-Type": "application/json"})[0], 404)
 
-    def test_needs_login(self):
+    def test_needs_sign_in(self):
         with redirect_stderr(io.StringIO()):
             self.assertEqual(ts.main(["--port", "0"], {"TAGGER_DATA_DIR": "/tmp/x"}), 2)
 

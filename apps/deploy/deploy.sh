@@ -48,13 +48,13 @@ load_remote() {
 }
 
 check_env() {
-  local failed=0 user pw origin token puid pgid
+  local failed=0 domain aud origin token puid pgid
   [ -f "$ENV_FILE" ] || die "missing $ENV_FILE (copy .env.example and fill it in)"
-  user=$(get "$ENV_FILE" TAGGER_USER); pw=$(get "$ENV_FILE" TAGGER_PASSWORD)
+  domain=$(get "$ENV_FILE" TAGGER_ACCESS_DOMAIN); aud=$(get "$ENV_FILE" TAGGER_ACCESS_AUD)
   origin=$(get "$ENV_FILE" TAGGER_ORIGIN); token=$(get "$ENV_FILE" TUNNEL_TOKEN)
   puid=$(get "$ENV_FILE" PUID); pgid=$(get "$ENV_FILE" PGID)
-  if [ -n "$user" ]; then ok "TAGGER_USER set"; else warn "TAGGER_USER is empty"; failed=1; fi
-  if [ ${#pw} -ge 12 ]; then ok "TAGGER_PASSWORD has ${#pw} characters"; else warn "TAGGER_PASSWORD needs 12+ characters"; failed=1; fi
+  if [[ $domain =~ ^[a-z0-9-]+\.cloudflareaccess\.com$ ]]; then ok "TAGGER_ACCESS_DOMAIN $domain"; else warn "TAGGER_ACCESS_DOMAIN should be <team>.cloudflareaccess.com"; failed=1; fi
+  if [[ $aud =~ ^[0-9a-f]{64}$ ]]; then ok "TAGGER_ACCESS_AUD set"; else warn "TAGGER_ACCESS_AUD should be the Access application's audience tag (64 characters, 0-9 and a-f)"; failed=1; fi
   if [[ $origin =~ ^https://[A-Za-z0-9.-]+$ ]]; then ok "TAGGER_ORIGIN $origin"; else warn "TAGGER_ORIGIN should be https://<tunnel hostname>, no path"; failed=1; fi
   if [ ${#token} -ge 50 ]; then ok "TUNNEL_TOKEN set"; else warn "TUNNEL_TOKEN missing or too short"; failed=1; fi
   if [[ $puid =~ ^[0-9]+$ && $pgid =~ ^[0-9]+$ ]]; then ok "PUID/PGID $puid:$pgid"; else warn "PUID and PGID must be numbers"; failed=1; fi
@@ -153,8 +153,7 @@ cmd_deploy() {
 
 cmd_smoke() {
   command -v docker >/dev/null || die "Docker is not installed here"
-  local name=hs11-tagger-smoke port=8797 rname=hs11-roster-smoke rport=8798 pw work code
-  pw="smoke-$(date +%s)-password"
+  local name=hs11-tagger-smoke port=8797 rname=hs11-roster-smoke rport=8798 work code
   work=$(mktemp -d)
   trap 'docker rm -f '"$name $rname"' >/dev/null 2>&1 || true; rm -rf "'"$work"'"' EXIT
   say "Building image..."
@@ -162,19 +161,18 @@ cmd_smoke() {
   docker rm -f "$name" >/dev/null 2>&1 || true
   # Same restrictions as compose.yaml; tags go to a throwaway folder, not your real work folder.
   docker run -d --name "$name" --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
-    --user "$(id -u):$(id -g)" -e TAGGER_USER=smoke -e TAGGER_PASSWORD="$pw" \
+    --user "$(id -u):$(id -g)" -e TAGGER_ACCESS_DOMAIN=smoke.cloudflareaccess.com -e TAGGER_ACCESS_AUD="$(printf '0%.0s' {1..64})" \
     -v "$REPO":/repo:ro -v "$work":/repo/recordings/work -p "127.0.0.1:$port:8765" hs11-tagger:local >/dev/null
   for _ in $(seq 1 20); do
     curl -s -o /dev/null "http://127.0.0.1:$port/" && break
     sleep 1
   done
   code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/")
-  [ "$code" = 401 ] && ok "no login: 401" || { docker logs "$name"; die "expected 401 without login, got $code"; }
-  code=$(curl -s -o /dev/null -w '%{http_code}' -u "smoke:$pw" "http://127.0.0.1:$port/api/matches")
-  [ "$code" = 200 ] && ok "with login: match list 200" || { docker logs "$name"; die "expected 200 with login, got $code"; }
-  code=$(curl -s -o /dev/null -w '%{http_code}' -u "smoke:$pw" -H 'Content-Type: application/json' \
-    -H 'Origin: https://evil.example' -d '{}' "http://127.0.0.1:$port/api/match/123456/event")
-  [ "$code" = 403 ] && ok "cross-site save: 403" || die "expected 403 for a cross-site save, got $code"
+  [ "$code" = 401 ] && ok "not through Cloudflare Access: 401" || { docker logs "$name"; die "expected 401 without Access, got $code"; }
+  code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Cf-Access-Jwt-Assertion: a.b.c' "http://127.0.0.1:$port/api/matches")
+  [ "$code" = 401 ] && ok "made-up pass: 401" || die "expected 401 for a made-up pass, got $code"
+  docker exec "$name" python3 -c "import sys; sys.path.insert(0, '/repo/apps/tagger'); import tagger_server as t
+assert t.Tagger(t.REPO, '2026-27').matches()" && ok "match list can be read" || die "the match list can't be read in the container"
   docker exec "$name" python3 -c "import urllib.request" && ok "container runs as $(docker exec "$name" id -u), read-only root"
   docker rm -f "$rname" >/dev/null 2>&1 || true
   docker run -d --name "$rname" --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \

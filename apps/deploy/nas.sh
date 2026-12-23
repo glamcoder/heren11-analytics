@@ -56,7 +56,7 @@ compose() {
   fi
 }
 
-# The tagger answers 401 (login required) once it is up.
+# The tagger answers 401 (not through Cloudflare Access) once it is up.
 probe() {
   compose exec -T tagger python3 -c "import sys, urllib.request as u, urllib.error as e
 try: u.urlopen('http://127.0.0.1:8765/api/config', timeout=4)

@@ -18,11 +18,11 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     environment:
-      TAGGER_USER: ${TAGGER_USER:?set TAGGER_USER in .env}
-      TAGGER_PASSWORD: ${TAGGER_PASSWORD:?set TAGGER_PASSWORD in .env}
+      # Cloudflare Access is the login; the tagger refuses requests that didn't come through it.
+      TAGGER_ACCESS_DOMAIN: ${TAGGER_ACCESS_DOMAIN:?set TAGGER_ACCESS_DOMAIN in .env}
+      TAGGER_ACCESS_AUD: ${TAGGER_ACCESS_AUD:?set TAGGER_ACCESS_AUD in .env}
       TAGGER_ORIGIN: ${TAGGER_ORIGIN:-}
       TAGGER_SEASON: ${TAGGER_SEASON:-2026-27}
-      TAGGER_TRUST_CF: "1"
       TAGGER_VIDEO_DIR: /videos
       # Publishing from the page (a pull request per match). Empty token: the button is hidden.
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
@@ -41,7 +41,7 @@ services:
       - ${PUBLISH_DIR:-../../.publish}:/publish
       # Writable: match data snapshots pulled from GitHub (never tags).
       - ${DATA_DIR:-../../.tagger-data}:/data
-    # egress: publishing and pulling talk to github.com. Browsers still load YouTube themselves.
+    # egress: publishing and pulling talk to github.com, sign-in checks to cloudflareaccess.com. Browsers still load YouTube themselves.
     networks: [internal, egress]
 
   roster:

@@ -1,4 +1,3 @@
-import base64
 import http.client
 import io
 import json
@@ -12,9 +11,11 @@ from contextlib import redirect_stderr
 from email.message import Message
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "apps/tagger"))
 import tagger_server as ts  # noqa: E402
+from test_tagger_access import AUD, DOMAIN, EMAIL, checker, pass_for  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -110,35 +111,6 @@ class OffsetTest(unittest.TestCase):
         self.assertFalse(self.cfg.exists())
 
 
-class AuthTest(unittest.TestCase):
-    def basic(self, user, pw):
-        return "Basic " + base64.b64encode(f"{user}:{pw}".encode()).decode()
-
-    def test_off_without_password(self):
-        self.assertEqual(ts.Auth().check(None, "1.2.3.4"), "ok")
-
-    def test_check_and_lockout(self):
-        a = ts.Auth("hs11", "correct horse battery")
-        good, bad = self.basic("hs11", "correct horse battery"), self.basic("hs11", "nope")
-        self.assertEqual(a.check(None, "c"), "missing")
-        self.assertEqual(a.check(good, "c"), "ok")
-        self.assertEqual(a.check("Basic !!!", "c"), "denied")
-        self.assertEqual(a.check("Bearer x", "c"), "denied")
-        for i in range(a.MAX_FAILS - 2):
-            self.assertEqual(a.check(bad, "c", now=100 + i), "denied")
-        self.assertEqual(a.check(good, "c", now=120), "locked")
-        self.assertEqual(a.check(good, "other", now=120), "ok")  # per client
-        self.assertEqual(a.check(good, "c", now=120 + a.LOCKOUT + 1), "ok")
-
-    def test_old_failures_expire(self):
-        a = ts.Auth("hs11", "correct horse battery")
-        bad = self.basic("hs11", "nope")
-        for i in range(a.MAX_FAILS - 1):
-            a.check(bad, "c", now=0)
-        self.assertEqual(a.check(bad, "c", now=a.WINDOW + 1), "denied")
-        self.assertEqual(a.check(self.basic("hs11", "correct horse battery"), "c", now=a.WINDOW + 2), "ok")
-
-
 class OriginTest(unittest.TestCase):
     def test_rules(self):
         j = "application/json"
@@ -154,15 +126,13 @@ class OriginTest(unittest.TestCase):
 
 
 class ServerTest(unittest.TestCase):
-    PW = "correct horse battery"
-
     def setUp(self):
-        app = ts.Tagger(REPO, "2026-27", ts.Auth("hs11", self.PW))
+        app = ts.Tagger(REPO, "2026-27", checker())
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), ts.make_handler(app))
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         self.addCleanup(self.httpd.server_close)
         self.addCleanup(self.httpd.shutdown)
-        self.auth = "Basic " + base64.b64encode(f"hs11:{self.PW}".encode()).decode()
+        self.auth = pass_for()
 
     def req(self, method, path, body=None, **hdrs):
         c = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=10)
@@ -174,35 +144,29 @@ class ServerTest(unittest.TestCase):
         c.close()
         return r
 
-    def test_login_required_everywhere(self):
+    def test_only_through_cloudflare_access(self):
         for path in ("/", "/static/tagger.js", "/api/config", "/api/matches", "/video/2017474/part1"):
             r = self.req("GET", path)
             self.assertEqual(r.status, 401, path)
-            self.assertIn("Basic", r.getheader("WWW-Authenticate"))
+            self.assertIsNone(r.getheader("WWW-Authenticate"))
+            self.assertEqual(self.req("GET", path, Cf_Access_Jwt_Assertion="a.b.c").status, 401, path)
         self.assertEqual(self.req("POST", "/api/match/2017474/event", "{}", Content_Type="application/json").status, 401)
 
-    def test_page_with_login_and_headers(self):
-        r = self.req("GET", "/", Authorization=self.auth)
+    def test_page_with_pass_and_headers(self):
+        r = self.req("GET", "/", Cf_Access_Jwt_Assertion=self.auth)
         self.assertEqual(r.status, 200)
         self.assertEqual(r.getheader("X-Frame-Options"), "DENY")
         self.assertIn("frame-ancestors 'none'", r.getheader("Content-Security-Policy"))
 
     def test_post_guard_runs_before_any_write(self):
-        bad = self.req("POST", "/api/match/123456/nothing", "{}", Authorization=self.auth, Content_Type="text/plain")
+        bad = self.req("POST", "/api/match/123456/nothing", "{}", Cf_Access_Jwt_Assertion=self.auth, Content_Type="text/plain")
         self.assertEqual(bad.status, 403)
-        evil = self.req("POST", "/api/match/123456/nothing", "{}", Authorization=self.auth,
+        evil = self.req("POST", "/api/match/123456/nothing", "{}", Cf_Access_Jwt_Assertion=self.auth,
                         Content_Type="application/json", Origin="https://evil.example")
         self.assertEqual(evil.status, 403)
-        ok = self.req("POST", "/api/match/123456/nothing", "{}", Authorization=self.auth,
+        ok = self.req("POST", "/api/match/123456/nothing", "{}", Cf_Access_Jwt_Assertion=self.auth,
                       Content_Type="application/json", Origin=f"http://127.0.0.1:{self.httpd.server_address[1]}")
         self.assertEqual(ok.status, 404)  # passed the guard; unknown action, nothing written
-
-    def test_repeated_failures_lock_out(self):
-        wrong = "Basic " + base64.b64encode(b"hs11:wrong").decode()
-        for _ in range(ts.Auth.MAX_FAILS):
-            self.req("GET", "/api/config", Authorization=wrong)
-        r = self.req("GET", "/api/config", Authorization=self.auth)
-        self.assertEqual(r.status, 429)
 
 
 @unittest.skipUnless(shutil.which("node"), "node not installed")
@@ -266,17 +230,17 @@ class PublishEndpointTest(unittest.TestCase):
 
     def setUp(self):
         self.pub = self.FakePublisher()
-        app = ts.Tagger(REPO, "2026-27", ts.Auth("hs11", ServerTest.PW), publisher=self.pub)
+        app = ts.Tagger(REPO, "2026-27", checker(), publisher=self.pub)
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), ts.make_handler(app))
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         self.addCleanup(self.httpd.server_close)
         self.addCleanup(self.httpd.shutdown)
-        self.auth = "Basic " + base64.b64encode(f"hs11:{ServerTest.PW}".encode()).decode()
+        self.auth = pass_for()
 
     def call(self, method, path, body=None, **hdrs):
         c = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=10)
         with redirect_stderr(io.StringIO()):
-            c.request(method, path, body=body, headers={"Authorization": self.auth, **hdrs})
+            c.request(method, path, body=body, headers={"Cf-Access-Jwt-Assertion": self.auth, **hdrs})
             r = c.getresponse()
             data = json.loads(r.read() or b"null")
         c.close()
@@ -287,7 +251,7 @@ class PublishEndpointTest(unittest.TestCase):
         self.assertEqual(self.call("GET", "/api/match/2017474/publish")[1], {"state": "idle"})
         status, _ = self.call("POST", "/api/match/2017474/publish", '{"by": "ZQ"}', **{"Content-Type": "application/json"})
         self.assertEqual(status, 202)
-        self.assertEqual(self.pub.started, [("2017474", "ZQ")])
+        self.assertEqual(self.pub.started, [("2017474", EMAIL)])
         self.pub.busy = True
         status, data = self.call("POST", "/api/match/2017474/publish", "{}", **{"Content-Type": "application/json"})
         self.assertEqual((status, data["error"]), (409, "busy"))
@@ -295,6 +259,15 @@ class PublishEndpointTest(unittest.TestCase):
         status, _ = self.call("POST", "/api/match/2017474/publish", "{}",
                               **{"Content-Type": "application/json", "Origin": "https://evil.example"})
         self.assertEqual(status, 403)
+
+    def test_the_server_names_the_author(self):
+        self.assertEqual(self.call("GET", "/api/config")[1]["user"], EMAIL)
+        saved = []
+        with mock.patch.object(ts.Tagger, "append", lambda app, match_id, event: saved.append(event)):
+            self.call("POST", "/api/match/2017474/event", '{"type": "remove", "id": "a", "by": "someone@example.org"}',
+                      **{"Content-Type": "application/json"})
+        self.assertEqual(saved, [{"type": "remove", "id": "a", "by": EMAIL}])
+        self.assertEqual(self.call("POST", "/api/match/2017474/event", "[]", **{"Content-Type": "application/json"})[0], 400)
 
     def test_publishing_off_without_token(self):
         app = ts.Tagger(REPO, "2026-27")
@@ -355,14 +328,17 @@ class StartupTest(unittest.TestCase):
             code = ts.main(argv, env)
         return code, err.getvalue()
 
-    def test_refuses_public_bind_without_login(self):
+    def test_refuses_public_bind_without_sign_in(self):
         code, err = self.run_main(["--host", "0.0.0.0", "--port", "0"], {})
         self.assertEqual(code, 2)
-        self.assertIn("without a login", err)
+        self.assertIn("without a sign-in", err)
 
-    def test_refuses_half_or_weak_login(self):
-        self.assertEqual(self.run_main(["--port", "0"], {"TAGGER_USER": "hs11"})[0], 2)
-        self.assertEqual(self.run_main(["--port", "0"], {"TAGGER_USER": "hs11", "TAGGER_PASSWORD": "short"})[0], 2)
+    def test_refuses_half_or_wrong_access_settings(self):
+        for env in ({"TAGGER_ACCESS_DOMAIN": DOMAIN}, {"TAGGER_ACCESS_AUD": AUD},
+                    {"TAGGER_ACCESS_DOMAIN": DOMAIN, "TAGGER_ACCESS_AUD": "short"},
+                    {"TAGGER_ACCESS_DOMAIN": "evil.example", "TAGGER_ACCESS_AUD": AUD},
+                    {"TAGGER_USER": "hs11", "TAGGER_PASSWORD": "the old shared login"}):
+            self.assertEqual(self.run_main(["--host", "0.0.0.0", "--port", "0"], env)[0], 2, env)
 
     def test_publishing_needs_repo_folder_and_login(self):
         self.assertEqual(self.run_main(["--port", "0"], {"GITHUB_TOKEN": "github_pat_x"})[0], 2)

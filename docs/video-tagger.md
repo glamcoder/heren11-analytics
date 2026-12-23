@@ -128,13 +128,13 @@ Everything runs from your own checkout. The NAS needs only SSH, `tar` and Docker
 
 **One-time setup**
 
-1. In Cloudflare Zero Trust, create a tunnel. Add a public hostname (for example `tagger.<your domain>`) with service `http://tagger:8765`, and copy the tunnel token. The roster app gets its own hostname in the same tunnel, with service `http://roster:8766`.
+1. In Cloudflare Zero Trust, protect the tagger's hostname first: under **Access controls > Applications**, create a self-hosted application for it, with an Allow policy that lists the team's email addresses and **One-time PIN** as the login method. Give it a long session (one month), so nobody's sign-in ends while tagging. Then create a tunnel. Add a public hostname (for example `tagger.<your domain>`) with service `http://tagger:8765`, and copy the tunnel token. The roster app gets its own hostname in the same tunnel, with service `http://roster:8766`.
 2. On the NAS, enable SSH, install Container Manager, and pick a folder such as `/volume1/docker/hs11-tagger`. Docker needs `sudo` unless your user is in the `docker` group.
 3. Here, copy `apps/deploy/.env.example` to `.env` and `remote.env.example` to `remote.env`, then fill both in (both are gitignored):
-   - `.env`: `TAGGER_USER`, `TAGGER_PASSWORD` (12+ characters, generated), `TAGGER_ORIGIN` (`https://` plus the hostname), `TUNNEL_TOKEN`, and `PUID`/`PGID` (run `id` on the NAS). Set `VIDEO_DIR` to a NAS folder only if you want the local-file fallback.
+   - `.env`: `TAGGER_ACCESS_DOMAIN` (`<team>.cloudflareaccess.com`), `TAGGER_ACCESS_AUD` (the Access application's audience tag), `TAGGER_ORIGIN` (`https://` plus the hostname), `TUNNEL_TOKEN`, and `PUID`/`PGID` (run `id` on the NAS). Set `VIDEO_DIR` to a NAS folder only if you want the local-file fallback.
    - `remote.env`: `NAS_SSH` (a name from `~/.ssh/config` works best), `NAS_DIR`, and `NAS_DOCKER`.
 4. Run `apps/deploy/deploy.sh check`. It checks the settings, SSH, the folder and the user id, and changes nothing.
-5. Optionally, run `apps/deploy/deploy.sh smoke`. It builds the image here and tests the login and origin check on `127.0.0.1` (needs Docker locally).
+5. Optionally, run `apps/deploy/deploy.sh smoke`. It builds the image here and tests on `127.0.0.1` that both apps start and refuse strangers (needs Docker locally).
 6. Run `apps/deploy/deploy.sh deploy`. To bring the tags you already made here, run `apps/deploy/sync_tags.py push` once.
 
 **What `deploy` does**
@@ -179,11 +179,11 @@ Folder layout on the NAS:
 
 How it is protected:
 
-- **One shared login (HTTP Basic).** Every page, API call and video request needs it, and Cloudflare's HTTPS protects it in transit. After 10 wrong attempts in 10 minutes, the client address (from `CF-Connecting-IP`) is locked out for 15 minutes. The server refuses to listen on anything but loopback without a login.
+- **Sign-in through Cloudflare Access.** Access emails a one-time code and lets in only the addresses on its list. It adds a signed pass to every request, and the tagger checks that pass itself (`apps/tagger/access.py`): signature, application, expiry. So if the Access application is ever removed, the tagger refuses everyone instead of standing open. The server refuses to listen on anything but loopback without these settings. To remove someone, delete their address from the policy, then revoke them under **Team & Resources > Users**.
 - **Saves only from the tagger page.** A save or compile must be a JSON request from the same origin. Cross-site requests are refused, so another website cannot post through a teammate's logged-in browser.
 - **Small surface.** No host port is published. The tagger container's only internet access is for GitHub (publishing and pulling). It runs as a non-root user with a read-only root filesystem and no capabilities. The checkout is mounted read-only; only `recordings/work/` (tags and candidates) and the publishing and pulled-data folders are writable. Response headers forbid framing and limit scripts to the page itself and YouTube's player.
 - **Publishing goes through a pull request.** **Compile & validate** only checks. **Publish to GitHub** (optional, needs a token) opens a pull request that you review and merge. See [Publishing from the website](#publishing-from-the-website).
-- **Who tagged what.** With one shared account, the page asks each browser for initials once and saves them with every event as `by`. They are visible in `tags.jsonl` and never copied into the candidate. Click **✎** in the header to change them.
+- **Who tagged what.** Every event is saved with the signed-in person's email address as `by`. The server sets it, so the page can't claim to be someone else. Older tags hold initials. Both stay in the gitignored `tags.jsonl` (and `aligned_by` in `videos.json`) and are never copied into the candidate or a pull request. Run locally, there is no sign-in.
 
 Two people tagging the same rally: the last save wins. Split the work by set to avoid it.
 
@@ -201,7 +201,7 @@ python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py instal
 With a GitHub token set up, the hosted page has a **Publish to GitHub** button. It does the steps below on the NAS and opens a pull request:
 
 1. Updates a private working clone (`NAS_DIR/publish/`) to the branch `tagger/<id>`. If that branch already exists, `main` is merged into it; otherwise it starts from `main`.
-2. Copies in the match's `tags.jsonl` and `videos.json`. They stay gitignored, and initials are never committed.
+2. Copies in the match's `tags.jsonl` and `videos.json`. They stay gitignored, and who tagged is never committed.
 3. Compiles, then validates. Reconciliation must be `verified`.
 4. Runs `install`, which regenerates the analytics and runs the privacy scan.
 5. Stages the accepted recording, evidence and statistics files under `data/<season>/matches/<id>/` together with the regenerated video indexes, readiness and active weekly bundle when available. If regeneration changes unrelated files, publication stops so the base data can be refreshed first. Commits as "HS11 tagger", pushes `tagger/<id>` and opens a pull request into `main`, or updates the match's open one.
@@ -214,7 +214,7 @@ Setup, once:
 2. Require a pull request for `main` (Settings → Rules, or branch protection), so the token cannot push there.
 3. Set `GITHUB_TOKEN` in `apps/deploy/.env`, then run `apps/deploy/deploy.sh deploy`. `check` confirms the token type.
 
-Anyone with the shared login can open or update these pull requests, but only you can merge them. With publishing on, the tagger container has internet access so it can reach GitHub.
+Anyone who can sign in to the tagger can open or update these pull requests, but only you can merge them. With publishing on, the tagger container has internet access so it can reach GitHub.
 
 When the tagger is hosted without publishing, first run `apps/deploy/sync_tags.py pull` to bring its tags into this checkout. Then run `python3 scripts/tag_compile.py --match-id <id>`, followed by the two commands above. The hosted container cannot install, because its code is read-only.
 

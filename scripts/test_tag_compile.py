@@ -75,9 +75,10 @@ class ReplayTest(unittest.TestCase):
         with self.assertRaisesRegex(tc.TagError, "line 2"):
             tc.replay([json.dumps(tag("kill")), json.dumps(tag("smash"))])
 
-    def test_tagger_initials(self):
-        tc.validate_event(tag("kill", by="ГМ"))
-        for bad in ("", "x" * 17, "a b", 5):
+    def test_who_tagged(self):
+        for good in ("ГМ", "zoe.de-vries+tags@example.org"):
+            tc.validate_event(tag("kill", by=good))
+        for bad in ("", "x" * 17, "a b", 5, "@", "a b@example.org", "a@b@c", "a@<b>"):
             with self.assertRaises(tc.TagError):
                 tc.validate_event(tag("kill", by=bad))
 
@@ -348,9 +349,9 @@ class PublishedMatchTest(unittest.TestCase):
             state["rallies"][f"1:{r['rally']}"] = tag(outcome, rally=int(r["rally"]), player=numbers[0],
                                                      server=numbers[1] if r["serving"] == "us" else None,
                                                      t_serve=round(tsc - 6, 2), t_end=round(tsc - 1, 2),
-                                                     by="ZQinitials")
+                                                     by="zq@example.org")
         files, report = self.compile(state)
-        self.assertFalse([rel for rel, text in files.items() if "ZQinitials" in text], "tagger initials leaked")
+        self.assertFalse([rel for rel, text in files.items() if "zq@example" in text], "who tagged leaked")
         self.assertEqual(report["tagged_rallies"], 2)
         self.assertEqual(report["player_actions"], 3)
         out = list(csv.DictReader(io.StringIO(files["export/rallies.csv"])))

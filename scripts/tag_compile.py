@@ -69,8 +69,8 @@ def validate_event(ev):
     """Shape check for one log event; raises TagError. Returns ev."""
     need(isinstance(ev, dict) and ev.get("type") in EVENT_TYPES, "unknown event type")
     # Who tagged it (initials, private: never copied into the candidate).
-    need(ev.get("by") is None or (isinstance(ev["by"], str) and re.fullmatch(r"[\w.-]{1,16}", ev["by"])),
-         "by must be 1-16 letters or digits")
+    need(ev.get("by") is None or (isinstance(ev["by"], str) and re.fullmatch(r"[\w.-]{1,16}|[^\s@]{1,64}@[\w.-]{1,190}", ev["by"])),
+         "by must be 1-16 letters or digits, or an email address")
     t = ev["type"]
     if t == "remove":
         need(isinstance(ev.get("id"), str) and ev["id"], "remove needs id")

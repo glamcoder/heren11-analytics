@@ -179,7 +179,7 @@ const num = (v) => (v === "" || v == null ? null : Number(v));
 
 const S = {
   match: null, rows: [], idx: 0, state: null, draft: null, target: "player", typed: "",
-  stopAt: null, player: null, players: {}, config: { hosted: false },
+  stopAt: null, player: null, players: {}, config: { user: null },
   ai: { rallies: {}, lineups: {} },
   sheet: { lineups: {}, subs: {} },
   by: localStorage.getItem("tagger.by") || null,
@@ -1149,9 +1149,11 @@ function askInitials() {
 }
 function renderInitials() {
   const b = $("#byBtn");
-  b.hidden = !S.config.hosted && !S.by;
-  b.textContent = `✎ ${S.by || "?"}`;
-  b.title = t("initialsTitle");
+  const user = S.config.user;  // signed in through Cloudflare: the server sets the author
+  b.hidden = !S.by;
+  b.disabled = !!user;
+  b.textContent = user ? user.split("@")[0] : `✎ ${S.by}`;
+  b.title = user || t("initialsTitle");
 }
 
 /* ---------------- boot ---------------- */
@@ -1170,7 +1172,7 @@ async function boot() {
   const id = new URLSearchParams(location.search).get("m");
   if (!id) return showPicker();
   S.match = await api(`/api/match/${id}`);
-  if (S.config.hosted && !S.by) askInitials();
+  if (S.config.user) S.by = S.config.user;
   renderInitials();
   S.state = S.match.state;
   setBlind(S.blind);  // now that the match and its AI tags are loaded
