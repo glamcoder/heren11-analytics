@@ -388,7 +388,7 @@
         "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-21T16:49:46.520576+00:00",
+      "available_at": "2026-12-23T13:11:51.385206+00:00",
       "breakpoint": {
         "attempts": 86,
         "rate": 0.3953,
@@ -396,8 +396,8 @@
       },
       "classified_outcomes": {
         "attempts": 189,
-        "rate": 0.1376,
-        "won": 26
+        "rate": 0.1534,
+        "won": 29
       },
       "coverage": {
         "attempts": 193,
@@ -427,11 +427,11 @@
         "won": 51
       },
       "technical_review": {
-        "classified": 26,
+        "classified": 29,
         "logged": 189,
         "not_reviewed": 0,
         "reviewed": 189,
-        "unclassified": 163,
+        "unclassified": 160,
         "unknown": 0
       },
       "warnings": [
@@ -483,24 +483,24 @@
       },
       "outcome_confidence": {
         "low": 53,
-        "medium": 77,
-        "unknown": 936
+        "medium": 80,
+        "unknown": 933
       },
       "outcomes": {
         "them:ace": 8,
-        "them:attack_error": 3,
+        "them:attack_error": 4,
         "them:block": 11,
         "them:kill": 35,
         "them:other_error": 1,
         "them:reception_error": 1,
         "them:serve_error": 15,
-        "them:unknown": 466,
+        "them:unknown": 465,
         "us:ace": 2,
         "us:attack_error": 4,
         "us:block": 4,
-        "us:kill": 45,
+        "us:kill": 47,
         "us:serve_error": 1,
-        "us:unknown": 470
+        "us:unknown": 468
       },
       "phase_confidence": {
         "low": 23,
