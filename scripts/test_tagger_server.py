@@ -320,6 +320,30 @@ class AiPretagTest(unittest.TestCase):
         self.assertIsNone(page["ai_error"])
         self.assertEqual(sorted(page["ai"]["rallies"]), ["1:1", "1:2", "1:3"])
 
+    def test_video_lengths_survive_a_restart(self):
+        videos = self.tmp / "videos"
+        videos.mkdir()
+        manifest = json.loads((self.data / "data/2026-27/matches/2017474/manifest.json").read_text())
+        for i, v in enumerate(manifest["videos"]):
+            (videos / f"{i}.mp4").write_text(str(v["duration_seconds"]))
+        read = []
+
+        def ffprobe(cmd, **kw):
+            read.append(cmd[-1])
+            return mock.Mock(stdout=Path(cmd[-1]).read_text())
+
+        with mock.patch.object(ts, "VIDEO_DIR", videos), mock.patch.object(ts.subprocess, "run", ffprobe):
+            self.assertNotIn("videos_found", self.app.matches()[0])
+            self.assertEqual(read, [])  # the list itself doesn't wait for the files
+            expected = {"2017474": len(manifest["videos"])}
+            self.assertEqual(self.app.video_files(), expected)
+            self.assertEqual(len(read), len(manifest["videos"]))
+            ts._durations.clear()  # a restart
+            self.assertEqual(self.app.video_files(), expected)
+            self.assertEqual(len(read), len(manifest["videos"]))
+            (videos / "0.mp4").write_text("1.00")  # another file under the same name
+            self.assertEqual(self.app.video_files(), {"2017474": expected["2017474"] - 1})
+
     def test_broken_file_is_reported_not_fatal(self):
         bad = dict(self.ai(1, "high"), player=999)  # not on the roster
         self.ai_file.write_text(json.dumps(bad) + "\n")
