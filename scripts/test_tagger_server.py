@@ -260,6 +260,12 @@ class PublishEndpointTest(unittest.TestCase):
                               **{"Content-Type": "application/json", "Origin": "https://evil.example"})
         self.assertEqual(status, 403)
 
+    def test_tutorial_link_is_always_a_youtube_address(self):
+        for value, link in (("https://youtu.be/abcdefghijk?si=x", "https://youtu.be/abcdefghijk"),
+                            ("javascript:alert(1)", None), ("", None)):
+            self.assertEqual(ts.Tagger(REPO, "2026-27", tutorial=value).tutorial, link)
+        self.assertIsNone(self.call("GET", "/api/config")[1]["tutorial"])
+
     def test_the_server_names_the_author(self):
         self.assertEqual(self.call("GET", "/api/config")[1]["user"], EMAIL)
         saved = []
