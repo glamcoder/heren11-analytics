@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path[:0] = [str(REPO / "scripts"), str(REPO / "apps/tagger")]
 
 import tag_compile  # noqa: E402
 import tagger_server  # noqa: E402

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Remote commands interpolate NAS_DIR and friends on purpose; load_remote validates them first.
 # shellcheck disable=SC2029,SC2015
-# Build and deploy the hosted tagger from this checkout to a NAS over SSH.
-# See docs/video-tagger.md ("Hosting").
+# Build and deploy the hosted apps (tagger and roster) and their tunnel to a NAS over SSH.
+# See docs/video-tagger.md ("Hosting") and docs/roster-app.md.
 #
-#   deploy/tagger/deploy.sh check        check settings, SSH and the NAS folder; change nothing
-#   deploy/tagger/deploy.sh smoke        build the image here and test it on 127.0.0.1 (needs Docker)
-#   deploy/tagger/deploy.sh deploy       tests, upload the committed HEAD, build and start on the NAS
-#   deploy/tagger/deploy.sh status|logs|restart|rollback|down
+#   apps/deploy/deploy.sh check        check settings, SSH and the NAS folder; change nothing
+#   apps/deploy/deploy.sh smoke        build the image here and test it on 127.0.0.1 (needs Docker)
+#   apps/deploy/deploy.sh deploy       tests, upload the committed HEAD, build and start on the NAS
+#   apps/deploy/deploy.sh status|logs|restart|rollback|down
 #
 # Options: --skip-tests (deploy only).
-# Reads deploy/tagger/.env (tagger settings, secrets) and deploy/tagger/remote.env
+# Reads apps/deploy/.env (tagger settings, secrets) and apps/deploy/remote.env
 # (where the NAS is); both are gitignored.
 set -euo pipefail
 
@@ -62,6 +62,17 @@ check_env() {
   if [ -z "$gh" ]; then ok "GITHUB_TOKEN not set: the Publish button stays hidden"
   elif [[ $gh == github_pat_* ]]; then ok "GITHUB_TOKEN set (fine-grained): Publish to GitHub enabled"
   else warn "GITHUB_TOKEN should be a fine-grained token (github_pat_…) limited to this repository"; failed=1; fi
+  local ro rw ru; ro=$(get "$ENV_FILE" ROSTER_ORIGIN); rw=$(get "$ENV_FILE" ROSTER_WRITERS); ru=$(get "$ENV_FILE" ROSTER_ALLOWED_USERS)
+  if [ -z "$ro" ]; then ok "ROSTER_ORIGIN not set: the roster uses https://dwf.heren11.nl"
+  elif [[ $ro =~ ^https://[A-Za-z0-9.-]+$ ]]; then ok "ROSTER_ORIGIN $ro"
+  else warn "ROSTER_ORIGIN should be https://<tunnel hostname>, no path"; failed=1; fi
+  local one='[A-Za-z]{3}[0-9][A-Za-z0-9]{3}'
+  if [ -z "$rw" ]; then ok "ROSTER_WRITERS empty: the roster is read-only"
+  elif [ "$rw" = "*" ]; then warn "ROSTER_WRITERS=*: everyone who can sign in can save to DWF"
+  elif [[ $rw =~ ^$one(\ *,\ *$one)*$ ]]; then ok "ROSTER_WRITERS set: only the people named there can save to DWF"
+  else warn "ROSTER_WRITERS takes relatienummers (like ABC1D2E) separated by commas, not usernames or emails"; failed=1; fi
+  if [[ -n $ru && ! $ru =~ ^[0-9]+(\ *,\ *[0-9]+)*$ ]]; then
+    warn "ROSTER_ALLOWED_USERS takes DWF account numbers separated by commas"; failed=1; fi
   for k in REPO_DIR WORK_DIR PUBLISH_DIR DATA_DIR; do
     [ -z "$(get "$ENV_FILE" "$k")" ] || warn "$k in .env is ignored: deploy.sh sets it to the NAS layout"
   done
@@ -92,7 +103,7 @@ check_remote() {
 
 cmd_check() {
   local failed=0
-  say "Settings (deploy/tagger/.env):"; check_env || failed=1
+  say "Settings (apps/deploy/.env):"; check_env || failed=1
   load_remote
   say "NAS ($NAS_SSH:$NAS_DIR):"; check_remote || failed=1
   say "Code:"
@@ -114,19 +125,21 @@ remote_env() {
 nas() {
   local prefix="" docker=$NAS_DOCKER
   case $NAS_DOCKER in "sudo "*) prefix="sudo "; docker=${NAS_DOCKER#sudo } ;; esac
-  ssh -t "$NAS_SSH" "${prefix}env DOCKER='$docker' sh '$NAS_DIR/$1/deploy/tagger/nas.sh' '$NAS_DIR' $2"
+  # Releases from before the apps/ folder keep nas.sh in deploy/tagger/; one may still be running.
+  ssh -t "$NAS_SSH" "f='$NAS_DIR/$1/apps/deploy/nas.sh'; [ -f \"\$f\" ] || f='$NAS_DIR/$1/deploy/tagger/nas.sh'; ${prefix}env DOCKER='$docker' sh \"\$f\" '$NAS_DIR' $2"
 }
 
 cmd_deploy() {
   local skip_tests=$1 sha date
-  check_env >/dev/null || { check_env || true; die "fix deploy/tagger/.env first"; }
+  check_env >/dev/null || { check_env || true; die "fix apps/deploy/.env first"; }
   load_remote
   sha=$(git -C "$REPO" rev-parse "${TAGGER_DEPLOY_REF:-HEAD}^{commit}")
   date=$(git -C "$REPO" show -s --format=%cI "$sha")
   [ -z "$(git -C "$REPO" status --porcelain)" ] || say "note: uncommitted changes are not deployed"
   if [ "$skip_tests" = 0 ]; then
-    say "Running tagger tests..."
-    (cd "$REPO" && python3 -m unittest discover -s scripts -p 'test_tag*.py' -q) || die "tests failed; not deploying"
+    say "Running tagger and roster tests..."
+    (cd "$REPO" && python3 -m unittest discover -s scripts -p 'test_tag*.py' -q \
+      && python3 -m unittest discover -s scripts -p 'test_roster_app.py' -q) || die "tests failed; not deploying"
   fi
   say "Uploading ${sha:0:12} to $NAS_SSH:$NAS_DIR/app.new ..."
   ssh "$NAS_SSH" "rm -rf '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new' '$NAS_DIR/work' '$NAS_DIR/videos' '$NAS_DIR/publish' '$NAS_DIR/data'"
@@ -140,10 +153,10 @@ cmd_deploy() {
 
 cmd_smoke() {
   command -v docker >/dev/null || die "Docker is not installed here"
-  local name=hs11-tagger-smoke port=8797 pw work code
+  local name=hs11-tagger-smoke port=8797 rname=hs11-roster-smoke rport=8798 pw work code
   pw="smoke-$(date +%s)-password"
   work=$(mktemp -d)
-  trap 'docker rm -f '"$name"' >/dev/null 2>&1 || true; rm -rf "'"$work"'"' EXIT
+  trap 'docker rm -f '"$name $rname"' >/dev/null 2>&1 || true; rm -rf "'"$work"'"' EXIT
   say "Building image..."
   docker build -q -t hs11-tagger:local "$HERE" >/dev/null
   docker rm -f "$name" >/dev/null 2>&1 || true
@@ -163,6 +176,20 @@ cmd_smoke() {
     -H 'Origin: https://evil.example' -d '{}' "http://127.0.0.1:$port/api/match/123456/event")
   [ "$code" = 403 ] && ok "cross-site save: 403" || die "expected 403 for a cross-site save, got $code"
   docker exec "$name" python3 -c "import urllib.request" && ok "container runs as $(docker exec "$name" id -u), read-only root"
+  docker rm -f "$rname" >/dev/null 2>&1 || true
+  docker run -d --name "$rname" --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+    --user "$(id -u):$(id -g)" -e PYTHONUNBUFFERED=1 -e PYTHONDONTWRITEBYTECODE=1 -e ROSTER_HOST=0.0.0.0 \
+    -e ROSTER_ORIGIN=https://dwf.heren11.nl -v "$REPO/apps/roster":/app/apps/roster:ro \
+    -p "127.0.0.1:$rport:8766" python:3.12-slim python3 /app/apps/roster/server.py >/dev/null
+  for _ in $(seq 1 20); do
+    curl -sf -o /dev/null "http://127.0.0.1:$rport/healthz" && break
+    sleep 1
+  done
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$rport/")
+  [ "$code" = 200 ] && ok "roster sign-in page: 200" || { docker logs "$rname"; die "expected 200 for the roster page, got $code"; }
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$rport/api/state")
+  [ "$code" = 401 ] && ok "rosters without signing in: 401" || die "expected 401 for rosters without a session, got $code"
+  docker logs "$rname" 2>&1 | grep -q 'saving: off' && ok "roster saving is off by default" || die "roster saving should be off by default"
   say "Smoke test passed."
 }
 

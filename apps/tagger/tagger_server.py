@@ -11,7 +11,7 @@ needs that one shared login, and the server refuses to listen on any other
 address without it.
 
 Usage:
-  python3 scripts/tagger_server.py [--host 127.0.0.1] [--port 8765] [--season 2026-27]
+  python3 apps/tagger/tagger_server.py [--host 127.0.0.1] [--port 8765] [--season 2026-27]
   open http://127.0.0.1:8765/
 
 Environment: TAGGER_HOST, TAGGER_PORT, TAGGER_USER, TAGGER_PASSWORD,
@@ -43,15 +43,15 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+REPO = HERE.parent.parent
+sys.path[:0] = [str(HERE), str(REPO / "scripts")]  # scripts: the compile step shared with the analysis tools
 
 import tag_compile  # noqa: E402
 import tagger_publish  # noqa: E402
 import tagger_update  # noqa: E402
 
-REPO = HERE.parent
 DEFAULT_GITHUB_REPO = "glamcoder/heren11-analytics"
-STATIC = HERE / "tagger_static"
+STATIC = HERE / "static"
 VIDEO_DIR = Path(os.environ.get("TAGGER_VIDEO_DIR") or REPO / "recordings/video")
 MATCH_ID = re.compile(r"^\d{5,9}$")
 VIDEO_EXT = {".mp4", ".m4v", ".mov", ".webm"}

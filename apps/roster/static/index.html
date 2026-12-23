@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Match roster · HS 11</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><clipPath id="cut"><path d="M35 3 17 11Q11 14 9 20L1 40l15 6 1-3v47q0 3 3 3h60q3 0 3-3V43l1 3 15-6-8-20Q89 14 83 11L65 3Q60 12 50 12T35 3Z"/></clipPath></svg>
+<header class="top"><div class="in"><span class="logo"><i>11</i><span>Spaarnestad</span></span>
+  <div class="tabs" id="tabs" hidden><button id="mats">Matches</button><button id="defs">Defaults</button></div></div></header>
+
+<main class="in signin" id="signin" hidden>
+  <h1>Match roster</h1>
+  <p>Sign in with the Nevobo account you use for DWF.</p>
+  <form id="login">
+    <label>Nevobo username<input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Password<input id="pass" name="password" type="password" autocomplete="current-password" required></label>
+    <p class="bad" id="why" role="alert"></p>
+    <button>Sign in</button>
+    <p>Your password goes to Nevobo to sign you in. It isn't stored here.</p>
+  </form>
+</main>
+
+<div id="wait" class="in wait" role="status"><p>Loading the rosters from DWF…</p></div>
+
+<div id="app" hidden>
+  <div class="off" id="off" hidden><p class="in">Try-out: you can look and click around, but saving is off. Nothing changes in DWF. <span id="uid"></span></p></div>
+  <section class="hero"><div class="in"><nav class="nav" id="nav" aria-label="Upcoming matches"></nav>
+    <div class="head"><div><h1 id="h"></h1><p id="sub"></p></div><button class="link" id="reset">Use defaults</button></div></div></section>
+  <main class="in">
+    <div class="fails" id="fails" role="alert" hidden></div>
+    <div class="tools" id="tools" role="group" aria-label="What to change"></div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="squad" id="squad"></div>
+    <div class="foot"><a id="dwf" target="_blank" rel="noopener noreferrer">Open in DWF</a><button id="reload">Reload</button><button id="out">Sign out</button></div>
+  </main>
+  <div class="bar"><div class="in"><p id="msg" role="status"></p><div class="btns" id="btns"><button class="sec" id="undo">Discard</button><button class="go" id="save">Save</button></div></div></div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Add a player</h2>
+  <input id="find" placeholder="Name or Nevobo code" aria-label="Name or Nevobo code" autocomplete="off">
+  <div id="res" aria-live="polite"></div><div class="btns"><button class="sec" id="close">Close</button></div></dialog>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

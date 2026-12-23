@@ -22,11 +22,13 @@ recordings/reports/
 team-profile.local.md
 .private/
 
-# hosted tagger secrets
+# secrets of the hosted apps (deploy/tagger/ was their place before apps/)
+apps/deploy/.env
+apps/deploy/remote.env
 deploy/tagger/.env
 deploy/tagger/remote.env
 
-# hosted tagger: local publishing clone (deploy/tagger compose default)
+# hosted tagger: local publishing clone (apps/deploy compose default)
 .publish/
 .tagger-data/
 

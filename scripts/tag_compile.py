@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile a private video-tagging log into a candidate recording export.
 
-The local tagger (scripts/tagger_server.py) appends one JSON event per line to
+The local tagger (apps/tagger/tagger_server.py) appends one JSON event per line to
 recordings/work/<id>/tagging/tags.jsonl. This module replays that log
 (last write wins) and merges it into copies of the *published* match files:
 

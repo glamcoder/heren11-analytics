@@ -1,5 +1,7 @@
-# HS11 tagger behind a Cloudflare tunnel. See docs/video-tagger.md ("Hosting").
-# Deployed to a NAS with deploy/tagger/deploy.sh; by hand from a checkout:
+# The team's apps behind one Cloudflare tunnel: tagger (http://tagger:8765) and
+# roster (http://roster:8766). See docs/video-tagger.md ("Hosting") and docs/roster-app.md.
+# All three containers start, stop and roll back together, so an app is never up without the tunnel.
+# Deployed to a NAS with apps/deploy/deploy.sh; by hand from a checkout:
 #   cp .env.example .env   # then fill it in
 #   docker compose up -d --build
 # No port is published on the host: the only way in is the tunnel.
@@ -42,17 +44,47 @@ services:
     # egress: publishing and pulling talk to github.com. Browsers still load YouTube themselves.
     networks: [internal, egress]
 
+  roster:
+    # Standard library only, so the plain Python image will do; the code comes from the checkout.
+    image: python:3.12-slim
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["python3", "/app/apps/roster/server.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      ROSTER_HOST: 0.0.0.0
+      ROSTER_ORIGIN: ${ROSTER_ORIGIN:-https://dwf.heren11.nl}
+      # Empty: nobody can save to DWF (read-only).
+      ROSTER_WRITERS: ${ROSTER_WRITERS:-}
+      ROSTER_ALLOWED_USERS: ${ROSTER_ALLOWED_USERS:-}
+      ROSTER_TRUST_CF: "1"
+    volumes:
+      # Only its own code: not the rest of the checkout, and nothing writable.
+      - ${REPO_DIR:-../..}/apps/roster:/app/apps/roster:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8766/healthz', timeout=4)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 10s
+    # egress: talks to Nevobo.
+    networks: [internal, egress]
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
-    depends_on: [tagger]
+    depends_on: [tagger, roster]
     networks: [internal, egress]
 
 networks:
-  # cloudflared reaches the tagger only over this network; no host port is published.
+  # cloudflared reaches the apps only over this network; no host port is published.
   internal:
     internal: true
   egress: {}

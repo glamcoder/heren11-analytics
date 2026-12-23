@@ -4,6 +4,7 @@ import io
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -11,8 +12,9 @@ from contextlib import redirect_stderr
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-import tagger_server as ts
-import tagger_update as tu
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "apps/tagger"))
+import tagger_server as ts  # noqa: E402
+import tagger_update as tu  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 SEASON, MATCH = "2026-27", "2017474"

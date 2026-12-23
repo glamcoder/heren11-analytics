@@ -3,12 +3,14 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import authoring_bundle
-import tagger_publish as tp
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "apps/tagger"))
+import tagger_publish as tp  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 SEASON, MATCH = "2026-27", "2017474"
