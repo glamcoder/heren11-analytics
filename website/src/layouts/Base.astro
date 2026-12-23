@@ -24,6 +24,11 @@ const pages = [
   { key: 'league', to: '/league/', t: { ru: 'Лига', en: 'League' }, icon: 'M5 20V10h4v10M10 20V4h4v16M15 20v-7h4v7' },
   { key: 'team', to: '/team/', t: { ru: 'Команда', en: 'Team' }, icon: 'M12 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7M5 20c0-4 3-6 7-6s7 2 7 6' },
 ].map(p => ({ ...p, link: href(p.to), on: p.key === section }));
+// The hosted apps. In the header of every page, at every width.
+const apps = [
+  { name: 'Video Tagger', link: 'https://video-tagger.heren11.nl' },
+  { name: 'Roster Tool', link: 'https://dwf.heren11.nl' },
+];
 ---
 <!doctype html>
 <html lang="ru">
@@ -86,6 +91,7 @@ const pages = [
     <header class="top"><div class="topi">
       <a class="logo" href={href('/')}><i>11</i>Spaarnestad</a>
       <nav class="tnav" aria-label={NAV.ru} data-label-ru={NAV.ru} data-label-en={NAV.en}>{pages.map(p => <a href={p.link} class:list={{ on: p.on }} aria-current={p.on ? 'page' : undefined}><T t={p.t} /></a>)}</nav>
+      <div class="apps">{apps.map(a => <a href={a.link} target="_blank" rel="noopener"><span lang="en">{a.name}</span><span aria-hidden="true">↗</span><span class="sr"><T t={{ ru: '(откроется в новом окне)', en: '(opens in a new window)' }} /></span></a>)}</div>
       <div class="tools">
         <button type="button" data-lang-toggle aria-label="Switch to English" data-label-ru="Switch to English" data-label-en="Переключить на русский"><span class="ru" lang="en">EN</span><span class="en" lang="ru">RU</span></button>
         <button type="button" data-theme-toggle aria-label="Светлая или тёмная тема" data-label-ru="Светлая или тёмная тема" data-label-en="Light or dark theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg></button>
