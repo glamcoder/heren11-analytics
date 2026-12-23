@@ -19,7 +19,13 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .logo{display:flex;align-items:center;gap:8px;font-size:24px;flex:1;white-space:nowrap}.logo i{flex:none;font-style:normal;background:#101B3A;color:#fff;padding:2px 7px 1px;border-bottom:4px solid var(--act)}
 .tabs{display:flex}.tabs button{padding:4px 10px 0;min-height:44px;font-weight:600;font-size:15px;color:var(--mut);border-bottom:4px solid transparent;white-space:nowrap}.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--act)}
 .hero{background:var(--kit);color:#fff}
-.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--kln);margin-inline:-16px;padding-inline:8px}
+.strip{position:relative;margin-inline:-16px}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:64px;border-bottom:1px solid var(--kln);padding-inline:8px}
+.more{position:absolute;inset:0 auto 1px 0;width:64px;display:flex;align-items:center;color:#fff;background:linear-gradient(to right,var(--kit) 60%,transparent)}
+#next{inset:0 0 1px auto;justify-content:flex-end;background:linear-gradient(to left,var(--kit) 60%,transparent)}
+.more svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:3}
+@media(hover:hover){.more:hover{color:var(--act)}}
+@media(hover:none){.more{width:40px;pointer-events:none;background:linear-gradient(to right,var(--kit),transparent)}#next{background:linear-gradient(to left,var(--kit),transparent)}.more svg{display:none}}
 .nav button{flex:none;display:flex;gap:8px;align-items:center;text-align:left;padding:10px 8px 6px;min-height:60px;border-bottom:4px solid transparent;color:var(--kmu)}
 .nav .day{font-size:32px;min-width:26px;text-align:center}.nav b{display:block;font-weight:600;font-size:14px;line-height:1.35;white-space:nowrap}.nav small{display:block;font-size:13px;line-height:1.35;white-space:nowrap}
 .nav button[aria-current=true]{border-bottom-color:var(--act)}.nav button[aria-current=true] :is(b,.day){color:#fff}
@@ -59,7 +65,7 @@ dialog h2{margin:0 0 12px;font:800 32px/1.05 "Sofia Sans Extra Condensed","Arial
 #res button{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ln);text-align:left;font-weight:600}#res span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}#res p{color:var(--mut)}
 @media(max-width:349px){.logo span{display:none}}
 @media(max-width:519px){.place{display:none}.btns{flex:1 1 100%}.btns .go{flex:1}}
-@media(min-width:860px){.tabs button{padding-inline:14px}.nav{gap:12px;margin:0;padding:0}.nav button{padding-inline:4px 16px}.nav b{font-size:15px}
+@media(min-width:860px){.tabs button{padding-inline:14px}.strip{margin:0}.nav{gap:12px;padding:0}.nav button{padding-inline:4px 16px}.nav b{font-size:15px}
 .head{padding-block:22px 26px}h1{font-size:56px}.head p{font-size:16px}.link{min-height:48px;padding:0 18px;font-size:15px}
 .tools{gap:6px;margin-top:22px}.tools button{min-height:66px;font-size:14px}.tools b{font-size:18px}.hint{margin:16px 0 12px}
 .squad{grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 10px}.num{font-size:52px}.num.w{font-size:46px}.pl{font-size:16px}.pl input{height:54px;font-size:40px}.bar .in{min-height:72px}main.in{min-height:calc(100dvh - 330px)}}
