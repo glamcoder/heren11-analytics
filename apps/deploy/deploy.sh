@@ -6,10 +6,10 @@
 #
 #   apps/deploy/deploy.sh check        check settings, SSH and the NAS folder; change nothing
 #   apps/deploy/deploy.sh smoke        build the image here and test it on 127.0.0.1 (needs Docker)
-#   apps/deploy/deploy.sh deploy       tests, upload the committed HEAD, build and start on the NAS
+#   apps/deploy/deploy.sh deploy       upload the committed HEAD, build and start on the NAS
 #   apps/deploy/deploy.sh status|logs|restart|rollback|down
 #
-# Options: --skip-tests (deploy only).
+# Options: --with-tests (deploy only): run the tagger and roster tests first. GitHub runs them on every pull request.
 # Reads apps/deploy/.env (tagger settings, secrets) and apps/deploy/remote.env
 # (where the NAS is); both are gitignored.
 set -euo pipefail
@@ -130,13 +130,13 @@ nas() {
 }
 
 cmd_deploy() {
-  local skip_tests=$1 sha date
+  local with_tests=$1 sha date
   check_env >/dev/null || { check_env || true; die "fix apps/deploy/.env first"; }
   load_remote
   sha=$(git -C "$REPO" rev-parse "${TAGGER_DEPLOY_REF:-HEAD}^{commit}")
   date=$(git -C "$REPO" show -s --format=%cI "$sha")
   [ -z "$(git -C "$REPO" status --porcelain)" ] || say "note: uncommitted changes are not deployed"
-  if [ "$skip_tests" = 0 ]; then
+  if [ "$with_tests" = 1 ]; then
     say "Running tagger and roster tests..."
     (cd "$REPO" && python3 -m unittest discover -s scripts -p 'test_tag*.py' -q \
       && python3 -m unittest discover -s scripts -p 'test_roster_app.py' -q) || die "tests failed; not deploying"
@@ -192,15 +192,16 @@ assert t.Tagger(t.REPO, '2026-27').matches()" && ok "match list can be read" || 
 }
 
 main() {
-  local cmd=${1:-} skip_tests=0
+  local cmd=${1:-} with_tests=0
   shift || true
   for a in "$@"; do
-    case $a in --skip-tests) skip_tests=1 ;; *) die "unknown option $a" ;; esac
+    case $a in --with-tests) with_tests=1 ;; --skip-tests) ;; # the default now
+      *) die "unknown option $a" ;; esac
   done
   case $cmd in
     check) cmd_check ;;
     smoke) cmd_smoke ;;
-    deploy) cmd_deploy "$skip_tests" ;;
+    deploy) cmd_deploy "$with_tests" ;;
     status | logs | restart | rollback | down) load_remote; nas app "$cmd" ;;
     *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
   esac
