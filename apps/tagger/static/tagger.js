@@ -1,4 +1,4 @@
-/* HS11 video tagger. Talks only to scripts/tagger_server.py; video comes from YouTube or that server. */
+/* HS11 video tagger. Talks only to apps/tagger/tagger_server.py; video comes from YouTube or that server. */
 "use strict";
 
 const T = {

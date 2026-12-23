@@ -1,12 +1,16 @@
 import importlib.util
 import json
+import os
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 import tag_compile as tc
 
 REPO = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("sync_tags", REPO / "deploy/tagger/sync_tags.py")
+spec = importlib.util.spec_from_file_location("sync_tags", REPO / "apps/deploy/sync_tags.py")
 sync = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sync)
 
@@ -61,6 +65,91 @@ class SyncPlanTest(unittest.TestCase):
     def test_broken_line_is_not_spread(self):
         with self.assertRaises(tc.TagError):
             sync.plan({}, {"1": {"tags.jsonl": '{"type":"rally","set":9}\n'}}, "pull")
+
+
+# Stands in for docker: notes each call with its folder, and answers from marker files next to it.
+FAKE_DOCKER = """#!/bin/sh
+here=$(dirname "$0")
+echo "$(basename "$(dirname "$PWD")")/$(basename "$PWD") $*" >> "$here/calls"
+case "$*" in
+  "compose version") ;;
+  *"config --services") echo tagger; echo cloudflared; grep -q '^  roster:' compose.yaml && echo roster ;;
+  *"exec -T roster"*) [ ! -e "$here/roster-broken" ] ;;
+  *"ps -q cloudflared") [ -e "$here/tunnel-gone" ] || echo abc ;;
+  "inspect "*) echo running ;;
+  *" up "*) rm -f "$here/tunnel-gone" ;;
+esac
+"""
+OLD, NEW = "deploy/tagger", "apps/deploy"
+
+
+class NasScriptTest(unittest.TestCase):
+    """apps/deploy/nas.sh in a temporary folder, with a dummy docker: no container is touched."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.nas = self.tmp / "nas"
+        self.nas.mkdir()
+        self.docker = self.tmp / "fake-docker"
+        self.docker.write_text(FAKE_DOCKER, encoding="utf-8")
+        self.docker.chmod(0o755)
+        (self.nas / ".env").write_text("A=1\n", encoding="utf-8")
+
+    def release(self, folder, place, revision):
+        d = self.nas / folder / place
+        d.mkdir(parents=True)
+        roster = "  roster:\n" if place == NEW else ""
+        (d / "compose.yaml").write_text(f"services:\n  tagger:\n{roster}  cloudflared:\n", encoding="utf-8")
+        (self.nas / folder / "REVISION").write_text(revision, encoding="utf-8")
+
+    def run_nas(self, command):
+        return subprocess.run(["sh", str(REPO / NEW / "nas.sh"), str(self.nas), command], capture_output=True, text=True,
+                              env={"PATH": os.environ["PATH"], "DOCKER": str(self.docker), "WAIT_TRIES": "1"}, check=False)
+
+    def revision(self):
+        return (self.nas / "app/REVISION").read_text(encoding="utf-8")
+
+    def test_compose_runs_both_apps_and_the_tunnel(self):
+        text = (REPO / NEW / "compose.yaml").read_text(encoding="utf-8")
+        self.assertIn("depends_on: [tagger, roster]", text)
+        self.assertNotIn("ports:", text)  # the tunnel is the only way in
+        self.assertIn("ROSTER_WRITERS: ${ROSTER_WRITERS:-}", text)  # read-only unless set
+        for path in ("apps/roster/server.py", "apps/tagger/tagger_server.py"):
+            self.assertTrue((REPO / path).is_file(), path)
+
+    def test_upgrade_from_the_tagger_only_release(self):
+        self.release("app", OLD, "old")
+        self.release("app.new", NEW, "new")
+        r = self.run_nas("activate")
+        self.assertEqual((r.returncode, self.revision()), (0, "new"), r.stderr)
+        self.assertIn("roster is up", r.stdout)
+        self.assertTrue((self.nas / "app.old" / OLD / "compose.yaml").is_file())
+
+    def test_broken_roster_goes_back_to_the_release_without_it(self):
+        self.release("app", OLD, "old")
+        self.release("app.new", NEW, "new")
+        (self.tmp / "roster-broken").touch()
+        r = self.run_nas("activate")
+        self.assertEqual((r.returncode, self.revision()), (1, "old"))
+        self.assertIn("tagger is up: revision old", r.stdout)
+        self.assertRegex((self.tmp / "calls").read_text(encoding="utf-8"), r"deploy/tagger compose .* up -d")
+
+    def test_rollback_to_the_old_layout(self):
+        self.release("app", NEW, "new")
+        self.release("app.old", OLD, "old")
+        r = self.run_nas("rollback")
+        self.assertEqual((r.returncode, self.revision()), (0, "old"), r.stderr)
+        self.assertNotIn("roster", r.stdout)
+
+    def test_status_notices_a_missing_tunnel_and_restart_brings_it_back(self):
+        self.release("app", NEW, "new")
+        (self.tmp / "tunnel-gone").touch()
+        self.assertIn("tunnel: NOT running", self.run_nas("status").stdout)
+        self.assertEqual(self.run_nas("restart").returncode, 0)
+        out = self.run_nas("status").stdout
+        self.assertIn("tunnel: running", out)
+        self.assertIn("roster: answering", out)
 
 
 if __name__ == "__main__":

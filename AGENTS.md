@@ -9,6 +9,8 @@ Read this file first before working in this repository (`CLAUDE.md` imports it).
 - [`website/README.md`](website/README.md): The heren11.nl website: view model, components, design file, redirects and site checks.
 - [`docs/hs11-rotation-reference.md`](docs/hs11-rotation-reference.md): HS11 rotation numbering (`R1`–`R6`) and formation conventions.
 - [`docs/video-tagger.md`](docs/video-tagger.md): Browser tool for tagging outcomes, shirt numbers, receptions and starting six from match video (local, or hosted in Docker behind a Cloudflare tunnel); compiles into a validated candidate export.
+- `apps/`: the hosted apps, `apps/tagger/` and `apps/roster/`, and `apps/deploy/`, which runs both with their Cloudflare tunnel as one Docker project. Code shared with the analysis pipeline stays in `scripts/`.
+- [`docs/roster-app.md`](docs/roster-app.md): Website for setting match rosters in DWF (`dwf.heren11.nl`): personal Nevobo sign-in, read-only by default, fake DWF for development, Docker hosting.
 - [`docs/public-data-policy.md`](docs/public-data-policy.md): Public privacy boundaries and denylist tripwire.
 - [`docs/weekly-run-prompt.md`](docs/weekly-run-prompt.md): Canonical weekly authoring launcher and thin trigger prompt for ChatGPT and other agents.
 - [`docs/decisions/`](docs/decisions/README.md): Accepted architecture decisions (ADR 0001–0006).

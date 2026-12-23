@@ -5,7 +5,7 @@ A browser page for adding what the score log cannot show: how each point ended, 
 ## Run it
 
 ```sh
-python3 scripts/tagger_server.py            # http://127.0.0.1:8765/
+python3 apps/tagger/tagger_server.py            # http://127.0.0.1:8765/
 ```
 
 - Needs Python 3.11+. `ffprobe` is only needed to find local video files by duration.
@@ -91,12 +91,12 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 | `recordings/work/<id>/tagging/tags.jsonl` | Append-only event log, one JSON object per line, last write wins. This is the source of truth for tags. |
 | `recordings/work/<id>/tagging/candidate/` | Compiled work directory (`export/`, `player-evidence/`), rebuilt on every compile. |
 | `scripts/tag_compile.py` | Deterministic replay and merge (tested in `scripts/test_tag_compile.py`). |
-| `scripts/tagger_server.py`, `scripts/tagger_static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
+| `apps/tagger/tagger_server.py`, `apps/tagger/static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
 | `data/<season>/matches/<id>/ai-tags.jsonl` | AI pre-tags from the video-analysis skill (public, read only by the tagger). |
 | `data/<season>/matches/<id>/team-sheet.json` | Line-ups and substitutions the team gave before the analysis (public, read only by the tagger). |
 | `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
-| `scripts/tagger_publish.py` | The **Publish to GitHub** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
-| `deploy/tagger/` | Hosting: `Dockerfile`, `compose.yaml` (tagger + cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |
+| `apps/tagger/tagger_publish.py` | The **Publish to GitHub** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
+| `apps/deploy/` | Hosting: `Dockerfile`, `compose.yaml` (tagger, [roster app](roster-app.md) and cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |
 
 ## What a tag writes
 
@@ -117,7 +117,7 @@ Compiling refuses: shirts not on the DWF roster, a libero serving or blocking, a
 
 ## Hosting
 
-To let teammates tag from their own browsers, run the tagger in Docker behind a Cloudflare tunnel (`deploy/tagger/`). It is set up for a NAS such as Synology, but runs on any Docker host.
+To let teammates tag from their own browsers, run the tagger in Docker behind a Cloudflare tunnel (`apps/deploy/`). It is set up for a NAS such as Synology, but runs on any Docker host. The same Docker project also runs the [roster app](roster-app.md), so all commands below cover both apps and their shared tunnel.
 
 ```
 browser ──HTTPS──▶ Cloudflare ──tunnel──▶ cloudflared ──(internal network)──▶ tagger :8765
@@ -128,23 +128,23 @@ Everything runs from your own checkout. The NAS needs only SSH, `tar` and Docker
 
 **One-time setup**
 
-1. In Cloudflare Zero Trust, create a tunnel. Add a public hostname (for example `tagger.<your domain>`) with service `http://tagger:8765`, and copy the tunnel token.
+1. In Cloudflare Zero Trust, create a tunnel. Add a public hostname (for example `tagger.<your domain>`) with service `http://tagger:8765`, and copy the tunnel token. The roster app gets its own hostname in the same tunnel, with service `http://roster:8766`.
 2. On the NAS, enable SSH, install Container Manager, and pick a folder such as `/volume1/docker/hs11-tagger`. Docker needs `sudo` unless your user is in the `docker` group.
-3. Here, copy `deploy/tagger/.env.example` to `.env` and `remote.env.example` to `remote.env`, then fill both in (both are gitignored):
+3. Here, copy `apps/deploy/.env.example` to `.env` and `remote.env.example` to `remote.env`, then fill both in (both are gitignored):
    - `.env`: `TAGGER_USER`, `TAGGER_PASSWORD` (12+ characters, generated), `TAGGER_ORIGIN` (`https://` plus the hostname), `TUNNEL_TOKEN`, and `PUID`/`PGID` (run `id` on the NAS). Set `VIDEO_DIR` to a NAS folder only if you want the local-file fallback.
    - `remote.env`: `NAS_SSH` (a name from `~/.ssh/config` works best), `NAS_DIR`, and `NAS_DOCKER`.
-4. Run `deploy/tagger/deploy.sh check`. It checks the settings, SSH, the folder and the user id, and changes nothing.
-5. Optionally, run `deploy/tagger/deploy.sh smoke`. It builds the image here and tests the login and origin check on `127.0.0.1` (needs Docker locally).
-6. Run `deploy/tagger/deploy.sh deploy`. To bring the tags you already made here, run `deploy/tagger/sync_tags.py push` once.
+4. Run `apps/deploy/deploy.sh check`. It checks the settings, SSH, the folder and the user id, and changes nothing.
+5. Optionally, run `apps/deploy/deploy.sh smoke`. It builds the image here and tests the login and origin check on `127.0.0.1` (needs Docker locally).
+6. Run `apps/deploy/deploy.sh deploy`. To bring the tags you already made here, run `apps/deploy/sync_tags.py push` once.
 
 **What `deploy` does**
 
-1. Checks `.env`, then runs the tagger tests (`--skip-tests` skips them).
+1. Checks `.env`, then runs the tagger and roster tests (`--skip-tests` skips them).
 2. Uploads the committed `HEAD` as a `git archive` to `NAS_DIR/app.new`, with its commit id in `REVISION` and its commit time in `REVISION_DATE`. Only tracked files go: uncommitted changes, video, `recordings/work/` and secrets never leave this way.
 3. Writes your `.env` to `NAS_DIR/.env` (mode 600), adding the NAS paths.
-4. Runs `nas.sh activate` on the NAS. It keeps the running release as `app.old`, moves `app.new` into place and runs `docker compose up -d --build`. Then it waits up to 60 s for the tagger to answer. If it doesn't, it moves the previous release back and restarts it.
+4. Runs `nas.sh activate` on the NAS. It keeps the running release as `app.old`, moves `app.new` into place and runs `docker compose up -d --build`. Then it waits up to 60 s for the tagger and the roster app to answer. If either doesn't, it moves the previous release back and restarts it.
 
-The image is built on the NAS from `deploy/tagger/Dockerfile`, which holds only Python and ffprobe. It is cached, so later deploys rebuild nothing unless the Dockerfile changed. The code is mounted from `app/`, so a deploy only swaps folders and restarts the containers.
+The image is built on the NAS from `apps/deploy/Dockerfile`, which holds only Python and ffprobe. It is cached, so later deploys rebuild nothing unless the Dockerfile changed. The code is mounted from `app/`, so a deploy only swaps folders and restarts the containers.
 
 Folder layout on the NAS:
 
@@ -162,13 +162,13 @@ Folder layout on the NAS:
 | Command | What |
 |---|---|
 | **Pull from GitHub** (match list) | Fetch the latest matches from `main` without a deploy. |
-| `deploy/tagger/deploy.sh deploy` | Ship the committed `HEAD` (new tagger code, and its match data). |
-| `deploy/tagger/deploy.sh status` | Deployed revision, containers, and whether the tagger answers. |
-| `deploy/tagger/deploy.sh logs` | Last 100 log lines of both containers. |
-| `deploy/tagger/deploy.sh rollback` | Swap back to the previous release. |
-| `deploy/tagger/deploy.sh restart` / `down` | Restart or stop both containers. |
-| `deploy/tagger/sync_tags.py status` | Tag lines on each side, and how many each side is missing. |
-| `deploy/tagger/sync_tags.py pull` | Bring the team's tags home (append only; add `--dry-run` to preview). |
+| `apps/deploy/deploy.sh deploy` | Ship the committed `HEAD` (new tagger code, and its match data). |
+| `apps/deploy/deploy.sh status` | Deployed revision, containers, whether both apps answer, and whether the tunnel runs. |
+| `apps/deploy/deploy.sh logs` | Last 100 log lines of all containers. |
+| `apps/deploy/deploy.sh rollback` | Swap back to the previous release. |
+| `apps/deploy/deploy.sh restart` / `down` | Restart or stop everything. `restart` also brings back a missing tunnel. |
+| `apps/deploy/sync_tags.py status` | Tag lines on each side, and how many each side is missing. |
+| `apps/deploy/sync_tags.py pull` | Bring the team's tags home (append only; add `--dry-run` to preview). |
 
 **New matches without a deploy.** The match list has a **Pull from GitHub** button. It fetches the latest `main` (a shallow fetch, about 2 MB) into `NAS_DIR/data/` and unpacks it as a new snapshot next to the old one. When it is unpacked, the tagger switches to it in one step, so a page that is open during a pull keeps working. Below the button the page shows which commit the match data comes from.
 
@@ -212,10 +212,10 @@ Setup, once:
 
 1. Create a fine-grained token on GitHub (Settings → Developer settings → Fine-grained tokens). Limit it to this repository only, with **Contents: Read and write** and **Pull requests: Read and write**.
 2. Require a pull request for `main` (Settings → Rules, or branch protection), so the token cannot push there.
-3. Set `GITHUB_TOKEN` in `deploy/tagger/.env`, then run `deploy/tagger/deploy.sh deploy`. `check` confirms the token type.
+3. Set `GITHUB_TOKEN` in `apps/deploy/.env`, then run `apps/deploy/deploy.sh deploy`. `check` confirms the token type.
 
 Anyone with the shared login can open or update these pull requests, but only you can merge them. With publishing on, the tagger container has internet access so it can reach GitHub.
 
-When the tagger is hosted without publishing, first run `deploy/tagger/sync_tags.py pull` to bring its tags into this checkout. Then run `python3 scripts/tag_compile.py --match-id <id>`, followed by the two commands above. The hosted container cannot install, because its code is read-only.
+When the tagger is hosted without publishing, first run `apps/deploy/sync_tags.py pull` to bring its tags into this checkout. Then run `python3 scripts/tag_compile.py --match-id <id>`, followed by the two commands above. The hosted container cannot install, because its code is read-only.
 
 Syncing never overwrites. A log is append-only, and events replay in order of their server time (`at`), so `pull` and `push` only append the lines the other side lacks. The result replays the same as one log written in order. Avoid tagging the same match here and on the NAS at the same time.

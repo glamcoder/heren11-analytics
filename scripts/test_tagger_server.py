@@ -4,6 +4,7 @@ import io
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,7 +13,8 @@ from email.message import Message
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-import tagger_server as ts
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "apps/tagger"))
+import tagger_server as ts  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Copy tag logs between the hosted tagger (NAS) and this checkout.
 
-  deploy/tagger/sync_tags.py status            line counts on each side
-  deploy/tagger/sync_tags.py pull [--match-id ID] [--dry-run]
-  deploy/tagger/sync_tags.py push [--match-id ID] [--dry-run]
+  apps/deploy/sync_tags.py status            line counts on each side
+  apps/deploy/sync_tags.py pull [--match-id ID] [--dry-run]
+  apps/deploy/sync_tags.py push [--match-id ID] [--dry-run]
 
 A log (recordings/work/<id>/tagging/tags.jsonl) is append-only and replays in
 order of each event's server time, so syncing only ever appends the lines one
@@ -14,7 +14,7 @@ when the other side has none; differing copies are reported, not replaced.
 install here. Use `push` to seed the NAS with tags made locally; do it while
 nobody is tagging.
 
-Reads NAS_SSH and NAS_DIR from deploy/tagger/remote.env.
+Reads NAS_SSH and NAS_DIR from apps/deploy/remote.env.
 """
 import argparse
 import io
