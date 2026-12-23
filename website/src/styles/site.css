@@ -55,3 +55,5 @@ button.btn{background:none;cursor:pointer;font-family:inherit}
 .apps{order:1;flex-basis:100%;display:flex;gap:20px}
 .apps a{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;font-weight:600;white-space:nowrap}
 @container page (min-width:1100px){.topi{flex-wrap:nowrap}.apps{order:0;flex-basis:auto;gap:16px}}
+.why{padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.hs h4{font-size:18px;margin:0}

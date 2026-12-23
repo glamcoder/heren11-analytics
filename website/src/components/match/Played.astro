@@ -18,6 +18,7 @@ import RotationStarts from './RotationStarts.astro';
 import Runs from './Runs.astro';
 import ScoreFlow from './ScoreFlow.astro';
 import ServeTurns from './ServeTurns.astro';
+import SetReasons from './SetReasons.astro';
 import SetScores from './SetScores.astro';
 const { match } = Astro.props;
 const a = match.analysis, name = short(match.opponent), r = place(match);
@@ -39,6 +40,7 @@ const Pair = !a.restricted && hasPlayers ? 'div' : Fragment;
 {a.restricted && <div class="co warn top20"><strong><T t={{ ru: 'Проценты команды здесь не считаем.', en: 'No team percentages here.' }} /></strong> <T t={restrictedNote(match)} /></div>}
 <Section id="overview" q={matchQuestion(match)} title={overviewTitle(match)}>
   {!a.restricted && <span class="ev" slot="evidence"><T t={bi(`записано ${a.logged} из ${ru(a.expected, 'розыгрыша', 'розыгрышей', 'розыгрышей')}`, `${a.logged} of ${en(a.expected, 'rally', 'rallies')} logged`)} /></span>}
+  <SetReasons {match} />
   <ScoreFlow sets={a.sets} />
   {r.captions.score_flow_overview && <p class="pr muted"><T t={r.captions.score_flow_overview} rich /></p>}
   <div class:list={{ gd: rated, g23: rated, roomy: rated }}>
@@ -59,8 +61,8 @@ const Pair = !a.restricted && hasPlayers ? 'div' : Fragment;
 </Section>}
 {!a.restricted && <Pair {...(Pair === 'div' ? { class: 'gd g2' } : {})}><Replay match={replayed} />{hasPlayers && <Players {match} />}</Pair>}
 <Section id="analysis" q={{ ru: 'Хочу разобраться глубже', en: 'I want to dig deeper' }} title={a.restricted ? { ru: 'Серии и источники', en: 'Runs and sources' } : a.rotations ? { ru: 'Фазы, расстановки, серии', en: 'Phases, rotations, runs' } : { ru: 'Фазы, серии, источники', en: 'Phases, runs, sources' }}><div>
-  {phases.length > 0 && <details class="dr"><summary><span><T t={{ ru: 'Съём в начале, середине и концовке', en: 'Side-out at the start, middle and end' }} /></span><small><T t={{ ru: 'мы и соперник', en: 'us and them' }} /></small></summary><div class="db"><Duel rows={phases} opponent={name} />{r.captions.score_phase_rates && <p class="pr muted"><T t={r.captions.score_phase_rates} rich /></p>}</div></details>}
-  {a.rotations && <details class="dr"><summary><span><T t={{ ru: 'Расстановки №1–6', en: 'Rotations R1–R6' }} /></span><small><T t={{ ru: 'съём и своя подача', en: 'side-out and break-point' }} /></small></summary><div class="db"><Rotations rotations={a.rotations} />{a.rotation_context && <RotationStarts context={a.rotation_context} opponent={name} />}{r.captions.rotation_analysis && <p class="pr muted"><T t={r.captions.rotation_analysis} rich /></p>}</div></details>}
+  {phases.length > 0 && <details class="dr"><summary><span><T t={{ ru: 'На приёме в начале, середине и концовке', en: 'On receive at the start, middle and end' }} /></span><small><T t={{ ru: 'мы и соперник', en: 'us and them' }} /></small></summary><div class="db"><Duel rows={phases} opponent={name} />{r.captions.score_phase_rates && <p class="pr muted"><T t={r.captions.score_phase_rates} rich /></p>}</div></details>}
+  {a.rotations && <details class="dr"><summary><span><T t={{ ru: 'Расстановки №1–6', en: 'Rotations R1–R6' }} /></span><small><T t={{ ru: 'на приёме и на своей подаче', en: 'on receive and on serve' }} /></small></summary><div class="db"><Rotations rotations={a.rotations} />{a.rotation_context && <RotationStarts context={a.rotation_context} opponent={name} />}{r.captions.rotation_analysis && <p class="pr muted"><T t={r.captions.rotation_analysis} rich /></p>}</div></details>}
   {runs.length > 0 && <details class="dr"><summary><span><T t={a.restricted ? { ru: 'Серии от четырёх очков, только по записи', en: 'Runs of four or more, video only' } : { ru: 'Серии от четырёх очков', en: 'Runs of four or more' }} /></span><small>{runs.length}</small></summary><div class="db"><Runs {runs} opponent={name} /></div></details>}
   {!a.restricted && <details class="dr"><summary><span><T t={{ ru: 'Подачи соперника', en: 'Their serve turns' }} /></span></summary><div class="db"><ServeTurns sets={a.sets} />{r.captions.opponent_serve_turns && <p class="pr muted"><T t={r.captions.opponent_serve_turns} rich /></p>}</div></details>}
   <details class="dr"><summary><span><T t={{ ru: 'Счёт по сетам: табло, Nevobo, запись', en: 'Set scores: scoreboard, Nevobo, video' }} /></span></summary><div class="db"><SetScores sets={a.sets} />{r.captions.chronology_summary && <p class="pr muted"><T t={r.captions.chronology_summary} rich /></p>}</div></details>

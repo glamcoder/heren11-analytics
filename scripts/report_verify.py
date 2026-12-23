@@ -31,6 +31,9 @@ MATCH_WIDGETS = frozenset({
 RATE_GATED_WIDGETS = frozenset({"sideout_duel", "score_phase_rates", "opponent_serve_turns"})
 FILTER_ROLES = frozenset({"serve", "receive", "set"})
 KPI_METRICS = frozenset({"position", "points", "rally_margin", "ppm", "next_match"})
+# The short plan for players: one action and one reason, readable at a glance.
+PLAN_ITEMS = 3
+PLAN_LENGTH = {"action": 90, "why": 140}
 WEEKLY_WIDGETS = frozenset({
     "set_win_curve",
     "team_comparison",
@@ -199,13 +202,27 @@ def validate_match_editorial(editorial, metrics=None):
     return editorial
 
 
+def validate_plan(plan):
+    """One to three items, each a short action and a short reason in both languages."""
+    if not isinstance(plan, list) or not 1 <= len(plan) <= PLAN_ITEMS:
+        raise EditorialError(f"plan must contain 1 to {PLAN_ITEMS} items")
+    for i, item in enumerate(plan):
+        if not isinstance(item, dict) or set(item) != set(PLAN_LENGTH):
+            raise EditorialError(f"plan[{i}] needs exactly the fields 'action' and 'why'")
+        for name, limit in PLAN_LENGTH.items():
+            text = validate_bi_text(item[name], f"plan[{i}].{name}", require_bilingual=True)
+            for lang in ("en", "ru"):
+                if len(text[lang]) > limit:
+                    raise EditorialError(f"plan[{i}].{name}.{lang}: {len(text[lang])} characters, at most {limit}")
+
+
 def validate_weekly_editorial(editorial, metrics=None):
     """Validate weekly editorial.json payload strictly against block contract."""
     if not isinstance(editorial, dict):
         raise EditorialError("editorial.json must contain a JSON object")
     allowed_top = {
         "schema_version", "kind", "hero", "overview_blocks", "league",
-        "next_match", "team_performance_blocks", "opponents_blocks", "edition_notes",
+        "next_match", "team_performance_blocks", "opponents_blocks", "edition_notes", "plan",
     }
     required_top = {
         "schema_version", "kind", "hero", "overview_blocks", "league",
@@ -297,6 +314,8 @@ def validate_weekly_editorial(editorial, metrics=None):
 
     validate_blocks(editorial["team_performance_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="team_performance_blocks")
     validate_blocks(editorial["opponents_blocks"], allowed_widgets=WEEKLY_WIDGETS, allowed_types=_WEEKLY_BLOCK_TYPES, path="opponents_blocks")
+    if "plan" in editorial:
+        validate_plan(editorial["plan"])
 
     if "edition_notes" in editorial:
         notes = editorial["edition_notes"]

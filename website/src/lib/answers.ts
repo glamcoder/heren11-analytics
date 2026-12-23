@@ -58,8 +58,8 @@ export function form() {
   return {
     heading,
     text: bi(
-      `${lead.ru} Съём: ${rate(t.first.sideout)} в первых ${OF_RU[k]} матчах с полной записью, ${rate(t.last.sideout)} в последних ${OF_RU[k]}. Очки на своей подаче: ${rate(t.first.breakpoint)} и ${rate(t.last.breakpoint)}. Соперники были разной силы, поэтому это сигнал, а не вывод.`,
-      `${lead.en} Side-out: ${rate(t.first.sideout)} in the first ${COUNT_EN[k]} fully recorded matches, ${rate(t.last.sideout)} in the last ${COUNT_EN[k]}. Break-point: ${rate(t.first.breakpoint)} and ${rate(t.last.breakpoint)}. The opponents were not equally strong, so read it as a signal, not a verdict.`),
+      `${lead.ru} Очки на приёме: ${rate(t.first.sideout)} в первых ${OF_RU[k]} матчах с полной записью, ${rate(t.last.sideout)} в последних ${OF_RU[k]}. Очки на своей подаче: ${rate(t.first.breakpoint)} и ${rate(t.last.breakpoint)}. Соперники были разной силы, поэтому это сигнал, а не вывод.`,
+      `${lead.en} Points on receive: ${rate(t.first.sideout)} in the first ${COUNT_EN[k]} fully recorded matches, ${rate(t.last.sideout)} in the last ${COUNT_EN[k]}. Points on serve: ${rate(t.first.breakpoint)} and ${rate(t.last.breakpoint)}. The opponents were not equally strong, so read it as a signal, not a verdict.`),
   };
 }
 
@@ -191,9 +191,9 @@ export function overviewTitle(m: Match) {
   if (rates?.sideout?.attempts && rates?.breakpoint?.attempts) {
     const us = rate(rates.sideout), them = rate(theirs(rates.breakpoint));
     const diff = rates.sideout.won / rates.sideout.attempts - (1 - rates.breakpoint.won / rates.breakpoint.attempts);
-    if (Math.abs(diff) < 0.02) return bi('Чужую подачу снимали одинаково часто', 'Both teams sided out equally often');
-    return diff < 0 ? bi(`Соперник снимал подачу чаще: ${them} против ${us}`, `They sided out more often: ${them} to our ${us}`)
-      : bi(`Мы снимали подачу чаще: ${us} против ${them}`, `We sided out more often: ${us} to their ${them}`);
+    if (Math.abs(diff) < 0.02) return bi('На приёме обе команды выигрывали одинаково часто', 'Both teams won equally often on receive');
+    return diff < 0 ? bi(`Соперник чаще выигрывал на приёме: ${them} против ${us}`, `They won more on receive: ${them} to our ${us}`)
+      : bi(`Мы чаще выигрывали на приёме: ${us} против ${them}`, `We won more on receive: ${us} to their ${them}`);
   }
   if (a > b && !won(m)) return bi('Набрали больше очков, но проиграли', 'We scored more points but lost');
   return bi(`По очкам ${a}–${b}`, `${a}–${b} on points`);
@@ -274,8 +274,8 @@ export const missing = (r: { won: number; attempts: number }, target: number) =>
 };
 export function targetTitle(r: { won: number; attempts: number }, target: number) {
   const n = missing(r, target);
-  return n ? bi(`До цели по съёму не хватает ${n} ${POINTS_RU(n)}`, `${n} ${n === 1 ? 'point' : 'points'} short of the side-out target`)
-    : bi('Цель по съёму достигнута', 'The side-out target is met');
+  return n ? bi(`До цели на приёме не хватает ${n} ${POINTS_RU(n)}`, `${n} ${n === 1 ? 'point' : 'points'} short of the target on receive`)
+    : bi('Цель на приёме достигнута', 'The target on receive is met');
 }
 /** An incomplete video can hide a longer run, so a short one there is unknown, not a success. */
 export function runsTitle(runs: { length: number; incomplete: boolean }[], limit: number) {
@@ -328,7 +328,7 @@ export function teamLede() {
 }
 export function trendTitle() {
   const t = model.season_analysis.trend;
-  return { down: bi('Съём и своя подача пока идут вниз', 'Side-out and break-point are drifting down'), up: bi('Съём и своя подача растут', 'Side-out and break-point are rising'),
+  return { down: bi('На приёме и на подаче пока хуже, чем раньше', 'We win less on receive and on serve than before'), up: bi('На приёме и на подаче играем лучше', 'We win more on receive and on serve than before'),
     unclear: bi('Явного движения пока нет', 'No clear movement yet'), none: bi('Для тренда мало записей', 'Too few recordings for a trend') }[(t?.direction ?? 'none') as 'down' | 'up' | 'unclear' | 'none'];
 }
 export function setNumbersTitle() {
@@ -340,20 +340,74 @@ export function setNumbersTitle() {
 export function heavyLosses(matches: Match[]) {
   return matches.flatMap(m => m.season_sets!.filter(([a, b]) => b - a >= HEAVY).map(s => `${short(m.opponent)} ${score(s)}`)).join(', ');
 }
+/** Do sets follow whoever reaches 8 first? Needs ten sets, both cases, and a clear difference. */
+export function firstToEight() {
+  const { us: a, them: b } = model.season_analysis.first_to_8;
+  if (a.attempts + b.attempts < 10 || !a.attempts || !b.attempts || a.won / a.attempts - b.won / b.attempts < 0.4) return null;
+  return bi(`По всем записям: мы первыми набрали 8 в ${ru(a.attempts, 'сете', 'сетах', 'сетах')} и выиграли ${a.won}. Соперник был первым в ${b.attempts}, и мы выиграли ${b.won}. Отчасти это логично: эти 8 очков идут в счёт сета.`,
+    `In all recordings, we reached 8 first in ${en(a.attempts, 'set')} and won ${a.won}. They were first in ${b.attempts}, and we won ${b.won}. Part of that is natural: those 8 points count towards the set.`);
+}
 export function phasesTitle() {
+  if (firstToEight()) return bi('Кто первым набирает\u00a08, тот обычно берёт сет', 'Whoever reaches\u00a08 first usually wins the set');
   if (Object.values<any>(model.season_analysis.phases).some(p => !p.sideout.attempts)) return bi('Данных пока мало', 'Not enough data yet');
   const share = (k: string) => { const r = model.season_analysis.phases[k].sideout; return (100 * r.won) / r.attempts; };
   const names = { opening: bi('в начале', 'early'), middle: bi('в середине', 'mid-set'), closing: bi('в концовке', 'late') };
   const sorted = (Object.keys(names) as (keyof typeof names)[]).sort((a, b) => share(b) - share(a)), gap = share(sorted[0]) - share(sorted[2]);
-  return gap < 6 ? bi('Съём ровный весь сет', 'Side-out is steady through the set')
-    : bi(`Съём лучше всего ${names[sorted[0]].ru}, хуже ${names[sorted[2]].ru}`, `Side-out is best ${names[sorted[0]].en}, worst ${names[sorted[2]].en}`);
+  return gap < 6 ? bi('На приёме играем ровно весь сет', 'We receive steadily through the set')
+    : bi(`На приёме лучше всего ${names[sorted[0]].ru}, хуже ${names[sorted[2]].ru}`, `We receive best ${names[sorted[0]].en}, worst ${names[sorted[2]].en}`);
 }
-export function rotationTitle(pooled: Record<string, any>) {
-  const rows = Object.entries(pooled).filter(([, r]) => r.sideout.attempts >= 10).sort(([, a], [, b]) => a.sideout.won / a.sideout.attempts - b.sideout.won / b.sideout.attempts);
-  if (!rows.length) return bi('Попыток пока мало', 'Not enough attempts yet');
-  const [name, r] = rows[0];
-  return bi(`Слабее всего на приёме №${name.slice(1)}: ${rate(r.sideout)}`, `${name} is our weakest on reception: ${rate(r.sideout)}`);
+
+/** Rotations by points won minus points lost, best first. Ten points at least. */
+function rotationBalance(rotations: Record<string, any>) {
+  return Object.entries(rotations).filter(([, r]) => r).map(([name, r]) => {
+    const won = r.sideout.won + r.breakpoint.won, all = r.sideout.attempts + r.breakpoint.attempts;
+    return { n: name.slice(1), won, lost: all - won, net: 2 * won - all, all };
+  }).filter(r => r.all >= 10).sort((a, b) => b.net - a.net);
 }
+export function rotationTitle(rotations: Record<string, any>) {
+  const rows = rotationBalance(rotations), best = rows[0], worst = rows.at(-1)!;
+  if (rows.length < 2 || best.net === worst.net) return bi('Очков пока мало', 'Not enough points yet');
+  return bi(`Лучшая расстановка №${best.n}, худшая №${worst.n}`, `Rotation ${best.n} is our best, rotation ${worst.n} our worst`);
+}
+const FEW_MATCHES = 5;
+export function rotationText(rotations: Record<string, any>, matches: number) {
+  const rows = rotationBalance(rotations), best = rows[0], worst = rows.at(-1)!;
+  if (rows.length < 2 || best.net === worst.net) return null;
+  const caution = matches === 1 ? bi(' За один матч разница может быть случайной.', ' Over one match the difference may be chance.')
+    : matches < FEW_MATCHES ? bi(` Это только ${ru(matches, 'матч', 'матча', 'матчей')}, разница может быть случайной.`, ` That is only ${en(matches, 'match', 'matches')}, so the difference may be chance.`) : bi('');
+  return bi(`В №${best.n} выиграли ${ru(best.won, 'очко', 'очка', 'очков')} и проиграли ${best.lost}, в №${worst.n} выиграли ${worst.won} и проиграли ${worst.lost}.${caution.ru}`,
+    `Rotation ${best.n} won ${en(best.won, 'point')} and lost ${best.lost}; rotation ${worst.n} won ${worst.won} and lost ${worst.lost}.${caution.en}`);
+}
+
+// --- why we lost a set ---------------------------------------------------------------
+
+const list = (parts: string[], and: string) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} ${and} ${parts.at(-1)}` : parts[0]);
+const joinRu = (parts: string[]) => list(parts, 'и'), joinEn = (parts: string[]) => list(parts, 'and');
+/** One reason from site_model.set_reasons: a short name and the plain fact behind it. */
+export function reasonText(r: any): { title: Text; body: Text } {
+  if (r.kind === 'run') {
+    const from = r.runs.map((x: any) => score(x.before)), open = r.runs.some((x: any) => x.lower_bound);
+    const n = ru(r.length, 'очко', 'очка', 'очков'), e = en(r.length, 'point');
+    if (from.length > 1) return { title: bi('Серии соперника', 'Their runs'), body: bi(`При ${joinRu(from)} отдали по ${n} подряд.`, `At ${joinEn(from)} we lost ${e} in a row each time.`) };
+    const more = open ? bi('не меньше ', 'at least ') : bi('');
+    return { title: bi('Серия соперника', 'Their run'), body: r.runs[0].before.join() === '0,0'
+      ? bi(`Начали сет с ${score(r.runs[0].after)}.`, `We started the set ${score(r.runs[0].after)}.`)
+      : bi(`При ${from[0]} отдали ${more.ru}${n} подряд.`, `At ${from[0]} we lost ${more.en}${e} in a row.`) };
+  }
+  if (r.kind === 'rotation') {
+    const all = r.rotations.map((x: any) => x.name.slice(1)), one = all.length === 1;
+    return { title: one ? bi(`Расстановка №${all[0]}`, `Rotation ${all[0]}`) : bi(`Расстановки №${joinRu(all)}`, `Rotations ${joinEn(all)}`),
+      body: one ? bi(`Выиграли ${ru(r.rotations[0].won, 'очко', 'очка', 'очков')}, проиграли ${r.rotations[0].lost}.`, `Won ${en(r.rotations[0].won, 'point')}, lost ${r.rotations[0].lost}.`)
+        : bi(`В каждой проиграли на ${ru(r.deficit, 'очко', 'очка', 'очков')} больше, чем выиграли.`, `Lost ${en(r.deficit, 'point')} more than we won in each.`) };
+  }
+  const [title, where] = r.kind === 'receive' ? [bi('Приём', 'Receiving'), bi('На подаче соперника', 'On their serve')] : [bi('Своя подача', 'Our serve'), bi('На своей подаче', 'On our serve')];
+  return { title, body: bi(`${where.ru} выиграли ${r.won} из ${r.attempts}. Обычно выиграли бы около ${r.usual}.`, `${where.en} we won ${r.won} of ${r.attempts}. We would usually win about ${r.usual}.`) };
+}
+export const noReason = (video: 'none' | 'partial' | 'full') => ({
+  none: bi('Этого сета нет на записи.', 'This set is not on the video.'),
+  partial: bi('Запись неполная, причину не называем.', 'The video is incomplete, so we name no reason.'),
+  full: bi('Одной явной причины нет: уступали понемногу весь сет.', 'No single clear reason: we lost ground little by little.'),
+}[video]);
 
 // --- weeks -------------------------------------------------------------------------
 

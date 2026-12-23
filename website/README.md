@@ -24,6 +24,8 @@ python3 scripts/check_site.py       # checks _site/
 
 **Rules**
 
+- The match plan and our weak spots stay off Home, which guests see first. It links to Train.
+- Headlines use plain words: "on receive", not "side-out" (`съём`).
 - Put data rules into `site_model.py`, never into a component.
 - Every visible text has Russian and English. Percentages show their counts.
 - Mark player shirts with `data-shirt` and team or rotation rates with `data-rates`. The site check uses both.
