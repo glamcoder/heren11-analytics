@@ -79,7 +79,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 - **Clear** (Delete) on a green or yellow rally rejects the AI's tag: the rally turns red and the AI tag is not published. Tag it again to replace it.
 - An AI starting six with high confidence is used for rotation and server suggestions. A low one shows its doubts and is prefilled when you press **L**.
 - On the match list, the Tagged column adds the AI counts.
-- **Compile & validate** and **Publish to GitHub** use your tags plus the green AI ones. The report lists the AI tags used (`ai_used`) and the yellow ones still waiting (`ai_pending`), which are not published.
+- **Compile & validate** and **Send tags** use your tags plus the green AI ones. The report lists the AI tags used (`ai_used`) and the yellow ones still waiting (`ai_pending`), which are not published.
 - If the AI file is invalid, the page says so and works without it.
 - **Blind mode:** press **Hide AI suggestions** at the top to hide every AI suggestion, its colours, and the endings published earlier (some came from an AI analysis). Use it for rallies that will test the AI. The button then says "AI suggestions hidden" and stays on in this browser, also for other matches, until you press it again. A link with `&blind=1` or `&blind=0` sets it too. It only changes what you see: compiling and publishing still use the green AI tags.
 - When two models pre-tagged the match, a yellow rally that starts with "Both models agree" needs only a quick look. The others say where the models differ.
@@ -93,9 +93,10 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 | `scripts/tag_compile.py` | Deterministic replay and merge (tested in `scripts/test_tag_compile.py`). |
 | `apps/tagger/tagger_server.py`, `apps/tagger/static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
 | `data/<season>/matches/<id>/ai-tags.jsonl` | AI pre-tags from the video-analysis skill (public, read only by the tagger). |
+| `data/<season>/matches/<id>/published-tags.json` | Which tags the published data already includes (public, no names; see [Corrections outside the tagger](#corrections-outside-the-tagger)). |
 | `data/<season>/matches/<id>/team-sheet.json` | Line-ups and substitutions the team gave before the analysis (public, read only by the tagger). |
 | `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
-| `apps/tagger/tagger_publish.py` | The **Publish to GitHub** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
+| `apps/tagger/tagger_publish.py` | The **Send tags** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
 | `apps/deploy/` | Hosting: `Dockerfile`, `compose.yaml` (tagger, [roster app](roster-app.md) and cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |
 
 ## What a tag writes
@@ -153,7 +154,7 @@ Folder layout on the NAS:
 | `NAS_DIR/app/` | Deployed code (one commit), mounted read-only. `app.old/` holds the previous release. |
 | `NAS_DIR/work/` | Tags and candidates. Kept across deploys. |
 | `NAS_DIR/videos/` | Default fallback video folder (or `VIDEO_DIR`). |
-| `NAS_DIR/publish/` | Working clone used by **Publish to GitHub**. |
+| `NAS_DIR/publish/` | Working clone used by **Send tags**. |
 | `NAS_DIR/data/` | Match data fetched by **Pull from GitHub** (see below). Safe to delete: the tagger then uses `app/`. |
 | `NAS_DIR/.env` | Settings and secrets. |
 
@@ -198,15 +199,32 @@ python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py instal
 
 ### Publishing from the website
 
-With a GitHub token set up, the hosted page has a **Publish to GitHub** button. It does the steps below on the NAS and opens a pull request:
+With a GitHub token set up, the hosted page has a **Send tags** button. It sends everyone's tags for the open match for review, as a pull request:
 
-1. Updates a private working clone (`NAS_DIR/publish/`) to the branch `tagger/<id>`. If that branch already exists, `main` is merged into it; otherwise it starts from `main`.
+1. Updates a private working clone (`NAS_DIR/publish/`) and checks out the latest `main`.
 2. Copies in the match's `tags.jsonl` and `videos.json`. They stay gitignored, and who tagged is never committed.
-3. Compiles, then validates. Reconciliation must be `verified`.
+3. Puts the tags on top of `main`, rally by rally: first what the match's open pull request already holds, then the newer tags. Then it compiles and validates. Reconciliation must be `verified`.
 4. Runs `install`, which regenerates the analytics and runs the privacy scan.
-5. Stages the accepted recording, evidence and statistics files under `data/<season>/matches/<id>/` together with the regenerated video indexes, readiness and active weekly bundle when available. If regeneration changes unrelated files, publication stops so the base data can be refreshed first. Commits as "HS11 tagger", pushes `tagger/<id>` and opens a pull request into `main`, or updates the match's open one.
+5. Stages the accepted recording, evidence and statistics files under `data/<season>/matches/<id>/` together with the regenerated video indexes, readiness and active weekly bundle when available. If regeneration changes unrelated files, publication stops so the base data can be refreshed first.
+6. Commits as "HS11 tagger" and pushes to the match's open pull request. If there is none, or the last one was merged or closed, it opens a new one from a new branch (`tagger/<id>`, then `tagger/<id>-2`, and so on). A branch whose pull request was merged or closed is never used again, so it does not matter whether you delete it.
 
-The page shows each step, then a link to the pull request. If nothing the tags decide has changed, nothing is pushed. Tags for rallies that are not in the published log are listed. Any failure stops the job before the push. It never pushes to `main`, never force-pushes and never merges: review the pull request and its CI as usual.
+Git merges nothing, so sending tags cannot run into a merge conflict. It never pushes to `main`, never force-pushes and never merges: review the pull request and its CI as usual. Any failure stops the job before the push.
+
+**The pull request text lists every published value it would replace**, for example "Set 1, rally 7: deciding player #54 → #121". Check those first. You can write around that list; only the tagger's own part is updated.
+
+**What people see.** "Sent for review", "Nothing new to send", or what to do next. If a tag itself is wrong (a libero serving, a shirt not on the roster), the page names the rally. For anything else it says that the tags are saved and whom to tell (`TAGGER_CONTACT` in `.env`), with the error under **Technical details**.
+
+### Corrections outside the tagger
+
+You can correct published data in a normal pull request. You don't have to change the tagger's tags as well.
+
+- `published-tags.json` in the match folder records which tag each published rally and line-up came from (the time it was saved, or a digest for AI tags; never who). It is part of the pull request, so `main` lists a tag only once it is merged.
+- A tag that `main` already lists is not sent again, so your correction stays. Tagging that rally again in the tagger is a new decision: it is sent, and the pull request lists the value it replaces.
+- You can also correct a rally on the tagger's open pull request, or on `main` while that pull request is open. The next send keeps both. If the same rally changed in both places, `main` wins.
+- After **Pull from GitHub** or a deploy, the tagger shows the corrected values, with a note. A corrected line-up is kept in the published data, but the tagger still shows the line-up as it was entered: published data holds only the rotation and the first server, not the six.
+- On the open pull request, change only the match's rallies and line-ups. If it touches files the tagger does not write, sending stops rather than drop your change: merge or close it first.
+- A pull request closed without merging published nothing, so its tags are sent again next time. To drop a tag, clear or change it in the tagger.
+- Installing a recording that was not compiled from tags (a new extraction) removes `published-tags.json`. All tags are then sent again, and the pull request lists what they replace.
 
 Setup, once:
 

@@ -291,6 +291,91 @@ class AiRejectAndFallbackTest(unittest.TestCase):
         self.assertTrue(tc.has_tags(root, SEASON, MATCH))
 
 
+class PublishedTagsTest(unittest.TestCase):
+    """Which tags the published data already includes, and what happens to later corrections."""
+
+    AT, LATER = "2026-12-20T10:00:00.000001+00:00", "2026-12-20T11:00:00.000001+00:00"
+
+    def record(self, actor, outcome="kill", skill="attack"):
+        return {"set": 1, "rally": 5, "actions": [
+            {"side": "us", "skill": skill, "actor": actor, "outcome": outcome}]}
+
+    def test_only_a_later_tag_is_new(self):
+        old, new = tag("kill", at=self.AT, by="ZQ"), tag("kill", at=self.LATER)
+        self.assertFalse(tc.is_published(old, None))
+        self.assertTrue(tc.is_published(old, tc.tag_id(old)))
+        self.assertFalse(tc.is_published(new, tc.tag_id(old)))
+        self.assertTrue(tc.is_published(old, tc.tag_id(new)))
+
+    def test_tags_without_a_time_use_their_content_and_never_replace_a_person(self):
+        ai = tag("kill", player=7, source="ai", confidence="high")
+        self.assertTrue(tc.tag_id(ai).startswith("sha256:"))
+        self.assertEqual(tc.tag_id(ai), tc.tag_id(dict(ai, by="ZQ")))  # says nothing about who tagged
+        self.assertTrue(tc.is_published(ai, tc.tag_id(ai)))
+        self.assertFalse(tc.is_published(dict(ai, player=8), tc.tag_id(ai)))
+        self.assertTrue(tc.is_published(ai, self.AT))  # a person's tag was published
+        self.assertFalse(tc.is_published(tag("kill", at=self.AT), tc.tag_id(ai)))
+
+    def test_page_shows_the_corrected_rally(self):
+        ev = tag("kill", player=121, server=8, t_serve=None, at=self.AT)  # no serve mark: the server isn't published
+        r = row(outcome="kill", actor="us", outcome_confidence="medium")
+        show = lambda rec, marks, r=r: tc.show_corrections(
+            tc.replay([json.dumps(ev)]), {"rallies": marks, "lineups": {}}, [r], {"1:5": rec}, {"part1": 500.0}
+        )["rallies"].get("1:5")
+        self.assertEqual(show(self.record(54), {}), ev)                  # not published yet: the tag
+        self.assertEqual(show(self.record(121), {"1:5": self.AT}), ev)   # published as tagged
+        fixed = show(self.record(54), {"1:5": self.AT})
+        self.assertEqual((fixed["player"], fixed["corrected"], fixed["t_end"]), (54, True, 99.0))
+        self.assertEqual(fixed["server"], 8)
+        tc.validate_event(fixed)
+        withdrawn = dict(r, outcome="unknown", actor="unknown")
+        self.assertIsNone(show(self.record(54), {"1:5": self.AT}, withdrawn))  # to tag again
+
+    def test_facts_read_back_what_every_kind_of_tag_publishes(self):
+        for r, ev in ((row(), tag("kill", player=7, server=8)), (row(), tag("ace", player=8, server=8)),
+                      (row(serving="them"), tag("block", player=7, reception={"player": 3, "grade": "difficult"})),
+                      (row(serving="them", winner="them"), tag("ace", player=3)),
+                      (row(serving="them", winner="them"), tag("reception_error", player=3)),
+                      (row(winner="them"), tag("block", player=7, server=8)),
+                      (row(winner="them"), tag("serve_error", player=8, server=8)),
+                      (row(winner="them"), tag("net_fault", server=8))):
+            facts = tc.tag_facts(r, ev, 500.0)
+            self.assertEqual((facts["player"], facts["server"]), (ev["player"], ev["server"]), ev["outcome"])
+            if ev["reception"]:
+                self.assertEqual((facts["receiver"], facts["grade"]), (3, "difficult"))
+
+    def test_changes_list_replaced_values_only(self):
+        side = lambda r, rec: {"rows": {"1:5": r}, "records": {"1:5": rec} if rec else {}, "anchors": {}}
+        known = row(outcome="kill", actor="us")
+        c = tc.published_changes(side(known, self.record(54)), side(known, self.record(121)))
+        self.assertEqual((c["new"], c["changed"], c["lines"]),
+                         (0, 1, ["Set 1, rally 5: deciding player #54 → #121"]))
+        c = tc.published_changes(side(row(), None), side(known, self.record(121)))
+        self.assertEqual((c["new"], c["changed"], c["lines"]), (1, 0, []))
+        ace, other = row(outcome="ace", actor="us"), row(outcome="block", actor="us")
+        c = tc.published_changes(side(ace, self.record(54, "ace", "serve")), side(other, None))
+        self.assertEqual(c["lines"], ["Set 1, rally 5: ending our ace → our block; deciding player #54 → none; "
+                                      "player actions 1 → 0"])
+
+    def test_carry_over_keeps_the_pull_request_unless_main_changed_since(self):
+        def side(actor, mark=None, anchor="R1"):
+            return {"rows": {"1:5": row()}, "records": {"1:5": self.record(actor)} if actor else {},
+                    "anchors": {"1": {"start_rotation": {"label": anchor}}},
+                    "marks": {"rallies": {"1:5": mark} if mark else {}, "lineups": {}}}
+        start = side(None)
+        kept = tc.carry_over(start, side(121, self.AT), side(None))["rallies"]["1:5"]
+        self.assertEqual((kept["id"], kept["record"]["actions"][0]["actor"]), (self.AT, 121))
+        self.assertEqual(tc.carry_over(start, side(121, self.AT), side(54))["rallies"]["1:5"], {"id": self.AT})
+        self.assertEqual(tc.carry_over(start, start, side(54)), {"rallies": {}, "lineups": {}})
+        by_hand = tc.carry_over(start, side(None, anchor="R2"), start)["lineups"]["1"]
+        self.assertEqual((by_hand["id"], by_hand["anchor"]["start_rotation"]["label"]), (None, "R2"))
+
+    def test_invalid_record_is_an_error(self):
+        for text in ("[]", '{"rallies": {}}', '{"rallies": {"1:5": 3}, "lineups": {}}', "{"):
+            with self.assertRaisesRegex(tc.TagError, tc.MARKS):
+                tc.parse_marks(text)
+
+
 class PublishedMatchTest(unittest.TestCase):
     """Tags on a real published match must pass the unchanged recording validators."""
 
@@ -361,6 +446,26 @@ class PublishedMatchTest(unittest.TestCase):
                              capture_output=True, text=True)
         self.assertIn(res.returncode, (0, 3), res.stderr)
         self.assertEqual(json.loads(res.stdout)["reconciliation"]["state"], "verified")
+
+    def test_new_lineup_updates_who_was_on_court_in_a_published_first_rally(self):
+        at = "2026-12-20T10:00:00+00:00"
+        first = next(r for r in self.rows if (r["set"], r["rally"]) == ("1", "1"))
+        numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
+        end = float(first["t_score_change"]) - 1
+        state = tc.replay([json.dumps(tag("kill", rally=1, t_serve=end - 5, t_end=end, at=at)), json.dumps(lineup(
+            zones=numbers[:6], setter=numbers[0], libero=None, libero_for=None, first_server=first["serving"],
+            video_id=first["video_id"], time=end - 8, at="2026-12-20T11:00:00+00:00"))])
+        pub = REPO / "data" / SEASON / "matches" / MATCH
+        before = json.loads((pub / "player-actions.json").read_text())
+        files, report = tc.compile_match(pub, pub, state, self.roster, {"rallies": {"1:1": at}, "lineups": {}})
+        self.assertEqual((report["tagged_rallies"], report["already_published"], report["lineups"]), (0, 1, 1))
+        rec = lambda doc: next((r for r in doc["rallies"] if (r["set"], r["rally"]) == (1, 1)), {"actions": []})
+        after = json.loads(files["player-evidence/player-actions.json"])
+        self.assertEqual(rec(after)["actions"], rec(before)["actions"])  # the rally stays as published
+        ours = {a["actor"] for a in rec(before)["actions"] if a["side"] == "us"} - {None}
+        on = rec(after).get("on_court")
+        self.assertEqual(on["players"] if on else None, numbers[:6] if ours <= set(numbers[:6]) else None)
+        self.assertEqual(json.loads(files[tc.MARKS])["lineups"], {"1": "2026-12-20T11:00:00+00:00"})
 
     def test_retag_without_actions_drops_earlier_record(self):
         doc = json.loads((REPO / "data" / SEASON / "matches" / MATCH / "player-actions.json").read_text())

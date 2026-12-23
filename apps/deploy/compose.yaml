@@ -28,6 +28,7 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_REPO: ${GITHUB_REPO:-glamcoder/heren11-analytics}
       TAGGER_PUBLISH_DIR: /publish
+      TAGGER_CONTACT: ${TAGGER_CONTACT:-}
       # "Pull from GitHub" on the match list: latest match data from main, without a redeploy.
       TAGGER_DATA_DIR: /data
       HOME: /tmp

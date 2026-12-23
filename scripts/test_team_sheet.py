@@ -178,6 +178,11 @@ class StoreTest(unittest.TestCase):
 
     def test_compiles(self):
         ts.save(self.root, "2026-27", self.mid, copy.deepcopy(self.answers))
+        (self.folder / tc.MARKS).write_text(json.dumps(
+            {"rallies": {}, "lineups": {"1": "2026-12-20T10:00:00+00:00"}}))
+        # A line-up a person entered was published for set 1: the sheet does not replace it.
+        self.assertEqual(tc.build_candidate(self.root, "2026-27", self.mid)[1]["lineups"], 0)
+        (self.folder / tc.MARKS).unlink()
         cand, report = tc.build_candidate(self.root, "2026-27", self.mid)
         self.assertEqual((report["lineups"], report["sheet_error"]), (1, None))
         anchors = json.loads((cand / "player-evidence/anchors.json").read_text())

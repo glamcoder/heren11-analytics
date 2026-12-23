@@ -12,6 +12,10 @@ work-directory layout export_helper.py validate/install expect. Scores, rally
 rows and serving are never changed: a tag only fills outcome, team actor,
 review and timing columns, adds player actions and sets per-set anchors.
 
+A tag the published data already contains (published-tags.json, see "Published
+tags" below) is not applied again, so a later correction of the published data
+stays until someone tags that rally again.
+
 Usage:
   python3 scripts/tag_compile.py --match-id 2017474 [--season 2026-27]
 """
@@ -207,16 +211,19 @@ def with_sheet(human, sheet):
 _NO_TIME = dt.datetime.min.replace(tzinfo=dt.timezone.utc)
 
 
+def _when(at):
+    if not isinstance(at, str):
+        return None
+    try:
+        when = dt.datetime.fromisoformat(at)
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=dt.timezone.utc)
+
+
 def _replay_key(item):
     n, ev = item
-    at = ev.get("at")
-    when = None
-    if isinstance(at, str):
-        try:
-            when = dt.datetime.fromisoformat(at)
-            when = when if when.tzinfo else when.replace(tzinfo=dt.timezone.utc)
-        except ValueError:
-            when = None
+    when = _when(ev.get("at"))
     if when is None:
         return (_NO_TIME, 0, n)
     return (when, 1, json.dumps(ev, sort_keys=True, ensure_ascii=False))
@@ -463,8 +470,208 @@ def on_court_for(lineup, row, tag, acts):
             "observation": "observed", "confidence": "medium"}
 
 
-def compile_match(published_dir, evidence_dir, state, roster=None):
-    """Merge tag state into published files. Returns (files, report)."""
+# ---------------------------------------------------------------- published tags
+# data/<season>/matches/<id>/published-tags.json: which tag each published rally
+# and line-up came from. It travels with the data, so whatever copy of the data
+# holds it also holds those tags, however its pull request was merged.
+MARKS = "published-tags.json"
+
+
+def tag_id(ev):
+    """What identifies a tag publicly: the time it was saved, or a digest of its
+    content when it has none (AI pre-tags, the team sheet). Never who made it."""
+    if _when(ev.get("at")):
+        return ev["at"]
+    body = {k: v for k, v in ev.items() if k not in ("by", "at")}
+    return "sha256:" + hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def load_marks(path):
+    path = Path(path)
+    if not path.is_file():
+        return {"rallies": {}, "lineups": {}}
+    return parse_marks(path.read_text(encoding="utf-8"))
+
+
+def parse_marks(text):
+    try:
+        doc = json.loads(text)
+        marks = {kind: dict(doc[kind]) for kind in ("rallies", "lineups")}
+    except (ValueError, KeyError, TypeError) as exc:
+        raise TagError(f"{MARKS} is not valid: {exc}") from exc
+    need(all(isinstance(v, str) for kind in marks.values() for v in kind.values()), f"{MARKS} is not valid")
+    return marks
+
+
+def is_published(ev, mark):
+    """Whether the published rally or line-up marked `mark` already includes tag ev.
+
+    A tag saved later than the mark is new. A changed AI tag or team sheet is new
+    too, but never replaces what a person tagged (a mark that is a time)."""
+    if mark is None:
+        return False
+    if tag_id(ev) == mark:
+        return True
+    marked, saved = _when(mark), _when(ev.get("at"))
+    return marked is not None and (saved is None or saved <= marked)
+
+
+def rally_facts(row, record):
+    """What a rally's published row and player record say, in the tagger's terms."""
+    acts = (record or {}).get("actions") or []
+    ours = lambda skill, *out: next((a["actor"] for a in acts if a["side"] == "us" and a["skill"] == skill
+                                     and (not out or a["outcome"] in out)), None)
+    outcome, actor = row["outcome"], row["actor"]
+    rec = next((a for a in acts if a["side"] == "us" and a["skill"] == "reception" and a["actor"] is not None), None)
+    if actor == "us":
+        player = {"ace": ours("serve", "ace"), "serve_error": ours("serve", "error"), "kill": ours("attack", "kill"),
+                  "block": ours("block", "point"), "attack_error": ours("attack", "error"),
+                  "reception_error": ours("reception", "error")}.get(outcome)
+    else:
+        player = {"ace": ours("reception", "error"), "block": ours("attack", "blocked_terminal")}.get(outcome)
+    return {"ending": (actor, outcome), "player": player, "server": ours("serve"),
+            "receiver": rec["actor"] if rec else None, "grade": rec["outcome"] if rec else None}
+
+
+def tag_facts(row, tag, duration):
+    """The same facts for what a tag would publish."""
+    new = apply_row(row, tag, duration)
+    return rally_facts(new, {"actions": rally_actions(new, tag)})
+
+
+def show_corrections(state, marks, rows, records, durations):
+    """Tag state for the page: a rally corrected in the published data after its tag
+    was published shows the published values, marked "corrected"."""
+    state = dict(state, rallies=dict(state["rallies"]))
+    by_key = {f"{r['set']}:{r['rally']}": r for r in rows}
+    for key, ev in list(state["rallies"].items()):
+        row, record = by_key.get(key), records.get(key)
+        if row is None or not is_published(ev, marks["rallies"].get(key)):
+            continue
+        facts = rally_facts(row, record)
+        try:
+            tagged = tag_facts(row, ev, durations[row["video_id"]])
+        except TagError:
+            tagged = {}  # the log no longer fits the published rally (its server or winner was corrected)
+        if facts == tagged:
+            continue
+        if row["outcome"] not in EARNED | ERRORS:
+            del state["rallies"][key]  # the ending was withdrawn: to tag again
+            continue
+        # Only what was corrected: a tag can hold more than it publishes (a server without a serve mark).
+        same = lambda *names: facts["ending"] == tagged.get("ending") and all(facts[n] == tagged[n] for n in names)
+        fixed = dict(ev, outcome=row["outcome"], unsure=row["outcome_confidence"] == "low", corrected=True)
+        for name in ("player", "server"):
+            if not same(name):
+                fixed[name] = facts[name]
+        if not same("receiver", "grade"):
+            graded = facts["receiver"] is not None and facts["grade"] in GRADES and facts["grade"] != "error"
+            fixed["reception"] = {"player": facts["receiver"], "grade": facts["grade"]} if graded else None
+        state["rallies"][key] = fixed
+    return state
+
+
+ENDING_NAMES = {"ace": "ace", "kill": "kill", "block": "block", "serve_error": "serve error",
+                "attack_error": "attack error", "reception_error": "reception error",
+                "ball_handling": "ball handling fault", "net_fault": "net fault", "line_fault": "line fault",
+                "rotation_fault": "rotation fault", "other_error": "other error"}
+
+
+def published_changes(before, after):
+    """Compare two {"rows", "records", "anchors"} of a match (see load_units).
+
+    Returns {"new": n, "changed": n, "lines": [...]}: rallies that gain their first
+    ending, rallies that change otherwise, and one line per published value that a
+    reader of the site would see replaced or removed."""
+    out = {"new": 0, "changed": 0, "lines": []}
+    ending = lambda v: f"{'our' if v[0] == 'us' else 'their'} {ENDING_NAMES.get(v[1], v[1])}"
+    shirt = lambda v: f"#{v}"
+    fields = (("ending", "ending", ending), ("player", "deciding player", shirt), ("server", "server", shirt),
+              ("receiver", "receiver", shirt), ("grade", "pass", str))
+    for key in sorted(before["rows"], key=_key_order):
+        old, new = before["rows"][key], after["rows"].get(key)
+        old_rec, new_rec = before["records"].get(key), after["records"].get(key)
+        if new is None or (old == new and old_rec == new_rec):
+            continue
+        first = old["outcome"] == "unknown" and new["outcome"] != "unknown"
+        out["new" if first else "changed"] += 1
+        a, b = rally_facts(old, old_rec), rally_facts(new, new_rec)
+        parts = []
+        for name, label, show in fields:
+            if a[name] == b[name] or a[name] is None or (name == "ending" and old["outcome"] == "unknown"):
+                continue
+            if name in ("server", "receiver") and (a[name], b[name]) == (a["player"], b["player"]):
+                continue  # the same person ended the rally: already listed
+            gone = b[name] is None or (name == "ending" and new["outcome"] == "unknown")
+            parts.append(f"{label} {show(a[name])} → {'none' if gone else show(b[name])}")
+        n_old, n_new = (len((r or {}).get("actions") or []) for r in (old_rec, new_rec))
+        if n_new < n_old:
+            parts.append(f"player actions {n_old} → {n_new}")
+        if parts:
+            s, n = key.split(":")
+            out["lines"].append(f"Set {s}, rally {n}: {'; '.join(parts)}")
+    for s in sorted(before["anchors"]):
+        old, new = before["anchors"][s], after["anchors"].get(s) or {}
+        for name, field, label in (("start_rotation", "label", "starting rotation"),
+                                   ("first_server", "team", "first server")):
+            a, b = (old.get(name) or {}).get(field), (new.get(name) or {}).get(field)
+            if a not in (None, "unknown", b):
+                out["lines"].append(f"Set {s}: {label} {a} → {b or 'none'}")
+    return out
+
+
+def _key_order(key):
+    return tuple(map(int, key.split(":")))
+
+
+def load_units(read):
+    """A match as separately comparable rallies and line-ups. read(name) returns a file's text or None."""
+    rallies, actions, anchors, marks = map(read, ("rallies.csv", "player-actions.json", "anchors.json", MARKS))
+    return {"rows": {f"{r['set']}:{r['rally']}": r for r in csv.DictReader(io.StringIO(rallies or ""))},
+            "records": {f"{r['set']}:{r['rally']}": r for r in json.loads(actions)["rallies"]} if actions else {},
+            "anchors": json.loads(anchors)["sets"] if anchors else {},
+            "marks": parse_marks(marks) if marks else {"rallies": {}, "lineups": {}}}
+
+
+def carry_over(start, sent, base):
+    """What an open pull request holds, to put on top of the latest base branch.
+
+    start: the base branch as the pull request last saw it. sent: the pull request.
+    base: the base branch now. A rally or line-up the pull request changed (from tags,
+    or by hand while reviewing) is kept, unless the base changed it since: then the
+    base's correction stands, and its tag counts as published.
+    Returns {"rallies": {key: {"id", "row", "record"}}, "lineups": {set: {"id", "anchor"}}};
+    an entry without values keeps what the base has."""
+    out = {"rallies": {}, "lineups": {}}
+    unit = lambda side, key: (side["rows"].get(key), side["records"].get(key))
+    for key in sorted(sent["rows"], key=_key_order):
+        mark = sent["marks"]["rallies"].get(key)
+        new_mark = mark is not None and mark != base["marks"]["rallies"].get(key)
+        if key not in base["rows"] or not (new_mark or unit(sent, key) != unit(start, key)):
+            continue
+        entry = {"id": mark if new_mark else None}
+        if unit(base, key) == unit(start, key):
+            entry["row"], entry["record"] = unit(sent, key)
+        out["rallies"][key] = entry
+    for s in sorted(sent["anchors"]):
+        mark = sent["marks"]["lineups"].get(s)
+        new_mark = mark is not None and mark != base["marks"]["lineups"].get(s)
+        if not (new_mark or sent["anchors"][s] != start["anchors"].get(s)):
+            continue
+        entry = {"id": mark if new_mark else None}
+        if base["anchors"].get(s) == start["anchors"].get(s):
+            entry["anchor"] = sent["anchors"][s]
+        out["lineups"][s] = entry
+    return out
+
+
+def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, sent=None):
+    """Merge tag state into published files. Returns (files, report).
+
+    marks: which tags the published files already include (load_marks); those are not
+    applied again. sent: what an open pull request already holds (carry_over)."""
+    marks = {k: dict(v) for k, v in (marks or {"rallies": {}, "lineups": {}}).items()}
+    sent = sent or {"rallies": {}, "lineups": {}}
     published_dir, evidence_dir = Path(published_dir), Path(evidence_dir)
     manifest = json.loads((published_dir / "manifest.json").read_text(encoding="utf-8"))
     durations = {v["video_id"]: float(v["duration_seconds"]) for v in manifest["videos"]}
@@ -488,7 +695,8 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
 
     numbers = set(roster["numbers"]) if roster else None
     liberos = set(roster.get("liberos") or []) if roster else set()
-    report = {"tagged_rallies": 0, "player_actions": 0, "lineups": 0, "replaced_records": [],
+    report = {"tagged_rallies": 0, "already_published": 0, "already_sent": 0,
+              "player_actions": 0, "lineups": 0, "replaced_records": [],
               "skipped": [], "subs": len(state["subs"]), "timeouts": len(state["timeouts"])}
 
     def check_shirt(n, where):
@@ -496,13 +704,43 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
 
     records = {(r["set"], r["rally"]): r for r in actions_doc["rallies"]}
     participants = set(actions_doc["participants"])
-    tagged = {}
+    # What the open pull request holds comes first; newer tags go on top.
+    for key_s, held in sent["rallies"].items():
+        key, tag = _key_order(key_s), state["rallies"].get(key_s)
+        if key not in by_key or key_s in state.get("cleared", {}) or (
+                tag and held["id"] and not is_published(tag, held["id"])):
+            continue  # cleared or tagged again since it was sent
+        if held["id"]:
+            marks["rallies"][key_s] = held["id"]
+        if "row" in held:
+            by_key[key] = held["row"]
+            records.pop(key, None)
+            if held["record"]:
+                records[key] = held["record"]
+                participants.update(a["actor"] for a in held["record"]["actions"]
+                                    if a["side"] == "us" and a["actor"] is not None)
+                participants.update((held["record"].get("on_court") or {}).get("players") or [])
+            report["already_sent"] += 1
+    for set_s, held in sent["lineups"].items():
+        tag = state["lineups"].get(set_s)
+        if tag and held["id"] and not is_published(tag, held["id"]):
+            continue
+        if held["id"]:
+            marks["lineups"][set_s] = held["id"]
+        if "anchor" in held:
+            anchors_doc["sets"][set_s] = held["anchor"]
+
+    tagged, included = {}, {}
     for key_s, tag in state["rallies"].items():
         s, n = map(int, key_s.split(":"))
         where = f"set {s} rally {n}"
         row = by_key.get((s, n))
         if row is None:
             report["skipped"].append(f"{where}: not in published rally log")
+            continue
+        if is_published(tag, marks["rallies"].get(key_s)):
+            included[(s, n)] = tag
+            report["already_published"] += 1
             continue
         need(tag["outcome"] in EARNED | ERRORS, f"{where}: invalid outcome")
         for f in ("player", "server"):
@@ -524,9 +762,12 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
             if a["side"] == "us" and a["actor"] in liberos and a["skill"] in ("serve", "block"):
                 raise TagError(f"{where}: libero #{a['actor']} cannot {a['skill']}")
         tagged[(s, n)] = (tag, acts)
+        marks["rallies"][key_s] = tag_id(tag)
 
     for set_s, lineup in sorted(state["lineups"].items()):
         s = int(set_s)
+        if is_published(lineup, marks["lineups"].get(set_s)):
+            continue
         for p in lineup["zones"] + ([lineup["libero"]] if lineup.get("libero") is not None else []):
             check_shirt(p, f"set {s} lineup")
         rows_in_set = {int(r["rally"]): r for (ks, _), r in by_key.items() if ks == s}
@@ -534,7 +775,19 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
         old = anchors_doc["sets"].get(set_s, {})
         anchor["checkpoints"] = old.get("checkpoints", [])
         anchors_doc["sets"][set_s] = anchor
+        marks["lineups"][set_s] = tag_id(lineup)
         report["lineups"] += 1
+        if (s, 1) in included and lineup.get("source") != "sheet":
+            # The first rally stays as published; only who stood on court follows the new line-up.
+            old = records.pop((s, 1), None)
+            acts = old["actions"] if old else []
+            on = on_court_for(lineup, by_key[(s, 1)], included[(s, 1)], acts)
+            if acts or on:
+                records[(s, 1)] = dict(old or {"set": s, "rally": 1, "review": "partial",
+                                               "coverage": coverage_for([], by_key[(s, 1)]["serving"]),
+                                               "actions": []}, on_court=on)
+            if on:
+                participants.update(on["players"])
 
     for (s, n), (tag, acts) in sorted(tagged.items()):
         lineup = state["lineups"].get(str(s))
@@ -573,6 +826,9 @@ def compile_match(published_dir, evidence_dir, state, roster=None):
         "export/rallies.csv": buf.getvalue(),
         "player-evidence/player-actions.json": json.dumps(actions_doc, ensure_ascii=False, indent=2) + "\n",
         "player-evidence/anchors.json": json.dumps(anchors_doc, ensure_ascii=False, indent=2) + "\n",
+        MARKS: json.dumps({"schema_version": "1.0", "match_id": str(manifest["nevobo_match_id"]),
+                           "rallies": {k: marks["rallies"][k] for k in sorted(marks["rallies"], key=_key_order)},
+                           "lineups": dict(sorted(marks["lineups"].items()))}, indent=2) + "\n",
     }
     return files, report
 
@@ -590,6 +846,7 @@ def paths(repo, season, match_id, work=None):
             "roster": canonical / "roster.json",
             "ai": canonical / "ai-tags.jsonl",
             "sheet": canonical / team_sheet.NAME,
+            "marks": canonical / MARKS,
         }
     return {
         "published": repo / "recordings/matches" / season / match_id,
@@ -598,6 +855,7 @@ def paths(repo, season, match_id, work=None):
         "roster": roster_mod.data_roster_path(repo / "data", season, match_id),
         "ai": repo / "recordings/ai-tags" / season / f"{match_id}.jsonl",
         "sheet": repo / "data" / season / "matches" / match_id / team_sheet.NAME,
+        "marks": repo / "data" / season / "matches" / match_id / MARKS,
     }
 
 
@@ -632,8 +890,10 @@ def has_tags(repo, season, match_id, work=None):
     return any(ev["confidence"] == "high" for kind in ("rallies", "lineups") for ev in ai[kind].values())
 
 
-def build_candidate(repo, season, match_id, work=None):
-    """Compile tags.jsonl into tagging/candidate/. Returns (candidate_dir, report)."""
+def build_candidate(repo, season, match_id, work=None, sent=None):
+    """Compile tags.jsonl into tagging/candidate/. Returns (candidate_dir, report).
+
+    sent: what the match's open pull request already holds (carry_over)."""
     p = paths(repo, season, match_id, work)
     need((p["published"] / "manifest.json").is_file(), f"match {match_id} is not published")
     roster = load_roster(repo, season, match_id)
@@ -645,7 +905,7 @@ def build_candidate(repo, season, match_id, work=None):
         sheet, sheet_error = load_sheet(p["sheet"], match_id, roster, list(csv.DictReader(fh)))
     human = with_sheet(load_state(p["tagging"] / "tags.jsonl"), sheet)
     state, ai_report = effective_state(human, ai)
-    files, report = compile_match(p["published"], p["evidence"], state, roster)
+    files, report = compile_match(p["published"], p["evidence"], state, roster, load_marks(p["marks"]), sent)
     report.update(ai_report, ai_error=ai_error, sheet_error=sheet_error)
     cand = p["tagging"] / "candidate"
     if cand.exists():
