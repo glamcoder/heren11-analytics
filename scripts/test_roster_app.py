@@ -448,6 +448,26 @@ class SaveTest(AppTest):
         r = self.b.call("POST", "/api/defaults", {"draft": d, "rev": team["rev"]})[1]
         self.assertEqual([x["text"] for x in r["results"]], ["Hugo: number 21"])
 
+    def test_old_coach_who_stays_is_reported(self):
+        m = self.entry()
+        team = self.b.state()["defaults"]["team"]
+        self.fake.refuse = {"preparation_removeTeamOfficial"}
+        d = self.draft(m["team"])
+        d["coach"] = "P-finn"  # sorts before the old coach, so he is the one shown afterwards
+        r = self.save(m, d)[1]
+        self.assertEqual({x["text"]: x["ok"] for x in r["results"]}, {"Martin no longer coach": False, "Finn coach": True})
+        real = self.fake.call
+
+        def call(name, v, user):
+            if v.get("isDefault") is False:
+                return None
+            return real(name, v, user)
+        self.fake.call = call
+        d = self.draft(team)
+        d["coach"] = "P-finn"
+        r = self.b.call("POST", "/api/defaults", {"draft": d, "rev": team["rev"]})[1]
+        self.assertEqual({x["text"]: x["ok"] for x in r["results"]}, {"Martin no longer coach": False, "Finn coach": True})
+
     def test_filling_that_ends_unclear_says_so(self):
         m = self.entry(EMPTY)
         d = self.draft(self.b.state()["defaults"]["team"])

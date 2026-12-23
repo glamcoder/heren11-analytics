@@ -316,8 +316,10 @@ class App:
                 rules.match_steps(match_id, self._own(before), draft, people)  # fails early on unknown people
                 before = self._fill(s, match_id)
 
+            new_coach = draft["coach"] != rules.shown_coach(self._own(before)["teamOfficials"])
+
             def plan(match):
-                return rules.match_steps(match_id, self._own(match), draft, people)
+                return rules.match_steps(match_id, self._own(match), draft, people, one_coach=new_coach)
             steps = plan(before)
             self._run(s, steps)
             after, outcome = self._confirm(lambda: s.client.match(match_id), steps, plan)
@@ -355,8 +357,10 @@ class App:
             rules.check_draft(draft)
             people = self._people(s, before)
 
+            new_coach = draft["coach"] != rules.shown_coach(before["teamOfficials"])
+
             def plan(team):
-                return rules.default_steps(team, draft, people)
+                return rules.default_steps(team, draft, people, one_coach=new_coach)
             steps = plan(before)
             self._run(s, steps)
             after, outcome = self._confirm(lambda: s.client.defaults(TEAM), steps, plan)

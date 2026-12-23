@@ -215,6 +215,18 @@ function signIn(why) {
   $('user').focus();
 }
 
+/** An empty match starts from the defaults. If those changed, keep only what the person changed themselves. */
+function rebase(mine, was, now) {
+  const find = (d, id) => d.p.find(x => x.id === id), pick = (a, b, c) => a !== b ? a : c;
+  const p = now.p.map(x => {
+    const m = find(mine, x.id), w = find(was, x.id);
+    return m ? { ...x, on: pick(m.on, w?.on, x.on), u: pick(m.u, w?.u, x.u) } : { ...x };
+  });
+  p.push(...mine.p.filter(x => !find(was, x.id) && !find(now, x.id)));
+  return { p, cap: pick(mine.cap, was.cap, now.cap), coach: pick(mine.coach, was.coach, now.coach),
+    lib: p.map(x => x.id).filter(id => pick(mine.lib.includes(id), was.lib.includes(id), now.lib.includes(id))) };
+}
+
 /**
  * Carry an unsaved draft over to fresh data, unless DWF's side changed. People who joined the
  * roster or the defaults since then are added to the draft, so nobody is left out unseen.
@@ -223,7 +235,7 @@ let dropped = false;
 function carry(now, before) {
   if (!before || !changes(before).length) return now;
   if (before.data.team.rev !== now.data.team.rev || before.data.filled !== now.data.filled) { dropped = true; return now; }
-  const d = before.draft;
+  const d = now.data.filled === false ? rebase(before.draft, before.saved, now.saved) : before.draft;
   d.p.push(...copy(now.saved.p.filter(x => !d.p.some(y => y.id === x.id))));
   return { ...now, draft: d, names: { ...before.names, ...now.names }, coaches: [...new Set([...now.coaches, ...before.coaches])] };
 }

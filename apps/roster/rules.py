@@ -106,8 +106,11 @@ def _need(people: dict, pid: str) -> dict:
     return people[pid]
 
 
-def match_steps(match_id: str, team: dict, draft: dict, people: dict) -> list[dict]:
-    """Mutations that make this match's roster equal the draft. Empty when it already does."""
+def match_steps(match_id: str, team: dict, draft: dict, people: dict, one_coach: bool = False) -> list[dict]:
+    """Mutations that make this match's roster equal the draft. Empty when it already does.
+
+    one_coach: the coach is being changed, so any other coach must go, even if the right one is shown.
+    """
     at = {"matchId": match_id, "teamId": team["id"]}
     want = {p["person"]: p for p in draft["players"]}
     have = {person_id(p): p for p in team["players"]}
@@ -135,7 +138,7 @@ def match_steps(match_id: str, team: dict, draft: dict, people: dict) -> list[di
                            "preparation_addBackendPlayer", **at, player={
                                "id": str(uuid.uuid4()), "isCaptain": p["captain"], "isLibero": p["libero"],
                                "number": p["number"], "person": _signed(person)}))
-    return steps + _match_coach(team, draft["coach"], people, at)
+    return steps + _match_coach(team, draft["coach"], people, at, one_coach)
 
 
 def _signed(person: dict) -> dict:
@@ -147,9 +150,9 @@ def shown_coach(officials: list[dict]) -> str | None:
     return min((person_id(o) for o in officials if o["role"] == "COACH" and o.get("isDefault", True)), default=None)
 
 
-def _match_coach(team: dict, coach: str | None, people: dict, at: dict) -> list[dict]:
+def _match_coach(team: dict, coach: str | None, people: dict, at: dict, one_coach: bool) -> list[dict]:
     officials = team["teamOfficials"]
-    if coach == shown_coach(officials):
+    if not one_coach and coach == shown_coach(officials):
         return []  # not changed, so a second coach is left alone
     steps = [_step(f"c:{person_id(o)}", f"{first_name(o)} no longer coach", "preparation_removeTeamOfficial",
                    teamOfficialId=o["id"], **at)
@@ -167,8 +170,11 @@ def _match_coach(team: dict, coach: str | None, people: dict, at: dict) -> list[
                               "id": str(uuid.uuid4()), "person": _signed(person), "role": "COACH"})]
 
 
-def default_steps(team: dict, draft: dict, people: dict) -> list[dict]:
-    """Mutations that make the team defaults equal the draft. Nobody is deleted, only taken off the default list."""
+def default_steps(team: dict, draft: dict, people: dict, one_coach: bool = False) -> list[dict]:
+    """Mutations that make the team defaults equal the draft. Nobody is deleted, only taken off the default list.
+
+    one_coach: see match_steps.
+    """
     want = {p["person"]: p for p in draft["players"]}
     have = {person_id(p): p for p in team["players"]}
     changes, steps = [], []
@@ -189,7 +195,7 @@ def default_steps(team: dict, draft: dict, people: dict) -> list[dict]:
                                "default_team_add_player", teamId=team["id"], personId=pid, number=p["number"],
                                isCaptain=p["captain"], isLibero=p["libero"], isDefault=True))
     coach = draft["coach"]
-    if coach == shown_coach(team["teamOfficials"]):
+    if not one_coach and coach == shown_coach(team["teamOfficials"]):
         return steps
     current = [o for o in team["teamOfficials"] if o["role"] == "COACH" and o.get("isDefault")]
     for o in current:
