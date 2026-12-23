@@ -29,6 +29,7 @@ OTHERS = [("Martin", "de Groot"), ("Milan", "Hendriks"), ("Niels", "Post"), ("Os
 SQUADS = [{"regular": r, "libero": n} for r in range(6, 13) for n in (0, 1, 2) if (r, n) != (12, 1)]
 USERS = {"emil": ("Emil", "Bakker", ["CLK5C5A"]), "gast": ("Gast", "Speler", ["CLK5C5A"]),
          "nieuw": ("Emil", "Bakker", ["CKL0000"])}
+USER_IDS = {"emil": "1001", "gast": "1002", "nieuw": "1003"}
 
 
 def person(first: str, last: str) -> dict:
@@ -84,7 +85,7 @@ class Fake:
     def call(self, name: str, v: dict, user: str):
         if name == "whoami":
             first, last, clubs = USERS[user]
-            return {"userId": f"account-{user}", "givenName": first, "familyName": last, "clubs": clubs}
+            return {"userId": USER_IDS[user], "givenName": first, "familyName": last, "clubs": clubs}
         if name == "lookupMatchesByTeam":
             return list(self.matches.values()) if v["teamId"] == TEAM else []
         if name == "findMatch":

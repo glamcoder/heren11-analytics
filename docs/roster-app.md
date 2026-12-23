@@ -36,7 +36,7 @@ Python standard library only, no build step, no database.
 ## Access
 
 - Everyone signs in with their own Nevobo account. The password is passed to Nevobo once. It is not stored or logged. The DWF session is kept in memory, for at most 12 hours without use; a restart signs everyone out.
-- Only people on the HS11 team list get in, matched by Nevobo id or by full name within the club. Use `ROSTER_ALLOWED_USERS` for anyone this doesn't recognise.
+- Only people on the HS11 team list get in, matched by full name within the club. That match also gives the person's relatienummer, which DWF doesn't return at sign-in. Anyone not recognised is refused and shown their DWF account number; add that number to `ROSTER_ALLOWED_USERS` to let them in. Their relatienummer stays unknown, so they can only save with `ROSTER_WRITERS=*`.
 - After 5 wrong passwords for one account, sign-in for it pauses for 15 minutes.
 - Accounts that need a second step to sign in don't work yet.
 - The page shows names, so it is never public. Names must not end up in this repository: the fake DWF and the tests use invented ones.
@@ -69,7 +69,7 @@ Run only one `cloudflared` for this tunnel. Cloudflare spreads visitors over eve
 
 ## Turning saving on
 
-1. Set `ROSTER_WRITERS` in `apps/deploy/.env` to one Nevobo username and deploy again.
+1. Set `ROSTER_WRITERS` in `apps/deploy/.env` to one Nevobo relatienummer (like `ABC1D2E`) and deploy again. The app shows you yours in the banner while saving is off. Separate several with commas. Never commit real ones.
 2. That person changes a real roster that needs changing anyway, then checks it in DWF. The first save of the team defaults needs its own check.
 3. When both work, set `ROSTER_WRITERS=*`.
 

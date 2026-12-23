@@ -62,15 +62,17 @@ check_env() {
   if [ -z "$gh" ]; then ok "GITHUB_TOKEN not set: the Publish button stays hidden"
   elif [[ $gh == github_pat_* ]]; then ok "GITHUB_TOKEN set (fine-grained): Publish to GitHub enabled"
   else warn "GITHUB_TOKEN should be a fine-grained token (github_pat_…) limited to this repository"; failed=1; fi
-  local ro rw; ro=$(get "$ENV_FILE" ROSTER_ORIGIN); rw=$(get "$ENV_FILE" ROSTER_WRITERS)
+  local ro rw ru; ro=$(get "$ENV_FILE" ROSTER_ORIGIN); rw=$(get "$ENV_FILE" ROSTER_WRITERS); ru=$(get "$ENV_FILE" ROSTER_ALLOWED_USERS)
   if [ -z "$ro" ]; then ok "ROSTER_ORIGIN not set: the roster uses https://dwf.heren11.nl"
   elif [[ $ro =~ ^https://[A-Za-z0-9.-]+$ ]]; then ok "ROSTER_ORIGIN $ro"
   else warn "ROSTER_ORIGIN should be https://<tunnel hostname>, no path"; failed=1; fi
-  case $rw in
-    "") ok "ROSTER_WRITERS empty: the roster is read-only" ;;
-    *"*"*) warn "ROSTER_WRITERS=*: everyone who can sign in can save to DWF" ;;
-    *) ok "ROSTER_WRITERS set: only the accounts named there can save to DWF" ;;
-  esac
+  local one='[A-Za-z]{3}[0-9][A-Za-z0-9]{3}'
+  if [ -z "$rw" ]; then ok "ROSTER_WRITERS empty: the roster is read-only"
+  elif [ "$rw" = "*" ]; then warn "ROSTER_WRITERS=*: everyone who can sign in can save to DWF"
+  elif [[ $rw =~ ^$one(\ *,\ *$one)*$ ]]; then ok "ROSTER_WRITERS set: only the people named there can save to DWF"
+  else warn "ROSTER_WRITERS takes relatienummers (like ABC1D2E) separated by commas, not usernames or emails"; failed=1; fi
+  if [[ -n $ru && ! $ru =~ ^[0-9]+(\ *,\ *[0-9]+)*$ ]]; then
+    warn "ROSTER_ALLOWED_USERS takes DWF account numbers separated by commas"; failed=1; fi
   for k in REPO_DIR WORK_DIR PUBLISH_DIR DATA_DIR; do
     [ -z "$(get "$ENV_FILE" "$k")" ] || warn "$k in .env is ignored: deploy.sh sets it to the NAS layout"
   done

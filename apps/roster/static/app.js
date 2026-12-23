@@ -7,7 +7,7 @@ const q = s => CSS.escape(s);
 
 // ---------- data ----------
 // A draft: p = everyone shown {id, n, last, u: number, on: plays}, cap = person id, lib = person ids, coach = person id.
-let S = null;        // { canSave, defs, m: [...] }, each with server data, saved draft and working draft
+let S = null;        // { relation, canSave, defs, m: [...] }, each with server data, saved draft and working draft
 let cur = 0, last = null, tool = 'play', flash = '', fails = [], busy = false;
 
 const T = () => cur < 0 ? S.defs : S.m[cur];
@@ -175,6 +175,7 @@ function draw() {
   $('nav').hidden = cur < 0;
   $('dwf').href = cur < 0 ? 'https://dwf.nevobo.nl/team' : m.url;
   $('off').hidden = S.canSave;
+  $('uid').textContent = S.relation ? `Your relatienummer is ${S.relation}.` : '';
   $('fails').hidden = !fails.length;
   $('fails').innerHTML = fails.length ? `<p>DWF didn’t confirm:</p><ul>${fails.map(f => `<li>${esc(f)}</li>`).join('')}</ul><small>The roster below is what DWF has now.</small>` : '';
   drawNav(); drawTools(); drawSquad(); drawBar();
@@ -242,7 +243,7 @@ async function load() {
   const old = S?.account === data.account ? S : null; // someone else's drafts are not yours
   const was = old && cur >= 0 ? old.m[cur]?.data.id : null;
   dropped = false;
-  S = { account: data.account, canSave: data.canSave, defs: carry(defaultsEntry(data.defaults), old?.defs),
+  S = { account: data.account, relation: data.relation, canSave: data.canSave, defs: carry(defaultsEntry(data.defaults), old?.defs),
     m: data.matches.map(m => carry(matchEntry(m, data.defaults), old?.m.find(x => x.data.id === m.id))) };
   if (!old || cur >= 0) cur = S.m.length ? Math.max(0, S.m.findIndex(t => t.data.id === was)) : -1;
   $('mats').hidden = !S.m.length;

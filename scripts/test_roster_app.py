@@ -107,9 +107,20 @@ class SignInTest(AppTest):
         self.assertEqual(self.b.login("nieuw")[0], 403)  # same name, another club
         self.assertEqual(self.b.cookie, "")
 
-    def test_extra_username_may_be_allowed(self):
-        self.app.allowed = {"gast"}
+    def test_extra_account_may_be_allowed(self):
+        status, r = self.b.login("gast")
+        self.assertEqual(status, 403)
+        self.assertIn("DWF account number is 1002", r["error"])
+        self.app.allowed = {"gast"}  # a username is not an id
+        self.assertEqual(self.b.login("gast")[0], 403)
+        self.app.allowed, self.app.writers = {"1002"}, {"P-EMIL", "1002"}
         self.assertEqual(self.b.login("gast")[0], 200)
+        self.assertEqual((self.b.state()["relation"], self.b.state()["canSave"]), ("", False))
+
+    def test_two_people_with_one_name_are_not_mixed_up(self):
+        self.fake.team["teamOfficials"].append({"role": "COACH", "isDefault": True, "person": {
+            **self.fake.people["P-emil"], "id": "P-other"}})
+        self.assertEqual(self.b.login()[0], 403)
 
     def test_guessing_is_stopped_before_nevobo_sees_it(self):
         for _ in range(5):
@@ -187,6 +198,14 @@ class RequestTest(AppTest):
             server.app_from_env({"ROSTER_ORIGIN": "http://dwf.example.org"}, "0.0.0.0")
         with self.assertRaises(SystemExit):
             server.app_from_env({"ROSTER_DWF_URL": "https://evil.example"}, "127.0.0.1")
+        for bad in ({"ROSTER_WRITERS": "someone@example.org"}, {"ROSTER_WRITERS": "ABC1D2E,emil"},
+                    {"ROSTER_WRITERS": "247000"},
+                    {"ROSTER_ALLOWED_USERS": "*"}):
+            with self.assertRaises(SystemExit):
+                server.app_from_env(bad, "127.0.0.1")
+        self.assertEqual(server.app_from_env({"ROSTER_WRITERS": " abc1d2e, ABC1D23,"}, "127.0.0.1").writers,
+                         {"ABC1D2E", "ABC1D23"})
+        self.assertEqual(server.app_from_env({"ROSTER_WRITERS": "*"}, "127.0.0.1").writers, {"*"})
         app = server.app_from_env({"ROSTER_ORIGIN": "https://dwf.example.org"}, "0.0.0.0")
         self.assertEqual((app.writers, app.cookie, app.dwf_url), (set(), "__Host-roster", dwf.DWF_URL))
 
@@ -269,10 +288,12 @@ class ReadOnlyTest(AppTest):
         self.assertEqual(self.fake.writes, [])
 
     def test_one_writer_at_a_time(self):
-        self.app.writers = {"gast"}
-        self.b.login()
-        self.assertFalse(self.b.state()["canSave"])
-        self.app.writers = {"emil"}
+        for others in ({"P-DAAN"}, {"EMIL"}, {"1001"}, {""}):
+            self.app.writers = others
+            self.b.login()
+            self.assertFalse(self.b.state()["canSave"], others)
+        self.assertEqual(self.b.state()["relation"], "P-emil")
+        self.app.writers = {"P-EMIL"}
         self.b.login("EMIL")
         self.assertTrue(self.b.state()["canSave"])
 
@@ -537,9 +558,9 @@ class RulesTest(unittest.TestCase):
     def test_accents_and_name_order(self):
         me = {"userId": "z", "givenName": "Zoë", "familyName": "de Vries-Bos", "clubs": ["clk5c5a"]}
         team = {"players": [{"person": {"id": "1", "first": "Zoe", "last": "Bos de Vries"}}], "teamOfficials": []}
-        self.assertTrue(server.on_team(me, team))
-        self.assertFalse(server.on_team({**me, "familyName": "de Vries"}, team))
-        self.assertFalse(server.on_team({"clubs": ["CLK5C5A"]}, team))
+        self.assertTrue(server.relation_of(me, team))
+        self.assertFalse(server.relation_of({**me, "familyName": "de Vries"}, team))
+        self.assertFalse(server.relation_of({"clubs": ["CLK5C5A"]}, team))
 
 
 if __name__ == "__main__":

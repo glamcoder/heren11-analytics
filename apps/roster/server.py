@@ -7,9 +7,9 @@ never stored or logged; the resulting DWF session lives in memory only.
 Settings (environment):
   ROSTER_HOST, ROSTER_PORT   where to listen (default 127.0.0.1:8766)
   ROSTER_ORIGIN              public https address; required to listen on anything but loopback
-  ROSTER_WRITERS             who may save: empty = nobody (read-only), comma-separated Nevobo
-                             usernames, or * for everyone who can sign in
-  ROSTER_ALLOWED_USERS       extra Nevobo usernames that may sign in besides the HS11 team list
+  ROSTER_WRITERS             who may save: empty = nobody (read-only), comma-separated
+                             relatienummers, or * for everyone who can sign in
+  ROSTER_ALLOWED_USERS       DWF account numbers that may sign in besides the HS11 team list
   ROSTER_TRUST_CF=1          take the client address from CF-Connecting-IP
   ROSTER_DWF_URL             a fake DWF on this computer (loopback only), for development and tests
 """
@@ -86,8 +86,8 @@ class Throttle:
 
 
 class Session:
-    def __init__(self, client: dwf.Client, name: str, user: str) -> None:
-        self.client, self.name = client, name
+    def __init__(self, client: dwf.Client, name: str, user: str, relation: str) -> None:
+        self.client, self.name, self.relation = client, name, relation
         self.account = hashlib.sha256(user.encode()).hexdigest()[:12]  # lets the page tell two people apart
         self.found: dict[str, dict] = {}  # people from searches, needed to add them
         self.used = time.monotonic()
@@ -98,15 +98,18 @@ def _words(*names) -> frozenset:
     return frozenset("".join(c for c in text if not unicodedata.combining(c)).replace("-", " ").split())
 
 
-def on_team(me: dict, team: dict) -> bool:
-    """Is this Nevobo account someone on the HS11 list? By id, or by full name within the club."""
+def relation_of(me: dict, team: dict) -> str:
+    """The relatienummer of this account's person on the HS11 list, or "" if it isn't exactly one of them.
+
+    DWF's person ids are relatienummers, but signing in only gives an account number, a name and
+    clubs. So the person is found by full name within the club.
+    """
     if CLUB not in {str(c).upper() for c in me.get("clubs") or []}:
-        return False
+        return ""
     people = [e["person"] for e in team["players"] + team["teamOfficials"]]
-    if me.get("userId") and me["userId"] in {p["id"] for p in people}:
-        return True
     mine = _words(me.get("givenName"), me.get("familyName"))
-    return len(mine) > 1 and mine in {_words(p.get("first"), p.get("last")) for p in people}
+    found = {p["id"] for p in people if len(mine) > 1 and _words(p.get("first"), p.get("last")) == mine}
+    return found.pop() if len(found) == 1 else ""
 
 
 class App:
@@ -115,8 +118,8 @@ class App:
     def __init__(self, dwf_url=dwf.DWF_URL, login_url=dwf.LOGIN_URL, writers="", allowed="", origin="",
                  trust_cf=False) -> None:
         self.dwf_url, self.login_url = dwf_url, login_url
-        self.writers = {w.strip().casefold() for w in writers.split(",") if w.strip()}
-        self.allowed = {w.strip().casefold() for w in allowed.split(",") if w.strip()}
+        self.writers = {w.strip().upper() for w in writers.split(",") if w.strip()}  # relatienummers, or *
+        self.allowed = {w.strip() for w in allowed.split(",") if w.strip()}  # DWF account numbers
         self.origin, self.trust_cf = origin.rstrip("/"), trust_cf
         self.cookie = "__Host-roster" if self.origin.startswith("https://") else "roster"
         self.throttle = Throttle()
@@ -133,8 +136,7 @@ class App:
         username = username.strip()
         user = username.casefold()
         self.throttle.take(user, client_ip)
-        writes = "*" in self.writers or user in self.writers
-        client = dwf.Client(self.dwf_url, self.login_url, writes=writes)
+        client = dwf.Client(self.dwf_url, self.login_url)  # read-only until we know who this is
         try:
             client.login(username, password)
         except dwf.BadLogin as exc:
@@ -145,15 +147,17 @@ class App:
             raise
         self.throttle.give_back(user, client_ip)
         me = client.whoami()
-        if user not in self.allowed and not on_team(me, client.defaults(TEAM)):
-            raise Refused(HTTPStatus.FORBIDDEN, "You're signed in at Nevobo, but you're not on the HS 11 list. "
-                          "Ask the captain to add you.")
+        account, relation = str(me.get("userId") or ""), relation_of(me, client.defaults(TEAM))
+        if not relation and account not in self.allowed:
+            raise Refused(HTTPStatus.FORBIDDEN, "You're signed in at Nevobo, but we can't find you on the HS 11 list. "
+                          f"Ask the captain to add you. Your DWF account number is {account or 'unknown'}.")
+        client.writes = "*" in self.writers or relation.upper() in self.writers
         token = secrets.token_urlsafe(32)
         with self._lock:
             self._drop_old()
             while len(self._sessions) >= self.MAX_SESSIONS:
                 self._sessions.pop(min(self._sessions, key=lambda t: self._sessions[t].used))
-            self._sessions[token] = Session(client, me.get("givenName") or "", user)
+            self._sessions[token] = Session(client, me.get("givenName") or "", user, relation)
         return token
 
     def _drop_old(self) -> None:
@@ -225,7 +229,8 @@ class App:
             team = defaults.result()
         if refs and all(m.get("broken") for m in matches):
             raise dwf.DwfError("DWF's matches can't be read right now. Try again in a minute, or use DWF itself.")
-        return {"user": s.name, "account": s.account, "canSave": s.client.writes, "matches": sorted(matches, key=lambda m: m["start"]),
+        return {"user": s.name, "account": s.account, "relation": s.relation, "canSave": s.client.writes,
+                "matches": sorted(matches, key=lambda m: m["start"]),
                 "defaults": self._defaults(team)}
 
     @staticmethod
@@ -506,6 +511,10 @@ def app_from_env(env, host: str) -> App:
         raise SystemExit(f"Refusing to listen on {host}: set ROSTER_ORIGIN to the public https address.")
     if fake and not is_loopback(urlsplit(fake).hostname or ""):
         raise SystemExit("ROSTER_DWF_URL is for a fake DWF on this computer only.")
+    for name, shape, what in (("ROSTER_WRITERS", r"\*|[A-Za-z]{3}[0-9][A-Za-z0-9]{3}", "relatienummers (like ABC1D2E)"),
+                              ("ROSTER_ALLOWED_USERS", r"[0-9]+", "DWF account numbers")):
+        if not all(re.fullmatch(shape, v.strip()) for v in env.get(name, "").split(",") if v.strip()):
+            raise SystemExit(f"{name} takes {what} separated by commas, not usernames or emails.")
     return App(fake or dwf.DWF_URL, fake or dwf.LOGIN_URL, writers=env.get("ROSTER_WRITERS", ""),
                allowed=env.get("ROSTER_ALLOWED_USERS", ""), origin=origin, trust_cf=env.get("ROSTER_TRUST_CF") == "1")
 
