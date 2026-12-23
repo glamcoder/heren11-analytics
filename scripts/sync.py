@@ -147,7 +147,7 @@ def normalize(results):
             warnings.append("Official standings totals differ: "+a+" vs "+b)
     return {"standings":standings,"results":played,"fixtures":matches("fixtures"),"hs11_results":matches("hs11-results"),"hs11_fixtures":matches("hs11-fixtures"),"warnings":warnings}
 
-OVERLAY = "https://heren14-overlay.smith3v.com/api/v1/"
+OVERLAY = "https://overlay.heren11.nl/api/v1/"
 def sync_overlay():
     from urllib.parse import quote
     folder = pathlib.Path("data/overlay")
