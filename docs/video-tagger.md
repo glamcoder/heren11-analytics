@@ -140,7 +140,7 @@ Everything runs from your own checkout. The NAS needs only SSH, `tar` and Docker
 
 **What `deploy` does**
 
-1. Checks `.env`, then runs the tagger and roster tests (`--skip-tests` skips them).
+1. Checks `.env`. GitHub runs the tests on every pull request, so deploy commits from `main`; `--with-tests` runs the tagger and roster tests here first.
 2. Uploads the committed `HEAD` as a `git archive` to `NAS_DIR/app.new`, with its commit id in `REVISION` and its commit time in `REVISION_DATE`. Only tracked files go: uncommitted changes, video, `recordings/work/` and secrets never leave this way.
 3. Writes your `.env` to `NAS_DIR/.env` (mode 600), adding the NAS paths.
 4. Runs `nas.sh activate` on the NAS. It keeps the running release as `app.old`, moves `app.new` into place and runs `docker compose up -d --build`. Then it waits up to 60 s for the tagger and the roster app to answer. If either doesn't, it moves the previous release back and restarts it.
