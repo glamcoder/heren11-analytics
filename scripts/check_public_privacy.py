@@ -78,24 +78,51 @@ def resolve_rev(top, rev):
 
 
 def list_entries(top, sha):
-    """Return [(mode, path)] for the index (sha None) or a commit, repo-root relative."""
+    """Return [(mode, blob, path)] for the index (sha None) or a commit, repo-root relative."""
     if sha:
         raw = git(top, "ls-tree", "-r", "-z", "--full-tree", sha)
-        sep = "\t"
     else:
         raw = git(top, "ls-files", "-s", "-z", "--full-name")
-        sep = "\t"
     entries = []
     for rec in raw.decode("utf-8", "surrogateescape").split("\0"):
         if not rec:
             continue
-        meta, _, path = rec.partition(sep)
-        entries.append((meta.split()[0], path))
+        meta, _, path = rec.partition("\t")
+        fields = meta.split()  # ls-tree: mode, type, blob; ls-files: mode, blob, stage
+        mode, blob = fields[0], fields[2 if sha else 1]
+        entries.append((mode, blob, path))
     return entries
 
 
-def read_source(top, rel, kind, sha):
-    """Return bytes, ("big", None) or raise OSError/CalledProcessError/ValueError."""
+class Blobs:
+    """Reads blobs through one git process: one process per file made a scan take 12 s instead of 1."""
+
+    def __init__(self, top):
+        self.proc = subprocess.Popen(["git", "cat-file", "--batch"], cwd=top, stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.proc.communicate()
+
+    def read(self, blob):
+        """Return the blob's bytes, or raise OSError/ValueError."""
+        self.proc.stdin.write(blob.encode() + b"\n")
+        self.proc.stdin.flush()
+        head = self.proc.stdout.readline().split()  # "<name> <type> <size>" or "<name> missing"
+        if len(head) != 3:
+            raise ValueError("blob could not be read")
+        size = int(head[2])
+        data = self.proc.stdout.read(size + 1)  # git ends the contents with a newline
+        if len(data) != size + 1:
+            raise ValueError("blob could not be read")
+        return data[:-1]
+
+
+def read_source(top, rel, kind, blob, blobs):
+    """Return bytes, ("big", None) or raise OSError/ValueError."""
     if kind == "worktree":
         p = top / rel
         st = os.lstat(p)
@@ -106,10 +133,8 @@ def read_source(top, rel, kind, sha):
         if st.st_size > MAX_BYTES:
             return ("big", None)
         return p.read_bytes()
-    spec = f"{sha}:{rel}" if kind == "commit" else f":{rel}"
-    if int(git(top, "cat-file", "-s", spec).strip()) > MAX_BYTES:
-        return ("big", None)
-    return git(top, "cat-file", "blob", spec)
+    data = blobs.read(blob)
+    return ("big", None) if len(data) > MAX_BYTES else data
 
 
 def decode(data):
@@ -146,38 +171,39 @@ def scan(root, denylist_path=DEFAULT_DENYLIST, rev=None):
 
     findings = []  # (path label, line, source label, category, level)
     notices = []
-    for mode, rel in list_entries(top, sha):
-        if mode == "160000":  # submodule pointer, no blob
-            continue
-        shown = label(rel)
-        if deny and deny.search(norm(rel)):
-            findings.append((shown, 0, "path", "denylist-path", "ERROR"))
-        if health.search(norm(rel)):
-            findings.append((shown, 0, "path", "health-path", "WARNING"))
-        for kind in kinds:
-            src = labels[kind]
-            try:
-                data = read_source(top, rel, kind, sha)
-            except FileNotFoundError:
-                if kind == "worktree":  # tracked file deleted locally
+    with Blobs(top) as blobs:
+        for mode, blob, rel in list_entries(top, sha):
+            if mode == "160000":  # submodule pointer, no blob
+                continue
+            shown = label(rel)
+            if deny and deny.search(norm(rel)):
+                findings.append((shown, 0, "path", "denylist-path", "ERROR"))
+            if health.search(norm(rel)):
+                findings.append((shown, 0, "path", "health-path", "WARNING"))
+            for kind in kinds:
+                src = labels[kind]
+                try:
+                    data = read_source(top, rel, kind, blob, blobs)
+                except FileNotFoundError:
+                    if kind == "worktree":  # tracked file deleted locally
+                        continue
+                    findings.append((shown, 0, src, "scan-error", "ERROR"))
                     continue
-                findings.append((shown, 0, src, "scan-error", "ERROR"))
-                continue
-            except (OSError, subprocess.CalledProcessError, ValueError):
-                findings.append((shown, 0, src, "scan-error", "ERROR"))
-                continue
-            if isinstance(data, tuple):
-                notices.append(("large", shown, src))
-                continue
-            text = decode(data)
-            if text is None:
-                notices.append(("binary", shown, src))
-                continue
-            for n, line in enumerate(norm(text).splitlines(), 1):
-                if deny and deny.search(line):
-                    findings.append((shown, n, src, "denylist-term", "ERROR"))
-                if rel not in SELF_FILES and health.search(line):
-                    findings.append((shown, n, src, "health-keyword", "WARNING"))
+                except (OSError, ValueError):
+                    findings.append((shown, 0, src, "scan-error", "ERROR"))
+                    continue
+                if isinstance(data, tuple):
+                    notices.append(("large", shown, src))
+                    continue
+                text = decode(data)
+                if text is None:
+                    notices.append(("binary", shown, src))
+                    continue
+                for n, line in enumerate(norm(text).splitlines(), 1):
+                    if deny and deny.search(line):
+                        findings.append((shown, n, src, "denylist-term", "ERROR"))
+                    if rel not in SELF_FILES and health.search(line):
+                        findings.append((shown, n, src, "health-keyword", "WARNING"))
     return {"findings": sorted(set(findings)), "notices": notices, "checked": checked}
 
 
