@@ -256,6 +256,18 @@ class PublishTest(unittest.TestCase):
         self.send()
         self.assertEqual(self.attacker(f"tagger/{MATCH}-4", a), 121)
 
+    def test_saving_a_rally_again_unchanged_does_not_undo_a_later_correction(self):
+        a = next(iter(self.kills()))
+        self.tag(a, 121, "10:00")
+        self.send()
+        self.merge(1)
+        self.tag(a, 121, "11:00")  # the same values, saved again
+        self.assertTrue(self.send()["changed"])
+        self.merge(2)
+        self.correct("main", a, 54)
+        self.assertFalse(self.send()["changed"])
+        self.assertEqual(len(self.api.prs), 2)
+
     def test_open_pull_request_is_updated_without_a_merge_conflict(self):
         a, b, c = list(self.kills())[:3]
         self.tag(a, 121, "10:00")

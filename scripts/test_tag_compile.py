@@ -369,6 +369,9 @@ class PublishedTagsTest(unittest.TestCase):
         self.assertEqual(tc.carry_over(start, start, side(54)), {"rallies": {}, "lineups": {}})
         by_hand = tc.carry_over(start, side(None, anchor="R2"), start)["lineups"]["1"]
         self.assertEqual((by_hand["id"], by_hand["anchor"]["start_rotation"]["label"]), (None, "R2"))
+        removed = dict(start, anchors={})
+        self.assertEqual(tc.carry_over(start, removed, start)["lineups"]["1"], {"id": None, "anchor": None})
+        self.assertEqual(tc.carry_over(start, removed, side(None, anchor="R3"))["lineups"]["1"], {"id": None})
 
     def test_invalid_record_is_an_error(self):
         for text in ("[]", '{"rallies": {}}', '{"rallies": {"1:5": 3}, "lineups": {}}', "{"):
@@ -466,6 +469,26 @@ class PublishedMatchTest(unittest.TestCase):
         on = rec(after).get("on_court")
         self.assertEqual(on["players"] if on else None, numbers[:6] if ours <= set(numbers[:6]) else None)
         self.assertEqual(json.loads(files[tc.MARKS])["lineups"], {"1": "2026-12-20T11:00:00+00:00"})
+
+    def test_an_anchor_removed_on_the_pull_request_stays_removed(self):
+        pub = REPO / "data" / SEASON / "matches" / MATCH
+        sent = {"rallies": {}, "lineups": {"1": {"id": None, "anchor": None}}}
+        files, _ = tc.compile_match(pub, pub, tc.replay([]), self.roster, None, sent)
+        before = json.loads((pub / "anchors.json").read_text())["sets"]
+        after = json.loads(files["player-evidence/anchors.json"])["sets"]
+        self.assertIn("1", before)
+        self.assertEqual(after, {s: a for s, a in before.items() if s != "1"})
+
+    def test_a_clamped_tag_is_recognised_as_published(self):
+        r = next(r for r in self.rows if r["timing_confidence"] in ("high", "medium") and r["t_end"])
+        key = f"{r['set']}:{r['rally']}"
+        ev = ai("net_fault", set=int(r["set"]), rally=int(r["rally"]), t_serve=None, t_end=float(r["t_end"]) + 3)
+        pub = REPO / "data" / SEASON / "matches" / MATCH
+        state = {**tc.replay([]), "rallies": {key: ev}}
+        files, report = tc.compile_match(pub, pub, state, self.roster)
+        self.assertEqual(report["tagged_rallies"], 1)
+        again = tc.compile_match(pub, pub, state, self.roster, tc.parse_marks(files[tc.MARKS]))[1]
+        self.assertEqual((again["tagged_rallies"], again["already_published"]), (0, 1))
 
     def test_retag_without_actions_drops_earlier_record(self):
         doc = json.loads((REPO / "data" / SEASON / "matches" / MATCH / "player-actions.json").read_text())

@@ -641,7 +641,7 @@ def carry_over(start, sent, base):
     or by hand while reviewing) is kept, unless the base changed it since: then the
     base's correction stands, and its tag counts as published.
     Returns {"rallies": {key: {"id", "row", "record"}}, "lineups": {set: {"id", "anchor"}}};
-    an entry without values keeps what the base has."""
+    an entry without values keeps what the base has. An anchor of None was removed."""
     out = {"rallies": {}, "lineups": {}}
     unit = lambda side, key: (side["rows"].get(key), side["records"].get(key))
     for key in sorted(sent["rows"], key=_key_order):
@@ -653,14 +653,14 @@ def carry_over(start, sent, base):
         if unit(base, key) == unit(start, key):
             entry["row"], entry["record"] = unit(sent, key)
         out["rallies"][key] = entry
-    for s in sorted(sent["anchors"]):
+    for s in sorted({*sent["anchors"], *start["anchors"]}):
         mark = sent["marks"]["lineups"].get(s)
         new_mark = mark is not None and mark != base["marks"]["lineups"].get(s)
-        if not (new_mark or sent["anchors"][s] != start["anchors"].get(s)):
+        if not (new_mark or sent["anchors"].get(s) != start["anchors"].get(s)):
             continue
         entry = {"id": mark if new_mark else None}
         if base["anchors"].get(s) == start["anchors"].get(s):
-            entry["anchor"] = sent["anchors"][s]
+            entry["anchor"] = sent["anchors"].get(s)
         out["lineups"][s] = entry
     return out
 
@@ -727,8 +727,10 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
             continue
         if held["id"]:
             marks["lineups"][set_s] = held["id"]
-        if "anchor" in held:
+        if held.get("anchor"):
             anchors_doc["sets"][set_s] = held["anchor"]
+        elif "anchor" in held:
+            anchors_doc["sets"].pop(set_s, None)
 
     tagged, included = {}, {}
     for key_s, tag in state["rallies"].items():
@@ -762,7 +764,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
             if a["side"] == "us" and a["actor"] in liberos and a["skill"] in ("serve", "block"):
                 raise TagError(f"{where}: libero #{a['actor']} cannot {a['skill']}")
         tagged[(s, n)] = (tag, acts)
-        marks["rallies"][key_s] = tag_id(tag)
+        marks["rallies"][key_s] = tag_id(state["rallies"][key_s])  # as it was saved: tag may have a clamped time
 
     for set_s, lineup in sorted(state["lineups"].items()):
         s = int(set_s)

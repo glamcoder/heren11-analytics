@@ -353,7 +353,9 @@ class Publisher:
 
         install stamps times and binds hashes, so comparing after install would
         always show changes; compare the rally log and the player evidence instead,
-        without the hashes that install rebinds.
+        without the hashes that install rebinds. The record of included tags counts too:
+        a tag saved again with the same values must be known as published, or it would
+        undo a correction made after it.
         """
         def content(text, name):
             if text is None or name == "rallies.csv":
@@ -362,8 +364,9 @@ class Publisher:
             doc.pop("source_sha256", None)
             return doc
 
-        return any(content(self._candidate_file(cand, n), n) != content(self._file(ref, match_id, n), n)
-                   for n in ("rallies.csv", "player-actions.json", "anchors.json"))
+        return (any(content(self._candidate_file(cand, n), n) != content(self._file(ref, match_id, n), n)
+                    for n in ("rallies.csv", "player-actions.json", "anchors.json"))
+                or self._candidate_units(cand)["marks"] != self._units(ref, match_id)["marks"])
 
     @staticmethod
     def _body(changes):
