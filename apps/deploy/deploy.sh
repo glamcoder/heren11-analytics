@@ -59,8 +59,8 @@ check_env() {
   if [ ${#token} -ge 50 ]; then ok "TUNNEL_TOKEN set"; else warn "TUNNEL_TOKEN missing or too short"; failed=1; fi
   if [[ $puid =~ ^[0-9]+$ && $pgid =~ ^[0-9]+$ ]]; then ok "PUID/PGID $puid:$pgid"; else warn "PUID and PGID must be numbers"; failed=1; fi
   local gh; gh=$(get "$ENV_FILE" GITHUB_TOKEN)
-  if [ -z "$gh" ]; then ok "GITHUB_TOKEN not set: the Publish button stays hidden"
-  elif [[ $gh == github_pat_* ]]; then ok "GITHUB_TOKEN set (fine-grained): Publish to GitHub enabled"
+  if [ -z "$gh" ]; then ok "GITHUB_TOKEN not set: the Send tags button stays hidden"
+  elif [[ $gh == github_pat_* ]]; then ok "GITHUB_TOKEN set (fine-grained): Send tags enabled"
   else warn "GITHUB_TOKEN should be a fine-grained token (github_pat_…) limited to this repository"; failed=1; fi
   local ro rw ru; ro=$(get "$ENV_FILE" ROSTER_ORIGIN); rw=$(get "$ENV_FILE" ROSTER_WRITERS); ru=$(get "$ENV_FILE" ROSTER_ALLOWED_USERS)
   if [ -z "$ro" ]; then ok "ROSTER_ORIGIN not set: the roster uses https://dwf.heren11.nl"

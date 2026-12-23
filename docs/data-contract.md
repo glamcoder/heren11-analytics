@@ -33,6 +33,7 @@ Each directory is identified by the season and Nevobo match ID. Files exist only
 | `player-actions.json`, `anchors.json` | Accepted player and rotation evidence |
 | `roster.json` | Public-safe DWF match roster |
 | `ai-tags.jsonl` | Proposed tags for manual review |
+| `published-tags.json` | Which video-tagger tags the published rallies and line-ups include |
 | `team-sheet.json` | Line-ups, substitutions and camera corner, as told by the team |
 | `statistics.json` | Deterministic verified analytics (`team`, optional analysis in `player_analysis` or `null`, and `player_inputs` fingerprints) |
 
@@ -103,6 +104,12 @@ What the team tells the recording processor before a match is analysed: per set 
 - With the score log it gives the on-court six, server, rotation and usual passers for every rally up to the first gap in the log (`team_sheet.states`). It never bridges a gap and never changes a score or who served.
 - It is told, not observed. On compile a set's line-up becomes an `anchors.json` entry with source `derived` and basis `verified_lineup`. It never fills `on_court` or player actions on its own.
 - A line-up entered by a person in the tagger replaces the sheet's for that set, and the sheet's comes before an AI one. An invalid sheet is reported (`sheet_error`) and ignored; it never blocks tags.
+
+## 5d. Published Tags (`data/<season>/matches/<id>/published-tags.json`)
+
+`{schema_version: "1.0", match_id, rallies: {"<set>:<rally>": id}, lineups: {"<set>": id}}`, written by the tagger's compile (`scripts/tag_compile.py`: `tag_id`, `is_published`). An id is the time a person saved the tag, or a `sha256:` digest of the content for AI pre-tags and the team sheet. It never says who tagged.
+
+A listed tag is not applied again, so a reviewed correction of `rallies.csv`, `player-actions.json` or `anchors.json` stays until someone tags that rally again. Leave this file alone when you correct a match. It is not evidence, and no analysis reads it. `export_helper.py install` removes it when the candidate was not compiled from tags. See [`docs/video-tagger.md`](video-tagger.md#corrections-outside-the-tagger).
 
 ## 5a. DWF Match Rosters (`data/<season>/matches/<id>/roster.json`)
 

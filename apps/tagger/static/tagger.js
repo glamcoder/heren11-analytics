@@ -7,9 +7,14 @@ const T = {
     pull: "Pull from GitHub", pullRunning: "Pulling the latest matches from GitHub ({step})…",
     pullDone: "Up to date with GitHub.", pullNew: "Updated from GitHub.", pullFailed: "Pull failed",
     pullData: "Match data: {source} {sha}, committed {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "deployed copy",
-    publish: "Publish to GitHub", publishConfirm: "Publish this match's tags as a pull request on GitHub?\nThe tags are compiled, validated and installed in a separate copy of the repository; nothing is merged until the pull request is reviewed.",
-    publishRunning: "Publishing: {step}…", publishDone: "Published:", publishPr: "pull request", publishNoChange: "Nothing new to publish.",
-    publishFailed: "Publishing failed", publishSkipped: "Tags not applied",
+    publish: "Send tags", publishConfirm: "Send everyone's tags for this match for review?\nThey appear on the website after the review. You can keep tagging and send again later.",
+    publishRunning: "Sending the tags… You can keep tagging.", publishDone: "Sent for review.", publishPr: "See it on GitHub",
+    publishNoChange: "Nothing new to send.", publishEmpty: "This match has no tags to send yet.",
+    publishBusy: "Tags are already being sent. Try again in a minute.",
+    publishFix: "Not sent yet: a tag needs a fix. {e}",
+    publishFailed: "Your tags are saved, but sending them failed. Please tell {who}.", publishWho: "whoever runs the tagger",
+    publishDetails: "Technical details", publishSkipped: "Not included:",
+    corrected: "This rally was corrected after its tag was published. You see the corrected values.",
     pickHint: "Only published matches are listed. Video plays from the match's unlisted YouTube upload, or from the file in recordings/video/ on the server.",
     date: "Date", opponent: "Opponent", sets: "Sets", rallies: "Rallies logged", tagged: "Tagged", video: "Video",
     noVideo: "No video for this part: no YouTube link in the manifest and no file in recordings/video/ (matched by duration). Map one in recordings/work/<id>/tagging/videos.json.",
@@ -80,9 +85,14 @@ const T = {
     pull: "Обновить с GitHub", pullRunning: "Загружаю свежие матчи с GitHub ({step})…",
     pullDone: "Данные совпадают с GitHub.", pullNew: "Обновлено с GitHub.", pullFailed: "Обновление не удалось",
     pullData: "Данные матчей: {source} {sha}, коммит от {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "развёрнутая копия",
-    publish: "Опубликовать на GitHub", publishConfirm: "Опубликовать разметку этого матча как pull request на GitHub?\nРазметка собирается, проверяется и устанавливается в отдельной копии репозитория; ничего не сливается, пока pull request не проверен.",
-    publishRunning: "Публикация: {step}…", publishDone: "Опубликовано:", publishPr: "pull request", publishNoChange: "Нового для публикации нет.",
-    publishFailed: "Публикация не удалась", publishSkipped: "Не применено",
+    publish: "Отправить разметку", publishConfirm: "Отправить общую разметку этого матча на проверку?\nНа сайте она появится после проверки. Можно размечать дальше и отправить ещё раз позже.",
+    publishRunning: "Отправляю разметку… Можно размечать дальше.", publishDone: "Отправлено на проверку.", publishPr: "Открыть на GitHub",
+    publishNoChange: "Нового для отправки нет.", publishEmpty: "В этом матче пока нечего отправлять.",
+    publishBusy: "Разметка уже отправляется. Попробуйте через минуту.",
+    publishFix: "Пока не отправлено: нужно исправить разметку. {e}",
+    publishFailed: "Ваша разметка сохранена, но отправить её не удалось. Кому сообщить: {who}.", publishWho: "администратор разметки",
+    publishDetails: "Технические подробности", publishSkipped: "Не вошло:",
+    corrected: "Этот розыгрыш исправили после публикации разметки. Показаны исправленные значения.",
     pickHint: "Показаны только опубликованные матчи. Видео идёт с закрытой (по ссылке) загрузки на YouTube или из файла в recordings/video/ на сервере.",
     date: "Дата", opponent: "Соперник", sets: "Партии", rallies: "Розыгрышей в логе", tagged: "Размечено", video: "Видео",
     noVideo: "Для этой части нет видео: в манифесте нет ссылки YouTube, а в recordings/video/ нет файла (поиск по длительности). Укажите его в recordings/work/<id>/tagging/videos.json.",
@@ -216,7 +226,7 @@ async function api(path, body) {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || res.statusText);
+  if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { status: res.status });
   return data;
 }
 
@@ -826,7 +836,8 @@ function renderRally() {
   $("#unsure").checked = !!d.unsure;
 
   const n = S.match.existing_actions[key(r)];
-  warn(n && !S.state.rallies[key(r)] ? t("existing", { n }) : "");
+  const tag = S.state.rallies[key(r)];
+  warn(tag?.corrected ? t("corrected") : n && !tag ? t("existing", { n }) : "");
   $("#rallyList .cur")?.classList.remove("cur");
   const li = $(`#rallyList li[data-i="${S.idx}"]`);
   if (li) { li.classList.add("cur"); li.scrollIntoView({ block: "nearest" }); }
@@ -1056,7 +1067,7 @@ async function publishNow() {
     await api(`/api/match/${S.match.match_id}/publish`, { by: S.by });
   } catch (e) {
     btn.disabled = false;
-    return showPublish({ state: "failed", error: e.message });
+    return showPublish({ state: "failed", error: e.message, kind: e.status === 409 ? "busy" : null });
   }
   pollPublish();
 }
@@ -1071,11 +1082,19 @@ function showPublish(st) {
   const box = $("#publishState");
   box.hidden = st.state === "idle";
   box.className = `publish-state small${st.state === "failed" ? " err" : ""}`;
-  if (st.state === "running") return box.replaceChildren(t("publishRunning", { step: st.step }));
-  if (st.state === "failed") return box.replaceChildren(`${t("publishFailed")}: ${st.error}`);
+  box.title = st.state === "running" ? st.step || "" : "";
+  if (st.state === "running") return box.replaceChildren(t("publishRunning"));
+  if (st.state === "failed") {
+    // What the person can act on, in plain words; anything else goes to whoever runs the tagger.
+    if (st.kind === "busy") return box.replaceChildren(t("publishBusy"));
+    if (st.kind === "empty") return box.replaceChildren(t("publishEmpty"));
+    if (st.kind === "tags") return box.replaceChildren(t("publishFix", { e: st.error }));
+    return box.replaceChildren(t("publishFailed", { who: S.config.contact || t("publishWho") }),
+      el("details", {}, el("summary", {}, t("publishDetails")), el("p", {}, st.error)));
+  }
   if (st.state === "done") {
     const link = st.pr_url ? el("a", { href: st.pr_url, target: "_blank", rel: "noopener noreferrer" }, t("publishPr")) : null;
-    const skipped = st.report?.skipped?.length ? ` ${t("publishSkipped")}: ${st.report.skipped.join("; ")}` : "";
+    const skipped = st.report?.skipped?.length ? ` ${t("publishSkipped")} ${st.report.skipped.join("; ")}` : "";
     box.replaceChildren(st.changed === false ? t("publishNoChange") : t("publishDone"), " ", link ?? "", skipped);
   }
 }

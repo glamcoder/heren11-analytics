@@ -406,6 +406,11 @@ def cmd_install(args):
     if has_pe:
         for name in sidecars:
             shutil.copy2(work / "player-evidence" / name, dest_match / name)
+    # Which tagger tags the data includes. A candidate that wasn't compiled from tags
+    # includes none, so the tagger offers them all again instead of losing them.
+    (dest_match / "published-tags.json").unlink(missing_ok=True)
+    if (work / "published-tags.json").is_file():
+        shutil.copy2(work / "published-tags.json", dest_match / "published-tags.json")
 
     if has_pe:
         r = subprocess.run([sys.executable, str(repo / "scripts/analyze_recordings.py"),

@@ -2,11 +2,18 @@
 
 Runs on the server (see docs/video-tagger.md, "Publishing from the website"):
 
-  1. update a private working clone of the repository (PUBLISH_DIR) to the
-     match's branch tagger/<id>, or start that branch from the latest main;
+  1. update a private working clone of the repository (PUBLISH_DIR) and check
+     out the latest main;
   2. copy in the match's private tags.jsonl / videos.json (gitignored there);
-  3. compile, validate and install with the unchanged pipeline;
-  4. commit, push the branch and open (or reuse) its pull request.
+  3. compile, validate and install with the unchanged pipeline. What the match's
+     open pull request already holds goes on top of main first, rally by rally
+     (tag_compile.carry_over), then the tags neither of them has;
+  4. commit the result, push it to that pull request's branch, or to a new
+     branch when the last one was merged or closed, and open or update the
+     pull request.
+
+Nothing is merged by git, so publishing cannot run into a merge conflict: a new
+commit on an open pull request holds main plus the tags, and has both as parents.
 
 It never pushes to the base branch and never force-pushes. Merging stays a
 human decision on GitHub. The token is sent only as an HTTP header to
@@ -27,13 +34,25 @@ from pathlib import Path
 import authoring_bundle
 import tag_compile
 
+# The files of a match that publishing writes.
+PRODUCTS = ("manifest.json", "rallies.csv", "observations.json", "player-actions.json", "anchors.json",
+            "statistics.json", tag_compile.MARKS)
 HELPER = ".agents/skills/volleyball-match-analysis/scripts/export_helper.py"
 BOT = {"GIT_AUTHOR_NAME": "HS11 tagger", "GIT_AUTHOR_EMAIL": "hs11-tagger@users.noreply.github.com",
        "GIT_COMMITTER_NAME": "HS11 tagger", "GIT_COMMITTER_EMAIL": "hs11-tagger@users.noreply.github.com"}
 
 
+# The part of a pull request's text this tool writes; anything around it is left alone.
+BODY_START, BODY_END = "<!-- tagger:start -->", "<!-- tagger:end -->"
+
+
 class PublishError(RuntimeError):
-    pass
+    """kind tells the page what to say: "tags" (a tag needs a fix), "empty" (no tags yet),
+    or None (whoever runs the tagger has to look)."""
+
+    def __init__(self, message, kind=None):
+        super().__init__(message)
+        self.kind = kind
 
 
 def auth_args(token, remote_url):
@@ -115,7 +134,8 @@ class Publisher:
             result = self.publish(match_id)
             self._set(match_id, state="done", step="done", **result)
         except Exception as exc:  # shown on the page; never leak the token
-            self._set(match_id, state="failed", error=self.scrub(str(exc))[-1500:])
+            self._set(match_id, state="failed", error=self.scrub(str(exc))[-1500:],
+                      kind=getattr(exc, "kind", None))
         finally:
             with self._lock:
                 self._running = None
@@ -126,7 +146,7 @@ class Publisher:
     # -------------------------------------------------------------- the job
     def git(self, *args, cwd=None, check=True):
         r = subprocess.run(["git", *auth_args(self.token, self.remote_url), *args], cwd=cwd or self.workdir, capture_output=True, text=True,
-                           env={**self._base_env(), **BOT}, check=False)
+                           encoding="utf-8", env={**self._base_env(), **BOT}, check=False)
         if check and r.returncode != 0:
             raise PublishError(f"git {args[0]} failed: {(r.stderr or r.stdout).strip()[-800:]}")
         return r
@@ -139,8 +159,16 @@ class Publisher:
                               env={**self._base_env(), "PYTHONDONTWRITEBYTECODE": "1"}, check=False)
 
     def publish(self, match_id):
-        branch = f"tagger/{match_id}"
+        for _ in range(3):
+            result = self._publish(match_id)
+            if result is not None:
+                return result
+        raise PublishError("the pull request kept being merged or closed while publishing")
+
+    def _publish(self, match_id):
+        """One attempt; None when the pull request was merged or closed meanwhile."""
         tags = self.live_repo / "recordings/work" / match_id / "tagging"
+        base = f"origin/{self.base}"
 
         self._set(match_id, step="updating the publishing copy of the repository")
         if not (self.workdir / ".git").is_dir():
@@ -149,19 +177,16 @@ class Publisher:
         self.git("fetch", "--quiet", "--prune", "origin")
         self.git("reset", "--quiet", "--hard")
         self.git("clean", "-fdq")  # untracked files; ignored ones (recordings/work) stay
-        has_branch = self.git("rev-parse", "--verify", "--quiet", f"origin/{branch}", check=False).returncode == 0
-        if has_branch:
-            self.git("checkout", "--quiet", "-B", branch, f"origin/{branch}")
-            merged = self.git("merge", "--quiet", "--no-edit", f"origin/{self.base}", check=False)
-            if merged.returncode != 0:
-                self.git("merge", "--abort", check=False)
-                raise PublishError(f"{branch} no longer merges with {self.base}: resolve it on GitHub first")
-        else:
-            self.git("checkout", "--quiet", "-B", branch, f"origin/{self.base}")
-
+        self.git("checkout", "--quiet", "--detach", base)
         if not (self.workdir / "data/layout.json").is_file():
             raise PublishError("the publishing branch still uses the legacy layout; merge the storage upgrade into "
                                f"{self.base} before publishing tags")
+
+        branch, pr = self._target(match_id)
+        tip = f"origin/{branch}" if self._exists(f"origin/{branch}") else None
+        before = self._units(base, match_id)
+        sent = self._sent(match_id, base, tip, before) if tip else None
+
         self._set(match_id, step="compiling the tags")
         dest = self.workdir / "recordings/work" / match_id / "tagging"
         if dest.exists():
@@ -172,15 +197,19 @@ class Publisher:
                 shutil.copy2(tags / name, dest / name)
         # Tags from people, or AI pre-tags (from the base branch) that count without a person.
         if not tag_compile.has_tags(self.workdir, self.season, match_id):
-            raise PublishError("this match has no tags yet")
+            raise PublishError("this match has no tags yet", kind="empty")
         try:
-            cand, report = tag_compile.build_candidate(self.workdir, self.season, match_id)
-        except (tag_compile.TagError, tag_compile.roster_mod.RosterError, OSError, KeyError) as exc:
+            cand, report = tag_compile.build_candidate(self.workdir, self.season, match_id, sent=sent)
+        except tag_compile.TagError as exc:
+            raise PublishError(str(exc), kind="tags") from exc
+        except (tag_compile.roster_mod.RosterError, OSError, KeyError) as exc:
             raise PublishError(f"compile: {exc}") from exc
+        body = self._body(tag_compile.published_changes(before, self._candidate_units(cand)))
 
-        if not self._changes_published(cand, match_id):
-            # Already on the branch. A push whose pull request call failed is recovered here.
-            pr = self._pr_for_pushed_branch(branch, match_id, report)
+        if not self._differs(cand, tip or base, match_id) and (tip is None or self._merges(tip, base)):
+            # Already there. A push whose pull request call failed is recovered here.
+            if tip:
+                pr = self._sync_pr(pr, branch, match_id, body)
             return {"changed": False, "pr_url": pr["html_url"] if pr else None, "report": report,
                     "message": "nothing new to publish: the published data already matches these tags"}
 
@@ -202,28 +231,100 @@ class Publisher:
 
         self._set(match_id, step="committing")
         self._stage_publication(match_id)
-        if self.git("diff", "--cached", "--quiet", check=False).returncode == 0:
-            pr = self._pr_for_pushed_branch(branch, match_id, report)
-            return {"changed": False, "pr_url": pr["html_url"] if pr else None, "report": report,
-                    "message": "nothing new to publish: the published data already matches these tags"}
         # Newly created sidecars enter the privacy scan after they are staged.
         r = self.run_py("scripts/check_public_privacy.py")
         if r.returncode != 0:
             raise PublishError(f"privacy check failed: {(r.stderr or r.stdout).strip()[-800:]}")
-        title = self._title(match_id)
-        self.git("commit", "--quiet", "-m", title + "\n\n" + self._summary(report, summary))
+        commit = self._commit(self._title(match_id), base, tip)
 
         self._set(match_id, step="pushing and opening the pull request")
-        self.git("push", "--quiet", "origin", f"{branch}:refs/heads/{branch}")
-        pr = self._find_pr(branch) or self._open_pr(branch, title, self._summary(report, summary))
+        self.git("push", "--quiet", "origin", f"{commit}:refs/heads/{branch}")
+        if pr and self.api("GET", f"/repos/{self.slug}/pulls/{pr['number']}")["state"] != "open":
+            return None  # merged or closed just before the push, so this commit isn't in it: start over
+        pr = self._sync_pr(pr, branch, match_id, body)
         return {"changed": True, "pr_url": pr["html_url"], "report": report}
+
+    # ------------------------------------------------- branch and pull request
+    def _exists(self, ref):
+        return self.git("rev-parse", "--verify", "--quiet", ref, check=False).returncode == 0
+
+    def _target(self, match_id):
+        """(branch, its open pull request or None): the match's open pull request, else the
+        first branch name without one. A name whose pull request was merged or closed is
+        never used again; a branch pushed without a pull request is picked up."""
+        owner, n = self.slug.split("/")[0], 1
+        while True:
+            branch = f"tagger/{match_id}" + (f"-{n}" if n > 1 else "")
+            prs = self.api("GET", f"/repos/{self.slug}/pulls?state=all&head={owner}:{branch}")
+            opened = next((pr for pr in prs if pr["state"] == "open"), None)
+            if opened or not prs:
+                return branch, opened
+            n += 1
+
+    def _sync_pr(self, pr, branch, match_id, body):
+        """Open the branch's pull request, or bring the tagger's part of its text up to date."""
+        if pr is None:
+            return self.api("POST", f"/repos/{self.slug}/pulls", {
+                "title": self._title(match_id), "head": branch, "base": self.base, "body": body,
+                "maintainer_can_modify": True})
+        old = (pr.get("body") or "").replace("\r\n", "\n")
+        if BODY_START in old and BODY_END in old:
+            new = old[:old.index(BODY_START)] + body + old[old.index(BODY_END) + len(BODY_END):]
+        else:
+            new = f"{old}\n\n{body}".strip()
+        if new != old:
+            self.api("PATCH", f"/repos/{self.slug}/pulls/{pr['number']}", {"body": new})
+        return pr
+
+    def _commit(self, title, base, tip):
+        """Commit the staged files on top of the base, and of the open pull request if there is one."""
+        parents = [tip] if tip else []
+        if not tip or self.git("merge-base", "--is-ancestor", base, tip, check=False).returncode != 0:
+            parents.append(base)
+        tree = self.git("write-tree").stdout.strip()
+        commit = self.git("commit-tree", tree, *(x for p in parents for x in ("-p", p)), "-m", title).stdout.strip()
+        self.git("reset", "--quiet", "--hard", commit)
+        return commit
+
+    def _merges(self, tip, base):
+        """Whether GitHub can merge the open pull request as it is."""
+        return (self.git("merge-base", "--is-ancestor", base, tip, check=False).returncode == 0
+                or self.git("merge-tree", "--write-tree", base, tip, check=False).returncode == 0)
+
+    # ------------------------------------------------------- comparing versions
+    def _file(self, ref, match_id, name):
+        r = self.git("show", f"{ref}:data/{self.season}/matches/{match_id}/{name}", check=False)
+        return r.stdout if r.returncode == 0 else None
+
+    def _units(self, ref, match_id):
+        return tag_compile.load_units(lambda name: self._file(ref, match_id, name))
+
+    @staticmethod
+    def _candidate_file(cand, name):
+        folder = {"rallies.csv": "export", tag_compile.MARKS: "."}.get(name, "player-evidence")
+        path = cand / folder / name
+        return path.read_text(encoding="utf-8") if path.is_file() else None
+
+    def _candidate_units(self, cand):
+        return tag_compile.load_units(lambda name: self._candidate_file(cand, name))
+
+    def _sent(self, match_id, base, tip, now):
+        """What the open pull request holds beyond the base branch."""
+        start = self.git("merge-base", base, tip).stdout.strip()
+        match = f"data/{self.season}/matches/{match_id}/"
+        ours = [match + name for name in PRODUCTS]
+        other = [f for f in self.git("diff", "--name-only", "--no-renames", "-z", start, tip).stdout.split("\0")
+                 if f and f not in ours and f != "data/readiness.json"
+                 and not f.startswith(("data/analytics/video/", "data/authoring/"))]
+        if other:
+            raise PublishError("the open pull request also changes files the tagger does not write, and updating it "
+                               f"would drop them; merge or close it first: {', '.join(sorted(other)[:5])}")
+        return tag_compile.carry_over(self._units(start, match_id), self._units(tip, match_id), now)
 
     def _stage_publication(self, match_id):
         """Keep the match and its regenerated public products in a single commit."""
         public_match = Path("data") / self.season / "matches" / match_id
-        allowed = {str(public_match / name) for name in (
-            "manifest.json", "rallies.csv", "observations.json", "player-actions.json", "anchors.json",
-            "statistics.json")}
+        allowed = {str(public_match / name) for name in PRODUCTS}
         allowed.update(f"data/analytics/video/{name}.json" for name in (
             "current", "coverage", "opponents", "reconciliation"))
         allowed.add("data/readiness.json")
@@ -247,58 +348,32 @@ class Publisher:
                               .read_text(encoding="utf-8"))
         return f"Tags: {manifest['match_date']} {manifest['opponent']} ({match_id})"
 
-    def _open_pr(self, branch, title, summary):
-        return self.api("POST", f"/repos/{self.slug}/pulls", {
-            "title": title, "head": branch, "base": self.base,
-            "body": summary + "\n\nOpened from the hosted HS11 tagger. Check the diff and CI before merging.",
-            "maintainer_can_modify": True})
-
-    def _pr_for_pushed_branch(self, branch, match_id, report):
-        """The branch's open PR; opened now if the branch is ahead of the base without one."""
-        pr = self._find_pr(branch)
-        if pr is not None:
-            return pr
-        ahead = self.git("rev-list", "--count", f"origin/{self.base}..origin/{branch}", check=False)
-        if ahead.returncode != 0 or ahead.stdout.strip() in ("", "0"):
-            return None  # no branch, or nothing on it the base lacks
-        self._set(match_id, step="opening the pull request")
-        return self._open_pr(branch, self._title(match_id), self._summary(report, {}))
-
-    def _changes_published(self, cand, match_id):
-        """Whether the candidate differs from the published match in what tags decide.
+    def _differs(self, cand, ref, match_id):
+        """Whether the candidate differs from a published version in what tags decide.
 
         install stamps times and binds hashes, so comparing after install would
         always show changes; compare the rally log and the player evidence instead,
-        without the hashes that install rebinds.
+        without the hashes that install rebinds. The record of included tags counts too:
+        a tag saved again with the same values must be known as published, or it would
+        undo a correction made after it.
         """
-        paths = tag_compile.paths(self.workdir, self.season, match_id)
-        pub, ev = paths["published"], paths["evidence"]
-
-        def text(path):
-            return path.read_text(encoding="utf-8") if path.is_file() else None
-
-        def evidence(path):
-            if not path.is_file():
-                return None
-            doc = json.loads(path.read_text(encoding="utf-8"))
+        def content(text, name):
+            if text is None or name == "rallies.csv":
+                return text
+            doc = json.loads(text)
             doc.pop("source_sha256", None)
             return doc
 
-        return (text(cand / "export/rallies.csv") != text(pub / "rallies.csv")
-                or any(evidence(cand / "player-evidence" / n) != evidence(ev / n)
-                       for n in ("player-actions.json", "anchors.json")))
-
-    def _find_pr(self, branch):
-        owner = self.slug.split("/")[0]
-        prs = self.api("GET", f"/repos/{self.slug}/pulls?state=open&head={owner}:{branch}")
-        return prs[0] if prs else None
+        return (any(content(self._candidate_file(cand, n), n) != content(self._file(ref, match_id, n), n)
+                    for n in ("rallies.csv", "player-actions.json", "anchors.json"))
+                or self._candidate_units(cand)["marks"] != self._units(ref, match_id)["marks"])
 
     @staticmethod
-    def _summary(report, summary):
-        rec = summary.get("reconciliation") or {}
-        lines = [f"- Tagged rallies: {report.get('tagged_rallies')}",
-                 f"- Player actions: {report.get('player_actions')}",
-                 f"- Reconciliation: {rec.get('state', 'unknown')}"]
-        if report.get("lineups"):
-            lines.append(f"- Starting lineups: {report['lineups']}")
-        return "\n".join(lines)
+    def _body(changes):
+        """The tagger's part of the pull request text: every published value it would replace."""
+        lines = [BODY_START, "Tags from the hosted HS11 tagger. Check the diff and CI before merging.", "",
+                 f"- Rallies with a new ending: {changes['new']}",
+                 f"- Other rallies updated: {changes['changed']}", "",
+                 "### Published values this replaces", ""]
+        lines += [f"- {line}" for line in changes["lines"]] or ["None."]
+        return "\n".join([*lines, BODY_END])
