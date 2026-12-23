@@ -22,7 +22,8 @@ POST origin check).
 Publishing from the page (a pull request per match) needs GITHUB_TOKEN,
 GITHUB_REPO (owner/name) and TAGGER_PUBLISH_DIR (a writable folder for its
 working clone); see tagger_publish.py. TAGGER_CONTACT is who the page tells people to
-contact when sending their tags fails. TAGGER_DATA_DIR (a writable folder)
+contact when sending their tags fails. TAGGER_TUTORIAL is the YouTube link of a
+how-to video, shown in the header. TAGGER_DATA_DIR (a writable folder)
 adds "Pull from GitHub" on the match list: it fetches the latest match data
 from GitHub without a redeploy; see tagger_update.py.
 """
@@ -187,11 +188,13 @@ def same_origin(headers, allowed=()):
 
 
 class Tagger:
-    def __init__(self, repo, season, access=None, origins=(), publisher=None, updater=None, contact=""):
+    def __init__(self, repo, season, access=None, origins=(), publisher=None, updater=None, contact="", tutorial=""):
         # repo: the deployed code, and recordings/work (tags). Published match data comes
         # from data(): the latest pulled snapshot when there is a newer one (tagger_update).
         self.repo, self.season = Path(repo), season
         self.publisher, self.updater, self.contact = publisher, updater, contact
+        video = youtube_id(tutorial)
+        self.tutorial = f"https://youtu.be/{video}" if video else None
         self.access = access  # None: local use, no sign-in
         self.origins = tuple(o.rstrip("/") for o in origins if o)
         self._compile_locks = {}
@@ -434,7 +437,8 @@ def make_handler(app):
                     return self.static(p[1])
                 if p == ["api", "config"]:
                     return self.send_json({"user": self.user, "publish": app.publisher is not None,
-                                           "update": app.updater is not None, "contact": app.contact})
+                                           "update": app.updater is not None, "contact": app.contact,
+                                           "tutorial": app.tutorial})
                 if p == ["api", "update"]:
                     if app.updater is None:
                         return self.fail(HTTPStatus.NOT_FOUND, "pulling from GitHub is not set up")
@@ -601,7 +605,8 @@ def main(argv=None, env=os.environ):
                                         remote_url=env.get("TAGGER_PUBLISH_REMOTE") or None, fallback=REPO)
     app = Tagger(REPO, args.season, access.Access(domain, audience) if domain else None,
                  origins=env.get("TAGGER_ORIGIN", "").split(","),
-                 publisher=publisher, updater=updater, contact=env.get("TAGGER_CONTACT", "").strip())
+                 publisher=publisher, updater=updater, contact=env.get("TAGGER_CONTACT", "").strip(),
+                 tutorial=env.get("TAGGER_TUTORIAL", ""))
     try:
         server = ThreadingHTTPServer((args.host, args.port), make_handler(app))
     except OSError as exc:

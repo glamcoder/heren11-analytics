@@ -66,6 +66,7 @@ const T = {
     progressAi: "{t} of {n} rallies done ({h} by people, {a} by AI) · {v} to verify · {o} to tag",
     lgHuman: "tagged", lgAi: "AI, no check needed", lgVerify: "AI, verify", lgTodo: "to tag",
     kN: "next rally that needs you (red or yellow)",
+    tutorial: "Tutorial",
     blindOff: "Hide AI suggestions", blindOn: "AI suggestions hidden",
     blindTitle: "Tag without seeing what the AI suggested. Click again to show it.",
     aiHigh: "AI suggestion, high confidence: no check needed. Enter keeps it as your tag; change anything to correct it.",
@@ -144,6 +145,7 @@ const T = {
     progressAi: "Готово {t} из {n} ({h} людьми, {a} ИИ) · {v} проверить · {o} разметить",
     lgHuman: "размечено", lgAi: "ИИ, проверка не нужна", lgVerify: "ИИ, проверить", lgTodo: "разметить",
     kN: "следующий розыгрыш, где нужны вы (красный или жёлтый)",
+    tutorial: "Видеоурок",
     blindOff: "Скрыть подсказки ИИ", blindOn: "Подсказки ИИ скрыты",
     blindTitle: "Размечать, не видя подсказок ИИ. Нажмите ещё раз, чтобы показать их.",
     aiHigh: "Предложение ИИ, высокая уверенность: проверка не нужна. Enter сохранит как вашу разметку; измените что-то, чтобы исправить.",
@@ -1188,6 +1190,7 @@ async function boot() {
   };
   applyLang();
   S.config = await api("/api/config");
+  if (S.config.tutorial) Object.assign($("#tutorialLink"), { href: S.config.tutorial, hidden: false });
   const id = new URLSearchParams(location.search).get("m");
   if (!id) return showPicker();
   S.match = await api(`/api/match/${id}`);
