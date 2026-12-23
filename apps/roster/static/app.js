@@ -103,6 +103,14 @@ function drawNav() {
     const m = t.data, info = m.broken ? 'can’t be read' : changes(t).length ? '<span class="dirty">not saved</span>' : m.filled ? `${on(t.saved).length} playing` : 'no roster yet';
     return `<button data-i="${i}" aria-current="${i === cur}"><span class="day">${part(m.start, { day: 'numeric' })}</span><span><b>${esc(m.opponent)}</b><small>${part(m.start, { month: 'short' })}, ${info}</small></span></button>`;
   }).join('');
+  drawMore();
+}
+
+/** Show an arrow on each side that has more matches to scroll to. */
+function drawMore() {
+  const n = $('nav');
+  $('prev').hidden = n.scrollLeft < 2;
+  $('next').hidden = n.scrollLeft > n.scrollWidth - n.clientWidth - 2;
 }
 
 /** DWF should have one coach. If it has more, say so instead of hiding one. */
@@ -172,7 +180,7 @@ function draw() {
   $('reset').hidden = cur < 0 || !m.open;
   $('mats').setAttribute('aria-pressed', cur >= 0);
   $('defs').setAttribute('aria-pressed', cur < 0);
-  $('nav').hidden = cur < 0;
+  $('strip').hidden = cur < 0;
   $('dwf').href = cur < 0 ? 'https://dwf.nevobo.nl/team' : m.url;
   $('off').hidden = S.canSave;
   $('uid').textContent = S.relation ? `Your relatienummer is ${S.relation}.` : '';
@@ -193,7 +201,7 @@ function go(i) {
   cur = i; tool = 'play'; flash = ''; fails = [];
   draw();
   const b = document.querySelector('.nav [aria-current=true]'), n = $('nav');
-  if (b) n.scrollLeft = b.offsetLeft - n.offsetLeft - 12;
+  if (b) n.scrollLeft = b.offsetLeft - n.offsetLeft - 64;
 }
 
 // ---------- talking to the server ----------
@@ -323,6 +331,11 @@ $('login').onsubmit = async e => {
 $('out').onclick = async () => { try { await api('/api/logout', {}); } catch (e) { if (e.status !== 401) { $('msg').className = 'bad'; $('msg').textContent = `You’re still signed in. ${e.error}`; return; } } S = null; cur = 0; signIn('You’re signed out.'); };
 $('reload').onclick = load;
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+$('nav').onscroll = drawMore;
+new ResizeObserver(drawMore).observe($('nav'));
+document.fonts.ready.then(drawMore);
+for (const [id, way] of [['prev', -1], ['next', 1]]) $(id).onclick = () => $('nav').scrollBy({
+  left: way * ($('nav').clientWidth - 160), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 $('defs').onclick = () => { if (cur >= 0) go(-1); };
 $('mats').onclick = () => { if (cur < 0) go(Math.max(0, S.m.findIndex(t => t.data.id === last))); };
 $('tools').onclick = e => { const b = e.target.closest('button'); if (b) { tool = b.dataset.k; draw(); } };
