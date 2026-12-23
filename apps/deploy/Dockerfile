@@ -14,7 +14,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /repo
 EXPOSE 8765
-# Healthy when the server answers; 401 (login required) counts as up.
+# Healthy when the server answers; 401 (not through Cloudflare Access) counts as up.
 HEALTHCHECK --interval=60s --timeout=5s --start-period=20s \
   CMD python3 -c "import sys, urllib.request as u, urllib.error as e; exec('try: u.urlopen(\'http://127.0.0.1:8765/api/config\', timeout=4)\nexcept e.HTTPError as x: sys.exit(x.code != 401)')"
 CMD ["python3", "/repo/apps/tagger/tagger_server.py"]

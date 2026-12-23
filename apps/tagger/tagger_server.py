@@ -6,17 +6,19 @@ Serves the tagging page, plays each match from its unlisted YouTube upload
 and appends tag events to recordings/work/<id>/tagging/tags.jsonl.
 
 By default it listens on 127.0.0.1 without a login. To host it (Docker behind
-a Cloudflare tunnel), set TAGGER_USER and TAGGER_PASSWORD: every request then
-needs that one shared login, and the server refuses to listen on any other
-address without it.
+a Cloudflare tunnel), protect its hostname with Cloudflare Access and set
+TAGGER_ACCESS_DOMAIN and TAGGER_ACCESS_AUD: every request then needs the signed
+pass Access adds, and the server refuses to listen on any other address without
+them; see access.py.
 
 Usage:
   python3 apps/tagger/tagger_server.py [--host 127.0.0.1] [--port 8765] [--season 2026-27]
   open http://127.0.0.1:8765/
 
-Environment: TAGGER_HOST, TAGGER_PORT, TAGGER_USER, TAGGER_PASSWORD,
-TAGGER_VIDEO_DIR, TAGGER_ORIGIN (public https origin, for the POST origin
-check), TAGGER_TRUST_CF=1 (take the client address from CF-Connecting-IP).
+Environment: TAGGER_HOST, TAGGER_PORT, TAGGER_ACCESS_DOMAIN
+(<team>.cloudflareaccess.com), TAGGER_ACCESS_AUD (the Access application's
+audience tag), TAGGER_VIDEO_DIR, TAGGER_ORIGIN (public https origin, for the
+POST origin check).
 Publishing from the page (a pull request per match) needs GITHUB_TOKEN,
 GITHUB_REPO (owner/name) and TAGGER_PUBLISH_DIR (a writable folder for its
 working clone); see tagger_publish.py. TAGGER_DATA_DIR (a writable folder)
@@ -24,10 +26,8 @@ adds "Pull from GitHub" on the match list: it fetches the latest match data
 from GitHub without a redeploy; see tagger_update.py.
 """
 import argparse
-import base64
 import csv
 import datetime as dt
-import hmac
 import ipaddress
 import json
 import mimetypes
@@ -46,6 +46,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path[:0] = [str(HERE), str(REPO / "scripts")]  # scripts: the compile step shared with the analysis tools
 
+import access  # noqa: E402
 import tag_compile  # noqa: E402
 import tagger_publish  # noqa: E402
 import tagger_update  # noqa: E402
@@ -170,48 +171,6 @@ def find_videos(manifest, match_id, config=None, repo=REPO):
     return found
 
 
-class Auth:
-    """One shared HTTP Basic login, with a lockout per client after repeated failures."""
-    MAX_FAILS, WINDOW, LOCKOUT = 10, 600, 900
-
-    def __init__(self, user=None, password=None):
-        self.expected = f"{user}:{password}".encode("utf-8") if user and password else None
-        self._fails, self._locked = {}, {}
-        self._lock = threading.Lock()
-
-    @property
-    def enabled(self):
-        return self.expected is not None
-
-    def check(self, header, client, now=None):
-        """Return "ok", "missing", "denied" or "locked"."""
-        if not self.enabled:
-            return "ok"
-        now = time.monotonic() if now is None else now
-        with self._lock:
-            if self._locked.get(client, 0) > now:
-                return "locked"
-            if not header:
-                return "missing"
-            scheme, _, token = header.partition(" ")
-            try:
-                given = base64.b64decode(token.strip(), validate=True)
-            except ValueError:
-                given = b""
-            if scheme.lower() == "basic" and hmac.compare_digest(given, self.expected):
-                self._fails.pop(client, None)
-                return "ok"
-            fails = [t for t in self._fails.get(client, []) if now - t < self.WINDOW] + [now]
-            self._fails[client] = fails
-            if len(fails) >= self.MAX_FAILS:
-                self._locked[client] = now + self.LOCKOUT
-                self._fails.pop(client, None)
-            if len(self._fails) > 10000:  # keep memory bounded under a spray of clients
-                self._fails = {k: v for k, v in self._fails.items() if now - v[-1] < self.WINDOW}
-                self._locked = {k: v for k, v in self._locked.items() if v > now}
-            return "denied"
-
-
 def same_origin(headers, allowed=()):
     """CSRF guard for POSTs: JSON body only, and no cross-site browser request."""
     if headers.get_content_type() != "application/json":
@@ -227,14 +186,13 @@ def same_origin(headers, allowed=()):
 
 
 class Tagger:
-    def __init__(self, repo, season, auth=None, origins=(), trust_cf=False, publisher=None, updater=None):
+    def __init__(self, repo, season, access=None, origins=(), publisher=None, updater=None):
         # repo: the deployed code, and recordings/work (tags). Published match data comes
         # from data(): the latest pulled snapshot when there is a newer one (tagger_update).
         self.repo, self.season = Path(repo), season
         self.publisher, self.updater = publisher, updater
-        self.auth = auth or Auth()
+        self.access = access  # None: local use, no sign-in
         self.origins = tuple(o.rstrip("/") for o in origins if o)
-        self.trust_cf = trust_cf
         self._compile_locks = {}
 
     def data(self):
@@ -420,27 +378,26 @@ def make_handler(app):
             self.send_header("Content-Security-Policy", CSP)
             super().end_headers()
 
-        def client(self):
-            if app.trust_cf and self.headers.get("CF-Connecting-IP"):
-                return self.headers["CF-Connecting-IP"].strip()
-            return self.client_address[0]
-
         def authorized(self):
-            verdict = app.auth.check(self.headers.get("Authorization"), self.client())
-            if verdict == "ok":
+            """Hosted, only requests that came through Cloudflare Access get in. Sets self.user, their email."""
+            self.user = None
+            if app.access is None:
                 return True
-            if verdict == "locked":
-                sys.stderr.write(f"login locked for {self.client()}\n")
-                self.send_response(HTTPStatus.TOO_MANY_REQUESTS)
-                self.send_header("Retry-After", str(Auth.LOCKOUT))
-            else:
-                if verdict == "denied":
-                    sys.stderr.write(f"login failed from {self.client()}\n")
-                self.send_response(HTTPStatus.UNAUTHORIZED)
-                self.send_header("WWW-Authenticate", 'Basic realm="HS11 tagger", charset="UTF-8"')
-            self.send_header("Content-Length", "0")
+            try:
+                self.user = app.access.person(self.headers.get("Cf-Access-Jwt-Assertion"))
+                if self.user:
+                    return True
+                status, text = HTTPStatus.UNAUTHORIZED, "Open the tagger through its public address to sign in."
+            except access.Unavailable:
+                status, text = HTTPStatus.SERVICE_UNAVAILABLE, "Cloudflare can't be reached to check sign-ins."
+            self.close_connection = True  # the request body, if any, was not read
+            self.send_response(status)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(text)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
             self.end_headers()
+            self.wfile.write(text.encode())
             return False
 
         def log_message(self, fmt, *args):  # quiet: one line per error only
@@ -473,7 +430,7 @@ def make_handler(app):
                 if p[0] == "static" and len(p) == 2:
                     return self.static(p[1])
                 if p == ["api", "config"]:
-                    return self.send_json({"hosted": app.auth.enabled, "publish": app.publisher is not None,
+                    return self.send_json({"user": self.user, "publish": app.publisher is not None,
                                            "update": app.updater is not None})
                 if p == ["api", "update"]:
                     if app.updater is None:
@@ -508,10 +465,14 @@ def make_handler(app):
                 return self.fail(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "body too large")
             try:
                 body = json.loads(self.rfile.read(length) or b"{}")
+                if not isinstance(body, dict):
+                    return self.fail(HTTPStatus.BAD_REQUEST, "expected an object")
+                if self.user:
+                    body["by"] = self.user  # who signed in, whatever the page says
                 if p == ["api", "update"]:
                     if app.updater is None:
                         return self.fail(HTTPStatus.NOT_FOUND, "pulling from GitHub is not set up")
-                    by = body.get("by") if isinstance(body, dict) and isinstance(body.get("by"), str) else None
+                    by = body.get("by") if isinstance(body.get("by"), str) else None
                     try:
                         return self.send_json(app.updater.start(by), HTTPStatus.ACCEPTED)
                     except tagger_update.UpdateError as exc:
@@ -607,38 +568,36 @@ def main(argv=None, env=os.environ):
     ap.add_argument("--port", type=int, default=int(env.get("TAGGER_PORT", 8765)))
     ap.add_argument("--season", default=env.get("TAGGER_SEASON", "2026-27"))
     args = ap.parse_args(argv)
-    user, password = env.get("TAGGER_USER", ""), env.get("TAGGER_PASSWORD", "")
-    if bool(user) != bool(password):
-        print("Set both TAGGER_USER and TAGGER_PASSWORD, or neither.", file=sys.stderr)
+    domain, audience = env.get("TAGGER_ACCESS_DOMAIN", "").strip(), env.get("TAGGER_ACCESS_AUD", "").strip()
+    if (domain or audience) and not (access.DOMAIN.fullmatch(domain) and access.AUDIENCE.fullmatch(audience)):
+        print("Set TAGGER_ACCESS_DOMAIN to <team>.cloudflareaccess.com and TAGGER_ACCESS_AUD to the Access "
+              "application's audience tag (64 characters), or neither.", file=sys.stderr)
         return 2
-    if not is_loopback(args.host) and not password:
-        print(f"Refusing to listen on {args.host} without a login: set TAGGER_USER and TAGGER_PASSWORD.",
+    if not is_loopback(args.host) and not domain:
+        print(f"Refusing to listen on {args.host} without a sign-in: set TAGGER_ACCESS_DOMAIN and TAGGER_ACCESS_AUD.",
               file=sys.stderr)
-        return 2
-    if password and len(password) < 12:
-        print("TAGGER_PASSWORD must be at least 12 characters.", file=sys.stderr)
         return 2
     publisher = None
     if env.get("GITHUB_TOKEN"):
         if not (env.get("GITHUB_REPO") and env.get("TAGGER_PUBLISH_DIR")):
             print("GITHUB_TOKEN is set: also set GITHUB_REPO and TAGGER_PUBLISH_DIR.", file=sys.stderr)
             return 2
-        if not password:
-            print("Publishing needs the login: set TAGGER_USER and TAGGER_PASSWORD.", file=sys.stderr)
+        if not domain:
+            print("Publishing needs a sign-in: set TAGGER_ACCESS_DOMAIN and TAGGER_ACCESS_AUD.", file=sys.stderr)
             return 2
         publisher = tagger_publish.Publisher(REPO, args.season, env["GITHUB_TOKEN"], env["GITHUB_REPO"],
                                              env["TAGGER_PUBLISH_DIR"], base=env.get("GITHUB_BASE", "main"),
                                              remote_url=env.get("TAGGER_PUBLISH_REMOTE") or None)
     updater = None
     if env.get("TAGGER_DATA_DIR"):
-        if not password:
-            print("Pulling from GitHub needs the login: set TAGGER_USER and TAGGER_PASSWORD.", file=sys.stderr)
+        if not domain:
+            print("Pulling from GitHub needs a sign-in: set TAGGER_ACCESS_DOMAIN and TAGGER_ACCESS_AUD.", file=sys.stderr)
             return 2
         updater = tagger_update.Updater(env["TAGGER_DATA_DIR"], env.get("GITHUB_REPO") or DEFAULT_GITHUB_REPO,
                                         token=env.get("GITHUB_TOKEN") or None, base=env.get("GITHUB_BASE", "main"),
                                         remote_url=env.get("TAGGER_PUBLISH_REMOTE") or None, fallback=REPO)
-    app = Tagger(REPO, args.season, Auth(user, password),
-                 origins=env.get("TAGGER_ORIGIN", "").split(","), trust_cf=env.get("TAGGER_TRUST_CF") == "1",
+    app = Tagger(REPO, args.season, access.Access(domain, audience) if domain else None,
+                 origins=env.get("TAGGER_ORIGIN", "").split(","),
                  publisher=publisher, updater=updater)
     try:
         server = ThreadingHTTPServer((args.host, args.port), make_handler(app))
@@ -646,7 +605,7 @@ def main(argv=None, env=os.environ):
         print(f"Cannot listen on {args.host}:{args.port} ({exc.strerror}). Another tagger may already be "
               f"running there: open http://{args.host}:{args.port}/ or pass --port.", file=sys.stderr)
         return 1
-    print(f"HS11 tagger on http://{args.host}:{args.port}/  login {'on' if password else 'off'}"
+    print(f"HS11 tagger on http://{args.host}:{args.port}/  sign-in {'Cloudflare Access' if domain else 'off'}"
           f"  publishing {'on' if publisher else 'off'}  pull {'on' if updater else 'off'}  (Ctrl+C to stop)",
           flush=True)
     try:
