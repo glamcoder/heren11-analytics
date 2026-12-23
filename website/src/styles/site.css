@@ -50,3 +50,8 @@ button.btn{background:none;cursor:pointer;font-family:inherit}
 .seen{padding:12px 0;border-bottom:1px solid var(--ln)}.seenrow{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;padding:3px 0}
 .ends{justify-content:space-between}
 .places{max-width:720px}
+/* Links to the hosted apps: their own row in the header, one row with the rest where there is room. */
+.topi{flex-wrap:wrap;row-gap:0}
+.apps{order:1;flex-basis:100%;display:flex;gap:20px}
+.apps a{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;font-weight:600;white-space:nowrap}
+@container page (min-width:1100px){.topi{flex-wrap:nowrap}.apps{order:0;flex-basis:auto;gap:16px}}
