@@ -4,6 +4,7 @@
 const T = {
   en: {
     tagger: "tagger", compile: "Compile & validate", pickTitle: "Pick a match to tag",
+    matchesLoading: "Loading matches… The first time after an update this can take a while.",
     pull: "Pull from GitHub", pullRunning: "Pulling the latest matches from GitHub ({step})…",
     pullDone: "Up to date with GitHub.", pullNew: "Updated from GitHub.", pullFailed: "Pull failed",
     pullData: "Match data: {source} {sha}, committed {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "deployed copy",
@@ -83,6 +84,7 @@ const T = {
   },
   ru: {
     tagger: "разметка", compile: "Собрать и проверить", pickTitle: "Выберите матч для разметки",
+    matchesLoading: "Загружаю матчи… В первый раз после обновления это может занять некоторое время.",
     pull: "Обновить с GitHub", pullRunning: "Загружаю свежие матчи с GitHub ({step})…",
     pullDone: "Данные совпадают с GitHub.", pullNew: "Обновлено с GitHub.", pullFailed: "Обновление не удалось",
     pullData: "Данные матчей: {source} {sha}, коммит от {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "развёрнутая копия",
@@ -318,8 +320,9 @@ function showPull(st) {
 }
 
 async function renderMatches() {
-  const rows = await api("/api/matches");
-  const tb = $("#matchRows");
+  const tb = $("#matchRows");  // holds the loading row until the first list arrives
+  let rows;
+  try { rows = await api("/api/matches"); } catch (e) { tb.querySelector(".loading")?.remove(); throw e; }
   tb.replaceChildren(...rows.map((m) => el("tr", { onclick: () => { location.search = `?m=${m.match_id}`; } },
     el("td", {}, m.date), el("td", {}, m.opponent),
     el("td", {}, m.sets.map((s) => s.join("–")).join("  ")),

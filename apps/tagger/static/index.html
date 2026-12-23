@@ -33,7 +33,9 @@
   <table class="matches"><thead><tr>
     <th data-i18n="date">Date</th><th data-i18n="opponent">Opponent</th><th data-i18n="sets">Sets</th>
     <th data-i18n="rallies">Rallies logged</th><th data-i18n="tagged">Tagged</th><th data-i18n="video">Video</th>
-  </tr></thead><tbody id="matchRows"></tbody></table>
+  </tr></thead><tbody id="matchRows">
+    <tr class="loading"><td colspan="6" role="status"><span class="spinner"></span><span data-i18n="matchesLoading">Loading matches… The first time after an update this can take a while.</span></td></tr>
+  </tbody></table>
 </main>
 
 <main id="app" class="app" hidden>
