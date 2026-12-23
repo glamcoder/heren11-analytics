@@ -18,8 +18,15 @@ SEASON, MATCH = "2026-27", "2017474"
 TOKEN = "github_pat_TESTSECRET123"
 
 
+class GitError(AssertionError):
+    """A git command of the test itself failed; says what git said."""
+
+
 def git(*args, cwd):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=False)
+    if r.returncode:
+        raise GitError(f"git {' '.join(args)}: {r.stderr.strip()}")
+    return r.stdout.strip()
 
 
 def without_ai_pretags(bare, sha, tmp):
@@ -266,7 +273,7 @@ class PublishTest(unittest.TestCase):
                                  key=lambda r: (r["set"], r["rally"]))
         self.correct("main", None, None, self.FILES + "player-actions.json",
                      json.dumps(base, ensure_ascii=False, indent=2) + "\n")
-        with self.assertRaises(subprocess.CalledProcessError):
+        with self.assertRaises(GitError):
             git("merge-tree", "--write-tree", "main", branch, cwd=self.origin)
         before = git("rev-parse", branch, cwd=self.origin)
 
