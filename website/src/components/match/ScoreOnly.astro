@@ -14,7 +14,7 @@ const lost = m.result[0] < m.result[1];
     {m.roster?.length > 0 && <p class="mut"><T t={bi(`В протоколе ${ru(m.roster.length, 'игрок', 'игрока', 'игроков')} из состава:`, `${en(m.roster.length, 'squad player')} on the match form:`)} /> {m.roster.map((r, i) => <span data-shirt={r.number}>№{r.number}{i < m.roster.length - 1 ? ', ' : '.'}</span>)}</p>}
   </Section>
   <Section q={{ ru: 'Чего мы не знаем?', en: 'What do we not know?' }} title={lost ? { ru: 'Почему проиграли', en: 'Why we lost' } : { ru: 'Почему выиграли', en: 'Why we won' }}>
-    <p><T t={{ ru: 'Без записи нет хода счёта, съёма, расстановок и действий игроков. Мы ничего не додумываем. Если у кого-то сохранилось видео, матч можно разобрать.', en: 'Without video there is no score flow, side-out, rotations or player actions. We do not guess. If anyone still has a recording, the match can be reviewed.' }} /></p>
+    <p><T t={{ ru: 'Без записи нет хода счёта, расстановок и действий игроков. Мы ничего не додумываем. Если у кого-то сохранилось видео, матч можно разобрать.', en: 'Without video there is no score flow, rotations or player actions. We do not guess. If anyone still has a recording, the match can be reviewed.' }} /></p>
   </Section>
 </div>
 {next && <Section q={{ ru: 'Зачем это сейчас?', en: 'Why does it matter now?' }} title={bi(`Реванш ${date(next.date).long.ru}`, `The rematch is on ${date(next.date).long.en}`)}>

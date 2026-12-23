@@ -1,5 +1,4 @@
 ---
-import ActionPanel from '../components/ActionPanel.astro';
 import EvidenceChip from '../components/EvidenceChip.astro';
 import Go from '../components/Go.astro';
 import LastMatch from '../components/LastMatch.astro';
@@ -10,7 +9,7 @@ import T from '../components/T.astro';
 import Base from '../layouts/Base.astro';
 import { form, homeKicker, homeTitle, nextContext, nextTitle, place, tableTitle, weekTitle, where } from '../lib/answers';
 import { matchById, model, playedMatches, us } from '../lib/model';
-import { planItems, planOutlook, planReady, planTitle, weekNumber } from '../lib/plan';
+import { planItems, planOutlook, planReady, weekNumber } from '../lib/plan';
 import { bi, date, en, points, ru, short } from '../lib/text';
 
 const { home } = model;
@@ -20,18 +19,18 @@ const f = form();
 const summary = week && weekTitle(week.editorial.hero.title);
 ---
 <Base title={{ ru: 'Сейчас', en: 'Now' }} section="now">
-  <div class="hero" slot="hero"><div class="heroi"><div class:list={{ herog: !home.match_week }}>
+  <div class="hero" slot="hero"><div class="heroi"><div>
     <div class="sub">
       <p class="q"><T t={homeKicker()} /></p>
       <h1><T t={homeTitle()} /></h1>
       <p class="meta"><span><b><T t={place(us.pos)} /></b></span><span><T t={points(us.points)} /></span>{home.match_week ? next.hall && <span>{next.hall}</span> : <span><T t={bi(`${ru(us.played, 'матч', 'матча', 'матчей')}, ${ru(us.wins, 'победа', 'победы', 'побед')}`, `${en(us.played, 'match', 'matches')}, ${en(us.wins, 'win')}`)} /></span>}</p>
+      {!home.match_week && planItems.length > 0 && <div class="bts"><Go class="btn y" to="/train/" t={{ ru: 'Что тренируем', en: 'What we train' }} /></div>}
     </div>
-    {!home.match_week && planItems.length > 0 && <ActionPanel q={planTitle} items={planItems}><Go to="/train/" t={{ ru: 'Весь план и цели', en: 'Full plan and targets' }} /></ActionPanel>}
   </div></div></div>
 
   {home.match_week && <Fragment>
     <div class="gap" />
-    {planItems.length > 0 && <ActionPanel q={planTitle} items={planItems} />}
+    {planReady && <div class="bts"><Go class="btn" to="/train/" t={{ ru: 'План на матч', en: 'The match plan' }} /></div>}
     {!planReady && <p class="co"><T t={{ ru: 'План на этот матч появится с отчётом недели.', en: 'The plan for this match comes with the weekly report.' }} /></p>}
     {planOutlook.length > 0 && <Section q={{ ru: 'Чего ждать от соперника?', en: 'What to expect from them?' }} title={bi(`${short(next.opponent)}: сильные и слабые стороны`, `${short(next.opponent)}: strengths and weaknesses`)}>
       <div class="cg">{planOutlook.map(c => <div class:list={['cd', c.accent]}>{c.tag && <p class="ct"><T t={c.tag} /></p>}{c.title && <h3><T t={c.title} rich /></h3>}{c.body && <p><T t={c.body} rich /></p>}</div>)}</div>

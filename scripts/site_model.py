@@ -27,7 +27,7 @@ import report_storage
 import roster as roster_mod
 import storage
 from report_verify import verify_match, verify_week
-from score_flow_insights import insights as compute_insights
+from score_flow_insights import PHASES as SCORE_PHASE_LIMITS, insights as compute_insights
 
 TEAM = "Spaarnestad HS 11"
 SCHEMA_VERSION = 1
@@ -36,6 +36,12 @@ CLOSE_SET_MARGIN = 3
 # A trend needs both rates to move by this many percentage points in one direction.
 TREND_STEP = 2
 SCORE_PHASES = ("opening", "middle", "closing")
+# A reason for a lost set is shown only when it is this large (docs/report-guide.md, section 2).
+REASON_POINTS = 3  # points below our usual number on receive or serve
+REASON_RUN = 4  # points in a row
+REASON_ROTATION = 4  # points lost minus points won
+REASON_COVERAGE = 0.85  # logged share of a set that a receive, serve or rotation reason needs
+FIRST_TO = 8
 ROTATIONS = ("R1", "R2", "R3", "R4", "R5", "R6")
 ROLE_KEYWORDS = (("setter", "setter"), ("outside hitter", "outside"), ("mid blocker", "middle"),
                  ("diagonal", "opposite"), ("libero", "libero"))
@@ -451,7 +457,7 @@ def build_matches(root, season, normalized, reviews, index, now, warnings):
                  "opponent": row["away"] if home else row["home"], "hall": facts.short_venue(row.get("venue")) or None,
                  "address": row.get("venue"), "preview": None,
                  "nevobo_url": row["url"], "result": None, "nevobo_sets": None, "sets": None, "season_sets": None,
-                 "league_points": None, "roster": None, "analysis": None, "review": None, "newer_data": False,
+                 "league_points": None, "roster": None, "analysis": None, "review": None, "newer_data": False, "lost_sets": [],
                  "result_corrected": False, "withdrawn": False}
         if played:
             result = [row["home_sets"], row["away_sets"]]
@@ -511,7 +517,7 @@ def archived_match(mid, review, withdrawn=False):
             "hall": None, "address": None, "preview": None, "nevobo_url": m.get("official_url"), "result": m["official_result"],
             "nevobo_sets": m["official_set_scores"], "sets": review_sets(m), "season_sets": review_sets(m),
             "league_points": facts.nevobo_points(*m["official_result"]), "roster": review["roster"],
-            "analysis": review["analysis"], "review": review["view"], "newer_data": False,
+            "analysis": review["analysis"], "review": review["view"], "newer_data": False, "lost_sets": [],
             "result_corrected": False, "withdrawn": withdrawn,
             "state": "restricted" if review["analysis"]["restricted"] else "analysed"}
 
@@ -550,12 +556,96 @@ def build_trend(rated):
     return {"direction": direction, "first": first, "last": last}
 
 
+def rotation_reason(rallies):
+    """The one or two rotations with the worst balance in a set. None when it is small or three share it."""
+    totals = {}
+    for _, _, _, serving, winner, name in rallies:
+        if name in ROTATIONS and serving in ("us", "them"):
+            won, lost = totals.get(name, (0, 0))
+            totals[name] = (won + (winner == "us"), lost + (winner == "them"))
+    worst = max((lost - won for won, lost in totals.values()), default=0)
+    names = [n for n in ROTATIONS if n in totals and totals[n][1] - totals[n][0] == worst]
+    if worst < REASON_ROTATION or len(names) > 2:
+        return None
+    return {"kind": "rotation", "deficit": worst,
+            "rotations": [{"name": n, "won": totals[n][0], "lost": totals[n][1]} for n in names]}
+
+
+def set_reasons(s, usual):
+    """Up to three facts about a lost set: receive or serve, the longest run, the weakest rotation.
+
+    They look at the same points from three sides, so they never add up. `usual` holds the season
+    rates, or None for a restricted match: then only the score itself may speak."""
+    reasons = []
+    rated = usual is not None and s["logged"] >= REASON_COVERAGE * s["expected"]
+    if rated:
+        short = []
+        for kind, name in (("receive", "sideout"), ("serve", "breakpoint")):
+            ours, season = s["rates"][name], usual[name]
+            if ours["attempts"] and season["attempts"]:
+                expected = ours["attempts"] * season["won"] / season["attempts"]
+                short.append((expected - ours["won"], {"kind": kind, "won": ours["won"], "attempts": ours["attempts"],
+                                                       "usual": round(expected)}))
+        gap, reason = max(short, key=lambda x: x[0], default=(0, None))
+        if gap >= REASON_POINTS:
+            reasons.append(reason)
+    theirs = [r for r in s["runs"] if r["side"] == "them" and r["length"] >= REASON_RUN]
+    if theirs:
+        longest = max(r["length"] for r in theirs)
+        reasons.append({"kind": "run", "length": longest, "runs": [
+            {k: r[k] for k in ("before", "after", "lower_bound")}
+            for r in sorted(theirs, key=lambda r: r["from_rally"]) if r["length"] == longest]})
+    rotation = rotation_reason(s["rallies"]) if rated else None
+    if rotation:
+        reasons.append(rotation)
+    return {"number": s["number"], "score": s["score"], "reasons": reasons,
+            "video": "none" if not s["logged"] else "full" if rated else "partial"}
+
+
+def add_lost_sets(matches, rates):
+    """Why we lost each set, on every match with video. `rates` are the season totals."""
+    for m in matches:
+        a = m["analysis"]
+        m["lost_sets"] = [set_reasons(s, None if a["restricted"] else rates) for s in a["sets"]
+                          if s["score"][0] < s["score"][1]] if a else []
+
+
+def first_to(sets, points=FIRST_TO):
+    """Sets won after we, or they, were first to `points`. A gap before that moment leaves the set out."""
+    out = {"us": {"won": 0, "attempts": 0}, "them": {"won": 0, "attempts": 0}}
+    for s in sets:
+        for i, (_, us, them, *_) in enumerate(s["rallies"], 1):
+            if us + them != i:
+                break
+            if max(us, them) >= points:
+                side = out["us" if us > them else "them"]
+                side["attempts"] += 1
+                side["won"] += s["score"][0] > s["score"][1]
+                break
+    return out
+
+
+def points_by_result(sets):
+    """Share of points won at the start, middle and end, apart for sets we won and lost."""
+    limits = {name: hi for name, _, hi in SCORE_PHASE_LIMITS}
+    out = {side: {p: {"won": 0, "attempts": 0} for p in SCORE_PHASES} for side in ("won", "lost")}
+    for s in sets:
+        side = out["won" if s["score"][0] > s["score"][1] else "lost"]
+        for _, us, them, _, winner, _ in s["rallies"]:
+            lead = max(us - (winner == "us"), them - (winner == "them"))
+            cell = side[next((p for p in SCORE_PHASES if lead <= limits[p]), SCORE_PHASES[-1])]
+            cell["attempts"] += 1
+            cell["won"] += winner == "us"
+    return out
+
+
 def build_team(matches, current):
     """Season totals. Rates pool only matches with season_rate_aggregation."""
     played = [m for m in matches if m["result"]]
     rated = [(m["id"], current[m["id"]]["analysis"]) for m in played
              if current[m["id"]]["analysis"] and not current[m["id"]]["analysis"]["restricted"]]
     set_scores = [current[m["id"]]["sets"] for m in played]
+    recorded = [s for m in played for s in (current[m["id"]]["analysis"] or {"sets": []})["sets"]]
     numbers = range(1, max(map(len, set_scores), default=0) + 1)
     by_set = []
     for n in numbers:
@@ -570,6 +660,9 @@ def build_team(matches, current):
         "rates": {k: add(a["rates"][k] for _, a in rated) for k in ("sideout", "breakpoint", "recovery")},
         "phases": {p: {k: add(a["phases"][p][k] for _, a in rated) for k in ("sideout", "breakpoint")}
                    for p in SCORE_PHASES},
+        # Who reached 8 first is score flow, allowed for every recording. Shares of points are team rates.
+        "first_to_8": first_to(recorded),
+        "points_by_result": points_by_result([s for _, a in rated for s in a["sets"]]),
         "rates_by_match": {mid: a["rates"] for mid, a in rated},
         "rotations_by_match": {mid: a["rotations"] for mid, a in rated if a.get("rotations")},
         "conceded_runs": {m["id"]: {
@@ -766,7 +859,7 @@ def week_plan(editorial):
     outlook = [c for cards in grids for c in cards if c.get("accent") in ("warn", "bad", "good")]
     plain = next((cards for cards in grids if all(c.get("accent", "none") in ("none", "plan") for c in cards)), [])
     return {"priorities": [{"title": c["title"], "body": c["body"]} for c in plain if c.get("title") and c.get("body")],
-            "outlook": outlook}
+            "outlook": outlook, "simple": editorial.get("plan") or []}
 
 
 def week_view(root, folder):
@@ -887,6 +980,8 @@ def validate_model(model):
                 shown = [f for f in RATE_FIELDS if f in part]
                 if shown:
                     raise SiteModelError(f"match {m['id']}: {shown[0]} must not be published for a restricted match")
+            if any(r["kind"] != "run" for s in m.get("lost_sets", []) for r in s["reasons"]):
+                raise SiteModelError(f"match {m['id']}: a restricted match may only name runs as reasons")
     return model
 
 
@@ -911,13 +1006,17 @@ def build_model(root, now=None):
                       + [archived_match(mid, r, withdrawn=True) for mid, r in withdrawn.items()],
                       key=lambda m: (m["date"], m["id"]))
     build_previews(matches, analytics, normalized)
+    season_analysis = build_team(matches, current)
+    add_lost_sets(matches, season_analysis["rates"])
+    # The rates of this season say nothing about an older one.
+    add_lost_sets(archived, {k: {"won": 0, "attempts": 0} for k in ("sideout", "breakpoint")})
     return validate_model({
         "schema_version": SCHEMA_VERSION, "team": TEAM, "season": season, "today": now.date().isoformat(),
         "data_as_of": readiness["last_successful_fetch_at"],
         "home": build_home(matches, weeks, now.date()), "card": build_card(weeks, matches),
         "training": build_training(weeks, warnings),
         "matches": archived + matches, "league": build_league(analytics, normalized, matches),
-        "season_analysis": build_team(matches, current), "players": build_players(profile, matches, current),
+        "season_analysis": season_analysis, "players": build_players(profile, matches, current),
         "weeks": weeks, "formations": parse_formations(root / "docs/hs11-rotation-reference.md"), "warnings": warnings,
     })
 

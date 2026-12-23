@@ -1,0 +1,6 @@
+---
+// Puts its content behind one line when `when` is true, and shows it as it is otherwise.
+import T from './T.astro';
+const { when, t } = Astro.props;
+---
+{when ? <details class="dr top20"><summary><span><T {t} /></span></summary><div class="db"><slot /></div></details> : <slot />}

@@ -4,7 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import report_verify
+from report_blocks import EditorialError
 from report_verify import verify_match, verify_week
+
+REPO = Path(__file__).resolve().parent.parent
 
 
 class MatchArchiveTest(unittest.TestCase):
@@ -65,6 +69,37 @@ class WeekArchiveTest(unittest.TestCase):
             save("2026-12-14")
             with self.assertRaisesRegex(ValueError, "Cutoff mismatch"):
                 verify_week(folder, meta)
+
+
+class PlanTest(unittest.TestCase):
+    @staticmethod
+    def item(action="Call the ball", why="We lost 5 in a row"):
+        return {"action": {"en": action, "ru": action}, "why": {"en": why, "ru": why}}
+
+    def test_a_short_plan_passes(self):
+        report_verify.validate_plan([self.item()] * 3)
+        report_verify.validate_plan([self.item("a" * 90, "w" * 140)])
+
+    def test_long_incomplete_or_crowded_plans_are_rejected(self):
+        for plan, message in (([], "1 to 3"), ([self.item()] * 4, "1 to 3"), ([self.item("a" * 91)], "at most 90"),
+                              ([self.item(why="w" * 141)], "at most 140"), ([{"action": self.item()["action"]}], "exactly"),
+                              ([{**self.item(), "why": "plain"}], "bilingual")):
+            with self.subTest(message=message), self.assertRaisesRegex(EditorialError, message):
+                report_verify.validate_plan(plan)
+
+    def test_a_published_report_may_carry_a_plan(self):
+        path = max((REPO / "reports/2026-27/weeks").glob("*.json"))
+        editorial = json.loads(path.read_text(encoding="utf-8"))["editorial"]
+        report_verify.validate_weekly_editorial({**editorial, "plan": [self.item()]})
+        with self.assertRaisesRegex(EditorialError, "plan"):
+            report_verify.validate_weekly_editorial({**editorial, "plan": []})
+
+    def test_schema_and_code_agree_on_the_limits(self):
+        schema = json.loads((REPO / "schemas/weekly-editorial.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["properties"]["plan"]["maxItems"], report_verify.PLAN_ITEMS)
+        fields = schema["$defs"]["PlanItem"]["properties"]
+        self.assertEqual({k: v["properties"][lang]["maxLength"] for k, v in fields.items() for lang in ("en", "ru")},
+                         report_verify.PLAN_LENGTH)
 
 
 if __name__ == "__main__":

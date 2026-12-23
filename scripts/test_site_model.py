@@ -157,7 +157,83 @@ class WeekPlanTest(unittest.TestCase):
         grid = lambda *cards: {"type": "card_grid", "cards": list(cards)}
         plan = sm.week_plan({"next_match": {"blocks": [grid(card("warn"), card("good")), grid(card(), card())]}})
         self.assertEqual((len(plan["priorities"]), [c["accent"] for c in plan["outlook"]]), (2, ["warn", "good"]))
-        self.assertEqual(sm.week_plan({}), {"priorities": [], "outlook": []})
+        self.assertEqual(sm.week_plan({}), {"priorities": [], "outlook": [], "simple": []})
+
+    def test_a_short_plan_is_passed_on(self):
+        plan = [{"action": {"en": "a", "ru": "a"}, "why": {"en": "w", "ru": "w"}}]
+        self.assertEqual(sm.week_plan({"plan": plan})["simple"], plan)
+
+
+def played_set(*points, score=(10, 25), rotation=None, expected=None):
+    """A set from (serving, winner) pairs, in the form of site_model.set_view."""
+    rallies, us, them = [], 0, 0
+    for i, (serving, winner) in enumerate(points, 1):
+        us, them = us + (winner == "us"), them + (winner == "them")
+        rallies.append([i, us, them, serving, winner, rotation])
+
+    def rate(side):
+        rows = [w for s, w in points if s == side]
+        return {"won": rows.count("us"), "attempts": len(rows)}
+    return {"number": 1, "score": list(score), "logged": len(points), "expected": expected or len(points), "runs": [],
+            "rallies": rallies, "rates": {"sideout": rate("them"), "breakpoint": rate("us")}}
+
+
+class LostSetTest(unittest.TestCase):
+    USUAL = {"sideout": {"won": 50, "attempts": 100}, "breakpoint": {"won": 40, "attempts": 100}}
+    LOST, WON = ("them", "them"), ("them", "us")
+
+    def kinds(self, s, usual=USUAL):
+        return [r["kind"] for r in sm.set_reasons(s, usual)["reasons"]]
+
+    def run_of(self, length, start=0, side="them", bound=False):
+        return {"side": side, "length": length, "lower_bound": bound, "from_rally": start + 1, "to_rally": start + length,
+                "before": [0, start], "after": [0, start + length]}
+
+    def test_receive_counts_from_three_points_below_usual(self):
+        self.assertEqual(sm.set_reasons(played_set(*[self.LOST] * 8, *[self.WON] * 2), self.USUAL)["reasons"],
+                         [{"kind": "receive", "won": 2, "attempts": 10, "usual": 5}])
+        self.assertEqual(self.kinds(played_set(*[self.LOST] * 7, *[self.WON] * 3)), [])
+
+    def test_only_the_larger_of_receive_and_serve_is_named(self):
+        self.assertEqual(self.kinds(played_set(*[self.LOST] * 6, *[("us", "them")] * 12)), ["serve"])
+
+    def test_the_longest_runs_are_named_in_playing_order(self):
+        s = played_set(self.LOST, self.WON)
+        s["runs"] = [self.run_of(5, 9), self.run_of(4, 20), self.run_of(5, 2), self.run_of(9, 0, side="us")]
+        reason, = sm.set_reasons(s, None)["reasons"]
+        self.assertEqual((reason["length"], [r["before"] for r in reason["runs"]]), (5, [[0, 2], [0, 9]]))
+        s["runs"] = [self.run_of(3)]
+        self.assertEqual(self.kinds(s), [])
+
+    def test_rotation_needs_a_clear_and_unshared_deficit(self):
+        self.assertEqual(self.kinds(played_set(*[self.LOST] * 4, rotation="R1")), ["rotation"])
+        self.assertEqual(self.kinds(played_set(*[self.LOST] * 3, rotation="R1")), [])
+        s = played_set(*[self.LOST] * 12)
+        for row, name in zip(s["rallies"], ["R1", "R2", "R3"] * 4):
+            row[5] = name
+        self.assertIsNone(sm.rotation_reason(s["rallies"]))
+        self.assertEqual([r["name"] for r in sm.rotation_reason([r for r in s["rallies"] if r[5] != "R3"])["rotations"]], ["R1", "R2"])
+
+    def test_restricted_and_thinly_recorded_sets_name_runs_only(self):
+        points = [self.LOST] * 10
+        for s, usual, video in ((played_set(*points, rotation="R1"), None, "partial"),
+                                (played_set(*points, rotation="R1", expected=20), self.USUAL, "partial"),
+                                (played_set(), self.USUAL, "none")):
+            with self.subTest(video=video):
+                view = sm.set_reasons(s, usual)
+                self.assertEqual((view["reasons"], view["video"]), ([], "partial" if s["logged"] else "none"))
+
+    def test_first_to_eight_stops_at_a_gap(self):
+        behind, ahead = played_set(*[self.LOST] * 8), played_set(*[self.WON] * 8, score=(25, 20))
+        gap = played_set(*[self.LOST] * 8)
+        del gap["rallies"][3]
+        self.assertEqual(sm.first_to([behind, ahead, gap]), {"us": {"won": 1, "attempts": 1}, "them": {"won": 0, "attempts": 1}})
+
+    def test_points_are_split_by_score_and_result(self):
+        view = sm.points_by_result([played_set(*[self.LOST] * 17, self.WON), played_set(self.WON, score=(25, 20))])
+        self.assertEqual(view["lost"], {"opening": {"won": 0, "attempts": 8}, "middle": {"won": 0, "attempts": 8},
+                                        "closing": {"won": 1, "attempts": 2}})
+        self.assertEqual(view["won"]["opening"], {"won": 1, "attempts": 1})
 
 
 class SetFlowTest(unittest.TestCase):
@@ -293,6 +369,23 @@ class RepositoryTest(unittest.TestCase):
         next(m for m in model["matches"] if m["id"] == "2017564")["analysis"]["sets"][0]["rates"] = {}
         with self.assertRaisesRegex(sm.SiteModelError, "2017564: rates must not"):
             sm.validate_model(model)
+
+    def test_a_restricted_match_names_only_runs_as_reasons(self):
+        lost = self.by_id["2017564"]["lost_sets"]
+        self.assertEqual({r["kind"] for s in lost for r in s["reasons"]}, {"run"})
+        model = copy.deepcopy(self.model)
+        next(m for m in model["matches"] if m["id"] == "2017564")["lost_sets"][0]["reasons"] = [{"kind": "receive"}]
+        with self.assertRaisesRegex(sm.SiteModelError, "2017564: a restricted match may only name runs"):
+            sm.validate_model(model)
+
+    def test_every_lost_set_with_video_is_explained(self):
+        for m in self.model["matches"]:
+            lost = [s["number"] for s in (m["analysis"] or {"sets": []})["sets"] if s["score"][0] < s["score"][1]]
+            self.assertEqual([s["number"] for s in m["lost_sets"]], lost)
+            self.assertTrue(all(len(s["reasons"]) <= 3 for s in m["lost_sets"]))
+        fourth = self.by_id["2017479"]["lost_sets"][-1]
+        self.assertEqual([r["kind"] for r in fourth["reasons"]], ["receive", "run", "rotation"])
+        self.assertEqual(fourth["reasons"][1]["runs"][0]["after"], [0, 9])
 
     def test_projection_extends_the_pace_of_each_team(self):
         league = self.model["league"]

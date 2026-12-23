@@ -19,6 +19,7 @@ import site_model as sm
 REPO = Path(__file__).resolve().parent.parent
 MODULES = REPO / "website/node_modules"
 MATCH, WEEK, PLAYER = "9999999", "2027-W03", 999
+PLAN = "Call who takes the ball"
 EVIL = "Safe **<img src=x onerror=alert(1)>** & `a < b`"
 NOW = "2027-01-23T12:00:00+01:00"
 FILES = ("data", "reports", "schemas", "scripts", "website", "docs/hs11-rotation-reference.md", "team-profile.md")
@@ -116,6 +117,8 @@ class SiteBuildTest(unittest.TestCase):
         monday = facts.week_dates(WEEK)[0].isoformat()
         change(target, lambda doc: doc["metrics"].update(cutoff_exclusive=monday))
         change(target, lambda doc: doc["editorial"]["hero"].update(lede={"en": EVIL, "ru": EVIL}))
+        change(target, lambda doc: doc["editorial"].update(plan=[{"action": {"en": PLAN, "ru": "Назвать принимающего"},
+                                                                  "why": {"en": "We lost 0–6", "ru": "Отдали 0–6"}}]))
         profile = root / "team-profile.md"
         profile.write_text(profile.read_text(encoding="utf-8").replace("| 277 | mid blocker |", f"| 277 | mid blocker |\n| {PLAYER} | setter |"),
                            encoding="utf-8")
@@ -133,6 +136,22 @@ class SiteBuildTest(unittest.TestCase):
         for path, link in (("matches", f"/matches/{MATCH}/"), ("weeks", f"/weeks/{WEEK.lower()}/"),
                            ("team", f"/team/{PLAYER}/"), ("", f"/weeks/{WEEK.lower()}/")):
             self.assertIn(f'href="{link}"', self.page(path), path or "home")
+
+    def test_a_short_plan_leads_train_and_stays_off_home(self):
+        train, home = self.page("train"), self.page("")
+        self.assertIn(PLAN, train)
+        self.assertLess(train.index(PLAN), train.index("More detail: drills, targets and rules"))
+        self.assertIn(PLAN, self.page(f"weeks/{WEEK.lower()}"))
+        self.assertNotIn(PLAN, home)
+        self.assertNotIn('class="act', home)
+        self.assertIn('href="/train/"', home)
+
+    def test_lost_sets_are_explained_before_the_charts(self):
+        page = self.page("matches/2017479")
+        self.assertIn('id="lost-sets" data-rates', page)
+        self.assertLess(page.index("We started the set 0–9."), page.index('<div class="fw"'))
+        self.assertIn("This set is not on the video.", self.page(f"matches/{MATCH}"))
+        self.assertNotIn("data-rates", self.page("matches/2017564"))
 
     def follow(self, address):
         """Where the script of a redirect page sends a visitor."""

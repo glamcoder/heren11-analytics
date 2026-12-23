@@ -1,4 +1,5 @@
 ---
+import ActionPanel from '../../components/ActionPanel.astro';
 import Blocks from '../../components/blocks/Blocks.astro';
 import CardBody from '../../components/blocks/CardBody.astro';
 import Go from '../../components/Go.astro';
@@ -33,6 +34,7 @@ const sections = [['overview', bi('Главное', 'Main')], ['league', bi('Л�
   </div></div>
   <nav class="toc" aria-label="Разделы отчёта" data-label-ru="Разделы отчёта" data-label-en="Report sections">{sections.map(([id, t]) => <Go class="" to={`#${id}`} {t} />)}</nav>
   <div class="co top20"><T t={written ? bi(`Отчёт написан по данным на ${written.ru} и не меняется. Сеты в тексте посчитаны по протоколу Nevobo, поэтому могут отличаться от страницы «Команда».`, `Written with data up to ${written.en} and not changed since. Set counts in the text follow Nevobo, so they can differ from the Team page.`) : bi('Отчёт не меняется после публикации.', 'The report does not change after publication.')} /></div>
+  {e.plan && <div class="top20"><ActionPanel q={{ ru: 'План', en: 'The plan' }} items={e.plan.map(p => ({ title: p.action, body: p.why }))} wide /></div>}
   <Section id="overview" q={{ ru: 'Главное', en: 'The main thing' }} title={{ ru: 'Прошлая неделя и следующая', en: 'Last week and next' }}><Blocks blocks={e.overview_blocks} {context} /></Section>
   <Section id="league" q={{ ru: 'Что в лиге?', en: 'What happened in the league?' }} title={{ ru: 'Таблица и результаты недели', en: 'Table and results' }}>
     <p class="pr"><T t={e.league.commentary} rich /></p>

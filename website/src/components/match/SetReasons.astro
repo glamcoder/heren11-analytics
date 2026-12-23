@@ -1,0 +1,20 @@
+---
+// Why each lost set was lost: up to three plain facts from site_model.set_reasons.
+import { noReason, reasonText, rotationText, rotationTitle } from '../../lib/answers';
+import { bi, score } from '../../lib/text';
+import T from '../T.astro';
+const { match } = Astro.props;
+const { restricted, rotations } = match.analysis, sets = match.lost_sets;
+const kinds = new Set(sets.flatMap(s => s.reasons.map(r => r.kind))), usual = kinds.has('receive') || kinds.has('serve');
+const balance = rotations && rotationText(rotations, 1);
+---
+{sets.length > 0 && <div class="sub" id="lost-sets" data-rates={restricted ? undefined : ''}>
+  <h3><T t={sets.length > 1 ? { ru: 'Почему отдали сеты', en: 'Why we lost the sets' } : { ru: 'Почему отдали сет', en: 'Why we lost the set' }} /></h3>
+  <div class="cg">{sets.map(s => <div class="cd">
+    <h4><T t={bi(`Сет ${s.number}`, `Set ${s.number}`)} />, <span class="th">{score(s.score)}</span></h4>
+    {s.reasons.length > 0 ? <ol class="why">{s.reasons.map(reasonText).map(r => <li><b><T t={r.title} />.</b> <T t={r.body} /></li>)}</ol> : <p class="mut"><T t={noReason(s.video)} /></p>}
+  </div>)}</div>
+  {usual && <p class="mut sm"><T t={{ ru: '«Обычно» — наш средний результат за сезон. Причины смотрят на одни и те же очки с разных сторон, складывать их не нужно.', en: '“Usually” is our season average. The reasons look at the same points from different sides, so do not add them up.' }} /></p>}
+  {restricted && kinds.size > 0 && <p class="mut sm"><T t={{ ru: 'Запись матча неполная, поэтому показываем только серии.', en: 'The match video is incomplete, so we only show runs.' }} /></p>}
+</div>}
+{balance && <p><b><T t={rotationTitle(rotations)} />.</b> <T t={balance} /></p>}
