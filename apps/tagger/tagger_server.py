@@ -62,20 +62,44 @@ YT_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 MAX_BODY = 64 * 1024
 CHUNK = 1 << 20
 _lock = threading.Lock()
-_durations = {}
+_durations = {}  # cache file -> {video path: {"size", "mtime", "seconds"}}
+_durations_lock = threading.Lock()
 
 
-def probe_duration(path):
-    key = (str(path), path.stat().st_mtime)
-    if key not in _durations:
+def probe_duration(path, repo=REPO):
+    """Length of a video file in seconds, or None. Lengths are kept in recordings/work/video-durations.json,
+    because reading them all again after every restart is slow; a file that changed is read again."""
+    path, cache = Path(path), Path(repo) / "recordings/work/video-durations.json"
+    st = path.stat()
+    with _durations_lock:
+        if cache not in _durations:
+            try:
+                saved = json.loads(cache.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                saved = {}
+            _durations[cache] = saved if isinstance(saved, dict) else {}
+        known = _durations[cache]
+        hit = known.get(str(path))
+        if isinstance(hit, dict) and (hit.get("size"), hit.get("mtime")) == (st.st_size, st.st_mtime_ns):
+            return hit.get("seconds")
         try:
             out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                   "-of", "default=nw=1:nk=1", str(path)],
                                  capture_output=True, text=True, check=False)
-            _durations[key] = float(out.stdout.strip())
-        except (OSError, ValueError):  # no ffprobe, or not a readable video
-            _durations[key] = None
-    return _durations[key]
+            seconds = float(out.stdout.strip())
+        except (OSError, ValueError):  # no ffprobe, or not a readable video: tried again after a restart
+            seconds = None
+        known[str(path)] = {"size": st.st_size, "mtime": st.st_mtime_ns, "seconds": seconds}
+        if seconds is not None:
+            try:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                tmp = cache.with_suffix(".tmp")
+                tmp.write_text(json.dumps({k: v for k, v in known.items() if v.get("seconds") is not None},
+                                          indent=1) + "\n", encoding="utf-8")
+                os.replace(tmp, cache)
+            except OSError:
+                pass  # only slower next time
+        return seconds
 
 
 def video_config(repo, match_id):
@@ -167,7 +191,7 @@ def find_videos(manifest, match_id, config=None, repo=REPO):
         files = [p for p in VIDEO_DIR.glob("*") if p.suffix.lower() in VIDEO_EXT]
         for v in want:
             dur = float(v["duration_seconds"])
-            hits = [p for p in files if (d := probe_duration(p)) is not None and abs(d - dur) <= 1.0]
+            hits = [p for p in files if (d := probe_duration(p, repo)) is not None and abs(d - dur) <= 1.0]
             if len(hits) == 1:
                 found[v["video_id"]] = hits[0]
     return found
@@ -206,15 +230,21 @@ class Tagger:
     def paths(self, match_id, data=None):
         return tag_compile.paths(data or self.data(), self.season, match_id, self.repo / "recordings/work")
 
-    def matches(self):
-        data = self.data()
+    def _match_dirs(self, data):
         roots = (data / "recordings/matches" / self.season, data / "data" / self.season / "matches")
         matches = {d.name: d for root in roots if root.is_dir() for d in root.iterdir()
                    if (d / "manifest.json").is_file()}
+        return [d for d in sorted(matches.values()) if MATCH_ID.match(d.name)]
+
+    def video_files(self):
+        """{match_id: parts with a local video file}. Apart from matches(): reading video lengths can be slow."""
+        return {d.name: len(find_videos(json.loads((d / "manifest.json").read_text(encoding="utf-8")), d.name,
+                                        None, self.repo)) for d in self._match_dirs(self.data())}
+
+    def matches(self):
+        data = self.data()
         out = []
-        for d in sorted(matches.values()):
-            if not (d / "manifest.json").is_file() or not MATCH_ID.match(d.name):
-                continue
+        for d in self._match_dirs(data):
             m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
             n_rows = len(self._rows(d))
             paths = self.paths(d.name, data)
@@ -230,7 +260,6 @@ class Tagger:
                         "tagged": len(state["rallies"]), "lineups": len(state["lineups"]),
                         "ai_high": ai_high, "ai_low": ai_low, "todo": len(open_keys) - ai_high - ai_low,
                         "has_ai": paths["ai"].is_file(),
-                        "videos_found": len(find_videos(m, d.name, config, self.repo)),
                         "youtube": len(find_youtube(m, config)), "videos": len(m["videos"])})
         return sorted(out, key=lambda m: m["date"], reverse=True)
 
@@ -449,6 +478,8 @@ def make_handler(app):
                     return self.send_json(app.publisher.status(p[2]))
                 if p == ["api", "matches"]:
                     return self.send_json(app.matches())
+                if p == ["api", "videos"]:
+                    return self.send_json(app.video_files())
                 if len(p) == 3 and p[:2] == ["api", "match"] and MATCH_ID.match(p[2]):
                     return self.send_json(app.match(p[2]))
                 if len(p) == 3 and p[0] == "video" and MATCH_ID.match(p[1]):

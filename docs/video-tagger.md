@@ -96,6 +96,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 | `data/<season>/matches/<id>/published-tags.json` | Which tags the published data already includes (public, no names; see [Corrections outside the tagger](#corrections-outside-the-tagger)). |
 | `data/<season>/matches/<id>/team-sheet.json` | Line-ups and substitutions the team gave before the analysis (public, read only by the tagger). |
 | `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
+| `recordings/work/video-durations.json` | Lengths of the local video files, so they aren't read again after a restart. Safe to delete. |
 | `apps/tagger/tagger_publish.py` | The **Send tags** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
 | `apps/deploy/` | Hosting: `Dockerfile`, `compose.yaml` (tagger, [roster app](roster-app.md) and cloudflared), `deploy.sh` (here), `nas.sh` (on the NAS), `sync_tags.py`, and the `.env`/`remote.env` examples. |
 

@@ -4,6 +4,7 @@
 const T = {
   en: {
     tagger: "tagger", compile: "Compile & validate", pickTitle: "Pick a match to tag",
+    matchesLoading: "Loading matches…",
     pull: "Pull from GitHub", pullRunning: "Pulling the latest matches from GitHub ({step})…",
     pullDone: "Up to date with GitHub.", pullNew: "Updated from GitHub.", pullFailed: "Pull failed",
     pullData: "Match data: {source} {sha}, committed {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "deployed copy",
@@ -83,6 +84,7 @@ const T = {
   },
   ru: {
     tagger: "разметка", compile: "Собрать и проверить", pickTitle: "Выберите матч для разметки",
+    matchesLoading: "Загружаю матчи…",
     pull: "Обновить с GitHub", pullRunning: "Загружаю свежие матчи с GitHub ({step})…",
     pullDone: "Данные совпадают с GitHub.", pullNew: "Обновлено с GitHub.", pullFailed: "Обновление не удалось",
     pullData: "Данные матчей: {source} {sha}, коммит от {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "развёрнутая копия",
@@ -318,17 +320,26 @@ function showPull(st) {
 }
 
 async function renderMatches() {
-  const rows = await api("/api/matches");
-  const tb = $("#matchRows");
-  tb.replaceChildren(...rows.map((m) => el("tr", { onclick: () => { location.search = `?m=${m.match_id}`; } },
+  const tb = $("#matchRows");  // holds the loading row until the first list arrives
+  let rows;
+  try { rows = await api("/api/matches"); } catch (e) { tb.querySelector(".loading")?.remove(); throw e; }
+  // Which matches also have a video file comes later: finding out can be slow.
+  const cells = rows.map((m) => [m, el("td", {})]);
+  const showVideo = (found) => cells.forEach(([m, td]) => {
+    const n = found?.[m.match_id] || 0;
+    const parts = [m.youtube === m.videos ? "YouTube" : m.youtube ? `YouTube ${m.youtube}/${m.videos}` : null,
+      n === m.videos ? t("srcFile") : n ? `${t("srcFile")} ${n}/${m.videos}` : null].filter(Boolean).join(" · ");
+    td.replaceChildren(parts || (found ? "–" : el("span", { class: "spinner" })));
+  });
+  showVideo(null);
+  tb.replaceChildren(...cells.map(([m, video]) => el("tr", { onclick: () => { location.search = `?m=${m.match_id}`; } },
     el("td", {}, m.date), el("td", {}, m.opponent),
     el("td", {}, m.sets.map((s) => s.join("–")).join("  ")),
     el("td", {}, `${m.logged_rallies} / ${m.expected_rallies}`),
     el("td", {}, `${m.tagged}${m.lineups ? ` · ${m.lineups} ✓6` : ""}`,
       m.has_ai ? el("div", { class: "small muted" }, t("aiCol", { h: m.ai_high, l: m.ai_low, o: m.todo })) : ""),
-    el("td", {}, [m.youtube === m.videos ? "YouTube" : m.youtube ? `YouTube ${m.youtube}/${m.videos}` : null,
-      m.videos_found === m.videos ? t("srcFile") : m.videos_found ? `${t("srcFile")} ${m.videos_found}/${m.videos}` : null]
-      .filter(Boolean).join(" · ") || "–"))));
+    video)));
+  api("/api/videos").catch(() => ({})).then(showVideo);
 }
 
 /* ---------------- rotation tracking ---------------- */
