@@ -54,7 +54,7 @@ Align (A) also saves for the current set. A set without its own offset uses the 
 3. For each rally:
    - Optionally press **S** at the serve. Without it, our server on a non-serve point is not recorded, because the validators need an action time.
    - Press **1–9** for how the point ended. The list only offers outcomes that fit who served and who won. Choosing one also marks the rally end at the current frame (or press **E**).
-   - Type the shirt number and press Enter, or click it. The number pad shows only shirts on the DWF match roster. Liberos have a dashed border, and players on court are underlined.
+   - Type the shirt number and press Enter, or click it. The numbers open next to the field they fill: by themselves when a player is the next step, otherwise when you click the field (or press **Tab**). They show only shirts on the DWF match roster, players on court first. Liberos have a dashed border. **Esc** or a click elsewhere closes them without a change. You can use the video controls while they are open.
    - Add [details](#optional-details) if you want to. You never have to.
    - On the opponent's serve, **Q** cycles the reception grade. Type or click the receiver's number.
    - Press **U** if unsure. The rally then gets low confidence and does not count towards rates.
@@ -73,7 +73,7 @@ Details appear where they belong, once you have said how the point ended. Skip a
 | Under the ending, for the attack that ended the rally | Type: spike, tip or roll shot, setter dump, free ball | **Z X C V** |
 | | Where it came from: left, middle, right, back row | **Shift** + **Z X C V** |
 | | An attack error: into the net, or out | **M** |
-| | Who set it, and how many touches | click |
+| | Who set it (after three touches), and how many touches | click |
 | | Their kill: who touched the ball in defence or on the block, or that nobody went for it | click |
 | Serve line | Type: float, power | **F** |
 | | Zone where it landed | **Shift** + **1–6** |
@@ -83,7 +83,7 @@ Details appear where they belong, once you have said how the point ended. Skip a
 | | "None, the first attack decided it", or "that is all of them" | **O** |
 
 - **Left and right are as you see them on the video.** The small court and the directions are drawn for a camera behind our team. The data stores them from each team's own side.
-- **Filled in for you:** three touches (two for a setter dump) and our setter, when the starting six is known. They are saved as you see them, so change them when they are wrong. To remove a number, click it, then click it again.
+- **Filled in for you:** three touches (two for a setter dump) and our setter, when the starting six is known. They are saved as you see them, so change them when they are wrong. To remove a number, click its field and choose "No player".
 - **Long rallies.** Most rallies need only the last attack. For a longer one, press **K** for each attack before it, starting with the first after the reception. The page switches teams by itself (click the team name to correct it) and waits for the next number: our attacker, or who dug their attack. For our attack, "Blocked, covered by" means that they blocked it and we kept the ball up. One row is open at a time. Click another row to open it.
 - **Press O when no attack is missing.** Only those rallies count towards attack percentages.
 - **Positions (P)** lists who played where. It is filled in from the starting sixes, so save it only to correct something.

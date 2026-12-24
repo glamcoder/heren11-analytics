@@ -83,10 +83,9 @@
         <div id="outcomes" class="outcomes"></div>
       </div>
 
-      <div class="step" id="numpadStep">
-        <div class="targets" id="targets"></div>
+      <div class="step" id="endStep">
         <div id="endDetails" class="details" hidden></div>
-        <div id="numpad" class="numpad"></div>
+        <div class="details" id="targets" hidden></div>
         <div id="numHint" class="muted small"></div>
       </div>
 
@@ -94,6 +93,7 @@
         <div id="serveDetails" class="details"></div>
         <div id="receptionStep" class="group">
           <span class="muted small" data-i18n="weReceived">We received it</span>
+          <span id="receiver" class="group"></span>
           <div class="seg" id="grades"></div>
         </div>
       </div>
@@ -110,6 +110,7 @@
         <button class="btn primary" data-act="save" title="Enter" data-i18n="saveNext">Save &amp; next ⏎</button>
       </div>
       <div id="warn" class="warn" hidden></div>
+      <div id="numbers" class="numbers" role="group" hidden></div>
     </div>
   </section>
 
@@ -161,7 +162,7 @@
       <tr><td><span class="kbd">S</span> <span class="kbd">E</span></td><td data-i18n="kSE">mark serve / end of rally at the current frame</td></tr>
       <tr><td><span class="kbd">1–9 0 -</span></td><td data-i18n="kDigits">choose how the point ended</td></tr>
       <tr><td><span class="kbd">#</span></td><td data-i18n="kNumber">then type a shirt number and press Enter, or click it</td></tr>
-      <tr><td><span class="kbd">Tab</span></td><td data-i18n="kTab">switch which player the number pad fills</td></tr>
+      <tr><td><span class="kbd">Tab</span></td><td data-i18n="kTab">choose the next player: opens the shirt numbers next to that field</td></tr>
       <tr><td><span class="kbd">Q</span></td><td data-i18n="kQ">cycle reception grade</td></tr>
       <tr><td><span class="kbd">Z X C V</span></td><td data-i18n="kZ">type of the attack: spike, tip, setter dump, free ball</td></tr>
       <tr><td><span class="kbd">Shift</span> + <span class="kbd">Z X C V</span></td><td data-i18n="kShiftZ">where it came from: left, middle, right, back row</td></tr>
