@@ -746,7 +746,7 @@ function placeNumbers() {
   const under = (S.open === "click" ? b : row).bottom + 6;
   const over = (S.open === "click" && row.height > 100 ? b : row).top - 6 - box.offsetHeight;
   const scroller = $(".left").getBoundingClientRect();
-  const top = Math.max($(".top").getBoundingClientRect().bottom, scroller.top), bottom = Math.min(innerHeight, scroller.bottom);
+  const top = Math.max(0, $(".top").getBoundingClientRect().bottom, scroller.top), bottom = Math.min(innerHeight, scroller.bottom);
   const y = under + box.offsetHeight > bottom && over >= top ? over : under;
   box.style.top = `${y - panel.top}px`;
   box.style.left = `${Math.max(8, Math.min(b.left - panel.left, panel.width - box.offsetWidth - 8))}px`;
