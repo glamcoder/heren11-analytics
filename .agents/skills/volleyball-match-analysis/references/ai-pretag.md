@@ -103,6 +103,7 @@ Leave out what you did not clearly see. An absent field means "not recorded"; ne
 | `serve.zone` | 1–6 | Where the serve lands or is received, as a zone of the **receiving** team. In the picture (camera behind HS11), HS11's court is 4 3 2 at the net and 5 6 1 at the back, left to right. The opponent's court is 1 6 5 at the back and 2 3 4 at the net. |
 | `serve.miss` | `net`, `out` | Only for a serve error. |
 | `received` | `positive`, `difficult`, `overpass` | How the opponent received **our** serve. `overpass`: the ball came straight back to us. |
+| `received_dig` | `{"player", "grade"}` | Only with `overpass`: who of HS11 played that ball, and `controlled` or `difficult`. |
 | `end` | object | The attack that ended the rally, or was blocked. Only for `kill`, `attack_error` and `block`. Its team and player are already in the tag. |
 | `attacks` | list | Every earlier attack, in order, each with `side`. An attack is any time a team sends the ball over the net after the serve. |
 | `all_attacks` | `true` | Only when you are certain that no attack of the rally is missing. |

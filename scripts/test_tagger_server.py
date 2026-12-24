@@ -259,6 +259,32 @@ class DetailsPageTest(unittest.TestCase):
         for name in ("kill", "theirs", "serveError"):  # everything the page saves is valid for the compiler
             self.assertEqual(ts.tag_compile.rally_details.clean(out[name]), (out[name], []))
 
+    def test_the_last_attack_noted_is_the_one_that_ended_the_rally(self):
+        out = self.run_js("""
+          const ours = { side: "us", player: 7, type: "tip" }, theirs = { side: "them", type: "spike", dig: { player: 5 } };
+          const both = foldLast([ours, theirs], "kill", "them"), kill = foldLast([theirs, ours], "kill", "us");
+          return { both, kill, back: unfold(kill.attacks, "us", { ...kill.end, miss: "net" }, 9),
+                   no: [foldLast([theirs], "kill", "us"), foldLast([ours], "net_fault", "us"), foldLast([], "kill", "us"),
+                        foldLast([{ ...ours, cover: { player: 5 } }], "kill", "us"),               // blocked, and we kept it up
+                        foldLast([{ side: "them", dig: { player: 5, grade: "controlled" } }], "kill", "them")] };""")
+        self.assertEqual(out["both"], {"side": "them", "end": {"type": "spike", "dig": {"player": 5}}, "player": None,
+                                       "attacks": [{"side": "us", "player": 7, "type": "tip"}]})
+        self.assertEqual((out["kill"]["player"], out["kill"]["end"]), (7, {"type": "tip"}))
+        self.assertEqual(out["back"][1], {"side": "us", "player": 9, "type": "tip"})
+        self.assertEqual(out["no"], [None] * 5)
+
+    def test_a_draft_is_changed_only_by_what_somebody_entered(self):
+        out = self.run_js("""return [
+          essence({ outcome: null, unsure: false, details: {} }) === essence({ outcome: null, unsure: false, details: { serve: {}, end: {} } }),
+          essence({ details: {} }) === essence({ details: { serve: { zone: 5 } } })]""")
+        self.assertEqual(out, [True, False])
+
+    def test_a_ball_straight_back_to_us(self):
+        out = self.run_js("""const x = (received) => detailsToSave({ outcome: "net_fault", details: { received, received_dig: { player: 5 } } },
+          { winner: "us", serving: "us" }, 36); return [x("overpass"), x("positive")]""")
+        self.assertEqual(out, [{"received": "overpass", "received_dig": {"player": 5}}, {"received": "positive"}])
+        self.assertEqual(ts.tag_compile.rally_details.clean(out[0]), (out[0], []))
+
     def test_who_attacks_next_and_the_mirrored_side(self):
         self.assertEqual(self.run_js("""return [nextSide([], "us"), nextSide([], "us", "overpass"), nextSide([], "them"),
           nextSide([{ side: "us" }], "them"), nextSide([{ side: "us", cover: {} }], "them"),

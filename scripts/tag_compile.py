@@ -371,6 +371,9 @@ def rally_parts(row, tag):
         head.append(contact("them", "reception", None, "difficult" if received == "overpass" else received,
                             min(ts + 1.0, te) if ts is not None and te is not None else None,
                             overpass=True if received == "overpass" else None))
+        back = details.get("received_dig")
+        if received == "overpass" and back is not None:
+            head.append(contact("us", "dig", back.get("player"), back.get("grade")))
 
     # 3. Attacks before the last one.
     middle = rally_details.earlier_contacts(details, serving)

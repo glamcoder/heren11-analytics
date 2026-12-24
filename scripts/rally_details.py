@@ -5,6 +5,7 @@ more, and every part of it is optional:
 
   serve:       {type, zone, miss}      the serve of the rally, by either team
   received:    positive | difficult | overpass   how the opponent received our serve
+  received_dig: {player, grade}        who of us played it when it came straight back (overpass)
   end:         {type, from, touches, setter, miss, block_touch, dig, undefended}
                the attack that ended the rally (its side and player are in the tag)
   attacks:     earlier attacks in order: {side, player, setter, type, from, touches,
@@ -64,6 +65,7 @@ _ATTACK = {"type": _one_of(*ATTACK_TYPES), "from": _one_of(*ATTACK_FROM), "touch
            "block_touch": {"player": _shirt}, "dig": {"player": _shirt, "grade": _one_of(*DIGS)}}
 _SERVE = {"type": _one_of(*SERVE_TYPES), "zone": lambda v: type(v) is int and 1 <= v <= 6, "miss": _one_of(*MISSES)}
 _END = {**_ATTACK, "miss": _one_of(*MISSES), "undefended": lambda v: v is True}
+_RETURNED = {"player": _shirt, "grade": _one_of("controlled", "difficult")}
 _EARLIER = {**_ATTACK, "side": _one_of("us", "them"), "player": _shirt, "cover": {"player": _shirt}}
 
 
@@ -77,8 +79,8 @@ def clean(details):
     for k, v in details.items():
         if v is None or v is False and k == "all_attacks":
             continue
-        if k in ("serve", "end"):
-            part = _part(v, _SERVE if k == "serve" else _END, k, dropped)
+        if k in ("serve", "end", "received_dig"):
+            part = _part(v, {"serve": _SERVE, "end": _END}.get(k, _RETURNED), k, dropped)
             if part:
                 out[k] = part
         elif k == "received" and _one_of(*RECEIVED)(v) or k == "all_attacks" and v is True:
@@ -93,6 +95,9 @@ def clean(details):
                 out[k] = good
         else:
             dropped.append(str(k)[:40])
+    if "received_dig" in out and out.get("received") != "overpass":
+        dropped.append("received_dig")
+        del out["received_dig"]
     if "all_attacks" in dropped:
         out.pop("all_attacks", None)
     return out or None, dropped
@@ -124,6 +129,8 @@ def usable(details, numbers, liberos):
     out = dict(details)
     if "end" in out:
         out["end"] = check(out["end"], "last attack")
+    if "received_dig" in out:
+        out["received_dig"] = check(out["received_dig"], "their pass straight back to us")
     if "attacks" in out:
         out["attacks"] = [check(a, "earlier attack") for a in out["attacks"]]
     return out, notes
@@ -194,6 +201,8 @@ def _fill(old, new):
     out.update({k: v for k, v in new.items() if v is not None}, tagged="filled")
     if out["outcome"] != "error":
         out.pop("miss", None)
+    if new["skill"] == "reception" and not new.get("overpass"):
+        out.pop("overpass", None)
     if out["outcome"] != "kill":
         out.pop("undefended", None)
     return out
@@ -228,6 +237,10 @@ def merge(old, head, middle, tail, serve_ended, all_known):
             out.append(recorded)  # the pass that the ace beat
     if serve_ended:
         return out
+    returned = next((c for c in head if c["skill"] == "dig"), None)  # their pass came straight back to us
+    if returned:
+        same = _take(old, "dig", "us")
+        out.append(_fill(same, returned) if same else returned)
 
     hit = next((c for c in tail if c["skill"] == "attack"), None)
     last = next((i for i in range(len(old) - 1, -1, -1) if old[i]["skill"] == "attack"), None)
@@ -296,6 +309,8 @@ def read_back(actions, ended_by_attack):
             out["serve"] = {"type": a.get("serve_type"), "zone": a.get("target_zone"), "miss": a.get("miss")}
         elif skill == "reception" and not us and not attacks:
             out["received"] = "overpass" if a.get("overpass") else a["outcome"] if a["outcome"] != "error" else None
+        elif skill == "dig" and us and not attacks and out.get("received") == "overpass":
+            out["received_dig"] = {"player": a["actor"], "grade": a["outcome"]}
         elif skill == "set" and us:
             setter = a["actor"]
         elif skill == "attack":
