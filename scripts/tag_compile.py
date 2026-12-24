@@ -28,6 +28,7 @@ import json
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -408,7 +409,7 @@ def rally_actions(row, tag, recorded=()):
         head.insert(0, rally_details.contact("us", "serve", tag["server"], "in_play"))  # its time is known already
     acts = rally_details.merge(list(recorded), head, middle, tail, tag["outcome"] in ("ace", "serve_error"),
                                bool(details.get("attacks") or details.get("all_attacks")))
-    if acts and not any("tagged" in c for c in acts):
+    if acts and all("confidence" in c and "tagged" not in c for c in acts):  # all recorded before, none touched
         acts[0] = dict(acts[0], tagged="filled")  # says that this record holds more than its tag (recorded_contacts)
     lo, hi = tag.get("t_serve"), te
     if row.get("timing_confidence") in ("high", "medium"):  # the validators hold actions to this window
@@ -431,7 +432,12 @@ def recorded_contacts(record, tagged_before):
 
 
 def coverage_for(acts, serving, details=None, old=None):
-    """Which skills of a rally are recorded. old: the coverage it had, which a tag never lowers."""
+    """Which skills of a rally are recorded.
+
+    old: the record the rally had. A skill stays complete only while every contact it
+    had is still there: a list that replaced them, or an earlier tag's own contacts,
+    prove nothing about what this tag saw."""
+    details = details or {}
     cov = {s: "not_reviewed" for s in SKILLS}
     for a in acts:
         cov[a["skill"]] = "partial"
@@ -439,9 +445,17 @@ def coverage_for(acts, serving, details=None, old=None):
         cov["serve"] = "complete"
     if serving == "them" and any(a["skill"] == "reception" and a["side"] == "us" for a in acts):
         cov["reception"] = "complete"
-    if (details or {}).get("all_attacks"):
+    if details.get("all_attacks"):
         cov["attack"] = "complete"
-    return {s: max(v, (old or {}).get(s, v), key=REVIEW.index) for s, v in cov.items()}
+    was = (old or {}).get("coverage") or {}
+    had = Counter((a["skill"], a["side"]) for a in (old or {}).get("actions") or [])
+    kept = Counter((a["skill"], a["side"]) for a in acts if a.get("tagged") != "new")
+    lost = {skill for (skill, side), n in had.items() if kept[skill, side] < n}
+    if details.get("attacks"):
+        lost.add("attack")  # a list counts as complete only when it says so
+    for s, v in was.items():
+        cov[s] = max(cov[s], min(v, "partial", key=REVIEW.index) if s in lost else v, key=REVIEW.index)
+    return cov
 
 
 def apply_row(row, tag, duration):
@@ -953,7 +967,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
             continue
         old = old or {"review": "partial", "coverage": None}
         records[(s, n)] = {"set": s, "rally": n, "review": max(old["review"], "partial", key=REVIEW.index),
-                           "coverage": coverage_for(acts, by_key[(s, n)]["serving"], tag.get("details"), old["coverage"]),
+                           "coverage": coverage_for(acts, by_key[(s, n)]["serving"], tag.get("details"), old),
                            "actions": acts, "on_court": on}
         report["player_actions"] += len(acts)
         participants.update(a["actor"] for a in acts if a["side"] == "us" and a["actor"] is not None)

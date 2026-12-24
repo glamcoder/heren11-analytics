@@ -242,6 +242,8 @@ def merge(old, head, middle, tail, serve_ended, all_known):
             elif all_known:
                 tail.insert(0, old.pop())
         for c in after:
+            if c["skill"] == "dig" and hit.get("undefended"):
+                continue  # nobody went for the ball, says the tag
             same = next((i for i, x in enumerate(tail) if (x["side"], x["skill"]) == (c["side"], c["skill"])), None)
             if same is not None and tail[same].get("tagged") != "filled":
                 tail[same] = _fill(c, tail[same])
@@ -249,6 +251,8 @@ def merge(old, head, middle, tail, serve_ended, all_known):
                     c["skill"] == "block" and c["outcome"] in ("touch", "no_touch", None)
                     or c["skill"] == "dig" and c["outcome"] in ("error", None)):
                 tail.append(c)
+        if any(c["skill"] == "dig" and c["side"] != hit["side"] for c in tail):
+            new_hit.pop("undefended", None)  # recorded before; the tag names who went for it
     between = middle if all_known else [_defuse(c) for c in old] + middle
     if tail and tail[0]["skill"] == "reception" and not between and out and out[-1]["skill"] == "reception" \
             and out[-1]["side"] == tail[0]["side"]:

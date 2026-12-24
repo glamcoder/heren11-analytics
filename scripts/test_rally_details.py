@@ -111,6 +111,53 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(sum(a["side"] == "them" and a["skill"] == "attack" for a in again), 1)
         self.assertEqual(brief(again)[:2], brief(self.OLD)[:2])
 
+    def test_a_corrected_tag_leaves_nothing_of_the_first_one(self):
+        first = tc.rally_actions(row(), tag("kill", player=7, t_serve=None))
+        self.assertEqual([a["tagged"] for a in first], ["new"])
+        self.assertEqual(tc.rally_actions(row(), tag("net_fault", t_serve=None), first), [])
+        # The same when the tag's list replaced everything that a video analysis had recorded.
+        old = recorded(("them", "attack", None, "continued"), ("us", "dig", 5, "controlled"))
+        listed = tc.rally_actions(row(), tag("kill", player=7, t_serve=None, details={"attacks": [{"side": "them"}]}), old)
+        self.assertEqual({a["tagged"] for a in listed}, {"new"})
+
+    def test_a_record_that_a_tag_only_confirms_says_so(self):
+        old = recorded(("us", "serve", 2, "in_play"), ("them", "reception", None, "positive"))
+        acts = tc.rally_actions(row(), tag("net_fault", t_serve=None), old)
+        self.assertEqual((brief(acts), acts[0]["tagged"]), (brief(old), "filled"))
+
+    def coverage(self, ev, record):
+        return tc.coverage_for(tc.rally_actions(row(), ev, record["actions"]), "us", ev.get("details"), record)
+
+    def test_complete_coverage_lasts_only_as_long_as_its_contacts(self):
+        old = {"actions": self.OLD, "coverage": dict.fromkeys(tc.SKILLS, "complete")}
+        self.assertEqual(self.coverage(tag("kill", player=7), old), old["coverage"])
+        # A list that does not say it is complete replaces the recorded attacks, and the set and dig between them.
+        cov = self.coverage(tag("kill", player=7, details={"attacks": [{"side": "them"}]}), old)
+        self.assertEqual((cov["attack"], cov["dig"], cov["set"], cov["serve"]), ("partial", "partial", "complete", "complete"))
+        cov = self.coverage(tag("kill", player=7, details={"attacks": [{"side": "them"}], "all_attacks": True}), old)
+        self.assertEqual((cov["attack"], cov["dig"]), ("complete", "partial"))
+        # One recorded attack, and a person who saw another before it.
+        one = {"actions": recorded(("us", "attack", 7, None)), "coverage": old["coverage"]}
+        self.assertEqual(self.coverage(tag("kill", player=7, details={"attacks": [{"side": "them"}]}), one)["attack"], "partial")
+
+    def test_taking_back_all_attacks_takes_back_complete_coverage(self):
+        ev = tag("kill", player=7, details={"attacks": [{"side": "them"}], "all_attacks": True})
+        acts = tc.rally_actions(row(), ev)
+        first = {"actions": acts, "coverage": tc.coverage_for(acts, "us", ev["details"])}
+        self.assertEqual(first["coverage"]["attack"], "complete")
+        self.assertEqual(self.coverage(tag("kill", player=7), first)["attack"], "partial")
+
+    def test_undefended_and_a_dig_never_stay_together(self):
+        old = recorded(("them", "attack", None, "kill"), ("us", "block", 3, "touch"), ("us", "dig", 5, "error"))
+        r = row(winner="them")
+        acts = tc.rally_actions(r, tag("kill", details={"end": {"undefended": True}}), old)
+        self.assertEqual(brief(acts), brief(old)[:2])  # a block touch says nothing about the defence behind it
+        self.assertTrue(acts[0]["undefended"])
+        # And the other way round: a tagged dig corrects a recorded "undefended".
+        acts = tc.rally_actions(r, tag("kill", details={"end": {"dig": {"player": 5}}}), acts)
+        self.assertEqual(brief(acts), brief(old))
+        self.assertNotIn("undefended", acts[0])
+
     def test_a_named_server_corrects_the_recorded_one(self):
         acts = tc.rally_actions(row(), tag("net_fault", server=3, t_serve=None), self.OLD)
         self.assertEqual((acts[0]["actor"], acts[0]["time"]), (3, 91.0))

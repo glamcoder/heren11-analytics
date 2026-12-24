@@ -127,6 +127,7 @@ A `rally` tag may carry `details`, in the tagger's log and in `ai-tags.jsonl`: `
 - **Times.** Contacts between the serve mark and the end mark have no time of their own. They are spaced evenly, so use their order, not their times.
 - **`all_attacks: true`** makes attack coverage `complete`. Only such rallies enter attack rates, so a long rally with a few tagged attacks does not skew them.
 - **Earlier contacts are kept.** A tag completes and corrects the contacts a video analysis recorded for the rally, and the tag wins where they differ. With `attacks` or `all_attacks`, the tag's list replaces the contacts between reception and ending.
+- **Coverage follows the contacts.** A skill that was `complete` stays so only while all its recorded contacts are still there. A list of attacks without `all_attacks` always leaves attack coverage `partial`.
 
 ## 5a. DWF Match Rosters (`data/<season>/matches/<id>/roster.json`)
 
