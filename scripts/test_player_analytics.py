@@ -151,6 +151,41 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(self.player(r,91)["on_court"]["receive_won"],1)
         self.assertEqual(r["sets"][0]["review"]["complete"],5)
 
+    def test_optional_contact_details(self):
+        serve, attack = self.rec(1), self.rec(3, 3)
+        serve.update(serve_type="force", tagged="filled")
+        attack.update(attack_type="tip", attack_from="left", touches=3)
+        self.doc["positions"] = {"94": "outside"}
+        r = self.run_calc()
+        self.assertEqual(self.player(r, 91)["skills"]["serve"]["context"]["types"], {"force": 1})
+        context = self.player(r, 94)["skills"]["attack"]["context"]
+        self.assertEqual((context["types"], context["from"], context["touches"]), ({"tip": 1}, {"left": 1}, {"3": 1}))
+        self.assertNotIn("misses", context)  # nobody recorded one: absent, not zero
+        self.assertEqual((self.player(r, 94)["position"], "position" in self.player(r, 91)), ("outside", False))
+        for contact, field, value in ((serve, "attack_type", "tip"), (attack, "attack_type", "smash"),
+                                      (attack, "touches", True), (attack, "touches", 4), (attack, "miss", "net")):
+            old = dict(contact)
+            contact[field] = value
+            with self.assertRaises(Invalid, msg=field):
+                self.run_calc()
+            contact.clear()
+            contact.update(old)
+        self.doc["positions"] = {"94": "keeper"}
+        self.fail("positions")
+
+    def test_defence_may_follow_a_kill_only_on_the_other_side(self):
+        acts = self.doc["rallies"][2]["actions"]
+        kill = acts[-1]
+        after = dict(kill, contact=len(acts) + 1, side="them", skill="dig", actor=None, outcome="error")
+        after.pop("attack_phase", None)
+        acts.append(after)
+        self.run_calc()
+        after["outcome"] = "controlled"
+        self.fail("action after terminal")
+        after.update(outcome="error", side="us")
+        with self.assertRaises(Invalid):
+            self.run_calc()
+
     def test_three_digit_shirt_numbers(self):
         # HS11 shirt numbers have up to three digits; renumber 91 -> 291 everywhere.
         self.doc["participants"] = [291 if p == 91 else p for p in self.doc["participants"]]

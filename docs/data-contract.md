@@ -75,10 +75,17 @@ python3 scripts/analyze_recordings.py --check recordings/work/<id>/export
 HS11 individual and rotation analytics (`statistics.json.player_analysis`) are optional per match. Invalid or missing sidecars leave that section `null` without blocking team analytics. The sibling `player_inputs` records SHA-256 hashes of `player-actions.json`, `anchors.json` and `roster.json`, with `null` for each absent file. Keep these fingerprints out of report metrics. A `player_inputs_stale:<statistics path>` blocker withholds only that match’s player and rotation analysis until regeneration. The verified IDs in reconciliation must exactly match the published statistics. A missing or extra product blocks the recording bundle until the indexes agree.
 
 - **`player-actions.json` (schema `"1.0"`):**
-  - Root: `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `schema_version`, `source_sha256` (`match.json`, `manifest.json`, `rallies.csv`), `participants` (observed HS11 shirt numbers `0..999`; must be a subset of the DWF roster when `data/<season>/matches/<id>/roster.json` exists, section 5a), `participants_complete` (bool), `rallies`, `replay_windows`.
+  - Root: `season`, `match_id`, `team` (`"Spaarnestad HS 11"`), `schema_version`, `source_sha256` (`match.json`, `manifest.json`, `rallies.csv`), `participants` (observed HS11 shirt numbers `0..999`; must be a subset of the DWF roster when `data/<season>/matches/<id>/roster.json` exists, section 5a), `participants_complete` (bool), `rallies`, `replay_windows`. Optional `positions` (`{"<shirt>": "setter"|"outside"|"middle"|"opposite"|"libero"}`, who played where in this match).
   - Per-rally: `set`, `rally`, `review` (`not_reviewed`/`partial`/`complete`), `coverage` (all 6 skills: `serve`, `reception`, `attack`, `set`, `block`, `dig`), `actions`, `on_court` (null or `{players: [6 distinct ints], video_id, time, observation, confidence}`).
   - Per-action: `contact` (1-based), `side` (`us`/`them`), `skill`, `actor` (int shirt number or null), `outcome` (null if unknown), `video_id`, `time`, `visibility` (`full`/`partial`), `observation` (`observed`/`inferred`), `confidence` (`high`/`medium`/`low`/`unknown`), plus optional `attack_phase` (`first`/`transition`/null), `target_zone` (1–6/null), `set_destination` (int/null).
-  - **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `error`). A `positive` reception goes towards the setter's place at the net, between zones 2 and 3; it need not reach the setter's hands.
+  - **Optional contact details.** An absent field means "not recorded", never "no", and nothing requires one. `scripts/rally_details.py` holds the vocabulary.
+    - `serve`: `serve_type` (`float`/`force`), `miss` (`net`/`out`, only with `error`). `target_zone` is a zone of the receiving team.
+    - `reception`: `overpass` (`true`: the ball went straight back over the net).
+    - `attack`: `attack_type` (`spike`/`tip`/`setter_dump`/`free_ball`), `attack_from` (`left`/`middle`/`right`/`back`, from the attacking team's own side), `touches` (1–3, a block touch does not count), `miss` (only with `error`), `undefended` (`true`, only with `kill`: nobody went for the ball).
+    - `dig`: `cover` (`true`: the ball came back from a block on our own attack).
+    - any: `tagged`, set by the video tagger only: `new` (the contact exists because of a tag) or `filled` (a tag completed or confirmed a contact that was already there).
+  - Counts of these values are in `statistics.json` under each player's skill `context` (`types`, `from`, `touches`, `misses`, `covers`), only where something was recorded. Compare them with the number of contacts before you call one a share.
+  - **Outcome rubric:** `serve` (`ace`, `error`, `in_play`), `reception` (`positive`, `difficult`, `error`), `attack` (`kill`, `error`, `blocked_terminal`, `continued`), `set` (`playable`, `limited`, `error`), `block` (`point`, `touch`, `error`, `no_touch`), `dig` (`controlled`, `difficult`, `error`). After a `kill`, the other team's `block` (`touch`, `no_touch`, null) and `dig` (`error`, null) may follow: a defence that did not stop the ball. A `positive` reception goes towards the setter's place at the net, between zones 2 and 3; it need not reach the setter's hands.
   - **Eligibility:** Only directly `observed` `high`/`medium` confidence contacts in complete skill-rallies enter skill rate denominators. `technical_observations=true` enables individual skill rates even on team-restricted matches; on-court score associations remain suppressed when `season_rate_aggregation=false`.
 - **`anchors.json` (schema `"pilot-0.2"`):** `{schema_version, match_id, source_sha256: {rallies.csv, match.json}, sets: {"1": {first_server, start_rotation, checkpoints}}}` using HS11 rotations `R1`–`R6` (`docs/hs11-rotation-reference.md`). Serving/rotation contradictions void that set's rotation rates.
 - **Manual tagging:** [`docs/video-tagger.md`](video-tagger.md) produces both files (plus tagged `rallies.csv` columns) as a candidate in `recordings/work/<id>/tagging/candidate/` for the commands below.
@@ -93,7 +100,7 @@ HS11 individual and rotation analytics (`statistics.json.player_analysis`) are o
 
 ## 5b. AI Pre-tags (`data/<season>/matches/<id>/ai-tags.jsonl`)
 
-Proposed tags from the video-analysis skill for the video tagger (`.agents/skills/volleyball-match-analysis/references/ai-pretag.md`). One JSON object per line, in the tagger's `rally` or `lineup` event shape, plus `source: "ai"`, `confidence` (`high` or `low`), `doubts` (`[{field, note}]`, required for `low`; notes up to 300 characters, shirt numbers only, no names), and optional `model`. The last line for a rally or set wins. A rally with no line is untagged.
+Proposed tags from the video-analysis skill for the video tagger (`.agents/skills/volleyball-match-analysis/references/ai-pretag.md`). One JSON object per line, in the tagger's `rally` or `lineup` event shape, plus `source: "ai"`, `confidence` (`high` or `low`), `doubts` (`[{field, note}]`, required for `low`; notes up to 300 characters, shirt numbers only, no names), and optional `model` and `details` (section 5e). The last line for a rally or set wins. A rally with no line is untagged.
 
 They are not published evidence. They enter `rallies.csv`, `player-actions.json`, and `anchors.json` only through the tagger's compile: a human tag wins, `high` counts where there is none, and `low` waits for a human. `scripts/tag_compile.py` (`validate_ai_event`, `load_ai_state`, `effective_state`) is the reference. `ai_tags.py validate` also checks the roster and that each outcome fits who served and won.
 
@@ -110,6 +117,17 @@ What the team tells the recording processor before a match is analysed: per set 
 `{schema_version: "1.0", match_id, rallies: {"<set>:<rally>": id}, lineups: {"<set>": id}}`, written by the tagger's compile (`scripts/tag_compile.py`: `tag_id`, `is_published`). An id is the time a person saved the tag, or a `sha256:` digest of the content for AI pre-tags and the team sheet. It never says who tagged.
 
 A listed tag is not applied again, so a reviewed correction of `rallies.csv`, `player-actions.json` or `anchors.json` stays until someone tags that rally again. Leave this file alone when you correct a match. It is not evidence, and no analysis reads it. `export_helper.py install` removes it when the candidate was not compiled from tags. See [`docs/video-tagger.md`](video-tagger.md#corrections-outside-the-tagger).
+
+## 5e. Tag Details
+
+A `rally` tag may carry `details`, in the tagger's log and in `ai-tags.jsonl`: `serve` `{type, zone, miss}`, `received` (how the opponent received our serve), `end` (the attack that ended the rally), `attacks` (the attacks before it) and `all_attacks`. The field list is in the skill's `references/ai-pretag.md`, "Optional details". On compile they become contacts in `player-actions.json` (`scripts/rally_details.py`).
+
+- **Never blocking.** An invalid value, a shirt that is not on the roster or a blocking libero is left out and listed under `details_skipped`. The rest of the tag is published.
+- **A person decides.** Details of an AI tag are shown in the tagger, but only a person's save publishes them, also for a `high` tag.
+- **Times.** Contacts between the serve mark and the end mark have no time of their own. They are spaced evenly, so use their order, not their times.
+- **`all_attacks: true`** makes attack coverage `complete`. Only such rallies enter attack rates, so a long rally with a few tagged attacks does not skew them.
+- **Earlier contacts are kept.** A tag completes and corrects the contacts a video analysis recorded for the rally, and the tag wins where they differ. With `attacks` or `all_attacks`, the tag's list replaces the contacts between reception and ending.
+- **Coverage follows the contacts.** A skill that was `complete` stays so only while all its recorded contacts are still there. A list of attacks without `all_attacks` always leaves attack coverage `partial`.
 
 ## 5a. DWF Match Rosters (`data/<season>/matches/<id>/roster.json`)
 

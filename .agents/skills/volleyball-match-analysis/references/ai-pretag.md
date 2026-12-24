@@ -80,6 +80,49 @@ HS11 shirt fields (null when not applicable or not readable):
 - `reception`: only when the opponent served and the serve was received by HS11: `{"player": <shirt>, "grade": "positive" | "difficult" | "error"}`. "positive" means the pass goes towards the setter's place at the net, between zones 2 and 3: near it is enough, it does not have to reach the setter's hands. "difficult" means it was playable but went well away from there, and "error" means the ball could not be played on. Otherwise null.
 - `t_serve` and `t_end`: the video time (seconds, one decimal) of the serve contact and of the moment the rally ended (ball down or whistle). Use `index.txt` for the tile times. Null if not seen.
 
+### Optional details
+
+Only when you are asked for them. They are extra: first settle everything above, and never let a detail change it. A rally can be `high` without any detail. People see your details in the tagger as something to check, and nothing here is published until a person saves the rally.
+
+Leave out what you did not clearly see. An absent field means "not recorded"; never write a guess, a zero or a default. Add one `details` object to the rally:
+
+```json
+"details": {
+  "serve": {"type": "float", "zone": 5},
+  "received": "difficult",
+  "attacks": [{"side": "them", "type": "spike", "from": "left", "dig": {"player": 200, "grade": "controlled"}},
+              {"side": "us", "player": 121, "type": "tip", "from": "right", "setter": 36}],
+  "end": {"type": "spike", "from": "middle", "touches": 3, "setter": 36},
+  "all_attacks": true
+}
+```
+
+| Field | Values | Meaning |
+|---|---|---|
+| `serve.type` | `float`, `force` | `float`: little or no spin, the ball wobbles. `force`: hit hard with spin, usually from a jump. |
+| `serve.zone` | 1–6 | Where the serve lands or is received, as a zone of the **receiving** team. In the picture (camera behind HS11), HS11's court is 4 3 2 at the net and 5 6 1 at the back, left to right. The opponent's court is 1 6 5 at the back and 2 3 4 at the net. |
+| `serve.miss` | `net`, `out` | Only for a serve error. |
+| `received` | `positive`, `difficult`, `overpass` | How the opponent received **our** serve. `overpass`: the ball came straight back to us. |
+| `end` | object | The attack that ended the rally, or was blocked. Only for `kill`, `attack_error` and `block`. Its team and player are already in the tag. |
+| `attacks` | list | Every earlier attack, in order, each with `side`. An attack is any time a team sends the ball over the net after the serve. |
+| `all_attacks` | `true` | Only when you are certain that no attack of the rally is missing. |
+
+In `end` and in each attack:
+
+| Field | Values | Meaning |
+|---|---|---|
+| `type` | `spike`, `tip`, `setter_dump`, `free_ball` | `tip`: a soft or rolled ball instead of a hit. `setter_dump`: the setter plays the second ball over. `free_ball`: just played over, no attack. |
+| `from` | `left`, `middle`, `right`, `back` | From the **attacking** team's own side: `left` is their zone 4, `back` is a back-row attack. For the opponent this is mirrored: an attack on the left of the picture is `right`. |
+| `touches` | 1–3 | Touches the attacking team used. A block touch does not count. Leave it out when you did not count them. |
+| `miss` | `net`, `out` | Only in `end`, for an attack error. |
+| `setter`, `player` | HS11 shirt | Who set, and (in `attacks`) who attacked. Only for our attacks. |
+| `dig` | `{"player", "grade"}` | Our player who dug their attack: `controlled` or `difficult`. In `end`, who touched the ball without saving it (no grade). |
+| `block_touch` | `{"player"}` | Our blocker who touched their attack without ending it. |
+| `cover` | `{"player"}` | In `attacks`: the opponent blocked our attack and this player of ours kept the ball up. |
+| `undefended` | `true` | In `end`, for their kill: nobody of ours went for the ball. |
+
+Doubts about details use the field `details`. `ai_tags.py validate` reports details that do not fit.
+
 ## Starting six (one per set)
 
 From the frames just before the first serve of each set (`rallies` with `rally: 1`; look from `t_serve - 20` to `t_serve`), propose the HS11 starting line-up. Skip this for a set whose rallies have a `line_up`: the team already gave it.
@@ -104,7 +147,7 @@ Write one JSON object per line to `output`, appending after each rally so that p
 Rules:
 
 - `source` is always `"ai"`. Never write `by` or `unsure`.
-- `doubts` is a list of `{"field", "note"}`. For a rally the field is one of `outcome`, `player`, `server`, `reception`, `t_serve`, `t_end`, `rally`. For a line-up it is one of `zones`, `setter`, `libero`, `libero_for`, `first_server`, `lineup`. A note is 1–300 characters and is written for the person who will check: what you saw, what is uncertain, and where to look (a video time). A low tag needs at least one doubt. A high tag has none.
+- `doubts` is a list of `{"field", "note"}`. For a rally the field is one of `outcome`, `player`, `server`, `reception`, `t_serve`, `t_end`, `rally`, `details`. For a line-up it is one of `zones`, `setter`, `libero`, `libero_for`, `first_server`, `lineup`. A note is 1–300 characters and is written for the person who will check: what you saw, what is uncertain, and where to look (a video time). A low tag needs at least one doubt. A high tag has none.
 - Public file. Refer to players only by HS11 shirt number. Never write names, never describe faces, bodies or anyone in the crowd, and nothing about anyone's physical condition. Write about the opponent only as "the opponent" or "their" (no shirt numbers).
 - Write nothing else to the repository. Frames and notes go in `work_dir`, which is private and gitignored. Do not commit.
 
@@ -117,6 +160,7 @@ This section describes the default run. An agent working alone from this documen
 - **What must match:** `outcome`, `player`, `server` and the receiver. Where they differ, the tag shows Codex's value and the doubt gives both.
 - **Colour.** Every rally is `low` for now, also when both agree. `GREEN` in `pretag_pair.py` turns agreed rallies `high`. Switch it on only after a blind test against people's tags that were made without seeing AI suggestions. Even then a rally stays `low` when the pass grades or times differ, something was dropped, or neither model read the player's number (named by elimination).
 - **Public text.** Doubts are fixed sentences. The models' own descriptions stay in the private work folder.
+- **Optional details** are asked for only with `PRETAG_DETAILS=1` (`pretag_pair.py run --details`). Only values that both models give alike are written. The rest is dropped without a doubt, so that the yellow notes stay about the basics.
 - **Neither can tell:** the rally is left out, and an older AI tag for it is removed.
 
 ## Check your work

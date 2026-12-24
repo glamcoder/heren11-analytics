@@ -212,6 +212,64 @@ class SaveTrackerTest(unittest.TestCase):
         self.assertEqual(out["saveThenClearFail"], [None, {"restore": None}])
 
 
+@unittest.skipUnless(shutil.which("node"), "node not installed")
+class DetailsPageTest(unittest.TestCase):
+    """Which optional fields the page offers and saves (tagger.js), run in Node."""
+
+    def run_js(self, body):
+        src = (ts.STATIC / "tagger.js").read_text(encoding="utf-8")
+        block = src[src.index("/* details:start */"):src.index("/* details:end */")]
+        r = subprocess.run(["node", "-e", block + "console.log(JSON.stringify((() => {" + body + "})()))"],
+                           capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_same_words_as_the_compiler(self):
+        words = self.run_js("return {SERVE_TYPES, RECEIVED, MISSES, ATTACK_TYPES, ATTACK_FROM, POSITIONS, SERVICE_ORDER}")
+        for name, values in words.items():
+            self.assertEqual(tuple(values), getattr(ts.tag_compile.rally_details, name), name)
+
+    def test_only_what_fits_the_ending_is_saved(self):
+        out = self.run_js("""
+          const all = { serve: { type: "float", zone: 5, miss: "net" }, received: "overpass", all_attacks: true,
+                        end: { type: "spike", from: "left", miss: "out", undefended: true, dig: { player: 4 } },
+                        attacks: [{ side: "them", type: "tip", player: 9, dig: { player: 7 } }] };
+          const save = (outcome, winner, serving, extra = {}) =>
+            detailsToSave({ outcome, player: 7, details: { ...all, ...extra } }, { winner, serving }, 36);
+          return { kill: save("kill", "us", "us"), theirs: save("kill", "them", "them"), serveError: save("serve_error", "them", "us"),
+                   fault: save("net_fault", "us", "them", { attacks: [], all_attacks: false, serve: {} }),
+                   dump: save("kill", "us", "them", { end: { type: "setter_dump" } }).end,
+                   cleared: save("kill", "us", "them", { end: { setter: null } }).end };
+        """)
+        self.assertEqual(out["kill"], {
+            "serve": {"type": "float", "zone": 5}, "received": "overpass", "all_attacks": True,
+            "end": {"type": "spike", "from": "left", "touches": 3, "setter": 36},  # three touches and our setter by default
+            "attacks": [{"side": "them", "type": "tip", "dig": {"player": 7}, "touches": 3}]})
+        self.assertEqual(out["theirs"]["end"], {"type": "spike", "from": "left", "touches": 3, "dig": {"player": 4}, "undefended": True})
+        self.assertNotIn("received", out["theirs"])
+        self.assertEqual(out["serveError"], {"serve": {"type": "float", "miss": "net"}})
+        self.assertIsNone(out["fault"])
+        self.assertEqual(out["dump"], {"type": "setter_dump", "touches": 2})
+        self.assertEqual(out["cleared"], {"touches": 3})
+        for name in ("kill", "theirs", "serveError"):  # everything the page saves is valid for the compiler
+            self.assertEqual(ts.tag_compile.rally_details.clean(out[name]), (out[name], []))
+
+    def test_who_attacks_next_and_the_mirrored_side(self):
+        self.assertEqual(self.run_js("""return [nextSide([], "us"), nextSide([], "us", "overpass"), nextSide([], "them"),
+          nextSide([{ side: "us" }], "them"), nextSide([{ side: "us", cover: {} }], "them"),
+          asSeen("them", "left"), asSeen("us", "left"), asSeen("them", "back"), zonesAsSeen("them")[0]]"""),
+                         ["them", "us", "us", "them", "us", "right", "left", "back", 1])
+
+    def test_positions_like_the_compiler(self):
+        lineups = [{"set": 1, "zones": [1, 2, 3, 4, 5, 6], "setter": 2, "libero": 9, "libero_for": 4},
+                   {"set": 2, "zones": [6, 1, 2, 3, 4, 5], "setter": 3, "libero": None, "libero_for": None}]
+        subs = [{"set": 1, "before_rally": 4, "out": 5, "in": 7}]
+        page = self.run_js(f"return positionsFrom({json.dumps(lineups)}, {json.dumps(subs)})")
+        self.assertEqual(page, ts.tag_compile.rally_details.positions_from(
+            {str(x["set"]): x for x in lineups}, dict(enumerate(subs))))
+        self.assertEqual((page["9"], page["7"]), ("libero", "opposite"))
+
+
 class PublishEndpointTest(unittest.TestCase):
     """The page's publish endpoints, with a stand-in for the publish job."""
 

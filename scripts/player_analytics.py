@@ -10,6 +10,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from rally_details import ATTACK_FROM, ATTACK_TYPES, MISSES, POSITIONS, SERVE_TYPES
+
 TEAM = "Spaarnestad HS 11"
 OUTCOMES = {
     "serve": ("ace", "error", "in_play"),
@@ -17,12 +19,29 @@ OUTCOMES = {
     "attack": ("kill", "error", "blocked_terminal", "continued"),
     "set": ("playable", "limited", "error"),
     "block": ("point", "touch", "error", "no_touch"),
-    "dig": ("controlled", "error"),
+    "dig": ("controlled", "difficult", "error"),
 }
 TERMINAL = {("serve", "ace"): True, ("attack", "kill"): True,
             ("block", "point"): True, ("attack", "blocked_terminal"): False}
 PAIRS = [frozenset((("serve", "ace"), ("reception", "error"))),
          frozenset((("attack", "blocked_terminal"), ("block", "point")))]
+# Contacts that tried to stop an attack that scored anyway: they may follow the kill.
+LOST_DEFENCE = {("block", "touch"), ("block", "no_touch"), ("block", None), ("dig", "error"), ("dig", None)}
+# Optional contact fields: the skills they belong to, and what they may hold.
+OPTIONAL = {
+    "attack_phase": (("attack",), ("first", "transition")),
+    "target_zone": (("serve", "attack"), range(1, 7)),
+    "set_destination": (("set",), range(0, 1000)),
+    "serve_type": (("serve",), SERVE_TYPES),
+    "miss": (("serve", "attack"), MISSES),
+    "overpass": (("reception",), (True,)),
+    "attack_type": (("attack",), ATTACK_TYPES),
+    "attack_from": (("attack",), ATTACK_FROM),
+    "touches": (("attack",), range(1, 4)),
+    "undefended": (("attack",), (True,)),
+    "cover": (("dig",), (True,)),
+    "tagged": (("serve", "reception", "attack", "set", "block", "dig"), ("new", "filled")),
+}
 REVIEW = ("not_reviewed", "partial", "complete")
 GOOD = ("high", "medium")
 CONFIDENCE = (*GOOD, "low", "unknown")
@@ -37,8 +56,13 @@ def require(ok, label):
         raise Invalid(label)
 
 
-def exact(obj, fields, label):
-    require(isinstance(obj, dict) and set(obj) == set(fields.split()), label)
+def exact(obj, fields, label, optional=()):
+    require(isinstance(obj, dict) and set(obj) - set(optional) == set(fields.split()), label)
+
+
+def allowed_value(value, values):
+    """In values, of the same type: True is not 1."""
+    return any(type(value) is type(v) and value == v for v in values)
 
 
 def integer(value, low, high):
@@ -78,7 +102,7 @@ def roster_numbers(roster):
 
 def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, candidate=False, roster=None):
     doc, manifest, match = map(strict_json, (actions_bytes, manifest_bytes, match_bytes))
-    exact(doc, "schema_version season match_id team source_sha256 participants participants_complete rallies replay_windows", "action document fields")
+    exact(doc, "schema_version season match_id team source_sha256 participants participants_complete rallies replay_windows", "action document fields", optional=("positions",))
     require(doc["schema_version"] == "1.0" and doc["team"] == TEAM, "schema/team")
     require(isinstance(manifest, dict) and isinstance(match, dict), "source shapes")
     require(type(doc["season"]) is str and type(doc["match_id"]) is str
@@ -156,6 +180,10 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
         unlisted = sorted(people - set(listed))
         require(not unlisted, "participant not on official DWF roster: "
                 + ", ".join(f"#{n}" for n in unlisted))
+    positions = doc.get("positions", {})
+    require(isinstance(positions, dict) and all(k.isascii() and k.isdigit() and str(int(k)) == k and int(k) <= 999
+                                                and v in POSITIONS for k, v in positions.items()), "positions")
+    require(listed is None or all(int(k) in listed for k in positions), "position not on official DWF roster")
     replays = doc["replay_windows"]
     require(isinstance(replays, list), "replay windows")
     replay_by_video = {}
@@ -244,19 +272,20 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
             al = f"{label} contact {j}"
             mandatory = set("contact side skill actor outcome video_id time visibility observation confidence".split())
             require(isinstance(a, dict) and mandatory <= set(a)
-                    and set(a) <= mandatory | {"attack_phase", "target_zone", "set_destination"}, al)
+                    and set(a) <= mandatory | set(OPTIONAL), al)
             require(type(a["contact"]) is int and a["contact"] == j, al + ": index")
             require(a["side"] in ("us", "them") and a["skill"] in OUTCOMES
                     and a["visibility"] in ("full", "partial")
                     and a["observation"] in ("observed", "inferred")
                     and a["confidence"] in CONFIDENCE, al + ": enums")
             s = a["skill"]
-            if "attack_phase" in a:
-                require(s == "attack" and a["attack_phase"] in ("first", "transition", None), al + ": attack phase")
-            if "target_zone" in a:
-                require(s in ("serve", "attack") and (a["target_zone"] is None or integer(a["target_zone"], 1, 6)), al + ": target zone")
+            for field in set(a) & set(OPTIONAL):
+                skills, values = OPTIONAL[field]
+                require(s in skills and (a[field] is None or allowed_value(a[field], values)),
+                        f"{al}: {field.replace('_', ' ')}")
+            require(a.get("miss") is None or a["outcome"] == "error", al + ": miss without an error")
+            require(a.get("undefended") is None or a["outcome"] == "kill", al + ": undefended without a kill")
             if "set_destination" in a:
-                require(s == "set" and (a["set_destination"] is None or integer(a["set_destination"], 0, 999)), al + ": set destination")
                 require(a["set_destination"] is None or a["observation"] == "observed", al + ": inferred destination")
                 if a["side"] == "us" and a["set_destination"] is not None:
                     require(a["set_destination"] in people and (players is None or a["set_destination"] in players), al + ": destination participant")
@@ -284,7 +313,10 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
             # A complementary observation is permitted even at low confidence.
             # Only reliable terminals constrain the official winner; a low/
             # inferred unpaired hypothesis still cannot establish an ending.
-            if terminals:
+            if (len(terminals) == 1 and terminals[0]["skill"] == "attack" and terminals[0]["outcome"] == "kill"
+                    and a["side"] != terminals[0]["side"] and (s, outcome) in LOST_DEFENCE):
+                pass
+            elif terminals:
                 prev = terminals[-1]
                 require(term is not None and len(terminals) == 1
                         and prev["side"] != a["side"]
@@ -369,6 +401,13 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
                 if s in ("serve", "attack"):
                     detail = detail or {}
                     detail["target_zones"] = dict(Counter(str(a.get("target_zone") or "unknown") for a in acts))
+                    # Counted among the contacts where it was recorded; absent when it never was.
+                    for name, field in (("types", s + "_type"), ("from", "attack_from"), ("touches", "touches"), ("misses", "miss")):
+                        seen_values = Counter(str(a[field]) for a in acts if a.get(field) is not None)
+                        if seen_values:
+                            detail[name] = dict(seen_values)
+                if s == "dig" and any(a.get("cover") for a in acts):
+                    detail = {"covers": sum(bool(a.get("cover")) for a in acts)}
                 if s == "set":
                     detail = {"destination_counts": dict(Counter(str(a["set_destination"]) if a.get("set_destination") is not None else "unknown" for a in acts))}
             skills[s] = {"observed_attempts": len(acts) if known and allowed else None,
@@ -387,6 +426,8 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
                        if allowed and flags["season_rate_aggregation"] and
                        (not candidate or match["reconciliation"]["state"] == "verified") and
                        (context or verified_lineups == expected) else None}
+        if str(p) in positions:
+            record["position"] = positions[str(p)]
         if listed is not None:
             entry = listed[p]
             record["roster"] = {"observed_participant": p in people, "libero": entry["libero"],

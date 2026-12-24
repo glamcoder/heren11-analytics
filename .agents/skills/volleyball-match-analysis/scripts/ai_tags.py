@@ -18,6 +18,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[4]
 sys.path[:0] = [str(REPO / "scripts"), str(REPO / "apps/tagger")]
 
+import rally_details  # noqa: E402
 import tag_compile  # noqa: E402
 import tagger_server  # noqa: E402
 import team_sheet  # noqa: E402
@@ -85,6 +86,29 @@ def fit_problems(state, rows):
     return problems
 
 
+def detail_problems(text, rows, roster):
+    """What is wrong with the optional details, line by line. The tagger would silently leave these out."""
+    problems = []
+    numbers, liberos = (set(roster["numbers"]), set(roster["liberos"])) if roster else (None, set())
+    for n, line in enumerate(text.splitlines(), 1):
+        ev = json.loads(line) if line.strip() else {}
+        if ev.get("type") != "rally" or "details" not in ev:
+            continue
+        where = f"line {n}, rally {ev['set']}:{ev['rally']}"
+        details, dropped = rally_details.clean(ev["details"])
+        problems += [f"{where}: details.{name} is not valid" for name in dropped]
+        details, notes = rally_details.usable(details, numbers, liberos)
+        problems += [f"{where}: details: {note}" for note in notes]
+        details, row = details or {}, rows.get(f"{ev['set']}:{ev['rally']}")
+        if "received" in details and row and row["serving"] == "them":
+            problems.append(f"{where}: details.received is about our serve, but the opponent served")
+        if ev["outcome"] in ("ace", "serve_error") and set(details) - {"serve"}:
+            problems.append(f"{where}: the serve ended the rally, so details can only hold the serve")
+        elif "end" in details and ev["outcome"] not in ("kill", "attack_error", "block"):
+            problems.append(f"{where}: details.end needs a rally that an attack ended")
+    return problems
+
+
 def line_up_problems(state, lineups):
     """AI rally tags that contradict the team sheet (lineups: team_sheet.all_states)."""
     problems = []
@@ -115,7 +139,7 @@ def validate(season, match_id):
         return False, {"error": str(exc)}
     with (p["published"] / "rallies.csv").open(newline="", encoding="utf-8") as fh:
         rows = {f"{r['set']}:{r['rally']}": r for r in csv.DictReader(fh)}
-    problems = fit_problems(state, rows)
+    problems = fit_problems(state, rows) + detail_problems(p["ai"].read_text(encoding="utf-8"), rows, roster)
     try:
         lineups = team_sheet.all_states(team_sheet.load(p["sheet"], match_id, roster), list(rows.values()))
         problems += line_up_problems(state, lineups)
@@ -132,6 +156,7 @@ def validate(season, match_id):
             by_set[s]["untagged"] += 1
     summary = {"file": str(p["ai"].relative_to(REPO)),
                "sets": {s: dict(c) for s, c in sorted(by_set.items())},
+               "with_details": sum("details" in ev for ev in state["rallies"].values()),
                "lineups": {s: ev["confidence"] for s, ev in sorted(state["lineups"].items())},
                "problems": problems}
     return not problems, summary

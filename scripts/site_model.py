@@ -52,7 +52,7 @@ SKILL_BUCKETS = {
     "reception": (("positive",), ("difficult",), ("error",)),
     "attack": (("kill",), ("continued",), ("error", "blocked_terminal")),
     "set": (("playable",), ("limited",), ("error",)),
-    "dig": (("controlled",), (), ("error",)),
+    "dig": (("controlled",), ("difficult",), ("error",)),
     "block": ((), (), ()),
 }
 # Row labels of the target table in weekly reports. Other rows are shown in the report only.
@@ -210,11 +210,13 @@ def skill_view(skill, name, allowed):
     observed = skill.get("observed_attempts") or 0
     # Block outcomes are never rated on the site, also when the source has rates for them.
     rates = skill.get("rates") if allowed and any(SKILL_BUCKETS[name]) else None
-    good, play, bad = (sum(rates[k]["numerator"] for k in keys) if rates else 0 for keys in SKILL_BUCKETS[name])
+    # A frozen review can lack an outcome that was added later.
+    count = lambda k: rates[k]["numerator"] if k in rates else 0  # noqa: E731
+    good, play, bad = (sum(map(count, keys)) if rates else 0 for keys in SKILL_BUCKETS[name])
     rated = (skill.get("eligible_attempts") or 0) if rates else 0
     if good + play + bad != rated:
         raise SiteModelError(f"{name}: outcomes {good + play + bad} do not add up to {rated} rated actions")
-    detail = {k: rates[k]["numerator"] for keys in SKILL_BUCKETS[name] for k in keys} if rates else {}
+    detail = {k: count(k) for keys in SKILL_BUCKETS[name] for k in keys if k in rates} if rates else {}
     return {"observed": observed, "rated": rated, "good": good, "play": play, "bad": bad, "outcomes": detail}
 
 

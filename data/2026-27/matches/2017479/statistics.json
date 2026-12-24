@@ -1,7 +1,7 @@
 {
   "player_analysis": {
     "calculator_sha256": {
-      "player_analytics.py": "dc1d55064f7a96822df668ca25fd54c5e532dddb14c65f631bb5fb3622d3931b",
+      "player_analytics.py": "6fbf3b05923e88527aef6a8d3206e43130a974c75425b1765b978ea6f3c8de58",
       "rotation_pilot.py": "ab81b72ea5e0ffc26653980564200a1e9620d26f9fb534984d9fa9fc495d8bfc"
     },
     "evidence_directory": "data/2026-27/matches/2017479",
@@ -139,6 +139,7 @@
               "observed_attempts": 1,
               "outcomes": {
                 "controlled": 1,
+                "difficult": 0,
                 "error": 0
               },
               "rates": null,
@@ -322,6 +323,7 @@
               "observed_attempts": 10,
               "outcomes": {
                 "controlled": 8,
+                "difficult": 0,
                 "error": 0
               },
               "rates": {
@@ -329,6 +331,11 @@
                   "denominator": 2,
                   "numerator": 2,
                   "rate": 1.0
+                },
+                "difficult": {
+                  "denominator": 2,
+                  "numerator": 0,
+                  "rate": 0.0
                 },
                 "error": {
                   "denominator": 2,
@@ -532,6 +539,7 @@
               "observed_attempts": 8,
               "outcomes": {
                 "controlled": 7,
+                "difficult": 0,
                 "error": 1
               },
               "rates": {
@@ -539,6 +547,11 @@
                   "denominator": 3,
                   "numerator": 2,
                   "rate": 0.6666666666666666
+                },
+                "difficult": {
+                  "denominator": 3,
+                  "numerator": 0,
+                  "rate": 0.0
                 },
                 "error": {
                   "denominator": 3,
@@ -755,6 +768,7 @@
               "observed_attempts": 5,
               "outcomes": {
                 "controlled": 4,
+                "difficult": 0,
                 "error": 1
               },
               "rates": null,
@@ -1012,6 +1026,7 @@
               "observed_attempts": 15,
               "outcomes": {
                 "controlled": 11,
+                "difficult": 0,
                 "error": 0
               },
               "rates": {
@@ -1019,6 +1034,11 @@
                   "denominator": 1,
                   "numerator": 1,
                   "rate": 1.0
+                },
+                "difficult": {
+                  "denominator": 1,
+                  "numerator": 0,
+                  "rate": 0.0
                 },
                 "error": {
                   "denominator": 1,
@@ -1216,6 +1236,7 @@
               "observed_attempts": 6,
               "outcomes": {
                 "controlled": 6,
+                "difficult": 0,
                 "error": 0
               },
               "rates": null,
@@ -1414,6 +1435,7 @@
               "observed_attempts": 5,
               "outcomes": {
                 "controlled": 4,
+                "difficult": 0,
                 "error": 1
               },
               "rates": null,
@@ -1694,6 +1716,7 @@
               "observed_attempts": 2,
               "outcomes": {
                 "controlled": 2,
+                "difficult": 0,
                 "error": 0
               },
               "rates": null,

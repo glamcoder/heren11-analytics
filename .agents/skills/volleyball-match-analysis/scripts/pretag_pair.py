@@ -32,6 +32,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import ai_tags  # noqa: E402  (also puts <repo>/scripts on the path)
+import rally_details  # noqa: E402
 import tag_compile  # noqa: E402
 
 REPO = ai_tags.REPO
@@ -112,6 +113,17 @@ Return ONLY a JSON array, one object per clip:
  "decider": null | {"action": "attack|block|serve|reception|other", "zone": 1-6 (where the player contacts the ball: 4 front left, 3 front middle, 2 front right, 5 back left, 6 back middle, 1 back right), "green_shirt": true|false, "shirt": n|null, "basis": "digits|position|colour|lineup", "sure": true|false},  // the HS11 player who won or lost the point (HS11 kill, block, ace or error); null if the opponent decided it
  "notes": "doubts, max 25 words"}
 """
+# Asked only with --details. Untested: the basic questions above must not suffer from it.
+QUESTION_DETAILS = """
+Add one more key, "details", to every object. It is extra: answer everything above first, and never let it change those answers. Use null for anything you did not clearly see.
+ "details": {
+  "serve_type": "float|force|null",      // float = little or no spin, the ball wobbles; force = hit hard with spin, usually from a jump
+  "serve_zone": 1-6|null,                // where the serve lands or is received, as a zone of the RECEIVING team. HS11's court in the picture: near the net, left to right 4 3 2; at the back 5 6 1. The opponent's court: at the back, left to right 1 6 5; near the net 2 3 4
+  "opponent_received": "positive|difficult|overpass|null",  // only when HS11 serves; overpass = the ball came straight back over the net
+  "last_attack": null | {"type": "spike|tip|setter_dump|free_ball|null", "seen_from": "left|middle|right|back|null", "miss": "net|out|null"},  // the attack that ended the rally or was blocked. tip = soft or rolled ball instead of a hit; free_ball = just played over the net; seen_from = left, middle or right along the net AS SEEN IN THE PICTURE, or back row; miss only for an attack error
+  "earlier_attacks": [{"team": "us|them", "type": as above, "seen_from": as above, "attacker_shirt": n|null, "dug_by_shirt": n|null}],  // every earlier time a team sent the ball over the net after the serve, in order; shirts are HS11 only
+  "earlier_attacks_complete": true|false}   // true only when you are certain that none is missing
+"""
 TEAM = {"us": "HS11", "them": "the opponent", "unknown": "an unknown team"}
 
 
@@ -131,7 +143,7 @@ def describe(r, dur, line_up):
     return text
 
 
-def build_prompt(reader, batch, ctx, cut, starts=None):
+def build_prompt(reader, batch, ctx, cut, starts=None, details=False):
     """Codex gets the line-up. Neon gets only the roster, so that the two stay independent."""
     kit = (ctx["team_sheet"] or {}).get("kit") or {}
     bits = [f"HS11 shirts {kit['us']}" if kit.get("us") else "", f"HS11 libero in {kit['libero']}" if kit.get("libero") else "",
@@ -146,7 +158,7 @@ def build_prompt(reader, batch, ctx, cut, starts=None):
     head = HEAD.format(kit=f" ({bits})" if bits else "", shirts=shirts, view=view)
     told = reader == "codex" and any(r["line_up"] for r in batch)
     lines = [describe(r, cut[rally_id(r)][2] - cut[rally_id(r)][1], told) for r in batch]
-    return head + (LINE_UP if told else "") + "\nClips:\n" + "\n".join(lines) + "\n" + QUESTION
+    return head + (LINE_UP if told else "") + "\nClips:\n" + "\n".join(lines) + "\n" + QUESTION + (QUESTION_DETAILS if details else "")
 
 
 def parse_answer(text, ids):
@@ -288,6 +300,7 @@ class Job:
         self.windows = windows(every, {v["video_id"]: v["duration_seconds"] for v in self.ctx["videos"]})
         self.videos = {v["video_id"]: v["local_path"] for v in self.ctx["videos"]}
         self.ws = REPO / self.ctx["work_dir"] / "pair"
+        self.details = bool(getattr(a, "details", False))
 
     def path(self, reader, rid):
         return self.ws / "answers" / reader / f"{rid}.json"
@@ -296,8 +309,13 @@ class Job:
         p = self.path(reader, rid)
         return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
+    def done(self, reader, rid):
+        """Read, and with --details also read since the details were asked for."""
+        old = self.answer(reader, rid)
+        return old is not None and (not self.details or bool(old.get("details")))
+
     def todo(self, reader):
-        return [r for r in self.rallies if rally_id(r) in self.windows and not self.path(reader, rally_id(r)).is_file()]
+        return [r for r in self.rallies if rally_id(r) in self.windows and not self.done(reader, rally_id(r))]
 
 
 def short_of(left, keep_weekly):
@@ -323,15 +341,15 @@ def read_all(job, reader, jobs, keep_weekly, wait):
                 starts[rid] = cut_sheets(rid, job.windows[rid], job.ws)
         log = job.ws / "logs" / f"{reader}-{min(ids)}-{int(time.time())}.log"
         try:
-            text, errors = ASK[reader](build_prompt(reader, rs, job.ctx, job.windows, starts), job.ws, log)
+            text, errors = ASK[reader](build_prompt(reader, rs, job.ctx, job.windows, starts, job.details), job.ws, log)
         except subprocess.TimeoutExpired:
             text, errors = "", "timed out"
         got = parse_answer(text, ids)
         for rid, ans in got.items():
             p = job.path(reader, rid)
             p.write_text(json.dumps({"model": MODELS[reader], "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                                     "window": job.windows[rid], "answer": ans}, ensure_ascii=False, indent=1), encoding="utf-8")
-            if all(job.path(x, rid).is_file() for x in (LEAD, CHECK)):
+                                     "window": job.windows[rid], "details": job.details, "answer": ans}, ensure_ascii=False, indent=1), encoding="utf-8")
+            if all(job.done(x, rid) for x in (LEAD, CHECK)):
                 drop_footage(rid, job.ws)
         return len(got), "" if len(got) == len(ids) else (errors or text[-500:] or "no answer")
 
@@ -396,6 +414,46 @@ def status(a):
 
 # ------------------------------------------------------------------ comparing the answers
 
+def details_of(ans, r, outcome, shirt):
+    """A reader's optional extras in the tagger's format, or None. shirt: checks a number, None when impossible."""
+    raw = ans.get("details")
+    if not isinstance(raw, dict):
+        return None
+    own = lambda side, seen: {"left": "right", "right": "left"}.get(seen, seen) if side == "them" else seen  # noqa: E731
+    out = {"serve": {"type": raw.get("serve_type"), "zone": raw.get("serve_zone") if outcome != "serve_error" else None}}
+    if outcome not in ("ace", "serve_error"):
+        out["received"] = raw.get("opponent_received") if r["serving"] == "us" else None
+        last = raw.get("last_attack")
+        if isinstance(last, dict) and outcome in ("kill", "attack_error", "block"):
+            winner = r["winner"]
+            side = winner if outcome == "kill" else {"us": "them", "them": "us"}[winner]
+            out["end"] = {"type": last.get("type"), "from": own(side, last.get("seen_from")),
+                          "miss": last.get("miss") if outcome == "attack_error" else None}
+        rows = raw.get("earlier_attacks")
+        rows = [x for x in rows if isinstance(x, dict)] if isinstance(rows, list) else []
+        out["attacks"] = []
+        for x in rows:
+            side, dug = x.get("team"), shirt(x.get("dug_by_shirt"))
+            out["attacks"].append({"side": side, "type": x.get("type"), "from": own(side, x.get("seen_from")),
+                                   "player": shirt(x.get("attacker_shirt")) if side == "us" else None,
+                                   "dig": {"player": dug} if side == "them" and dug is not None else None})
+        out["all_attacks"] = raw.get("earlier_attacks_complete") is True
+    return rally_details.clean(out)[0]
+
+
+def same_details(a, b):
+    """Only what both readers saw alike. Extras that differ are left out, without a doubt note."""
+    a, b = a or {}, b or {}
+    both = lambda x, y: {k: v for k, v in (x or {}).items() if (y or {}).get(k) == v}  # noqa: E731
+    out = {"serve": both(a.get("serve"), b.get("serve")), "end": both(a.get("end"), b.get("end")),
+           "received": a.get("received") if a.get("received") == b.get("received") else None}
+    ra, rb = a.get("attacks") or [], b.get("attacks") or []
+    if [x["side"] for x in ra] == [x["side"] for x in rb]:
+        out["attacks"] = [both(x, y) for x, y in zip(ra, rb)]
+        out["all_attacks"] = bool(a.get("all_attacks") and b.get("all_attacks"))
+    return rally_details.clean(out)[0]
+
+
 def to_tag(stored, r, roster):
     """A reader's answer as tagger fields, plus what had to be dropped ([(field, note)])."""
     ans, (_, start, end) = stored["answer"], stored["window"]
@@ -455,7 +513,9 @@ def to_tag(stored, r, roster):
             tag[field] = round(start + v, 1)
     if tag["t_serve"] is not None and tag["t_end"] is not None and tag["t_serve"] > tag["t_end"]:
         tag["t_serve"] = tag["t_end"] = None
-    return {**tag, "basis": basis}, dropped
+    possible = lambda v: v if type(v) is int and (allowed is None or v in allowed) else None  # noqa: E731
+    details = details_of(ans, r, outcome, possible)
+    return {**tag, "basis": basis, **({"details": details} if details else {})}, dropped
 
 
 def fields(tag):
@@ -492,7 +552,7 @@ def merge_rally(r, answers, roster, green=None):
     if not tags:
         return None
     lead = tags.get(LEAD) or tags[CHECK]
-    ev = {"type": "rally", "set": r["set"], "rally": r["rally"], **{k: v for k, v in lead.items() if k != "basis"}}
+    ev = {"type": "rally", "set": r["set"], "rally": r["rally"], **{k: v for k, v in lead.items() if k not in ("basis", "details")}}
     ev["reception"] = dict(lead["reception"]) if lead["reception"] else None
     if len(tags) < 2:
         doubts.append({"field": "rally", "note": f"Only {NAMES[next(iter(tags))]} gave a usable answer for this rally."})
@@ -515,6 +575,9 @@ def merge_rally(r, answers, roster, green=None):
                 doubts.append({"field": f, "note": f"{NAMES[LEAD]}: {lead[f]} s. {NAMES[CHECK]}: {other[f]} s."})
         if ev["t_serve"] is not None and ev["t_end"] is not None and ev["t_serve"] > ev["t_end"]:
             ev["t_serve"] = None
+        details = same_details(lead.get("details"), other.get("details")) if "outcome" not in differ else None
+        if details:
+            ev["details"] = details
         if same:
             for f in by_elimination([lead, other]):
                 doubts.append({"field": f, "note": "Both models agree, but neither read the number: worked out from place and who else is visible."})
@@ -591,13 +654,35 @@ def published_tags(season, match_id):
         who = {"serve": serve, "reception": rec}.get(role, ends if role else None)
         out[f"{x['set']}:{x['rally']}"] = {
             "outcome": row["outcome"], "player": who and who["actor"], "server": serve and serve["actor"],
-            "reception": rec and {"player": rec["actor"], "grade": rec["outcome"]}}
+            "reception": rec and {"player": rec["actor"], "grade": rec["outcome"]},
+            "details": tag_compile.published_details(row, x)}
+    return out
+
+
+def detail_scores(person, reader):
+    """{"serve zone": [right, compared]}: values both a person and the reader gave.
+
+    Earlier attacks count together ("earlier attack type"), and only when both list the same teams in order."""
+    out = {}
+    person, reader = person or {}, reader or {}
+    sides = [[a["side"] for a in x.get("attacks") or []] for x in (person, reader)]
+    if sides[0] and person.get("all_attacks"):
+        out["earlier attacks listed"] = [int(sides[0] == sides[1]), 1]
+    if sides[0] != sides[1]:
+        person, reader = ({k: v for k, v in x.items() if k != "attacks"} for x in (person, reader))
+    want, got = rally_details.flat(person), rally_details.flat(reader)
+    for name, value in want.items():
+        if name in got and name != "all attacks" and not name.endswith((" side", " touches")):
+            c = out.setdefault(re.sub(r"^attack \d+", "earlier attack", name), [0, 0])
+            c[1] += 1
+            c[0] += got[name] == value
     return out
 
 
 def score(truth, rallies, answers, roster):
     """Both readers and their agreement against people's tags. Fields a person left empty do not count."""
     counts = {x: {f: [0, 0] for f in ("outcome", "player", "receiver", "grade")} for x in (LEAD, CHECK)}
+    extras = {x: {} for x in (LEAD, CHECK)}
     agreed = {"rallies": 0, "right": 0, "wrong": [], "by_elimination": 0}
     both = 0
 
@@ -620,6 +705,10 @@ def score(truth, rallies, answers, roster):
                 if want[f] is not None:
                     c[1] += 1
                     c[0] += got.get(f) == want[f]
+            if tag and tag["outcome"] == t["outcome"]:
+                for f, (right, n) in detail_scores(t.get("details"), tag.get("details")).items():
+                    c = extras[x].setdefault(f, [0, 0])
+                    c[0], c[1] = c[0] + right, c[1] + n
         if all(answers(x, rid) for x in tags):
             both += 1
             if all(tags.values()) and not agree(tags[LEAD], tags[CHECK]):
@@ -629,7 +718,9 @@ def score(truth, rallies, answers, roster):
                 agreed["right"] += not bad
                 if bad:
                     agreed["wrong"].append({"rally": rid, "differs": bad})
-    return {"compared": both, "readers": {NAMES[x]: {f: f"{a}/{b}" for f, (a, b) in c.items()} for x, c in counts.items()},
+    shown = lambda c: {f: f"{a}/{b}" for f, (a, b) in c.items()}  # noqa: E731
+    return {"compared": both, "readers": {NAMES[x]: {**shown(c), **({"details": shown(extras[x])} if extras[x] else {})}
+                                          for x, c in counts.items()},
             "agreed": {**agreed, "at_least_right": round(lower_bound(agreed["right"], agreed["rallies"]), 2)}}
 
 
@@ -655,6 +746,8 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=3, help="run: model calls at a time per reader (default 3)")
     ap.add_argument("--keep-weekly", type=int, default=5, help="run: stop below this %% of a weekly limit (default 5)")
     ap.add_argument("--wait", action="store_true", help="run: sleep until a 5-hour window resets")
+    ap.add_argument("--details", action="store_true",
+                    help="run: also ask for the optional details (serve type and zone, attack types, earlier attacks); untested")
     ap.add_argument("--partial", action="store_true", help="merge: also rallies only one model has read")
     ap.add_argument("--tags", help="compare: a tags.jsonl from the tagger (default: the local log, else published data)")
     a = ap.parse_args(argv)
