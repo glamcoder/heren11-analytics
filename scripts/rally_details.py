@@ -152,8 +152,11 @@ def contact(side, skill, actor=None, outcome=None, time=None, **extra):
 def measured(details, start, end, replays=()):
     """The details without attack times that cannot be right: outside the rally, in a replay, or not after the attack before.
 
-    start, end: the serve and end marks. Without an end mark no time can be checked, so none is used."""
-    last, out = start if start is not None else -1, dict(details)
+    start, end: the serve and end marks. Without an end mark no time can be checked, so none is used. Without a
+    serve mark the rally began after any replay that ended before its own end."""
+    last, out = start, dict(details)
+    if last is None:
+        last = max((hi for _, hi in replays if end is not None and hi < end), default=-1)
 
     def check(a):
         nonlocal last

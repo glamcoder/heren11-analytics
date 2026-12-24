@@ -42,7 +42,7 @@ const T = {
     kA: "align YouTube: press at the scoreboard change of this rally",
     kY: "set start: press at the first serve of this set on YouTube",
     kUpDown: "previous / next rally", kSE: "mark serve / end of rally at the current frame",
-    kDigits: "how the rally ended; while the shirt numbers are open, type one and press Enter", kNumber: "open the shirt numbers",
+    kDigits: "how the rally ended; while the shirt numbers are open, type one and press Enter",
     kTab: "next player field, top to bottom (Shift: back)", kQ: "cycle reception grade", kU: "mark not sure",
     kEnter: "save and go to the next rally", kLBT: "starting six, substitution, timeout", kSpeed: "slower / faster",
     set: "Set", rally: "Rally", us: "us", them: "them",
@@ -133,6 +133,7 @@ const T = {
     timeoutBy: "Timeout: {team}",
     subLine: "#{in} in for #{out}",
     receivedBy: "received by",
+    alignSwitch: "Choose YouTube under Play from first, then align.",
     recConflict: "A pass error ends the point: choose \"Our reception error\" or \"Their ace\", or change the grade.",
   },
   ru: {
@@ -175,7 +176,7 @@ const T = {
     kA: "выровнять YouTube: нажмите в момент смены счёта этого розыгрыша",
     kY: "начало партии: нажмите на первой подаче этой партии на YouTube",
     kUpDown: "предыдущий / следующий розыгрыш", kSE: "отметить подачу / конец розыгрыша на текущем кадре",
-    kDigits: "чем закончился розыгрыш; если открыты номера игроков, наберите номер и нажмите Enter", kNumber: "открыть номера игроков",
+    kDigits: "чем закончился розыгрыш; если открыты номера игроков, наберите номер и нажмите Enter",
     kTab: "следующее поле игрока, сверху вниз (Shift: назад)", kQ: "оценка приёма", kU: "отметить «не уверен»",
     kEnter: "сохранить и перейти дальше", kLBT: "стартовая шестёрка, замена, тайм-аут", kSpeed: "медленнее / быстрее",
     set: "Партия", rally: "Розыгрыш", us: "мы", them: "они",
@@ -266,6 +267,7 @@ const T = {
     timeoutBy: "Тайм-аут: {team}",
     subLine: "#{in} вместо #{out}",
     receivedBy: "принял",
+    alignSwitch: "Сначала выберите YouTube в поле «Источник», затем выравнивайте.",
     recConflict: "Ошибка приёма заканчивает очко: выберите «Мы: ошибка приёма» или «Они: эйс», либо смените оценку.",
   },
 };
@@ -360,11 +362,27 @@ function makeSaveTracker() {
       if (ok) { confirmed[k] = ev; return null; }
       return latest[k] === id ? { restore: confirmed[k] } : null;
     },
-    isLatest: (k, id) => latest[k] === id,
   };
 }
+// Changes what the page holds for a rally (its tag, and whether a person cleared it, which also rejects the AI's tag)
+// at once, and sends the event. A failed change goes back to what the server last confirmed, unless a newer change of
+// the same rally is on its way. Resolves to false when it went back.
+function makeChanger(state, saves, send) {
+  const held = (k) => ({ tag: state().rallies[k] ?? null, cleared: state().cleared?.[k] ?? null });
+  const hold = (k, { tag, cleared }) => {
+    if (tag) state().rallies[k] = tag; else delete state().rallies[k];
+    if (cleared) (state().cleared ||= {})[k] = cleared; else delete state().cleared?.[k];
+  };
+  return { held, async change(k, next, event) {
+    const id = saves.begin(k, held(k));
+    hold(k, next);
+    const undo = saves.done(k, id, next, await send(event));
+    if (undo) hold(k, undo.restore);
+    return !undo;
+  } };
+}
 /* save-tracker:end */
-const saves = makeSaveTracker();
+const rallies = makeChanger(() => S.state, makeSaveTracker(), (ev) => sendEvent(ev));
 
 // Events are sent in order through one queue so fast typing never races a save.
 let queue = Promise.resolve();
@@ -574,16 +592,19 @@ function attackFields(side, a, ended) {
 }
 // Three touches unless somebody says otherwise; a setter dump is the second touch.
 const touchesOf = (a) => a.touches ?? (a.type === "setter_dump" ? 2 : 3);
-// undefined: not chosen yet, so our setter; null: cleared by hand.
-const setterOf = (a, setter) => (a.setter === undefined ? setter ?? null : a.setter);
+// undefined: not chosen yet, so our setter; null: cleared by hand. Nobody sets their own attack.
+const setterOf = (a, setter, attacker) => {
+  const by = a.setter === undefined ? setter ?? null : a.setter;
+  return by === (attacker ?? null) ? null : by;
+};
 function attackToSave(side, a, ended, player, setter) {
   const fields = attackFields(side, a, ended), out = {};
   for (const k of fields) if (a[k] != null) out[k] = a[k];
   out.touches = touchesOf(a);
   if (a.t != null) out.t = a.t;
   delete out.setter;
-  const by = fields.includes("setter") ? setterOf(a, setter) : null;
-  if (by != null && by !== player) out.setter = by;
+  const by = fields.includes("setter") ? setterOf(a, setter, player) : null;
+  if (by != null) out.setter = by;
   return out;
 }
 // What a save stores, or null. d: the draft. setter: our setter when on court.
@@ -631,9 +652,10 @@ function momentOf(attacks, end, at, from, to) {
 function momentsIn(note, from, to) {
   const out = [];
   let rest = 0;
-  for (const m of note.matchAll(/(?<![#\d.:])(?:(\d{1,3}):([0-5]\d(?:\.\d+)?)|(\d{2,5}(?:\.\d+)?))(?![\d:])(?:\s?s\b)?/g)) {
+  // Small numbers without a unit or a decimal are shirts and scores.
+  for (const m of note.matchAll(/(?<![#\p{L}\d.:])(?:(\d{1,3}):([0-5]\d(?:\.\d+)?)|(\d{1,5}(?:\.\d+)?))(?!\.?\d|:)(\s?s\b)?(?!\p{L})/gu)) {
     const at = m[3] ? Number(m[3]) : 60 * m[1] + Number(m[2]);
-    if (at < from || at > to) continue;
+    if (at < from || at > to || m[3] && at < 300 && !m[4] && !m[3].includes(".")) continue;
     out.push(note.slice(rest, m.index), at);
     rest = m.index + m[0].length;
   }
@@ -659,18 +681,18 @@ function missingDetails(d, r, role, setter) {
       if (x.received === "overpass") need(x.received_dig?.player != null && x.received_dig.grade, "received_dig");
     }
   }
-  const attack = (side, a, ended, name) => {
+  const attack = (side, a, ended, name, attacker) => {
     const fields = attackFields(side, a, ended);
     for (const k of ["type", "from", "miss"]) if (fields.includes(k)) need(a[k], `${name}.${k}`);
     if (fields.includes("player")) need(a.player != null, `${name}.player`);
-    if (fields.includes("setter")) need(setterOf(a, setter) != null, `${name}.setter`);
+    if (fields.includes("setter")) need(setterOf(a, setter, attacker) != null, `${name}.setter`);
     if (!fields.includes("dig")) return;
     const dug = a.dig?.player != null, touched = a.block_touch?.player != null;
-    need(ended ? dug || touched || a.undefended : dug ? a.dig.grade : touched, `${name}.dig`);
+    need(ended ? dug || touched || a.undefended : a.dig ? dug && a.dig.grade : touched, `${name}.dig`);
   };
-  (x.attacks || []).forEach((a, i) => attack(a.side, a, null, i));
+  (x.attacks || []).forEach((a, i) => attack(a.side, a, null, i, a.player));
   const side = endSide(d.outcome, r.winner);
-  if (side) attack(side, x.end || {}, d.outcome, "end");
+  if (side) attack(side, x.end || {}, d.outcome, "end", d.player);
   need(x.all_attacks, "all_attacks");
   return out;
 }
@@ -792,7 +814,7 @@ function statusOf(r) {
 }
 const needsYou = (r) => ["verify", "todo"].includes(statusOf(r));
 function nextNeedingYou() {
-  for (let n = 1; n <= S.rows.length; n++) {
+  for (let n = 1; n < S.rows.length; n++) {
     const i = (S.idx + n) % S.rows.length;
     if (needsYou(S.rows[i])) return go(i);
   }
@@ -882,7 +904,7 @@ function detailTarget(target) {
   const valid = !!a && (id === "end" || S.row === id && canHaveEarlier()) && !!sideOf(id) && attackFields(sideOf(id), a, id === "end" ? S.draft.outcome : null).includes(field);
   return {
     valid, row: id, field,
-    get: () => (nested ? a[field]?.player : field === "setter" ? setterOf(a, ourSetter()) : a[field]) ?? null,
+    get: () => (nested ? a[field]?.player : field === "setter" ? setterOf(a, ourSetter(), id === "end" ? S.draft.player : a.player) : a[field]) ?? null,
     set(n) {
       if (nested) {
         if (n == null) delete a[field]; else a[field] = { ...a[field], player: n };
@@ -1014,7 +1036,8 @@ function placeNumbers() {
   const scroller = $(".entry").getBoundingClientRect();
   const video = $(".video-wrap"), stuck = getComputedStyle(video).position === "sticky" ? video.getBoundingClientRect().bottom : 0;
   const top = Math.max(0, stuck, scroller.top), bottom = Math.min(innerHeight, scroller.bottom) - parseFloat(getComputedStyle(box).scrollMarginBottom);
-  const y = under + box.offsetHeight > bottom && over >= top ? over : stuck ? under : Math.max(top, Math.min(under, bottom - box.offsetHeight));
+  const foot = stuck ? bottom : Math.min(bottom, $(".rally-foot").getBoundingClientRect().top);
+  const y = under + box.offsetHeight > foot && over >= (stuck ? top : $("#fields").getBoundingClientRect().top) ? over : stuck ? under : Math.max(top, Math.min(under, bottom - box.offsetHeight));
   box.style.top = `${y - panel.top}px`;
   box.style.left = `${Math.max(8, Math.min(b.left - panel.left, panel.width - box.offsetWidth - 8))}px`;
 }
@@ -1056,14 +1079,14 @@ function attackControls(row) {
   return out;
 }
 // The time of an attack: see it, or set it to the moment the video is at.
-const timeOf = (a, set) => [a.t != null ? moment(a.t) : null, set && S.player ? el("button", { class: "set-time", title: t("timeSetTip"), onclick: () => { a.t = round(now()); renderRally(); } },
+const timeOf = (a, set) => [a.t != null ? moment(a.t) : null, set && S.player ? el("button", { class: "set-time", title: t("timeSetTip"), onclick: () => { const at = now(); if (at != null) { a.t = round(at); renderRally(); } } },
   a.t != null ? "⏱" : `⏱ ${t("timeSet")}`) : null];
 // The moment of an attack, as a link to it in the video.
 const moment = (time, prefix = "") => el("button", { class: "at", title: t("jumpTip"), onclick: (e) => { e.currentTarget.blur(); jumpTo(time); } }, prefix + fmt(time));
 function attackSummary(a) {
   const bits = [a.player != null && a.side === "us" ? `#${a.player}` : null, a.type && t("at_" + a.type),
     a.from && t("fr_" + asSeen(a.side, a.from)),
-    a.side === "us" && attackFields("us", a, null).includes("setter") && setterOf(a, ourSetter()) != null ? `${t("setBy")} #${setterOf(a, ourSetter())}` : null, a.dig?.player != null ? `${t("digBy")} #${a.dig.player}${a.dig.grade ? ` (${t("dg_" + a.dig.grade)})` : ""}` : null,
+    a.side === "us" && attackFields("us", a, null).includes("setter") && setterOf(a, ourSetter(), a.player) != null ? `${t("setBy")} #${setterOf(a, ourSetter(), a.player)}` : null, a.dig?.player != null ? `${t("digBy")} #${a.dig.player}${a.dig.grade ? ` (${t("dg_" + a.dig.grade)})` : ""}` : null,
     a.cover?.player != null ? `${t("covered")} #${a.cover.player}` : null];
   return bits.filter(Boolean).join(" · ") || "…";
 }
@@ -1181,77 +1204,66 @@ async function saveRally(advance = true) {
   const recEnds = (d.outcome === "reception_error" && actorOf(d.outcome, r.winner) === "us")
     || (d.outcome === "ace" && actorOf(d.outcome, r.winner) === "them");
   if (ev.reception?.grade === "error" && !recEnds) { warn(t("recConflict")); return; }
-  await store(ev, () => { if (!advance || !goNext()) renderAll(); });
+  await store(ev, () => { if (!advance || !goNext()) { loadDraft(); renderAll(); } });
 }
-// Saves a tag for the open rally. Optimistic: the page moves on now (then). A failed save rolls back only if it is
-// still the newest edit of this rally, and then to the last tag the server confirmed.
+// Saves a tag for the open rally. The page moves on at once (then). If the save fails, what was entered is still
+// there to save again.
 async function store(ev, then) {
-  const k = `${ev.set}:${ev.rally}`, id = saves.begin(k, S.state.rallies[k]);
-  // A clear the server has recorded (rejecting the AI tag) only lifts once this save lands.
-  const tomb = S.state.cleared?.[k];
-  S.state.rallies[k] = ev;
-  if (tomb) delete S.state.cleared[k];
-  const kept = snapshot();
+  const k = `${ev.set}:${ev.rally}`, kept = snapshot();
+  const done = rallies.change(k, { tag: ev, cleared: null }, ev);
   S.clean = essence(S.draft);  // saved: nothing to keep when leaving
   delete S.unsaved[k];
   if (S.undo?.k === k) S.undo = null;
   then();
-  const undo = saves.done(k, id, ev, await sendEvent(ev));
-  if (undo) {
-    S.unsaved[k] = kept;  // not saved after all: it is still there to save again
-    if (undo.restore) S.state.rallies[k] = undo.restore;
-    else { delete S.state.rallies[k]; if (tomb) S.state.cleared[k] = tomb; }
-    renderList();
-  }
+  if (!await done) keepFailed(k, kept);
+}
+// A change of rally k did not reach the server. kept: what the person had entered. Anything newer wins.
+function keepFailed(k, kept) {
+  const here = key(cur()) === k;
+  if (here && dirty()) S.unsaved[k] = snapshot(); else if (kept) S.unsaved[k] ??= kept;
+  if (here) loadDraft();  // compares with what the server has
+  renderAll();
 }
 // Empties the rally. S.undo holds what was there, until something new is entered or saved.
 async function clearRally() {
-  const r = cur(), k = key(r), tag = S.state.rallies[k] || null;
-  if (!tag && !aiFor(r) && !dirty()) return;
-  S.undo = { k, tag, kept: dirty() ? snapshot() : null };
+  const r = cur(), k = key(r), before = rallies.held(k), kept = dirty() ? snapshot() : null;
+  const saved = !!before.tag || !!aiFor(r);  // else only something that was never saved goes away
+  if (!saved && !kept) return;
+  S.undo = { k, kept, before: saved ? before : null };
   // Clearing also rejects the AI's tag for this rally: it stays open until someone tags it.
-  if (tag || aiFor(r)) {
-    const id = saves.begin(k, S.state.rallies[k]);
-    const clear = { type: "rally", set: r.set, rally: r.rally, outcome: null };
-    const ok = await sendEvent(clear);
-    const undo = saves.done(k, id, null, ok);
-    if (ok) {
-      // A tag saved after this clear was queued is newer: keep it.
-      if (saves.isLatest(k, id)) { delete S.state.rallies[k]; (S.state.cleared ||= {})[k] = clear; }
-    } else if (undo) {
-      // Failed and still the newest edit: show the last tag the server confirmed.
-      if (undo.restore) S.state.rallies[k] = undo.restore; else delete S.state.rallies[k];
-      if (S.undo?.k === k) S.undo = null;
-    }
-  }
+  const clear = { type: "rally", set: r.set, rally: r.rally, outcome: null };
+  const done = saved ? rallies.change(k, { tag: null, cleared: clear }, clear) : true;
   delete S.unsaved[k];
-  if (key(cur()) === k) loadDraft(); // don't reset a draft on another rally
+  loadDraft();
   renderAll();
+  if (await done) return;
+  if (S.undo?.k === k) S.undo = null;
+  keepFailed(k, kept);
 }
 const canUndo = () => S.undo?.k === key(cur()) && !S.state.rallies[S.undo.k] && !dirty();
 async function undoClear() {
-  const { k, tag, kept } = S.undo;
+  const { k, kept, before } = S.undo;
   S.undo = null;
+  let done = true;
+  if (before?.tag) {
+    const { by: _, at: __, corrected: ___, ...ev } = before.tag;
+    done = rallies.change(k, { tag: ev, cleared: null }, ev);
+  } else if (before) done = rallies.change(k, before, { type: "remove", id: `clear:${k}` });
   if (kept) S.unsaved[k] = kept;
-  const show = () => { if (key(cur()) === k) loadDraft(); renderAll(); };
-  if (tag) {
-    const { by: _, at: __, corrected: ___, ...ev } = tag;
-    S.state.rallies[k] = ev;
-    loadDraft();
-    delete S.state.rallies[k];  // until store() puts it back
-    await store(ev, () => { if (kept) S.unsaved[k] = kept; show(); });
-  } else {
-    const tomb = S.state.cleared?.[k];
-    if (tomb) delete S.state.cleared[k];
-    show();
-    if (tomb && !await sendEvent({ type: "remove", id: `clear:${k}` }) && !S.state.rallies[k]) { S.state.cleared[k] = tomb; show(); }
-  }
+  loadDraft();
+  renderAll();
+  const shown = before?.tag ? snapshot() : kept;
+  if (await done) return;
+  if (!before.tag) S.undo ??= { k, kept, before };  // to try again
+  keepFailed(k, shown);
 }
+
 
 function go(i) {
   if (i < 0 || i >= S.rows.length) return false;
   keepDraft();
   S.idx = i;
+  S.drag = null;
   loadDraft();
   renderAll();
   $("#fields").scrollTop = 0;
@@ -1307,7 +1319,7 @@ function youtubePlayer(wrap) {
       ready.catch((e) => warn(e.message));
     },
     ready(cb) { ready?.then(cb, () => {}); },
-    time: () => (live() ? Math.max(0, yt.getCurrentTime() - offset) : 0),
+    time: () => (live() ? Math.max(0, yt.getCurrentTime() - offset) : null),
     rawTime: () => (live() ? yt.getCurrentTime() : 0),
     setOffset(off) { offset = off; },
     seek: (x) => live() && yt.seekTo(Math.max(0, x + offset), true),
@@ -1375,8 +1387,9 @@ function ensureVideo(r) {
   return true;
 }
 function playRally() {
-  const seen = ensureVideo(cur());
-  renderLine();
+  const had = !!S.player, seen = ensureVideo(cur());
+  S.stopAt = null;
+  if (had === !!S.player) renderLine(); else renderRally();  // some buttons need a video
   if (!seen) return;
   const w = window_(S.idx);
   if (!w) return;
@@ -1397,7 +1410,8 @@ const saveOffset = (v, offset) => saveYoutube(v, { offset }, t("alignSaved", { o
 // Align: the user has put YouTube on the scoreboard change of the current rally.
 async function alignHere() {
   const r = cur(), v = S.match.videos.find((x) => x.video_id === r.video_id);
-  if (S.player?.kind !== "youtube" || !v?.youtube) return;
+  if (!v?.youtube) return;
+  if (S.player?.kind !== "youtube") return warn(t("alignSwitch"));
   const ref = num(r.t_score_change);
   if (ref == null) return warn(t("alignNoRef"));
   S.player.pause();
@@ -1453,6 +1467,7 @@ function setRate(m) {
 function tick() {
   if (!S.player) return;
   const x = S.drag ?? S.player.time();
+  if (x == null) return;
   if (!S.seeking) $("#clock").textContent = fmt(x);
   const icon = S.player.paused() ? "▶" : "❚❚";
   if ($("#playIcon").textContent !== icon) $("#playIcon").textContent = icon;
@@ -1474,7 +1489,7 @@ function renderLine() {
   const r = cur(), d = S.draft, w = window_(S.idx), x = d.details;
   $("#line").hidden = !w || !S.player;
   S.span = null;
-  if (!w || !S.player) return;
+  if (!w || !S.player) { S.drag = null; return; }
   const rows = canHaveEarlier() ? x.attacks || [] : [], side = endSide(d.outcome, r.winner), marks = [];
   const mark = (at, cls, label, title) => { if (at != null && at > w.start - 60 && at < w.end + 60) marks.push({ at, cls, label, title }); };
   for (const m of aiDoubts(r).flatMap((y) => y.parts.filter((z) => typeof z === "number"))) mark(m, "ask", "?", t("jumpTip"));
@@ -1503,13 +1518,12 @@ function lineDrag(line) {
     S.drag = at(e); tick();
   });
   line.addEventListener("pointermove", (e) => {
-    if (S.drag == null) return;
+    if (S.drag == null || !S.span) return;
     S.drag = at(e); tick();
     if (Date.now() - sent > 150) { sent = Date.now(); S.player?.seek(S.drag); }  // follow the hand, but not with every pixel
   });
-  const drop = (e) => { if (S.drag == null) return; const x = e.type === "pointerup" ? at(e) : S.drag; seekTo(x); S.drag = null; };
-  line.addEventListener("pointerup", drop);
-  line.addEventListener("pointercancel", drop);
+  const drop = () => { const x = S.drag; S.drag = null; if (x != null) seekTo(x); };
+  for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) line.addEventListener(end, drop);
 }
 
 /* ---------------- render ---------------- */
@@ -1528,7 +1542,7 @@ function renderRally() {
     `${t("set")} ${r.set} · ${t("rally")} ${r.rally} · ${sc(r.score_us_before, r.score_them_before)} → `,
     el("span", { class: r.winner }, sc(r.score_us_after, r.score_them_after)));
   const n = S.match.existing_actions[key(r)], tag = S.state.rallies[key(r)];
-  $("#rallyTitle").title = n && !tag ? t("existing", { n }) : "";
+  $("#rallyTitle").title = n && !tag && !S.blind ? t("existing", { n }) : "";
   $("#rallyMeta").textContent = r.serving === "unknown" ? t("servingUnknown") : "";
   for (const [id, at] of [["#tServe", d.t_serve], ["#tEnd", d.t_end]]) $(id).textContent = at == null ? "–" : fmt(at).split(".")[0];
 
@@ -1685,7 +1699,7 @@ function renderSetPanel() {
   $("#setTabs").replaceChildren(...S.match.sets.map((score, i) => {
     const rows = S.rows.filter((x) => x.set === i + 1), done = rows.length && !rows.some(needsYou);
     return el("button", {
-      class: `btn${i + 1 === r.set ? " on" : ""}`, title: `${score.join("–")} · ${whatIsLeft(rows)}`,
+      class: `btn${i + 1 === r.set ? " on" : ""}`, title: rows.length ? `${score.join("–")} · ${whatIsLeft(rows)}` : score.join("–"), disabled: !rows.length,
       onclick: () => { const at = S.rows.findIndex((x) => x.set === i + 1); if (at >= 0) go(at); },
     }, el("span", { class: "word" }, `${t("set")} `), `${i + 1}${done ? " ✓" : ""}`);
   }));
@@ -1719,8 +1733,11 @@ function renderList() {
   const items = [];
   S.rows.forEach((r, i) => {
     const s = st[i], tag = S.state.rallies[key(r)] || aiFor(r), prev = S.rows[i - 1];
-    if (prev?.set === set && r.set !== set) items.push(...events.splice(0).map(eventLine));
-    if (S.only && !needsYou(r) && i !== S.idx && !S.unsaved[key(r)]) return;
+    if (prev?.set === set && r.set !== set) for (const x of events.splice(0)) if (!S.only) items.push(eventLine(x));
+    if (S.only && !needsYou(r) && i !== S.idx && !S.unsaved[key(r)]) {
+      while (r.set === set && events[0]?.before_rally <= r.rally) events.shift();  // it belongs to a rally that is not shown
+      return;
+    }
     if (r.set === set) while (events[0]?.before_rally <= r.rally) items.push(eventLine(events.shift()));
     const gap = prev && prev.set === r.set && prev.rally !== r.rally - 1;
     const what = tag ? `${outcomeLabel(tag.outcome, actorOf(tag.outcome, r.winner))}${tag.player != null ? ` #${tag.player}` : ""}` : "";
@@ -1734,7 +1751,7 @@ function renderList() {
         s === "ai" || s === "verify" ? el("span", { class: `ai-tag${s === "verify" ? " low" : ""}` }, "AI") : "", what),
       el("span", { class: `st ${cls}`, title: t(title) }, mark)));
   });
-  $("#rallyList").replaceChildren(...items, ...events.map(eventLine));
+  $("#rallyList").replaceChildren(...items, ...(S.only ? [] : events.map(eventLine)));
 }
 
 /* ---------------- dialogs ---------------- */
@@ -1974,7 +1991,7 @@ function onKey(e) {
     case "u": case "U": d.unsure = !d.unsure; renderRally(); break;
     case "q": case "Q": {
       if (r.serving === "us" && !$("#receptionRow").hidden) { d.details.received = cycle(RECEIVED, d.details.received); askReturned(); renderRally(); }
-      if (r.serving !== "them") break;
+      if (r.serving !== "them" || !targetsFor(r, d).includes("receiver")) break;  // no grade to give
       const i = GRADES.indexOf(d.reception?.grade);
       d.reception = i === GRADES.length - 1 ? null : { player: d.reception?.player ?? null, grade: GRADES[i + 1] };
       if (d.reception) ask("receiver"); else S.open = null;
@@ -2080,6 +2097,7 @@ async function boot() {
     save: () => saveRally(true),
     lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog, positions: positionsDialog,
   })[b.dataset.act]?.()));
+  $("#autoStop").onchange = (e) => e.target.blur();
   $("#unsure").onchange = (e) => { S.draft.unsure = e.target.checked; e.target.blur(); renderRally(); };
   $("#allAttacks").onchange = (e) => { S.draft.details.all_attacks = e.target.checked || undefined; e.target.blur(); renderRally(); };
   $("#fields").addEventListener("scroll", placeNumbers);

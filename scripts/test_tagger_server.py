@@ -196,10 +196,6 @@ class SaveTrackerTest(unittest.TestCase):
           t = makeSaveTracker();                // other rallies are independent
           a = t.begin("1:5", null); b = t.begin("1:6", null);
           res.independent = [t.done("1:5", a, "A", false), t.done("1:6", b, "B", true)];
-          t = makeSaveTracker();                // clear, then re-save before the clear finishes
-          a = t.begin("1:5", "A"); b = t.begin("1:5", "A");
-          t.done("1:5", a, null, true);
-          res.clearIsStale = t.isLatest("1:5", a);
           t = makeSaveTracker();                // save A, then clear; both fail: back to untagged
           a = t.begin("1:5", null); b = t.begin("1:5", "A");
           res.saveThenClearFail = [t.done("1:5", a, "A", false), t.done("1:5", b, null, false)];
@@ -209,8 +205,36 @@ class SaveTrackerTest(unittest.TestCase):
         self.assertEqual(out["bothFail"], [None, {"restore": "orig"}])
         self.assertEqual(out["firstOkSecondFails"], [None, {"restore": "A"}])
         self.assertEqual(out["independent"], [{"restore": None}, None])
-        self.assertFalse(out["clearIsStale"])
         self.assertEqual(out["saveThenClearFail"], [None, {"restore": None}])
+
+    def test_a_clear_is_never_forgotten(self):
+        """Clears, saves and undone clears that overlap, each accepted or refused: the page ends as the server does."""
+        out = self.run_js("""
+          (async () => {
+            const wrong = [], ops = { save: (n) => [{ tag: "T" + n, cleared: null }, ["save", "T" + n]], clear: (n) => [{ tag: null, cleared: "C" + n }, ["clear", "C" + n]],
+                                      undo: () => [{ tag: null, cleared: null }, ["undo"]] };
+            let runs = 0;
+            for (const start of [{ rallies: {}, cleared: {} }, { rallies: { k: "T0" }, cleared: {} }, { rallies: {}, cleared: { k: "C0" } }])
+              for (const plan of ["save", "clear", "undo"].flatMap((a) => ["save", "clear", "undo"].flatMap((b) => ["save", "clear", "undo"].map((c) => [a, b, c]))))
+                for (let ok = 0; ok < 8; ok++) {
+                  const page = structuredClone(start), server = { tag: start.rallies.k ?? null, cleared: start.cleared.k ?? null };
+                  let queue = Promise.resolve(), n = 0;
+                  const send = (ev) => (queue = queue.then(() => {
+                    if (!(ok >> n++ & 1)) return false;
+                    if (ev[0] === "save") Object.assign(server, { tag: ev[1], cleared: null });
+                    else if (ev[0] === "clear") Object.assign(server, { tag: null, cleared: ev[1] });
+                    else Object.assign(server, { tag: null, cleared: null });
+                    return true;
+                  }));
+                  const changer = makeChanger(() => page, makeSaveTracker(), send);
+                  await Promise.all(plan.map((x, i) => changer.change("k", ...ops[x](i + 1))));
+                  runs++;
+                  if (JSON.stringify(changer.held("k")) !== JSON.stringify(server)) wrong.push([start, plan, ok, page, server]);
+                }
+            console.log(JSON.stringify({ runs, wrong: wrong.slice(0, 3) }));
+          })();
+        """)
+        self.assertEqual(out, {"runs": 648, "wrong": []})
 
 
 @unittest.skipUnless(shutil.which("node"), "node not installed")
@@ -341,6 +365,9 @@ class DetailsPageTest(unittest.TestCase):
 
     def test_moments_named_in_a_note(self):
         notes = ["Check 1045.5s.", "Lands around 1044-1045. Shirt 200 or #1045?", "See 17:25.5, not 99:99", "Nothing here at 300 s"]
+        early = ["an HS11 player is on the floor at 0.0-1.5 while", "the libero (12) or 13, at 18-16, hits at 19.3 or 21 s"]
+        self.assertEqual(self.run_js(f"return {json.dumps(early)}.map((x) => momentsIn(x, 0, 30))"), [
+            ["an HS11 player is on the floor at ", 0, "-", 1.5, " while"], ["the libero (12) or 13, at 18-16, hits at ", 19.3, " or ", 21]])
         self.assertEqual(self.run_js(f"return {json.dumps(notes)}.map((x) => momentsIn(x, 1000, 1050))"), [
             ["Check ", 1045.5, "."], ["Lands around ", 1044, "-", 1045, ". Shirt 200 or #1045?"],
             ["See ", 1045.5, ", not 99:99"], ["Nothing here at 300 s"]])
@@ -353,7 +380,8 @@ class DetailsPageTest(unittest.TestCase):
           const kill = (details, more) => missingDetails({ outcome: "kill", player: 7, server: 2, details: { ...full, ...details }, ...more }, us, "attack", 36);
           const lost = (end) => missingDetails({ outcome: "kill", reception: { player: 4, grade: "positive" }, details: { serve, all_attacks: true, end: { type: "tip", from: "left", ...end } } }, them, null, 36);
           return { full: kill({}), blockTouch: kill({ attacks: [{ side: "them", type: "tip", from: "left", block_touch: { player: 3 } }] }),
-                   dump: kill({ end: { type: "setter_dump" } }), nothing: missingDetails({ details: {} }, us, null, 36),
+                   dump: kill({ end: { type: "setter_dump" } }), own: kill({}, { player: 36 }),
+                   dugByNobody: kill({ attacks: [{ side: "them", type: "tip", from: "left", block_touch: { player: 3 }, dig: { grade: "controlled" } }] }), nothing: missingDetails({ details: {} }, us, null, 36),
                    open: kill({ serve: {}, received: "overpass", all_attacks: false, end: { setter: null }, attacks: [{ side: "them", type: "tip", from: "left", dig: { player: 5 } }, { side: "us" }] }, { player: null, server: null }),
                    lost: [lost({}), lost({ undefended: true }), lost({ dig: { player: 5 } })],
                    receiver: missingDetails({ outcome: "net_fault", details: { serve, all_attacks: true } }, them, null, 36),
@@ -363,6 +391,7 @@ class DetailsPageTest(unittest.TestCase):
                    unknown: missingDetails({ outcome: "net_fault", details: { all_attacks: true } }, { winner: "us", serving: "unknown" }, null, 36) };""")
         self.assertEqual([out[k] for k in ("full", "blockTouch", "dump", "unknown")], [[]] * 4)
         self.assertEqual(out["nothing"], ["outcome"])
+        self.assertEqual((out["own"], out["dugByNobody"]), (["end.setter"], ["0.dig"]))  # nobody sets their own attack
         self.assertEqual(out["open"], ["player", "serve.type", "serve.zone", "server", "received_dig", "0.dig", "1.type", "1.from", "1.player",
                                        "end.type", "end.from", "end.setter", "all_attacks"])
         self.assertEqual(out["lost"], [["end.dig"], [], []])
