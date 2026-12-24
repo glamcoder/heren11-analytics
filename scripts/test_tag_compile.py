@@ -96,11 +96,24 @@ class ActionsTest(unittest.TestCase):
         self.assertEqual(summarize(acts), [(1, "us", "serve", 2, "in_play"), (2, "us", "attack", 7, "kill")])
         self.assertEqual([a["time"] for a in acts], [90.0, 99.0])
 
-    def test_server_needs_serve_mark_unless_serve_ended_rally(self):
+    def test_a_named_server_needs_no_serve_mark(self):
         acts = tc.rally_actions(row(), tag("kill", player=7, server=2, t_serve=None))
-        self.assertEqual(summarize(acts), [(1, "us", "attack", 7, "kill")])
+        self.assertEqual(summarize(acts), [(1, "us", "serve", 2, "in_play"), (2, "us", "attack", 7, "kill")])
+        self.assertLessEqual(acts[0]["time"], acts[1]["time"])
+        self.assertEqual(summarize(tc.rally_actions(row(winner="them"), tag("net_fault", server=2, t_serve=None))),
+                         [(1, "us", "serve", 2, "in_play")])
         acts = tc.rally_actions(row(winner="them"), tag("serve_error", player=2, t_serve=None))
         self.assertEqual(summarize(acts), [(1, "us", "serve", 2, "error")])
+
+    def test_who_served_when_the_log_does_not_say(self):
+        r = row(serving="unknown")
+        acts = tc.rally_actions(r, tag("kill", player=7, server=2))
+        self.assertEqual(summarize(acts), [(1, "us", "serve", 2, "in_play"), (2, "us", "attack", 7, "kill")])
+        acts = tc.rally_actions(r, tag("kill", player=7, reception={"player": 9, "grade": "positive"}))
+        self.assertEqual(summarize(acts), [(1, "us", "reception", 9, "positive"), (2, "us", "attack", 7, "kill")])
+        acts = tc.rally_actions(r, tag("kill", player=7, details={"serve": {"type": "float", "side": "them"}}))
+        self.assertEqual(summarize(acts), [(1, "them", "serve", None, "in_play"), (2, "us", "attack", 7, "kill")])
+        self.assertEqual(summarize(tc.rally_actions(r, tag("kill", player=7))), [(1, "us", "attack", 7, "kill")])
 
     def test_their_ace_names_our_receiver(self):
         r = row(serving="them", winner="them")
@@ -327,7 +340,7 @@ class PublishedTagsTest(unittest.TestCase):
         self.assertFalse(tc.is_published(tag("kill", at=self.AT), tc.tag_id(ai)))
 
     def test_page_shows_the_corrected_rally(self):
-        ev = tag("kill", player=121, server=8, t_serve=None, at=self.AT)  # no serve mark: the server isn't published
+        ev = tag("kill", player=121, server=8, t_serve=None, at=self.AT)  # published before a server without a serve mark counted
         r = row(outcome="kill", actor="us", outcome_confidence="medium")
         show = lambda rec, marks, r=r: tc.show_corrections(
             tc.replay([json.dumps(ev)]), {"rallies": marks, "lineups": {}}, [r], {"1:5": rec}, {"part1": 500.0}
@@ -338,6 +351,9 @@ class PublishedTagsTest(unittest.TestCase):
         self.assertEqual((fixed["player"], fixed["corrected"], fixed["t_end"]), (54, True, 99.0))
         self.assertEqual(fixed["server"], 8)
         tc.validate_event(fixed)
+        # Once the serve is published, another server there is a correction.
+        served = dict(self.record(121), actions=tc.rally_actions(r, dict(ev, server=2)))
+        self.assertEqual(show(served, {"1:5": self.AT})["server"], 2)
         withdrawn = dict(r, outcome="unknown", actor="unknown")
         self.assertIsNone(show(self.record(54), {"1:5": self.AT}, withdrawn))  # to tag again
 
@@ -544,6 +560,77 @@ class PublishedMatchTest(unittest.TestCase):
         plain = [a for a in rec["actions"] if set(a) == tc._PLAIN]
         if len(plain) == len(rec["actions"]) <= 3:
             self.assertEqual(tc.recorded_contacts(rec, True), [])
+
+    def test_published_rallies_get_the_server_that_their_tag_names(self):
+        shirts = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
+        path = REPO / "data" / SEASON / "matches" / MATCH
+        before = {(r["set"], r["rally"]): r for r in json.loads((path / "player-actions.json").read_text())["rallies"]}
+        serving = {(int(r["set"]), int(r["rally"])): r for r in self.rows if r["serving"] == "us"}
+        key = next(k for k, r in sorted(before.items()) if k in serving and r["actions"]
+                   and not any(a["skill"] in ("serve", "reception") for a in r["actions"]))
+        ev = tag(serving[key]["outcome"] if serving[key]["outcome"] != "unknown" else "kill", set=key[0], rally=key[1],
+                 server=shirts[1], t_serve=None, at="2026-12-20T10:00:00+00:00")
+        state = tc.replay([json.dumps(ev)])
+        marks = {"rallies": {f"{key[0]}:{key[1]}": "2026-12-20T10:00:00+00:00"}, "lineups": {}}
+        files, report = tc.compile_match(path, path, state, self.roster, marks=marks)
+        after = {(r["set"], r["rally"]): r for r in json.loads(files["player-evidence/player-actions.json"])["rallies"]}
+        self.assertEqual(report["servers_added"], [f"set {key[0]} rally {key[1]}: #{shirts[1]}"])
+        serve, *rest = after[key]["actions"]
+        self.assertEqual((serve["skill"], serve["actor"], after[key]["coverage"]["serve"]), ("serve", shirts[1], "complete"))
+        plain = lambda acts: [{k: v for k, v in a.items() if k not in ("contact", "tagged")} for a in acts]
+        self.assertEqual(plain(rest), plain(before[key]["actions"]))
+        self.assertEqual({k: v for k, v in after.items() if k != key}, {k: v for k, v in before.items() if k != key})
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(path / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+
+    def test_a_published_fault_gets_its_server_and_a_removed_serve_stays_out(self):
+        path = REPO / "data" / SEASON / "matches" / MATCH
+        shirt = next(n for n in self.roster["numbers"] if n not in self.roster["liberos"])
+        records = {(r["set"], r["rally"]): r for r in json.loads((path / "player-actions.json").read_text())["rallies"]}
+        ours = [r for r in self.rows if r["serving"] == "us" and r["t_score_change"]]
+        at = "2026-12-20T10:00:00+00:00"
+
+        def added(r, outcome, path=path, **extra):
+            ev = tag(outcome, **{"set": int(r["set"]), "rally": int(r["rally"]), "server": shirt, "t_serve": None, "at": at, **extra})
+            files, report = tc.compile_match(path, path, tc.replay([json.dumps(ev)]), self.roster,
+                                             marks={"rallies": {f"{r['set']}:{r['rally']}": ev["at"]}, "lineups": {}})
+            return files, report["servers_added"]
+
+        # A net fault left no record at all without its server.
+        r = next(r for r in ours if (int(r["set"]), int(r["rally"])) not in records)
+        end = float(r["t_score_change"]) - 1
+        old = tag("net_fault", set=int(r["set"]), rally=int(r["rally"]), t_serve=None, t_end=end, at=at)
+        published = self.tmp / "published"
+        shutil.copytree(path, published)
+        for rel, text in tc.compile_match(path, path, tc.replay([json.dumps(old)]), self.roster)[0].items():
+            if (published / Path(rel).name).is_file():
+                (published / Path(rel).name).write_text(text, encoding="utf-8")
+        files, servers = added(r, "net_fault", path=published, t_end=end)
+        self.assertEqual(len(servers), 1)
+        doc = json.loads(files["player-evidence/player-actions.json"])
+        new = next(x for x in doc["rallies"] if (x["set"], x["rally"]) == (int(r["set"]), int(r["rally"])))
+        self.assertEqual([(a["skill"], a["actor"]) for a in new["actions"]], [("serve", shirt)])
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(path / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        ev = tag("net_fault", server=shirt, t_serve=None, at=at)
+        empty = {"set": 1, "rally": 5, "review": "not_reviewed", "actions": [], "on_court": None,
+                 "coverage": dict.fromkeys(tc.SKILLS, "not_reviewed")}
+        self.assertEqual(tc.add_serve(empty, row(outcome="net_fault"), ev)["review"], "partial")
+        for outcome, missing in (("net_fault", True), ("unknown", False), ("ace", False), ("serve_error", False)):
+            self.assertEqual(tc.serve_missing(ev, row(outcome=outcome), None), missing, outcome)
+        # These tags had their serve published, so somebody took it out later.
+        r = next(r for r in ours if (x := records.get((int(r["set"]), int(r["rally"])))) and x["actions"]
+                 and not any(a["skill"] == "serve" for a in x["actions"]))
+        for extra in ({"t_serve": 1.0}, {"details": {"serve": {"zone": 5}}}, {"at": "2027-02-01T10:00:00+00:00"}):
+            self.assertEqual(added(r, "kill", **extra)[1], [], extra)
 
     def test_details_and_positions_pass_the_validators(self):
         numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]

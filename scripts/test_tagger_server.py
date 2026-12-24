@@ -259,11 +259,102 @@ class DetailsPageTest(unittest.TestCase):
         for name in ("kill", "theirs", "serveError"):  # everything the page saves is valid for the compiler
             self.assertEqual(ts.tag_compile.rally_details.clean(out[name]), (out[name], []))
 
+    def test_the_last_attack_noted_is_the_one_that_ended_the_rally(self):
+        out = self.run_js("""
+          const ours = { side: "us", player: 7, type: "tip" }, theirs = { side: "them", type: "spike", dig: { player: 5 } };
+          const both = foldLast([ours, theirs], "kill", "them"), kill = foldLast([theirs, ours], "kill", "us");
+          return { both, kill, back: unfold(kill.attacks, "us", { ...kill.end, miss: "net" }, 9),
+                   no: [foldLast([theirs], "kill", "us"), foldLast([ours], "net_fault", "us"), foldLast([], "kill", "us"),
+                        foldLast([{ ...ours, cover: { player: 5 } }], "kill", "us"),               // blocked, and we kept it up
+                        foldLast([{ side: "them", dig: { player: 5, grade: "controlled" } }], "kill", "them"),
+                        foldLast([theirs], "block", "us"), foldLast([{ side: "them", block_touch: { player: 5 } }], "attack_error", "us")] };""")
+        self.assertEqual(out["both"], {"side": "them", "end": {"type": "spike", "dig": {"player": 5}}, "player": None,
+                                       "attacks": [{"side": "us", "player": 7, "type": "tip"}]})
+        self.assertEqual((out["kill"]["player"], out["kill"]["end"]), (7, {"type": "tip"}))
+        self.assertEqual(out["back"][1], {"side": "us", "player": 9, "type": "tip"})
+        self.assertEqual(out["no"], [None] * 7)
+
+    def test_the_rotation_never_says_something_wrong(self):
+        """600 played sets, some with rallies missing from the log: what the page says about a rally is always true."""
+        out = self.run_js("""
+          let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, one = (list) => list[Math.floor(rnd() * list.length)];
+          const wrong = []; let said = 0, silent = 0, afterGap = 0, afterName = 0;
+          for (let game = 0; game < 600; game++) {
+            const first = one(["us", "them"]), lineup = { zones: [1, 2, 3, 4, 5, 6], setter: 1, libero: 9, libero_for: 3, first_server: first };
+            const subs = [{ out: 2, in: 7, before_rally: 12 }], truth = {}, all = [];
+            let zones = [1, 2, 3, 4, 5, 6], serving = first, us = 0, them = 0;
+            for (let rally = 1; rally <= 40; rally++) {
+              if (rally === 12) zones = zones.map((p) => (p === 2 ? 7 : p));
+              const winner = one(["us", "them"]), r = { set: 1, rally, winner, logged: serving, score_us_before: `${us}`, score_them_before: `${them}` };
+              truth[rally] = { zones: zones.join(), serving };
+              winner === "us" ? us++ : them++;
+              Object.assign(r, { score_us_after: `${us}`, score_them_after: `${them}` });
+              if (winner === "us" && serving === "them") zones = zones.slice(1).concat(zones[0]);
+              serving = winner; all.push(r);
+            }
+            const from = 2 + Math.floor(rnd() * 30), size = game % 3 ? 1 + Math.floor(rnd() * 5) : 0;
+            const rows = all.filter((r) => r.rally < from || r.rally >= from + size);
+            rows.forEach((r) => { if (rnd() < 0.1) r.logged = "unknown"; });
+            rows.forEach((r, i) => { r.serving = servingOf(r, rows[i - 1], first); if (r.serving !== "unknown" && r.serving !== truth[r.rally].serving) wrong.push(["serving", game, r.rally]); });
+            for (const named of [() => null, (r) => (truth[r.rally].serving === "us" ? Number(truth[r.rally].zones.split(",")[0]) : null)]) {
+              const got = rotations(lineup, subs, rows, named);
+              for (const r of rows) {
+                const x = got[r.rally];
+                if (!x) { silent++; if (!size) wrong.push(["silent", game, r.rally]); continue; }
+                said++; if (size && r.rally > from) named(r) === null ? afterGap++ : afterName++;
+                if (x.zones.join() !== truth[r.rally].zones || (x.server != null && x.server !== x.zones[0])) wrong.push(["zones", game, r.rally]);
+              }
+            }
+          }
+          return { wrong: wrong.slice(0, 5), said, silent, afterGap, afterName };""")
+        self.assertEqual(out["wrong"], [])
+        for name in ("said", "silent", "afterGap", "afterName"):  # every case really came up
+            self.assertGreater(out[name], 500, name)
+
+    def test_missing_rallies_the_score_explains(self):
+        self.assertEqual(self.run_js("""return [sideOutsMissed("them", 0, 2, "them"), sideOutsMissed("them", 1, 1, "them"),
+          sideOutsMissed("us", 1, 1, "us"), sideOutsMissed("them", 2, 0, "us"), sideOutsMissed("us", 2, 3, "them"),
+          sideOutsMissed("us", -1, 2, "us")]"""), [0, 1, 1, 1, None, None])
+
+    def test_a_draft_is_changed_only_by_what_somebody_entered(self):
+        out = self.run_js("""return [
+          essence({ outcome: null, unsure: false, details: {} }) === essence({ outcome: null, unsure: false, details: { serve: {}, end: {} } }),
+          essence({ details: {} }) === essence({ details: { serve: { type: undefined }, received_dig: { player: 5 } } }),
+          essence({ details: {} }) === essence({ details: { serve: { zone: 5 } } }),
+          essence({ server: 5 }) === essence({ server: null }),
+          essence({ details: { end: { type: "tip" } } }) === essence({ details: { end: { type: "tip", setter: null } } })]""")
+        self.assertEqual(out, [True, True, False, False, False])
+
+    def test_a_ball_straight_back_to_us(self):
+        out = self.run_js("""const x = (received) => detailsToSave({ outcome: "net_fault", details: { received, received_dig: { player: 5 } } },
+          { winner: "us", serving: "us" }, 36); return [x("overpass"), x("positive")]""")
+        self.assertEqual(out, [{"received": "overpass", "received_dig": {"player": 5}}, {"received": "positive"}])
+        self.assertEqual(ts.tag_compile.rally_details.clean(out[0]), (out[0], []))
+
     def test_who_attacks_next_and_the_mirrored_side(self):
         self.assertEqual(self.run_js("""return [nextSide([], "us"), nextSide([], "us", "overpass"), nextSide([], "them"),
           nextSide([{ side: "us" }], "them"), nextSide([{ side: "us", cover: {} }], "them"),
           asSeen("them", "left"), asSeen("us", "left"), asSeen("them", "back"), zonesAsSeen("them")[0]]"""),
                          ["them", "us", "us", "them", "us", "right", "left", "back", 1])
+
+    def test_the_libero_is_on_court_like_in_the_team_sheet(self):
+        """Six rotations, serving and receiving: the page and team_sheet.states agree about who is replaced."""
+        zones, swaps = [1, 2, 3, 4, 5, 6], 0
+        for setter in zones:
+            at = zones.index(setter)
+            middles = [zones[(at + 2) % 6], zones[(at + 5) % 6]]
+            entry = {"zones": zones, "setter": setter, "libero": 9, "libero_for": middles, "substitutions": []}
+            for serving in ("us", "them"):
+                row = {"set": 1, "rally": 1, "score_us_before": 0, "score_them_before": 0, "score_us_after": 1,
+                       "score_them_after": 0, "serving": serving, "winner": "us"}
+                sheet = ts.tag_compile.team_sheet.states({**entry, "first_server": serving}, [row])[1]["libero_for"]
+                for named in (None, *middles):  # the line-up may name either middle, or nobody
+                    lineup = json.dumps({"zones": zones, "setter": setter, "libero": 9, "libero_for": named})
+                    page = self.run_js(f"const l = {lineup}; return liberoReplaces(l.zones, coveredByLibero(l), '{serving}')")
+                    self.assertEqual(page, sheet, (setter, serving, named))
+                swaps += sheet is not None
+        self.assertGreaterEqual(swaps, 6)
+        self.assertEqual(self.run_js("return coveredByLibero({ zones: [1, 2, 3, 4, 5, 6], setter: 1, libero: null })"), [])
 
     def test_positions_like_the_compiler(self):
         lineups = [{"set": 1, "zones": [1, 2, 3, 4, 5, 6], "setter": 2, "libero": 9, "libero_for": 4},

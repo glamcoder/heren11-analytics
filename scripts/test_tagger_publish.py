@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import authoring_bundle
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "apps/tagger"))
@@ -16,6 +17,12 @@ import tagger_publish as tp  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 SEASON, MATCH = "2026-27", "2017474"
 TOKEN = "github_pat_TESTSECRET123"
+
+
+# No signing, and no repack in the background: it breaks a clone made meanwhile, and writes to folders being deleted.
+_CONFIG = ("commit.gpgsign", "maintenance.auto", "receive.autogc")
+GIT_ENV = {"GIT_CONFIG_COUNT": str(len(_CONFIG)), **{f"GIT_CONFIG_KEY_{i}": k for i, k in enumerate(_CONFIG)},
+           **{f"GIT_CONFIG_VALUE_{i}": "false" for i in range(len(_CONFIG))}}
 
 
 class GitError(AssertionError):
@@ -76,10 +83,15 @@ class PublishTest(unittest.TestCase):
     """The whole publish job against a local bare repository standing in for GitHub."""
 
     def setUp(self):
+        quiet = mock.patch.dict(os.environ, GIT_ENV)
+        quiet.start()
+        self.addCleanup(quiet.stop)
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.origin = self.tmp / "origin.git"
         git("clone", "--quiet", "--bare", "--no-tags", str(REPO), str(self.origin), cwd=self.tmp)
+        for key in _CONFIG:  # a push does not hand the settings above to the repository it goes to
+            git("config", key, "false", cwd=self.origin)
         self.main_sha = without_ai_pretags(self.origin, git("rev-parse", "HEAD", cwd=REPO), self.tmp)
         git("update-ref", "refs/heads/main", self.main_sha, cwd=self.origin)
         self.live = Path(tempfile.mkdtemp(dir=self.tmp))
@@ -88,8 +100,7 @@ class PublishTest(unittest.TestCase):
         self.api = FakeGitHub()
         self.pub = tp.Publisher(self.live, SEASON, TOKEN, "owner/repo", self.tmp / f"clone-{self.live.name}",
                                 remote_url=str(self.origin), api=self.api,
-                                env={"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "commit.gpgsign",
-                                     "GIT_CONFIG_VALUE_0": "false"})
+                                env=GIT_ENV)
 
     def tag_one_rally(self, outcome="attack_error"):
         with (REPO / "data" / SEASON / "matches" / MATCH / "rallies.csv").open(encoding="utf-8") as fh:

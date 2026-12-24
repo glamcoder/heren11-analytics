@@ -140,6 +140,10 @@ class MergeTest(unittest.TestCase):
         one = {"actions": recorded(("us", "attack", 7, None)), "coverage": old["coverage"]}
         self.assertEqual(self.coverage(tag("kill", player=7, details={"attacks": [{"side": "them"}]}), one)["attack"], "partial")
 
+    def test_a_graded_reception_is_complete_when_the_log_does_not_say_who_served(self):
+        acts = tc.rally_actions(row(serving="unknown"), tag("kill", player=7, reception={"player": 9, "grade": "positive"}))
+        self.assertEqual(tc.coverage_for(acts, "unknown")["reception"], "complete")
+
     def test_taking_back_all_attacks_takes_back_complete_coverage(self):
         ev = tag("kill", player=7, details={"attacks": [{"side": "them"}], "all_attacks": True})
         acts = tc.rally_actions(row(), ev)
@@ -161,6 +165,33 @@ class MergeTest(unittest.TestCase):
     def test_a_named_server_corrects_the_recorded_one(self):
         acts = tc.rally_actions(row(), tag("net_fault", server=3, t_serve=None), self.OLD)
         self.assertEqual((acts[0]["actor"], acts[0]["time"]), (3, 91.0))
+
+
+    def test_their_pass_straight_back_to_us(self):
+        details = {"received": "overpass", "received_dig": {"player": 9, "grade": "controlled"}}
+        ev = tag("kill", player=7, server=1, details=details)
+        acts = tc.rally_actions(row(), ev)
+        self.assertEqual(brief(acts), [("us", "serve", 1, "in_play"), ("them", "reception", None, "difficult"),
+                                       ("us", "dig", 9, "controlled"), ("us", "attack", 7, "kill")])
+        self.assertEqual({k: rd.read_back(acts, True)[k] for k in details}, details)
+        # Over a recorded rally: the recorded dig is completed, and never moved behind later contacts.
+        old = recorded(("us", "serve", 1, "in_play"), ("them", "reception", None, "difficult", {"overpass": True}), ("us", "dig", None, None),
+                       ("us", "attack", 5, "continued"), ("them", "dig", None, None), ("us", "attack", None, None))
+        again = tc.rally_actions(row(), ev, old)
+        self.assertEqual([a["skill"] for a in again], [a["skill"] for a in old])
+        self.assertEqual((again[2]["actor"], again[2]["tagged"]), (9, "filled"))
+        # Recorded as a lost dig, but the rally went on.
+        lost = [*old[:2], dict(old[2], actor=9, outcome="error")]
+        ungraded = tag("kill", player=7, server=1, details={"received": "overpass", "received_dig": {"player": 9}})
+        self.assertEqual(brief(tc.rally_actions(row(), ungraded, lost))[2:], [("us", "dig", 9, None), ("us", "attack", 7, "kill")])
+        # It was a normal bad pass after all.
+        fixed = tc.rally_actions(row(), tag("kill", player=7, server=1, details={"received": "difficult"}), acts)
+        self.assertEqual(brief(fixed), [brief(acts)[0], brief(acts)[1], brief(acts)[3]])
+        fixed = tc.rally_actions(row(), tag("kill", player=7, server=1, details={"received": "difficult"}), old)
+        self.assertNotIn("overpass", fixed[1])
+        # Only with a ball that came straight back, and only with a shirt from the roster.
+        self.assertEqual(rd.clean({"received": "positive", "received_dig": {"player": 9}}), ({"received": "positive"}, ["received_dig"]))
+        self.assertEqual(rd.usable(details, {7}, set())[0]["received_dig"], {"grade": "controlled"})
 
 
 class PositionsTest(unittest.TestCase):

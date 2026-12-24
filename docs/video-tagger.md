@@ -50,15 +50,16 @@ Align (A) also saves for the current set. A set without its own offset uses the 
 ## Tagging a match
 
 1. Pick the match. The page jumps to the first untagged rally and plays it from just after the previous point. With "stop at point" on, it pauses about 2 s after the scoreboard changed.
-2. At the start of each set, press **L** and enter the six shirt numbers by zone, the setter, and the first server. A libero and the player they replace at the first serve are optional. If the match has a team sheet (`team-sheet.json`), the six and the substitutions are already there; press **L** only to correct them, which then replaces the sheet for that set. From then on, the page suggests our server for every rally on our serve. It tracks the rotation from the score log and substitutions, and stops at the first gap in the log.
-3. For each rally:
-   - Optionally press **S** at the serve. Without it, our server on a non-serve point is not recorded, because the validators need an action time.
-   - Press **1–9** for how the point ended. The list only offers outcomes that fit who served and who won. Choosing one also marks the rally end at the current frame (or press **E**).
-   - Type the shirt number and press Enter, or click it. The numbers open next to the field they fill: by themselves when a player is the next step, otherwise when you click the field (or press **Tab**). They show only shirts on the DWF match roster, players on court first. Liberos have a dashed border. **Esc** or a click elsewhere closes them without a change. You can use the video controls while they are open.
-   - Add [details](#optional-details) if you want to. You never have to.
-   - On the opponent's serve, **Q** cycles the reception grade. Type or click the receiver's number.
+2. At the start of each set, press **L** and enter the six shirt numbers by zone, the setter, and the first server. A libero and the player they replace at the first serve are optional. If the match has a team sheet (`team-sheet.json`), the six and the substitutions are already there; press **L** only to correct them, which then replaces the sheet for that set. From then on, the page suggests our server for every rally on our serve. also where an AI tag left the server out. It tracks the rotation from the score log and substitutions. When the log does not say who served, it uses the winner of the rally before, or the first server you entered. After missing rallies it goes on if the score leaves only one possibility; otherwise enter our server once, and it continues from there.
+3. For each rally, fill in the panel next to the video from top to bottom, in the order of the game. You can do it while the rally plays; every field is there from the start.
+   - **Serve and reception.** On the opponent's serve, say how we received it (**Q**) and who received. On ours, how they received. Our server is filled in from the rotation and saved with the rally. Pressing **S** at the serve is optional: it only makes the time of the serve exact.
+   - **Attacks.** Press **K** for each attack, or skip them. The page switches teams by itself.
+   - **Rally end.** Choose how the point ended (**1–9**). The list only offers what fits who served and who won. This also marks the rally end at the current frame (or press **E**). If you noted attacks, the last one becomes the attack that ended the rally, so you never enter it twice. Click the result again to take it away.
+   - Only the rally end is needed. All other fields are [optional](#optional-details).
+   - **Shirt numbers** open next to the field they fill: by themselves when a player is the next step, otherwise when you click the field (or press **Tab**). Type the number and press Enter, or click it. While the numbers are open, digits type a number; otherwise they choose the rally end. The numbers show only shirts on the DWF match roster, players on court first. The libero counts as on court while one of the two middles is in the back row and not serving; that middle is then listed under "Others". Liberos have a dashed border, and cannot be chosen as server or blocker. **Esc** or a click elsewhere closes the numbers without a change. You can use the video controls while they are open.
    - Press **U** if unsure. The rally then gets low confidence and does not count towards rates.
    - Press **Enter** to save and move to the next rally. Saving is instant, and an ordered background queue writes to the log.
+   - If you leave a rally without saving, what you entered stays in this browser tab and the list shows "not saved". Closing the tab loses it.
 4. **B** records a substitution and **T** a timeout, both placed before the current rally.
 5. **Compile & validate** builds the candidate and runs the full validator chain. It shows the result.
 
@@ -66,26 +67,26 @@ Press **?** for all keys. **EN/RU** switches the interface language.
 
 ## Optional details
 
-Details appear where they belong, once you have said how the point ended. Skip any of them: an empty field means "not recorded", and nothing here stops a save or **Send tags**.
+Skip any of them: an empty field means "not recorded", and nothing here stops a save or **Send tags**.
 
 | Where | What | Keys |
 |---|---|---|
-| Under the ending, for the attack that ended the rally | Type: spike, tip or roll shot, setter dump, free ball | **Z X C V** |
-| | Where it came from: left, middle, right, back row | **Shift** + **Z X C V** |
-| | An attack error: into the net, or out | **M** |
-| | Who set it (after three touches), and how many touches | click |
-| | Their kill: who touched the ball in defence or on the block, or that nobody went for it | click |
-| Serve line | Type: float, power | **F** |
+| Serve | Type: float, power | **F** |
 | | Zone where it landed | **Shift** + **1–6** |
 | | Serve error: into the net, or out | **M** |
-| | How they received our serve: well, badly, straight back to us | **Q** |
-| Earlier attacks | Add an attack that came before the last one | **K** |
-| | "None, the first attack decided it", or "that is all of them" | **O** |
+| They received it | Well, badly, or straight back to us; then who of us dug that ball, and how well | **Q** |
+| Each attack, also the last one | Our attacker, and who set it (after three touches) | type the number |
+| | Type: spike, tip or roll shot, setter dump, free ball | **Z X C V** |
+| | Where it came from: left, middle, right, back row | **Shift** + **Z X C V** |
+| | How many touches; an attack error: into the net, or out | click; **M** |
+| | Their attack: who touched it on the block or dug it, or that nobody went for it | click |
+| Below the attacks | Add the next attack | **K** |
+| | "All attacks are here" | **O** |
 
 - **Left and right are as you see them on the video.** The small court and the directions are drawn for a camera behind our team. The data stores them from each team's own side.
 - **Filled in for you:** three touches (two for a setter dump) and our setter, when the starting six is known. They are saved as you see them, so change them when they are wrong. To remove a number, click its field and choose "No player".
-- **Long rallies.** Most rallies need only the last attack. For a longer one, press **K** for each attack before it, starting with the first after the reception. The page switches teams by itself (click the team name to correct it) and waits for the next number: our attacker, or who dug their attack. For our attack, "Blocked, covered by" means that they blocked it and we kept the ball up. One row is open at a time. Click another row to open it.
-- **Press O when no attack is missing.** Only those rallies count towards attack percentages.
+- **Attacks.** Most rallies need only the last one, and it appears when you choose the rally end. For a longer rally, press **K** for each attack, starting with the first after the reception. The page switches teams by itself (click the team name to correct it) and asks for the next number: our attacker, or who dug their attack. For our attack, "Blocked, covered by" means that they blocked it and we kept the ball up. One attack is open at a time. Click another one to open it.
+- **Tick "all attacks are here" (O) when none is missing.** Only those rallies count towards attack percentages.
 - **Positions (P)** lists who played where. It is filled in from the starting sixes, so save it only to correct something.
 
 ## AI pre-tags
@@ -138,7 +139,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
   - Ball handling, net, line, rotation and other faults are recorded only at team level.
   - Serve coverage is `complete` when a serve action exists, and reception coverage when our first reception is graded. Everything else is `partial` or `not_reviewed`.
   - `on_court` is written only for rally 1 of a set: the observed starting six, with the libero swapped in, when the lineup was taken before the marked serve. Later rallies keep a six that a video analysis observed, as long as it still fits the tag; otherwise they get `null`, because libero swaps are not tracked.
-  - Details become fields of these contacts, or contacts of their own: our set, earlier attacks, digs, block touches ([data contract](data-contract.md), sections 5 and 5e). Serve type or zone also records the serve, without a serve mark.
+  - Details become fields of these contacts, or contacts of their own: our set, earlier attacks, digs, block touches ([data contract](data-contract.md), sections 5 and 5e). Our server is recorded with or without a serve mark. A rally that was published without its server gets it from its tag at the next **Send tags** (`servers_added` in the report); nothing else in it changes.
   - A tagged rally keeps the contacts a video analysis recorded for it. The tag completes and corrects them, and wins where they differ. The compile report lists these rallies (`completed_records`), and details it had to leave out (`details_skipped`).
   - What an earlier tag wrote for the rally is replaced by the new tag.
   - `positions`: who played where, from the starting sixes or your own list.

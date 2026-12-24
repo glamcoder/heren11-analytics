@@ -39,7 +39,7 @@
 </main>
 
 <main id="app" class="app" hidden>
-  <section class="left">
+  <section class="watch">
     <div class="video-wrap">
       <video id="video" preload="auto" playsinline hidden></video>
       <div id="ytWrap" class="yt-wrap" hidden><div id="yt"></div><div id="ytShield" class="yt-shield"></div></div>
@@ -62,13 +62,13 @@
     </div>
 
     <div id="srcNote" class="warn" hidden></div>
+  </section>
+
+  <section class="entry">
     <div class="panel rally-panel">
       <div class="rally-head">
         <button class="btn" data-act="prev" title="↑">↑</button>
-        <div>
-          <div id="rallyTitle" class="rally-title"></div>
-          <div id="rallyMeta" class="muted small"></div>
-        </div>
+        <div id="rallyTitle" class="rally-title"></div>
         <button class="btn" data-act="next" title="↓">↓</button>
         <div class="grow"></div>
         <div class="marks">
@@ -76,47 +76,30 @@
           <button class="btn" data-act="markEnd" title="E"><span data-i18n="endMark">End</span> <b id="tEnd">–</b></button>
         </div>
       </div>
+      <div id="rallyMeta" class="muted small"></div>
+      <div id="aiBox" class="ai-box small" hidden></div>
 
-      <div id="aiBox" class="ai-box" hidden></div>
-      <div class="step">
-        <div class="step-label"><span class="kbd">1–9</span> <span data-i18n="howEnded">How did the point end?</span></div>
-        <div id="outcomes" class="outcomes"></div>
-      </div>
-
-      <div class="step" id="endStep">
-        <div id="endDetails" class="details" hidden></div>
-        <div class="details" id="targets" hidden></div>
-        <div id="numHint" class="muted small"></div>
-      </div>
-
-      <div class="step serve-step" id="serveStep">
-        <div id="serveDetails" class="details"></div>
-        <div id="receptionStep" class="group">
-          <span class="muted small" data-i18n="weReceived">We received it</span>
-          <span id="receiver" class="group"></span>
-          <div class="seg" id="grades"></div>
-        </div>
-      </div>
-
-      <div class="step" id="earlierStep" hidden>
-        <div id="earlierHead" class="details"></div>
-        <ol id="earlierRows" class="earlier"></ol>
-      </div>
+      <!-- In the order of the game; filled by renderFlow -->
+      <div id="serveRow" class="flow-row" hidden></div>
+      <div id="receptionRow" class="flow-row" hidden></div>
+      <ol id="attackRows" class="flow-list"></ol>
+      <div id="addRow" class="flow-row" hidden></div>
+      <div id="endRow" class="flow-row" hidden></div>
+      <div id="endAttack" class="flow-row" hidden></div>
 
       <div class="rally-foot">
+        <div id="warn" class="warn" hidden></div>
         <label class="chk"><input type="checkbox" id="unsure"> <span data-i18n="unsure">Not sure (U)</span></label>
         <div class="grow"></div>
         <button class="btn ghost" data-act="clear" title="Delete" data-i18n="clear">Clear</button>
         <button class="btn primary" data-act="save" title="Enter" data-i18n="saveNext">Save &amp; next ⏎</button>
       </div>
-      <div id="warn" class="warn" hidden></div>
       <div id="numbers" class="numbers" role="group" hidden></div>
     </div>
   </section>
 
-  <aside class="right">
+  <aside class="under">
     <div class="panel">
-      <div class="set-tabs" id="setTabs"></div>
       <div class="court-row">
         <div>
           <div class="step-label"><span data-i18n="rotation">Our rotation</span> <b id="rotLabel"></b></div>
@@ -129,10 +112,12 @@
           <button class="btn" data-act="positions" title="P" data-i18n="positions">Positions (P)</button>
         </div>
       </div>
+      <div id="lineupHint" class="muted small"></div>
       <div id="setEvents" class="set-events small"></div>
       <div id="setYoutube" class="set-youtube small" hidden></div>
     </div>
     <div class="panel list-panel">
+      <div class="set-tabs" id="setTabs"></div>
       <div class="progress"><div id="progressBar"></div></div>
       <div id="progressText" class="muted small"></div>
       <div class="legend small muted">
@@ -160,17 +145,17 @@
       <tr><td><span class="kbd">↑ ↓</span></td><td data-i18n="kUpDown">previous / next rally</td></tr>
       <tr><td><span class="kbd">N</span></td><td data-i18n="kN">next rally that needs you (red or yellow)</td></tr>
       <tr><td><span class="kbd">S</span> <span class="kbd">E</span></td><td data-i18n="kSE">mark serve / end of rally at the current frame</td></tr>
-      <tr><td><span class="kbd">1–9 0 -</span></td><td data-i18n="kDigits">choose how the point ended</td></tr>
-      <tr><td><span class="kbd">#</span></td><td data-i18n="kNumber">then type a shirt number and press Enter, or click it</td></tr>
-      <tr><td><span class="kbd">Tab</span></td><td data-i18n="kTab">choose the next player: opens the shirt numbers next to that field</td></tr>
+      <tr><td><span class="kbd">1–9 0 -</span></td><td data-i18n="kDigits">how the rally ended; while the shirt numbers are open, type one and press Enter</td></tr>
+      <tr><td><span class="kbd">#</span></td><td data-i18n="kNumber">open the shirt numbers</td></tr>
+      <tr><td><span class="kbd">Tab</span></td><td data-i18n="kTab">next player field, top to bottom (Shift: back)</td></tr>
       <tr><td><span class="kbd">Q</span></td><td data-i18n="kQ">cycle reception grade</td></tr>
       <tr><td><span class="kbd">Z X C V</span></td><td data-i18n="kZ">type of the attack: spike, tip, setter dump, free ball</td></tr>
       <tr><td><span class="kbd">Shift</span> + <span class="kbd">Z X C V</span></td><td data-i18n="kShiftZ">where it came from: left, middle, right, back row</td></tr>
       <tr><td><span class="kbd">F</span></td><td data-i18n="kF">serve type: float, power</td></tr>
       <tr><td><span class="kbd">Shift</span> + <span class="kbd">1–6</span></td><td data-i18n="kShiftDigit">zone where the serve landed</td></tr>
       <tr><td><span class="kbd">M</span></td><td data-i18n="kM">error: into the net, out</td></tr>
-      <tr><td><span class="kbd">K</span></td><td data-i18n="kK">add an earlier attack</td></tr>
-      <tr><td><span class="kbd">O</span></td><td data-i18n="kO">no other attacks</td></tr>
+      <tr><td><span class="kbd">K</span></td><td data-i18n="kK">add the next attack</td></tr>
+      <tr><td><span class="kbd">O</span></td><td data-i18n="kO">all attacks are here</td></tr>
       <tr><td><span class="kbd">P</span></td><td data-i18n="kP">positions</td></tr>
       <tr><td><span class="kbd">U</span></td><td data-i18n="kU">mark not sure</td></tr>
       <tr><td><span class="kbd">Enter</span></td><td data-i18n="kEnter">save and go to the next rally</td></tr>

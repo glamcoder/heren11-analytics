@@ -120,7 +120,7 @@ A listed tag is not applied again, so a reviewed correction of `rallies.csv`, `p
 
 ## 5e. Tag Details
 
-A `rally` tag may carry `details`, in the tagger's log and in `ai-tags.jsonl`: `serve` `{type, zone, miss}`, `received` (how the opponent received our serve), `end` (the attack that ended the rally), `attacks` (the attacks before it) and `all_attacks`. The field list is in the skill's `references/ai-pretag.md`, "Optional details". On compile they become contacts in `player-actions.json` (`scripts/rally_details.py`).
+A `rally` tag may carry `details`, in the tagger's log and in `ai-tags.jsonl`: `serve` `{type, zone, miss, side}` (`side` only when the score log does not say who served), `received` (how the opponent received our serve), `received_dig` `{player, grade}` (only with `received: "overpass"`: who of us played the ball that came straight back; it becomes a `dig` after their reception), `end` (the attack that ended the rally), `attacks` (the attacks before it) and `all_attacks`. The field list is in the skill's `references/ai-pretag.md`, "Optional details". On compile they become contacts in `player-actions.json` (`scripts/rally_details.py`).
 
 - **Never blocking.** An invalid value, a shirt that is not on the roster or a blocking libero is left out and listed under `details_skipped`. The rest of the tag is published.
 - **A person decides.** Details of an AI tag are shown in the tagger, but only a person's save publishes them, also for a `high` tag.
