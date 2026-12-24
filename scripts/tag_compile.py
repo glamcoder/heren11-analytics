@@ -444,7 +444,9 @@ def serve_missing(tag, row, record):
     A serve that is missing for another reason was taken out by hand, and stays out."""
     saved = _when(tag.get("at"))
     return (row["serving"] == "us" and tag.get("server") is not None and tag.get("t_serve") is None
-            and tag.get("outcome") not in ("ace", "serve_error") and not (tag.get("details") or {}).get("serve")
+            and tag.get("outcome") not in ("ace", "serve_error")
+            and row["outcome"] in (EARNED | ERRORS) - {"ace", "serve_error"}  # not withdrawn or corrected to one of these
+            and not (tag.get("details") or {}).get("serve")
             and saved is not None and saved < _when(SERVERS_WITHOUT_MARK)
             and not any(a["skill"] in ("serve", "reception") and a["side"] == "us"
                         for a in (record or {}).get("actions") or []))
@@ -457,8 +459,8 @@ def add_serve(record, row, tag):
         serve = [a for a in rally_actions(row, dict(tag, details=None)) if a["skill"] == "serve"]
         if not serve:
             return None
-        return {"set": tag["set"], "rally": tag["rally"], "review": "partial", "on_court": None, **(record or {}),
-                "coverage": coverage_for(serve, row["serving"], None, record), "actions": serve}
+        return {"set": tag["set"], "rally": tag["rally"], "on_court": None, **(record or {}),
+                "review": max((record or {}).get("review", "partial"), "partial", key=REVIEW.index), "coverage": coverage_for(serve, row["serving"], None, record), "actions": serve}
     if not recorded_contacts(record, True):
         acts = [dict(a, tagged="new") for a in acts]  # all from this tag; the next one still replaces them
     acts = rally_details.finish([rally_details.contact("us", "serve", tag["server"], "in_play"), *acts], row["video_id"],

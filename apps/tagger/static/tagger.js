@@ -704,7 +704,8 @@ function loadDraft() {
   // Our server follows from the rotation, also when an AI or an earlier tag left the server out.
   S.suggested = null;  // the server that the page filled in, as long as nobody chose another
   if (S.draft.server == null) {
-    const ended = SERVE_ENDINGS.includes(S.draft.outcome) ? S.draft.player : null;
+    const ours = S.draft.outcome && playerRole(S.draft.outcome, actorOf(S.draft.outcome, r.winner)) === "serve";
+    const ended = ours ? S.draft.player : null;
     S.draft.server = ended ?? rot?.server ?? null;
     if (ended == null) S.suggested = S.draft.server;
   }
@@ -718,7 +719,7 @@ function loadDraft() {
     const suggested = S.suggested;
     Object.assign(S, structuredClone(kept));
     // A new line-up or substitution changes the suggestion, never what a person chose or removed.
-    if (S.draft.server === S.suggested && suggested != null) S.draft.server = S.suggested = suggested;
+    if (S.draft.server === S.suggested) S.draft.server = S.suggested = suggested;
   }
 }
 const snapshot = () => structuredClone({ draft: S.draft, live: S.live, folded: S.folded, parked: S.parked, stamped: S.stamped, row: S.row, suggested: S.suggested });
@@ -1375,7 +1376,10 @@ function chooseOutcome(o) {
   } else if (was) {
     // The attack belonged to that result. It comes back with a result that the same team's attack ended.
     if (side) { S.parked = { ...S.parked, [side]: { end: x.end, player: side === "us" ? d.player : null } }; x.end = {}; }
-    if (again || base(was) !== base(o)) d.player = null;
+    if (again || base(was) !== base(o)) {
+      d.player = null;
+      if (base(was) === "serve" && r.serving !== "us") d.server = null;  // only that result said that we served
+    }
   }
   d.outcome = again ? null : o;
   S.open = null; S.typed = "";

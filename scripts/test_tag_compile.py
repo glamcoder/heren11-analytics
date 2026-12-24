@@ -594,7 +594,7 @@ class PublishedMatchTest(unittest.TestCase):
         ours = [r for r in self.rows if r["serving"] == "us" and r["t_score_change"]]
         at = "2026-12-20T10:00:00+00:00"
 
-        def added(r, outcome, **extra):
+        def added(r, outcome, path=path, **extra):
             ev = tag(outcome, **{"set": int(r["set"]), "rally": int(r["rally"]), "server": shirt, "t_serve": None, "at": at, **extra})
             files, report = tc.compile_match(path, path, tc.replay([json.dumps(ev)]), self.roster,
                                              marks={"rallies": {f"{r['set']}:{r['rally']}": ev["at"]}, "lineups": {}})
@@ -602,7 +602,14 @@ class PublishedMatchTest(unittest.TestCase):
 
         # A net fault left no record at all without its server.
         r = next(r for r in ours if (int(r["set"]), int(r["rally"])) not in records)
-        files, servers = added(r, "net_fault", t_end=float(r["t_score_change"]) - 1)
+        end = float(r["t_score_change"]) - 1
+        old = tag("net_fault", set=int(r["set"]), rally=int(r["rally"]), t_serve=None, t_end=end, at=at)
+        published = self.tmp / "published"
+        shutil.copytree(path, published)
+        for rel, text in tc.compile_match(path, path, tc.replay([json.dumps(old)]), self.roster)[0].items():
+            if (published / Path(rel).name).is_file():
+                (published / Path(rel).name).write_text(text, encoding="utf-8")
+        files, servers = added(r, "net_fault", path=published, t_end=end)
         self.assertEqual(len(servers), 1)
         doc = json.loads(files["player-evidence/player-actions.json"])
         new = next(x for x in doc["rallies"] if (x["set"], x["rally"]) == (int(r["set"]), int(r["rally"])))
@@ -613,6 +620,12 @@ class PublishedMatchTest(unittest.TestCase):
         shutil.copy2(path / "observations.json", self.tmp / "export/observations.json")
         res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
         self.assertIn(res.returncode, (0, 3), res.stderr)
+        ev = tag("net_fault", server=shirt, t_serve=None, at=at)
+        empty = {"set": 1, "rally": 5, "review": "not_reviewed", "actions": [], "on_court": None,
+                 "coverage": dict.fromkeys(tc.SKILLS, "not_reviewed")}
+        self.assertEqual(tc.add_serve(empty, row(outcome="net_fault"), ev)["review"], "partial")
+        for outcome, missing in (("net_fault", True), ("unknown", False), ("ace", False), ("serve_error", False)):
+            self.assertEqual(tc.serve_missing(ev, row(outcome=outcome), None), missing, outcome)
         # These tags had their serve published, so somebody took it out later.
         r = next(r for r in ours if (x := records.get((int(r["set"]), int(r["rally"])))) and x["actions"]
                  and not any(a["skill"] == "serve" for a in x["actions"]))
