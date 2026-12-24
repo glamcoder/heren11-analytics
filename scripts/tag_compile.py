@@ -434,20 +434,35 @@ def recorded_contacts(record, tagged_before):
     return acts
 
 
+# Tags saved before this day may have been published by a tagger that dropped a named server without a serve mark.
+SERVERS_WITHOUT_MARK = "2027-01-01T00:00:00+00:00"
+
+
 def serve_missing(tag, row, record):
-    """A tag names our server, but the published rally has no serve."""
-    return (tag.get("server") is not None and tag.get("outcome") not in ("ace", "serve_error") and row["serving"] != "them"
-            and not any(a["skill"] == "serve" for a in (record or {}).get("actions") or []))
+    """An older tag names our server, and the rally was published without the serve for want of a serve mark.
+
+    A serve that is missing for another reason was taken out by hand, and stays out."""
+    saved = _when(tag.get("at"))
+    return (row["serving"] == "us" and tag.get("server") is not None and tag.get("t_serve") is None
+            and tag.get("outcome") not in ("ace", "serve_error") and not (tag.get("details") or {}).get("serve")
+            and saved is not None and saved < _when(SERVERS_WITHOUT_MARK)
+            and not any(a["skill"] in ("serve", "reception") and a["side"] == "us"
+                        for a in (record or {}).get("actions") or []))
 
 
 def add_serve(record, row, tag):
-    """The published rally with our serve added in front; every other contact stays as it is."""
-    acts = record["actions"]
+    """The published rally with our serve added in front; every other contact stays as it is. None: no time is known."""
+    acts = (record or {}).get("actions") or []
+    if not acts:  # a fault that nobody's contact ended: until now it had no record at all
+        serve = [a for a in rally_actions(row, dict(tag, details=None)) if a["skill"] == "serve"]
+        if not serve:
+            return None
+        return {"set": tag["set"], "rally": tag["rally"], "review": "partial", "on_court": None, **(record or {}),
+                "coverage": coverage_for(serve, row["serving"], None, record), "actions": serve}
     if not recorded_contacts(record, True):
         acts = [dict(a, tagged="new") for a in acts]  # all from this tag; the next one still replaces them
-    lo = float(row["t_serve"]) if row["timing_confidence"] in ("high", "medium") and row["t_serve"] else tag.get("t_serve")
-    acts = [rally_details.contact("us", "serve", tag["server"], "in_play", tag.get("t_serve")), *acts]
-    acts = rally_details.finish(acts, row["video_id"], "low" if tag.get("unsure") else "medium", lo, acts[-1]["time"])
+    acts = rally_details.finish([rally_details.contact("us", "serve", tag["server"], "in_play"), *acts], row["video_id"],
+                                "low" if tag.get("unsure") else "medium", acts[0]["time"], acts[-1]["time"])
     return dict(record, actions=acts, coverage=dict(record["coverage"], serve="complete"))
 
 
@@ -463,7 +478,7 @@ def coverage_for(acts, serving, details=None, old=None):
         cov[a["skill"]] = "partial"
     if any(a["skill"] == "serve" for a in acts):
         cov["serve"] = "complete"
-    if serving == "them" and any(a["skill"] == "reception" and a["side"] == "us" for a in acts):
+    if serving != "us" and any(a["skill"] == "reception" and a["side"] == "us" for a in acts):
         cov["reception"] = "complete"
     if details.get("all_attacks"):
         cov["attack"] = "complete"
@@ -717,7 +732,7 @@ def show_corrections(state, marks, rows, records, durations):
             continue
         facts, details = rally_facts(row, record), published_details(row, record)
         recorded = recorded_contacts(record, True)
-        # Tags published before 24 Dec 2026 left out a server without a serve mark: missing is not a correction.
+        # A server that was left out for want of a serve mark is not a correction.
         waiting = facts["server"] is None and serve_missing(ev, row, record)
         known = lambda f: {**f, "server": None} if waiting else f
         try:
@@ -914,7 +929,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         elif "anchor" in held:
             anchors_doc["sets"].pop(set_s, None)
 
-    tagged, included = {}, {}
+    tagged, included, first_contacts = {}, {}, set()
     for key_s, tag in state["rallies"].items():
         s, n = map(int, key_s.split(":"))
         where = f"set {s} rally {n}"
@@ -926,9 +941,12 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
             included[(s, n)] = tag
             report["already_published"] += 1
             record = records.get((s, n))
-            if record and record["actions"] and serve_missing(tag, row, record) \
-                    and (numbers is None or tag["server"] in numbers) and tag["server"] not in liberos:
-                records[(s, n)] = add_serve(record, row, tag)
+            served = add_serve(record, row, tag) if serve_missing(tag, row, record) \
+                and (numbers is None or tag["server"] in numbers) and tag["server"] not in liberos else None
+            if served:
+                records[(s, n)] = served
+                if not (record and record["actions"]):
+                    first_contacts.add((s, n))
                 participants.add(tag["server"])
                 report["servers_added"].append(f"{where}: #{tag['server']}")
             continue
@@ -1003,7 +1021,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         participants.update(a["set_destination"] for a in acts if a["side"] == "us" and a.get("set_destination") is not None)
         if on:
             participants.update(on["players"])
-    keep_in_order(records, by_key, set(tagged))
+    keep_in_order(records, by_key, set(tagged) | first_contacts)
     drop_impossible_line_ups(records, by_key)
 
     # A person's list is complete and wins; otherwise the starting sixes say who played where.

@@ -266,12 +266,13 @@ class DetailsPageTest(unittest.TestCase):
           return { both, kill, back: unfold(kill.attacks, "us", { ...kill.end, miss: "net" }, 9),
                    no: [foldLast([theirs], "kill", "us"), foldLast([ours], "net_fault", "us"), foldLast([], "kill", "us"),
                         foldLast([{ ...ours, cover: { player: 5 } }], "kill", "us"),               // blocked, and we kept it up
-                        foldLast([{ side: "them", dig: { player: 5, grade: "controlled" } }], "kill", "them")] };""")
+                        foldLast([{ side: "them", dig: { player: 5, grade: "controlled" } }], "kill", "them"),
+                        foldLast([theirs], "block", "us"), foldLast([{ side: "them", block_touch: { player: 5 } }], "attack_error", "us")] };""")
         self.assertEqual(out["both"], {"side": "them", "end": {"type": "spike", "dig": {"player": 5}}, "player": None,
                                        "attacks": [{"side": "us", "player": 7, "type": "tip"}]})
         self.assertEqual((out["kill"]["player"], out["kill"]["end"]), (7, {"type": "tip"}))
         self.assertEqual(out["back"][1], {"side": "us", "player": 9, "type": "tip"})
-        self.assertEqual(out["no"], [None] * 5)
+        self.assertEqual(out["no"], [None] * 7)
 
     def test_the_rotation_never_says_something_wrong(self):
         """600 played sets, some with rallies missing from the log: what the page says about a rally is always true."""
@@ -318,8 +319,11 @@ class DetailsPageTest(unittest.TestCase):
     def test_a_draft_is_changed_only_by_what_somebody_entered(self):
         out = self.run_js("""return [
           essence({ outcome: null, unsure: false, details: {} }) === essence({ outcome: null, unsure: false, details: { serve: {}, end: {} } }),
-          essence({ details: {} }) === essence({ details: { serve: { zone: 5 } } })]""")
-        self.assertEqual(out, [True, False])
+          essence({ details: {} }) === essence({ details: { serve: { type: undefined }, received_dig: { player: 5 } } }),
+          essence({ details: {} }) === essence({ details: { serve: { zone: 5 } } }),
+          essence({ server: 5 }) === essence({ server: null }),
+          essence({ details: { end: { type: "tip" } } }) === essence({ details: { end: { type: "tip", setter: null } } })]""")
+        self.assertEqual(out, [True, True, False, False, False])
 
     def test_a_ball_straight_back_to_us(self):
         out = self.run_js("""const x = (received) => detailsToSave({ outcome: "net_fault", details: { received, received_dig: { player: 5 } } },

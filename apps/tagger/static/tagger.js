@@ -235,7 +235,7 @@ const num = (v) => (v === "" || v == null ? null : Number(v));
 
 const S = {
   match: null, rows: [], idx: 0, state: null, draft: null, target: "player", open: null, typed: "",
-  live: false, folded: null, unsaved: {}, clean: "",
+  live: false, folded: null, parked: null, stamped: null, suggested: null, unsaved: {}, clean: "",
   stopAt: null, player: null, players: {}, config: { user: null },
   ai: { rallies: {}, lineups: {} },
   sheet: { lineups: {}, subs: {} },
@@ -545,6 +545,7 @@ function detailsToSave(d, r, setter) {
 function foldLast(attacks, outcome, winner) {
   const side = endSide(outcome, winner), last = attacks?.[attacks.length - 1];
   if (!side || !last || last.side !== side || last.cover || last.dig?.grade) return null;
+  if (outcome !== "kill" && (last.dig || last.block_touch)) return null;  // touched by us, so not the ball that they lost
   const { side: _, player, ...end } = last;
   return { side, end, player: side === "us" ? player ?? null : null, attacks: attacks.slice(0, -1) };
 }
@@ -554,8 +555,16 @@ function unfold(attacks, side, end, player) {
   return [...(attacks || []), { side, ...(side === "us" ? { player } : {}), ...rest }];
 }
 // What a draft holds, to tell whether somebody changed it.
-const essence = (d) => JSON.stringify(d, (k, v) => (v == null || v === false || (typeof v === "object" && !Object.keys(v).length) ? undefined : v))
-  .replace(/,?"details":\{\}/, "");
+function essence(d) {
+  const strip = (v) => {
+    if (typeof v !== "object" || v === null) return v;
+    const kept = Object.entries(v).map(([k, x]) => [k, strip(x)])
+      .filter(([k, x]) => (k === "setter" ? x !== undefined : x != null && x !== false));  // setter null: removed by hand
+    return kept.length ? (Array.isArray(v) ? kept.map(([, x]) => x) : Object.fromEntries(kept)) : undefined;
+  };
+  const x = d.details;
+  return JSON.stringify(strip(x?.received_dig && x.received !== "overpass" ? { ...d, details: { ...x, received_dig: null } } : d)) ?? "";
+}
 // Who probably attacked next: the receiving team first, then the other one, except after a block we covered.
 function nextSide(rows, serving, received) {
   const last = rows[rows.length - 1];
@@ -693,24 +702,32 @@ function loadDraft() {
   S.draft.unsure = !!S.draft.unsure;
   const rot = rotationFor(r.set)[r.rally];
   // Our server follows from the rotation, also when an AI or an earlier tag left the server out.
-  if (rot?.server != null) S.draft.server ??= (SERVE_ENDINGS.includes(S.draft.outcome) ? S.draft.player : null) ?? rot.server;
+  S.suggested = null;  // the server that the page filled in, as long as nobody chose another
+  if (S.draft.server == null) {
+    const ended = SERVE_ENDINGS.includes(S.draft.outcome) ? S.draft.player : null;
+    S.draft.server = ended ?? rot?.server ?? null;
+    if (ended == null) S.suggested = S.draft.server;
+  }
   S.typed = "";
   S.target = "player";
   S.open = null;
-  S.live = false; S.folded = null;
+  S.live = false; S.folded = S.parked = S.stamped = null;
   S.clean = essence(S.draft);
   const kept = S.unsaved[key(r)];
   if (kept) {
+    const suggested = S.suggested;
     Object.assign(S, structuredClone(kept));
-    if (rot?.server != null) S.draft.server ??= rot.server;
+    // A new line-up or substitution changes the suggestion, never what a person chose or removed.
+    if (S.draft.server === S.suggested && suggested != null) S.draft.server = S.suggested = suggested;
   }
 }
+const snapshot = () => structuredClone({ draft: S.draft, live: S.live, folded: S.folded, parked: S.parked, stamped: S.stamped, row: S.row, suggested: S.suggested });
 const dirty = () => essence(S.draft) !== S.clean;
 // Leaving a rally, or reloading it after a new line-up, keeps what was entered but not saved.
 function keepDraft() {
   if (!S.draft) return;
   const k = key(cur());
-  if (dirty()) S.unsaved[k] = structuredClone({ draft: S.draft, live: S.live, folded: S.folded, row: S.row });
+  if (dirty()) S.unsaved[k] = snapshot();
   else delete S.unsaved[k];
 }
 function targetsFor(r, d) {
@@ -740,7 +757,7 @@ function detailTarget(target) {
       set(n) { if (n == null) delete x.received_dig; else x.received_dig = { ...x.received_dig, player: n }; } };
   }
   const [row, field] = target.split("."), id = row === "end" ? "end" : Number(row), a = attackAt(id), nested = ["dig", "block_touch", "cover"].includes(field);
-  const valid = !!a && !!sideOf(id) && attackFields(sideOf(id), a, id === "end" ? S.draft.outcome : null).includes(field);
+  const valid = !!a && (id === "end" || S.row === id && canHaveEarlier()) && !!sideOf(id) && attackFields(sideOf(id), a, id === "end" ? S.draft.outcome : null).includes(field);
   return {
     valid, row: id, field,
     get: () => (nested ? a[field]?.player : field === "setter" ? setterOf(a, ourSetter()) : a[field]) ?? null,
@@ -805,7 +822,7 @@ function fieldFor(target) {
     return { valid, get: () => d.reception?.player ?? null, set(n) { d.reception = { player: n, grade: d.reception?.grade || "positive" }; } };
   }
   if (target === "server" || role === "serve") {
-    return { valid, get: () => d.server ?? null, set(n) { d.server = n; if (role === "serve") d.player = n; } };
+    return { valid, get: () => d.server ?? null, set(n) { d.server = n; S.suggested = false; if (role === "serve") d.player = n; } };
   }
   return { valid, get: () => d.player ?? null, set(n) { d.player = n; } };
 }
@@ -830,7 +847,7 @@ function numberButton(target, label, doubt) {
 function renderNumbers() {
   const box = $("#numbers"), at = S.open ? $(`[data-target="${S.target}"]`) : null;
   box.hidden = !at;
-  if (!at) { S.shown = null; return; }
+  if (!at) { S.shown = S.open = null; S.typed = ""; return; }
   const onCourt = new Set(rotationFor(cur().set)[cur().rally]?.onCourt || []), roster = S.match.roster;
   const all = roster ? roster.numbers : [...onCourt], liberos = new Set(roster?.liberos || []), value = fieldFor(S.target).get();
   const noLibero = notForLibero(S.target);
@@ -1026,7 +1043,7 @@ async function saveRally(advance = true) {
   const tomb = S.state.cleared?.[k];
   S.state.rallies[k] = ev;
   if (tomb) delete S.state.cleared[k];
-  const kept = structuredClone({ draft: d, live: S.live, folded: S.folded, row: S.row });
+  const kept = snapshot();
   S.clean = essence(d);  // saved: nothing to keep when leaving
   delete S.unsaved[k];
   if (advance) go(S.idx + 1); else renderAll();
@@ -1302,7 +1319,7 @@ function renderRally() {
   // Each player's button stands in the row it belongs to.
   const buttons = { end: [], serve: [], reception: [], other: [] };
   for (const k of targets) {
-    const passed = k === "receiver" || role?.startsWith("reception") && r.serving !== "unknown";
+    const passed = k === "receiver" || role?.startsWith("reception") && (r.serving !== "unknown" || d.outcome === "ace");
     const place = k === "server" ? "serve" : k === "player" && !passed ? (role?.startsWith("attack") ? "end" : "other") : passed ? "reception" : "other";
     buttons[place].push(numberButton(k, tl[k], doubted.has(k)));
   }
@@ -1349,18 +1366,32 @@ function renderAiBox(ai, r) {
 function chooseOutcome(o) {
   const d = S.draft, r = cur(), x = d.details;
   const again = d.outcome === o;  // a second click takes the result away
+  const base = (x_) => (x_ && playerRole(x_, actorOf(x_, r.winner)) || "").replace("_opt", "");
+  const was = d.outcome, side = endSide(was, r.winner);
   if (S.folded) {
     x.attacks = unfold(x.attacks, S.folded, x.end, d.player);
     x.end = {}; d.player = null;
     S.folded = null; S.row = x.attacks.length - 1;
+  } else if (was) {
+    // The attack belonged to that result. It comes back with a result that the same team's attack ended.
+    if (side) { S.parked = { ...S.parked, [side]: { end: x.end, player: side === "us" ? d.player : null } }; x.end = {}; }
+    if (again || base(was) !== base(o)) d.player = null;
   }
   d.outcome = again ? null : o;
   S.open = null; S.typed = "";
-  if (!again) {
+  if (again) {
+    if (S.stamped != null && d.t_end === S.stamped) d.t_end = null;
+    S.stamped = null;
+  } else {
     const at = now();
-    if (d.t_end == null && at) markEnd(d, at);
+    if (d.t_end == null && at) { markEnd(d, at); S.stamped = d.t_end; }
+    const parked = S.parked?.[endSide(o, r.winner)];
     const last = S.live ? foldLast(x.attacks, o, r.winner) : null;
     if (last) { x.attacks = last.attacks; x.end = last.end; d.player = last.player; S.folded = last.side; }
+    else if (parked) {
+      x.end = parked.end || {};
+      if (endSide(o, r.winner) === "us") d.player = parked.player;
+    }
     if (endSide(o, r.winner)) S.row = "end";
     ask(playerRole(o, actorOf(o, r.winner)) === "serve" ? "server" : "player");
   }
@@ -1634,7 +1665,7 @@ function extraKey(e) {
       a.miss = cycle(MISSES, a.miss); break;
     }
     case "KeyK": if (!canHaveEarlier()) return false; addAttack(); return true;
-    case "KeyO": if (!canHaveEarlier()) return false; x.all_attacks = !x.all_attacks; break;
+    case "KeyO": if (!$("#addRow input")) return false; x.all_attacks = !x.all_attacks; break;
     case "KeyP": positionsDialog(); return true;
     default: return false;
   }

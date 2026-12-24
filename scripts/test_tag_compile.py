@@ -587,6 +587,38 @@ class PublishedMatchTest(unittest.TestCase):
         res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
         self.assertIn(res.returncode, (0, 3), res.stderr)
 
+    def test_a_published_fault_gets_its_server_and_a_removed_serve_stays_out(self):
+        path = REPO / "data" / SEASON / "matches" / MATCH
+        shirt = next(n for n in self.roster["numbers"] if n not in self.roster["liberos"])
+        records = {(r["set"], r["rally"]): r for r in json.loads((path / "player-actions.json").read_text())["rallies"]}
+        ours = [r for r in self.rows if r["serving"] == "us" and r["t_score_change"]]
+        at = "2026-12-20T10:00:00+00:00"
+
+        def added(r, outcome, **extra):
+            ev = tag(outcome, **{"set": int(r["set"]), "rally": int(r["rally"]), "server": shirt, "t_serve": None, "at": at, **extra})
+            files, report = tc.compile_match(path, path, tc.replay([json.dumps(ev)]), self.roster,
+                                             marks={"rallies": {f"{r['set']}:{r['rally']}": ev["at"]}, "lineups": {}})
+            return files, report["servers_added"]
+
+        # A net fault left no record at all without its server.
+        r = next(r for r in ours if (int(r["set"]), int(r["rally"])) not in records)
+        files, servers = added(r, "net_fault", t_end=float(r["t_score_change"]) - 1)
+        self.assertEqual(len(servers), 1)
+        doc = json.loads(files["player-evidence/player-actions.json"])
+        new = next(x for x in doc["rallies"] if (x["set"], x["rally"]) == (int(r["set"]), int(r["rally"])))
+        self.assertEqual([(a["skill"], a["actor"]) for a in new["actions"]], [("serve", shirt)])
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(path / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        # These tags had their serve published, so somebody took it out later.
+        r = next(r for r in ours if (x := records.get((int(r["set"]), int(r["rally"])))) and x["actions"]
+                 and not any(a["skill"] == "serve" for a in x["actions"]))
+        for extra in ({"t_serve": 1.0}, {"details": {"serve": {"zone": 5}}}, {"at": "2027-02-01T10:00:00+00:00"}):
+            self.assertEqual(added(r, "kill", **extra)[1], [], extra)
+
     def test_details_and_positions_pass_the_validators(self):
         numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
         libero = self.roster["liberos"][0]

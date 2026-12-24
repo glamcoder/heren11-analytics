@@ -242,7 +242,7 @@ def merge(old, head, middle, tail, serve_ended, all_known):
     returned = next((c for c in head if c["skill"] == "dig"), None)  # their pass came straight back to us
     if returned:
         same = _take(old, "dig", "us")
-        out.append(_fill(same, returned) if same else returned)
+        out.append(_fill(_defuse(same), returned) if same else returned)
 
     hit = next((c for c in tail if c["skill"] == "attack"), None)
     last = next((i for i in range(len(old) - 1, -1, -1) if old[i]["skill"] == "attack"), None)
