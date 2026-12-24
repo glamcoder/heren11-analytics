@@ -35,4 +35,39 @@ python3 scripts/check_site.py       # checks _site/
 
 `HS11_SITE_OUTPUT` selects another empty output directory. `HS11_SITE_NOW` (ISO 8601) sets the build time, for example to look at a match week.
 
+## Hosting
+
+`pages.yml` builds and checks the site once, then publishes that build to two hosts. The two deploys are independent.
+
+| Host | Job | Address |
+|---|---|---|
+| GitHub Pages | `deploy` | `heren11.nl`, the public address |
+| Cloudflare Pages | `cloudflare` | `<project>.pages.dev`, for comparison until the switch |
+
+**Set up Cloudflare Pages (once).** The `cloudflare` job is skipped until step 4.
+
+1. Create the project in the Cloudflare account that holds the `heren11.nl` zone. Its type is Direct Upload; do not connect it to Git, because that would build the site a second time without the checks.
+
+   ```sh
+   npx wrangler login
+   npx wrangler pages project create heren11 --production-branch main
+   ```
+
+2. In Cloudflare, create an account API token with one permission: Account, Cloudflare Pages, Edit.
+3. Save it as the repository secret `CLOUDFLARE_API_TOKEN`, and the account ID as the secret `CLOUDFLARE_ACCOUNT_ID`.
+4. Set the repository variable `CLOUDFLARE_PAGES_PROJECT` to the project name, then run "Publish report archive" by hand.
+
+To pause the Cloudflare deploy, delete the variable.
+
+**Differences on Cloudflare.** Addresses that end in `.html` first redirect (308) to the same address without it. The old report addresses still work, with their `?query` and `#anchor`. To see the site as Cloudflare serves it, run `npx wrangler pages dev _site` after a build.
+
+**Switch `heren11.nl` to Cloudflare (later).**
+
+1. Compare the two sites, including a few addresses from `legacy-urls.txt`.
+2. Remove the custom domain in the GitHub Pages settings, and add `heren11.nl` under Custom domains of the Cloudflare project. Check that its DNS record now points to the project.
+3. Redirect `www.heren11.nl` to `heren11.nl` with a Cloudflare redirect rule. GitHub Pages does this today.
+4. Remove the `deploy` job, the `upload-pages-artifact` step and the `pages` and `id-token` permissions from `pages.yml`. Replace "GitHub Pages" in `docs/report-guide.md`, `docs/weekly-run-prompt.md` and the weekly skill.
+
+## Scheduled updates
+
 GitHub can pause scheduled workflows after 60 days without activity in the repository. If the site stops updating in summer, enable "Sync Nevobo" again in the Actions tab.
