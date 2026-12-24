@@ -18,10 +18,19 @@
 #             apps answer; roll back on failure
 #   rollback  swap app.old back in and restart
 #   status | logs | restart | down
+#
+# activate, rollback and restart leave a running tunnel alone, unless its settings changed.
+# Add --with-tunnel to restart it as well.
 set -eu
 
 NAS_DIR=${1:?usage: nas.sh NAS_DIR activate|rollback|status|logs|restart|down}
 CMD=${2:?usage: nas.sh NAS_DIR activate|rollback|status|logs|restart|down}
+WITH_TUNNEL=0
+case ${3:-} in
+  "") ;;
+  --with-tunnel) WITH_TUNNEL=1 ;;
+  *) printf 'error: unknown option: %s\n' "$3" >&2; exit 1 ;;
+esac
 DOCKER=${DOCKER:-docker}
 PROJECT=hs11-tagger
 
@@ -86,10 +95,24 @@ wait_up() {
   return 1
 }
 
+# --no-deps: starting the tunnel must not touch the apps. Without --force-recreate, compose
+# keeps a running tunnel and replaces it only when its settings (such as the token) changed.
+start_tunnel() {
+  if [ "$WITH_TUNNEL" = 1 ] || ! tunnel_up; then
+    compose up -d --no-deps --force-recreate cloudflared
+  else
+    compose up -d --no-deps cloudflared
+  fi
+}
+
 start() {
+  # The apps are always recreated: their code folder was swapped.
+  apps=tagger
+  if has_roster; then apps="tagger roster"; fi
   # start runs inside `if`, where set -e is off: fail here, or a probe could pass
   # against the old container that a failed `up` left running.
-  if ! compose up -d --build --force-recreate --remove-orphans; then
+  # shellcheck disable=SC2086
+  if ! compose up -d --build --force-recreate --remove-orphans $apps || ! start_tunnel; then
     say "docker compose up failed" >&2
     return 1
   fi
