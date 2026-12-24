@@ -32,6 +32,9 @@ deploy/tagger/remote.env
 .publish/
 .tagger-data/
 
+# Wrangler's local cache; it can hold account details
+.wrangler/
+
 # Generated website and local build outputs
 /_site/
 /build/

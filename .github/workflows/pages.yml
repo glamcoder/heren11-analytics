@@ -111,7 +111,7 @@ jobs:
       contents: read
     environment:
       name: cloudflare-pages
-      url: ${{ steps.cloudflare.outputs.deployment-url }}
+      url: https://${{ vars.CLOUDFLARE_PAGES_PROJECT }}.pages.dev/
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -120,15 +120,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      # Only actions made by GitHub are allowed in this repository, so no cloudflare/wrangler-action.
       - name: Deploy website to Cloudflare Pages
-        id: cloudflare
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4.177.0'
-          command: >-
-            pages deploy _site
-            --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }}
-            --branch=main
-            --commit-hash=${{ needs.build.outputs.commit }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: npx --yes wrangler@4.177.0 pages deploy _site --project-name="$PROJECT" --branch=main --commit-hash="$COMMIT"

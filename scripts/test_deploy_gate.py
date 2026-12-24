@@ -2,6 +2,7 @@
 import ast
 import contextlib
 import io
+import re
 import shutil
 import tempfile
 import unittest
@@ -57,6 +58,12 @@ class WorkflowTest(unittest.TestCase):
     def test_raw_data_never_starts_a_deploy_directly(self):
         self.assertNotIn("- 'data/", (WORKFLOWS / "pages.yml").read_text())
 
+    def test_only_actions_made_by_github(self):
+        # The repository allows no others. One of them stops the whole workflow before any job starts.
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            for action in re.findall(r"uses: *(\S+)", path.read_text()):
+                self.assertRegex(action, r"^(actions|github)/", path.name)
+
     def test_ci_and_pages_run_the_same_build_and_checks(self):
         for name in ("ci.yml", "pages.yml"):
             text = (WORKFLOWS / name).read_text()
@@ -65,7 +72,7 @@ class WorkflowTest(unittest.TestCase):
         # Both hosts get the build that passed the check.
         for upload in ("uses: actions/upload-pages-artifact", "uses: actions/upload-artifact"):
             self.assertLess(check, text.index(upload))
-        self.assertLess(text.index("uses: actions/download-artifact"), text.index("uses: cloudflare/wrangler-action"))
+        self.assertLess(text.index("uses: actions/download-artifact"), text.index("pages deploy _site"))
 
 
 if __name__ == "__main__":
