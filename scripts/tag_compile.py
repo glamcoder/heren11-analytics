@@ -256,7 +256,8 @@ def replay(lines):
     in file order.
     """
     # cleared: rallies a person cleared. A clear also rejects any AI pre-tag for the
-    # rally, so it stays untagged until someone tags it again.
+    # rally, so it stays untagged until someone tags it again, or takes the clear back
+    # (a "remove" of "clear:<set>:<rally>").
     state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}, "cleared": {}, "positions": {}}
     events = []
     for n, line in enumerate(lines, 1):
@@ -286,6 +287,7 @@ def replay(lines):
         else:
             state["subs"].pop(ev["id"], None)
             state["timeouts"].pop(ev["id"], None)
+            state["cleared"].pop(ev["id"].removeprefix("clear:"), None)
     return state
 
 
@@ -318,7 +320,7 @@ def rally_parts(row, tag):
     outcome = tag["outcome"]
     actor = our_actor(outcome, winner)
     ts, te = tag.get("t_serve"), tag.get("t_end")
-    details = tag.get("details") or {}
+    details = rally_details.measured(tag.get("details") or {}, ts, te)
     where = f"set {row['set']} rally {row['rally']}"
     serve_terminal = outcome in ("ace", "serve_error")
     need(not serve_terminal or serving in (actor, "unknown"), f"{where}: {outcome} by {actor} but {serving} served")
@@ -960,7 +962,8 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
             check_shirt(tag["reception"]["player"], where)
         if tag.get("details"):  # optional: a wrong one is left out and reported, never a reason to stop
             details, notes = rally_details.usable(tag["details"], numbers, liberos)
-            tag = dict(tag, details=details)
+            tag = dict(tag, details=rally_details.measured(details or {}, tag.get("t_serve"), tag.get("t_end"), [
+                (w["start"], w["end"]) for w in actions_doc["replay_windows"] if w["video_id"] == row["video_id"]]) or None)
             report["details_skipped"] += [f"{where}: {note}" for note in notes]
         if tag.get("t_end") is not None:
             need(tag["t_end"] <= durations[row["video_id"]], f"{where}: time beyond video")

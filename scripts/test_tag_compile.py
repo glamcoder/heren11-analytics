@@ -285,6 +285,10 @@ class AiRejectAndFallbackTest(unittest.TestCase):
         # Tagging the rally again lifts the rejection.
         again = dict(tag("kill", rally=2), at="2026-12-20T11:00:00+00:00")
         self.assertNotIn("1:2", tc.replay([json.dumps(clear), json.dumps(again)])["cleared"])
+        # So does taking the clear back, for this rally only.
+        undo = {"type": "remove", "id": "clear:1:2", "at": "2026-12-20T10:00:05+00:00"}
+        self.assertNotIn("1:2", tc.replay([json.dumps(clear), json.dumps(undo)])["cleared"])
+        self.assertIn("1:2", tc.replay([json.dumps(clear), json.dumps(dict(undo, id="clear:1:20"))])["cleared"])
 
     def make_repo(self, ai_lines):
         root = Path(tempfile.mkdtemp())

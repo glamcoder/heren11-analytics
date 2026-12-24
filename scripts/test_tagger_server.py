@@ -1,6 +1,7 @@
 import http.client
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -324,6 +325,61 @@ class DetailsPageTest(unittest.TestCase):
           essence({ server: 5 }) === essence({ server: null }),
           essence({ details: { end: { type: "tip" } } }) === essence({ details: { end: { type: "tip", setter: null } } })]""")
         self.assertEqual(out, [True, True, False, False, False])
+
+    def test_the_moment_of_an_attack(self):
+        self.assertEqual(self.run_js("""const rows = [{ t: 12 }, {}, { t: 15.5 }];
+          return [momentOf([], null, 11.236, 10, 30), momentOf(rows, {}, 16, 10, 30),
+                  momentOf(rows, {}, 15, 10, 30), momentOf(rows, { t: 20 }, 21, 10, 30),   // seen again, or after the last attack
+                  momentOf([], null, 30, 10, 30), momentOf([], null, 9, 10, 30), momentOf([], null, null, 10, 30)].map((x) => x ?? null)"""),
+                         [11.24, 16, None, None, None, None, None])
+        out = self.run_js("""return detailsToSave({ outcome: "kill", player: 7, details: { end: { t: 20 }, attacks: [{ side: "them", t: 12 }, { side: "us" }] } },
+          { winner: "us", serving: "us" }, null)""")
+        self.assertEqual((out["end"]["t"], out["attacks"][0]["t"], "t" in out["attacks"][1]), (20, 12, False))
+        self.assertEqual(ts.tag_compile.rally_details.clean(out), (out, []))
+        self.assertEqual(self.run_js("""const f = foldLast([{ side: "us", player: 7, t: 12 }], "kill", "us");
+          return [f.end, unfold(f.attacks, "us", f.end, 7)]"""), [{"t": 12}, [{"side": "us", "player": 7, "t": 12}]])
+
+    def test_moments_named_in_a_note(self):
+        notes = ["Check 1045.5s.", "Lands around 1044-1045. Shirt 200 or #1045?", "See 17:25.5, not 99:99", "Nothing here at 300 s"]
+        self.assertEqual(self.run_js(f"return {json.dumps(notes)}.map((x) => momentsIn(x, 1000, 1050))"), [
+            ["Check ", 1045.5, "."], ["Lands around ", 1044, "-", 1045, ". Shirt 200 or #1045?"],
+            ["See ", 1045.5, ", not 99:99"], ["Nothing here at 300 s"]])
+
+    def test_when_every_detail_is_there(self):
+        out = self.run_js("""
+          const us = { winner: "us", serving: "us" }, them = { winner: "them", serving: "them" }, serve = { type: "float", zone: 5 };
+          const full = { serve, received: "positive", all_attacks: true, end: { type: "spike", from: "left" },
+                         attacks: [{ side: "them", type: "tip", from: "left", dig: { player: 5, grade: "controlled" } }] };
+          const kill = (details, more) => missingDetails({ outcome: "kill", player: 7, server: 2, details: { ...full, ...details }, ...more }, us, "attack", 36);
+          const lost = (end) => missingDetails({ outcome: "kill", reception: { player: 4, grade: "positive" }, details: { serve, all_attacks: true, end: { type: "tip", from: "left", ...end } } }, them, null, 36);
+          return { full: kill({}), blockTouch: kill({ attacks: [{ side: "them", type: "tip", from: "left", block_touch: { player: 3 } }] }),
+                   dump: kill({ end: { type: "setter_dump" } }), nothing: missingDetails({ details: {} }, us, null, 36),
+                   open: kill({ serve: {}, received: "overpass", all_attacks: false, end: { setter: null }, attacks: [{ side: "them", type: "tip", from: "left", dig: { player: 5 } }, { side: "us" }] }, { player: null, server: null }),
+                   lost: [lost({}), lost({ undefended: true }), lost({ dig: { player: 5 } })],
+                   receiver: missingDetails({ outcome: "net_fault", details: { serve, all_attacks: true } }, them, null, 36),
+                   serveError: [missingDetails({ outcome: "serve_error", server: 2, details: { serve: { type: "float", miss: "net" } } }, { winner: "them", serving: "us" }, "serve", 36),
+                                missingDetails({ outcome: "serve_error", details: { serve } }, { winner: "them", serving: "us" }, "serve", 36)],
+                   aced: [missingDetails({ outcome: "ace", player: 4, details: { serve } }, them, "reception_opt", 36), missingDetails({ outcome: "ace", details: { serve } }, them, "reception_opt", 36)],
+                   unknown: missingDetails({ outcome: "net_fault", details: { all_attacks: true } }, { winner: "us", serving: "unknown" }, null, 36) };""")
+        self.assertEqual([out[k] for k in ("full", "blockTouch", "dump", "unknown")], [[]] * 4)
+        self.assertEqual(out["nothing"], ["outcome"])
+        self.assertEqual(out["open"], ["player", "serve.type", "serve.zone", "server", "received_dig", "0.dig", "1.type", "1.from", "1.player",
+                                       "end.type", "end.from", "end.setter", "all_attacks"])
+        self.assertEqual(out["lost"], [["end.dig"], [], []])
+        self.assertEqual(out["receiver"], ["reception"])
+        self.assertEqual(out["serveError"], [[], ["player", "serve.miss"]])
+        self.assertEqual(out["aced"], [[], ["player"]])
+
+    def test_the_page_has_every_element_and_text_it_uses(self):
+        js, html = ((ts.STATIC / f).read_text(encoding="utf-8") for f in ("tagger.js", "index.html"))
+        ids = set(re.findall(r' id="([^"]+)"', html))
+        self.assertEqual({x for x in re.findall(r"""\$\("#([A-Za-z]+)""", js) if x not in ids}, set())
+        texts = js[js.index("const T = {"):js.index("\n};\n") + 4]
+        r = subprocess.run(["node", "-e", texts + "console.log(JSON.stringify([Object.keys(T.en), Object.keys(T.ru)]))"], capture_output=True, text=True, timeout=30)
+        en, ru = json.loads(r.stdout)
+        self.assertEqual(set(en), set(ru))
+        used = set(re.findall(r'data-i18n(?:-title)?="([^"]+)"', html)) | set(re.findall(r'\bt\("(\w+)"[,)]', js))
+        self.assertEqual(used - set(en), set())
 
     def test_a_ball_straight_back_to_us(self):
         out = self.run_js("""const x = (received) => detailsToSave({ outcome: "net_fault", details: { received, received_dig: { player: 5 } } },
