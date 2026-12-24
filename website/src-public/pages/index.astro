@@ -1,0 +1,42 @@
+---
+// Standings, coming matches and results: what Nevobo shows to everyone. Nothing else belongs here.
+import Section from '../../src/components/Section.astro';
+import T from '../../src/components/T.astro';
+import { place, where, wonMatch } from '../../src/lib/answers';
+import { model, playedMatches, seasonMatches, us } from '../../src/lib/model';
+import { bi, date, en, points, ru, score, short } from '../../src/lib/text';
+import { TEAM_SITE } from '../links';
+import Page from '../Page.astro';
+
+const { standings } = model.league, wins = playedMatches.filter(wonMatch).length;
+const ahead = seasonMatches.filter(m => !m.result), next = ahead.find(m => m.state === 'upcoming');
+const status = { postponed: bi('Перенесён', 'Postponed'), awaiting_result: bi('Ждём результат', 'Waiting for the result') };
+---
+<Page title={{ ru: 'Матчи и таблица', en: 'Matches and table' }}>
+  <div class="hero" slot="hero"><div class="heroi">
+    <p class="q"><T t={bi(`Мужской волейбол, сезон ${model.season.replace('-', '–')}`, `Men’s volleyball, season ${model.season.replace('-', '–')}`)} /></p>
+    <h1>{model.team}</h1>
+    <p class="meta"><span><b><T t={place(us.pos)} /></b></span><span><T t={points(us.points)} /></span><span><T t={bi(`${ru(playedMatches.length, 'матч', 'матча', 'матчей')}, ${ru(wins, 'победа', 'победы', 'побед')}`, `${en(playedMatches.length, 'match', 'matches')}, ${en(wins, 'win')}`)} /></span></p>
+  </div></div>
+
+  <Section id="standings" q={{ ru: 'Таблица', en: 'Standings' }} title={bi(`${us.pos}-е место из ${standings.length}`, `Place ${us.pos} of ${standings.length}`)}>
+    <div class="ts" tabindex="0" role="group" aria-label="Таблица" data-label-ru="Таблица" data-label-en="Standings"><table class="tb league"><thead><tr>
+      <th scope="col">#</th><th scope="col"><T t={{ ru: 'Команда', en: 'Team' }} /></th><th scope="col"><T t={{ ru: 'Матчи', en: 'Played' }} /></th><th scope="col"><T t={{ ru: 'Очки', en: 'Points' }} /></th><th scope="col"><T t={{ ru: 'Сеты', en: 'Sets' }} /></th><th scope="col"><T t={{ ru: 'Мячи', en: 'Rallies' }} /></th>
+    </tr></thead><tbody>
+      {standings.map(t => <tr class={t.is_ours ? 'me' : undefined}><td>{t.pos}</td><th scope="row">{t.team}</th><td>{t.played}</td><td><b>{t.points}</b></td><td class="nw">{score([t.sets_won, t.sets_lost])}</td><td class="nw">{score([t.rally_for, t.rally_against])}</td></tr>)}
+    </tbody></table></div>
+  </Section>
+  <div class="gd g2">
+    {ahead.length > 0 && <Section id="coming-up" q={{ ru: 'Впереди', en: 'Coming up' }} title={next ? bi(`Следующий: ${short(next.opponent)}, ${date(next.date).long.ru}`, `Next: ${short(next.opponent)}, ${date(next.date).long.en}`) : bi('Ждём новостей от Nevobo', 'Waiting for news from Nevobo')}>
+      <div>{ahead.map(m => <div class="row"><span class="dn"><T t={date(m.date).short} /></span><strong>{short(m.opponent)}</strong><span class="mut sm"><T t={where(m)} /></span><p>{status[m.state] && <Fragment><T t={status[m.state]} /> · </Fragment>}<T t={date(m.date).weekdayShort} />, {date(m.date).time}{m.address && <Fragment><br />{m.address}</Fragment>}</p></div>)}</div>
+    </Section>}
+    {playedMatches.length > 0 && <Section id="results" q={{ ru: 'Результаты', en: 'Results' }} title={{ ru: 'Сыгранные матчи', en: 'Matches played' }}>
+      <div>{playedMatches.toReversed().map(m => <div class="row"><span class="dn"><T t={date(m.date).short} /></span><strong>{short(m.opponent)} <span class="mut sm"><T t={where(m)} /></span></strong><span class="sc"><b class={wonMatch(m) ? 'us' : undefined}>{m.result[0]}</b><i>–</i><b class={wonMatch(m) ? undefined : 'th'}>{m.result[1]}</b></span><p><span class="chips">{m.nevobo_sets.map(s => <span class={s[0] > s[1] ? 'w' : 'l'}>{score(s)}</span>)}</span></p></div>)}</div>
+      <p class="mut sm"><T t={{ ru: 'Первым стоит наш счёт.', en: 'Our score comes first.' }} /></p>
+    </Section>}
+  </div>
+  <Section q={{ ru: 'Играете за HS 11?', en: 'Do you play for HS 11?' }} title={{ ru: 'Разборы и статистика — в разделе команды', en: 'Reviews and statistics are in the team area' }}>
+    <p><T t={{ ru: 'Вход только для команды.', en: 'Sign-in is for the team only.' }} /></p>
+    <a class="btn" href={TEAM_SITE}><T t={{ ru: 'Войти в раздел команды', en: 'Go to the team area' }} /></a>
+  </Section>
+</Page>

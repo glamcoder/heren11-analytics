@@ -25,7 +25,7 @@ The active week snapshot and bundle are retained on `main`. For a historical rev
    - Use exact deterministic figures from pinned JSON products; do not hand-compute rates or per-file SHA-256 hashes; obey `docs/public-data-policy.md` strictly.
 4. **Validate, open one scoped PR, and publish:**
    - Open a single scoped branch and PR containing the weekly archive and any new/updated match reviews (running local `finalize_archive.py`, unit tests, website build and check (`npm ci --prefix website && npm run build --prefix website && python3 scripts/check_site.py`), `check_public_privacy.py`, and browser QA when shell/browser tools are available).
-   - Confirm `Pull request validation` for the PR head (`ci.yml`) is green, merge into `main`, confirm GitHub Pages deployment (`pages.yml`), open and verify each direct live report page, and return direct live URLs (`https://heren11.nl/weeks/<yyyy>-w<ww>/`, `https://heren11.nl/matches/<id>/`) plus an EN/RU Telegram-ready caption (never post automatically).
+   - Confirm `Pull request validation` for the PR head (`ci.yml`) is green, merge into `main`, confirm that the `cloudflare` job of `pages.yml` succeeded, open and verify each direct live report page, and return direct live URLs (`https://team.heren11.nl/weeks/<yyyy>-w<ww>/`, `https://team.heren11.nl/matches/<id>/`) plus an EN/RU Telegram-ready caption (never post automatically). Report pages need sign-in: open them if you have access, and otherwise say that you confirmed the deploy but did not open the page.
 
 ---
 
@@ -43,5 +43,5 @@ Resolve the latest commit on `main`, pin all reads to that exact revision, read 
 
 Append to the trigger only when running a non-standard pass:
 
-- **Dry-run / pipeline verification test:** *"Treat this as an end-to-end dry-run test for `<YYYY-Www>` and `<match_id>` (`edition: "revised"`, `editorial_reason: "Pipeline authoring verification test"`). Open a DRAFT PR only — DO NOT merge into `main` and DO NOT deploy to GitHub Pages. Confirm `Pull request validation` passes on the draft PR head and report the PR URL + CI summary."*
+- **Dry-run / pipeline verification test:** *"Treat this as an end-to-end dry-run test for `<YYYY-Www>` and `<match_id>` (`edition: "revised"`, `editorial_reason: "Pipeline authoring verification test"`). Open a DRAFT PR only — DO NOT merge into `main` and DO NOT deploy the website. Confirm `Pull request validation` passes on the draft PR head and report the PR URL + CI summary."*
 - **Explicit editorial revision:** Specify target archive(s), `edition: "revised"`, `editorial_reason`, and whether to merge/deploy after green CI.

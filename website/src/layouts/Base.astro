@@ -1,20 +1,14 @@
 ---
-import '@fontsource/golos-text/400.css';
-import '@fontsource/golos-text/600.css';
-import '@fontsource/golos-text/700.css';
-import '@fontsource/golos-text/800.css';
-import '@fontsource/sofia-sans-extra-condensed/800.css';
-import '../styles/hs11.css';
-import '../styles/site.css';
 import { setSource } from '../lib/answers';
 import { model } from '../lib/model';
 import { href } from '../lib/routes';
-import { both, date, local } from '../lib/text';
+import { date, local } from '../lib/text';
 import Go from '../components/Go.astro';
 import T from '../components/T.astro';
+import Tools from '../components/Tools.astro';
+import Shell from './Shell.astro';
 
 const { title, section, bare = false } = Astro.props;
-const name = both(title);
 const checked = local(model.data_as_of), day = date(checked).short;
 const NAV = { ru: 'Разделы', en: 'Sections' };
 const pages = [
@@ -30,72 +24,14 @@ const apps = [
   { name: 'Roster Tool', link: 'https://dwf.heren11.nl' },
 ];
 ---
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex,nofollow" />
-    <title data-ru={`${name.ru} · HS 11`} data-en={`${name.en} · HS 11`}>{name.ru} · HS 11</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  </head>
-  <body class="hs L-ru T-light">
-    <script is:inline>
-      // Runs before the first paint. Keys are shared with the old site.
-      (() => {
-        const body = document.body, root = document.documentElement;
-        const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
-        const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
-        const pick = (values, allowed) => values.find(v => allowed.includes(v));
-        const state = {
-          lang: pick([new URLSearchParams(location.search).get('lang'), read('hs11-lang')], ['ru', 'en']) || 'ru',
-          theme: pick([read('hs11-theme')], ['light', 'dark']) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-        };
-        const apply = () => {
-          body.classList.remove('L-ru', 'L-en', 'T-light', 'T-dark');
-          body.classList.add(`L-${state.lang}`, `T-${state.theme}`);
-          root.lang = state.lang;
-          root.style.colorScheme = state.theme;
-          document.title = document.querySelector('title').dataset[state.lang];
-          for (const el of document.querySelectorAll('[data-label-ru]')) el.setAttribute('aria-label', state.lang === 'ru' ? el.dataset.labelRu : el.dataset.labelEn);
-        };
-        apply();
-        document.addEventListener('DOMContentLoaded', () => {
-          apply();
-          document.querySelector('[data-lang-toggle]').addEventListener('click', () => {
-            state.lang = state.lang === 'ru' ? 'en' : 'ru';
-            save('hs11-lang', state.lang);
-            const url = new URL(location.href);
-            if (url.searchParams.has('lang')) { url.searchParams.set('lang', state.lang); history.replaceState(null, '', url); }
-            apply();
-          });
-          document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-            state.theme = state.theme === 'dark' ? 'light' : 'dark';
-            save('hs11-theme', state.theme);
-            apply();
-          });
-          // A link to a closed drawer, such as #player-243, opens it.
-          const open = () => {
-            const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-            if (!target) return;
-            for (let el = target; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true;
-            target.scrollIntoView();
-          };
-          addEventListener('hashchange', open);
-          open();
-        });
-      })();
-    </script>
+<Shell {title}>
     {bare ? <slot /> : <Fragment>
     <a class="skip btn" href="#main"><T t={{ ru: 'К содержанию', en: 'Skip to content' }} /></a>
     <header class="top"><div class="topi">
       <a class="logo" href={href('/')}><i>11</i>Spaarnestad</a>
       <nav class="tnav" aria-label={NAV.ru} data-label-ru={NAV.ru} data-label-en={NAV.en}>{pages.map(p => <a href={p.link} class:list={{ on: p.on }} aria-current={p.on ? 'page' : undefined}><T t={p.t} /></a>)}</nav>
       <div class="apps">{apps.map(a => <a href={a.link} target="_blank" rel="noopener"><span lang="en">{a.name}</span><span aria-hidden="true">↗</span><span class="sr"><T t={{ ru: '(откроется в новом окне)', en: '(opens in a new window)' }} /></span></a>)}</div>
-      <div class="tools">
-        <button type="button" data-lang-toggle aria-label="Switch to English" data-label-ru="Switch to English" data-label-en="Переключить на русский"><span class="ru" lang="en">EN</span><span class="en" lang="ru">RU</span></button>
-        <button type="button" data-theme-toggle aria-label="Светлая или тёмная тема" data-label-ru="Светлая или тёмная тема" data-label-en="Light or dark theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg></button>
-      </div>
+      <Tools />
     </div></header>
     <slot name="hero" />
     <main class="wrap" id="main" tabindex="-1">
@@ -108,5 +44,4 @@ const apps = [
     </main>
     <nav class="tabs" aria-label={NAV.ru} data-label-ru={NAV.ru} data-label-en={NAV.en}>{pages.map(p => <a href={p.link} class:list={{ on: p.on }} aria-current={p.on ? 'page' : undefined}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={p.icon} /></svg><T t={p.t} /></a>)}</nav>
     </Fragment>}
-  </body>
-</html>
+</Shell>

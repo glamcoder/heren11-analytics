@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check the built website before it is published. Standard library only.
+"""Check the built team site and public site before they are published. Standard library only.
 
-CI and the Pages workflow run this on the same build; any problem stops the deploy
-and the live site stays as it is. Usage: check_site.py [_site]
+CI and the Pages workflow run this on the same build; any problem stops both deploys
+and the live sites stay as they are. Usage: check_site.py [_site [_site_public]]
 """
 import argparse
 import json
@@ -20,6 +20,11 @@ BROKEN = re.compile(r"\b(?:NaN|undefined|null|Infinity)\b|\[object ")
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 # Attributes a visitor sees or hears.
 SPOKEN = ("aria-label", "title", "alt", "placeholder")
+# All that the public site may hold, and the only other sites it links to.
+PUBLIC_PAGES = {"index.html", "404.html"}
+PUBLIC_FILES = {".nojekyll", "robots.txt", "favicon.svg"}
+PUBLIC_ASSETS = {".css", ".woff", ".woff2"}
+PUBLIC_LINKS = {"team.heren11.nl", "www.volleybal.nl"}
 
 
 class Page(HTMLParser):
@@ -160,9 +165,31 @@ def check_site(site, old_urls, listed=(), restricted=()):
     return problems + check_matches(site, pages, listed, restricted)
 
 
+def check_public(site):
+    """The public site passes the same checks and holds nothing from the team site."""
+    site, problems = Path(site), check_site(site, ())
+    for path in sorted(p for p in site.rglob("*") if p.is_file()):
+        name = path.relative_to(site).as_posix()
+        if name not in PUBLIC_PAGES | PUBLIC_FILES and not (name.startswith("_astro/") and path.suffix in PUBLIC_ASSETS):
+            problems.append(f"/{name}: does not belong on the public site")
+    for name in sorted(PUBLIC_PAGES):
+        if not (site / name).is_file():
+            problems.append(f"/{name}: public page is missing")
+            continue
+        page = Page((site / name).read_text(encoding="utf-8"))
+        if page.shirts or page.rates:
+            problems.append(f"/{name}: players or team rates on the public site")
+        for link in page.links:
+            host = urlsplit(link).netloc
+            if host and host not in PUBLIC_LINKS:
+                problems.append(f"/{name}: the public site must not link to {host}")
+    return problems
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("site", nargs="?", type=Path, default=REPO / "_site")
+    p.add_argument("public", nargs="?", type=Path, default=REPO / "_site_public")
     a = p.parse_args(argv)
     old_urls = (REPO / "website/legacy-urls.txt").read_text(encoding="utf-8").split()
     try:
@@ -171,9 +198,11 @@ def main(argv=None):
         print(f"SITE_CHECK: {exc}", file=sys.stderr)
         return 1
     problems = check_site(a.site, old_urls, listed=listed, restricted=restricted_matches(REPO))
+    problems += [f"public site {problem}" for problem in check_public(a.public)]
     for problem in problems:
         print(f"SITE_CHECK: {problem}", file=sys.stderr)
-    print(f"SITE_CHECK: {len(problems)} problems in {len(list(a.site.rglob('*.html')))} pages")
+    pages, public = (len(list(site.rglob("*.html"))) for site in (a.site, a.public))
+    print(f"SITE_CHECK: {len(problems)} problems in {pages} pages of the team site and {public} of the public site")
     return 1 if problems else 0
 
 

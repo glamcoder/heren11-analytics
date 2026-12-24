@@ -4,7 +4,7 @@ Implements decision 2 of `docs/decisions/0001-analytical-harness.md`. Owner appr
 
 ## Scope
 
-- There is one public repository and one public website. Anything tracked, published, or posted in issues, PRs, commits or review logs is public.
+- There is one public repository, one public website (`heren11.nl`) and one team website behind sign-in (`team.heren11.nl`). The team website is built from the public repository, so this policy covers it too. Anything tracked, published, or posted in issues, PRs, commits or review logs is public.
 - On 11 December 2026 the owner explicitly confirmed consent to use and publish HS11 individual performance data (ADR 0002). This is standing consent within the shirt-number/role scope, not independently verified signatures or opponent consent. No repeated consent check for covered HS11 metrics.
 
 ## Allowed in tracked files

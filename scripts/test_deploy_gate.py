@@ -69,10 +69,16 @@ class WorkflowTest(unittest.TestCase):
             text = (WORKFLOWS / name).read_text()
             build, check = (text.index(f"run: {c}") for c in ("npm run build --prefix website", "python3 scripts/check_site.py"))
             self.assertLess(build, check)
-        # Both hosts get the build that passed the check.
+        # Both sites are published from the build that passed the check.
         for upload in ("uses: actions/upload-pages-artifact", "uses: actions/upload-artifact"):
             self.assertLess(check, text.index(upload))
         self.assertLess(text.index("uses: actions/download-artifact"), text.index("pages deploy _site"))
+
+    def test_github_pages_gets_the_public_site_only(self):
+        text = (WORKFLOWS / "pages.yml").read_text()
+        uploads = re.findall(r"uses: (actions/upload-[\w-]+)@.*?path: (\S+)", text, re.S)
+        self.assertEqual(uploads, [("actions/upload-pages-artifact", "_site_public"), ("actions/upload-artifact", "_site")])
+        self.assertIn("pages deploy _site --", text)
 
 
 if __name__ == "__main__":

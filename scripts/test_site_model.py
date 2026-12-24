@@ -617,6 +617,24 @@ class RepositoryTest(unittest.TestCase):
         with self.assertRaisesRegex(sm.SiteModelError, "Duplicate week"):
             sm.validate_model(model)
 
+    def test_public_model_holds_nevobo_facts_only(self):
+        public = sm.public_model(self.model)
+        self.assertEqual(set(public), {"schema_version", "team", "season", "data_as_of", "league", "matches"})
+        self.assertEqual(set(public["league"]), {"standings"})
+        self.assertEqual({k for r in public["league"]["standings"] for k in r}, set(sm.PUBLIC_TEAM))
+        self.assertEqual({k for m in public["matches"] for k in m}, {*sm.PUBLIC_MATCH, "state"})
+        self.assertLessEqual({m["state"] for m in public["matches"]}, {"played", "upcoming", "postponed", "awaiting_result"})
+        rows = {sm.match_id_of(r): r for r in json.loads((REPO / "data/normalized.json").read_text())["hs11_results"]}
+        for m in public["matches"]:
+            if m["result"]:  # official set scores, also where the scoreboard differs
+                sets = rows[m["id"]]["set_scores"]
+                self.assertEqual(m["nevobo_sets"], sets if m["home"] else [s[::-1] for s in sets])
+
+    def test_public_model_leaves_out_older_and_withdrawn_matches(self):
+        model = copy.deepcopy(self.model)
+        model["matches"][0]["withdrawn"], model["matches"][1]["season"] = True, "2025-26"
+        self.assertEqual([m["id"] for m in sm.public_model(model)["matches"]], [m["id"] for m in model["matches"][2:]])
+
     def test_formations_come_from_the_rotation_reference(self):
         self.assertEqual(set(self.model["formations"]), set(sm.ROTATIONS))
         self.assertIn({"role": "OPP", "x": 20, "y": 14}, self.model["formations"]["R1"]["receive"])

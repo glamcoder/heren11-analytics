@@ -9,7 +9,7 @@ Follow `AGENTS.md`, `docs/data-contract.md`, `docs/report-guide.md`, and `docs/h
 
 ## Execution & publication flow
 
-This is an execution task whose deliverable is the deployed report on `https://heren11.nl/weeks/<yyyy>-w<ww>/`, including the weekly report and any newly available post-match reviews.
+This is an execution task whose deliverable is the deployed report on `https://team.heren11.nl/weeks/<yyyy>-w<ww>/`, including the weekly report and any newly available post-match reviews.
 
 1. **Pin & verify readiness:** Resolve latest `main` and pin all reads to that revision. Read `data/readiness.json` and `data/authoring/2026-27/<report_week>.json` alongside `data/metadata.json` (`last_changed_at` is content change, not retrieval freshness), `data/analytics/current.json`, and the week's `data/analytics/history/2026-27/YYYY-Www.json` (Monday-exclusive cutoff in `Europe/Amsterdam`).
    - Accept league data as current only with matching `report_week`, matching snapshot `cutoff_exclusive`, `ready=true`, no blocking codes, and verification time `<= fresh_until` (enforcing the 6-hour Monday target from `last_successful_fetch_at`).
@@ -22,7 +22,7 @@ This is an execution task whose deliverable is the deployed report on `https://h
    - Follow `.claude/skills/pre-game-briefing/SKILL.md` for the complete `Next match` section inside the weekly report.
 4. **Validate & deploy (single-pass PR):**
    - Supply all required `metadata` fields (`week`, `edition`, `source_revision`, `knowledge_cutoff`, `generated_at`, `authoring_skill`, `authoring_skill_revision`, `qa`) without manual SHA-256 hashes (locally you may run `python3 scripts/finalize_archive.py <document>`).
-   - `Pull request validation` (`ci.yml`) verifies the archive, tests, site build, and privacy in one pass. Merge once CI on the PR head is green, confirm GitHub Pages deployment and open and verify the direct live report pages, then deliver direct URLs plus an EN/RU Telegram-ready caption in chat (never post automatically).
+   - `Pull request validation` (`ci.yml`) verifies the archive, tests, site build, and privacy in one pass. Merge once CI on the PR head is green, confirm that the `cloudflare` job of `pages.yml` succeeded, open and verify the direct live report pages if you have access (the team site is behind sign-in), then deliver direct URLs plus an EN/RU Telegram-ready caption in chat (never post automatically).
 
 ## Analytical & presentation requirements
 

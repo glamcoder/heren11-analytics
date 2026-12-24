@@ -78,7 +78,7 @@ class SiteBuildTest(unittest.TestCase):
                                 env={**os.environ, "HS11_SITE_NOW": NOW, "HS11_SITE_OUTPUT": "_site"})
         if result.returncode:
             raise AssertionError(f"Build failed:\n{(result.stdout + result.stderr)[-4000:]}")
-        cls.root, cls.site = root, root / "_site"
+        cls.root, cls.site, cls.public = root, root / "_site", root / "_site_public"
 
     @staticmethod
     def invent(root):
@@ -157,7 +157,7 @@ class SiteBuildTest(unittest.TestCase):
         """Where the script of a redirect page sends a visitor."""
         path = re.split(r"[?#]", address)[0]
         page = (self.site / path.lstrip("/")).read_text(encoding="utf-8")
-        program = (f"const location=new URL({json.dumps('https://heren11.nl' + address)});"
+        program = (f"const location=new URL({json.dumps('https://team.heren11.nl' + address)});"
                    f"location.replace=to=>console.log(to);{re.search(r'<script>(.*?)</script>', page, re.S)[1]}")
         return subprocess.run(["node", "-e", program], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -196,6 +196,31 @@ class SiteBuildTest(unittest.TestCase):
                                          listed=[n for p in players for n in p["numbers"]],
                                          restricted=check_site.restricted_matches(self.root))
         self.assertEqual(problems, [])
+
+    def test_the_public_site_shows_results_and_nothing_private(self):
+        self.assertEqual(check_site.check_public(self.public), [])
+        page = (self.public / "index.html").read_text(encoding="utf-8")
+        for shown in ("Zaanstad HS 6", "MOVE 3", "https://team.heren11.nl/"):
+            self.assertIn(shown, page)
+        files = "".join(p.read_text(encoding="utf-8") for p in self.public.rglob("*") if p.suffix in (".html", ".css", ".txt"))
+        for private in (PLAN, "onerror", "side-out", "youtu", f">{PLAYER}<"):
+            self.assertNotIn(private, files)
+
+    def follow_public(self, address):
+        """Where the 404 page of the public site sends a visitor, or nothing."""
+        page = (self.public / "404.html").read_text(encoding="utf-8")
+        script = next(s for s in re.findall(r"<script>(.*?)</script>", page, re.S) if "location.replace" in s)
+        program = (f"const location=new URL({json.dumps('https://heren11.nl' + address)});"
+                   f"location.replace=to=>console.log(to);{script}")
+        return subprocess.run(["node", "-e", program], capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_shared_links_to_moved_pages_go_to_the_team_site(self):
+        for address in ("/weeks/2026-w52/?lang=en#next-match", "/matches/2017479/#player-243", "/train/", "/card",
+                        "/studio.html?lang=en#squad", "/reports/2026-27/2026-W52/report.html"):
+            with self.subTest(address=address):
+                self.assertEqual(self.follow_public(address), "https://team.heren11.nl" + address)
+        for address in ("/nothing/", "/teams.php", "//example.org/"):
+            self.assertEqual(self.follow_public(address), "")
 
 
 if __name__ == "__main__":
