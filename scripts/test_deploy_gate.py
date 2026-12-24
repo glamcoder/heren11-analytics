@@ -62,7 +62,10 @@ class WorkflowTest(unittest.TestCase):
             text = (WORKFLOWS / name).read_text()
             build, check = (text.index(f"run: {c}") for c in ("npm run build --prefix website", "python3 scripts/check_site.py"))
             self.assertLess(build, check)
-        self.assertLess(check, text.index("uses: actions/upload-pages-artifact"))
+        # Both hosts get the build that passed the check.
+        for upload in ("uses: actions/upload-pages-artifact", "uses: actions/upload-artifact"):
+            self.assertLess(check, text.index(upload))
+        self.assertLess(text.index("uses: actions/download-artifact"), text.index("uses: cloudflare/wrangler-action"))
 
 
 if __name__ == "__main__":

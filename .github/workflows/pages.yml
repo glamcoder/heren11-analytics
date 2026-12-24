@@ -41,11 +41,15 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       stale: ${{ steps.gate.outputs.stale }}
+      commit: ${{ steps.source.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+      - name: Record the published commit
+        id: source
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # A push with new recordings also starts "Analyze recordings". Leave the deploy to
       # the workflow_run that follows it, so old statistics are never published.
       - name: Wait for new statistics
@@ -76,6 +80,14 @@ jobs:
         if: steps.gate.outputs.stale != 'true'
         with:
           path: _site
+      - name: Keep the checked build for Cloudflare Pages
+        if: steps.gate.outputs.stale != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site
+          if-no-files-found: error
+          retention-days: 1
   deploy:
     needs: build
     if: needs.build.outputs.stale != 'true'
@@ -88,3 +100,35 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+  # Runs next to GitHub Pages with the same build; neither deploy waits for the other.
+  # Skipped until the repository variable CLOUDFLARE_PAGES_PROJECT is set (website/README.md, "Hosting").
+  cloudflare:
+    needs: build
+    if: needs.build.outputs.stale != 'true' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    environment:
+      name: cloudflare-pages
+      url: ${{ steps.cloudflare.outputs.deployment-url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Deploy website to Cloudflare Pages
+        id: cloudflare
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.177.0'
+          command: >-
+            pages deploy _site
+            --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+            --branch=main
+            --commit-hash=${{ needs.build.outputs.commit }}

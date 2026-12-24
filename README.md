@@ -22,7 +22,7 @@ reports/2026-27/matches/<Nevobo match ID>.json
 Each document contains `editorial` (bilingual structured report), `metrics` (frozen pinned evidence), and `metadata` (edition, cutoff, source and authoring revisions, QA). Historical HTML and Markdown are retained in Git history. Match inputs and derived products are co-located under `data/<season>/matches/<id>/` as specified in the data contract.
 
 - **Single-pass PR validation** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the archive revision guard, unit tests, `finalize_archive.py --check --all`, the website build, the site check and public privacy scan.
-- **Website** ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) runs the same build and site check and deploys to [heren11.nl](https://heren11.nl/) following successful sync and recording workflows and report changes on `main`. If anything fails, the live site stays as it is. A push with new recordings waits for "Analyze recordings", so old statistics are never published. How the site is made: [`website/README.md`](website/README.md). Publication is complete after the deployment succeeds and the direct live report pages have been checked.
+- **Website** ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) runs the same build and site check and deploys to [heren11.nl](https://heren11.nl/) following successful sync and recording workflows and report changes on `main`. If anything fails, the live site stays as it is. A push with new recordings waits for "Analyze recordings", so old statistics are never published. The same build also goes to Cloudflare Pages, in parallel; `heren11.nl` is still served by GitHub Pages ([hosting](website/README.md#hosting)). How the site is made: [`website/README.md`](website/README.md). Publication is complete after the deployment succeeds and the direct live report pages have been checked.
 
 Preview locally from the repo root.
 
@@ -41,4 +41,4 @@ Local recording processors follow [`.agents/skills/volleyball-match-analysis/SKI
 - Discover sibling parts or match directories locally via `python3 scripts/discover_videos.py --match-id <id>`.
 - Keep raw footage (`recordings/video/`) and working files (`recordings/work/`) local and gitignored; commit only sanitized exports and deterministic data products.
 
-**Privacy:** This repository and its GitHub Pages site are public. Never commit player names, name-to-number mappings, health notes, raw footage, or identifiable images. See [`docs/public-data-policy.md`](docs/public-data-policy.md).
+**Privacy:** This repository and its website are public. Never commit player names, name-to-number mappings, health notes, raw footage, or identifiable images. See [`docs/public-data-policy.md`](docs/public-data-policy.md).
