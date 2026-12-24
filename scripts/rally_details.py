@@ -3,7 +3,8 @@
 A rally tag (tag_compile) says how the point ended and who decided it. `details` says
 more, and every part of it is optional:
 
-  serve:       {type, zone, miss}      the serve of the rally, by either team
+  serve:       {type, zone, miss, side}   the serve of the rally, by either team
+               (side: us | them, only when the score log does not say who served)
   received:    positive | difficult | overpass   how the opponent received our serve
   received_dig: {player, grade}        who of us played it when it came straight back (overpass)
   end:         {type, from, touches, setter, miss, block_touch, dig, undefended}
@@ -63,7 +64,8 @@ def _part(value, shape, where, dropped):
 _TOUCHES = lambda v: type(v) is int and 1 <= v <= 3  # noqa: E731
 _ATTACK = {"type": _one_of(*ATTACK_TYPES), "from": _one_of(*ATTACK_FROM), "touches": _TOUCHES, "setter": _shirt,
            "block_touch": {"player": _shirt}, "dig": {"player": _shirt, "grade": _one_of(*DIGS)}}
-_SERVE = {"type": _one_of(*SERVE_TYPES), "zone": lambda v: type(v) is int and 1 <= v <= 6, "miss": _one_of(*MISSES)}
+_SERVE = {"type": _one_of(*SERVE_TYPES), "zone": lambda v: type(v) is int and 1 <= v <= 6, "miss": _one_of(*MISSES),
+          "side": _one_of("us", "them")}
 _END = {**_ATTACK, "miss": _one_of(*MISSES), "undefended": lambda v: v is True}
 _RETURNED = {"player": _shirt, "grade": _one_of("controlled", "difficult")}
 _EARLIER = {**_ATTACK, "side": _one_of("us", "them"), "player": _shirt, "cover": {"player": _shirt}}

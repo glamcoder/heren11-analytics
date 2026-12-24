@@ -102,6 +102,16 @@ class ActionsTest(unittest.TestCase):
         acts = tc.rally_actions(row(winner="them"), tag("serve_error", player=2, t_serve=None))
         self.assertEqual(summarize(acts), [(1, "us", "serve", 2, "error")])
 
+    def test_who_served_when_the_log_does_not_say(self):
+        r = row(serving="unknown")
+        acts = tc.rally_actions(r, tag("kill", player=7, server=2))
+        self.assertEqual(summarize(acts), [(1, "us", "serve", 2, "in_play"), (2, "us", "attack", 7, "kill")])
+        acts = tc.rally_actions(r, tag("kill", player=7, reception={"player": 9, "grade": "positive"}))
+        self.assertEqual(summarize(acts), [(1, "us", "reception", 9, "positive"), (2, "us", "attack", 7, "kill")])
+        acts = tc.rally_actions(r, tag("kill", player=7, details={"serve": {"type": "float", "side": "them"}}))
+        self.assertEqual(summarize(acts), [(1, "them", "serve", None, "in_play"), (2, "us", "attack", 7, "kill")])
+        self.assertEqual(summarize(tc.rally_actions(r, tag("kill", player=7))), [(1, "us", "attack", 7, "kill")])
+
     def test_their_ace_names_our_receiver(self):
         r = row(serving="them", winner="them")
         acts = tc.rally_actions(r, tag("ace", player=4))

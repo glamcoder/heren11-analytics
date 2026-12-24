@@ -273,6 +273,48 @@ class DetailsPageTest(unittest.TestCase):
         self.assertEqual(out["back"][1], {"side": "us", "player": 9, "type": "tip"})
         self.assertEqual(out["no"], [None] * 5)
 
+    def test_the_rotation_never_says_something_wrong(self):
+        """600 played sets, some with rallies missing from the log: what the page says about a rally is always true."""
+        out = self.run_js("""
+          let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, one = (list) => list[Math.floor(rnd() * list.length)];
+          const wrong = []; let said = 0, silent = 0, afterGap = 0, afterName = 0;
+          for (let game = 0; game < 600; game++) {
+            const first = one(["us", "them"]), lineup = { zones: [1, 2, 3, 4, 5, 6], setter: 1, libero: 9, libero_for: 3, first_server: first };
+            const subs = [{ out: 2, in: 7, before_rally: 12 }], truth = {}, all = [];
+            let zones = [1, 2, 3, 4, 5, 6], serving = first, us = 0, them = 0;
+            for (let rally = 1; rally <= 40; rally++) {
+              if (rally === 12) zones = zones.map((p) => (p === 2 ? 7 : p));
+              const winner = one(["us", "them"]), r = { set: 1, rally, winner, logged: serving, score_us_before: `${us}`, score_them_before: `${them}` };
+              truth[rally] = { zones: zones.join(), serving };
+              winner === "us" ? us++ : them++;
+              Object.assign(r, { score_us_after: `${us}`, score_them_after: `${them}` });
+              if (winner === "us" && serving === "them") zones = zones.slice(1).concat(zones[0]);
+              serving = winner; all.push(r);
+            }
+            const from = 2 + Math.floor(rnd() * 30), size = game % 3 ? 1 + Math.floor(rnd() * 5) : 0;
+            const rows = all.filter((r) => r.rally < from || r.rally >= from + size);
+            rows.forEach((r) => { if (rnd() < 0.1) r.logged = "unknown"; });
+            rows.forEach((r, i) => { r.serving = servingOf(r, rows[i - 1], first); if (r.serving !== "unknown" && r.serving !== truth[r.rally].serving) wrong.push(["serving", game, r.rally]); });
+            for (const named of [() => null, (r) => (truth[r.rally].serving === "us" ? Number(truth[r.rally].zones.split(",")[0]) : null)]) {
+              const got = rotations(lineup, subs, rows, named);
+              for (const r of rows) {
+                const x = got[r.rally];
+                if (!x) { silent++; if (!size) wrong.push(["silent", game, r.rally]); continue; }
+                said++; if (size && r.rally > from) named(r) === null ? afterGap++ : afterName++;
+                if (x.zones.join() !== truth[r.rally].zones || (x.server != null && x.server !== x.zones[0])) wrong.push(["zones", game, r.rally]);
+              }
+            }
+          }
+          return { wrong: wrong.slice(0, 5), said, silent, afterGap, afterName };""")
+        self.assertEqual(out["wrong"], [])
+        for name in ("said", "silent", "afterGap", "afterName"):  # every case really came up
+            self.assertGreater(out[name], 500, name)
+
+    def test_missing_rallies_the_score_explains(self):
+        self.assertEqual(self.run_js("""return [sideOutsMissed("them", 0, 2, "them"), sideOutsMissed("them", 1, 1, "them"),
+          sideOutsMissed("us", 1, 1, "us"), sideOutsMissed("them", 2, 0, "us"), sideOutsMissed("us", 2, 3, "them"),
+          sideOutsMissed("us", -1, 2, "us")]"""), [0, 1, 1, 1, None, None])
+
     def test_a_draft_is_changed_only_by_what_somebody_entered(self):
         out = self.run_js("""return [
           essence({ outcome: null, unsure: false, details: {} }) === essence({ outcome: null, unsure: false, details: { serve: {}, end: {} } }),

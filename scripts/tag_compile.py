@@ -325,6 +325,9 @@ def rally_parts(row, tag):
     if serve_terminal:
         serving = actor  # the serve that ended the rally shows who served
     rec = tag.get("reception")
+    if serving == "unknown":  # the log does not say, but the person who tagged it did
+        serving = (details.get("serve") or {}).get("side") or (
+            "us" if tag.get("server") is not None or details.get("received") else "them" if rec else "unknown")
     need(not (rec and rec["grade"] == "error" and serving == "them")
          or (outcome == "reception_error" and actor == "us") or (outcome == "ace" and actor == "them"),
          f"{where}: reception graded as error but the point ended with {actor}'s {outcome}")

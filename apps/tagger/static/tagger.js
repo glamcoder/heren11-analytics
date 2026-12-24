@@ -60,7 +60,7 @@ const T = {
     liberoFor: "replaces at first serve", firstServe: "First serve", atTime: "Taken at video time",
     cancel: "Cancel", save: "Save", subTitle: "Substitution before rally", out: "Out", in: "In",
     timeoutTitle: "Timeout before rally", needLineup: "Enter the starting six (L) to get server suggestions.",
-    gap: "Missing rallies here: rotation tracking stops until the next set.",
+    gap: "Rallies are missing here. If the score does not show who served, the rotation continues once you enter our server.",
     existing: "touches known from the video analysis: {n}, your tag adds to them",
     oldOutcome: "Published outcome", compiling: "Compiling…", compileOk: "Candidate is valid",
     compileBad: "Validation failed", progress: "{t} of {n} logged rallies tagged",
@@ -162,7 +162,7 @@ const T = {
     liberoFor: "заменяет на первой подаче", firstServe: "Первая подача", atTime: "Время в видео",
     cancel: "Отмена", save: "Сохранить", subTitle: "Замена перед розыгрышем", out: "Ушёл", in: "Вошёл",
     timeoutTitle: "Тайм-аут перед розыгрышем", needLineup: "Введите стартовую шестёрку (L), чтобы видеть подающего.",
-    gap: "Здесь пропущены розыгрыши: расстановка не отслеживается до конца партии.",
+    gap: "Здесь пропущены розыгрыши. Если по счёту не понять, кто подавал, расстановка продолжится, когда вы укажете нашего подающего.",
     existing: "из видеоанализа уже известно касаний: {n}, разметка их дополнит",
     oldOutcome: "Опубликованный исход", compiling: "Сборка…", compileOk: "Кандидат прошёл проверку",
     compileBad: "Проверка не пройдена", progress: "Размечено {t} из {n} розыгрышей в логе",
@@ -406,33 +406,15 @@ function subsFor(set) {
 }
 function rotationFor(set) {
   const lineup = lineupFor(set);
-  const out = {};
-  if (!lineup) return out;
-  let zones = lineup.zones.slice(), covered = coveredByLibero(lineup);
-  const subs = subsFor(set);
-  const rows = S.rows.filter((r) => r.set === set);
-  let expect = 1;
-  for (const r of rows) {
-    if (r.rally !== expect) break;
-    for (const sb of subs.filter((x) => x.before_rally === r.rally)) {
-      const i = zones.indexOf(sb.out);
-      if (i >= 0) zones[i] = sb.in;
-      covered = covered.map((p) => (p === sb.out ? sb.in : p));
-    }
-    const serving = r.serving === "unknown" ? null : r.serving;
-    const setterZone = zones.indexOf(lineup.setter) + 1;
-    const away = liberoReplaces(zones, covered, r.serving);
-    out[r.rally] = {
-      libero: away == null ? null : { in: lineup.libero, out: away },
-      onCourt: zones.map((p) => (p === away ? lineup.libero : p)),
-      setter: setterZone ? lineup.setter : null,
-      zones: zones.slice(), server: serving === "us" ? zones[0] : null,
-      label: setterZone ? LABEL_BY_SETTER_ZONE[setterZone] : null,
-    };
-    if (r.winner === "us" && r.serving === "them") zones = zones.slice(1).concat(zones[0]);
-    expect = r.rally + 1;
-  }
+  if (!lineup) return {};
+  const named = (r) => S.state.rallies[key(r)]?.server;
+  const out = rotations(lineup, subsFor(set), S.rows.filter((r) => r.set === set), named);
+  for (const x of Object.values(out)) x.label = LABEL_BY_SETTER_ZONE[x.zones.indexOf(lineup.setter) + 1] ?? null;
   return out;
+}
+// Who served each rally: from the score log, else who won the rally before, else the line-up's first server.
+function fillServing() {
+  S.rows.forEach((r, i) => { r.serving = servingOf(r, S.rows[i - 1], lineupFor(r.set)?.first_server); });
 }
 
 /* ---------------- rally timing ---------------- */
@@ -546,7 +528,10 @@ function detailsToSave(d, r, setter) {
   if (x.serve?.type) serve.type = x.serve.type;
   if (x.serve?.zone && d.outcome !== "serve_error") serve.zone = x.serve.zone;
   if (x.serve?.miss && d.outcome === "serve_error") serve.miss = x.serve.miss;
-  if (Object.keys(serve).length) out.serve = serve;
+  if (Object.keys(serve).length) {
+    if (r.logged === "unknown" && !serveEnded && r.serving !== "unknown") serve.side = r.serving;  // the log does not say whose serve it was
+    out.serve = serve;
+  }
   if (serveEnded) return Object.keys(out).length ? out : null;
   if (x.received && r.serving === "us") out.received = x.received;
   if (out.received === "overpass" && x.received_dig) out.received_dig = x.received_dig;
@@ -612,6 +597,60 @@ function liberoReplaces(zones, covered, serving) {
   const at = [0, 5, 4].find((i) => covered.includes(zones[i]) && !(i === 0 && serving !== "them"));
   return at === undefined ? null : zones[at];
 }
+// The winner of a rally serves the next one. r.logged: what the score log says.
+function servingOf(r, before, firstServer) {
+  if (r.logged !== "unknown") return r.logged;
+  if (before && before.set === r.set && before.rally === r.rally - 1) return before.winner;
+  return r.rally === 1 && firstServer ? firstServer : "unknown";
+}
+// How often we won the serve back (and rotated) in rallies the log misses, or null when the score leaves more than
+// one answer. last: who won the rally before them; next: who served after them.
+function sideOutsMissed(last, us, them, next) {
+  if (us < 0 || them < 0 || us + them > 12) return null;
+  const found = new Set();
+  (function walk(won, u, t, n) {
+    if (!u && !t) { if (next === "unknown" || won === next) found.add(n); return; }
+    if (u) walk("us", u - 1, t, n + (won === "them" ? 1 : 0));
+    if (t) walk("them", u, t - 1, n);
+  })(last, us, them, 0);
+  return found.size === 1 ? [...found][0] : null;
+}
+// Where we stood in each rally of a set, from the starting six, the score and the substitutions. Unknown after missing
+// rallies that the score does not explain, until somebody names our server. named(r): the server a person gave.
+function rotations(lineup, subs, rows, named) {
+  const out = {}, turn = (z) => z.slice(1).concat(z[0]);
+  let zones = lineup.zones.slice(), covered = coveredByLibero(lineup), known = true;
+  let prev = { rally: 0, winner: lineup.first_server, us: 0, them: 0 };
+  for (const r of rows) {
+    const missing = r.rally - prev.rally - 1;
+    if (missing > 0 && known) {
+      const us = Number(r.score_us_before) - prev.us, them = Number(r.score_them_before) - prev.them;
+      const n = us + them === missing ? sideOutsMissed(prev.winner, us, them, r.serving) : null;
+      if (n == null) known = false; else for (let i = 0; i < n; i++) zones = turn(zones);
+    }
+    for (const sb of subs.filter((x) => x.before_rally > prev.rally && x.before_rally <= r.rally).sort((a, b) => a.before_rally - b.before_rally)) {
+      zones = zones.map((p) => (p === sb.out ? sb.in : p));
+      covered = covered.map((p) => (p === sb.out ? sb.in : p));
+    }
+    if (!known && r.serving === "us" && zones.includes(named(r))) {
+      while (zones[0] !== named(r)) zones = turn(zones);
+      known = true;
+    }
+    if (known) {
+      const away = liberoReplaces(zones, covered, r.serving);
+      out[r.rally] = {
+        libero: away == null ? null : { in: lineup.libero, out: away },
+        onCourt: zones.map((p) => (p === away ? lineup.libero : p)),
+        setter: zones.includes(lineup.setter) ? lineup.setter : null,
+        zones, server: r.serving === "us" ? zones[0] : null,
+      };
+      if (r.winner === "us" && r.serving === "unknown") known = false;  // perhaps a side-out, perhaps not
+      if (r.winner === "us" && r.serving === "them") zones = turn(zones);
+    }
+    prev = { rally: r.rally, winner: r.winner, us: Number(r.score_us_after), them: Number(r.score_them_after) };
+  }
+  return out;
+}
 /* details:end */
 
 /* ---------------- AI pre-tags ---------------- */
@@ -639,6 +678,7 @@ function doubtsText(doubts) {
 /* ---------------- current rally ---------------- */
 function cur() { return S.rows[S.idx]; }
 function loadDraft() {
+  fillServing();
   const r = cur();
   const saved = S.state.rallies[key(r)] || aiFor(r);
   S.draft = saved ? JSON.parse(JSON.stringify(saved)) : {
@@ -654,7 +694,8 @@ function loadDraft() {
   S.row = "end";
   S.draft.unsure = !!S.draft.unsure;
   const rot = rotationFor(r.set)[r.rally];
-  if (!saved && rot?.server != null) S.draft.server = rot.server;
+  // Our server follows from the rotation, also when an AI or an earlier tag left the server out.
+  if (rot?.server != null) S.draft.server ??= (SERVE_ENDINGS.includes(S.draft.outcome) ? S.draft.player : null) ?? rot.server;
   S.typed = "";
   S.target = "player";
   S.open = null;
@@ -1718,7 +1759,7 @@ async function boot() {
   S.state = S.match.state;
   setBlind(S.blind);  // now that the match and its AI tags are loaded
   S.sheet = S.match.sheet || { lineups: {}, subs: {} };
-  S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally) }));
+  S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally), logged: r.serving }));
   S.players = { file: filePlayer($("#video")), youtube: youtubePlayer($("#ytWrap")) };
   $("#source").onchange = (e) => { localStorage.setItem("tagger.source", e.target.value); e.target.blur(); playRally(); };
   $("#ytShield").onclick = togglePlay;
