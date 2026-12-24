@@ -9,7 +9,9 @@
 #   apps/deploy/deploy.sh deploy       upload the committed HEAD, build and start on the NAS
 #   apps/deploy/deploy.sh status|logs|restart|rollback|down
 #
-# Options: --with-tests (deploy only): run the tagger and roster tests first. GitHub runs them on every pull request.
+# Options:
+#   --with-tests   (deploy) run the tagger and roster tests first. GitHub runs them on every pull request.
+#   --with-tunnel  (deploy, restart, rollback) restart the Cloudflare tunnel too. It is left running otherwise.
 # Reads apps/deploy/.env (tagger settings, secrets) and apps/deploy/remote.env
 # (where the NAS is); both are gitignored.
 set -euo pipefail
@@ -35,6 +37,22 @@ get() {
   case $value in \"*\") value=${value#\"}; value=${value%\"} ;; \'*\') value=${value#\'}; value=${value%\'} ;; esac
   printf '%s' "$value"
 }
+
+# One SSH login for the whole run: later calls go through this connection, so a password
+# is asked for once. It closes on exit, or by itself after two idle minutes.
+SSH_DIR=""
+SSH_OPTS=()
+connect() {
+  SSH_DIR=$(mktemp -d /tmp/hs11-ssh.XXXXXX)  # short: socket paths are limited to about 100 characters
+  trap disconnect EXIT
+  SSH_OPTS=(-o "ControlPath=$SSH_DIR/s")
+  ssh "${SSH_OPTS[@]}" -o ControlMaster=yes -o ControlPersist=120 -fN "$NAS_SSH"
+}
+disconnect() {
+  ssh "${SSH_OPTS[@]}" -O exit "$NAS_SSH" >/dev/null 2>&1 || true
+  rm -rf "$SSH_DIR"
+}
+remote() { ssh "${SSH_OPTS[@]}" "$NAS_SSH" "$@"; }
 
 load_remote() {
   [ -f "$REMOTE_FILE" ] || die "missing $REMOTE_FILE (copy remote.env.example and fill it in)"
@@ -81,7 +99,15 @@ check_env() {
 
 check_remote() {
   local out uid puid video
-  out=$(ssh "$NAS_SSH" "id -u && { PATH=/usr/local/bin:\$PATH command -v docker >/dev/null && echo docker || true; } && command -v tar >/dev/null && echo tar && mkdir -p '$NAS_DIR' && test -w '$NAS_DIR' && echo writable" 2>&1) \
+  connect || { warn "SSH to $NAS_SSH failed"; return 1; }
+  # Only looks. A missing folder is fine if its nearest existing parent is writable: deploy creates it.
+  out=$(remote "id -u
+    if PATH=/usr/local/bin:\$PATH command -v docker >/dev/null; then echo docker; fi
+    if command -v tar >/dev/null; then echo tar; fi
+    d='$NAS_DIR'
+    if [ -d \"\$d\" ]; then found=writable; else found=creatable; fi
+    while [ ! -d \"\$d\" ]; do d=\$(dirname \"\$d\"); done
+    if [ -w \"\$d\" ]; then echo \$found; fi" 2>&1) \
     || { warn "SSH to $NAS_SSH failed: $out"; return 1; }
   ok "SSH to $NAS_SSH"
   uid=$(printf '%s\n' "$out" | head -1)
@@ -91,13 +117,14 @@ check_remote() {
   printf '%s\n' "$out" | grep -qx tar || { warn "tar not found on the NAS"; return 1; }
   printf '%s\n' "$out" | grep -qx docker || { warn "docker not found on the NAS (install Container Manager)"; return 1; }
   ok "docker installed"
-  printf '%s\n' "$out" | grep -qx writable || { warn "$NAS_DIR is not writable for $NAS_SSH"; return 1; }
-  ok "$NAS_DIR writable"
+  if printf '%s\n' "$out" | grep -qx writable; then ok "$NAS_DIR writable"
+  elif printf '%s\n' "$out" | grep -qx creatable; then ok "$NAS_DIR doesn't exist yet: deploy creates it"
+  else warn "$NAS_DIR is not writable for $NAS_SSH"; return 1; fi
   video=$(get "$ENV_FILE" VIDEO_DIR)
   if [ -n "$video" ] && ! [[ $video =~ ^/[A-Za-z0-9._/-]+$ ]]; then
     warn "VIDEO_DIR must be an absolute path without spaces or quotes"; return 1
   elif [ -n "$video" ]; then
-    if ssh "$NAS_SSH" "test -d '$video'"; then ok "VIDEO_DIR $video exists"; else warn "VIDEO_DIR $video not found on the NAS"; fi
+    if remote "test -d '$video'"; then ok "VIDEO_DIR $video exists"; else warn "VIDEO_DIR $video not found on the NAS"; fi
   fi
 }
 
@@ -122,15 +149,16 @@ remote_env() {
 
 # Run nas.sh under sudo once (one password prompt) rather than sudo per docker call:
 # DSM does not remember the password between sudo calls.
+# nas RELEASE_FOLDER COMMAND [--with-tunnel]
 nas() {
   local prefix="" docker=$NAS_DOCKER
   case $NAS_DOCKER in "sudo "*) prefix="sudo "; docker=${NAS_DOCKER#sudo } ;; esac
   # Releases from before the apps/ folder keep nas.sh in deploy/tagger/; one may still be running.
-  ssh -t "$NAS_SSH" "f='$NAS_DIR/$1/apps/deploy/nas.sh'; [ -f \"\$f\" ] || f='$NAS_DIR/$1/deploy/tagger/nas.sh'; ${prefix}env DOCKER='$docker' sh \"\$f\" '$NAS_DIR' $2"
+  ssh "${SSH_OPTS[@]}" -t "$NAS_SSH" "f='$NAS_DIR/$1/apps/deploy/nas.sh'; [ -f \"\$f\" ] || f='$NAS_DIR/$1/deploy/tagger/nas.sh'; ${prefix}env DOCKER='$docker' sh \"\$f\" '$NAS_DIR' $2 ${3:-}"
 }
 
 cmd_deploy() {
-  local with_tests=$1 sha date
+  local with_tests=$1 tunnel=$2 sha date
   check_env >/dev/null || { check_env || true; die "fix apps/deploy/.env first"; }
   load_remote
   sha=$(git -C "$REPO" rev-parse "${TAGGER_DEPLOY_REF:-HEAD}^{commit}")
@@ -141,14 +169,15 @@ cmd_deploy() {
     (cd "$REPO" && python3 -m unittest discover -s scripts -p 'test_tag*.py' -q \
       && python3 -m unittest discover -s scripts -p 'test_roster_app.py' -q) || die "tests failed; not deploying"
   fi
+  connect || die "SSH to $NAS_SSH failed"
   say "Uploading ${sha:0:12} to $NAS_SSH:$NAS_DIR/app.new ..."
-  ssh "$NAS_SSH" "rm -rf '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new' '$NAS_DIR/work' '$NAS_DIR/videos' '$NAS_DIR/publish' '$NAS_DIR/data'"
+  remote "rm -rf '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new' '$NAS_DIR/work' '$NAS_DIR/videos' '$NAS_DIR/publish' '$NAS_DIR/data'"
   # Only committed, tracked files: nothing gitignored (video, work, secrets) can leave this machine this way.
-  git -C "$REPO" archive --format=tar "$sha" \
-    | ssh "$NAS_SSH" "tar -xf - -C '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new/recordings/work' && echo '$sha' > '$NAS_DIR/app.new/REVISION' && echo '$date' > '$NAS_DIR/app.new/REVISION_DATE'"
-  remote_env | ssh "$NAS_SSH" "umask 077 && cat > '$NAS_DIR/.env.new'"
-  say "Activating on the NAS (Docker may ask for your NAS password)..."
-  nas app.new activate
+  git -C "$REPO" archive --format=tar.gz "$sha" \
+    | remote "tar -xzf - -C '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new/recordings/work' && echo '$sha' > '$NAS_DIR/app.new/REVISION' && echo '$date' > '$NAS_DIR/app.new/REVISION_DATE'"
+  remote_env | remote "umask 077 && cat > '$NAS_DIR/.env.new'"
+  say "Activating on the NAS (sudo may ask for your NAS password)..."
+  nas app.new activate "$tunnel"
 }
 
 cmd_smoke() {
@@ -192,18 +221,22 @@ assert t.Tagger(t.REPO, '2026-27').matches()" && ok "match list can be read" || 
 }
 
 main() {
-  local cmd=${1:-} with_tests=0
+  local cmd=${1:-} with_tests=0 tunnel=""
   shift || true
   for a in "$@"; do
-    case $a in --with-tests) with_tests=1 ;; --skip-tests) ;; # the default now
+    case $a in --with-tests) with_tests=1 ;; --with-tunnel) tunnel=$a ;; --skip-tests) ;; # the default now
       *) die "unknown option $a" ;; esac
   done
+  case $tunnel:$cmd in
+    :* | *:deploy | *:restart | *:rollback) ;;
+    *) die "--with-tunnel works with deploy, restart and rollback" ;;
+  esac
   case $cmd in
     check) cmd_check ;;
     smoke) cmd_smoke ;;
-    deploy) cmd_deploy "$with_tests" ;;
-    status | logs | restart | rollback | down) load_remote; nas app "$cmd" ;;
-    *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    deploy) cmd_deploy "$with_tests" "$tunnel" ;;
+    status | logs | restart | rollback | down) load_remote; connect || die "SSH to $NAS_SSH failed"; nas app "$cmd" "$tunnel" ;;
+    *) sed -n '4,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
   esac
 }
 

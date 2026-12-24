@@ -63,7 +63,7 @@ For a NAS that already runs the tagger:
 3. `apps/deploy/deploy.sh deploy` uploads the committed `HEAD` and starts everything. If either app doesn't answer, it goes back to the previous release.
 4. In the Cloudflare tunnel, add the public hostname `dwf.heren11.nl` with service **`http://roster:8766`**.
 
-`deploy.sh status` shows whether both apps answer and the tunnel runs. `restart` starts whatever is missing, the tunnel included. A deploy or restart signs everyone out of the roster.
+`deploy.sh status` shows whether both apps answer and the tunnel runs. `restart` starts whatever is missing, the tunnel included. A tunnel that already runs is left alone; add `--with-tunnel` to restart it too. A deploy or restart signs everyone out of the roster.
 
 Run only one `cloudflared` for this tunnel. Cloudflare spreads visitors over every connector that uses the same token, and one outside this Docker project can't find `roster` or `tagger` by name.
 

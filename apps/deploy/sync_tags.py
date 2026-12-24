@@ -17,13 +17,16 @@ nobody is tagging.
 Reads NAS_SSH and NAS_DIR from apps/deploy/remote.env.
 """
 import argparse
+import atexit
 import io
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -96,8 +99,23 @@ def read_local(match_id=None):
     return out
 
 
+def connect(env):
+    """Log in once; ssh() then reuses this connection, so a password is asked for only once."""
+    folder = tempfile.mkdtemp(prefix="hs11-ssh.", dir="/tmp")  # short: socket paths are limited to about 100 characters
+    env["SSH_OPTS"] = ["-o", f"ControlPath={folder}/s"]
+
+    def close():
+        subprocess.run(["ssh", *env["SSH_OPTS"], "-O", "exit", env["NAS_SSH"]], capture_output=True, check=False)
+        shutil.rmtree(folder, ignore_errors=True)
+
+    atexit.register(close)
+    if subprocess.run(["ssh", *env["SSH_OPTS"], "-o", "ControlMaster=yes", "-o", "ControlPersist=120", "-fN",
+                       env["NAS_SSH"]], check=False).returncode != 0:
+        sys.exit(f"SSH to {env['NAS_SSH']} failed")
+
+
 def ssh(env, command, data=None):
-    r = subprocess.run(["ssh", env["NAS_SSH"], command], input=data, capture_output=True, check=False)
+    r = subprocess.run(["ssh", *env.get("SSH_OPTS", []), env["NAS_SSH"], command], input=data, capture_output=True, check=False)
     if r.returncode != 0:
         sys.exit(f"ssh failed: {r.stderr.decode(errors='replace').strip()}")
     return r.stdout
@@ -157,6 +175,7 @@ def main(argv=None):
     if args.match_id and not MATCH_ID.match(args.match_id):
         sys.exit("--match-id must be digits")
     env = read_remote_env()
+    connect(env)
     local, remote = read_local(args.match_id), read_remote(env, args.match_id)
 
     if args.command == "status":
