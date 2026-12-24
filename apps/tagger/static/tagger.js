@@ -43,7 +43,7 @@ const T = {
     kY: "set start: press at the first serve of this set on YouTube",
     kUpDown: "previous / next rally", kSE: "mark serve / end of rally at the current frame",
     kDigits: "choose how the point ended", kNumber: "then type a shirt number and press Enter, or click it",
-    kTab: "switch which player the number pad fills", kQ: "cycle reception grade", kU: "mark not sure",
+    kTab: "choose the next player: opens the shirt numbers next to that field", kQ: "cycle reception grade", kU: "mark not sure",
     kEnter: "save and go to the next rally", kLBT: "starting six, substitution, timeout", kSpeed: "slower / faster",
     set: "Set", rally: "Rally", serving: "serving", us: "us", them: "them", won: "won by",
     o_kill: "kill", o_ace: "ace", o_block: "block", o_attack_error: "attack error", o_serve_error: "serve error",
@@ -90,7 +90,7 @@ const T = {
     miss: "went", ms_net: "into the net", ms_out: "out", setBy: "Set by", touches1: "1 touch", touches2: "2 touches", touches3: "3 touches",
     touchesTip: "How many touches the attacking team used. A block does not count. Click to change.",
     digLost: "Touched in defence by", digBy: "Dug by", blockTouch: "Off the block of", undefended: "nobody went for it", covered: "Blocked, covered by",
-    dg_controlled: "good", dg_difficult: "poor", clearNumber: "Click again to clear",
+    dg_controlled: "good", dg_difficult: "poor", onCourt: "On court", offCourt: "Others", noPlayer: "No player",
     earlier: "Earlier attacks in this rally", addOurs: "+ our attack", addTheirs: "+ their attack",
     noEarlier: "none, the first attack decided it", allRows: "that is all of them", sideTip: "Click if the other team attacked", removeRow: "Remove",
     positions: "Positions (P)", positionsTitle: "Who plays where in this match", positionsHint: "Filled in from the starting six. Correct it where needed.",
@@ -141,7 +141,7 @@ const T = {
     kY: "начало партии: нажмите на первой подаче этой партии на YouTube",
     kUpDown: "предыдущий / следующий розыгрыш", kSE: "отметить подачу / конец розыгрыша на текущем кадре",
     kDigits: "выбрать, чем закончилось очко", kNumber: "затем номер игрока и Enter, или клик",
-    kTab: "переключить, кого заполняет цифровая панель", kQ: "оценка приёма", kU: "отметить «не уверен»",
+    kTab: "следующий игрок: номера откроются рядом с его полем", kQ: "оценка приёма", kU: "отметить «не уверен»",
     kEnter: "сохранить и перейти дальше", kLBT: "стартовая шестёрка, замена, тайм-аут", kSpeed: "медленнее / быстрее",
     set: "Партия", rally: "Розыгрыш", serving: "подаёт", us: "мы", them: "они", won: "очко:",
     o_kill: "атака", o_ace: "эйс", o_block: "блок", o_attack_error: "ошибка в атаке", o_serve_error: "ошибка подачи",
@@ -188,7 +188,7 @@ const T = {
     miss: "мяч ушёл", ms_net: "в сетку", ms_out: "в аут", setBy: "Передача", touches1: "1 касание", touches2: "2 касания", touches3: "3 касания",
     touchesTip: "Сколько касаний сделала атакующая команда. Блок не считается. Нажмите, чтобы изменить.",
     digLost: "В защите коснулся", digBy: "Поднял", blockTouch: "Задел блок", undefended: "никто не пошёл за мячом", covered: "Блок, подстраховал",
-    dg_controlled: "хорошо", dg_difficult: "плохо", clearNumber: "Нажмите ещё раз, чтобы убрать",
+    dg_controlled: "хорошо", dg_difficult: "плохо", onCourt: "На площадке", offCourt: "Остальные", noPlayer: "Без номера",
     earlier: "Атаки до этого в розыгрыше", addOurs: "+ наша атака", addTheirs: "+ их атака",
     noEarlier: "не было, всё решила первая", allRows: "это все", sideTip: "Нажмите, если атаковала другая команда", removeRow: "Убрать",
     positions: "Амплуа (P)", positionsTitle: "Кто на какой позиции в этом матче", positionsHint: "Заполнено по стартовой шестёрке. Исправьте, где нужно.",
@@ -228,7 +228,7 @@ const key = (r) => `${r.set}:${r.rally}`;
 const num = (v) => (v === "" || v == null ? null : Number(v));
 
 const S = {
-  match: null, rows: [], idx: 0, state: null, draft: null, target: "player", typed: "",
+  match: null, rows: [], idx: 0, state: null, draft: null, target: "player", open: null, typed: "",
   stopAt: null, player: null, players: {}, config: { user: null },
   ai: { rallies: {}, lineups: {} },
   sheet: { lineups: {}, subs: {} },
@@ -504,9 +504,9 @@ function endSide(outcome, winner) {
 // The fields that make sense for one attack. ended: the outcome when it ended the rally, else null.
 function attackFields(side, a, ended) {
   const list = ["type"];
-  if (!["free_ball", "setter_dump"].includes(a.type)) list.push("from");
+  if (a.type !== "setter_dump") list.push("from");
   if (ended === "attack_error") list.push("miss");
-  if (side === "us" && touchesOf(a) === 3 && !["free_ball", "setter_dump"].includes(a.type)) list.push("setter");
+  if (side === "us" && touchesOf(a) === 3 && a.type !== "setter_dump") list.push("setter");
   list.push("touches");
   if (side === "them" && (!ended || ended === "kill")) list.push("block_touch", "dig");
   if (side === "them" && ended === "kill") list.push("undefended");
@@ -615,6 +615,7 @@ function loadDraft() {
   if (!saved && rot?.server != null) S.draft.server = rot.server;
   S.typed = "";
   S.target = "player";
+  S.open = null;
 }
 function targetsFor(r, d) {
   const list = [];
@@ -671,9 +672,10 @@ function addAttack() {
   if (rows.length >= 30) return;
   rows.push({ side: nextSide(rows, r.serving, x.received) });
   S.row = rows.length - 1;
-  S.target = `${S.row}.${rows[S.row].side === "us" ? "player" : "dig"}`;  // the number a person types next
+  askRow(S.row);
   renderRally();
   $("#earlierRows .open")?.scrollIntoView({ block: "nearest" });
+  placeNumbers();
 }
 const canHaveEarlier = () => S.draft.outcome && !SERVE_ENDINGS.includes(S.draft.outcome);
 
@@ -685,12 +687,81 @@ function choice(label, values, value, onPick, prefix, { keys, title } = {}) {
     class: `btn${v === value ? " on" : ""}`, "aria-pressed": String(v === value), onclick: () => onPick(v),
   }, keys ? el("span", { class: "kbd" }, keys[i]) : null, t(prefix + v)))));
 }
-function numberButton(target, label) {
-  const x = detailTarget(target), n = x.get(), active = S.target === target;
+/* ---------------- choosing a player ---------------- */
+// A button per player; the shirt numbers open next to the one that was clicked. S.target is the field
+// that typed digits fill. S.open: null, "click" (right under the button), "row" (under its whole row)
+// or "ask": opened by the page because this number comes next, and only while it is empty.
+function fieldFor(target) {
+  if (isDetail(target)) return detailTarget(target);
+  const r = cur(), d = S.draft;
+  const role = d.outcome ? playerRole(d.outcome, actorOf(d.outcome, r.winner)) : null;
+  const valid = targetsFor(r, d).includes(target);
+  if (target === "receiver") {
+    return { valid, get: () => d.reception?.player ?? null, set(n) { d.reception = { player: n, grade: d.reception?.grade || "positive" }; } };
+  }
+  if (target === "server" || role === "serve") {
+    return { valid, get: () => d.server ?? null, set(n) { d.server = n; if (role === "serve") d.player = n; } };
+  }
+  return { valid, get: () => d.player ?? null, set(n) { d.player = n; } };
+}
+function ask(target) { S.target = target; S.open = "ask"; S.typed = ""; }
+const askRow = (i) => ask(`${i}.${attackAt(i).side === "us" ? "player" : "dig"}`);
+function numberButton(target, label, doubt) {
+  const n = fieldFor(target).get(), open = !!S.open && S.target === target;
   return el("button", {
-    class: `btn target detail${active ? " on" : ""}`, title: active && n != null ? t("clearNumber") : null,
-    onclick: () => { S.row = x.row; if (active && n != null) x.set(null); S.target = target; S.typed = ""; renderRally(); },
+    class: `btn target${open ? " on" : ""}${doubt ? " doubt" : ""}`, "data-target": target, "aria-expanded": String(open),
+    onclick: () => {
+      if (isDetail(target)) S.row = detailTarget(target).row;
+      S.open = open ? null : "click"; S.target = target; S.typed = ""; renderRally();
+    },
   }, `${label} `, el("b", {}, n != null ? `#${n}` : "–"));
+}
+function renderNumbers() {
+  const box = $("#numbers"), at = S.open ? $(`[data-target="${S.target}"]`) : null;
+  box.hidden = !at;
+  if (!at) return;
+  const onCourt = new Set(rotationFor(cur().set)[cur().rally]?.zones || []), roster = S.match.roster;
+  const all = roster ? roster.numbers : [...onCourt], liberos = new Set(roster?.liberos || []), value = fieldFor(S.target).get();
+  const noLibero = S.target.endsWith(".block_touch");
+  const here = all.filter((n) => onCourt.has(n)), rest = all.filter((n) => !onCourt.has(n));
+  const pad = (label, list) => (list.length ? [el("span", { class: "muted small" }, label),
+    el("div", { class: "numpad" }, ...list.map((n) => el("button", {
+      class: `btn num${liberos.has(n) ? " libero" : ""}${onCourt.has(n) ? " oncourt" : ""}${value === n ? " on" : ""}`,
+      disabled: noLibero && liberos.has(n), title: noLibero && liberos.has(n) ? t("liberoBlock") : null, onclick: () => setNumber(n),
+    }, String(n))))] : []);
+  const label = at.firstChild.textContent.trim();
+  box.setAttribute("aria-label", label);
+  box.replaceChildren(
+    el("div", { class: "numbers-head" }, el("b", {}, label), S.typed ? el("span", {}, `${t("typeNumber")}${S.typed} ⏎`) : "",
+      el("button", { class: "btn small", onclick: () => setNumber(null) }, t("noPlayer"))),
+    ...pad(t("onCourt"), here), ...pad(here.length ? t("offCourt") : "", rest));
+  placeNumbers();
+}
+const rowOf = (button) => button.closest("li, #endDetails, #targets, #serveStep");
+function placeNumbers() {
+  const box = $("#numbers"), at = S.open ? $(`[data-target="${S.target}"]`) : null;
+  if (!at || box.hidden) return;
+  const panel = box.offsetParent.getBoundingClientRect(), b = at.getBoundingClientRect(), row = rowOf(at).getBoundingClientRect();
+  // Under the button, or over its row when there is no room (a row of many lines, on a phone: over the button).
+  const under = (S.open === "click" ? b : row).bottom + 6;
+  const over = (S.open === "click" && row.height > 100 ? b : row).top - 6 - box.offsetHeight;
+  const scroller = $(".left").getBoundingClientRect();
+  const top = Math.max(0, $(".top").getBoundingClientRect().bottom, scroller.top), bottom = Math.min(innerHeight, scroller.bottom);
+  const y = under + box.offsetHeight > bottom && over >= top ? over : under;
+  box.style.top = `${y - panel.top}px`;
+  box.style.left = `${Math.max(8, Math.min(b.left - panel.left, panel.width - box.offsetWidth - 8))}px`;
+}
+// A click elsewhere in the rally's fields closes the numbers. The video does not: people replay it to read a
+// shirt. Neither does the same row, as long as its number is still missing.
+function closeNumbers(e) {
+  if (!S.open || e.target.closest("#numbers, [data-target], .video-wrap, .seek, .transport, .marks, dialog")) return;
+  const at = $(`[data-target="${S.target}"]`);
+  if (at && rowOf(at).contains(e.target) && fieldFor(S.target).get() == null) return;
+  // Only hidden here: a new render now would take away the button that this click is for.
+  S.open = null; S.typed = "";
+  $("#numbers").hidden = true;
+  at?.classList.remove("on");
+  at?.setAttribute("aria-expanded", "false");
 }
 function attackControls(row) {
   const a = attackAt(row), side = sideOf(row), ended = row === "end" ? S.draft.outcome : null;
@@ -723,13 +794,13 @@ function attackSummary(a) {
     a.cover?.player != null ? `${t("covered")} #${a.cover.player}` : null];
   return bits.filter(Boolean).join(" · ") || "…";
 }
-function renderDetails(r, d) {
+function renderDetails(r, d, buttons) {
   const x = d.details, side = endSide(d.outcome, r.winner);
   // The attack that ended the rally: right under "how did the point end".
   $("#endDetails").hidden = !side;
   $("#endDetails").className = `details ${side || ""}`;
-  $("#endDetails").replaceChildren(...(side ? [
-    d.outcome === "block" ? el("span", { class: "small" }, `${t(side === "us" ? "attackOurs" : "attackTheirs")}:`) : "", ...attackControls("end")] : []));
+  const attack = d.outcome === "block" ? el("span", { class: "small" }, `${t(side === "us" ? "attackOurs" : "attackTheirs")}:`) : "";
+  $("#endDetails").replaceChildren(...(side ? [...(side === "us" ? [attack, ...buttons.end] : [...buttons.end, attack]), ...attackControls("end")] : []));
 
   // The serve. Who served comes from the score log, or from how the point ended.
   const serving = r.serving !== "unknown" ? r.serving : SERVE_ENDINGS.includes(d.outcome) ? actorOf(d.outcome, r.winner) : null;
@@ -738,7 +809,7 @@ function renderDetails(r, d) {
   if (serving) {
     const receiving = serving === "us" ? "them" : "us";
     const kids = [
-      el("span", { class: "step-name" }, t(serving === "us" ? "serveOurs" : "serveTheirs")),
+      el("span", { class: "step-name" }, t(serving === "us" ? "serveOurs" : "serveTheirs")), ...buttons.serve,
       choice(null, SERVE_TYPES, serve.type, (v) => pick(serve, "type", v), "st_", { keys: null }),
       d.outcome === "serve_error" ? choice(t("miss"), MISSES, serve.miss, (v) => pick(serve, "miss", v), "ms_")
         : group(t("zoneWhere"), null, el("div", { class: `mini-court ${receiving}` }, ...zonesAsSeen(receiving).map((z) => el("button", {
@@ -765,37 +836,27 @@ function renderDetails(r, d) {
     return el("li", { class: `${a.side}${open ? " open" : ""}` },
       el("button", { class: "btn small", title: t("sideTip"), onclick: () => {
         rows[i] = { side: a.side === "us" ? "them" : "us", type: a.type, touches: a.touches };
-        S.row = i; S.target = `${i}.${rows[i].side === "us" ? "player" : "dig"}`; renderRally();
+        S.row = i; askRow(i); renderRally();
       } }, t(a.side === "us" ? "attackOurs" : "attackTheirs")),
       open ? el("div", { class: "details" }, ...attackControls(i))
         : el("button", { class: "btn ghost small summary", onclick: () => {
-          S.row = i; S.target = `${i}.${a.side === "us" ? "player" : "dig"}`; renderRally();
+          S.row = i; askRow(i); renderRally();
         } }, attackSummary(a)),
       el("button", { class: "btn ghost small", title: t("removeRow"), "aria-label": t("removeRow"),
-        onclick: () => { rows.splice(i, 1); S.row = "end"; S.target = "player"; renderRally(); } }, "×"));
+        onclick: () => { rows.splice(i, 1); S.row = "end"; S.target = "player"; S.open = null; renderRally(); } }, "×"));
   }));
 }
 
 function setNumber(n) {
-  const r = cur(), d = S.draft;
   const roster = S.match.roster;
-  if (roster && !roster.numbers.includes(n)) {
+  if (n != null && roster && !roster.numbers.includes(n)) {
     warn(`#${n} ${t("notOnRoster")}`); return;
   }
-  const role = d.outcome ? playerRole(d.outcome, actorOf(d.outcome, r.winner)) : null;
-  if (isDetail(S.target)) {
-    const x = detailTarget(S.target);
-    if (x.field === "block_touch" && roster?.liberos.includes(n)) { warn(t("liberoBlock")); return; }
-    x.set(n);
-  } else if (S.target === "server" || (S.target === "player" && role === "serve")) {
-    d.server = n;
-    if (role === "serve") d.player = n;
-  } else if (S.target === "receiver") {
-    d.reception = { player: n, grade: d.reception?.grade || "positive" };
-  } else if (S.target === "player") {
-    d.player = n;
-  }
+  const x = fieldFor(S.target);
+  if (x.field === "block_touch" && roster?.liberos.includes(n)) { warn(t("liberoBlock")); return; }
+  x.set(n);
   S.typed = "";
+  S.open = null;
   renderRally();
 }
 
@@ -1088,48 +1149,47 @@ function renderRally() {
   }, el("span", { class: "kbd" }, x.key), outcomeLabel(x.o, x.actor))));
 
   const targets = targetsFor(r, d);
-  if (isDetail(S.target) ? !detailTarget(S.target).valid : !targets.includes(S.target)) S.target = targets[0] || "player";
+  if (!fieldFor(S.target).valid) { S.target = targets[0] || "player"; S.open = null; }
+  if (S.open === "ask" && !S.typed && fieldFor(S.target).get() != null) S.open = null;
   const role = d.outcome ? playerRole(d.outcome, actorOf(d.outcome, r.winner)) : null;
   const tl = {
     player: role ? t("p_" + role) : t("f_player"), server: t("f_server"), receiver: t("f_receiver"),
   };
-  const tv = { player: d.player, server: d.server, receiver: d.reception?.player };
-  if (isDetail(S.target)) tv[S.target] = detailTarget(S.target).get();
   const ai = !S.state.rallies[key(r)] ? aiFor(r) : null;
   const doubted = new Set((ai?.doubts || []).map((x) => (x.field === "reception" ? "receiver" : x.field)));
   renderAiBox(ai, r);
-  $("#targets").replaceChildren(...targets.map((k) => el("button", {
-    class: `btn target${S.target === k ? " on" : ""}${doubted.has(k) ? " doubt" : ""}`, onclick: () => { S.target = k; renderRally(); },
-  }, `${tl[k]}: `, el("b", {}, tv[k] != null ? `#${tv[k]}` : "–"))));
+  // Each player's button stands in the row it belongs to.
+  const graded = r.serving === "them" && d.outcome !== "serve_error";
+  const buttons = { end: [], serve: [], reception: [], other: [] };
+  for (const k of targets) {
+    const place = k === "server" ? "serve" : k === "player" && endSide(d.outcome, r.winner) ? "end" : graded ? "reception" : "other";
+    buttons[place].push(numberButton(k, tl[k], doubted.has(k)));
+  }
+  $("#targets").hidden = !buttons.other.length;
+  $("#targets").replaceChildren(...buttons.other);
+  $("#receiver").replaceChildren(...buttons.reception);
 
   const rot = rotationFor(r.set)[r.rally];
-  const onCourt = new Set(rot?.zones || []);
-  const roster = S.match.roster;
-  const numbers = roster ? roster.numbers : [...onCourt];
-  const liberos = new Set(roster?.liberos || []);
-  $("#numpad").replaceChildren(...numbers.map((n) => el("button", {
-    class: `btn num${liberos.has(n) ? " libero" : ""}${onCourt.has(n) ? " oncourt" : ""}${tv[S.target] === n ? " on" : ""}`,
-    onclick: () => setNumber(n),
-  }, String(n))));
   let hint = "";
-  if (S.typed) hint = `${t("typeNumber")}${S.typed}`;
-  else if (!targets.length && d.outcome) hint = t("noNumberNeeded");
+  if (!targets.length && d.outcome) hint = t("noNumberNeeded");
   else if (r.serving === "us" && d.server != null && d.t_serve == null && !SERVE_ENDINGS.includes(d.outcome)
     && !d.details.serve?.type && !d.details.serve?.zone) hint = t("needServeMark");
   else if (!lineupFor(r.set)) hint = S.ai.lineups[String(r.set)]
     ? t("aiLineupLow", { d: doubtsText(S.ai.lineups[String(r.set)].doubts) }) : t("needLineup");
   $("#numHint").textContent = hint;
 
-  renderDetails(r, d);
+  renderDetails(r, d, buttons);
+  $("#endStep").hidden = $("#endDetails").hidden && !buttons.other.length && !hint;
   $(".left").classList.toggle("entering", !!d.outcome);
-  $("#receptionStep").hidden = r.serving !== "them" || (d.outcome === "serve_error");
+  $("#receptionStep").hidden = !graded;
   const g = d.reception?.grade || null;
   $("#grades").replaceChildren(...[...GRADES, null].map((x) => el("button", {
     class: `btn${g === x ? " on" : ""}`,
     onclick: () => {
       if (x == null) d.reception = null;
       else d.reception = { player: d.reception?.player ?? null, grade: x };
-      S.target = "receiver"; renderRally();
+      if (x == null) S.open = null; else ask("receiver");
+      renderRally();
     },
   }, t("g_" + (x || "none")))));
   $("#unsure").checked = !!d.unsure;
@@ -1139,8 +1199,14 @@ function renderRally() {
   warn(tag?.corrected ? t("corrected") : n && !tag ? t("existing", { n }) : "");
   $("#rallyList .cur")?.classList.remove("cur");
   const li = $(`#rallyList li[data-i="${S.idx}"]`);
-  if (li) { li.classList.add("cur"); li.scrollIntoView({ block: "nearest" }); }
+  if (li) {
+    li.classList.add("cur");
+    // Scrolls the list only: on a phone the page itself must stay where the person is working.
+    const list = $("#rallyList"), a = li.getBoundingClientRect(), b = list.getBoundingClientRect();
+    if (a.top < b.top) list.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom;
+  }
   renderCourt(rot);
+  renderNumbers();
 }
 
 function renderAiBox(ai, r) {
@@ -1169,8 +1235,7 @@ function chooseOutcome(o) {
   const at = now();
   if (d.t_end == null && at) markEnd(d, at);
   const r = cur();
-  if (playerRole(o, actorOf(o, r.winner)) === "serve") S.target = "server";
-  else S.target = "player";
+  ask(playerRole(o, actorOf(o, r.winner)) === "serve" ? "server" : "player");
   renderRally();
 }
 const round = (x) => Math.round(x * 100) / 100;
@@ -1456,7 +1521,7 @@ function onKey(e) {
     e.preventDefault();
     if (digit && S.typed.length < 3) S.typed += k;
     else if (k === "Backspace") S.typed = S.typed.slice(0, -1);
-    else if (k === "Escape") S.typed = "";
+    else if (k === "Escape") { S.typed = ""; S.open = null; }
     else if (k === "Enter") return setNumber(Number(S.typed));
     return renderRally();
   }
@@ -1472,11 +1537,13 @@ function onKey(e) {
     // After an outcome is chosen, digits type a shirt number.
     e.preventDefault();
     S.typed = digit ? k : "";
+    S.open ||= "row";
     return renderRally();
   }
   const opt = outcomeOptions(r).find((x) => x.key === k);
   if (opt) { e.preventDefault(); return chooseOutcome(opt.o); }
   switch (k) {
+    case "Escape": if (S.open) { S.open = null; renderRally(); } break;
     case " ": e.preventDefault(); togglePlay(); break;
     case "r": case "R": playRally(); break;
     case "a": case "A": alignHere(); break;
@@ -1496,12 +1563,13 @@ function onKey(e) {
       if (r.serving !== "them") break;
       const i = GRADES.indexOf(d.reception?.grade);
       d.reception = i === GRADES.length - 1 ? null : { player: d.reception?.player ?? null, grade: GRADES[i + 1] };
-      S.target = "receiver"; renderRally(); break;
+      if (d.reception) ask("receiver"); else S.open = null;
+      renderRally(); break;
     }
     case "Tab": {
       e.preventDefault();
       const ts = targetsFor(r, d);
-      if (ts.length) S.target = ts[(ts.indexOf(S.target) + 1) % ts.length];
+      if (ts.length) { S.target = ts[(ts.indexOf(S.target) + 1) % ts.length]; S.open = "row"; }
       renderRally(); break;
     }
     case "Enter": e.preventDefault(); saveRally(true); break;
@@ -1569,6 +1637,8 @@ async function boot() {
   }
   $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}`;
   document.addEventListener("keydown", onKey);
+  document.addEventListener("click", closeNumbers, true);
+  window.addEventListener("resize", placeNumbers);
   // Unsent saves live only in this page's queue: warn before leaving while any are pending.
   window.addEventListener("beforeunload", (e) => { if (pending > 0) { e.preventDefault(); e.returnValue = ""; } });
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => (b.blur(), {

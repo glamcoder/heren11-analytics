@@ -239,6 +239,8 @@ class DetailsPageTest(unittest.TestCase):
           return { kill: save("kill", "us", "us"), theirs: save("kill", "them", "them"), serveError: save("serve_error", "them", "us"),
                    fault: save("net_fault", "us", "them", { attacks: [], all_attacks: false, serve: {} }),
                    dump: save("kill", "us", "them", { end: { type: "setter_dump" } }).end,
+                   freeBall: save("kill", "us", "them", { end: { type: "free_ball", from: "back" } }).end,
+                   secondTouch: save("kill", "us", "them", { end: { type: "free_ball", touches: 2 } }).end,
                    cleared: save("kill", "us", "them", { end: { setter: null } }).end };
         """)
         self.assertEqual(out["kill"], {
@@ -250,6 +252,9 @@ class DetailsPageTest(unittest.TestCase):
         self.assertEqual(out["serveError"], {"serve": {"type": "float", "miss": "net"}})
         self.assertIsNone(out["fault"])
         self.assertEqual(out["dump"], {"type": "setter_dump", "touches": 2})
+        # Somebody set a free ball too, unless it went over earlier.
+        self.assertEqual(out["freeBall"], {"type": "free_ball", "from": "back", "touches": 3, "setter": 36})
+        self.assertEqual(out["secondTouch"], {"type": "free_ball", "touches": 2})
         self.assertEqual(out["cleared"], {"touches": 3})
         for name in ("kill", "theirs", "serveError"):  # everything the page saves is valid for the compiler
             self.assertEqual(ts.tag_compile.rally_details.clean(out[name]), (out[name], []))
