@@ -227,6 +227,16 @@ class AiTagsTest(unittest.TestCase):
             with self.subTest(ev=ev), self.assertRaises(tc.TagError):
                 tc.validate_ai_event(ev)
 
+    def test_details_of_an_ai_are_shown_but_never_published_alone(self):
+        ev = ai("kill", player=7, details={"end": {"type": "tip"}, "serve": {"zone": 9}})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ai-tags.jsonl"
+            path.write_text(json.dumps(ev), encoding="utf-8")
+            state = tc.load_ai_state(path)
+        self.assertEqual(state["rallies"]["1:5"]["details"], {"end": {"type": "tip"}})  # a bad value never costs the tag
+        used, _ = tc.effective_state(tc.replay([]), state)
+        self.assertNotIn("details", used["rallies"]["1:5"])
+
     def test_load_last_line_wins_and_roster(self):
         path = self.write(ai(player=7), ai(rally=5, outcome="block", player=8, confidence="low"))
         st = tc.load_ai_state(path)
@@ -373,6 +383,20 @@ class PublishedTagsTest(unittest.TestCase):
         self.assertEqual(tc.carry_over(start, removed, start)["lineups"]["1"], {"id": None, "anchor": None})
         self.assertEqual(tc.carry_over(start, removed, side(None, anchor="R3"))["lineups"]["1"], {"id": None})
 
+    def test_details_corrected_in_the_published_data(self):
+        ev = tag("kill", player=7, server=8, at=self.AT, details={"serve": {"type": "float", "zone": 5}, "end": {"type": "tip"}})
+        r = row(outcome="kill", actor="us", outcome_confidence="medium")
+        record = lambda ev: {"set": 1, "rally": 5, "actions": tc.rally_actions(r, ev)}
+        show = lambda rec: tc.show_corrections(tc.replay([json.dumps(ev)]), {"rallies": {"1:5": self.AT}, "lineups": {}},
+                                               [r], {"1:5": rec}, {"part1": 500.0})["rallies"]["1:5"]
+        self.assertEqual(show(record(ev)), ev)
+        by_hand = record(dict(ev, details={"serve": {"type": "float", "zone": 1}, "end": {"type": "tip"}}))
+        self.assertTrue(show(by_hand)["corrected"])
+        self.assertEqual(show(by_hand)["details"]["serve"], {"type": "float", "zone": 1})
+        side = lambda rec: {"rows": {"1:5": r}, "records": {"1:5": rec}, "anchors": {}}
+        self.assertEqual(tc.published_changes(side(by_hand), side(record(ev)))["lines"],
+                         ["Set 1, rally 5: serve zone 1 → 5"])
+
     def test_invalid_record_is_an_error(self):
         for text in ("[]", '{"rallies": {}}', '{"rallies": {"1:5": 3}, "lineups": {}}', "{"):
             with self.assertRaisesRegex(tc.TagError, tc.MARKS):
@@ -441,7 +465,10 @@ class PublishedMatchTest(unittest.TestCase):
         files, report = self.compile(state)
         self.assertFalse([rel for rel, text in files.items() if "zq@example" in text], "who tagged leaked")
         self.assertEqual(report["tagged_rallies"], 2)
-        self.assertEqual(report["player_actions"], 3)
+        doc = json.loads(files["player-evidence/player-actions.json"])
+        for r in (r1, r2):  # what was recorded before may add contacts, the tag's own are always there
+            acts = next(x["actions"] for x in doc["rallies"] if (x["set"], x["rally"]) == (1, int(r["rally"])))
+            self.assertEqual(acts[-1]["actor"], numbers[0])
         out = list(csv.DictReader(io.StringIO(files["export/rallies.csv"])))
         self.assertEqual([(r["set"], r["rally"]) for r in out], [(r["set"], r["rally"]) for r in self.rows])
         self.assertEqual([r["winner"] for r in out], [r["winner"] for r in self.rows])
@@ -455,10 +482,17 @@ class PublishedMatchTest(unittest.TestCase):
         first = next(r for r in self.rows if (r["set"], r["rally"]) == ("1", "1"))
         numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
         end = float(first["t_score_change"]) - 1
+        published = self.tmp / "published"
+        shutil.copytree(REPO / "data" / SEASON / "matches" / MATCH, published)
+        first.update(t_serve=str(end - 5), t_end=str(end), timing_confidence="medium")  # as that tag published it
+        with (published / "rallies.csv").open("w", newline="", encoding="utf-8") as fh:
+            out = csv.DictWriter(fh, fieldnames=tc.FIELDS_V11, lineterminator="\n")
+            out.writeheader()
+            out.writerows(self.rows)
         state = tc.replay([json.dumps(tag("kill", rally=1, t_serve=end - 5, t_end=end, at=at)), json.dumps(lineup(
             zones=numbers[:6], setter=numbers[0], libero=None, libero_for=None, first_server=first["serving"],
             video_id=first["video_id"], time=end - 8, at="2026-12-20T11:00:00+00:00"))])
-        pub = REPO / "data" / SEASON / "matches" / MATCH
+        pub = published
         before = json.loads((pub / "player-actions.json").read_text())
         files, report = tc.compile_match(pub, pub, state, self.roster, {"rallies": {"1:1": at}, "lineups": {}})
         self.assertEqual((report["tagged_rallies"], report["already_published"], report["lineups"]), (0, 1, 1))
@@ -490,7 +524,7 @@ class PublishedMatchTest(unittest.TestCase):
         again = tc.compile_match(pub, pub, state, self.roster, tc.parse_marks(files[tc.MARKS]))[1]
         self.assertEqual((again["tagged_rallies"], again["already_published"]), (0, 1))
 
-    def test_retag_without_actions_drops_earlier_record(self):
+    def test_retag_without_actions_keeps_what_the_video_analysis_saw(self):
         doc = json.loads((REPO / "data" / SEASON / "matches" / MATCH / "player-actions.json").read_text())
         rec = next((r for r in doc["rallies"] if r["actions"]), None)
         if rec is None:
@@ -500,8 +534,45 @@ class PublishedMatchTest(unittest.TestCase):
                                                                t_serve=None, t_end=None)
         files, report = self.compile(state)
         out = json.loads(files["player-evidence/player-actions.json"])
-        self.assertNotIn((rec["set"], rec["rally"]), [(r["set"], r["rally"]) for r in out["rallies"]])
-        self.assertEqual(len(report["replaced_records"]), 1)
+        kept = next(r for r in out["rallies"] if (r["set"], r["rally"]) == (rec["set"], rec["rally"]))
+        self.assertEqual([(a["side"], a["skill"], a["actor"]) for a in kept["actions"]],
+                         [(a["side"], a["skill"], a["actor"]) for a in rec["actions"]])
+        # A net fault ended it, so no contact may still claim to have.
+        self.assertFalse({(a["skill"], a["outcome"]) for a in kept["actions"]} & tc.rally_details.TERMINAL)
+        self.assertEqual(len(report["completed_records"]), 1)
+        # The same record written by an earlier tag gives way to the new one.
+        plain = [a for a in rec["actions"] if set(a) == tc._PLAIN]
+        if len(plain) == len(rec["actions"]) <= 3:
+            self.assertEqual(tc.recorded_contacts(rec, True), [])
+
+    def test_details_and_positions_pass_the_validators(self):
+        numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
+        libero = self.roster["liberos"][0]
+        state = tc.replay([json.dumps({"type": "positions", "positions": {str(numbers[0]): "setter", "999": "middle"}})])
+        _, r = self.pick("them", "us")
+        tsc = float(r["t_score_change"])
+        state["rallies"][f"1:{r['rally']}"] = tag(
+            "kill", rally=int(r["rally"]), player=numbers[1], reception={"player": libero, "grade": "positive"},
+            t_serve=round(tsc - 9, 2), t_end=round(tsc - 1, 2), details={
+                "serve": {"type": "float", "zone": 5}, "all_attacks": True,
+                "attacks": [{"side": "us", "player": numbers[2], "setter": numbers[0], "touches": 3, "type": "spike"},
+                            {"side": "them", "type": "tip", "block_touch": {"player": libero},
+                             "dig": {"player": 999, "grade": "difficult"}}],
+                "end": {"type": "tip", "from": "left", "touches": 3, "setter": numbers[0]}})
+        files, report = self.compile(state)
+        doc = json.loads(files["player-evidence/player-actions.json"])
+        self.assertEqual(doc["positions"], {str(numbers[0]): "setter"})  # 999 is not on the match form
+        record = next(x for x in doc["rallies"] if (x["set"], x["rally"]) == (1, int(r["rally"])))
+        self.assertEqual(record["coverage"]["attack"], "complete")
+        last = record["actions"][-1]
+        self.assertEqual((last["actor"], last["attack_type"], last["attack_from"], last["attack_phase"]),
+                         (numbers[1], "tip", "left", "transition"))
+        # Wrong optional details are left out and named; the tag itself is published.
+        self.assertEqual(len(report["details_skipped"]), 2)
+        self.assertNotIn("999", json.dumps(record))
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO,
+                             capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
 
     def test_review_counters_follow_tags(self):
         for match in sorted(p.name for p in (REPO / "data" / SEASON / "matches").iterdir()):

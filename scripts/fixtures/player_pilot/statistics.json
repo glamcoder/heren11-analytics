@@ -615,6 +615,7 @@
           "observed_attempts": 2,
           "outcomes": {
             "controlled": 1,
+            "difficult": 0,
             "error": 0
           },
           "rates": {
@@ -622,6 +623,11 @@
               "denominator": 1,
               "numerator": 1,
               "rate": 1.0
+            },
+            "difficult": {
+              "denominator": 1,
+              "numerator": 0,
+              "rate": 0.0
             },
             "error": {
               "denominator": 1,

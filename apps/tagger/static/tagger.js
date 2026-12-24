@@ -61,7 +61,7 @@ const T = {
     cancel: "Cancel", save: "Save", subTitle: "Substitution before rally", out: "Out", in: "In",
     timeoutTitle: "Timeout before rally", needLineup: "Enter the starting six (L) to get server suggestions.",
     gap: "Missing rallies here: rotation tracking stops until the next set.",
-    existing: "This rally already has {n} coded actions; saving a tag replaces them.",
+    existing: "The video analysis already recorded {n} touches here. Your tag adds to them and corrects them.",
     oldOutcome: "Published outcome", compiling: "Compiling…", compileOk: "Candidate is valid",
     compileBad: "Validation failed", progress: "{t} of {n} logged rallies tagged",
     progressAi: "{t} of {n} rallies done ({h} by people, {a} by AI) · {v} to verify · {o} to tag",
@@ -80,6 +80,24 @@ const T = {
     df_libero: "libero", df_libero_for: "libero replaces", df_first_server: "first server", df_lineup: "line-up",
     aiCol: "AI: {h} ✓ · {l} ? · {o} to tag",
     needServeMark: "Mark the serve (S) to record our server.", none: "none",
+    df_details: "extra details", aiDetails: "The optional details below also come from the AI. They count only once you save.",
+    serveTheirs: "Their serve", serveOurs: "Our serve",
+    st_float: "float", st_force: "power", zoneWhere: "landed", zoneTip: "Zone {z}. The court is drawn as you see it on the video.",
+    theyReceived: "They received it", rc_positive: "well", rc_difficult: "badly", rc_overpass: "straight back to us",
+    weReceived: "We received it", at_spike: "spike", at_tip: "tip / roll shot", at_setter_dump: "setter dump", at_free_ball: "free ball",
+    attackOurs: "Our attack", attackTheirs: "Their attack", from: "from", fromTip: "Where the attack came from, as you see it on the video",
+    fr_left: "left", fr_middle: "middle", fr_right: "right", fr_back: "back row",
+    miss: "went", ms_net: "into the net", ms_out: "out", setBy: "Set by", touches1: "1 touch", touches2: "2 touches", touches3: "3 touches",
+    touchesTip: "How many touches the attacking team used. A block does not count. Click to change.",
+    digLost: "Touched in defence by", digBy: "Dug by", blockTouch: "Off the block of", undefended: "nobody went for it", covered: "Blocked, covered by",
+    dg_controlled: "good", dg_difficult: "poor", clearNumber: "Click again to clear",
+    earlier: "Earlier attacks in this rally", addOurs: "+ our attack", addTheirs: "+ their attack",
+    noEarlier: "none, the first attack decided it", allRows: "that is all of them", sideTip: "Click if the other team attacked", removeRow: "Remove",
+    positions: "Positions (P)", positionsTitle: "Who plays where in this match", positionsHint: "Filled in from the starting six. Correct it where needed.",
+    po_setter: "setter", po_outside: "outside", po_middle: "middle", po_opposite: "opposite", po_libero: "libero", liberoBlock: "A libero cannot block.",
+    kF: "serve type: float, power", kShiftDigit: "zone where the serve landed", kZ: "type of the attack: spike, tip, setter dump, free ball",
+    kShiftZ: "where it came from: left, middle, right, back row", kM: "error: into the net, out", kK: "add an earlier attack", kO: "no other attacks",
+    kP: "positions",
     recConflict: "A pass error ends the point: choose \"Our reception error\" or \"Their ace\", or change the grade.",
   },
   ru: {
@@ -141,7 +159,7 @@ const T = {
     cancel: "Отмена", save: "Сохранить", subTitle: "Замена перед розыгрышем", out: "Ушёл", in: "Вошёл",
     timeoutTitle: "Тайм-аут перед розыгрышем", needLineup: "Введите стартовую шестёрку (L), чтобы видеть подающего.",
     gap: "Здесь пропущены розыгрыши: расстановка не отслеживается до конца партии.",
-    existing: "У розыгрыша уже {n} размеченных действий; сохранение их заменит.",
+    existing: "Видеоанализ уже записал здесь касаний: {n}. Ваша разметка дополнит и исправит их.",
     oldOutcome: "Опубликованный исход", compiling: "Сборка…", compileOk: "Кандидат прошёл проверку",
     compileBad: "Проверка не пройдена", progress: "Размечено {t} из {n} розыгрышей в логе",
     progressAi: "Готово {t} из {n} ({h} людьми, {a} ИИ) · {v} проверить · {o} разметить",
@@ -160,6 +178,24 @@ const T = {
     df_libero: "либеро", df_libero_for: "либеро вместо", df_first_server: "первая подача", df_lineup: "расстановка",
     aiCol: "ИИ: {h} ✓ · {l} ? · {o} разметить",
     needServeMark: "Отметьте подачу (S), чтобы записать нашего подающего.", none: "нет",
+    df_details: "подробности", aiDetails: "Необязательные подробности ниже тоже от ИИ. Они учитываются, только когда вы сохраните.",
+    serveTheirs: "Их подача", serveOurs: "Наша подача",
+    st_float: "планер", st_force: "силовая", zoneWhere: "куда", zoneTip: "Зона {z}. Площадка нарисована так, как вы видите её на видео.",
+    theyReceived: "Как приняли", rc_positive: "хорошо", rc_difficult: "плохо", rc_overpass: "сразу вернули нам",
+    weReceived: "Наш приём", at_spike: "удар", at_tip: "скидка", at_setter_dump: "скидка связующего", at_free_ball: "перебили",
+    attackOurs: "Наша атака", attackTheirs: "Их атака", from: "откуда", fromTip: "Откуда шла атака, как вы видите на видео",
+    fr_left: "слева", fr_middle: "центр", fr_right: "справа", fr_back: "задняя линия",
+    miss: "мяч ушёл", ms_net: "в сетку", ms_out: "в аут", setBy: "Передача", touches1: "1 касание", touches2: "2 касания", touches3: "3 касания",
+    touchesTip: "Сколько касаний сделала атакующая команда. Блок не считается. Нажмите, чтобы изменить.",
+    digLost: "В защите коснулся", digBy: "Поднял", blockTouch: "Задел блок", undefended: "никто не пошёл за мячом", covered: "Блок, подстраховал",
+    dg_controlled: "хорошо", dg_difficult: "плохо", clearNumber: "Нажмите ещё раз, чтобы убрать",
+    earlier: "Атаки до этого в розыгрыше", addOurs: "+ наша атака", addTheirs: "+ их атака",
+    noEarlier: "не было, всё решила первая", allRows: "это все", sideTip: "Нажмите, если атаковала другая команда", removeRow: "Убрать",
+    positions: "Амплуа (P)", positionsTitle: "Кто на какой позиции в этом матче", positionsHint: "Заполнено по стартовой шестёрке. Исправьте, где нужно.",
+    po_setter: "связующий", po_outside: "доигровщик", po_middle: "центральный", po_opposite: "диагональный", po_libero: "либеро", liberoBlock: "Либеро не может блокировать.",
+    kF: "тип подачи: планер, силовая", kShiftDigit: "зона, куда пришла подача", kZ: "тип атаки: удар, скидка, скидка связующего, перебили",
+    kShiftZ: "откуда атака: слева, центр, справа, задняя линия", kM: "ошибка: в сетку, в аут", kK: "добавить атаку до этого", kO: "других атак не было",
+    kP: "амплуа",
     recConflict: "Ошибка приёма заканчивает очко: выберите «Мы: ошибка приёма» или «Они: эйс», либо смените оценку.",
   },
 };
@@ -376,6 +412,7 @@ function rotationFor(set) {
     const serving = r.serving === "unknown" ? null : r.serving;
     const setterZone = zones.indexOf(lineup.setter) + 1;
     out[r.rally] = {
+      setter: setterZone ? lineup.setter : null,
       zones: zones.slice(), server: serving === "us" ? zones[0] : null,
       label: setterZone ? LABEL_BY_SETTER_ZONE[setterZone] : null,
     };
@@ -451,6 +488,90 @@ function outcomeLabel(o, actor) {
   return `${actor === "us" ? t("our") : t("their")} ${t("o_" + o)}`;
 }
 
+/* details:start */
+// Optional details of a rally (scripts/rally_details.py has the format). Which fields a
+// person sees follows from what they already chose, and only those are saved.
+const ATTACK_ENDINGS = ["kill", "attack_error", "block"], SERVE_ENDINGS = ["ace", "serve_error"];
+const SERVE_TYPES = ["float", "force"], RECEIVED = ["positive", "difficult", "overpass"], MISSES = ["net", "out"];
+const ATTACK_TYPES = ["spike", "tip", "setter_dump", "free_ball"], ATTACK_FROM = ["left", "middle", "right", "back"];
+const POSITIONS = ["setter", "outside", "middle", "opposite", "libero"];
+// Who made the attack that ended the rally, or null when no attack did.
+function endSide(outcome, winner) {
+  if (!ATTACK_ENDINGS.includes(outcome)) return null;
+  const other = winner === "us" ? "them" : "us";
+  return outcome === "kill" ? winner : other;
+}
+// The fields that make sense for one attack. ended: the outcome when it ended the rally, else null.
+function attackFields(side, a, ended) {
+  const list = ["type"];
+  if (!["free_ball", "setter_dump"].includes(a.type)) list.push("from");
+  if (ended === "attack_error") list.push("miss");
+  if (side === "us" && touchesOf(a) === 3 && !["free_ball", "setter_dump"].includes(a.type)) list.push("setter");
+  list.push("touches");
+  if (side === "them" && (!ended || ended === "kill")) list.push("block_touch", "dig");
+  if (side === "them" && ended === "kill") list.push("undefended");
+  if (side === "us" && !ended) list.push("player", "cover");
+  return list;
+}
+// Three touches unless somebody says otherwise; a setter dump is the second touch.
+const touchesOf = (a) => a.touches ?? (a.type === "setter_dump" ? 2 : 3);
+// undefined: not chosen yet, so our setter; null: cleared by hand.
+const setterOf = (a, setter) => (a.setter === undefined ? setter ?? null : a.setter);
+function attackToSave(side, a, ended, player, setter) {
+  const fields = attackFields(side, a, ended), out = {};
+  for (const k of fields) if (a[k] != null) out[k] = a[k];
+  out.touches = touchesOf(a);
+  delete out.setter;
+  const by = fields.includes("setter") ? setterOf(a, setter) : null;
+  if (by != null && by !== player) out.setter = by;
+  return out;
+}
+// What a save stores, or null. d: the draft. setter: our setter when on court.
+function detailsToSave(d, r, setter) {
+  const x = d.details || {}, out = {}, serveEnded = SERVE_ENDINGS.includes(d.outcome);
+  const serve = {};
+  if (x.serve?.type) serve.type = x.serve.type;
+  if (x.serve?.zone && d.outcome !== "serve_error") serve.zone = x.serve.zone;
+  if (x.serve?.miss && d.outcome === "serve_error") serve.miss = x.serve.miss;
+  if (Object.keys(serve).length) out.serve = serve;
+  if (serveEnded) return Object.keys(out).length ? out : null;
+  if (x.received && r.serving === "us") out.received = x.received;
+  const side = endSide(d.outcome, r.winner);
+  if (side) out.end = attackToSave(side, x.end || {}, d.outcome, side === "us" ? d.player : null, setter);
+  const rows = (x.attacks || []).map((a) => ({ side: a.side, ...attackToSave(a.side, a, null, a.player, setter) }));
+  if (rows.length) out.attacks = rows;
+  if (x.all_attacks) out.all_attacks = true;
+  return Object.keys(out).length ? out : null;
+}
+// Who probably attacked next: the receiving team first, then the other one, except after a block we covered.
+function nextSide(rows, serving, received) {
+  const last = rows[rows.length - 1];
+  if (last) return last.cover ? last.side : last.side === "us" ? "them" : "us";
+  if (serving === "us") return received === "overpass" ? "us" : "them";
+  return serving === "them" ? "us" : "them";
+}
+// The camera stands behind us, so the opponent's left is the right of the picture. Stored: their own left.
+const asSeen = (side, from) => (side === "them" ? { left: "right", right: "left" }[from] || from : from);
+// Zones of the receiving court, row by row, as seen on the video.
+const zonesAsSeen = (receiving) => (receiving === "us" ? [4, 3, 2, 5, 6, 1] : [1, 6, 5, 2, 3, 4]);
+// Positions from the starting sixes (same rule as rally_details.positions_from).
+const SERVICE_ORDER = ["setter", "outside", "middle", "opposite", "outside", "middle"];
+function positionsFrom(lineups, subs) {
+  const found = {};
+  for (const ev of lineups) {
+    const at = ev.zones.indexOf(ev.setter), here = {};
+    SERVICE_ORDER.forEach((name, i) => { here[ev.zones[(at + i) % 6]] = name; });
+    if (ev.libero_for != null && here[ev.libero_for] !== "middle") continue;
+    for (const s of subs.filter((x) => x.set === ev.set).sort((a, b) => a.before_rally - b.before_rally)) {
+      if (here[s.out]) here[s.in] ??= here[s.out];
+    }
+    if (ev.libero != null) here[ev.libero] = "libero";
+    for (const [shirt, name] of Object.entries(here)) (found[shirt] ||= new Set()).add(name);
+  }
+  return Object.fromEntries(Object.entries(found).filter(([, v]) => v.size === 1).map(([k, v]) => [k, [...v][0]]));
+}
+/* details:end */
+
 /* ---------------- AI pre-tags ---------------- */
 // human: a person tagged it. ai: AI high confidence, counts as done. verify: AI low.
 // todo: nothing yet (red). A person's tag always wins over the AI's.
@@ -483,6 +604,12 @@ function loadDraft() {
     reception: null, t_serve: null, t_end: null, unsure: false,
   };
   for (const k of AI_KEYS) delete S.draft[k];
+  S.draft.details ||= {};
+  // A setter somebody removed stays removed; otherwise ours is filled in.
+  if (S.state.rallies[key(r)]?.details) {
+    for (const a of [S.draft.details.end, ...(S.draft.details.attacks || [])]) if (a && a.setter === undefined) a.setter = null;
+  }
+  S.row = "end";
   S.draft.unsure = !!S.draft.unsure;
   const rot = rotationFor(r.set)[r.rally];
   if (!saved && rot?.server != null) S.draft.server = rot.server;
@@ -500,6 +627,155 @@ function targetsFor(r, d) {
       && !(d.outcome === "serve_error")) list.push("receiver");
   return list;
 }
+/* ---------------- optional details ---------------- */
+// S.target can also name a number inside the details: "end.setter", "0.dig" (row 0 of the earlier attacks).
+const isDetail = (target) => target.includes(".");
+function attackAt(row) {
+  const x = S.draft.details;
+  return row === "end" ? (x.end ||= {}) : x.attacks?.[row];
+}
+function sideOf(row) { return row === "end" ? endSide(S.draft.outcome, cur().winner) : attackAt(row)?.side; }
+const ourSetter = () => rotationFor(cur().set)[cur().rally]?.setter ?? null;
+function detailTarget(target) {
+  const [row, field] = target.split("."), id = row === "end" ? "end" : Number(row), a = attackAt(id), nested = ["dig", "block_touch", "cover"].includes(field);
+  const valid = !!a && !!sideOf(id) && attackFields(sideOf(id), a, id === "end" ? S.draft.outcome : null).includes(field);
+  return {
+    valid, row: id, field,
+    get: () => (nested ? a[field]?.player : field === "setter" ? setterOf(a, ourSetter()) : a[field]) ?? null,
+    set(n) {
+      if (nested) {
+        if (n == null) delete a[field]; else a[field] = { ...a[field], player: n };
+        if (field === "dig" && n != null) delete a.undefended;
+      } else a[field] = n;
+    },
+  };
+}
+function pick(obj, field, value) { obj[field] = obj[field] === value ? undefined : value; renderRally(); }
+const cycle = (list, value) => list[list.indexOf(value) + 1];  // after the last one: nothing chosen
+function chooseType(row, type) {
+  const a = attackAt(row);
+  S.row = row;
+  a.type = a.type === type ? undefined : type;
+  delete a.touches;  // back to what is usual for this type
+  // A setter dump is made by the setter.
+  if (a.type === "setter_dump" && sideOf(row) === "us") {
+    const who = row === "end" ? S.draft : a;
+    if (who.player == null && (row !== "end" || S.draft.outcome !== "block")) who.player = ourSetter();
+  }
+  renderRally();
+}
+function addAttack() {
+  const x = S.draft.details, r = cur();
+  if (!canHaveEarlier()) return;
+  const rows = (x.attacks ||= []);
+  if (rows.length >= 30) return;
+  rows.push({ side: nextSide(rows, r.serving, x.received) });
+  S.row = rows.length - 1;
+  S.target = `${S.row}.${rows[S.row].side === "us" ? "player" : "dig"}`;  // the number a person types next
+  renderRally();
+  $("#earlierRows .open")?.scrollIntoView({ block: "nearest" });
+}
+const canHaveEarlier = () => S.draft.outcome && !SERVE_ENDINGS.includes(S.draft.outcome);
+
+function group(label, title, ...kids) {
+  return el("div", { class: "group", title }, label ? el("span", { class: "muted small" }, label) : null, ...kids);
+}
+function choice(label, values, value, onPick, prefix, { keys, title } = {}) {
+  return group(label, title, el("div", { class: "seg" }, ...values.map((v, i) => el("button", {
+    class: `btn${v === value ? " on" : ""}`, "aria-pressed": String(v === value), onclick: () => onPick(v),
+  }, keys ? el("span", { class: "kbd" }, keys[i]) : null, t(prefix + v)))));
+}
+function numberButton(target, label) {
+  const x = detailTarget(target), n = x.get(), active = S.target === target;
+  return el("button", {
+    class: `btn target detail${active ? " on" : ""}`, title: active && n != null ? t("clearNumber") : null,
+    onclick: () => { S.row = x.row; if (active && n != null) x.set(null); S.target = target; S.typed = ""; renderRally(); },
+  }, `${label} `, el("b", {}, n != null ? `#${n}` : "–"));
+}
+function attackControls(row) {
+  const a = attackAt(row), side = sideOf(row), ended = row === "end" ? S.draft.outcome : null;
+  const fields = new Set(attackFields(side, a, ended)), active = S.row === row, out = [];
+  const has = (k) => fields.has(k);
+  if (has("player")) out.push(numberButton(`${row}.player`, t("p_attack")));
+  out.push(choice(null, ATTACK_TYPES, a.type, (v) => chooseType(row, v), "at_", { keys: active ? ["Z", "X", "C", "V"] : null }));
+  if (has("from")) {
+    out.push(choice(t("from"), ATTACK_FROM, asSeen(side, a.from), (v) => { S.row = row; pick(a, "from", asSeen(side, v)); }, "fr_", { title: t("fromTip") }));
+  }
+  if (has("miss")) out.push(choice(t("miss"), MISSES, a.miss, (v) => { S.row = row; pick(a, "miss", v); }, "ms_"));
+  if (has("setter")) out.push(numberButton(`${row}.setter`, t("setBy")));
+  out.push(el("button", { class: `btn small${a.touches ? " chosen" : ""}`, title: t("touchesTip"),
+    onclick: () => { S.row = row; a.touches = touchesOf(a) === 1 ? 3 : touchesOf(a) - 1; renderRally(); } }, t(`touches${touchesOf(a)}`)));
+  if (has("block_touch")) out.push(numberButton(`${row}.block_touch`, t("blockTouch")));
+  if (has("dig")) {
+    out.push(numberButton(`${row}.dig`, t(ended ? "digLost" : "digBy")));
+    if (!ended && a.dig) out.push(choice(null, ["controlled", "difficult"], a.dig.grade, (v) => { S.row = row; pick(a.dig, "grade", v); }, "dg_"));
+  }
+  if (has("undefended") && !a.dig) {
+    out.push(el("button", { class: `btn small${a.undefended ? " on" : ""}`, "aria-pressed": String(!!a.undefended),
+      onclick: () => { S.row = row; pick(a, "undefended", true); } }, t("undefended")));
+  }
+  if (has("cover")) out.push(numberButton(`${row}.cover`, t("covered")));
+  return out;
+}
+function attackSummary(a) {
+  const bits = [a.player != null && a.side === "us" ? `#${a.player}` : null, a.type && t("at_" + a.type),
+    a.from && t("fr_" + asSeen(a.side, a.from)), a.dig?.player != null ? `${t("digBy")} #${a.dig.player}` : null,
+    a.cover?.player != null ? `${t("covered")} #${a.cover.player}` : null];
+  return bits.filter(Boolean).join(" · ") || "…";
+}
+function renderDetails(r, d) {
+  const x = d.details, side = endSide(d.outcome, r.winner);
+  // The attack that ended the rally: right under "how did the point end".
+  $("#endDetails").hidden = !side;
+  $("#endDetails").className = `details ${side || ""}`;
+  $("#endDetails").replaceChildren(...(side ? [
+    d.outcome === "block" ? el("span", { class: "small" }, `${t(side === "us" ? "attackOurs" : "attackTheirs")}:`) : "", ...attackControls("end")] : []));
+
+  // The serve. Who served comes from the score log, or from how the point ended.
+  const serving = r.serving !== "unknown" ? r.serving : SERVE_ENDINGS.includes(d.outcome) ? actorOf(d.outcome, r.winner) : null;
+  const serve = (x.serve ||= {});
+  $("#serveStep").hidden = !serving;
+  if (serving) {
+    const receiving = serving === "us" ? "them" : "us";
+    const kids = [
+      el("span", { class: "step-name" }, t(serving === "us" ? "serveOurs" : "serveTheirs")),
+      choice(null, SERVE_TYPES, serve.type, (v) => pick(serve, "type", v), "st_", { keys: null }),
+      d.outcome === "serve_error" ? choice(t("miss"), MISSES, serve.miss, (v) => pick(serve, "miss", v), "ms_")
+        : group(t("zoneWhere"), null, el("div", { class: `mini-court ${receiving}` }, ...zonesAsSeen(receiving).map((z) => el("button", {
+          class: serve.zone === z ? "on" : "", title: t("zoneTip", { z }), "aria-label": t("zoneTip", { z }), "aria-pressed": String(serve.zone === z),
+          onclick: () => pick(serve, "zone", z),
+        }, String(z))))),
+    ];
+    if (serving === "us" && !SERVE_ENDINGS.includes(d.outcome)) {
+      kids.push(choice(t("theyReceived"), RECEIVED, x.received, (v) => pick(x, "received", v), "rc_"));
+    }
+    $("#serveDetails").replaceChildren(...kids);
+  }
+
+  // Attacks before the last one, for longer rallies. One row is open at a time.
+  $("#earlierStep").hidden = !canHaveEarlier();
+  const rows = x.attacks || [];
+  const next = nextSide(rows, r.serving, x.received);
+  $("#earlierHead").replaceChildren(el("span", { class: "step-name" }, t("earlier")),
+    ...(rows.length || !x.all_attacks ? [el("button", { class: `btn small ${next}`, onclick: addAttack }, el("span", { class: "kbd" }, "K"), t(next === "us" ? "addOurs" : "addTheirs"))] : []),
+    el("button", { class: `btn small${x.all_attacks ? " on" : ""}`, "aria-pressed": String(!!x.all_attacks), onclick: () => pick(x, "all_attacks", true) },
+      el("span", { class: "kbd" }, "O"), t(rows.length ? "allRows" : "noEarlier")));
+  $("#earlierRows").replaceChildren(...rows.map((a, i) => {
+    const open = S.row === i;
+    return el("li", { class: `${a.side}${open ? " open" : ""}` },
+      el("button", { class: "btn small", title: t("sideTip"), onclick: () => {
+        rows[i] = { side: a.side === "us" ? "them" : "us", type: a.type, touches: a.touches };
+        S.row = i; S.target = `${i}.${rows[i].side === "us" ? "player" : "dig"}`; renderRally();
+      } }, t(a.side === "us" ? "attackOurs" : "attackTheirs")),
+      open ? el("div", { class: "details" }, ...attackControls(i))
+        : el("button", { class: "btn ghost small summary", onclick: () => {
+          S.row = i; S.target = `${i}.${a.side === "us" ? "player" : "dig"}`; renderRally();
+        } }, attackSummary(a)),
+      el("button", { class: "btn ghost small", title: t("removeRow"), "aria-label": t("removeRow"),
+        onclick: () => { rows.splice(i, 1); S.row = "end"; S.target = "player"; renderRally(); } }, "×"));
+  }));
+}
+
 function setNumber(n) {
   const r = cur(), d = S.draft;
   const roster = S.match.roster;
@@ -507,7 +783,11 @@ function setNumber(n) {
     warn(`#${n} ${t("notOnRoster")}`); return;
   }
   const role = d.outcome ? playerRole(d.outcome, actorOf(d.outcome, r.winner)) : null;
-  if (S.target === "server" || (S.target === "player" && role === "serve")) {
+  if (isDetail(S.target)) {
+    const x = detailTarget(S.target);
+    if (x.field === "block_touch" && roster?.liberos.includes(n)) { warn(t("liberoBlock")); return; }
+    x.set(n);
+  } else if (S.target === "server" || (S.target === "player" && role === "serve")) {
     d.server = n;
     if (role === "serve") d.player = n;
   } else if (S.target === "receiver") {
@@ -531,6 +811,8 @@ async function saveRally(advance = true) {
     reception: r.serving === "them" && d.reception?.player != null ? d.reception : null,
     t_serve: d.t_serve, t_end: d.t_end, unsure: !!d.unsure,
   };
+  const details = detailsToSave(d, r, ourSetter());
+  if (details) ev.details = details;
   if (ev.t_serve != null && ev.t_end != null && ev.t_serve > ev.t_end) ev.t_serve = null;
   if (role === "serve") ev.player = ev.server = d.server ?? d.player;
   const recEnds = (d.outcome === "reception_error" && actorOf(d.outcome, r.winner) === "us")
@@ -806,12 +1088,13 @@ function renderRally() {
   }, el("span", { class: "kbd" }, x.key), outcomeLabel(x.o, x.actor))));
 
   const targets = targetsFor(r, d);
-  if (!targets.includes(S.target)) S.target = targets[0] || "player";
+  if (isDetail(S.target) ? !detailTarget(S.target).valid : !targets.includes(S.target)) S.target = targets[0] || "player";
   const role = d.outcome ? playerRole(d.outcome, actorOf(d.outcome, r.winner)) : null;
   const tl = {
     player: role ? t("p_" + role) : t("f_player"), server: t("f_server"), receiver: t("f_receiver"),
   };
   const tv = { player: d.player, server: d.server, receiver: d.reception?.player };
+  if (isDetail(S.target)) tv[S.target] = detailTarget(S.target).get();
   const ai = !S.state.rallies[key(r)] ? aiFor(r) : null;
   const doubted = new Set((ai?.doubts || []).map((x) => (x.field === "reception" ? "receiver" : x.field)));
   renderAiBox(ai, r);
@@ -831,12 +1114,15 @@ function renderRally() {
   let hint = "";
   if (S.typed) hint = `${t("typeNumber")}${S.typed}`;
   else if (!targets.length && d.outcome) hint = t("noNumberNeeded");
-  else if (r.serving === "us" && d.server != null && d.t_serve == null && !["ace", "serve_error"].includes(d.outcome)) hint = t("needServeMark");
+  else if (r.serving === "us" && d.server != null && d.t_serve == null && !SERVE_ENDINGS.includes(d.outcome)
+    && !d.details.serve?.type && !d.details.serve?.zone) hint = t("needServeMark");
   else if (!lineupFor(r.set)) hint = S.ai.lineups[String(r.set)]
     ? t("aiLineupLow", { d: doubtsText(S.ai.lineups[String(r.set)].doubts) }) : t("needLineup");
   $("#numHint").textContent = hint;
 
-  $("#receptionStep").hidden = r.serving !== "them";
+  renderDetails(r, d);
+  $(".left").classList.toggle("entering", !!d.outcome);
+  $("#receptionStep").hidden = r.serving !== "them" || (d.outcome === "serve_error");
   const g = d.reception?.grade || null;
   $("#grades").replaceChildren(...[...GRADES, null].map((x) => el("button", {
     class: `btn${g === x ? " on" : ""}`,
@@ -873,6 +1159,7 @@ function renderAiBox(ai, r) {
     el("span", { class: `ai-tag${low ? " low" : ""}` }, "AI"), t(low ? "aiLow" : "aiHigh"),
     low ? el("ul", {}, ...(ai.doubts || []).map((x) => el("li", {},
       el("span", { class: "doubt-field" }, `${t("df_" + x.field)}: `), x.note))) : "",
+    ai.details ? el("div", { class: "small" }, t("aiDetails")) : "",
     lineupNote ? el("div", { class: "small" }, lineupNote) : "");
 }
 
@@ -1027,6 +1314,25 @@ function lineupDialog() {
     if (await sendEvent(ev)) { S.state.lineups[String(r.set)] = ev; loadDraft(); renderAll(); }
   });
 }
+function positionsDialog() {
+  const roster = S.match.roster;
+  const lineups = S.match.sets.map((_, i) => lineupFor(i + 1)).filter(Boolean);
+  const subs = S.match.sets.flatMap((_, i) => subsFor(i + 1));
+  // A saved list is complete; otherwise the starting sixes and the match form fill it in.
+  const saved = Object.keys(S.state.positions || {}).length ? S.state.positions : null;
+  const now_ = saved ? { ...saved } : positionsFrom(lineups, subs);
+  if (!saved) for (const n of roster?.liberos || []) now_[n] ??= "libero";
+  const numbers = roster ? roster.numbers : Object.keys(now_).map(Number).sort((a, b) => a - b);
+  dialog(t("positionsTitle"), [
+    el("p", { class: "muted small" }, t(lineups.length ? "positionsHint" : "needLineup")),
+    el("div", { class: "positions" }, ...numbers.map((n) => el("label", {}, el("b", {}, `#${n}`),
+      el("select", { name: `p${n}` }, el("option", { value: "" }, "–"),
+        ...POSITIONS.map((x) => el("option", { value: x, selected: now_[n] === x }, t("po_" + x))))))),
+  ], async (f) => {
+    const positions = Object.fromEntries(numbers.map((n) => [String(n), f.get(`p${n}`)]).filter(([, v]) => v));
+    if (await sendEvent({ type: "positions", positions })) S.state.positions = positions;
+  });
+}
 function subDialog() {
   const r = cur();
   dialog(`${t("subTitle")} ${r.set}.${r.rally}`, [
@@ -1113,6 +1419,33 @@ function showPublish(st) {
 }
 
 /* ---------------- keyboard ---------------- */
+// Keys for the optional details; true when the key did something.
+function extraKey(e) {
+  const d = S.draft, r = cur(), x = d.details;
+  const i = ["KeyZ", "KeyX", "KeyC", "KeyV"].indexOf(e.code);
+  if (i >= 0) {
+    if (!sideOf(S.row)) return false;
+    const a = attackAt(S.row), side = sideOf(S.row);
+    if (!e.shiftKey) chooseType(S.row, ATTACK_TYPES[i]);
+    else if (attackFields(side, a, S.row === "end" ? d.outcome : null).includes("from")) pick(a, "from", asSeen(side, ATTACK_FROM[i]));
+    return true;
+  }
+  if (e.shiftKey) return false;
+  switch (e.code) {
+    case "KeyF": if ($("#serveStep").hidden) return false; x.serve.type = cycle(SERVE_TYPES, x.serve.type); break;
+    case "KeyM": {
+      const a = d.outcome === "serve_error" ? x.serve : d.outcome === "attack_error" ? attackAt("end") : null;
+      if (!a) return false;
+      a.miss = cycle(MISSES, a.miss); break;
+    }
+    case "KeyK": if (!canHaveEarlier()) return false; addAttack(); return true;
+    case "KeyO": if (!canHaveEarlier()) return false; x.all_attacks = !x.all_attacks; break;
+    case "KeyP": positionsDialog(); return true;
+    default: return false;
+  }
+  renderRally();
+  return true;
+}
 function onKey(e) {
   if (document.querySelector("dialog[open]")) return;
   if (e.target.matches("input, select, textarea")) return;
@@ -1127,7 +1460,15 @@ function onKey(e) {
     else if (k === "Enter") return setNumber(Number(S.typed));
     return renderRally();
   }
-  if (k === "#" || (digit && d.outcome && targetsFor(r, d).length && !e.altKey)) {
+  // Extras go by the key's place on the keyboard, so they also work with a Russian layout.
+  const place = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
+  if (e.shiftKey && place) {
+    e.preventDefault();
+    if ($("#serveStep").hidden || d.outcome === "serve_error") return;
+    return pick(d.details.serve, "zone", Number(place[1]));
+  }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && extraKey(e)) return e.preventDefault();
+  if (k === "#" || (digit && d.outcome && (targetsFor(r, d).length || isDetail(S.target)) && !e.altKey)) {
     // After an outcome is chosen, digits type a shirt number.
     e.preventDefault();
     S.typed = digit ? k : "";
@@ -1151,6 +1492,7 @@ function onKey(e) {
     case "e": case "E": markEnd(d, now()); renderRally(); break;
     case "u": case "U": d.unsure = !d.unsure; renderRally(); break;
     case "q": case "Q": {
+      if (r.serving === "us" && !SERVE_ENDINGS.includes(d.outcome)) { d.details.received = cycle(RECEIVED, d.details.received); renderRally(); }
       if (r.serving !== "them") break;
       const i = GRADES.indexOf(d.reception?.grade);
       d.reception = i === GRADES.length - 1 ? null : { player: d.reception?.player ?? null, grade: GRADES[i + 1] };
@@ -1237,7 +1579,7 @@ async function boot() {
     markServe: () => { markServe(S.draft, now()); renderRally(); },
     markEnd: () => { markEnd(S.draft, now()); renderRally(); },
     save: () => saveRally(true), clear: clearRally,
-    lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog,
+    lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog, positions: positionsDialog,
   })[b.dataset.act]?.()));
   $("#unsure").onchange = (e) => { S.draft.unsure = e.target.checked; };
   setInterval(tick, 100);

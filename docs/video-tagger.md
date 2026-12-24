@@ -1,6 +1,6 @@
 # Video tagger
 
-A browser page for adding what the score log cannot show: how each point ended, the shirt number involved, reception grades on the opponent's serve, and each set's starting six. It is a front end on the existing recording pipeline (ADR 0004). The tagger adds nothing new to publish: its output goes through `export_helper.py validate` and `install` like any other recording export.
+A browser page for adding what the score log cannot show: how each point ended, the shirt number involved, reception grades on the opponent's serve, and each set's starting six. Optional [details](#optional-details) say more: serve type and zone, type of attack, digs, and the attacks of a long rally. It is a front end on the existing recording pipeline (ADR 0004). The tagger adds nothing new to publish: its output goes through `export_helper.py validate` and `install` like any other recording export.
 
 ## Run it
 
@@ -55,6 +55,7 @@ Align (A) also saves for the current set. A set without its own offset uses the 
    - Optionally press **S** at the serve. Without it, our server on a non-serve point is not recorded, because the validators need an action time.
    - Press **1–9** for how the point ended. The list only offers outcomes that fit who served and who won. Choosing one also marks the rally end at the current frame (or press **E**).
    - Type the shirt number and press Enter, or click it. The number pad shows only shirts on the DWF match roster. Liberos have a dashed border, and players on court are underlined.
+   - Add [details](#optional-details) if you want to. You never have to.
    - On the opponent's serve, **Q** cycles the reception grade. Type or click the receiver's number.
    - Press **U** if unsure. The rally then gets low confidence and does not count towards rates.
    - Press **Enter** to save and move to the next rally. Saving is instant, and an ordered background queue writes to the log.
@@ -62,6 +63,30 @@ Align (A) also saves for the current set. A set without its own offset uses the 
 5. **Compile & validate** builds the candidate and runs the full validator chain. It shows the result.
 
 Press **?** for all keys. **EN/RU** switches the interface language.
+
+## Optional details
+
+Details appear where they belong, once you have said how the point ended. Skip any of them: an empty field means "not recorded", and nothing here stops a save or **Send tags**.
+
+| Where | What | Keys |
+|---|---|---|
+| Under the ending, for the attack that ended the rally | Type: spike, tip or roll shot, setter dump, free ball | **Z X C V** |
+| | Where it came from: left, middle, right, back row | **Shift** + **Z X C V** |
+| | An attack error: into the net, or out | **M** |
+| | Who set it, and how many touches | click |
+| | Their kill: who touched the ball in defence or on the block, or that nobody went for it | click |
+| Serve line | Type: float, power | **F** |
+| | Zone where it landed | **Shift** + **1–6** |
+| | Serve error: into the net, or out | **M** |
+| | How they received our serve: well, badly, straight back to us | **Q** |
+| Earlier attacks | Add an attack that came before the last one | **K** |
+| | "None, the first attack decided it", or "that is all of them" | **O** |
+
+- **Left and right are as you see them on the video.** The small court and the directions are drawn for a camera behind our team. The data stores them from each team's own side.
+- **Filled in for you:** three touches (two for a setter dump) and our setter, when the starting six is known. They are saved as you see them, so change them when they are wrong. To remove a number, click it, then click it again.
+- **Long rallies.** Most rallies need only the last attack. For a longer one, press **K** for each attack before it, starting with the first after the reception. The page switches teams by itself (click the team name to correct it) and waits for the next number: our attacker, or who dug their attack. For our attack, "Blocked, covered by" means that they blocked it and we kept the ball up. One row is open at a time. Click another row to open it.
+- **Press O when no attack is missing.** Only those rallies count towards attack percentages.
+- **Positions (P)** lists who played where. It is filled in from the starting sixes, so save it only to correct something.
 
 ## AI pre-tags
 
@@ -80,6 +105,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 - An AI starting six with high confidence is used for rotation and server suggestions. A low one shows its doubts and is prefilled when you press **L**.
 - On the match list, the Tagged column adds the AI counts.
 - **Compile & validate** and **Send tags** use your tags plus the green AI ones. The report lists the AI tags used (`ai_used`) and the yellow ones still waiting (`ai_pending`), which are not published.
+- AI pre-tags can hold details too. They are shown for you to check, and are published only when you save the rally, also for a green one.
 - If the AI file is invalid, the page says so and works without it.
 - **Blind mode:** press **Hide AI suggestions** at the top to hide every AI suggestion, its colours, and the endings published earlier (some came from an AI analysis). Use it for rallies that will test the AI. The button then says "AI suggestions hidden" and stays on in this browser, also for other matches, until you press it again. A link with `&blind=1` or `&blind=0` sets it too. It only changes what you see: compiling and publishing still use the green AI tags.
 - When two models pre-tagged the match, a yellow rally that starts with "Both models agree" needs only a quick look. The others say where the models differ.
@@ -90,6 +116,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 |---|---|
 | `recordings/work/<id>/tagging/tags.jsonl` | Append-only event log, one JSON object per line, last write wins. This is the source of truth for tags. |
 | `recordings/work/<id>/tagging/candidate/` | Compiled work directory (`export/`, `player-evidence/`), rebuilt on every compile. |
+| `scripts/rally_details.py` | The optional details: allowed values, and how they become contacts (tested in `scripts/test_rally_details.py`). |
 | `scripts/tag_compile.py` | Deterministic replay and merge (tested in `scripts/test_tag_compile.py`). |
 | `apps/tagger/tagger_server.py`, `apps/tagger/static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
 | `data/<season>/matches/<id>/ai-tags.jsonl` | AI pre-tags from the video-analysis skill (public, read only by the tagger). |
@@ -110,8 +137,11 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
   - Opponent contacts have `actor: null`.
   - Ball handling, net, line, rotation and other faults are recorded only at team level.
   - Serve coverage is `complete` when a serve action exists, and reception coverage when our first reception is graded. Everything else is `partial` or `not_reviewed`.
-  - `on_court` is written only for rally 1 of a set: the observed starting six, with the libero swapped in, when the lineup was taken before the marked serve. Later rallies get `null`, because libero swaps are not tracked.
-  - A tagged rally replaces any earlier record for that rally, and the compile report lists these. Untagged rallies keep their published records.
+  - `on_court` is written only for rally 1 of a set: the observed starting six, with the libero swapped in, when the lineup was taken before the marked serve. Later rallies keep a six that a video analysis observed, as long as it still fits the tag; otherwise they get `null`, because libero swaps are not tracked.
+  - Details become fields of these contacts, or contacts of their own: our set, earlier attacks, digs, block touches ([data contract](data-contract.md), sections 5 and 5e). Serve type or zone also records the serve, without a serve mark.
+  - A tagged rally keeps the contacts a video analysis recorded for it. The tag completes and corrects them, and wins where they differ. The compile report lists these rallies (`completed_records`), and details it had to leave out (`details_skipped`).
+  - What an earlier tag wrote for the rally is replaced by the new tag.
+  - `positions`: who played where, from the starting sixes or your own list.
 - **`anchors.json`:** per set, `first_server` and `start_rotation` (`R1`–`R6` from the setter's zone, per [`hs11-rotation-reference.md`](hs11-rotation-reference.md)), both `observed`. Existing checkpoints are kept.
 - **Kept private:** substitutions and timeouts entered here stay in `tags.jsonl`. Substitutions the team gave before the analysis are public, in `team-sheet.json`.
 

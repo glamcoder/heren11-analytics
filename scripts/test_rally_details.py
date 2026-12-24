@@ -1,0 +1,137 @@
+"""Optional rally details: cleaning, contacts, merging with earlier contacts, positions."""
+import unittest
+
+import rally_details as rd
+import tag_compile as tc
+from test_tag_compile import row, tag
+
+
+def brief(acts):
+    return [(a["side"], a["skill"], a["actor"], a["outcome"]) for a in acts]
+
+
+def recorded(*contacts):
+    return [{"contact": i, "side": side, "skill": skill, "actor": actor, "outcome": outcome, "video_id": "part1",
+             "time": 90.0 + i, "visibility": "full", "observation": "observed", "confidence": "high", **extra}
+            for i, (side, skill, actor, outcome, extra) in enumerate(((*c, {})[:5] for c in contacts), 1)]
+
+
+class CleanTest(unittest.TestCase):
+    def test_keeps_what_is_valid_and_names_the_rest(self):
+        details, dropped = rd.clean({
+            "serve": {"type": "float", "zone": 7}, "received": "great", "smell": 1, "all_attacks": True,
+            "end": {"touches": True, "type": "tip", "dig": {"player": 5, "grade": "controlled", "x": 1}},
+            "attacks": [{"side": "us", "player": "7"}, {"type": "spike"}, "no"]})
+        self.assertEqual(details, {"serve": {"type": "float"}, "end": {"type": "tip", "dig": {"player": 5, "grade": "controlled"}},
+                                   "attacks": [{"side": "us"}]})  # a row is missing, so no longer all of them
+        self.assertEqual(set(dropped), {"serve.zone", "received", "smell", "end.touches", "end.dig.x", "attacks[0].player",
+                                        "attacks[1].side", "attacks[2]", "all_attacks"})
+        for nothing in (None, {}, [], "x", {"serve": {}}, {"all_attacks": False}):
+            self.assertIsNone(rd.clean(nothing)[0])
+
+    def test_bad_details_never_cost_a_tag(self):
+        for details in (["x"], {"attacks": [{}] * 99}, {"end": {"setter": -1}}):
+            ev = tc.with_clean_details(tc.validate_event(tag("kill", player=7, details=details)))
+            self.assertEqual((ev["player"], "details" in ev), (7, False))
+
+
+class ContactsTest(unittest.TestCase):
+    def test_a_long_rally_in_order(self):
+        acts = tc.rally_actions(row(serving="them"), tag("kill", player=7, reception={"player": 9, "grade": "positive"}, details={
+            "serve": {"type": "force", "zone": 5}, "all_attacks": True, "end": {"type": "tip", "setter": 2, "touches": 3},
+            "attacks": [{"side": "us", "player": 4, "setter": 2, "touches": 3, "cover": {"player": 9}},
+                        {"side": "us", "player": 4, "touches": 2},
+                        {"side": "them", "type": "spike", "block_touch": {"player": 3}, "dig": {"player": 9, "grade": "difficult"}}]}))
+        self.assertEqual(brief(acts), [
+            ("them", "serve", None, "in_play"), ("us", "reception", 9, "positive"),
+            ("us", "set", 2, None), ("us", "attack", 4, "continued"), ("them", "block", None, "touch"), ("us", "dig", 9, "controlled"),
+            ("us", "attack", 4, "continued"),
+            ("them", "attack", None, "continued"), ("us", "block", 3, "touch"), ("us", "dig", 9, "difficult"),
+            ("us", "set", 2, None), ("us", "attack", 7, "kill")])
+        self.assertEqual((acts[0]["serve_type"], acts[0]["target_zone"], acts[5]["cover"]), ("force", 5, True))
+        self.assertEqual([a["attack_phase"] for a in acts if a["skill"] == "attack"], ["first"] + ["transition"] * 3)
+        times = [a["time"] for a in acts]
+        self.assertEqual((times[0], times[-1], times), (90.0, 99.0, sorted(times)))
+
+    def test_nothing_changes_without_details(self):
+        self.assertEqual(brief(tc.rally_actions(row(), tag("kill", player=7, server=2))),
+                         [("us", "serve", 2, "in_play"), ("us", "attack", 7, "kill")])
+
+    def test_serve_details_record_the_serve_without_a_mark(self):
+        acts = tc.rally_actions(row(), tag("kill", player=7, server=2, t_serve=None, details={"serve": {"zone": 1}, "received": "overpass"}))
+        self.assertEqual(brief(acts)[:2], [("us", "serve", 2, "in_play"), ("them", "reception", None, "difficult")])
+        self.assertTrue(acts[1]["overpass"])
+
+    def test_errors_and_lost_defence(self):
+        acts = tc.rally_actions(row(winner="them"), tag("attack_error", player=7, details={"end": {"miss": "net", "undefended": True}}))
+        self.assertEqual((acts[-1]["miss"], "undefended" in acts[-1]), ("net", False))
+        acts = tc.rally_actions(row(winner="them"), tag("kill", details={"end": {"dig": {"player": 5}, "block_touch": {"player": 3}}}))
+        self.assertEqual(brief(acts), [("them", "attack", None, "kill"), ("us", "block", 3, "touch"), ("us", "dig", 5, "error")])
+        acts = tc.rally_actions(row(winner="them"), tag("kill", details={"end": {"undefended": True}}))
+        self.assertTrue(acts[0]["undefended"])
+        acts = tc.rally_actions(row(winner="them"), tag("serve_error", player=2, details={"serve": {"miss": "out", "zone": 3}}))
+        self.assertEqual((acts[0]["miss"], "target_zone" in acts[0]), ("out", False))
+
+    def test_only_a_complete_list_makes_attack_coverage_complete(self):
+        for complete in (True, False):
+            ev = tag("kill", player=7, details={"attacks": [{"side": "them"}], "all_attacks": complete})
+            cov = tc.coverage_for(tc.rally_actions(row(), ev), "us", ev["details"])
+            self.assertEqual(cov["attack"], "complete" if complete else "partial")
+
+    def test_read_back(self):
+        details = {"serve": {"type": "float", "zone": 2}, "received": "difficult", "end": {"type": "spike", "from": "right", "touches": 3, "setter": 2},
+                   "attacks": [{"side": "them", "type": "tip", "touches": 2, "dig": {"player": 9, "grade": "controlled"}}]}
+        acts = tc.rally_actions(row(), tag("kill", player=7, server=1, details=details))
+        self.assertEqual(rd.read_back(acts, True), details)
+
+
+class MergeTest(unittest.TestCase):
+    OLD = recorded(("us", "serve", 2, "in_play"), ("them", "reception", None, "positive"), ("them", "attack", None, "continued"),
+                   ("us", "dig", 5, "controlled"), ("us", "set", 2, "playable", {"set_destination": 7}), ("us", "attack", 7, None))
+
+    def test_a_short_tag_completes_a_detailed_record(self):
+        acts = tc.rally_actions(row(), tag("kill", player=8, server=2, details={"end": {"type": "tip"}}), self.OLD)
+        self.assertEqual(brief(acts), [*brief(self.OLD)[:-1], ("us", "attack", 8, "kill")])
+        self.assertEqual((acts[-1]["attack_type"], acts[-1]["tagged"], "tagged" in acts[2]), ("tip", "filled", False))
+        self.assertEqual(acts[2]["confidence"], "high")
+
+    def test_another_ending_leaves_no_second_one(self):
+        old = [*self.OLD[:-1], dict(self.OLD[-1], outcome="kill")]
+        acts = tc.rally_actions(row(winner="them"), tag("kill", server=2), old)
+        self.assertEqual(brief(acts)[-2:], [("us", "attack", 7, "continued"), ("them", "attack", None, "kill")])
+
+    def test_listed_attacks_replace_the_recorded_ones(self):
+        acts = tc.rally_actions(row(), tag("kill", player=7, details={"attacks": [{"side": "them", "type": "tip"}]}), self.OLD)
+        self.assertEqual([a["skill"] for a in acts], ["serve", "reception", "attack", "set", "attack"])
+        self.assertEqual(acts[2]["attack_type"], "tip")
+
+    def test_tagging_again_replaces_the_earlier_tag_only(self):
+        first = tc.rally_actions(row(), tag("kill", player=7, details={"attacks": [{"side": "them"}] * 3}), self.OLD)
+        again = tc.rally_actions(row(), tag("kill", player=7, details={"attacks": [{"side": "them"}]}), first)
+        self.assertEqual(sum(a["side"] == "them" and a["skill"] == "attack" for a in again), 1)
+        self.assertEqual(brief(again)[:2], brief(self.OLD)[:2])
+
+    def test_a_named_server_corrects_the_recorded_one(self):
+        acts = tc.rally_actions(row(), tag("net_fault", server=3, t_serve=None), self.OLD)
+        self.assertEqual((acts[0]["actor"], acts[0]["time"]), (3, 91.0))
+
+
+class PositionsTest(unittest.TestCase):
+    def test_from_the_starting_six(self):
+        six = {"set": 1, "zones": [1, 2, 3, 4, 5, 6], "setter": 1, "libero": 9, "libero_for": 3}
+        sub = {"a": {"set": 1, "before_rally": 5, "out": 4, "in": 7}}
+        self.assertEqual(rd.positions_from({"1": six}, sub), {
+            "1": "setter", "2": "outside", "3": "middle", "4": "opposite", "5": "outside", "6": "middle", "7": "opposite", "9": "libero"})
+        # The libero replaces an outside: not the usual order, so nothing is assumed.
+        self.assertEqual(rd.positions_from({"1": dict(six, libero_for=2)}, {}), {})
+        # Two sets disagree about the setter and the opposite: a person decides.
+        both = rd.positions_from({"1": six, "2": dict(six, set=2, setter=4)}, {})
+        self.assertEqual(set(both), {"2", "3", "5", "6", "9"})
+
+    def test_clean(self):
+        self.assertEqual(rd.clean_positions({"36": "setter", "07": "libero", "x": "middle", "5": "keeper", "1234": "outside"}),
+                         {"36": "setter", "7": "libero"})
+
+
+if __name__ == "__main__":
+    unittest.main()

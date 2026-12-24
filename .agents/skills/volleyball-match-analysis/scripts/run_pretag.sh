@@ -8,6 +8,8 @@
 # codex, claude: one agent does all the work itself from the prompt and writes
 #   data/<season>/matches/<id>/ai-tags.jsonl. PRETAG_MODEL sets its model (default
 #   gpt-6.3-astra for codex, claude-opus-5-5 for claude).
+# PRETAG_DETAILS=1 also asks for the optional details (ai-pretag.md, "Optional details").
+#   Off by default: nobody has tested them against people's tags yet.
 # Logs go to recordings/work/<id>/ai-pretag/ (private).
 # Needs the match's team sheet (SKILL.md, Stage 0b): the agent here cannot ask anyone.
 # PRETAG_WITHOUT_SHEET=1 runs without it, only when the user said they cannot answer.
@@ -28,6 +30,8 @@ season=${PRETAG_SEASON:-2026-27}
 repo=$(cd "$(dirname "$0")/../../../.." && pwd)
 work="$repo/recordings/work/$id/ai-pretag"
 mkdir -p "$work"
+details=
+if [ "${PRETAG_DETAILS:-}" = 1 ]; then details=1; fi
 if [ "${PRETAG_WITHOUT_SHEET:-}" != 1 ]; then
   open=$(python3 "$repo/scripts/team_sheet.py" questions --match-id "$id" --season "$season" |
     python3 -c 'import json,sys; want=[s for s in sys.argv[1].split(",") if s]; print(" ".join(s for s in json.load(sys.stdin)["sets_to_ask"] if not want or s in want))' "$sets")
@@ -42,13 +46,15 @@ if [ "$engine" = pair ]; then
   args=(--match-id "$id" --season "$season")
   if [ -n "$sets" ]; then args+=(--sets "$sets"); fi
   code=0
-  python3 "$here/pretag_pair.py" run "${args[@]}" ${PRETAG_WAIT:+--wait} || code=$?
+  python3 "$here/pretag_pair.py" run "${args[@]}" ${PRETAG_WAIT:+--wait} ${details:+--details} || code=$?
   if [ "$code" != 0 ] && [ "$code" != 75 ]; then exit "$code"; fi
   python3 "$here/pretag_pair.py" merge "${args[@]}"
   if [ -f "data/$season/matches/$id/ai-tags.jsonl" ]; then python3 "$here/ai_tags.py" validate --match-id "$id" --season "$season"; fi
   exit "$code"
 fi
 scope="all sets"
+extras="Leave out the optional details."
+if [ -n "$details" ]; then extras="Also add the optional details, as that document describes."; fi
 ctx="--match-id $id --season $season"
 if [ -n "$sets" ]; then scope="sets $sets only"; ctx="$ctx --sets $sets"; fi
 
@@ -56,6 +62,7 @@ prompt="Pre-tag match $id (season $season), $scope, for the video tagger.
 Follow .agents/skills/volleyball-match-analysis/references/ai-pretag.md exactly: read it first.
 Start with: python3 .agents/skills/volleyball-match-analysis/scripts/ai_tags.py context $ctx
 Your model id for the \"model\" field: $model.
+$extras
 Append to the output file; existing lines for other sets must stay as they are."
 
 cd "$repo"

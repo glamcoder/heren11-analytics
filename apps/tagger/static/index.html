@@ -83,15 +83,24 @@
         <div id="outcomes" class="outcomes"></div>
       </div>
 
-      <div class="step">
+      <div class="step" id="numpadStep">
         <div class="targets" id="targets"></div>
+        <div id="endDetails" class="details" hidden></div>
         <div id="numpad" class="numpad"></div>
         <div id="numHint" class="muted small"></div>
       </div>
 
-      <div class="step" id="receptionStep">
-        <div class="step-label"><span class="kbd">Q</span> <span data-i18n="reception">Reception on their serve</span></div>
-        <div class="grades" id="grades"></div>
+      <div class="step serve-step" id="serveStep">
+        <div id="serveDetails" class="details"></div>
+        <div id="receptionStep" class="group">
+          <span class="muted small" data-i18n="weReceived">We received it</span>
+          <div class="seg" id="grades"></div>
+        </div>
+      </div>
+
+      <div class="step" id="earlierStep" hidden>
+        <div id="earlierHead" class="details"></div>
+        <ol id="earlierRows" class="earlier"></ol>
       </div>
 
       <div class="rally-foot">
@@ -116,6 +125,7 @@
           <button class="btn" data-act="lineup" title="L" data-i18n="lineup">Starting six (L)</button>
           <button class="btn" data-act="sub" title="B" data-i18n="sub">Substitution (B)</button>
           <button class="btn" data-act="timeout" title="T" data-i18n="timeout">Timeout (T)</button>
+          <button class="btn" data-act="positions" title="P" data-i18n="positions">Positions (P)</button>
         </div>
       </div>
       <div id="setEvents" class="set-events small"></div>
@@ -153,6 +163,14 @@
       <tr><td><span class="kbd">#</span></td><td data-i18n="kNumber">then type a shirt number and press Enter, or click it</td></tr>
       <tr><td><span class="kbd">Tab</span></td><td data-i18n="kTab">switch which player the number pad fills</td></tr>
       <tr><td><span class="kbd">Q</span></td><td data-i18n="kQ">cycle reception grade</td></tr>
+      <tr><td><span class="kbd">Z X C V</span></td><td data-i18n="kZ">type of the attack: spike, tip, setter dump, free ball</td></tr>
+      <tr><td><span class="kbd">Shift</span> + <span class="kbd">Z X C V</span></td><td data-i18n="kShiftZ">where it came from: left, middle, right, back row</td></tr>
+      <tr><td><span class="kbd">F</span></td><td data-i18n="kF">serve type: float, power</td></tr>
+      <tr><td><span class="kbd">Shift</span> + <span class="kbd">1–6</span></td><td data-i18n="kShiftDigit">zone where the serve landed</td></tr>
+      <tr><td><span class="kbd">M</span></td><td data-i18n="kM">error: into the net, out</td></tr>
+      <tr><td><span class="kbd">K</span></td><td data-i18n="kK">add an earlier attack</td></tr>
+      <tr><td><span class="kbd">O</span></td><td data-i18n="kO">no other attacks</td></tr>
+      <tr><td><span class="kbd">P</span></td><td data-i18n="kP">positions</td></tr>
       <tr><td><span class="kbd">U</span></td><td data-i18n="kU">mark not sure</td></tr>
       <tr><td><span class="kbd">Enter</span></td><td data-i18n="kEnter">save and go to the next rally</td></tr>
       <tr><td><span class="kbd">L B T</span></td><td data-i18n="kLBT">starting six, substitution, timeout</td></tr>
