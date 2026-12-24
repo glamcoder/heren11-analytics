@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the validated JSON view model that the Astro website renders.
 
-Every data rule of the public site lives here (docs/decisions/0006). Components
+Every data rule of the website lives here (docs/decisions/0006). Components
 only format what this file emits. Standard library only.
 
 Two sources never mix:
@@ -1023,6 +1023,28 @@ def build_model(root, now=None):
     })
 
 
+PUBLIC_TEAM = ("pos", "team", "played", "points", "sets_won", "sets_lost", "rally_for", "rally_against", "is_ours")
+PUBLIC_MATCH = ("id", "season", "date", "home", "opponent", "address", "result", "nevobo_sets")
+
+
+def public_model(model):
+    """What the public site may show: Nevobo facts only, named field by field (docs/decisions/0007).
+
+    The public pages are built from this file alone, so nothing else can reach them."""
+    return {
+        **{k: model[k] for k in ("schema_version", "team", "season", "data_as_of")},
+        "league": {"standings": [{k: r[k] for k in PUBLIC_TEAM} for r in model["league"]["standings"]]},
+        # A match state such as "analysed" says what we recorded, so played matches get none.
+        "matches": [{**{k: m[k] for k in PUBLIC_MATCH}, "state": "played" if m["result"] else m["state"]}
+                    for m in model["matches"] if m["season"] == model["season"] and not m["withdrawn"]],
+    }
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
 def parse_now(text):
     value = dt.datetime.fromisoformat(text)
     return value if value.tzinfo else value.replace(tzinfo=ZONE)
@@ -1032,6 +1054,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--root", type=Path, default=Path("."))
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--public-output", type=Path, help="also write the model of the public site")
     p.add_argument("--now", type=parse_now, default=os.environ.get("HS11_SITE_NOW") or None,
                    help="build time for tests, ISO 8601 (default: now, or HS11_SITE_NOW)")
     a = p.parse_args(argv)
@@ -1042,8 +1065,9 @@ def main(argv=None):
         return 1
     for warning in model["warnings"]:
         print(f"SITE_MODEL_WARNING: {warning}", file=sys.stderr)
-    a.output.parent.mkdir(parents=True, exist_ok=True)
-    a.output.write_text(json.dumps(model, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    write_json(a.output, model)
+    if a.public_output:
+        write_json(a.public_output, public_model(model))
     return 0
 
 

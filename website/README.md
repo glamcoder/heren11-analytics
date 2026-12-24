@@ -1,19 +1,26 @@
 # Website
 
-[heren11.nl](https://heren11.nl/) is a static site. Architecture: [ADR 0006](../docs/decisions/0006-website-view-model.md).
+One build makes two static sites ([ADR 0006](../docs/decisions/0006-website-view-model.md), [ADR 0007](../docs/decisions/0007-public-and-team-site.md)):
+
+| Site | Address | For | Source | Output |
+|---|---|---|---|---|
+| Public site | [heren11.nl](https://heren11.nl/) | everyone: standings, coming matches, results | `src-public/` | `_site_public/` |
+| Team site | [team.heren11.nl](https://team.heren11.nl/) | the team, after sign-in: everything else | `src/` | `_site/` |
 
 ```sh
 npm ci --prefix website
-npm run build --prefix website      # writes _site/
-python3 scripts/check_site.py       # checks _site/
+npm run build --prefix website      # writes _site/ and _site_public/
+python3 scripts/check_site.py       # checks both
 ```
 
 1. `scripts/site_model.py` reads the repository, applies every data rule and writes one validated JSON model. A broken rule stops the build with a message that names the match, week or file.
-2. Astro renders that model. New weeks, matches, fixtures and players get their pages from the data.
+2. Astro renders the team site from that model. New weeks, matches, fixtures and players get their pages from the data.
+3. `public_model()` in the same script copies named Nevobo fields into a second, small model. Astro renders the public site from that file alone.
 
 | Where | What |
 |---|---|
-| `src/pages/` | one file per page type: Home, `matches/`, `train`, `league`, `team/`, `weeks/`, `card` |
+| `src-public/` | the public site: its page, its 404 page and its frame. It shares components and styles with `src/` |
+| `src/pages/` | one file per page type of the team site: Home, `matches/`, `train`, `league`, `team/`, `weeks/`, `card` |
 | `src/components/blocks/` | one form per report block type and weekly widget |
 | `src/components/match/` | charts and player drawers of a match |
 | `src/lib/answers.ts` | every rule-based headline and answer, in Russian and English |
@@ -24,6 +31,7 @@ python3 scripts/check_site.py       # checks _site/
 
 **Rules**
 
+- The public site shows only what [the Nevobo team page](https://www.volleybal.nl/competitie/vereniging/clk5c5a/heren/11) shows to everyone. A new field needs a line in `PUBLIC_TEAM` or `PUBLIC_MATCH` in `site_model.py`; a new page or outside link needs one in `check_site.py`.
 - The match plan and our weak spots stay off Home, which guests see first. It links to Train.
 - Headlines use plain words: "on receive", not "side-out" (`съём`).
 - Put data rules into `site_model.py`, never into a component.
@@ -31,42 +39,31 @@ python3 scripts/check_site.py       # checks _site/
 - Mark player shirts with `data-shirt` and team or rotation rates with `data-rates`. The site check uses both.
 - Pages work without JavaScript. Scripts exist for language and theme, the rally replay, What if, the team filter, the rotation court and opening a drawer from a link.
 
-`check_site.py` checks links and anchors, old addresses, both languages, broken values, `noindex`, substitute shirts and rates on restricted matches. CI and the Pages workflow run the same build and the same check; a problem stops the deploy.
+`check_site.py` checks links and anchors, old addresses, both languages, broken values, `noindex`, substitute shirts and rates on restricted matches. On the public site it also allows only the listed pages, file types and outside links, and no players or team rates. CI and the Pages workflow run the same build and the same check; a problem stops both deploys.
 
-`HS11_SITE_OUTPUT` selects another empty output directory. `HS11_SITE_NOW` (ISO 8601) sets the build time, for example to look at a match week.
+`HS11_SITE_OUTPUT` selects another empty output directory; the public site goes next to it, with `_public` added to the name. `HS11_SITE_NOW` (ISO 8601) sets the build time, for example to look at a match week.
 
 ## Hosting
 
-`pages.yml` builds and checks the site once, then publishes that build to two hosts. The two deploys are independent.
+`pages.yml` builds and checks both sites once, then publishes them. The two deploys are independent.
 
-| Host | Job | Address |
-|---|---|---|
-| GitHub Pages | `deploy` | `heren11.nl`, the public address |
-| Cloudflare Pages | `cloudflare` | `<project>.pages.dev`, for comparison until the switch |
+| Site | Host | Job | Access |
+|---|---|---|---|
+| `heren11.nl` | GitHub Pages | `deploy`, from `_site_public/` | public |
+| `team.heren11.nl` | Cloudflare Pages, project `heren11` | `cloudflare`, from `_site/` | sign-in with Cloudflare Access |
 
-**Set up Cloudflare Pages (once).** The `cloudflare` job is skipped until step 4.
+**Old links.** Until December 2026 the whole site was on `heren11.nl`. Its 404 page sends every address of a team page, also from before the rebuild, to the same address on `team.heren11.nl`.
 
-1. Create the project in the Cloudflare account that holds the `heren11.nl` zone. Its type is Direct Upload; do not connect it to Git, because that would build the site a second time without the checks.
+**Private means the website only.** This repository is public, so the reports and data behind the team site can still be read here, and each run keeps the built team site as a workflow artifact for one day. [Public data policy](../docs/public-data-policy.md) applies to both sites.
 
-   ```sh
-   npx wrangler login
-   npx wrangler pages project create heren11 --production-branch main
-   ```
+**Cloudflare settings** (in the dashboard, not in this repository):
 
-2. In Cloudflare, create an account API token with one permission: Account, Cloudflare Pages, Edit.
-3. Save it as the repository secret `CLOUDFLARE_API_TOKEN`, and the account ID as the secret `CLOUDFLARE_ACCOUNT_ID`.
-4. Set the repository variable `CLOUDFLARE_PAGES_PROJECT` to the project name, then run "Publish report archive" by hand.
+- The project type is Direct Upload. Do not connect it to Git, because that would build the site a second time without the checks.
+- Repository secrets: `CLOUDFLARE_API_TOKEN` (one permission: Account, Cloudflare Pages, Edit) and `CLOUDFLARE_ACCOUNT_ID`. Repository variable: `CLOUDFLARE_PAGES_PROJECT`, the project name. Without the variable the `cloudflare` job is skipped and the team site stays as it is.
+- An Access application protects `team.heren11.nl`.
+- Every deploy also gets addresses on `pages.dev`. An account-level Bulk Redirect sends `heren11.pages.dev` and its subdomains to `team.heren11.nl`, and the Access policy of the project covers the addresses of single deploys. Keep both, or the team site is open there.
 
-To pause the Cloudflare deploy, delete the variable.
-
-**Differences on Cloudflare.** Addresses that end in `.html` first redirect (308) to the same address without it. The old report addresses still work, with their `?query` and `#anchor`. To see the site as Cloudflare serves it, run `npx wrangler pages dev _site` after a build.
-
-**Switch `heren11.nl` to Cloudflare (later).**
-
-1. Compare the two sites, including a few addresses from `legacy-urls.txt`.
-2. Remove the custom domain in the GitHub Pages settings, and add `heren11.nl` under Custom domains of the Cloudflare project. Check that its DNS record now points to the project.
-3. Redirect `www.heren11.nl` to `heren11.nl` with a Cloudflare redirect rule. GitHub Pages does this today.
-4. Remove the `deploy` job, the `upload-pages-artifact` step and the `pages` and `id-token` permissions from `pages.yml`. Replace "GitHub Pages" in `docs/report-guide.md`, `docs/weekly-run-prompt.md` and the weekly skill.
+Addresses that end in `.html` first redirect (308) to the same address without it. To see the team site as Cloudflare serves it, run `npx wrangler pages dev _site` after a build.
 
 ## Scheduled updates
 

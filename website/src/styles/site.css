@@ -57,3 +57,7 @@ button.btn{background:none;cursor:pointer;font-family:inherit}
 @container page (min-width:1100px){.topi{flex-wrap:nowrap}.apps{order:0;flex-basis:auto;gap:16px}}
 .why{padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .hs h4{font-size:18px;margin:0}
+/* The public site: header in one row, standings that fit a phone. */
+.topi.one{flex-wrap:nowrap}
+.league th,.league td{padding-right:6px}@container page (max-width:430px){.league{font-size:13px}}
+.league td:nth-child(n+3),.league th:nth-child(n+3){text-align:right}.league .me>*{background:var(--usb)}.league tr>:first-child{padding-left:8px}.league tr>:last-child{padding-right:8px}

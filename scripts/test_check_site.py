@@ -75,6 +75,27 @@ class CheckSiteTest(unittest.TestCase):
     def test_restricted_matches_are_read_from_the_data(self):
         self.assertLessEqual({"2017335", "2017564"}, check_site.restricted_matches(check_site.REPO))
 
+    def public(self, extra="", *, more=(), pages=("index.html", "404.html")):
+        page = GOOD.replace("/a.css", "/_astro/a.css").replace("old.html#set1", "/")
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)
+            for name in (".nojekyll", "_astro/a.css", *more):
+                (site / name).parent.mkdir(parents=True, exist_ok=True)
+                (site / name).touch()
+            for name in pages:
+                (site / name).write_text(page.replace("{extra}", extra), encoding="utf-8")
+            return check_site.check_public(site)
+
+    def test_public_site_holds_nothing_from_the_team_site(self):
+        self.assertEqual(self.public('<a href="https://team.heren11.nl/">1</a><a href="https://www.volleybal.nl/x">2</a>'), [])
+        self.assertProblem("/404.html: public page is missing", self.public(pages=("index.html",)))
+        self.assertProblem("/train/index.html: does not belong", self.public(more=("train/index.html",)))
+        self.assertProblem("/_astro/model.json: does not belong", self.public(more=("_astro/model.json",)))
+        self.assertProblem("players or team rates", self.public('<b data-shirt="45">45</b>'))
+        self.assertProblem("players or team rates", self.public("<p data-rates>1</p>"))
+        self.assertProblem("must not link to dwf.heren11.nl", self.public('<a href="https://dwf.heren11.nl">1</a>'))
+        self.assertProblem("missing page: /matches/", self.public('<a href="/matches/">1</a>'))
+
     def test_no_files_from_other_sites(self):
         self.assertProblem("another site", self.check('<script src="https://cdn.example/x.js"></script>'))
 

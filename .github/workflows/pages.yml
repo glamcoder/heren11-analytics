@@ -76,11 +76,12 @@ jobs:
       - name: Check built website
         if: steps.gate.outputs.stale != 'true'
         run: python3 scripts/check_site.py
+      # heren11.nl gets the public site only. The team site must never go into this artifact.
       - uses: actions/upload-pages-artifact@v3
         if: steps.gate.outputs.stale != 'true'
         with:
-          path: _site
-      - name: Keep the checked build for Cloudflare Pages
+          path: _site_public
+      - name: Keep the checked team site for Cloudflare Pages
         if: steps.gate.outputs.stale != 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -97,10 +98,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@v5
-      - name: Deploy website
+      - name: Deploy the public site
         id: deployment
         uses: actions/deploy-pages@v4
-  # Runs next to GitHub Pages with the same build; neither deploy waits for the other.
+  # The team site, behind Cloudflare Access. Neither deploy waits for the other.
   # Skipped until the repository variable CLOUDFLARE_PAGES_PROJECT is set (website/README.md, "Hosting").
   cloudflare:
     needs: build
@@ -111,7 +112,7 @@ jobs:
       contents: read
     environment:
       name: cloudflare-pages
-      url: https://${{ vars.CLOUDFLARE_PAGES_PROJECT }}.pages.dev/
+      url: https://team.heren11.nl/
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -121,7 +122,7 @@ jobs:
         with:
           node-version: '24'
       # Only actions made by GitHub are allowed in this repository, so no cloudflare/wrangler-action.
-      - name: Deploy website to Cloudflare Pages
+      - name: Deploy the team site to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
