@@ -79,7 +79,6 @@ const T = {
     df_t_serve: "serve time", df_t_end: "end time", df_rally: "rally", df_zones: "zones", df_setter: "setter",
     df_libero: "libero", df_libero_for: "libero replaces", df_first_server: "first server", df_lineup: "line-up",
     aiCol: "AI: {h} ✓ · {l} ? · {o} to tag",
-    needServeMark: "Press S at the serve to record the server.",
     df_details: "extra details", aiDetails: "The optional details below also come from the AI. They count only once you save.",
     serveTheirs: "Their serve", serveOurs: "Our serve",
     st_float: "float", st_force: "power", zoneWhere: "landed", zoneTip: "Zone {z}. The court is drawn as you see it on the video.",
@@ -181,7 +180,6 @@ const T = {
     df_t_serve: "время подачи", df_t_end: "время конца", df_rally: "розыгрыш", df_zones: "зоны", df_setter: "связующий",
     df_libero: "либеро", df_libero_for: "либеро вместо", df_first_server: "первая подача", df_lineup: "расстановка",
     aiCol: "ИИ: {h} ✓ · {l} ? · {o} разметить",
-    needServeMark: "Нажмите S в момент подачи, чтобы записать подающего.",
     df_details: "подробности", aiDetails: "Необязательные подробности ниже тоже от ИИ. Они учитываются, только когда вы сохраните.",
     serveTheirs: "Их подача", serveOurs: "Наша подача",
     st_float: "планер", st_force: "силовая", zoneWhere: "куда", zoneTip: "Зона {z}. Площадка нарисована так, как вы видите её на видео.",
@@ -931,8 +929,6 @@ function renderFlow(r, d, buttons) {
         class: serve.zone === z ? "on" : "", title: t("zoneTip", { z }), "aria-label": t("zoneTip", { z }), "aria-pressed": String(serve.zone === z),
         onclick: () => pick(serve, "zone", z),
       }, String(z))))),
-    serving === "us" && d.server != null && d.t_serve == null && !SERVE_ENDINGS.includes(d.outcome) && !serve.type && !serve.zone
-      ? el("span", { class: "muted small" }, t("needServeMark")) : "",
   ]);
 
   // 2. The reception. No grade when the pass (or an ace) ended the rally: that says it.

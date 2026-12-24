@@ -346,7 +346,7 @@ def rally_parts(row, tag):
         receiver = player if player is not None else rec_player
     contact = rally_details.contact
 
-    # 1. Serve: ours when the server is confirmed (needs a serve mark unless the
+    # 1. Serve: ours when the server is named, with or without a serve mark (unless the
     #    serve ended the rally); theirs only when it ended the rally. Either way
     #    when its type or zone was recorded.
     serve = details.get("serve") or {}
@@ -360,7 +360,7 @@ def rally_parts(row, tag):
         return head, [], []
     head = []
     known = any(v is not None for v in extra.values())
-    if serving == "us" and (known or server is not None and ts is not None):
+    if serving == "us" and (known or server is not None):
         head.append(contact("us", "serve", server, "in_play", ts, **extra))
     elif serving == "them" and known:
         head.append(contact("them", "serve", None, "in_play", ts, **extra))
@@ -410,9 +410,6 @@ def rally_actions(row, tag, recorded=()):
     if te is None and not recorded:
         return []
     details = tag.get("details") or {}
-    if tag.get("server") is not None and recorded and (recorded[0]["skill"], recorded[0]["side"]) == ("serve", "us") \
-            and not any(c["skill"] == "serve" for c in head):
-        head.insert(0, rally_details.contact("us", "serve", tag["server"], "in_play"))  # its time is known already
     acts = rally_details.merge(list(recorded), head, middle, tail, tag["outcome"] in ("ace", "serve_error"),
                                bool(details.get("attacks") or details.get("all_attacks")))
     if acts and all("confidence" in c and "tagged" not in c for c in acts):  # all recorded before, none touched
@@ -435,6 +432,23 @@ def recorded_contacts(record, tagged_before):
             set(a) == _PLAIN and a["visibility"] == "partial" and a["confidence"] in ("medium", "low") for a in acts):
         return []  # all from the rally's earlier tag, which this one replaces
     return acts
+
+
+def serve_missing(tag, row, record):
+    """A tag names our server, but the published rally has no serve."""
+    return (tag.get("server") is not None and tag.get("outcome") not in ("ace", "serve_error") and row["serving"] != "them"
+            and not any(a["skill"] == "serve" for a in (record or {}).get("actions") or []))
+
+
+def add_serve(record, row, tag):
+    """The published rally with our serve added in front; every other contact stays as it is."""
+    acts = record["actions"]
+    if not recorded_contacts(record, True):
+        acts = [dict(a, tagged="new") for a in acts]  # all from this tag; the next one still replaces them
+    lo = float(row["t_serve"]) if row["timing_confidence"] in ("high", "medium") and row["t_serve"] else tag.get("t_serve")
+    acts = [rally_details.contact("us", "serve", tag["server"], "in_play", tag.get("t_serve")), *acts]
+    acts = rally_details.finish(acts, row["video_id"], "low" if tag.get("unsure") else "medium", lo, acts[-1]["time"])
+    return dict(record, actions=acts, coverage=dict(record["coverage"], serve="complete"))
 
 
 def coverage_for(acts, serving, details=None, old=None):
@@ -703,12 +717,15 @@ def show_corrections(state, marks, rows, records, durations):
             continue
         facts, details = rally_facts(row, record), published_details(row, record)
         recorded = recorded_contacts(record, True)
+        # Tags published before 24 Dec 2026 left out a server without a serve mark: missing is not a correction.
+        waiting = facts["server"] is None and serve_missing(ev, row, record)
+        known = lambda f: {**f, "server": None} if waiting else f
         try:
             tagged = tag_facts(row, ev, durations[row["video_id"]])
             # Publishing the tag again changes nothing: what else the record holds came from elsewhere.
             again = apply_row(row, ev, durations[row["video_id"]])
             again = {"actions": rally_actions(again, ev, recorded)}
-            same_facts, same_details = facts == rally_facts(row, again), details == published_details(row, again)
+            same_facts, same_details = facts == known(rally_facts(row, again)), details == published_details(row, again)
         except TagError:
             tagged, same_facts, same_details = {}, False, True  # the log no longer fits the published rally
         if same_facts and same_details:
@@ -716,11 +733,11 @@ def show_corrections(state, marks, rows, records, durations):
         if row["outcome"] not in EARNED | ERRORS:
             del state["rallies"][key]  # the ending was withdrawn: to tag again
             continue
-        # Only what was corrected: a tag can hold more than it publishes (a server without a serve mark).
+        # Only what was corrected: a tag can hold more than what was published.
         same = lambda *names: facts["ending"] == tagged.get("ending") and all(facts[n] == tagged[n] for n in names)
         fixed = dict(ev, outcome=row["outcome"], unsure=row["outcome_confidence"] == "low", corrected=True)
         for name in ("player", "server"):
-            if not same(name):
+            if not same(name) and not (name == "server" and waiting):
                 fixed[name] = facts[name]
         if not same("receiver", "grade"):
             graded = facts["receiver"] is not None and facts["grade"] in GRADES and facts["grade"] != "error"
@@ -861,7 +878,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     numbers = set(roster["numbers"]) if roster else None
     liberos = set(roster.get("liberos") or []) if roster else set()
     report = {"tagged_rallies": 0, "already_published": 0, "already_sent": 0,
-              "player_actions": 0, "lineups": 0, "completed_records": [],
+              "player_actions": 0, "lineups": 0, "completed_records": [], "servers_added": [],
               "skipped": [], "details_skipped": [], "subs": len(state["subs"]), "timeouts": len(state["timeouts"])}
 
     def check_shirt(n, where):
@@ -908,6 +925,12 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         if is_published(tag, marks["rallies"].get(key_s)):
             included[(s, n)] = tag
             report["already_published"] += 1
+            record = records.get((s, n))
+            if record and record["actions"] and serve_missing(tag, row, record) \
+                    and (numbers is None or tag["server"] in numbers) and tag["server"] not in liberos:
+                records[(s, n)] = add_serve(record, row, tag)
+                participants.add(tag["server"])
+                report["servers_added"].append(f"{where}: #{tag['server']}")
             continue
         need(tag["outcome"] in EARNED | ERRORS, f"{where}: invalid outcome")
         for f in ("player", "server"):
