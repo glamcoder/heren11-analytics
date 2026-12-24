@@ -12,13 +12,19 @@
   <div id="matchTitle" class="match-title"></div>
   <div class="top-actions">
     <span id="saveState" class="save-state"></span>
-    <button id="blindBtn" class="btn ghost"></button>
-    <button id="byBtn" class="btn ghost" hidden></button>
-    <button id="compileBtn" class="btn" hidden data-i18n="compile">Compile &amp; validate</button>
-    <button id="publishBtn" class="btn primary" hidden data-i18n="publish">Send tags</button>
+    <button id="blindState" class="btn on" hidden data-i18n="blindOn">AI suggestions hidden</button>
+    <button id="publishBtn" class="btn" hidden data-i18n="publish">Send tags</button>
     <a id="tutorialLink" class="btn ghost" target="_blank" rel="noopener noreferrer" hidden>▶ <span data-i18n="tutorial">Tutorial</span></a>
     <button id="helpBtn" class="btn ghost" title="?">?</button>
     <button id="langBtn" class="btn ghost">RU</button>
+    <details class="menu" id="moreMenu">
+      <summary class="btn ghost" data-i18n-title="more">⋯</summary>
+      <div class="menu-box">
+        <button id="blindBtn" class="btn"></button>
+        <button id="compileBtn" class="btn" hidden data-i18n="compile">Compile &amp; validate</button>
+        <button id="byBtn" class="btn" hidden></button>
+      </div>
+    </details>
   </div>
 </header>
 
@@ -45,20 +51,33 @@
       <div id="ytWrap" class="yt-wrap" hidden><div id="yt"></div><div id="ytShield" class="yt-shield"></div></div>
       <div id="noVideo" class="no-video" hidden data-i18n="noVideo">No video for this part.</div>
     </div>
-    <input type="range" id="seek" class="seek" min="0" max="1" step="1" value="0" aria-label="Seek">
+    <!-- This rally only: click or drag to move, click a mark to see that moment -->
+    <div id="line" class="line" hidden>
+      <span id="lineFrom" class="line-end"></span><span id="lineTo" class="line-end to"></span>
+      <div class="line-bar"><div id="linePlayed"></div></div>
+      <div id="lineHead" class="line-head"></div>
+      <div id="lineMarks"></div>
+    </div>
     <div class="transport">
-      <button class="btn" data-act="replay" title="R">⟲ <span data-i18n="replay">Replay</span></button>
-      <button class="btn" data-act="back">−2s</button>
-      <button class="btn" data-act="play" title="Space">▶︎/❚❚</button>
-      <button class="btn" data-act="fwd">+2s</button>
+      <button class="btn" data-act="replay"><span class="kbd">R</span> <span data-i18n="replay">Replay</span></button>
+      <button class="btn" data-act="back"><span class="kbd">←</span> −2s</button>
+      <button class="btn" data-act="play" data-i18n-title="kSpace"><span class="kbd">␣</span> <span id="playIcon" class="play-icon">▶</span></button>
+      <button class="btn" data-act="fwd"><span class="kbd">→</span> +2s</button>
       <span class="sep"></span>
-      <button class="btn" data-act="slower">−</button><span id="rate" class="rate">1×</span><button class="btn" data-act="faster">+</button>
+      <button class="btn" data-act="slower" title="[">−</button><span id="rate" class="rate">1×</span><button class="btn" data-act="faster" title="]">+</button>
       <label class="chk"><input type="checkbox" id="autoStop" checked> <span data-i18n="autoStop">stop at point</span></label>
-      <span class="sep"></span>
       <span id="clock" class="clock">0:00</span>
-      <select id="source" class="btn" hidden></select>
-      <span id="ytOffset" class="muted small" hidden></span>
-      <button id="alignBtn" class="btn" hidden data-i18n="align">Align (A)</button>
+      <span class="grow"></span>
+      <button class="btn" data-act="markServe" data-i18n-title="markTip"><span class="kbd">S</span> <span data-i18n="serveMark">Serve</span> <b id="tServe">–</b></button>
+      <button class="btn" data-act="markEnd" data-i18n-title="markTip"><span class="kbd">E</span> <span data-i18n="endMark">End</span> <b id="tEnd">–</b></button>
+      <details class="menu" id="syncMenu">
+        <summary class="btn"><span data-i18n="sync">Sync</span> ▾</summary>
+        <div class="menu-box sync-box small">
+          <label id="sourceRow"><span data-i18n="source">Play from</span> <select id="source" class="btn"></select></label>
+          <label><span data-i18n="wholeVideo">Whole recording</span> <input type="range" id="seek" class="seek" min="0" max="1" step="1" value="0"></label>
+          <div id="setYoutube" class="set-youtube" hidden></div>
+        </div>
+      </details>
     </div>
 
     <div id="srcNote" class="warn" hidden></div>
@@ -70,29 +89,30 @@
         <button class="btn" data-act="prev" title="↑">↑</button>
         <div id="rallyTitle" class="rally-title"></div>
         <button class="btn" data-act="next" title="↓">↓</button>
-        <div class="grow"></div>
-        <div class="marks">
-          <button class="btn" data-act="markServe" title="S"><span data-i18n="serveMark">Serve</span> <b id="tServe">–</b></button>
-          <button class="btn" data-act="markEnd" title="E"><span data-i18n="endMark">End</span> <b id="tEnd">–</b></button>
-        </div>
       </div>
       <div id="rallyMeta" class="muted small"></div>
-      <div id="aiBox" class="ai-box small" hidden></div>
 
       <!-- In the order of the game; filled by renderFlow -->
-      <div id="serveRow" class="flow-row" hidden></div>
-      <div id="receptionRow" class="flow-row" hidden></div>
-      <ol id="attackRows" class="flow-list"></ol>
-      <div id="addRow" class="flow-row" hidden></div>
-      <div id="endRow" class="flow-row" hidden></div>
-      <div id="endAttack" class="flow-row" hidden></div>
+      <div class="fields" id="fields">
+        <div id="aiBox" class="ai-box small" hidden></div>
+        <div id="serveRow" class="flow-row" hidden></div>
+        <div id="receptionRow" class="flow-row" hidden></div>
+        <ol id="attackRows" class="flow-list"></ol>
+        <div id="addRow" class="add-row" hidden></div>
+        <div id="endBlock" class="end-block">
+          <div id="endRow" class="flow-row" hidden></div>
+          <div id="endAttack" class="flow-row" hidden></div>
+        </div>
+      </div>
 
       <div class="rally-foot">
+        <div id="complete" class="complete" role="status"></div>
         <div id="warn" class="warn" hidden></div>
-        <label class="chk"><input type="checkbox" id="unsure"> <span data-i18n="unsure">Not sure (U)</span></label>
+        <button id="clearBtn" class="btn quiet"></button>
+        <label class="chk"><input type="checkbox" id="unsure"> <span class="kbd">U</span> <span data-i18n="unsure">Not sure</span></label>
+        <label class="chk" id="allRow" data-i18n-title="allTip" hidden><input type="checkbox" id="allAttacks"> <span class="kbd">O</span> <span data-i18n="allListed">no attack missing</span></label>
         <div class="grow"></div>
-        <button class="btn ghost" data-act="clear" title="Delete" data-i18n="clear">Clear</button>
-        <button class="btn primary" data-act="save" title="Enter" data-i18n="saveNext">Save &amp; next ⏎</button>
+        <button id="saveBtn" class="btn primary" data-act="save" title="Enter"></button>
       </div>
       <div id="numbers" class="numbers" role="group" hidden></div>
     </div>
@@ -106,26 +126,26 @@
           <div class="court" id="court"></div>
         </div>
         <div class="set-actions">
-          <button class="btn" data-act="lineup" title="L" data-i18n="lineup">Starting six (L)</button>
-          <button class="btn" data-act="sub" title="B" data-i18n="sub">Substitution (B)</button>
-          <button class="btn" data-act="timeout" title="T" data-i18n="timeout">Timeout (T)</button>
-          <button class="btn" data-act="positions" title="P" data-i18n="positions">Positions (P)</button>
+          <button class="btn" data-act="sub"><span class="kbd">B</span> <span data-i18n="sub">Substitution</span></button>
+          <button class="btn" data-act="timeout"><span class="kbd">T</span> <span data-i18n="timeout">Timeout</span></button>
+          <details class="menu" id="lineupMenu">
+            <summary class="btn"><span data-i18n="lineupMenu">Line-up</span> ▾</summary>
+            <div class="menu-box">
+              <button class="btn" data-act="lineup"><span class="kbd">L</span> <span data-i18n="lineup">Starting six</span></button>
+              <button class="btn" data-act="positions"><span class="kbd">P</span> <span data-i18n="positions">Positions</span></button>
+            </div>
+          </details>
         </div>
       </div>
-      <div id="lineupHint" class="muted small"></div>
-      <div id="setEvents" class="set-events small"></div>
-      <div id="setYoutube" class="set-youtube small" hidden></div>
+      <div id="lineupHint" class="lineup-hint small"></div>
     </div>
     <div class="panel list-panel">
-      <div class="set-tabs" id="setTabs"></div>
+      <div class="list-head">
+        <div class="set-tabs" id="setTabs"></div>
+        <div class="seg" id="onlyTabs"></div>
+      </div>
       <div class="progress"><div id="progressBar"></div></div>
       <div id="progressText" class="muted small"></div>
-      <div class="legend small muted">
-        <span><i class="dot done"></i> <span data-i18n="lgHuman">tagged</span></span>
-        <span><i class="dot ai"></i> <span data-i18n="lgAi">AI, no check needed</span></span>
-        <span><i class="dot verify"></i> <span data-i18n="lgVerify">AI, verify</span></span>
-        <span><i class="dot todo"></i> <span data-i18n="lgTodo">to tag</span></span>
-      </div>
       <ol id="rallyList" class="rally-list"></ol>
     </div>
   </aside>
@@ -146,7 +166,6 @@
       <tr><td><span class="kbd">N</span></td><td data-i18n="kN">next rally that needs you (red or yellow)</td></tr>
       <tr><td><span class="kbd">S</span> <span class="kbd">E</span></td><td data-i18n="kSE">mark serve / end of rally at the current frame</td></tr>
       <tr><td><span class="kbd">1–9 0 -</span></td><td data-i18n="kDigits">how the rally ended; while the shirt numbers are open, type one and press Enter</td></tr>
-      <tr><td><span class="kbd">#</span></td><td data-i18n="kNumber">open the shirt numbers</td></tr>
       <tr><td><span class="kbd">Tab</span></td><td data-i18n="kTab">next player field, top to bottom (Shift: back)</td></tr>
       <tr><td><span class="kbd">Q</span></td><td data-i18n="kQ">cycle reception grade</td></tr>
       <tr><td><span class="kbd">Z X C V</span></td><td data-i18n="kZ">type of the attack: spike, tip, setter dump, free ball</td></tr>
@@ -155,12 +174,20 @@
       <tr><td><span class="kbd">Shift</span> + <span class="kbd">1–6</span></td><td data-i18n="kShiftDigit">zone where the serve landed</td></tr>
       <tr><td><span class="kbd">M</span></td><td data-i18n="kM">error: into the net, out</td></tr>
       <tr><td><span class="kbd">K</span></td><td data-i18n="kK">add the next attack</td></tr>
-      <tr><td><span class="kbd">O</span></td><td data-i18n="kO">all attacks are here</td></tr>
+      <tr><td><span class="kbd">Shift</span> + <span class="kbd">K</span></td><td data-i18n="kShiftK">add an attack by the other team</td></tr>
+      <tr><td><span class="kbd">O</span></td><td data-i18n="kO">no attack is missing</td></tr>
       <tr><td><span class="kbd">P</span></td><td data-i18n="kP">positions</td></tr>
       <tr><td><span class="kbd">U</span></td><td data-i18n="kU">mark not sure</td></tr>
       <tr><td><span class="kbd">Enter</span></td><td data-i18n="kEnter">save and go to the next rally</td></tr>
       <tr><td><span class="kbd">L B T</span></td><td data-i18n="kLBT">starting six, substitution, timeout</td></tr>
       <tr><td><span class="kbd">[ ]</span></td><td data-i18n="kSpeed">slower / faster</td></tr>
+    </table>
+    <h2 data-i18n="legend">In the list of rallies</h2>
+    <table class="keys">
+      <tr><td><i class="st done">✓</i></td><td data-i18n="lgHuman">tagged</td></tr>
+      <tr><td><i class="ai-tag">AI</i> <i class="st done">✓</i></td><td data-i18n="lgAi">the AI is sure: no check needed</td></tr>
+      <tr><td><i class="st verify">?</i></td><td data-i18n="lgVerify">please check the AI</td></tr>
+      <tr><td><i class="st todo"></i></td><td data-i18n="lgTodo">to tag</td></tr>
     </table>
     <button class="btn primary">OK</button>
   </form>

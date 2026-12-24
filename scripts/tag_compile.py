@@ -256,7 +256,8 @@ def replay(lines):
     in file order.
     """
     # cleared: rallies a person cleared. A clear also rejects any AI pre-tag for the
-    # rally, so it stays untagged until someone tags it again.
+    # rally, so it stays untagged until someone tags it again, or takes the clear back
+    # (a "remove" of "clear:<set>:<rally>").
     state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}, "cleared": {}, "positions": {}}
     events = []
     for n, line in enumerate(lines, 1):
@@ -286,6 +287,7 @@ def replay(lines):
         else:
             state["subs"].pop(ev["id"], None)
             state["timeouts"].pop(ev["id"], None)
+            state["cleared"].pop(ev["id"].removeprefix("clear:"), None)
     return state
 
 
@@ -318,7 +320,7 @@ def rally_parts(row, tag):
     outcome = tag["outcome"]
     actor = our_actor(outcome, winner)
     ts, te = tag.get("t_serve"), tag.get("t_end")
-    details = tag.get("details") or {}
+    details = rally_details.measured(tag.get("details") or {}, ts, te)
     where = f"set {row['set']} rally {row['rally']}"
     serve_terminal = outcome in ("ace", "serve_error")
     need(not serve_terminal or serving in (actor, "unknown"), f"{where}: {outcome} by {actor} but {serving} served")
@@ -368,7 +370,7 @@ def rally_parts(row, tag):
     # 2. The first reception: ours when graded, theirs when somebody noted how it went.
     if serving == "them" and rec and not (outcome == "reception_error" and actor == "us"):
         head.append(contact("us", "reception", rec["player"], rec["grade"],
-                            None if te is None else min(ts + 1.0, te) if ts is not None else te))
+                            min(ts + 1.0, te) if ts is not None and te is not None else None))
     received = details.get("received")
     if serving == "us" and received and not (outcome == "reception_error" and actor == "them"):
         head.append(contact("them", "reception", None, "difficult" if received == "overpass" else received,
@@ -969,6 +971,12 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
             lo = float(row["t_serve"]) if row["t_serve"] else 0.0
             hi = float(row["t_end"]) if row["t_end"] else tag["t_end"]
             tag = dict(tag, t_end=min(max(tag["t_end"], lo), hi))
+        if tag.get("details"):
+            start = tag.get("t_serve")
+            if start is None and row["timing_confidence"] in ("high", "medium") and row["t_serve"]:
+                start = float(row["t_serve"])
+            tag = dict(tag, details=rally_details.measured(tag["details"], start, tag.get("t_end"), [
+                (w["start"], w["end"]) for w in actions_doc["replay_windows"] if w["video_id"] == row["video_id"]]))
         by_key[(s, n)] = apply_row(row, tag, durations[row["video_id"]])
         report["tagged_rallies"] += 1
         old = records.get((s, n))

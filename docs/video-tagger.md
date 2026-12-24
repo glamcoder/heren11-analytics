@@ -14,7 +14,7 @@ python3 apps/tagger/tagger_server.py            # http://127.0.0.1:8765/
 
 ### Video sources
 
-Each part of a match plays from YouTube when it has a link, otherwise from a local file. When both exist, a selector next to the clock switches between them (remembered per browser).
+Each part of a match plays from YouTube when it has a link, otherwise from a local file. When both exist, **Sync ▾** in the video bar has a selector that switches between them (remembered per browser).
 
 - **YouTube.** A single-part match uses the manifest's `youtube_url`. The video streams from YouTube straight to the browser and never through the server. Rally times belong to the original recording, so a trimmed upload needs an offset (YouTube time = recording time + offset); see [Aligning YouTube](#aligning-youtube).
 - **Local file.** Each `video_id` is matched to the one file in `recordings/video/` (or `TAGGER_VIDEO_DIR`) whose duration agrees within 1 s. The server streams it with HTTP Range requests.
@@ -30,12 +30,12 @@ Each part of a match plays from YouTube when it has a link, otherwise from a loc
 Uploads are often trimmed. In December 2026, 2017335 lacked its first 897 s, and other uploads were 4–21 s shorter than the recording. Until a match is aligned, the page compares the lengths. If YouTube is more than 2 s shorter, it warns and offers **Use −N s**, which assumes the start was cut. To align exactly:
 
 1. Pick any rally that has a score-change time (most do), for example set 1, rally 1.
-2. Seek the YouTube video to the moment the scoreboard changes after that rally. Use ←/→, Shift+←/→ and PgUp/PgDn (±30 s).
-3. Press **A** (Align) and confirm.
+2. Seek the YouTube video to the moment the scoreboard changes after that rally. Use ←/→, Shift+←/→ and PgUp/PgDn (±30 s), or the **Whole recording** slider in **Sync ▾**. That menu stays open while you move the video.
+3. Press **A** (or **Align** in the menu) and confirm.
 
-The offset is saved for everyone in `recordings/work/<id>/tagging/videos.json`, with who aligned it. It is shown next to the source selector. Check it by replaying a few rallies across the match.
+The offset is saved for everyone in `recordings/work/<id>/tagging/videos.json`, with who aligned it. **Sync ▾** shows it. Check it by replaying a few rallies across the match.
 
-**Sets cut from the upload.** Some uploads skip sets (2017651 against Jonas covers about half of the recording), so each set can have its own offset. The set panel shows the current set's YouTube status and two buttons:
+**Sets cut from the upload.** Some uploads skip sets (2017651 against Jonas covers about half of the recording), so each set can have its own offset. **Sync ▾** shows the current set's YouTube status and two buttons:
 
 - **Set start here (Y).** With YouTube as the source, pause at the first serve of the set and press Y. The offset comes from that set's first rally: its serve time when recorded, otherwise an estimate about 12 s before its score change. Fine-tune with **A** on any rally of the set.
 - **Not on YouTube / It is on YouTube.** Marks a set as missing from the upload. Its rallies then play from the local file, or show that no video is available.
@@ -50,24 +50,28 @@ Align (A) also saves for the current set. A set without its own offset uses the 
 ## Tagging a match
 
 1. Pick the match. The page jumps to the first untagged rally and plays it from just after the previous point. With "stop at point" on, it pauses about 2 s after the scoreboard changed.
-2. At the start of each set, press **L** and enter the six shirt numbers by zone, the setter, and the first server. A libero and the player they replace at the first serve are optional. If the match has a team sheet (`team-sheet.json`), the six and the substitutions are already there; press **L** only to correct them, which then replaces the sheet for that set. From then on, the page suggests our server for every rally on our serve. also where an AI tag left the server out. It tracks the rotation from the score log and substitutions. When the log does not say who served, it uses the winner of the rally before, or the first server you entered. After missing rallies it goes on if the score leaves only one possibility; otherwise enter our server once, and it continues from there.
+   - **The line under the video** is this rally only. Click or drag it to move the video. Its marks are the serve (S), each attack with a time (blue ours, orange theirs), the end, and the moments an AI tag asks about (?). Click a mark to see that moment.
+   - **The page follows the window.** In a tall window the video takes the full width and the fields stand right under it. In a wide one they stand next to it. On a phone everything is in one column.
+2. At the start of each set, press **L** and enter the six shirt numbers by zone, the setter, and the first server. A libero and the player they replace at the first serve are optional. If the match has a team sheet (`team-sheet.json`), the six and the substitutions are already there; press **L** only to correct them, which then replaces the sheet for that set. From then on, the page suggests our server for every rally on our serve, also where an AI tag left the server out. It tracks the rotation from the score log and substitutions. When the log does not say who served, it uses the winner of the rally before, or the first server you entered. After missing rallies it goes on if the score leaves only one possibility; otherwise enter our server once, and it continues from there.
 3. For each rally, fill in the panel next to the video from top to bottom, in the order of the game. You can do it while the rally plays; every field is there from the start.
    - **Serve and reception.** On the opponent's serve, say how we received it (**Q**) and who received. On ours, how they received. Our server is filled in from the rotation and saved with the rally. Pressing **S** at the serve is optional: it only makes the time of the serve exact.
-   - **Attacks.** Press **K** for each attack, or skip them. The page switches teams by itself.
-   - **Rally end.** Choose how the point ended (**1–9**). The list only offers what fits who served and who won. This also marks the rally end at the current frame (or press **E**). If you noted attacks, the last one becomes the attack that ended the rally, so you never enter it twice. Click the result again to take it away.
+   - **Attacks.** Press **K** for each attack, or skip them. The page switches teams by itself. Pressed while the rally plays, **K** also saves the time of the attack.
+   - **Rally end.** Choose how the point ended (**1–9**). The list only offers what fits who served and who won. This also marks the rally end at the current frame (or press **E**). If you noted attacks, the last one becomes the attack that ended the rally, so you never enter it twice. That attack stands in the same block as the result. Click the result again to take it away. When the rally was published with another result, the page says so in orange.
    - Only the rally end is needed. All other fields are [optional](#optional-details).
-   - **Shirt numbers** open next to the field they fill: by themselves when a player is the next step, otherwise when you click the field (or press **Tab**). Type the number and press Enter, or click it. While the numbers are open, digits type a number; otherwise they choose the rally end. The numbers show only shirts on the DWF match roster, players on court first. The libero counts as on court while one of the two middles is in the back row and not serving; that middle is then listed under "Others". Liberos have a dashed border, and cannot be chosen as server or blocker. **Esc** or a click elsewhere closes the numbers without a change. You can use the video controls while they are open.
+   - **Shirt numbers** open next to the field they fill: by themselves when a player is the next step, otherwise when you click the field (or press **Tab**). Type the number and press Enter, or click it. While the numbers are open, digits type a number; otherwise they choose the rally end. The six on court stand as on the court, the others below them; only shirts on the DWF match roster are listed. The libero counts as on court while one of the two middles is in the back row and not serving; that middle is then listed under "Others". Liberos have a dashed border, and cannot be chosen as server or blocker. **Esc** or a click elsewhere closes the numbers without a change. You can use the video controls while they are open.
    - Press **U** if unsure. The rally then gets low confidence and does not count towards rates.
    - Press **Enter** to save and move to the next rally. Saving is instant, and an ordered background queue writes to the log.
+   - **Clear** (Delete) empties the rally. The same button then says **Undo clear**, until you enter or save something new in that rally.
    - If you leave a rally without saving, what you entered stays in this browser tab and the list shows "not saved". Closing the tab loses it.
-4. **B** records a substitution and **T** a timeout, both placed before the current rally.
-5. **Compile & validate** builds the candidate and runs the full validator chain. It shows the result.
+4. **B** records a substitution and **T** a timeout, both placed before the current rally. The list shows them there; × removes one.
+5. The list shows what each rally needs: ✓ tagged, **?** check the AI, ○ to tag. **To do** shows only the last two, and saving then goes to the next of those.
+6. **Compile & validate**, in the **⋯** menu, builds the candidate and runs the full validator chain. It shows the result.
 
 Press **?** for all keys. **EN/RU** switches the interface language.
 
 ## Optional details
 
-Skip any of them: an empty field means "not recorded", and nothing here stops a save or **Send tags**.
+Skip any of them: an empty field means "not recorded", and nothing here stops a save or **Send tags**. When none is empty, the page says **✓ All details complete** above the save button. A touch on the block and a covered block are left out of that: they may simply not have happened.
 
 | Where | What | Keys |
 |---|---|---|
@@ -80,35 +84,37 @@ Skip any of them: an empty field means "not recorded", and nothing here stops a 
 | | Where it came from: left, middle, right, back row | **Shift** + **Z X C V** |
 | | How many touches; an attack error: into the net, or out | click; **M** |
 | | Their attack: who touched it on the block or dug it, or that nobody went for it | click |
-| Below the attacks | Add the next attack | **K** |
-| | "All attacks are here" | **O** |
+| | When it was hit | **K** while the video plays, or ⏱ for the moment the video is at |
+| Below the attacks | Add the next attack | **K**; **Shift** + **K** for the other team |
+| Next to "Not sure" | "No attack missing" | **O** |
 
 - **Left and right are as you see them on the video.** The small court and the directions are drawn for a camera behind our team. The data stores them from each team's own side.
 - **Filled in for you:** three touches (two for a setter dump) and our setter, when the starting six is known. They are saved as you see them, so change them when they are wrong. To remove a number, click its field and choose "No player".
-- **Attacks.** Most rallies need only the last one, and it appears when you choose the rally end. For a longer rally, press **K** for each attack, starting with the first after the reception. The page switches teams by itself (click the team name to correct it) and asks for the next number: our attacker, or who dug their attack. For our attack, "Blocked, covered by" means that they blocked it and we kept the ball up. One attack is open at a time. Click another one to open it.
-- **Tick "all attacks are here" (O) when none is missing.** Only those rallies count towards attack percentages.
+- **Attacks.** Most rallies need only the last one, and it appears when you choose the rally end. For a longer rally, press **K** for each attack, starting with the first after the reception. The page switches teams by itself (**Us / Them** in the open attack corrects it) and asks for the next number: our attacker, or who dug their attack. For our attack, "Blocked, covered by" means that they blocked it and we kept the ball up. One attack is open at a time. Click another one to open it.
+- **Tick "no attack missing" (O) when that is true.** Only those rallies count towards attack percentages.
+- **Times.** An attack's time is a link: click it to see that moment. ⏱ sets it to the moment the video is at. An attack added after the rally, with the video already at its end, gets no time.
 - **Positions (P)** lists who played where. It is filled in from the starting sixes, so save it only to correct something.
 
 ## AI pre-tags
 
-When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id>/ai-tags.jsonl`, see [the skill](../.agents/skills/volleyball-match-analysis/SKILL.md), Stage 5), each rally in the list gets a colour:
+When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id>/ai-tags.jsonl`, see [the skill](../.agents/skills/volleyball-match-analysis/SKILL.md), Stage 5), each rally in the list gets a sign:
 
-| Dot | Meaning | What you do |
+| Sign | Meaning | What you do |
 |---|---|---|
-| green, **AI** | AI tag with high confidence | Nothing. It counts as tagged. Open it to correct it if you disagree. |
-| yellow, **AI** | AI tag with low confidence | Verify. The rally panel shows the AI's values and what it doubted, and highlights those fields. Correct anything wrong, then press **Enter**. |
-| red | No AI tag | Tag it as usual. |
-| dark green | Tagged by a person | Done. A person's tag always wins over the AI's. |
+| **AI** ✓ (green) | AI tag with high confidence | Nothing. It counts as tagged. Open it to correct it if you disagree. |
+| **AI** ? (yellow) | AI tag with low confidence | Verify. The top of the fields says in one line what the AI saw, then what it doubted. A time in a doubt is a link to that moment. Correct anything wrong, then press **Enter**. |
+| ○ | No AI tag | Tag it as usual. |
+| ✓ | Tagged by a person | Done. A person's tag always wins over the AI's. |
 
-- The page opens at the first red or yellow rally, and **N** jumps to the next one. A link with `&r=<set>.<rally>` (for example `?m=2017335&r=1.6`) opens that rally, so you can send a teammate the exact one.
-- The set tabs count what is left per set ("3?" to verify, "5●" to tag).
-- **Clear** (Delete) on a green or yellow rally rejects the AI's tag: the rally turns red and the AI tag is not published. Tag it again to replace it.
+- The page opens at the first rally with ? or ○, and **N** jumps to the next one. A link with `&r=<set>.<rally>` (for example `?m=2017335&r=1.6`) opens that rally, so you can send a teammate the exact one.
+- Above the list you see what is left in this set ("35 to check, 3 to tag").
+- **Clear** (Delete) on a green or yellow rally rejects the AI's tag: the rally turns to ○ and the AI tag is not published. Tag it again to replace it, or press **Undo clear**.
 - An AI starting six with high confidence is used for rotation and server suggestions. A low one shows its doubts and is prefilled when you press **L**.
 - On the match list, the Tagged column adds the AI counts.
 - **Compile & validate** and **Send tags** use your tags plus the green AI ones. The report lists the AI tags used (`ai_used`) and the yellow ones still waiting (`ai_pending`), which are not published.
 - AI pre-tags can hold details too. They are shown for you to check, and are published only when you save the rally, also for a green one.
 - If the AI file is invalid, the page says so and works without it.
-- **Blind mode:** press **Hide AI suggestions** at the top to hide every AI suggestion, its colours, and the endings published earlier (some came from an AI analysis). Use it for rallies that will test the AI. The button then says "AI suggestions hidden" and stays on in this browser, also for other matches, until you press it again. A link with `&blind=1` or `&blind=0` sets it too. It only changes what you see: compiling and publishing still use the green AI tags.
+- **Blind mode:** press **Hide AI suggestions** in the **⋯** menu to hide every AI suggestion, its signs, and the endings published earlier (some came from an AI analysis). Use it for rallies that will test the AI. The top bar then says "AI suggestions hidden". That stays on in this browser, also for other matches, until you click it. A link with `&blind=1` or `&blind=0` sets it too. It only changes what you see: compiling and publishing still use the green AI tags.
 - When two models pre-tagged the match, a yellow rally that starts with "Both models agree" needs only a quick look. The others say where the models differ.
 
 ## Files

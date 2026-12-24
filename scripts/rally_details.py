@@ -7,10 +7,11 @@ more, and every part of it is optional:
                (side: us | them, only when the score log does not say who served)
   received:    positive | difficult | overpass   how the opponent received our serve
   received_dig: {player, grade}        who of us played it when it came straight back (overpass)
-  end:         {type, from, touches, setter, miss, block_touch, dig, undefended}
+  end:         {type, from, touches, setter, miss, block_touch, dig, undefended, t}
                the attack that ended the rally (its side and player are in the tag)
   attacks:     earlier attacks in order: {side, player, setter, type, from, touches,
-               block_touch, dig, cover}
+               block_touch, dig, cover, t}
+               (t: the video second of the hit, on the recording's own timeline)
   all_attacks: true when no attack of the rally is missing
 
 Two rules hold everywhere. An absent field means "not recorded", never "no". And nothing
@@ -61,8 +62,9 @@ def _part(value, shape, where, dropped):
     return out
 
 
+_SECONDS = lambda v: type(v) in (int, float) and 0 <= v < 1e6  # noqa: E731
 _TOUCHES = lambda v: type(v) is int and 1 <= v <= 3  # noqa: E731
-_ATTACK = {"type": _one_of(*ATTACK_TYPES), "from": _one_of(*ATTACK_FROM), "touches": _TOUCHES, "setter": _shirt,
+_ATTACK = {"type": _one_of(*ATTACK_TYPES), "from": _one_of(*ATTACK_FROM), "touches": _TOUCHES, "setter": _shirt, "t": _SECONDS,
            "block_touch": {"player": _shirt}, "dig": {"player": _shirt, "grade": _one_of(*DIGS)}}
 _SERVE = {"type": _one_of(*SERVE_TYPES), "zone": lambda v: type(v) is int and 1 <= v <= 6, "miss": _one_of(*MISSES),
           "side": _one_of("us", "them")}
@@ -147,15 +149,40 @@ def contact(side, skill, actor=None, outcome=None, time=None, **extra):
             **{k: v for k, v in extra.items() if v is not None}}
 
 
+def measured(details, start, end, replays=()):
+    """The details without attack times that cannot be right: outside the rally, in a replay, or not after the attack before.
+
+    start, end: the serve and end marks. Without an end mark no time can be checked, so none is used. Without a
+    serve mark the rally began after any replay that ended before its own end."""
+    last, out = start, dict(details)
+    if last is None:
+        last = max((hi for _, hi in replays if end is not None and hi < end), default=-1)
+
+    def check(a):
+        nonlocal last
+        if a.get("t") is None:
+            return a
+        if end is not None and last < a["t"] <= end and not any(lo <= a["t"] <= hi for lo, hi in replays):
+            last = a["t"]
+            return a
+        return {k: v for k, v in a.items() if k != "t"}
+
+    if out.get("attacks"):
+        out["attacks"] = [check(a) for a in out["attacks"]]
+    if out.get("end"):
+        out["end"] = check(out["end"])
+    return out
+
+
 def attack_contacts(side, player, outcome, info, time=None, phase=None):
-    """One attack with what led to it and the defence against it, in order."""
+    """One attack with what led to it and the defence against it, in order. time: when it ended the rally."""
     other = "them" if side == "us" else "us"
     kind, setter = info.get("type"), info.get("setter")
     out = []
     if side == "us" and setter is not None and setter != player and kind != "setter_dump" and info.get("touches", 3) == 3:
         out.append(contact("us", "set", setter, set_destination=player))
     dig = info.get("dig") if side == "them" else None
-    out.append(contact(side, "attack", player if side == "us" else None, outcome, time, attack_type=kind,
+    out.append(contact(side, "attack", player if side == "us" else None, outcome, info.get("t", time), attack_type=kind,
                        attack_from=info.get("from"), touches=info.get("touches"), attack_phase=phase,
                        miss=info.get("miss") if outcome == "error" else None,
                        undefended=True if outcome == "kill" and side == "them" and info.get("undefended") and not dig else None))

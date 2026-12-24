@@ -116,6 +116,7 @@ In `end` and in each attack:
 | `from` | `left`, `middle`, `right`, `back` | From the **attacking** team's own side: `left` is their zone 4, `back` is a back-row attack. For the opponent this is mirrored: an attack on the left of the picture is `right`. |
 | `touches` | 1–3 | Touches the attacking team used. A block touch does not count. Leave it out when you did not count them. |
 | `miss` | `net`, `out` | Only in `end`, for an attack error. |
+| `t` | seconds | When the ball was hit, on the same timeline as `t_serve` and `t_end`. It lets people jump to that moment. |
 | `setter`, `player` | HS11 shirt | Who set, and (in `attacks`) who attacked. Only for our attacks. |
 | `dig` | `{"player", "grade"}` | Our player who dug their attack: `controlled` or `difficult`. In `end`, who touched the ball without saving it (no grade). |
 | `block_touch` | `{"player"}` | Our blocker who touched their attack without ending it. |
@@ -148,7 +149,7 @@ Write one JSON object per line to `output`, appending after each rally so that p
 Rules:
 
 - `source` is always `"ai"`. Never write `by` or `unsure`.
-- `doubts` is a list of `{"field", "note"}`. For a rally the field is one of `outcome`, `player`, `server`, `reception`, `t_serve`, `t_end`, `rally`, `details`. For a line-up it is one of `zones`, `setter`, `libero`, `libero_for`, `first_server`, `lineup`. A note is 1–300 characters and is written for the person who will check: what you saw, what is uncertain, and where to look (a video time). A low tag needs at least one doubt. A high tag has none.
+- `doubts` is a list of `{"field", "note"}`. For a rally the field is one of `outcome`, `player`, `server`, `reception`, `t_serve`, `t_end`, `rally`, `details`. For a line-up it is one of `zones`, `setter`, `libero`, `libero_for`, `first_server`, `lineup`. A note is 1–300 characters and is written for the person who will check: what you saw, what is uncertain, and where to look: a video time in seconds on the same timeline, for example `1249.2s`. The tagger turns it into a link. A low tag needs at least one doubt. A high tag has none.
 - Public file. Refer to players only by HS11 shirt number. Never write names, never describe faces, bodies or anyone in the crowd, and nothing about anyone's physical condition. Write about the opponent only as "the opponent" or "their" (no shirt numbers).
 - Write nothing else to the repository. Frames and notes go in `work_dir`, which is private and gitignored. Do not commit.
 
