@@ -265,6 +265,25 @@ class DetailsPageTest(unittest.TestCase):
           asSeen("them", "left"), asSeen("us", "left"), asSeen("them", "back"), zonesAsSeen("them")[0]]"""),
                          ["them", "us", "us", "them", "us", "right", "left", "back", 1])
 
+    def test_the_libero_is_on_court_like_in_the_team_sheet(self):
+        """Six rotations, serving and receiving: the page and team_sheet.states agree about who is replaced."""
+        zones, swaps = [1, 2, 3, 4, 5, 6], 0
+        for setter in zones:
+            at = zones.index(setter)
+            middles = [zones[(at + 2) % 6], zones[(at + 5) % 6]]
+            entry = {"zones": zones, "setter": setter, "libero": 9, "libero_for": middles, "substitutions": []}
+            for serving in ("us", "them"):
+                row = {"set": 1, "rally": 1, "score_us_before": 0, "score_them_before": 0, "score_us_after": 1,
+                       "score_them_after": 0, "serving": serving, "winner": "us"}
+                sheet = ts.tag_compile.team_sheet.states({**entry, "first_server": serving}, [row])[1]["libero_for"]
+                for named in (None, *middles):  # the line-up may name either middle, or nobody
+                    lineup = json.dumps({"zones": zones, "setter": setter, "libero": 9, "libero_for": named})
+                    page = self.run_js(f"const l = {lineup}; return liberoReplaces(l.zones, coveredByLibero(l), '{serving}')")
+                    self.assertEqual(page, sheet, (setter, serving, named))
+                swaps += sheet is not None
+        self.assertGreaterEqual(swaps, 6)
+        self.assertEqual(self.run_js("return coveredByLibero({ zones: [1, 2, 3, 4, 5, 6], setter: 1, libero: null })"), [])
+
     def test_positions_like_the_compiler(self):
         lineups = [{"set": 1, "zones": [1, 2, 3, 4, 5, 6], "setter": 2, "libero": 9, "libero_for": 4},
                    {"set": 2, "zones": [6, 1, 2, 3, 4, 5], "setter": 3, "libero": None, "libero_for": None}]

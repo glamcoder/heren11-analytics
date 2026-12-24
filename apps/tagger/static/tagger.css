@@ -114,6 +114,7 @@ dialog .positions select { width: 150px; }
 .court { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 40px); gap: 3px; background: #e8efe4; padding: 6px; border-radius: 6px; border-top: 3px solid #555; }
 .court div { display: grid; place-items: center; background: #fff; border-radius: 4px; font-weight: 600; font-variant-numeric: tabular-nums; position: relative; }
 .court div small { position: absolute; top: 1px; left: 3px; font-size: .6rem; color: var(--muted); font-weight: 400; }
+.court div small.swap { top: auto; bottom: 1px; left: 0; right: 0; text-align: center; color: var(--us); }
 .court div.srv { outline: 2px solid var(--us); }
 .set-actions { display: flex; flex-direction: column; gap: 6px; }
 .set-events { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }

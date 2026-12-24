@@ -90,7 +90,7 @@ const T = {
     miss: "went", ms_net: "into the net", ms_out: "out", setBy: "Set by", touches1: "1 touch", touches2: "2 touches", touches3: "3 touches",
     touchesTip: "How many touches the attacking team used. A block does not count. Click to change.",
     digLost: "Touched in defence by", digBy: "Dug by", blockTouch: "Off the block of", undefended: "nobody went for it", covered: "Blocked, covered by",
-    dg_controlled: "good", dg_difficult: "poor", onCourt: "On court", offCourt: "Others", noPlayer: "No player",
+    dg_controlled: "good", dg_difficult: "poor", liberoIn: "Libero #{in} plays for #{out}", onCourt: "On court", offCourt: "Others", noPlayer: "No player",
     earlier: "Earlier attacks in this rally", addOurs: "+ our attack", addTheirs: "+ their attack",
     noEarlier: "none, the first attack decided it", allRows: "that is all of them", sideTip: "Click if the other team attacked", removeRow: "Remove",
     positions: "Positions (P)", positionsTitle: "Who plays where in this match", positionsHint: "Filled in from the starting six. Correct it where needed.",
@@ -188,7 +188,7 @@ const T = {
     miss: "мяч ушёл", ms_net: "в сетку", ms_out: "в аут", setBy: "Передача", touches1: "1 касание", touches2: "2 касания", touches3: "3 касания",
     touchesTip: "Сколько касаний сделала атакующая команда. Блок не считается. Нажмите, чтобы изменить.",
     digLost: "В защите коснулся", digBy: "Поднял", blockTouch: "Задел блок", undefended: "никто не пошёл за мячом", covered: "Блок, подстраховал",
-    dg_controlled: "хорошо", dg_difficult: "плохо", onCourt: "На площадке", offCourt: "Остальные", noPlayer: "Без номера",
+    dg_controlled: "хорошо", dg_difficult: "плохо", liberoIn: "Либеро #{in} вместо #{out}", onCourt: "На площадке", offCourt: "Остальные", noPlayer: "Без номера",
     earlier: "Атаки до этого в розыгрыше", addOurs: "+ наша атака", addTheirs: "+ их атака",
     noEarlier: "не было, всё решила первая", allRows: "это все", sideTip: "Нажмите, если атаковала другая команда", removeRow: "Убрать",
     positions: "Амплуа (P)", positionsTitle: "Кто на какой позиции в этом матче", positionsHint: "Заполнено по стартовой шестёрке. Исправьте, где нужно.",
@@ -399,7 +399,7 @@ function rotationFor(set) {
   const lineup = lineupFor(set);
   const out = {};
   if (!lineup) return out;
-  let zones = lineup.zones.slice();
+  let zones = lineup.zones.slice(), covered = coveredByLibero(lineup);
   const subs = subsFor(set);
   const rows = S.rows.filter((r) => r.set === set);
   let expect = 1;
@@ -408,10 +408,14 @@ function rotationFor(set) {
     for (const sb of subs.filter((x) => x.before_rally === r.rally)) {
       const i = zones.indexOf(sb.out);
       if (i >= 0) zones[i] = sb.in;
+      covered = covered.map((p) => (p === sb.out ? sb.in : p));
     }
     const serving = r.serving === "unknown" ? null : r.serving;
     const setterZone = zones.indexOf(lineup.setter) + 1;
+    const away = liberoReplaces(zones, covered, r.serving);
     out[r.rally] = {
+      libero: away == null ? null : { in: lineup.libero, out: away },
+      onCourt: zones.map((p) => (p === away ? lineup.libero : p)),
       setter: setterZone ? lineup.setter : null,
       zones: zones.slice(), server: serving === "us" ? zones[0] : null,
       label: setterZone ? LABEL_BY_SETTER_ZONE[setterZone] : null,
@@ -570,6 +574,18 @@ function positionsFrom(lineups, subs) {
   }
   return Object.fromEntries(Object.entries(found).filter(([, v]) => v.size === 1).map(([k, v]) => [k, [...v][0]]));
 }
+// The libero plays for the two middles while they are in the back row (same rule as team_sheet.states):
+// for the player named in the line-up and the one opposite, or else for the middles by the usual order.
+function coveredByLibero(lineup) {
+  if (lineup.libero == null) return [];
+  const z = lineup.zones, at = lineup.libero_for != null ? z.indexOf(lineup.libero_for) : (z.indexOf(lineup.setter) + 2) % 6;
+  return [z[at], z[(at + 3) % 6]];
+}
+// Whom the libero replaces now, or null. A middle who serves (or may be serving) stays on.
+function liberoReplaces(zones, covered, serving) {
+  const at = [0, 5, 4].find((i) => covered.includes(zones[i]) && !(i === 0 && serving !== "them"));
+  return at === undefined ? null : zones[at];
+}
 /* details:end */
 
 /* ---------------- AI pre-tags ---------------- */
@@ -720,7 +736,7 @@ function renderNumbers() {
   const box = $("#numbers"), at = S.open ? $(`[data-target="${S.target}"]`) : null;
   box.hidden = !at;
   if (!at) return;
-  const onCourt = new Set(rotationFor(cur().set)[cur().rally]?.zones || []), roster = S.match.roster;
+  const onCourt = new Set(rotationFor(cur().set)[cur().rally]?.onCourt || []), roster = S.match.roster;
   const all = roster ? roster.numbers : [...onCourt], liberos = new Set(roster?.liberos || []), value = fieldFor(S.target).get();
   const noLibero = S.target.endsWith(".block_touch");
   const here = all.filter((n) => onCourt.has(n)), rest = all.filter((n) => !onCourt.has(n));
@@ -1252,10 +1268,11 @@ function markEnd(d, time) {
 }
 
 function renderCourt(rot) {
-  const z = rot?.zones;
+  const z = rot?.onCourt, swap = rot?.libero;
   const order = [4, 3, 2, 5, 6, 1];
   $("#court").replaceChildren(...order.map((zone) => el("div", { class: zone === 1 && rot?.server ? "srv" : "" },
-    el("small", {}, String(zone)), z ? String(z[zone - 1]) : "·")));
+    el("small", {}, String(zone)), z ? String(z[zone - 1]) : "·",
+    swap && z[zone - 1] === swap.in ? el("small", { class: "swap", title: t("liberoIn", swap) }, `L ↔ ${swap.out}`) : "")));
   $("#rotLabel").textContent = rot?.label || "";
 }
 

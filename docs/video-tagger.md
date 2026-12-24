@@ -54,7 +54,7 @@ Align (A) also saves for the current set. A set without its own offset uses the 
 3. For each rally:
    - Optionally press **S** at the serve. Without it, our server on a non-serve point is not recorded, because the validators need an action time.
    - Press **1–9** for how the point ended. The list only offers outcomes that fit who served and who won. Choosing one also marks the rally end at the current frame (or press **E**).
-   - Type the shirt number and press Enter, or click it. The numbers open next to the field they fill: by themselves when a player is the next step, otherwise when you click the field (or press **Tab**). They show only shirts on the DWF match roster, players on court first. Liberos have a dashed border. **Esc** or a click elsewhere closes them without a change. You can use the video controls while they are open.
+   - Type the shirt number and press Enter, or click it. The numbers open next to the field they fill: by themselves when a player is the next step, otherwise when you click the field (or press **Tab**). They show only shirts on the DWF match roster, players on court first. The libero counts as on court while one of the two middles is in the back row and not serving; that middle is then listed under "Others". Liberos have a dashed border. **Esc** or a click elsewhere closes them without a change. You can use the video controls while they are open.
    - Add [details](#optional-details) if you want to. You never have to.
    - On the opponent's serve, **Q** cycles the reception grade. Type or click the receiver's number.
    - Press **U** if unsure. The rally then gets low confidence and does not count towards rates.
