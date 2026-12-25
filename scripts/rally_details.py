@@ -3,12 +3,15 @@
 A rally tag (tag_compile) says how the point ended and who decided it. `details` says
 more, and every part of it is optional:
 
-  serve:       {type, zone, miss}      the serve of the rally, by either team
+  serve:       {type, zone, miss, side}   the serve of the rally, by either team
+               (side: us | them, only when the score log does not say who served)
   received:    positive | difficult | overpass   how the opponent received our serve
-  end:         {type, from, touches, setter, miss, block_touch, dig, undefended}
+  received_dig: {player, grade}        who of us played it when it came straight back (overpass)
+  end:         {type, from, touches, setter, miss, block_touch, dig, undefended, t}
                the attack that ended the rally (its side and player are in the tag)
   attacks:     earlier attacks in order: {side, player, setter, type, from, touches,
-               block_touch, dig, cover}
+               block_touch, dig, cover, t}
+               (t: the video second of the hit, on the recording's own timeline)
   all_attacks: true when no attack of the rally is missing
 
 Two rules hold everywhere. An absent field means "not recorded", never "no". And nothing
@@ -59,11 +62,14 @@ def _part(value, shape, where, dropped):
     return out
 
 
+_SECONDS = lambda v: type(v) in (int, float) and 0 <= v < 1e6  # noqa: E731
 _TOUCHES = lambda v: type(v) is int and 1 <= v <= 3  # noqa: E731
-_ATTACK = {"type": _one_of(*ATTACK_TYPES), "from": _one_of(*ATTACK_FROM), "touches": _TOUCHES, "setter": _shirt,
+_ATTACK = {"type": _one_of(*ATTACK_TYPES), "from": _one_of(*ATTACK_FROM), "touches": _TOUCHES, "setter": _shirt, "t": _SECONDS,
            "block_touch": {"player": _shirt}, "dig": {"player": _shirt, "grade": _one_of(*DIGS)}}
-_SERVE = {"type": _one_of(*SERVE_TYPES), "zone": lambda v: type(v) is int and 1 <= v <= 6, "miss": _one_of(*MISSES)}
+_SERVE = {"type": _one_of(*SERVE_TYPES), "zone": lambda v: type(v) is int and 1 <= v <= 6, "miss": _one_of(*MISSES),
+          "side": _one_of("us", "them")}
 _END = {**_ATTACK, "miss": _one_of(*MISSES), "undefended": lambda v: v is True}
+_RETURNED = {"player": _shirt, "grade": _one_of("controlled", "difficult")}
 _EARLIER = {**_ATTACK, "side": _one_of("us", "them"), "player": _shirt, "cover": {"player": _shirt}}
 
 
@@ -77,8 +83,8 @@ def clean(details):
     for k, v in details.items():
         if v is None or v is False and k == "all_attacks":
             continue
-        if k in ("serve", "end"):
-            part = _part(v, _SERVE if k == "serve" else _END, k, dropped)
+        if k in ("serve", "end", "received_dig"):
+            part = _part(v, {"serve": _SERVE, "end": _END}.get(k, _RETURNED), k, dropped)
             if part:
                 out[k] = part
         elif k == "received" and _one_of(*RECEIVED)(v) or k == "all_attacks" and v is True:
@@ -93,6 +99,9 @@ def clean(details):
                 out[k] = good
         else:
             dropped.append(str(k)[:40])
+    if "received_dig" in out and out.get("received") != "overpass":
+        dropped.append("received_dig")
+        del out["received_dig"]
     if "all_attacks" in dropped:
         out.pop("all_attacks", None)
     return out or None, dropped
@@ -124,6 +133,8 @@ def usable(details, numbers, liberos):
     out = dict(details)
     if "end" in out:
         out["end"] = check(out["end"], "last attack")
+    if "received_dig" in out:
+        out["received_dig"] = check(out["received_dig"], "their pass straight back to us")
     if "attacks" in out:
         out["attacks"] = [check(a, "earlier attack") for a in out["attacks"]]
     return out, notes
@@ -138,15 +149,40 @@ def contact(side, skill, actor=None, outcome=None, time=None, **extra):
             **{k: v for k, v in extra.items() if v is not None}}
 
 
+def measured(details, start, end, replays=()):
+    """The details without attack times that cannot be right: outside the rally, in a replay, or not after the attack before.
+
+    start, end: the serve and end marks. Without an end mark no time can be checked, so none is used. Without a
+    serve mark the rally began after any replay that ended before its own end."""
+    last, out = start, dict(details)
+    if last is None:
+        last = max((hi for _, hi in replays if end is not None and hi < end), default=-1)
+
+    def check(a):
+        nonlocal last
+        if a.get("t") is None:
+            return a
+        if end is not None and last < a["t"] <= end and not any(lo <= a["t"] <= hi for lo, hi in replays):
+            last = a["t"]
+            return a
+        return {k: v for k, v in a.items() if k != "t"}
+
+    if out.get("attacks"):
+        out["attacks"] = [check(a) for a in out["attacks"]]
+    if out.get("end"):
+        out["end"] = check(out["end"])
+    return out
+
+
 def attack_contacts(side, player, outcome, info, time=None, phase=None):
-    """One attack with what led to it and the defence against it, in order."""
+    """One attack with what led to it and the defence against it, in order. time: when it ended the rally."""
     other = "them" if side == "us" else "us"
     kind, setter = info.get("type"), info.get("setter")
     out = []
     if side == "us" and setter is not None and setter != player and kind != "setter_dump" and info.get("touches", 3) == 3:
         out.append(contact("us", "set", setter, set_destination=player))
     dig = info.get("dig") if side == "them" else None
-    out.append(contact(side, "attack", player if side == "us" else None, outcome, time, attack_type=kind,
+    out.append(contact(side, "attack", player if side == "us" else None, outcome, info.get("t", time), attack_type=kind,
                        attack_from=info.get("from"), touches=info.get("touches"), attack_phase=phase,
                        miss=info.get("miss") if outcome == "error" else None,
                        undefended=True if outcome == "kill" and side == "them" and info.get("undefended") and not dig else None))
@@ -194,6 +230,8 @@ def _fill(old, new):
     out.update({k: v for k, v in new.items() if v is not None}, tagged="filled")
     if out["outcome"] != "error":
         out.pop("miss", None)
+    if new["skill"] == "reception" and not new.get("overpass"):
+        out.pop("overpass", None)
     if out["outcome"] != "kill":
         out.pop("undefended", None)
     return out
@@ -228,6 +266,10 @@ def merge(old, head, middle, tail, serve_ended, all_known):
             out.append(recorded)  # the pass that the ace beat
     if serve_ended:
         return out
+    returned = next((c for c in head if c["skill"] == "dig"), None)  # their pass came straight back to us
+    if returned:
+        same = _take(old, "dig", "us")
+        out.append(_fill(_defuse(same), returned) if same else returned)
 
     hit = next((c for c in tail if c["skill"] == "attack"), None)
     last = next((i for i in range(len(old) - 1, -1, -1) if old[i]["skill"] == "attack"), None)
@@ -296,6 +338,8 @@ def read_back(actions, ended_by_attack):
             out["serve"] = {"type": a.get("serve_type"), "zone": a.get("target_zone"), "miss": a.get("miss")}
         elif skill == "reception" and not us and not attacks:
             out["received"] = "overpass" if a.get("overpass") else a["outcome"] if a["outcome"] != "error" else None
+        elif skill == "dig" and us and not attacks and out.get("received") == "overpass":
+            out["received_dig"] = {"player": a["actor"], "grade": a["outcome"]}
         elif skill == "set" and us:
             setter = a["actor"]
         elif skill == "attack":

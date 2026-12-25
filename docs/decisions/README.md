@@ -10,3 +10,4 @@ Accepted architecture and policy decisions. A later ADR supersedes an earlier on
 | [0004](0004-separate-processing-and-authoring.md) | Separate data processing and independent report authoring | Accepted, 13 December 2026 |
 | [0005](0005-match-centered-storage.md) | Match-centered data and document archives | Accepted, 20 December 2026 |
 | [0006](0006-website-view-model.md) | Website view model and Astro rendering | Accepted, 22 December 2026 |
+| [0007](0007-public-and-team-site.md) | Public site and team site | Accepted, 25 December 2026 |

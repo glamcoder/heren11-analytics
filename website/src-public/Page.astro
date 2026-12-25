@@ -1,0 +1,27 @@
+---
+// Frame of the public site, heren11.nl. It has one page; everything else is on the team site, behind sign-in.
+import Shell from '../src/layouts/Shell.astro';
+import T from '../src/components/T.astro';
+import Tools from '../src/components/Tools.astro';
+import { model } from '../src/lib/model';
+import { date, local } from '../src/lib/text';
+import { NEVOBO, TEAM_SITE } from './links';
+
+const checked = local(model.data_as_of), day = date(checked).short;
+---
+<Shell title={Astro.props.title}>
+  <a class="skip btn" href="#main"><T t={{ ru: 'К содержанию', en: 'Skip to content' }} /></a>
+  <header class="top"><div class="topi one">
+    <a class="logo" href="/"><i>11</i>Spaarnestad</a>
+    <a class="lk static nw" href={TEAM_SITE}><T t={{ ru: 'Команде', en: 'Team area' }} /></a>
+    <Tools />
+  </div></header>
+  <slot name="hero" />
+  <main class="wrap" id="main" tabindex="-1">
+    <slot />
+    <footer class="foot">
+      <span><T t={{ ru: `Данные проверены ${day.ru}, ${checked.slice(11, 16)}.`, en: `Data checked ${day.en}, ${checked.slice(11, 16)}.` }} /></span>
+      <span><T t={{ ru: 'Источник:', en: 'Source:' }} /> <a href={NEVOBO}><T t={{ ru: 'страница команды на volleybal.nl', en: 'the team page on volleybal.nl' }} /></a></span>
+    </footer>
+  </main>
+</Shell>

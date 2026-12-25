@@ -120,11 +120,11 @@ A listed tag is not applied again, so a reviewed correction of `rallies.csv`, `p
 
 ## 5e. Tag Details
 
-A `rally` tag may carry `details`, in the tagger's log and in `ai-tags.jsonl`: `serve` `{type, zone, miss}`, `received` (how the opponent received our serve), `end` (the attack that ended the rally), `attacks` (the attacks before it) and `all_attacks`. The field list is in the skill's `references/ai-pretag.md`, "Optional details". On compile they become contacts in `player-actions.json` (`scripts/rally_details.py`).
+A `rally` tag may carry `details`, in the tagger's log and in `ai-tags.jsonl`: `serve` `{type, zone, miss, side}` (`side` only when the score log does not say who served), `received` (how the opponent received our serve), `received_dig` `{player, grade}` (only with `received: "overpass"`: who of us played the ball that came straight back; it becomes a `dig` after their reception), `end` (the attack that ended the rally), `attacks` (the attacks before it) and `all_attacks`. The field list is in the skill's `references/ai-pretag.md`, "Optional details". On compile they become contacts in `player-actions.json` (`scripts/rally_details.py`). In `end` and in each of `attacks`, `t` is the second of the hit, on the timeline of the rally's `video_id`.
 
 - **Never blocking.** An invalid value, a shirt that is not on the roster or a blocking libero is left out and listed under `details_skipped`. The rest of the tag is published.
 - **A person decides.** Details of an AI tag are shown in the tagger, but only a person's save publishes them, also for a `high` tag.
-- **Times.** Contacts between the serve mark and the end mark have no time of their own. They are spaced evenly, so use their order, not their times.
+- **Times.** An attack with a `t` keeps it, if it lies between the serve and end marks, after the attack before it, and outside replays. Every other contact between those marks is spaced evenly between the known times, and nothing in `player-actions.json` tells the two apart. So use the order of the contacts, not their times.
 - **`all_attacks: true`** makes attack coverage `complete`. Only such rallies enter attack rates, so a long rally with a few tagged attacks does not skew them.
 - **Earlier contacts are kept.** A tag completes and corrects the contacts a video analysis recorded for the rally, and the tag wins where they differ. With `attacks` or `all_attacks`, the tag's list replaces the contacts between reception and ending.
 - **Coverage follows the contacts.** A skill that was `complete` stays so only while all its recorded contacts are still there. A list of attacks without `all_attacks` always leaves attack coverage `partial`.

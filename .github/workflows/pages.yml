@@ -41,11 +41,15 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       stale: ${{ steps.gate.outputs.stale }}
+      commit: ${{ steps.source.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+      - name: Record the published commit
+        id: source
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # A push with new recordings also starts "Analyze recordings". Leave the deploy to
       # the workflow_run that follows it, so old statistics are never published.
       - name: Wait for new statistics
@@ -72,10 +76,19 @@ jobs:
       - name: Check built website
         if: steps.gate.outputs.stale != 'true'
         run: python3 scripts/check_site.py
+      # heren11.nl gets the public site only. The team site must never go into this artifact.
       - uses: actions/upload-pages-artifact@v3
         if: steps.gate.outputs.stale != 'true'
         with:
+          path: _site_public
+      - name: Keep the checked team site for Cloudflare Pages
+        if: steps.gate.outputs.stale != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
           path: _site
+          if-no-files-found: error
+          retention-days: 1
   deploy:
     needs: build
     if: needs.build.outputs.stale != 'true'
@@ -85,6 +98,34 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@v5
-      - name: Deploy website
+      - name: Deploy the public site
         id: deployment
         uses: actions/deploy-pages@v4
+  # The team site, behind Cloudflare Access. Neither deploy waits for the other.
+  # Skipped until the repository variable CLOUDFLARE_PAGES_PROJECT is set (website/README.md, "Hosting").
+  cloudflare:
+    needs: build
+    if: needs.build.outputs.stale != 'true' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    environment:
+      name: cloudflare-pages
+      url: https://team.heren11.nl/
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      # Only actions made by GitHub are allowed in this repository, so no cloudflare/wrangler-action.
+      - name: Deploy the team site to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: npx --yes wrangler@4.177.0 pages deploy _site --project-name="$PROJECT" --branch=main --commit-hash="$COMMIT"
