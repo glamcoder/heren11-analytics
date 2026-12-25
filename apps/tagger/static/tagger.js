@@ -93,7 +93,8 @@ const T = {
     e_attack_error: "attack", e_serve_error: "serve", e_reception_error: "reception", e_ball_handling: "ball handling", e_net_fault: "net",
     e_line_fault: "line", e_rotation_fault: "rotation", e_other_error: "other",
     removeRow: "Remove",
-    positionsTitle: "Positions in set {set}", positionsHint: "Filled in from the starting six. Correct it where needed: it is saved at once, for this set only.",
+    positions: "Positions", positionsTitle: "Positions in set {set}", positionsHint: "Filled in from the starting six. Correct it where needed, for this set only.",
+    positionsNeedSix: "Enter the starting six of this set (L) first.",
     po_setter: "setter", po_outside: "outside", po_middle: "middle", po_opposite: "opposite", po_libero: "libero", liberoBlock: "A libero cannot serve or block.",
     kF: "serve type: float, power", kShiftDigit: "zone where the serve landed", kZ: "type of the attack: spike, tip, setter dump, free ball",
     kShiftZ: "where it came from: left, middle, right, back row", kM: "error: into the net, out", kK: "add the next attack", kO: "no attack is missing",
@@ -226,7 +227,8 @@ const T = {
     e_attack_error: "атака", e_serve_error: "подача", e_reception_error: "приём", e_ball_handling: "касание", e_net_fault: "сетка",
     e_line_fault: "заступ", e_rotation_fault: "расстановка", e_other_error: "другое",
     removeRow: "Убрать",
-    positionsTitle: "Амплуа в партии {set}", positionsHint: "Заполнено по стартовой шестёрке. Исправьте, где нужно: сохраняется сразу, только для этой партии.",
+    positions: "Амплуа", positionsTitle: "Амплуа в партии {set}", positionsHint: "Заполнено по стартовой шестёрке. Исправьте, где нужно, только для этой партии.",
+    positionsNeedSix: "Сначала введите стартовую шестёрку этой партии (L).",
     po_setter: "связующий", po_outside: "доигровщик", po_middle: "центральный", po_opposite: "диагональный", po_libero: "либеро", liberoBlock: "Либеро не может подавать и блокировать.",
     kF: "тип подачи: планер, силовая", kShiftDigit: "зона, куда пришла подача", kZ: "тип атаки: удар, скидка, скидка связующего, перебили",
     kShiftZ: "откуда атака: слева, центр, справа, задняя линия", kM: "ошибка: в сетку, в аут", kK: "добавить следующую атаку", kO: "все атаки указаны",
@@ -1594,7 +1596,6 @@ function renderRally() {
   $(`#rallyList li[data-i="${S.idx}"]`)?.classList.add("cur");
   showCurrent();
   renderCourt(rot);
-  renderPositions();
   renderLine();
   renderNumbers();
 }
@@ -1819,31 +1820,21 @@ function lineupDialog() {
     if (await sendEvent(ev)) { S.state.lineups[String(r.set)] = ev; keepDraft(); loadDraft(); renderAll(); }
   });
 }
-// The positions of this set, under the rotation. A choice is saved at once.
-function renderPositions() {
+// Who plays where in this set. Only what a person changed is saved; the rest follows the starting six.
+function positionsDialog() {
   const set = cur().set, lineup = lineupFor(set), sets = S.match.sets.map((_, i) => i + 1);
   const now_ = positionsBySet(sets.map(lineupFor).filter(Boolean), sets.flatMap(subsFor), S.state.positions, S.state.set_positions)[set] || {};
   const numbers = [...new Set([...(lineup ? playersOf(lineup, subsFor(set)) : []), ...Object.keys(now_).map(Number)])].sort((a, b) => a - b);
-  const box = $("#positions"), shown = JSON.stringify([lang, set, numbers, now_]);
-  if (box.dataset.shown === shown) return;  // an open list of positions stays open
-  box.dataset.shown = shown;
-  box.hidden = !numbers.length;
-  box.replaceChildren(el("div", { class: "step-label", title: t("positionsHint") }, el("span", { class: "kbd" }, "P"), ` ${t("positionsTitle", { set })}`),
+  dialog(t("positionsTitle", { set }), [
+    el("p", { class: "muted small" }, t(lineup ? "positionsHint" : "positionsNeedSix")),
     el("div", { class: "positions" }, ...numbers.map((n) => el("label", {}, el("b", {}, `#${n}`),
-      el("select", { onchange: (e) => { e.target.blur(); setPosition(set, n, e.target.value); } },
-        now_[n] ? null : el("option", { value: "", disabled: true, selected: true }, "–"),
-        ...POSITIONS.map((x) => el("option", { value: x, selected: now_[n] === x }, t("po_" + x))))))));
-}
-const savedPositions = {};  // what the server has, for shirts changed on this page
-async function setPosition(set, n, name) {
-  const here = (S.state.set_positions ||= {})[set] ||= {}, at = `${set}:${n}`;
-  if (!(at in savedPositions)) savedPositions[at] = here[n];
-  here[n] = name;
-  renderPositions();
-  if (await sendEvent({ type: "positions", set, positions: { [n]: name } })) { savedPositions[at] = name; return; }
-  if (here[n] !== name) return;  // changed again since
-  if (savedPositions[at]) here[n] = savedPositions[at]; else delete here[n];  // not saved: show what is
-  renderPositions();
+      el("select", { name: `p${n}` }, now_[n] ? null : el("option", { value: "" }, "–"),
+        ...POSITIONS.map((x) => el("option", { value: x, selected: now_[n] === x }, t("po_" + x))))))),
+  ], async (f) => {
+    const positions = Object.fromEntries(numbers.map((n) => [String(n), f.get(`p${n}`)]).filter(([n, v]) => v && v !== now_[n]));
+    if (!Object.keys(positions).length) return;
+    if (await sendEvent({ type: "positions", set, positions })) Object.assign((S.state.set_positions ||= {})[set] ||= {}, positions);
+  });
 }
 function subDialog() {
   const r = cur();
@@ -1953,7 +1944,7 @@ function extraKey(e) {
     }
     case "KeyK": if (!canHaveEarlier()) return false; addAttack(); return true;
     case "KeyO": if ($("#allRow").hidden) return false; x.all_attacks = !x.all_attacks; break;
-    case "KeyP": $("#positions select")?.focus(); return true;
+    case "KeyP": positionsDialog(); return true;
     default: return false;
   }
   renderRally();
@@ -2112,7 +2103,7 @@ async function boot() {
     markServe: () => { markServe(S.draft, now()); renderRally(); },
     markEnd: () => { markEnd(S.draft, now()); renderRally(); },
     save: () => saveRally(true),
-    lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog,
+    lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog, positions: positionsDialog,
   })[b.dataset.act]?.()));
   $("#autoStop").onchange = (e) => e.target.blur();
   $("#unsure").onchange = (e) => { S.draft.unsure = e.target.checked; e.target.blur(); renderRally(); };

@@ -93,7 +93,7 @@ Skip any of them: an empty field means "not recorded", and nothing here stops a 
 - **Attacks.** Most rallies need only the last one, and it appears when you choose the rally end. For a longer rally, press **K** for each attack, starting with the first after the reception. The page switches teams by itself (**Us / Them** in the open attack corrects it) and asks for the next number: our attacker, or who dug their attack. For our attack, "Blocked, covered by" means that they blocked it and we kept the ball up. One attack is open at a time. Click another one to open it.
 - **Tick "no attack missing" (O) when that is true.** Only those rallies count towards attack percentages.
 - **Times.** An attack's time is a link: click it to see that moment. ⏱ sets it to the moment the video is at. An attack added after the rally, with the video already at its end, gets no time.
-- **Positions (P)** stand under the rotation, for the set you are in, because a player can change position between sets. They are filled in from the starting six and the substitutions. Change one where it is wrong: it is saved at once, for that set only.
+- **Positions (P)** are for the set you are in, because a player can change position between sets. They are filled in from the starting six and the substitutions. Save only to correct something: it counts for that set only.
 
 ## AI pre-tags
 
