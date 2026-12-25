@@ -635,6 +635,72 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertEqual(records[(1, 1)]["actions"], [act(1, "us", "serve", None), act(2, "us", "attack", 7)])
         self.assertEqual((rows[(1, 1)]["serving"], rows[(1, 1)]["serving_source"]), ("us", "observed"))
 
+    def test_corrected_winners(self):
+        """2017564 set 1: a referee gave rally 33 to the wrong team and put it right by leaving rally 36 out."""
+        path = REPO / "data" / SEASON / "matches" / "2017564"
+        roster = tc.load_roster(REPO, SEASON, "2017564")
+        read = lambda text: {(r["set"], r["rally"]): r for r in csv.DictReader(io.StringIO(text))}
+        old = read((path / "rallies.csv").read_text(encoding="utf-8"))
+        flip = lambda n, **kw: {"type": "winner", "set": 1, "rally": n, "at": "2026-12-26T10:00:00+00:00",
+                                "winner": {"us": "them", "them": "us"}[old[("1", str(n))]["winner"]], **kw}
+        compiled = lambda *events, **kw: tc.compile_match(path, path, tc.replay([json.dumps(e) for e in events]), roster, **kw)
+        ended = tag("kill", rally=33, player=None, t_serve=None, t_end=None, at="2026-12-26T09:00:00+00:00")
+        files, report = compiled(ended, flip(33), flip(36))
+        new = read(files["export/rallies.csv"])
+        self.assertEqual({k for k in old if old[k]["winner"] != new[k]["winner"]}, {("1", "33"), ("1", "36")})
+        self.assertEqual({k[1] for k in old if old[k]["score_us_after"] != new[k]["score_us_after"]}, {"33", "34", "35"})
+        self.assertEqual(new[("1", "33")]["outcome"], "unknown")  # its earlier tag was about the other team's point
+        for n in (34, 37):
+            self.assertEqual(new[("1", str(n))]["serving"], new[("1", str(n - 1))]["winner"])
+        self.assertEqual(len(report["winners_corrected"]), 2)
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(path / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        self.assertEqual(json.loads(res.stdout)["reconciliation"]["state"], "verified")
+        # Half a correction is refused; one that was taken back changes nothing.
+        with self.assertRaisesRegex(tc.TagError, "set 1: .* 1 point too"):
+            compiled(flip(33))
+        undo = [flip(n, winner=None, at="2026-12-26T11:00:00+00:00") for n in (33, 36)]
+        self.assertEqual(read(compiled(flip(33), flip(36), *undo)[0]["export/rallies.csv"]), old)
+        # An open pull request holds the corrected rallies: later tags keep them, and taking them back still works.
+        units = lambda f: tc.load_units(lambda name: next((t for rel, t in f.items() if rel.endswith(name)), None))
+        start = tc.load_units(lambda name: (path / name).read_text(encoding="utf-8") if (path / name).is_file() else None)
+        sent = tc.carry_over(start, units(files), start)
+        again = dict(ended, at="2026-12-26T12:00:00+00:00")
+        later = read(compiled(ended, flip(33), flip(36), again, sent=sent)[0]["export/rallies.csv"])
+        score = lambda rows: {k: [r[f] for f in tc.SCORE_FIELDS] for k, r in rows.items()}
+        self.assertEqual((score(later), later[("1", "33")]["outcome"]), (score(new), "kill"))
+        self.assertEqual(score(read(compiled(flip(33), flip(36), *undo, sent=sent)[0]["export/rallies.csv"])), score(old))
+        lines = tc.published_changes(start, units(files))["lines"]
+        self.assertEqual(sum("point for" in x for x in lines), 2)
+
+    def test_a_corrected_winner_corrects_what_was_recorded(self):
+        def r(n, winner, us, them, serving, **kw):
+            return row(rally=str(n), winner=winner, serving=serving, score_us_before=str(us), score_them_before=str(them),
+                       score_us_after=str(us + (winner == "us")), score_them_after=str(them + (winner == "them")), **kw)
+        rows = {(1, 1): r(1, "us", 0, 0, "us", outcome="kill", actor="us"), (1, 2): r(2, "them", 1, 0, "us", outcome="serve_error", actor="us"),
+                (1, 3): r(3, "them", 1, 1, "them")}
+        act = lambda n, side, skill, actor, outcome: {"contact": n, "side": side, "skill": skill, "actor": actor, "outcome": outcome}
+        records = {(1, 1): {"actions": [act(1, "us", "serve", 4, "in_play"), act(2, "us", "attack", 7, "kill")]},
+                   (1, 2): {"actions": [act(1, "us", "serve", 4, "error")]}}
+        event = lambda n, winner: {f"1:{n}": {"set": 1, "rally": n, "winner": winner}}
+        self.assertEqual(tc.correct_winners({**event(1, "them"), **event(3, "us")}, rows, records), {(1, 1): "us", (1, 3): "them"})
+        self.assertEqual([(x["score_us_after"], x["score_them_after"], x["serving"], x["outcome"]) for x in rows.values()],
+                         [("0", "1", "us", "unknown"), ("0", "2", "them", "unknown"), ("1", "2", "them", "unknown")])
+        self.assertEqual(records[(1, 1)]["actions"], [act(1, "us", "serve", 4, "in_play")])
+        self.assertEqual(records[(1, 2)]["actions"], [])
+        rows = {(1, 48): r(48, "us", 24, 23, "us"), (1, 47): r(47, "them", 24, 22, "us"), (1, 46): r(46, "us", 23, 22, "us")}
+        with self.assertRaisesRegex(tc.TagError, "rally 47 would end at 25-22"):
+            tc.correct_winners({**event(47, "us"), **event(48, "them")}, rows, {})
+        ai = {"rallies": {"1:5": dict(tag("kill"), source="ai", confidence="high")}, "lineups": {}}
+        human = tc.replay([json.dumps({"type": "winner", "set": 1, "rally": 5, "winner": "them"})])
+        self.assertEqual(tc.effective_state(human, ai)[0]["rallies"], {})
+        with self.assertRaises(tc.TagError):
+            tc.validate_event({"type": "winner", "set": 1, "rally": 5, "winner": "nobody"})
+
     def test_an_anchor_removed_on_the_pull_request_stays_removed(self):
         pub = REPO / "data" / SEASON / "matches" / MATCH
         sent = {"rallies": {}, "lineups": {"1": {"id": None, "anchor": None}}}

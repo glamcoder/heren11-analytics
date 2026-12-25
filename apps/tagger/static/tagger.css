@@ -76,6 +76,7 @@ video { width: 100%; height: 100%; display: block; }
 
 .rally-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
 .rally-title { font-weight: 700; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
+.rally-title .btn { margin-left: 12px; font-weight: 400; font-size: .8rem; color: var(--muted); }
 .rally-title .us { color: var(--us); } .rally-title .them { color: var(--them); }
 #rallyMeta:empty { display: none; }
 .step-label { font-size: .9rem; margin-bottom: 6px; }
