@@ -1,6 +1,6 @@
 # ADR 0006 — Website view model and Astro rendering
 
-**Status:** Accepted, 22 December 2026. In use on `https://heren11.nl/`.
+**Status:** Accepted, 22 December 2026. In use on `https://team.heren11.nl/` since [ADR 0007](0007-public-and-team-site.md).
 
 ## Context
 

@@ -2,6 +2,7 @@
 import ast
 import contextlib
 import io
+import re
 import shutil
 import tempfile
 import unittest
@@ -57,12 +58,27 @@ class WorkflowTest(unittest.TestCase):
     def test_raw_data_never_starts_a_deploy_directly(self):
         self.assertNotIn("- 'data/", (WORKFLOWS / "pages.yml").read_text())
 
+    def test_only_actions_made_by_github(self):
+        # The repository allows no others. One of them stops the whole workflow before any job starts.
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            for action in re.findall(r"uses: *(\S+)", path.read_text()):
+                self.assertRegex(action, r"^(actions|github)/", path.name)
+
     def test_ci_and_pages_run_the_same_build_and_checks(self):
         for name in ("ci.yml", "pages.yml"):
             text = (WORKFLOWS / name).read_text()
             build, check = (text.index(f"run: {c}") for c in ("npm run build --prefix website", "python3 scripts/check_site.py"))
             self.assertLess(build, check)
-        self.assertLess(check, text.index("uses: actions/upload-pages-artifact"))
+        # Both sites are published from the build that passed the check.
+        for upload in ("uses: actions/upload-pages-artifact", "uses: actions/upload-artifact"):
+            self.assertLess(check, text.index(upload))
+        self.assertLess(text.index("uses: actions/download-artifact"), text.index("pages deploy _site"))
+
+    def test_github_pages_gets_the_public_site_only(self):
+        text = (WORKFLOWS / "pages.yml").read_text()
+        uploads = re.findall(r"uses: (actions/upload-[\w-]+)@.*?path: (\S+)", text, re.S)
+        self.assertEqual(uploads, [("actions/upload-pages-artifact", "_site_public"), ("actions/upload-artifact", "_site")])
+        self.assertIn("pages deploy _site --", text)
 
 
 if __name__ == "__main__":

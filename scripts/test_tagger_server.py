@@ -1,6 +1,7 @@
 import http.client
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -195,10 +196,6 @@ class SaveTrackerTest(unittest.TestCase):
           t = makeSaveTracker();                // other rallies are independent
           a = t.begin("1:5", null); b = t.begin("1:6", null);
           res.independent = [t.done("1:5", a, "A", false), t.done("1:6", b, "B", true)];
-          t = makeSaveTracker();                // clear, then re-save before the clear finishes
-          a = t.begin("1:5", "A"); b = t.begin("1:5", "A");
-          t.done("1:5", a, null, true);
-          res.clearIsStale = t.isLatest("1:5", a);
           t = makeSaveTracker();                // save A, then clear; both fail: back to untagged
           a = t.begin("1:5", null); b = t.begin("1:5", "A");
           res.saveThenClearFail = [t.done("1:5", a, "A", false), t.done("1:5", b, null, false)];
@@ -208,8 +205,36 @@ class SaveTrackerTest(unittest.TestCase):
         self.assertEqual(out["bothFail"], [None, {"restore": "orig"}])
         self.assertEqual(out["firstOkSecondFails"], [None, {"restore": "A"}])
         self.assertEqual(out["independent"], [{"restore": None}, None])
-        self.assertFalse(out["clearIsStale"])
         self.assertEqual(out["saveThenClearFail"], [None, {"restore": None}])
+
+    def test_a_clear_is_never_forgotten(self):
+        """Clears, saves and undone clears that overlap, each accepted or refused: the page ends as the server does."""
+        out = self.run_js("""
+          (async () => {
+            const wrong = [], ops = { save: (n) => [{ tag: "T" + n, cleared: null }, ["save", "T" + n]], clear: (n) => [{ tag: null, cleared: "C" + n }, ["clear", "C" + n]],
+                                      undo: () => [{ tag: null, cleared: null }, ["undo"]] };
+            let runs = 0;
+            for (const start of [{ rallies: {}, cleared: {} }, { rallies: { k: "T0" }, cleared: {} }, { rallies: {}, cleared: { k: "C0" } }])
+              for (const plan of ["save", "clear", "undo"].flatMap((a) => ["save", "clear", "undo"].flatMap((b) => ["save", "clear", "undo"].map((c) => [a, b, c]))))
+                for (let ok = 0; ok < 8; ok++) {
+                  const page = structuredClone(start), server = { tag: start.rallies.k ?? null, cleared: start.cleared.k ?? null };
+                  let queue = Promise.resolve(), n = 0;
+                  const send = (ev) => (queue = queue.then(() => {
+                    if (!(ok >> n++ & 1)) return false;
+                    if (ev[0] === "save") Object.assign(server, { tag: ev[1], cleared: null });
+                    else if (ev[0] === "clear") Object.assign(server, { tag: null, cleared: ev[1] });
+                    else Object.assign(server, { tag: null, cleared: null });
+                    return true;
+                  }));
+                  const changer = makeChanger(() => page, makeSaveTracker(), send);
+                  await Promise.all(plan.map((x, i) => changer.change("k", ...ops[x](i + 1))));
+                  runs++;
+                  if (JSON.stringify(changer.held("k")) !== JSON.stringify(server)) wrong.push([start, plan, ok, page, server]);
+                }
+            console.log(JSON.stringify({ runs, wrong: wrong.slice(0, 3) }));
+          })();
+        """)
+        self.assertEqual(out, {"runs": 648, "wrong": []})
 
 
 @unittest.skipUnless(shutil.which("node"), "node not installed")
@@ -259,11 +284,162 @@ class DetailsPageTest(unittest.TestCase):
         for name in ("kill", "theirs", "serveError"):  # everything the page saves is valid for the compiler
             self.assertEqual(ts.tag_compile.rally_details.clean(out[name]), (out[name], []))
 
+    def test_the_last_attack_noted_is_the_one_that_ended_the_rally(self):
+        out = self.run_js("""
+          const ours = { side: "us", player: 7, type: "tip" }, theirs = { side: "them", type: "spike", dig: { player: 5 } };
+          const both = foldLast([ours, theirs], "kill", "them"), kill = foldLast([theirs, ours], "kill", "us");
+          return { both, kill, back: unfold(kill.attacks, "us", { ...kill.end, miss: "net" }, 9),
+                   no: [foldLast([theirs], "kill", "us"), foldLast([ours], "net_fault", "us"), foldLast([], "kill", "us"),
+                        foldLast([{ ...ours, cover: { player: 5 } }], "kill", "us"),               // blocked, and we kept it up
+                        foldLast([{ side: "them", dig: { player: 5, grade: "controlled" } }], "kill", "them"),
+                        foldLast([theirs], "block", "us"), foldLast([{ side: "them", block_touch: { player: 5 } }], "attack_error", "us")] };""")
+        self.assertEqual(out["both"], {"side": "them", "end": {"type": "spike", "dig": {"player": 5}}, "player": None,
+                                       "attacks": [{"side": "us", "player": 7, "type": "tip"}]})
+        self.assertEqual((out["kill"]["player"], out["kill"]["end"]), (7, {"type": "tip"}))
+        self.assertEqual(out["back"][1], {"side": "us", "player": 9, "type": "tip"})
+        self.assertEqual(out["no"], [None] * 7)
+
+    def test_the_rotation_never_says_something_wrong(self):
+        """600 played sets, some with rallies missing from the log: what the page says about a rally is always true."""
+        out = self.run_js("""
+          let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, one = (list) => list[Math.floor(rnd() * list.length)];
+          const wrong = []; let said = 0, silent = 0, afterGap = 0, afterName = 0;
+          for (let game = 0; game < 600; game++) {
+            const first = one(["us", "them"]), lineup = { zones: [1, 2, 3, 4, 5, 6], setter: 1, libero: 9, libero_for: 3, first_server: first };
+            const subs = [{ out: 2, in: 7, before_rally: 12 }], truth = {}, all = [];
+            let zones = [1, 2, 3, 4, 5, 6], serving = first, us = 0, them = 0;
+            for (let rally = 1; rally <= 40; rally++) {
+              if (rally === 12) zones = zones.map((p) => (p === 2 ? 7 : p));
+              const winner = one(["us", "them"]), r = { set: 1, rally, winner, logged: serving, score_us_before: `${us}`, score_them_before: `${them}` };
+              truth[rally] = { zones: zones.join(), serving };
+              winner === "us" ? us++ : them++;
+              Object.assign(r, { score_us_after: `${us}`, score_them_after: `${them}` });
+              if (winner === "us" && serving === "them") zones = zones.slice(1).concat(zones[0]);
+              serving = winner; all.push(r);
+            }
+            const from = 2 + Math.floor(rnd() * 30), size = game % 3 ? 1 + Math.floor(rnd() * 5) : 0;
+            const rows = all.filter((r) => r.rally < from || r.rally >= from + size);
+            rows.forEach((r) => { if (rnd() < 0.1) r.logged = "unknown"; });
+            rows.forEach((r, i) => { r.serving = servingOf(r, rows[i - 1], first); if (r.serving !== "unknown" && r.serving !== truth[r.rally].serving) wrong.push(["serving", game, r.rally]); });
+            for (const named of [() => null, (r) => (truth[r.rally].serving === "us" ? Number(truth[r.rally].zones.split(",")[0]) : null)]) {
+              const got = rotations(lineup, subs, rows, named);
+              for (const r of rows) {
+                const x = got[r.rally];
+                if (!x) { silent++; if (!size) wrong.push(["silent", game, r.rally]); continue; }
+                said++; if (size && r.rally > from) named(r) === null ? afterGap++ : afterName++;
+                if (x.zones.join() !== truth[r.rally].zones || (x.server != null && x.server !== x.zones[0])) wrong.push(["zones", game, r.rally]);
+              }
+            }
+          }
+          return { wrong: wrong.slice(0, 5), said, silent, afterGap, afterName };""")
+        self.assertEqual(out["wrong"], [])
+        for name in ("said", "silent", "afterGap", "afterName"):  # every case really came up
+            self.assertGreater(out[name], 500, name)
+
+    def test_missing_rallies_the_score_explains(self):
+        self.assertEqual(self.run_js("""return [sideOutsMissed("them", 0, 2, "them"), sideOutsMissed("them", 1, 1, "them"),
+          sideOutsMissed("us", 1, 1, "us"), sideOutsMissed("them", 2, 0, "us"), sideOutsMissed("us", 2, 3, "them"),
+          sideOutsMissed("us", -1, 2, "us")]"""), [0, 1, 1, 1, None, None])
+
+    def test_a_draft_is_changed_only_by_what_somebody_entered(self):
+        out = self.run_js("""return [
+          essence({ outcome: null, unsure: false, details: {} }) === essence({ outcome: null, unsure: false, details: { serve: {}, end: {} } }),
+          essence({ details: {} }) === essence({ details: { serve: { type: undefined }, received_dig: { player: 5 } } }),
+          essence({ details: {} }) === essence({ details: { serve: { zone: 5 } } }),
+          essence({ server: 5 }) === essence({ server: null }),
+          essence({ details: { end: { type: "tip" } } }) === essence({ details: { end: { type: "tip", setter: null } } })]""")
+        self.assertEqual(out, [True, True, False, False, False])
+
+    def test_the_moment_of_an_attack(self):
+        self.assertEqual(self.run_js("""const rows = [{ t: 12 }, {}, { t: 15.5 }];
+          return [momentOf([], null, 11.236, 10, 30), momentOf(rows, {}, 16, 10, 30),
+                  momentOf(rows, {}, 15, 10, 30), momentOf(rows, { t: 20 }, 21, 10, 30),   // seen again, or after the last attack
+                  momentOf([], null, 30, 10, 30), momentOf([], null, 9, 10, 30), momentOf([], null, null, 10, 30)].map((x) => x ?? null)"""),
+                         [11.24, 16, None, None, None, None, None])
+        out = self.run_js("""return detailsToSave({ outcome: "kill", player: 7, details: { end: { t: 20 }, attacks: [{ side: "them", t: 12 }, { side: "us" }] } },
+          { winner: "us", serving: "us" }, null)""")
+        self.assertEqual((out["end"]["t"], out["attacks"][0]["t"], "t" in out["attacks"][1]), (20, 12, False))
+        self.assertEqual(ts.tag_compile.rally_details.clean(out), (out, []))
+        self.assertEqual(self.run_js("""const f = foldLast([{ side: "us", player: 7, t: 12 }], "kill", "us");
+          return [f.end, unfold(f.attacks, "us", f.end, 7)]"""), [{"t": 12}, [{"side": "us", "player": 7, "t": 12}]])
+
+    def test_moments_named_in_a_note(self):
+        notes = ["Check 1045.5s.", "Lands around 1044-1045. Shirt 200 or #1045?", "See 17:25.5, not 99:99", "Nothing here at 300 s"]
+        early = ["an HS11 player is on the floor at 0.0-1.5 while", "the libero (12) or 13, at 18-16, hits at 19.3 or 21 s"]
+        self.assertEqual(self.run_js(f"return {json.dumps(early)}.map((x) => momentsIn(x, 0, 30))"), [
+            ["an HS11 player is on the floor at ", 0, "-", 1.5, " while"], ["the libero (12) or 13, at 18-16, hits at ", 19.3, " or ", 21]])
+        self.assertEqual(self.run_js(f"return {json.dumps(notes)}.map((x) => momentsIn(x, 1000, 1050))"), [
+            ["Check ", 1045.5, "."], ["Lands around ", 1044, "-", 1045, ". Shirt 200 or #1045?"],
+            ["See ", 1045.5, ", not 99:99"], ["Nothing here at 300 s"]])
+
+    def test_when_every_detail_is_there(self):
+        out = self.run_js("""
+          const us = { winner: "us", serving: "us" }, them = { winner: "them", serving: "them" }, serve = { type: "float", zone: 5 };
+          const full = { serve, received: "positive", all_attacks: true, end: { type: "spike", from: "left" },
+                         attacks: [{ side: "them", type: "tip", from: "left", dig: { player: 5, grade: "controlled" } }] };
+          const kill = (details, more) => missingDetails({ outcome: "kill", player: 7, server: 2, details: { ...full, ...details }, ...more }, us, "attack", 36);
+          const lost = (end) => missingDetails({ outcome: "kill", reception: { player: 4, grade: "positive" }, details: { serve, all_attacks: true, end: { type: "tip", from: "left", ...end } } }, them, null, 36);
+          return { full: kill({}), blockTouch: kill({ attacks: [{ side: "them", type: "tip", from: "left", block_touch: { player: 3 } }] }),
+                   dump: kill({ end: { type: "setter_dump" } }), own: kill({}, { player: 36 }),
+                   dugByNobody: kill({ attacks: [{ side: "them", type: "tip", from: "left", block_touch: { player: 3 }, dig: { grade: "controlled" } }] }), nothing: missingDetails({ details: {} }, us, null, 36),
+                   open: kill({ serve: {}, received: "overpass", all_attacks: false, end: { setter: null }, attacks: [{ side: "them", type: "tip", from: "left", dig: { player: 5 } }, { side: "us" }] }, { player: null, server: null }),
+                   lost: [lost({}), lost({ undefended: true }), lost({ dig: { player: 5 } })],
+                   receiver: missingDetails({ outcome: "net_fault", details: { serve, all_attacks: true } }, them, null, 36),
+                   serveError: [missingDetails({ outcome: "serve_error", server: 2, details: { serve: { type: "float", miss: "net" } } }, { winner: "them", serving: "us" }, "serve", 36),
+                                missingDetails({ outcome: "serve_error", details: { serve } }, { winner: "them", serving: "us" }, "serve", 36)],
+                   aced: [missingDetails({ outcome: "ace", player: 4, details: { serve } }, them, "reception_opt", 36), missingDetails({ outcome: "ace", details: { serve } }, them, "reception_opt", 36)],
+                   unknown: missingDetails({ outcome: "net_fault", details: { all_attacks: true } }, { winner: "us", serving: "unknown" }, null, 36) };""")
+        self.assertEqual([out[k] for k in ("full", "blockTouch", "dump", "unknown")], [[]] * 4)
+        self.assertEqual(out["nothing"], ["outcome"])
+        self.assertEqual((out["own"], out["dugByNobody"]), (["end.setter"], ["0.dig"]))  # nobody sets their own attack
+        self.assertEqual(out["open"], ["player", "serve.type", "serve.zone", "server", "received_dig", "0.dig", "1.type", "1.from", "1.player",
+                                       "end.type", "end.from", "end.setter", "all_attacks"])
+        self.assertEqual(out["lost"], [["end.dig"], [], []])
+        self.assertEqual(out["receiver"], ["reception"])
+        self.assertEqual(out["serveError"], [[], ["player", "serve.miss"]])
+        self.assertEqual(out["aced"], [[], ["player"]])
+
+    def test_the_page_has_every_element_and_text_it_uses(self):
+        js, html = ((ts.STATIC / f).read_text(encoding="utf-8") for f in ("tagger.js", "index.html"))
+        ids = set(re.findall(r' id="([^"]+)"', html))
+        self.assertEqual({x for x in re.findall(r"""\$\("#([A-Za-z]+)""", js) if x not in ids}, set())
+        texts = js[js.index("const T = {"):js.index("\n};\n") + 4]
+        r = subprocess.run(["node", "-e", texts + "console.log(JSON.stringify([Object.keys(T.en), Object.keys(T.ru)]))"], capture_output=True, text=True, timeout=30)
+        en, ru = json.loads(r.stdout)
+        self.assertEqual(set(en), set(ru))
+        used = set(re.findall(r'data-i18n(?:-title)?="([^"]+)"', html)) | set(re.findall(r'\bt\("(\w+)"[,)]', js))
+        self.assertEqual(used - set(en), set())
+
+    def test_a_ball_straight_back_to_us(self):
+        out = self.run_js("""const x = (received) => detailsToSave({ outcome: "net_fault", details: { received, received_dig: { player: 5 } } },
+          { winner: "us", serving: "us" }, 36); return [x("overpass"), x("positive")]""")
+        self.assertEqual(out, [{"received": "overpass", "received_dig": {"player": 5}}, {"received": "positive"}])
+        self.assertEqual(ts.tag_compile.rally_details.clean(out[0]), (out[0], []))
+
     def test_who_attacks_next_and_the_mirrored_side(self):
         self.assertEqual(self.run_js("""return [nextSide([], "us"), nextSide([], "us", "overpass"), nextSide([], "them"),
           nextSide([{ side: "us" }], "them"), nextSide([{ side: "us", cover: {} }], "them"),
           asSeen("them", "left"), asSeen("us", "left"), asSeen("them", "back"), zonesAsSeen("them")[0]]"""),
                          ["them", "us", "us", "them", "us", "right", "left", "back", 1])
+
+    def test_the_libero_is_on_court_like_in_the_team_sheet(self):
+        """Six rotations, serving and receiving: the page and team_sheet.states agree about who is replaced."""
+        zones, swaps = [1, 2, 3, 4, 5, 6], 0
+        for setter in zones:
+            at = zones.index(setter)
+            middles = [zones[(at + 2) % 6], zones[(at + 5) % 6]]
+            entry = {"zones": zones, "setter": setter, "libero": 9, "libero_for": middles, "substitutions": []}
+            for serving in ("us", "them"):
+                row = {"set": 1, "rally": 1, "score_us_before": 0, "score_them_before": 0, "score_us_after": 1,
+                       "score_them_after": 0, "serving": serving, "winner": "us"}
+                sheet = ts.tag_compile.team_sheet.states({**entry, "first_server": serving}, [row])[1]["libero_for"]
+                for named in (None, *middles):  # the line-up may name either middle, or nobody
+                    lineup = json.dumps({"zones": zones, "setter": setter, "libero": 9, "libero_for": named})
+                    page = self.run_js(f"const l = {lineup}; return liberoReplaces(l.zones, coveredByLibero(l), '{serving}')")
+                    self.assertEqual(page, sheet, (setter, serving, named))
+                swaps += sheet is not None
+        self.assertGreaterEqual(swaps, 6)
+        self.assertEqual(self.run_js("return coveredByLibero({ zones: [1, 2, 3, 4, 5, 6], setter: 1, libero: null })"), [])
 
     def test_positions_like_the_compiler(self):
         lineups = [{"set": 1, "zones": [1, 2, 3, 4, 5, 6], "setter": 2, "libero": 9, "libero_for": 4},

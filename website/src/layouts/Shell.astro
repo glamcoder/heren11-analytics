@@ -1,0 +1,72 @@
+---
+// The document around every page of both sites: fonts, styles, language and theme.
+import '@fontsource/golos-text/400.css';
+import '@fontsource/golos-text/600.css';
+import '@fontsource/golos-text/700.css';
+import '@fontsource/golos-text/800.css';
+import '@fontsource/sofia-sans-extra-condensed/800.css';
+import '../styles/hs11.css';
+import '../styles/site.css';
+import { both } from '../lib/text';
+
+const name = both(Astro.props.title);
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title data-ru={`${name.ru} · HS 11`} data-en={`${name.en} · HS 11`}>{name.ru} · HS 11</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="hs L-ru T-light">
+    <script is:inline>
+      // Runs before the first paint. Keys are shared with the old site.
+      (() => {
+        const body = document.body, root = document.documentElement;
+        const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+        const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
+        const pick = (values, allowed) => values.find(v => allowed.includes(v));
+        const state = {
+          lang: pick([new URLSearchParams(location.search).get('lang'), read('hs11-lang')], ['ru', 'en']) || 'ru',
+          theme: pick([read('hs11-theme')], ['light', 'dark']) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+        };
+        const apply = () => {
+          body.classList.remove('L-ru', 'L-en', 'T-light', 'T-dark');
+          body.classList.add(`L-${state.lang}`, `T-${state.theme}`);
+          root.lang = state.lang;
+          root.style.colorScheme = state.theme;
+          document.title = document.querySelector('title').dataset[state.lang];
+          for (const el of document.querySelectorAll('[data-label-ru]')) el.setAttribute('aria-label', state.lang === 'ru' ? el.dataset.labelRu : el.dataset.labelEn);
+        };
+        apply();
+        document.addEventListener('DOMContentLoaded', () => {
+          apply();
+          document.querySelector('[data-lang-toggle]').addEventListener('click', () => {
+            state.lang = state.lang === 'ru' ? 'en' : 'ru';
+            save('hs11-lang', state.lang);
+            const url = new URL(location.href);
+            if (url.searchParams.has('lang')) { url.searchParams.set('lang', state.lang); history.replaceState(null, '', url); }
+            apply();
+          });
+          document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            save('hs11-theme', state.theme);
+            apply();
+          });
+          // A link to a closed drawer, such as #player-243, opens it.
+          const open = () => {
+            const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            if (!target) return;
+            for (let el = target; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true;
+            target.scrollIntoView();
+          };
+          addEventListener('hashchange', open);
+          open();
+        });
+      })();
+    </script>
+    <slot />
+  </body>
+</html>

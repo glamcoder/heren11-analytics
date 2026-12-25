@@ -36,11 +36,14 @@ a.btn { text-decoration: none; white-space: nowrap; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 4s; } }
 
-.app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; padding: 12px; height: calc(100vh - 50px); }
-.left { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
-.right { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+/* One column: video, rally, then the set. Wide windows (below): video and set on the left, the rally on the right.
+   Tall ones: the video on top, the rally under it. */
+.app { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
+.watch { display: contents; }
+.under { display: grid; gap: 10px; align-content: start; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
-.video-wrap { flex: none; position: relative; background: #000; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 9; max-height: 56vh; }
+/* Stays in view while the fields scroll under it. */
+.video-wrap { position: sticky; top: 0; z-index: 2; background: #000; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 9; max-height: 40vh; width: 100%; }
 video { width: 100%; height: 100%; display: block; }
 .yt-wrap { position: absolute; inset: 0; }
 .yt-wrap iframe { width: 100%; height: 100%; display: block; border: 0; }
@@ -48,42 +51,83 @@ video { width: 100%; height: 100%; display: block; }
 .yt-shield { position: absolute; inset: 0; cursor: pointer; }
 .no-video { position: absolute; inset: 0; display: grid; place-items: center; color: #ddd; padding: 24px; text-align: center; }
 .seek { width: 100%; margin: 0; accent-color: var(--ink); }
+/* The rally as a line, with a mark for every moment that is known. */
+.line { position: relative; height: 38px; margin: 0 6px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.line-end { position: absolute; top: 0; left: -4px; font-size: .72rem; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; } .line-end.to { left: auto; right: -4px; }
+.line-bar { position: absolute; left: 0; right: 0; top: 22px; height: 6px; border-radius: 3px; background: #d6d3cc; overflow: hidden; }
+.line-bar div { height: 100%; background: #8b8a85; }
+.line-head { position: absolute; top: 14px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--ink); pointer-events: none; }
+.mark { position: absolute; top: 15px; transform: translateX(-50%); min-width: 20px; height: 20px; padding: 0 5px; border: 0; border-radius: 10px; font: 600 .72rem/20px system-ui, sans-serif; color: #fff; background: var(--ink); cursor: pointer; }
+.mark.us { background: var(--us); } .mark.them { background: var(--them); } .mark.flag { border-radius: 4px; } .mark.ask { background: #facc15; color: var(--ink); }
+.mark:hover { z-index: 1; box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
+/* A small menu under its button. */
+.menu { position: relative; } .menu > summary { list-style: none; user-select: none; -webkit-user-select: none; white-space: nowrap; } .menu > summary::-webkit-details-marker { display: none; }
+.menu[open] > summary { border-color: var(--ink); }
+.menu-box { position: absolute; z-index: 6; right: 0; top: calc(100% + 5px); display: grid; gap: 6px; width: max-content; max-width: min(340px, 92vw); padding: 10px; background: var(--panel); border: 1px solid var(--ink); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.menu-box .btn { text-align: left; }
+#lineupMenu .menu-box { top: auto; bottom: calc(100% + 5px); }
+.transport { position: relative; } #syncMenu { position: static; }  /* the menu keeps to the edge of the bar, also when its button wraps */
+.sync-box { width: 320px; gap: 10px; } .sync-box label { display: grid; gap: 4px; }
 .transport { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .transport .sep { width: 10px; }
+.play-icon { display: inline-block; width: 1.3em; text-align: center; font-size: .85em; }
 .rate { min-width: 2.6em; text-align: center; font-variant-numeric: tabular-nums; }
 .clock { font: .95rem ui-monospace, monospace; }
 .chk { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; }
 
 .rally-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
-.rally-title { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.rally-title { font-weight: 700; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
 .rally-title .us { color: var(--us); } .rally-title .them { color: var(--them); }
-.marks { display: flex; gap: 6px; }
-.step { border-top: 1px solid var(--line); padding: 10px 0; }
+#rallyMeta:empty { display: none; }
 .step-label { font-size: .9rem; margin-bottom: 6px; }
-.outcomes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
-.outcome { text-align: left; display: flex; gap: 8px; align-items: center; }
-.outcome .kbd { flex: none; }
-.outcome.us { border-left: 4px solid var(--us); } .outcome.them { border-left: 4px solid var(--them); }
+/* The rally, top to bottom in the order of the game: a name on the left, its fields on the right. */
+.flow-row { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 4px 0 4px 9px; border-left: 4px solid var(--line); margin-top: 4px; }
+.flow-row.us, .end-block.us { border-left-color: var(--us); } .flow-row.them, .end-block.them { border-left-color: var(--them); }
+.flow-list { list-style: none; margin: 0; padding: 0; }
+.flow-name { font: inherit; font-size: .88rem; font-weight: 600; line-height: 1.25; padding: 5px 0; text-align: left; border: 0; background: none; color: inherit; }
+button.flow-name, .summary, .remove { cursor: pointer; }
+.flow-list .flow-row { padding-top: 1px; padding-bottom: 1px; margin-top: 3px; } .flow-list .flow-row:not(.open) { align-items: center; }
+.flow-list .flow-name, .summary { padding: 3px 0; line-height: 1.3; }
+.flow-row.open { background: #faf9f7; padding: 4px 0 7px 9px; } .flow-row.open > .details { grid-column: 1 / -1; grid-row: 2; }
+.flow-row.open .sides .btn { font-size: .78rem; padding: 2px 7px; font-weight: 600; } .sides .on.us { background: var(--us); border-color: var(--us); } .sides .on.them { background: var(--them); border-color: var(--them); }
+.summary { font: inherit; font-size: .88rem; text-align: left; border: 0; background: none; color: inherit; }
+.flow-row:not(.open):hover .summary { text-decoration: underline; }
+.row-end { display: flex; align-items: center; }
+.at { font: .8rem ui-monospace, monospace; padding: 2px 3px; border: 0; background: none; color: var(--us); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.remove, .set-time { font: inherit; border: 0; background: none; color: var(--muted); padding: 2px 8px; cursor: pointer; } .set-time { font-size: .82rem; font-weight: 400; } .set-time:hover { color: var(--ink); }
+.flow-row.open .row-end { grid-column: 3; } .end-block .row-end { margin-left: auto; }
+.add-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px 0 0 13px; }
+.btn.add { font-size: .88rem; padding: 4px 9px; } .btn.add .kbd { margin-right: 5px; } .btn.add.likely { font-weight: 600; }
+.btn.add.likely.us { border-color: var(--us); background: #eff5fe; } .btn.add.likely.them { border-color: var(--them); background: #fdf3ee; }
+/* How it ended, and the attack that ended it: one block. */
+.end-block { margin-top: 9px; padding: 6px 8px 8px 9px; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: #f8f7f4; }
+.end-block .flow-row { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; border: 0; }
+.end-block .flow-name { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; padding: 0 0 4px; }
+#endAttack { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); }
+#endRow .details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; }
+.published { font-weight: 400; } .published.differs { padding: 1px 7px; border-radius: 6px; background: #ffedd5; color: #9a3412; font-weight: 600; }
+.side { padding: 1px 7px; border-radius: 6px; font-size: .78rem; color: #fff; } .side.us { background: var(--us); } .side.them { background: var(--them); }
+.outcomes { display: flex; flex-wrap: wrap; gap: 5px; }
+.unsaved { color: var(--warn); font-weight: 600; }
 .target { font-size: .9rem; }
 .target b { font-variant-numeric: tabular-nums; }
 .numpad { display: flex; flex-wrap: wrap; gap: 6px; }
 .num { min-width: 52px; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* The shirt numbers, next to the button of the player they are for. */
 .rally-panel { position: relative; }
-.numbers { position: absolute; z-index: 1; width: max-content; max-width: min(480px, calc(100% - 16px)); display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center;
+.numbers { position: absolute; z-index: 1; width: max-content; max-width: min(330px, calc(100% - 16px)); min-width: min(280px, calc(100% - 16px)); display: grid; gap: 8px;
   padding: 10px; background: var(--panel); border: 1px solid var(--ink); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
-.numbers-head { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; font-size: .9rem; }
+.numbers-head { display: flex; gap: 10px; align-items: center; font-size: .9rem; }
 .numbers-head .btn { margin-left: auto; padding: 3px 8px; }
-.numbers .num { padding: 7px 6px; }
 .num:disabled { opacity: .35; cursor: default; }
 .num.libero { border-style: dashed; }
-.num.oncourt { box-shadow: inset 0 -3px 0 var(--us); }
-.grades { display: flex; gap: 6px; flex-wrap: wrap; }
+.court.pick { grid-template-columns: repeat(3, 1fr); grid-template-rows: none; }
+.court.pick .num { position: relative; padding: 9px 6px; border-color: transparent; } .court.pick .num.libero { border-color: #8b8a85; } .court.pick .num:hover:not(:disabled) { border-color: var(--ink); }
+.court.pick small { position: absolute; top: 1px; left: 4px; font-size: .62rem; font-weight: 400; color: var(--muted); } .court.pick .on small { color: inherit; }
+.numbers .numpad { align-items: center; } .numbers .numpad .num { min-width: 44px; padding: 5px; font-weight: 500; }
 /* Optional details: small, on one line where they fit, next to what they belong to. */
-.details { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-#endDetails { margin-bottom: 8px; padding-left: 8px; border-left: 4px solid var(--us); }
-#endDetails.them { border-left-color: var(--them); }
-.details .btn, .serve-step .btn { font-size: .85rem; padding: 3px 8px; }
+.details { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.details .btn { font-size: .88rem; padding: 4px 9px; }
 .details .kbd { margin-right: 4px; }
 .group { display: inline-flex; align-items: center; gap: 6px; }
 .seg { display: inline-flex; flex-wrap: wrap; }
@@ -91,60 +135,59 @@ video { width: 100%; height: 100%; display: block; }
 .seg .btn:first-child { border-radius: 8px 0 0 8px; margin-left: 0; } .seg .btn:last-child { border-radius: 0 8px 8px 0; }
 .seg .btn.on .kbd, .btn.on .kbd { color: var(--ink); }
 .btn.chosen { border-color: var(--ink); }
-.step-name { font-size: .9rem; min-width: 5.5em; }
-.serve-step { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 /* Drawn as seen on the video, camera behind us: our court has the net on top, theirs at the bottom. */
 .mini-court { display: grid; grid-template-columns: repeat(3, 30px); gap: 2px; padding: 2px; background: #e8efe4; border-radius: 4px; }
 .mini-court.us { border-top: 3px solid #555; } .mini-court.them { border-bottom: 3px solid #555; }
 .mini-court button { font: inherit; font-size: .75rem; height: 21px; border: 0; border-radius: 3px; background: #fff; color: var(--muted); cursor: pointer; padding: 0; }
 .mini-court button:hover { background: #f1f0ec; } .mini-court button.on { background: var(--ink); color: #fff; }
-.earlier { list-style: none; margin: 0; padding: 0; }
-.earlier li { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; padding-left: 8px; border-left: 4px solid var(--us); }
-.earlier li.them { border-left-color: var(--them); }
-.earlier li > .details, .earlier li > .summary { flex: 1; text-align: left; }
-.earlier .btn, #earlierHead .btn { font-size: .85rem; padding: 3px 8px; }
 .positions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 16px; }
 .positions label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 dialog .positions select { width: 150px; }
-.rally-foot { display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
+.rally-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.rally-foot .warn { width: 100%; margin: 0; }
+.complete { width: 100%; min-height: 1.3em; margin: -4px 0; font-size: .88rem; font-weight: 600; line-height: 1.3; color: var(--ok); }
+.btn.quiet { border-color: transparent; background: none; color: var(--muted); padding-left: 2px; padding-right: 2px; } .btn.quiet:not(:disabled) { text-decoration: underline; } .btn.quiet:disabled { opacity: .45; cursor: default; }
+.rally-foot .btn.primary { font-weight: 600; padding: 7px 14px; }
 .warn { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #fff7ed; color: var(--warn); font-size: .9rem; }
 
-.set-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.list-head { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; margin-bottom: 8px; }
+.set-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.list-head .btn { font-size: .85rem; padding: 4px 8px; }
+:lang(ru) .set-tabs .btn:not(.on) .word { display: none; }  /* "Партия" five times does not fit */
 .court-row { display: flex; gap: 12px; align-items: flex-start; }
 .court { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 40px); gap: 3px; background: #e8efe4; padding: 6px; border-radius: 6px; border-top: 3px solid #555; }
 .court div { display: grid; place-items: center; background: #fff; border-radius: 4px; font-weight: 600; font-variant-numeric: tabular-nums; position: relative; }
 .court div small { position: absolute; top: 1px; left: 3px; font-size: .6rem; color: var(--muted); font-weight: 400; }
+.court div small.swap { top: auto; bottom: 1px; left: 0; right: 0; text-align: center; color: var(--us); }
 .court div.srv { outline: 2px solid var(--us); }
 .set-actions { display: flex; flex-direction: column; gap: 6px; }
-.set-events { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-.set-youtube { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; display: inline-flex; gap: 6px; align-items: center; }
-.chip button { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 0; }
+.set-youtube { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .set-youtube div { width: 100%; }
+.lineup-hint:not(:empty) { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--warn); }
 
 .list-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress { height: 4px; margin-bottom: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .progress div { height: 100%; background: var(--ok); width: 0; }
 .rally-list { list-style: none; margin: 8px 0 0; padding: 0; overflow: auto; flex: 1; font-variant-numeric: tabular-nums; }
-.rally-list li { display: grid; grid-template-columns: 34px 62px 1fr 14px; gap: 6px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: .9rem; align-items: center; }
+.rally-list li { display: grid; grid-template-columns: 34px 54px 1fr auto; gap: 6px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: .9rem; align-items: center; }
 .rally-list li:hover { background: #f1f0ec; }
 .rally-list li.cur { background: #111; color: #fff; }
 .rally-list li.gap { border-top: 2px dashed #d6d3cc; }
 .rally-list .w-us { color: var(--us); } .rally-list .w-them { color: var(--them); }
 .rally-list li.cur .w-us, .rally-list li.cur .w-them { color: #fff; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
-.dot.done { background: var(--ok); } .dot.unsure { background: var(--warn); } .dot.old { background: #9ca3af; }
-.dot.ai { background: #22c55e; box-shadow: 0 0 0 2px #bbf7d0; } .dot.verify { background: #eab308; } .dot.todo { background: #dc2626; }
-.ai-tag { font-size: .7rem; font-weight: 700; color: #15803d; border: 1px solid #86efac; border-radius: 4px; padding: 0 3px; margin-right: 4px; }
+.rally-list li.ev { display: flex; gap: 8px; padding: 1px 6px 1px 46px; color: var(--muted); font-size: .82rem; cursor: default; } .rally-list li.ev:hover { background: none; }
+.ev button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 6px; }
+/* What a rally needs, as a sign; colours are for the teams. */
+.st { display: inline-block; min-width: 20px; padding: 0 4px; border-radius: 5px; font-size: .8rem; font-weight: 700; font-style: normal; text-align: center; color: var(--muted); white-space: nowrap; }
+.st.verify, .st.unsure { background: #fef08a; color: #713f12; } .st.old { font-weight: 400; }
+.st.todo::before { content: ""; display: inline-block; width: 10px; height: 10px; border: 1.5px solid #8b8a85; border-radius: 50%; vertical-align: -1px; }
+.rally-list li.cur .st.done, .rally-list li.cur .st.old, .rally-list li.cur .muted { color: #d6d3cc; }
+.ai-tag { font-style: normal; background: #fff; font-size: .7rem; font-weight: 700; color: #15803d; border: 1px solid #86efac; border-radius: 4px; padding: 0 3px; margin-right: 4px; }
 .ai-tag.low { color: #a16207; border-color: #fde047; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 6px; }
-.legend i.dot { display: inline-block; vertical-align: middle; }
-.ai-box { border: 1px solid #86efac; background: #f0fdf4; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.ai-box { border: 1px solid #86efac; background: #f0fdf4; border-radius: 8px; padding: 5px 9px; margin: 6px 0; }
 .ai-box.low { border-color: #fde047; background: #fefce8; }
 .ai-box ul { margin: 4px 0 0; padding-left: 18px; }
 .ai-box .doubt-field { font-weight: 600; }
 .target.doubt, input.doubt, select.doubt { outline: 2px solid #eab308; outline-offset: 1px; }
-.set-tabs .counts { margin-left: 6px; font-size: .75rem; }
-.set-tabs .counts b { font-weight: 600; } .set-tabs .c-todo { color: #dc2626; } .set-tabs .c-verify { color: #a16207; }
 
 dialog { border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 360px; max-width: 640px; }
 dialog h2 { margin: 0 0 10px; font-size: 1.1rem; }
@@ -162,12 +205,35 @@ pre.report { white-space: pre-wrap; font-size: .8rem; background: #f6f5f2; paddi
   .top-actions { width: 100%; margin: 0; flex-wrap: wrap; gap: 6px; }
   .top-actions .btn { font-size: .85rem; padding: 4px 9px; white-space: nowrap; }
   .save-state:empty { display: none; }
-  .rally-head { flex-wrap: wrap; } .rally-head > div:nth-child(2) { flex: 1; } .rally-head .grow { display: none; } .rally-head .marks { width: 100%; }
+  .rally-title { flex: 1; }
   .save-state.err { position: fixed; z-index: 4; left: 12px; right: 12px; bottom: 12px; padding: 8px 12px; background: #fdecea; border: 1px solid #b91c1c; border-radius: 8px; pointer-events: none; }
 }
-@media (max-width: 600px) { .numbers { grid-template-columns: 1fr; } }
-@media (max-width: 1000px) { .app { grid-template-columns: 1fr; height: auto; } }
-.left > * { flex: none; }
-/* Large while watching; gives room to the rally panel while its fields are open. */
-@media (min-width: 1001px) { .left.entering > .video-wrap { flex: 0 1 56vh; min-height: 34vh; aspect-ratio: auto; } }
-.set-tabs .btn { padding: 4px 8px; font-size: .85rem; }
+@media (max-width: 600px) {
+  .flow-row { grid-template-columns: minmax(0, 1fr) auto; } .flow-row > .details, .flow-row > .summary { grid-column: 1; }
+  .flow-row > .row-end { grid-column: 2; grid-row: 1; }
+  .entry .kbd, .watch .kbd, .under .kbd { display: none; }
+}
+@media (max-width: 1099px) { .top { position: static; } .list-panel { max-height: 70vh; } }
+/* Wide: everything in one window; only the fields and the list scroll. */
+@media (min-width: 1100px) {
+  body:has(#app:not([hidden])) { display: flex; flex-direction: column; height: 100vh; }
+  .app { flex: 1; min-height: 0; grid-template: "watch entry" auto "under entry" minmax(0, 1fr) / minmax(0, 1fr) clamp(490px, 41vw, 640px); }
+  .watch { grid-area: watch; display: grid; gap: 7px; align-content: start; }
+  .video-wrap { position: relative; z-index: auto; max-height: max(240px, calc(100vh - 430px)); }
+  .transport { gap: 4px; } .transport .sep { width: 2px; } .transport .chk { font-size: .82rem; } .clock { font-size: .88rem; } .rate { min-width: 2.1em; font-size: .88rem; }
+  .watch .btn, .under .btn { font-size: .82rem; padding: 4px 6px; } .watch .warn { margin: 0; padding: 5px 9px; font-size: .8rem; }
+  .entry { grid-area: entry; min-height: 0; }
+  .rally-panel { max-height: 100%; display: flex; flex-direction: column; padding: 10px 12px; } .rally-head { margin-bottom: 4px; }
+  .fields { min-height: 0; overflow: auto; }
+  .rally-foot { margin-top: 8px; padding-top: 8px; gap: 8px 10px; }
+  .under { grid-area: under; grid-template-columns: auto minmax(0, 1fr); align-content: stretch; min-height: 0; }
+  .under > .panel { max-width: 350px; } .under > .list-panel { max-width: none; overflow: hidden; }
+  .court { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 36px); } .set-actions { gap: 5px; }
+}
+@media (min-width: 1100px) and (max-width: 1399px) { .transport .clock { display: none; } }  /* the line above it shows where the video is */
+/* Tall: the video as wide as the window (as long as the fields keep their room), the fields right under it. */
+@media (min-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .app { grid-template: "watch watch" auto "entry under" minmax(0, 1fr) / minmax(0, 1.35fr) minmax(0, 1fr); }
+  .video-wrap { max-height: none; width: min(100%, calc((100vh - 760px) * 16 / 9)); justify-self: center; }
+  .under { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .under > .panel { max-width: none; }
+}

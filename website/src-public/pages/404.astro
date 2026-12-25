@@ -1,0 +1,14 @@
+---
+// heren11.nl had the whole site until December 2026. Shared links to its pages go on to the team site.
+import T from '../../src/components/T.astro';
+import { TEAM_SITE } from '../links';
+import Page from '../Page.astro';
+---
+<Page title={{ ru: 'Страница не найдена', en: 'Page not found' }}>
+  <div class="hero" slot="hero"><div class="heroi"><h1><T t={{ ru: 'Такой страницы здесь нет', en: 'This page is not here' }} /></h1></div></div>
+  <script is:inline define:vars={{ team: TEAM_SITE.slice(0, -1) }}>
+    if (/^\/(?:matches|train|league|team|weeks|card|reports|studio\.html|next)(?:\/|$)/.test(location.pathname)) location.replace(team + location.pathname + location.search + location.hash);
+  </script>
+  <p class="top20"><T t={{ ru: 'Разборы, отчёты и статистика теперь в закрытом разделе команды.', en: 'Reviews, reports and statistics are now in the private team area.' }} /></p>
+  <div class="bts top20"><a class="btn" href="/"><T t={{ ru: 'На главную', en: 'Go to the home page' }} /></a><a class="btn o" href={TEAM_SITE}><T t={{ ru: 'Раздел команды', en: 'Team area' }} /></a></div>
+</Page>
