@@ -24,7 +24,7 @@
       25
     ]
   ],
-  "available_at": "2026-12-11T17:45:24+01:00",
+  "available_at": "2026-12-25T23:07:03.475662+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "videos": [
@@ -35,15 +35,15 @@
   ],
   "youtube_url": "https://www.youtube.com/watch?v=BGarfIeemiU",
   "sha256": {
-    "rallies.csv": "237f3f9d3cd7c50ddcb27efb1b8106e5fdde56ce60d6012d4a10caa49c8ac376",
+    "rallies.csv": "a0505c65bc0e28b60cd64deade76164317dd77783c4be6e030d41e51f508c58e",
     "observations.json": "4dc3c81ce7962743ebfa83bbca45d8af0bab8f480f940eb7b08ebed5613d28c4"
   },
   "review_notes": {
     "review_scope": "Score flow and serving were reconstructed for all logged rallies. The point-ending action was reviewed only for set 1 rallies 33-37, set 3 rallies 1-15 and set 4 rallies 1-9 (29 rallies).",
-    "reviewed_rallies": 29,
-    "reviewed_classified": 9,
-    "reviewed_unclassified": 20,
-    "not_reviewed": 141,
+    "reviewed_rallies": 31,
+    "reviewed_classified": 13,
+    "reviewed_unclassified": 18,
+    "not_reviewed": 139,
     "timestamps": "Scoreboard update timestamps identify accepted score states, not rally endings. Reversed or wrong-side opening updates are omitted where no reliable accepted timestamp is established.",
     "phase_coding": "Phases of the 29 reviewed rallies were mapped from the second-pass review notes: first-ball attack -> first_attack; defence -> unknown. Confidence is medium where the rally start and deciding sequence were seen, otherwise low. Not-reviewed rallies have phase unknown.",
     "migration": "Upgraded from source schema 1.0 without new video review; all v1.0 values retained.",
