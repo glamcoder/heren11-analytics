@@ -102,7 +102,7 @@ def roster_numbers(roster):
 
 def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, candidate=False, roster=None):
     doc, manifest, match = map(strict_json, (actions_bytes, manifest_bytes, match_bytes))
-    exact(doc, "schema_version season match_id team source_sha256 participants participants_complete rallies replay_windows", "action document fields", optional=("positions",))
+    exact(doc, "schema_version season match_id team source_sha256 participants participants_complete rallies replay_windows", "action document fields", optional=("positions", "positions_by_set"))
     require(doc["schema_version"] == "1.0" and doc["team"] == TEAM, "schema/team")
     require(isinstance(manifest, dict) and isinstance(match, dict), "source shapes")
     require(type(doc["season"]) is str and type(doc["match_id"]) is str
@@ -181,9 +181,14 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
         require(not unlisted, "participant not on official DWF roster: "
                 + ", ".join(f"#{n}" for n in unlisted))
     positions = doc.get("positions", {})
-    require(isinstance(positions, dict) and all(k.isascii() and k.isdigit() and str(int(k)) == k and int(k) <= 999
-                                                and v in POSITIONS for k, v in positions.items()), "positions")
-    require(listed is None or all(int(k) in listed for k in positions), "position not on official DWF roster")
+    # Older files give one position per shirt for the whole match, newer ones one per set.
+    by_set = doc.get("positions_by_set", {})
+    require(isinstance(by_set, dict) and not (positions and by_set), "positions")
+    require(set(by_set) <= {str(n + 1) for n in range(len(manifest["official_set_scores"]))}, "positions: set")
+    for here in (positions, *by_set.values()):
+        require(isinstance(here, dict) and all(k.isascii() and k.isdigit() and str(int(k)) == k and int(k) <= 999
+                                               and v in POSITIONS for k, v in here.items()), "positions")
+        require(listed is None or all(int(k) in listed for k in here), "position not on official DWF roster")
     replays = doc["replay_windows"]
     require(isinstance(replays, list), "replay windows")
     replay_by_video = {}
@@ -426,8 +431,12 @@ def calculate(actions_bytes, rallies_bytes, manifest_bytes, match_bytes, *, cand
                        if allowed and flags["season_rate_aggregation"] and
                        (not candidate or match["reconciliation"]["state"] == "verified") and
                        (context or verified_lineups == expected) else None}
-        if str(p) in positions:
-            record["position"] = positions[str(p)]
+        in_sets = {s: here[str(p)] for s, here in sorted(by_set.items()) if str(p) in here}
+        names = set(in_sets.values()) or {positions.get(str(p))} - {None}
+        if len(names) == 1:
+            record["position"] = names.pop()
+        if in_sets:
+            record["positions_by_set"] = in_sets
         if listed is not None:
             entry = listed[p]
             record["roster"] = {"observed_participant": p in people, "libero": entry["libero"],

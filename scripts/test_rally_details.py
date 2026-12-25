@@ -1,4 +1,5 @@
 """Optional rally details: cleaning, contacts, merging with earlier contacts, positions."""
+import json
 import unittest
 
 import rally_details as rd
@@ -236,13 +237,22 @@ class PositionsTest(unittest.TestCase):
     def test_from_the_starting_six(self):
         six = {"set": 1, "zones": [1, 2, 3, 4, 5, 6], "setter": 1, "libero": 9, "libero_for": 3}
         sub = {"a": {"set": 1, "before_rally": 5, "out": 4, "in": 7}}
-        self.assertEqual(rd.positions_from({"1": six}, sub), {
-            "1": "setter", "2": "outside", "3": "middle", "4": "opposite", "5": "outside", "6": "middle", "7": "opposite", "9": "libero"})
-        # The libero replaces an outside: not the usual order, so nothing is assumed.
-        self.assertEqual(rd.positions_from({"1": dict(six, libero_for=2)}, {}), {})
-        # Two sets disagree about the setter and the opposite: a person decides.
-        both = rd.positions_from({"1": six, "2": dict(six, set=2, setter=4)}, {})
-        self.assertEqual(set(both), {"2", "3", "5", "6", "9"})
+        first = {"1": "setter", "2": "outside", "3": "middle", "4": "opposite", "5": "outside", "6": "middle",
+                 "7": "opposite", "9": "libero"}
+        self.assertEqual(rd.positions_by_set({"1": six}, sub), {"1": first})
+        # The libero replaces an outside: not the usual order, so only the libero is known.
+        self.assertEqual(rd.positions_by_set({"1": dict(six, libero_for=2)}, {}), {"1": {"9": "libero"}})
+        # The setter and the opposite change places in the second set.
+        both = {"1": six, "2": dict(six, set=2, setter=4)}
+        sets = rd.positions_by_set(both, sub)
+        self.assertEqual((sets["1"], sets["2"]["1"], sets["2"]["4"], "7" in sets["2"]), (first, "opposite", "setter", False))
+        # An older list for the whole match corrects a shirt in every set it played, but not one that changed
+        # position. A choice for a set wins, and stays in that set.
+        sets = rd.positions_by_set(both, sub, {"1": "setter", "2": "opposite", "7": "outside", "50": "middle"},
+                                   {"2": {"2": "libero"}, "3": {"6": "outside"}})
+        self.assertEqual((sets["2"]["1"], sets["1"]["2"], sets["2"]["2"], sets["1"]["7"], sets["3"]),
+                         ("opposite", "opposite", "libero", "outside", {"6": "outside"}))
+        self.assertNotIn("50", json.dumps(sets))
 
     def test_clean(self):
         self.assertEqual(rd.clean_positions({"36": "setter", "07": "libero", "x": "middle", "5": "keeper", "1234": "outside"}),

@@ -385,22 +385,34 @@ def clean_positions(value):
             if isinstance(k, str) and k.isascii() and k.isdigit() and len(k) <= 3 and _one_of(*POSITIONS)(v)}
 
 
-def positions_from(lineups, subs):
-    """Who played where, from the starting sixes and the usual 5-1 order.
+def positions_by_set(lineups, subs, match_wide=None, chosen=None):
+    """Who played where in each set: {"1": {"36": "setter"}}. A player can change position between sets.
 
-    A set whose libero replaces somebody who is not a middle follows another order and is
-    left out. A shirt that gets two different positions is left out too: a person decides."""
-    found = {}
-    for ev in lineups.values():
+    From the starting sixes and the usual 5-1 order. A set whose libero replaces somebody who is
+    not a middle follows another order, so there only the libero is known. What a person chose for
+    a set wins. match_wide: an older list with one position per shirt for the whole match. It counts
+    in the sets a shirt played, unless the starting sixes show that it changed position."""
+    out, played, seen = {}, {}, {}
+    for s, ev in lineups.items():
         at = ev["zones"].index(ev["setter"])
         here = {ev["zones"][(at + i) % 6]: name for i, name in enumerate(SERVICE_ORDER)}
         if ev.get("libero_for") is not None and here[ev["libero_for"]] != "middle":
-            continue
-        for s in sorted((s for s in subs.values() if s["set"] == ev["set"]), key=lambda s: s["before_rally"]):
-            if s["out"] in here:
-                here.setdefault(s["in"], here[s["out"]])
+            here = {}
+        played[s] = set(ev["zones"])
+        for x in sorted((x for x in subs.values() if x["set"] == ev["set"]), key=lambda x: x["before_rally"]):
+            played[s].add(x["in"])
+            if x["out"] in here:
+                here.setdefault(x["in"], here[x["out"]])
         if ev.get("libero") is not None:
             here[ev["libero"]] = "libero"
-        for shirt, name in here.items():
-            found.setdefault(shirt, set()).add(name)
-    return {str(k): v.pop() for k, v in sorted(found.items()) if len(v) == 1}
+            played[s].add(ev["libero"])
+        out[s] = {str(shirt): name for shirt, name in here.items()}
+        for shirt, name in out[s].items():
+            seen.setdefault(shirt, set()).add(name)
+    for s, shirts in played.items():
+        for shirt in map(str, shirts):
+            if shirt in (match_wide or {}) and len(seen.get(shirt, ())) < 2:
+                out[s][shirt] = match_wide[shirt]
+    for s, here in (chosen or {}).items():
+        out.setdefault(s, {}).update(here)
+    return {s: dict(sorted(here.items(), key=lambda x: int(x[0]))) for s, here in sorted(out.items()) if here}

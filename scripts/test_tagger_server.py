@@ -445,10 +445,12 @@ class DetailsPageTest(unittest.TestCase):
         lineups = [{"set": 1, "zones": [1, 2, 3, 4, 5, 6], "setter": 2, "libero": 9, "libero_for": 4},
                    {"set": 2, "zones": [6, 1, 2, 3, 4, 5], "setter": 3, "libero": None, "libero_for": None}]
         subs = [{"set": 1, "before_rally": 4, "out": 5, "in": 7}]
-        page = self.run_js(f"return positionsFrom({json.dumps(lineups)}, {json.dumps(subs)})")
-        self.assertEqual(page, ts.tag_compile.rally_details.positions_from(
-            {str(x["set"]): x for x in lineups}, dict(enumerate(subs))))
-        self.assertEqual((page["9"], page["7"]), ("libero", "opposite"))
+        told = {"1": "middle", "6": "setter", "7": "outside", "50": "setter"}, {"2": {"5": "setter"}, "4": {"1": "outside"}}
+        for match_wide, chosen in ({}, {}), told:
+            page = self.run_js("return positionsBySet(" + ", ".join(map(json.dumps, (lineups, subs, match_wide, chosen))) + ")")
+            self.assertEqual(page, ts.tag_compile.rally_details.positions_by_set(
+                {str(x["set"]): x for x in lineups}, dict(enumerate(subs)), match_wide, chosen))
+            self.assertEqual((page["1"]["9"], page["1"]["7"]), ("libero", "outside" if chosen else "opposite"))
 
 
 class PublishEndpointTest(unittest.TestCase):
