@@ -12,7 +12,7 @@
         "season_rate_aggregation": true,
         "technical_observations": false
       },
-      "available_at": "2026-12-20T00:09:00.706658+00:00",
+      "available_at": "2026-12-25T11:17:03.507402+00:00",
       "breakpoint": {
         "attempts": 101,
         "rate": 0.4653,
@@ -20,8 +20,8 @@
       },
       "classified_outcomes": {
         "attempts": 202,
-        "rate": 0.0,
-        "won": 0
+        "rate": 0.0396,
+        "won": 8
       },
       "coverage": {
         "attempts": 202,
@@ -35,8 +35,8 @@
       "opponent": "vc De Where HS 4",
       "phase_classified": {
         "attempts": 202,
-        "rate": 0.0,
-        "won": 0
+        "rate": 0.0198,
+        "won": 4
       },
       "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
@@ -51,10 +51,10 @@
         "won": 55
       },
       "technical_review": {
-        "classified": 0,
+        "classified": 8,
         "logged": 202,
-        "not_reviewed": 202,
-        "reviewed": 0,
+        "not_reviewed": 194,
+        "reviewed": 8,
         "unclassified": 0,
         "unknown": 0
       },
@@ -483,29 +483,29 @@
       },
       "outcome_confidence": {
         "low": 53,
-        "medium": 105,
-        "unknown": 908
+        "medium": 113,
+        "unknown": 900
       },
       "outcomes": {
         "them:ace": 7,
         "them:attack_error": 6,
         "them:block": 11,
-        "them:kill": 41,
+        "them:kill": 45,
         "them:other_error": 1,
         "them:reception_error": 3,
         "them:serve_error": 18,
-        "them:unknown": 453,
+        "them:unknown": 449,
         "us:ace": 2,
         "us:attack_error": 6,
         "us:block": 5,
         "us:kill": 54,
-        "us:serve_error": 4,
-        "us:unknown": 455
+        "us:serve_error": 8,
+        "us:unknown": 451
       },
       "phase_confidence": {
         "low": 23,
-        "medium": 49,
-        "unknown": 994
+        "medium": 53,
+        "unknown": 990
       },
       "rally_phases": {
         "them:first_attack": 6,
@@ -515,13 +515,13 @@
         "them:unknown": 495,
         "us:first_attack": 14,
         "us:reception": 2,
-        "us:serve": 4,
+        "us:serve": 8,
         "us:transition": 7,
-        "us:unknown": 499
+        "us:unknown": 495
       },
       "review_scope": {
-        "not_reviewed": 508,
-        "reviewed": 558
+        "not_reviewed": 500,
+        "reviewed": 566
       },
       "score_update_timestamps": 1051,
       "sideout": {
