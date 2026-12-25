@@ -64,6 +64,7 @@ Align (A) also saves for the current set. A set without its own offset uses the 
    - Press **Enter** to save and move to the next rally. Saving is instant, and an ordered background queue writes to the log.
    - **Clear** (Delete) empties the rally. The same button then says **Undo clear**, until you enter or save something new in that rally.
    - If you leave a rally without saving, what you entered stays in this browser tab and the list shows "not saved". Closing the tab loses it.
+   - **Wrong winner?** next to the score is for a point that the scoreboard gave to the wrong team. The page works out the scores, who served and the rotation again from there. The operator put the score right later, so the set must still end on the same score: the page says when another rally needs correcting too, and nothing can be sent until then. Tag how the corrected rally ended; its earlier tag and the AI's are dropped. A saved server, ace or serve error that no longer fits shows as **✓ !**. The list shows each correction (⚑), where **×** takes it back. Rallies that are missing from the log, or in it twice, cannot be corrected this way.
 4. **B** records a substitution and **T** a timeout, both placed before the current rally. The list shows them there; × removes one.
 5. The list shows what each rally needs: ✓ tagged, **?** check the AI, ○ to tag. **To do** shows only the last two, and saving then goes to the next of those.
 6. **Compile & validate**, in the **⋯** menu, builds the candidate and runs the full validator chain. It shows the result.
@@ -153,7 +154,9 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 - **`anchors.json`:** per set, `first_server` and `start_rotation` (`R1`–`R6` from the setter's zone, per [`hs11-rotation-reference.md`](hs11-rotation-reference.md)), both `observed`. A player you placed under "Our rotation" becomes a checkpoint (the rotation at that rally, never the shirt number). One that contradicts the starting six and the score is left out and listed in the report (`rotations_skipped`), because it would make the rotations of the whole set unknown. A set whose first rally is not in the log gets no start, only these checkpoints (`lineups_skipped` says so). Existing checkpoints are kept.
 - **Kept private:** substitutions and timeouts entered here stay in `tags.jsonl`. Substitutions the team gave before the analysis are public, in `team-sheet.json`.
 
-Compiling refuses: shirts not on the DWF roster, a libero serving or blocking, an ace or serve error by the team that did not serve, and a team sheet or AI starting six that contradicts the logged first server. A starting six that a person entered corrects the log instead (`serving` of rally 1, listed as `first_serves_corrected`).
+**Corrected winners** (`winners_corrected` in the report) change `winner`, the scores and `serving` in `rallies.csv`. The scoreboard's own file in `data/overlay/` and the official result stay as they are, and the pull request lists each one. Once published, take one back by correcting the winner again.
+
+Compiling refuses: a corrected winner that leaves the set on another final score, shirts not on the DWF roster, a libero serving or blocking, an ace or serve error by the team that did not serve, and a team sheet or AI starting six that contradicts the logged first server. A starting six that a person entered corrects the log instead (`serving` of rally 1, listed as `first_serves_corrected`).
 
 ## Hosting
 

@@ -48,7 +48,7 @@ _ATTACK_PHASES = ("unknown", "first_attack", "transition")
 COMPATIBLE_PHASES = {"kill": _ATTACK_PHASES, "block": _ATTACK_PHASES, "attack_error": _ATTACK_PHASES,
                      **{o: _ATTACK_PHASES + ("reception",) for o in
                         ("ball_handling", "net_fault", "line_fault", "rotation_fault", "other_error")}}
-EVENT_TYPES = ("rally", "lineup", "sub", "timeout", "positions", "rotation", "remove")
+EVENT_TYPES = ("rally", "lineup", "sub", "timeout", "positions", "rotation", "winner", "remove")
 
 
 class TagError(ValueError):
@@ -112,6 +112,9 @@ def validate_event(ev):
     elif t == "sub":
         need(isinstance(ev.get("id"), str) and type(ev.get("before_rally")) is int, "sub needs id/rally")
         need(_shirt(ev.get("out")) and _shirt(ev.get("in")) and ev["out"] != ev["in"], "invalid sub")
+    elif t == "winner":  # who really won a rally that the scoreboard gave to the other team; null takes it back
+        need(type(ev.get("rally")) is int and ev["rally"] >= 1, "rally must be >= 1")
+        need(ev.get("winner") in ("us", "them", None), "winner must be us/them")
     elif t == "rotation":  # one player seen in a zone; null takes it back
         need(type(ev.get("rally")) is int and ev["rally"] >= 1, "rally must be >= 1")
         need((ev.get("zone") is None and ev.get("player") is None) or (
@@ -208,6 +211,8 @@ def effective_state(human, ai):
         for key, ev in sorted(ai.get(kind, {}).items()):
             if key in human[kind] or (kind == "rallies" and key in human.get("cleared", {})):
                 continue
+            if kind == "rallies" and human.get("winners", {}).get(key, {}).get("winner"):
+                continue  # the AI believed the scoreboard about who won it
             if ev["confidence"] == "high":
                 state[kind][key] = {k: v for k, v in ev.items() if k != "details"}
                 report["ai_used"].append(prefix + key)
@@ -265,7 +270,7 @@ def replay(lines):
     # rally, so it stays untagged until someone tags it again, or takes the clear back
     # (a "remove" of "clear:<set>:<rally>").
     state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}, "cleared": {},
-             "positions": {}, "set_positions": {}, "rotations": {}}
+             "positions": {}, "set_positions": {}, "rotations": {}, "winners": {}}
     events = []
     for n, line in enumerate(lines, 1):
         line = line.strip()
@@ -289,6 +294,10 @@ def replay(lines):
             state["lineups"][str(ev["set"])] = ev
         elif t in ("sub", "timeout"):
             state[t + "s"][ev["id"]] = ev
+        elif t == "winner":
+            key = f"{ev['set']}:{ev['rally']}"
+            state["winners"][key] = ev
+            state["rallies"].pop(key, None)  # how it ended was said about a point for the other team
         elif t == "rotation":
             state["rotations"][f"{ev['set']}:{ev['rally']}"] = ev
         elif t == "positions":
@@ -542,6 +551,74 @@ SCORE_FIELDS = ("set", "rally", "video_id", "score_us_before", "score_them_befor
                 "score_them_after", "serving", "serving_source", "winner", "score_confidence", "t_score_change")
 
 
+def turn_serve(record, side):
+    """The record of a rally that `side` served after all: the same serve by the other team, and no reception of their own."""
+    acts = []
+    for a in record["actions"]:
+        if a["skill"] == "serve" and a["side"] != side:
+            a = dict(a, side=side, actor=None, outcome=None if a["outcome"] in ("ace", "error") else a["outcome"])
+        elif a["skill"] == "reception" and a["side"] == side:
+            continue
+        acts.append(dict(a, contact=len(acts) + 1))
+    return dict(record, actions=acts)
+
+
+UNKNOWN_ENDING = {"outcome": "unknown", "actor": "unknown", "outcome_confidence": "unknown", "phase": "unknown", "phase_confidence": "unknown"}
+LAST_CONTACTS = {"kill", "error", "ace", "point", "blocked_terminal"}
+
+
+def forget_ending(key, by_key, records):
+    """The published ending of a rally that cannot be right any more: to tag again."""
+    by_key[key] = dict(by_key[key], **UNKNOWN_ENDING)
+    if key in records:
+        left = [a for a in records[key]["actions"] if a["outcome"] not in LAST_CONTACTS]
+        records[key] = dict(records[key], actions=[dict(a, contact=i) for i, a in enumerate(left, 1)])
+
+
+def served_by(key, side, source, by_key, records):
+    """Rally key was served by side after all. The other team's ace or serve error, or this team's reception error, did not happen then."""
+    row = by_key[key] = dict(by_key[key], serving=side, serving_source=source)
+    if row["outcome"] in ("ace", "serve_error") and row["actor"] != side or row["outcome"] == "reception_error" and row["actor"] == side:
+        forget_ending(key, by_key, records)
+    if key in records:
+        records[key] = turn_serve(records[key], side)
+
+
+def correct_winners(winners, by_key, records):
+    """Who really won the rallies that the scoreboard gave to the other team, as people entered it.
+
+    The scores after such a rally, and who served the next one, are worked out again. The number of rallies stays, and
+    the last logged score of the set must come out as the scoreboard has it: an operator's mistake is always put right
+    later, so a set with only half of it corrected is refused. The ending of a corrected rally is unknown until somebody
+    tags it again. Changes by_key and records; returns {(set, rally): the old winner}."""
+    told = {_key_order(k): ev["winner"] for k, ev in winners.items() if ev["winner"]}
+    out = {}
+    for s in sorted({s for s, _ in told}):
+        keys, off, before, impossible = sorted(k for k in by_key if k[0] == s), 0, None, None
+        for key in keys:
+            row = by_key[key]
+            new, won = dict(row), told.get(key, row["winner"])
+            score = [int(row["score_us_before"]) + off, int(row["score_them_before"]) - off]
+            new.update(score_us_before=str(score[0]), score_them_before=str(score[1]), winner=won)
+            off += (won == "us") - (row["winner"] == "us")
+            score[won == "them"] += 1
+            new.update(score_us_after=str(score[0]), score_them_after=str(score[1]))
+            if min(score) < 0 or (key != keys[-1] and max(score) >= (15 if s == 5 else 25) and abs(score[0] - score[1]) >= 2):
+                impossible = impossible or f"rally {key[1]} would end at {score[0]}-{score[1]}, and the set goes on"
+            by_key[key] = new
+            if won != row["winner"]:
+                out[key] = row["winner"]
+                new["score_confidence"] = "medium"
+                forget_ending(key, by_key, records)
+            if before in out and before[1] == key[1] - 1 and row["serving"] != by_key[before]["winner"]:
+                served_by(key, by_key[before]["winner"], "inferred", by_key, records)
+            before = key
+        need(off == 0, f"set {s}: with the corrected winners we end {abs(off)} point{'s' if abs(off) > 1 else ''} too "
+                       f"{'high' if off > 0 else 'low'}. Correct the winner of another rally in this set, or take one correction back")
+        need(impossible is None, f"set {s}: with the corrected winners, {impossible}. Check which rallies were wrong")
+    return out
+
+
 def correct_first_serves(lineups, marks, by_key, records):
     """Who served first, as a person entered it with the starting six, corrects rally 1 in the log.
 
@@ -554,29 +631,19 @@ def correct_first_serves(lineups, marks, by_key, records):
         if row is None or lineup.get("source") or row["serving"] == side or is_published(lineup, marks.get(set_s)):
             continue
         out[key] = row["serving"]
-        by_key[key] = dict(row, serving=side, serving_source="observed")
-        record = records.get(key)
-        if not record:
-            continue
-        acts = []
-        for a in record["actions"]:
-            if a["skill"] == "serve" and a["side"] != side:
-                a = dict(a, side=side, actor=None)  # the same serve, by the other team
-            elif a["skill"] == "reception" and a["side"] == side:
-                continue  # nobody receives their own team's serve
-            acts.append(dict(a, contact=len(acts) + 1))
-        records[key] = dict(record, actions=acts)
+        served_by(key, side, "observed", by_key, records)
     return out
 
 
-def rebind_decisions(manifest, published_csv, old_rows, new_rows, new_text, served=()):
+def rebind_decisions(manifest, published_csv, old_rows, new_rows, new_text, served=(), rescored=()):
     """Re-point reviewed decisions bound to the published rally log at the tagged log.
 
     Decisions (observed_chronology, reconciliation_decisions) are bound to the
     exact rallies.csv bytes. Tags only fill classification columns, so a
     decision that was current for the published log stays valid once the
     score-bearing columns are proven unchanged. served: the rallies whose server a
-    person corrected (correct_first_serves); the score of those stays the same too.
+    person corrected (correct_first_serves); the score of those stays the same too. rescored: the sets where a
+    person corrected who won a rally; correct_winners proved their final score unchanged.
     """
     old_hash = hashlib.sha256(published_csv.read_bytes()).hexdigest()
     new_hash = hashlib.sha256(new_text.encode("utf-8")).hexdigest()
@@ -586,7 +653,8 @@ def rebind_decisions(manifest, published_csv, old_rows, new_rows, new_text, serv
         return
     score = lambda r: {k: r[k] for k in SCORE_FIELDS
                        if not (k.startswith("serving") and (int(r["set"]), int(r["rally"])) in served)}
-    need([score(r) for r in old_rows] == [score(r) for r in new_rows],
+    kept = lambda rows: [score(r) for r in rows if int(r["set"]) not in rescored]
+    need(kept(old_rows) == kept(new_rows),
          "score-bearing rally columns changed; reviewed decisions cannot be rebound")
     for d in bound:
         d["rallies_sha256"] = new_hash
@@ -907,6 +975,10 @@ def published_changes(before, after):
         old_rec, new_rec = before["records"].get(key), after["records"].get(key)
         if new is None or (old == new and old_rec == new_rec):
             continue
+        if old["winner"] != new["winner"]:
+            s, n = key.split(":")
+            out["lines"].append(f"Set {s}, rally {n}: point for {old['winner']} → {new['winner']}, "
+                                f"score {old['score_us_after']}-{old['score_them_after']} → {new['score_us_after']}-{new['score_them_after']}")
         first = old["outcome"] == "unknown" and new["outcome"] != "unknown"
         out["new" if first else "changed"] += 1
         a, b = rally_facts(old, old_rec), rally_facts(new, new_rec)
@@ -1022,13 +1094,24 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
 
     records = {(r["set"], r["rally"]): r for r in actions_doc["rallies"]}
     participants = set(actions_doc["participants"])
-    served = correct_first_serves(state["lineups"], marks["lineups"], by_key, records)
+    first_serves = correct_first_serves(state["lineups"], marks["lineups"], by_key, records)
+    winners = correct_winners(state.get("winners", {}), by_key, records)
+    report["winners_corrected"] = [f"set {s} rally {n}: {was} → {by_key[(s, n)]['winner']}" for (s, n), was in sorted(winners.items())]
+    rescored = {ev["set"] for ev in state.get("winners", {}).values()}
+    scored = {k: r for k, r in by_key.items() if k[0] in rescored}  # these scores hold, whatever was sent before
     # What the open pull request holds comes first; newer tags go on top.
     for key_s, held in sent["rallies"].items():
         key, tag = _key_order(key_s), state["rallies"].get(key_s)
         if key not in by_key or key_s in state.get("cleared", {}) or (
                 tag and held["id"] and not is_published(tag, held["id"])):
             continue  # cleared or tagged again since it was sent
+        if key in scored and "row" in held:
+            if held["row"]["winner"] != scored[key]["winner"]:
+                continue  # its winner was corrected, or that was taken back, since it was sent
+            rows_, records_ = {key: dict(held["row"], **{k: scored[key][k] for k in SCORE_FIELDS})}, {key: held["record"]} if held["record"] else {}
+            if scored[key]["serving"] not in (held["row"]["serving"], "unknown"):
+                served_by(key, scored[key]["serving"], scored[key]["serving_source"], rows_, records_)
+            held = dict(held, row=rows_[key], record=records_.get(key))
         if held["id"]:
             marks["rallies"][key_s] = held["id"]
         if "row" in held:
@@ -1051,11 +1134,11 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         elif "anchor" in held:
             anchors_doc["sets"].pop(set_s, None)
 
-    served.update({k: v for k, v in correct_first_serves(state["lineups"], marks["lineups"], by_key, records).items() if k not in served})
+    first_serves.update({k: v for k, v in correct_first_serves(state["lineups"], marks["lineups"], by_key, records).items() if k not in first_serves})
     # A correction that the open pull request already holds changes the log as well.
-    served.update({(int(r["set"]), 1): r["serving"] for r in rows if r["rally"] == "1" and r["set"] in state["lineups"]
+    first_serves.update({(int(r["set"]), 1): r["serving"] for r in rows if r["rally"] == "1" and r["set"] in state["lineups"]
                    and by_key[(int(r["set"]), 1)]["serving"] == state["lineups"][r["set"]]["first_server"] != r["serving"]})
-    report["first_serves_corrected"] = [f"set {s}: {was} → {by_key[(s, 1)]['serving']}" for (s, _), was in sorted(served.items())]
+    report["first_serves_corrected"] = [f"set {s}: {was} → {by_key[(s, 1)]['serving']}" for (s, _), was in sorted(first_serves.items())]
 
     tagged, included, first_contacts = {}, {}, set()
     for key_s, tag in state["rallies"].items():
@@ -1199,7 +1282,11 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     for set_s in noted:
         report["rotations_skipped"] += add_checkpoints(anchors_doc, set_s, state["lineups"][set_s], state["subs"], buf.getvalue())
     anchors_doc["sets"] = {s: x for s, x in anchors_doc["sets"].items() if x != {"checkpoints": []}}
-    rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue(), served)
+    rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue(), first_serves, rescored)
+    for (s, n), row in by_key.items():  # rotations noted at a rally whose server is another team now
+        for c in anchors_doc["sets"].get(str(s), {}).get("checkpoints", []) if s in rescored else []:
+            if c["rally"] == n and "serving" in c and row["serving"] != "unknown":
+                c["serving"] = row["serving"]
     files = {
         "export/manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         "export/rallies.csv": buf.getvalue(),

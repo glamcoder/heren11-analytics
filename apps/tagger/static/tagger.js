@@ -63,6 +63,14 @@ const T = {
     gap: "Rallies are missing here. If the score does not show who served, the rotation continues once you enter our server or click a zone under “Our rotation”.",
     removeSix: "Remove the starting six", sixLate: "The log of this set starts at rally {n}. Enter the six as they stand there, then click a zone under “Our rotation” in that rally to confirm who stands in it.",
     serveLogged: "The score log says: {who}. If that is wrong, choose the right team here: it corrects rally 1.",
+    wrongWinner: "Wrong winner?", wrongWinnerTip: "The scoreboard gave this point to the wrong team",
+    winnerTitle: "Who won rally {set}.{rally}?", winnerAsk: "The score log says: {was}. Give this point to: {who}?",
+    winnerHow: "The score, who served and our rotation are worked out again from here. Then tag how this rally ended.",
+    winnerFixed: "Winner of rally {n} corrected: {who}",
+    offHigh: "Set {set} no longer ends on the right score: we have {n} too many. The scoreboard was put right later, so find a rally it gave to us that they won, and correct it too. Until then the tags cannot be sent.",
+    offLow: "Set {set} no longer ends on the right score: we have {n} too few. The scoreboard was put right later, so find a rally it gave to them that we won, and correct it too. Until then the tags cannot be sent.",
+    staleServer: "Server #{n} was saved here, but that does not fit the score and the rotation. Check who served and save again.", staleTip: "check the server",
+    staleEnding: "This does not fit who served, so the rally cannot have ended like this. Choose how it ended and save again.", staleEndTip: "check how it ended",
     whoStands: "Who stands in zone {z}?", standsOne: "One player is enough, the others follow. Not the libero: choose anybody else.",
     standsFix: "Changes the rotation from this rally on. If the whole set is wrong, correct the starting six.",
     rotationOpen: "The log does not show our rotation here. Click a zone and choose who stands there.",
@@ -203,6 +211,14 @@ const T = {
     gap: "Здесь пропущены розыгрыши. Если по счёту не понять, кто подавал, расстановка продолжится, когда вы укажете нашего подающего или нажмёте на зону в «Нашей расстановке».",
     removeSix: "Убрать стартовую шестёрку", sixLate: "Запись этой партии начинается с розыгрыша {n}. Введите шестёрку, как она стоит там, затем в этом розыгрыше нажмите на зону в «Нашей расстановке» и подтвердите, кто в ней.",
     serveLogged: "По записи счёта: {who}. Если это неверно, выберите здесь нужную команду: это исправит розыгрыш 1.",
+    wrongWinner: "Не тот победитель?", wrongWinnerTip: "На табло очко отдали не той команде",
+    winnerTitle: "Кто выиграл розыгрыш {set}.{rally}?", winnerAsk: "По записи счёта: {was}. Отдать это очко: {who}?",
+    winnerHow: "Счёт, подача и наша расстановка пересчитаются с этого места. Затем отметьте, чем закончился розыгрыш.",
+    winnerFixed: "Победитель розыгрыша {n} исправлен: {who}",
+    offHigh: "Партия {set} больше не заканчивается верным счётом: у нас лишних очков — {n}. Табло потом поправили: найдите розыгрыш, который записали нам, а выиграли они, и исправьте его тоже. До этого разметку нельзя отправить.",
+    offLow: "Партия {set} больше не заканчивается верным счётом: нам не хватает очков — {n}. Табло потом поправили: найдите розыгрыш, который записали им, а выиграли мы, и исправьте его тоже. До этого разметку нельзя отправить.",
+    staleServer: "Здесь сохранён подающий #{n}, но это не сходится со счётом и расстановкой. Проверьте, кто подавал, и сохраните ещё раз.", staleTip: "проверьте подающего",
+    staleEnding: "Это не сходится с тем, кто подавал: так розыгрыш закончиться не мог. Выберите, чем он закончился, и сохраните ещё раз.", staleEndTip: "проверьте, чем закончился",
     whoStands: "Кто стоит в зоне {z}?", standsOne: "Достаточно одного игрока, остальные встанут сами. Не либеро: выберите любого другого.",
     standsFix: "Меняет расстановку с этого розыгрыша. Если неверна вся партия, исправьте стартовую шестёрку.",
     rotationOpen: "По записи не видно, как мы стоим. Нажмите на зону и выберите, кто в ней.",
@@ -510,6 +526,7 @@ function rotationFor(set) {
 // Who served each rally: from the score log, else who won the rally before, else the line-up's first server.
 // Who served first, as a person entered it here, corrects the log (same rule as tag_compile.correct_first_serves).
 function fillServing() {
+  S.off = correctWinners(S.rows, S.state.winners || {});
   S.rows.forEach((r, i) => {
     const told = r.rally === 1 && S.state.lineups[String(r.set)];
     r.serving = told ? told.first_server : servingOf(r, S.rows[i - 1], lineupFor(r.set)?.first_server);
@@ -774,6 +791,20 @@ function liberoReplaces(zones, covered, serving) {
   const at = [0, 5, 4].find((i) => covered.includes(zones[i]) && !(i === 0 && serving !== "them"));
   return at === undefined ? null : zones[at];
 }
+// Who really won the rallies that the scoreboard gave to the other team (same rule as tag_compile.correct_winners).
+// r.log: what the score log says. Works out the scores and who served the next rally again, and returns by how many
+// points we end too high in each set, for the sets where the score does not come out.
+function correctWinners(rows, winners) {
+  const off = {};
+  rows.forEach((r, i) => {
+    const won = winners[`${r.set}:${r.rally}`]?.winner || r.log.winner, d = off[r.set] || 0, before = rows[i - 1];
+    const us = Number(r.log.score_us_before) + d, them = Number(r.log.score_them_before) - d;
+    Object.assign(r, { winner: won, score_us_before: us, score_them_before: them, score_us_after: us + (won === "us" ? 1 : 0), score_them_after: them + (won === "them" ? 1 : 0) });
+    r.logged = before && before.set === r.set && before.rally === r.rally - 1 && before.winner !== before.log.winner ? before.winner : r.log.serving;
+    off[r.set] = d + (won === "us" ? 1 : 0) - (r.log.winner === "us" ? 1 : 0);
+  });
+  return Object.fromEntries(Object.entries(off).filter(([, d]) => d));
+}
 // The winner of a rally serves the next one. r.logged: what the score log says.
 function servingOf(r, before, firstServer) {
   if (r.logged !== "unknown") return r.logged;
@@ -855,7 +886,7 @@ function middleInBack(zones, setter, firstServer) {
 // human: a person tagged it. ai: AI high confidence, counts as done. verify: AI low.
 // todo: nothing yet (red). A person's tag always wins over the AI's.
 // The AI's tag for a rally, unless a person cleared the rally (rejecting it).
-const aiFor = (r) => (S.state.cleared?.[key(r)] ? null : S.ai.rallies[key(r)]);
+const aiFor = (r) => (S.state.cleared?.[key(r)] || S.state.winners?.[key(r)]?.winner ? null : S.ai.rallies[key(r)]);
 function statusOf(r) {
   if (S.state.rallies[key(r)]) return "human";
   const ai = aiFor(r);
@@ -1589,7 +1620,11 @@ function renderRally() {
   const sc = (u, th) => `${u}–${th}`;
   $("#rallyTitle").replaceChildren(
     `${t("set")} ${r.set} · ${t("rally")} ${r.rally} · ${sc(r.score_us_before, r.score_them_before)} → `,
-    el("span", { class: r.winner }, sc(r.score_us_after, r.score_them_after)));
+    el("span", { class: r.winner }, sc(r.score_us_after, r.score_them_after)),
+    el("button", { class: "btn small", title: t("wrongWinnerTip"), onclick: winnerDialog }, t("wrongWinner")));
+  const off = S.off[r.set];
+  $("#scoreOff").hidden = !off;
+  $("#scoreOff").textContent = off ? t(off > 0 ? "offHigh" : "offLow", { n: Math.abs(off), set: r.set }) : "";
   const n = S.match.existing_actions[key(r)], tag = S.state.rallies[key(r)];
   $("#rallyTitle").title = n && !tag && !S.blind ? t("existing", { n }) : "";
   $("#rallyMeta").textContent = r.serving === "unknown" ? t("servingUnknown") : "";
@@ -1629,7 +1664,7 @@ function renderRally() {
   clear.disabled = !undo && !tag && !ai && !dirty();
   $("#saveBtn").textContent = t(statusOf(r) === "verify" && !dirty() ? "saveRight" : "saveNext");
 
-  warn(tag?.corrected ? t("corrected") : "");
+  warn(staleEnding(tag, r) ? t("staleEnding") : staleServer(tag, r, rot) ? t("staleServer", { n: tag.server }) : tag?.corrected ? t("corrected") : "");
   $("#rallyList .cur")?.classList.remove("cur");
   $(`#rallyList li[data-i="${S.idx}"]`)?.classList.add("cur");
   showCurrent();
@@ -1792,7 +1827,13 @@ function renderSetPanel() {
     btn(t(yt ? "skipSet" : "unskipSet"), toggleSkipSet));
 }
 
+// A saved server who cannot have served, now that the score or the rotation says otherwise.
+const staleServer = (tag, r, rot) => tag?.server != null && (r.serving === "them" || (rot?.server != null && rot.server !== tag.server));
+// A saved ending that cannot be right with the team that, by the corrected score, served.
+const staleEnding = (tag, r) => !!tag && r.serving !== "unknown" && (SERVE_ENDINGS.includes(tag.outcome) ? actorOf(tag.outcome, r.winner) !== r.serving
+  : tag.outcome === "reception_error" && actorOf(tag.outcome, r.winner) === r.serving);
 function renderList() {
+  const rots = {}, rotAt = (r) => (rots[r.set] ||= rotationFor(r.set))[r.rally];
   const total = S.rows.length, st = S.rows.map(statusOf), left = S.rows.filter(needsYou).length, set = cur().set;
   $("#progressBar").style.width = `${(100 * (total - left)) / Math.max(1, total)}%`;
   $("#progressText").textContent = `${t("setLeft", { set, left: whatIsLeft(S.rows.filter((r) => r.set === set)) })} · ${t("matchDone", { t: total - left, n: total })}`;
@@ -1803,10 +1844,11 @@ function renderList() {
   // Timeouts and substitutions stand before the rally they came before.
   const events = [...subsFor(set).map((x) => ({ ...x, text: `⇄ ${t("subLine", x)}`, bucket: x.source === "sheet" ? null : "subs" })),
     ...Object.values(S.state.timeouts).map((x) => ({ ...x, text: `⏸ ${t("timeoutBy", { team: t(x.team) })}`, bucket: "timeouts" })),
-    ...Object.values(S.state.rotations || {}).filter((x) => x.player != null).map((x) => ({ ...x, before_rally: x.rally, text: `⟳ ${t("rotationSeen", x)}`, bucket: "rotations" }))]
+    ...Object.values(S.state.rotations || {}).filter((x) => x.player != null).map((x) => ({ ...x, before_rally: x.rally, text: `⟳ ${t("rotationSeen", x)}`, bucket: "rotations" })),
+    ...S.rows.filter((r) => r.winner !== r.log.winner).map((r) => ({ set: r.set, rally: r.rally, before_rally: r.rally, text: `⚑ ${t("winnerFixed", { n: r.rally, who: t(r.winner) })}`, bucket: "winners" }))]
     .filter((x) => x.set === set).sort((a, b) => a.before_rally - b.before_rally);
   const eventLine = (x) => el("li", { class: "ev" }, x.text,
-    x.bucket ? el("button", { title: t("removeRow"), "aria-label": t("removeRow"), onclick: () => (x.bucket === "rotations" ? placePlayer(x, null, null) : removeEvent(x.id, x.bucket)) }, "×") : null);
+    x.bucket ? el("button", { title: t("removeRow"), "aria-label": t("removeRow"), onclick: () => (x.bucket === "winners" ? setWinner(x, null) : x.bucket === "rotations" ? placePlayer(x, null, null) : removeEvent(x.id, x.bucket)) }, "×") : null);
   const items = [];
   S.rows.forEach((r, i) => {
     const s = st[i], tag = S.state.rallies[key(r)] || aiFor(r), prev = S.rows[i - 1];
@@ -1820,7 +1862,7 @@ function renderList() {
     const what = tag ? `${outcomeLabel(tag.outcome, actorOf(tag.outcome, r.winner))}${tag.player != null ? ` #${tag.player}` : ""}` : "";
     const old = s === "todo" && r.outcome !== "unknown" && !S.blind;  // published, but nobody has checked it here
     const [mark, cls, title] = s === "verify" ? ["?", "verify", "lgVerify"] : s === "todo" ? [old ? "•" : "", old ? "old" : "todo", "lgTodo"]
-      : tag.unsure ? ["✓ ?", "unsure", "unsure"] : ["✓", "done", s === "ai" ? "lgAi" : "lgHuman"];
+      : staleEnding(S.state.rallies[key(r)], r) ? ["✓ !", "unsure", "staleEndTip"] : staleServer(S.state.rallies[key(r)], r, rotAt(r)) ? ["✓ !", "unsure", "staleTip"] : tag.unsure ? ["✓ ?", "unsure", "unsure"] : ["✓", "done", s === "ai" ? "lgAi" : "lgHuman"];
     items.push(el("li", { "data-i": i, class: `${i === S.idx ? "cur" : ""}${gap ? " gap" : ""}`, title: gap ? t("gap") : "", onclick: () => go(i) },
       el("span", { class: "muted" }, `${r.set}.${r.rally}`),
       el("span", { class: `w-${r.winner}` }, `${r.score_us_after}–${r.score_them_after}`),
@@ -1909,6 +1951,22 @@ function lineupDialog() {
     if (ev.libero == null) ev.libero_for = null;
     if (await sendEvent(ev)) { S.state.lineups[String(r.set)] = ev; keepDraft(); loadDraft(); renderAll(); }
   });
+}
+// The scoreboard gave the point to the wrong team.
+function winnerDialog() {
+  const r = cur(), other = r.winner === "us" ? "them" : "us";
+  dialog(t("winnerTitle", { set: r.set, rally: r.rally }), [
+    el("p", {}, t("winnerAsk", { was: t(r.winner), who: t(other) })), el("p", { class: "muted small" }, t("winnerHow")),
+  ], () => setWinner(r, other === r.log.winner ? null : other));
+}
+async function setWinner({ set, rally }, winner) {
+  const k = `${set}:${rally}`;
+  if (!await sendEvent({ type: "winner", set, rally, winner })) return;
+  keepDraft();
+  (S.state.winners ||= {})[k] = { set, rally, winner };
+  delete S.state.rallies[k]; delete S.unsaved[k];  // how it ended was said about a point for the other team
+  if (S.undo?.k === k) S.undo = null;
+  loadDraft(); renderAll();
 }
 // Who plays where in this set. Only what a person changed is saved; the rest follows the starting six.
 function positionsDialog() {
@@ -2166,7 +2224,7 @@ async function boot() {
   S.state = S.match.state;
   setBlind(S.blind);  // now that the match and its AI tags are loaded
   S.sheet = S.match.sheet || { lineups: {}, subs: {} };
-  S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally), logged: r.serving }));
+  S.rows = S.match.rows.map((r) => ({ ...r, set: Number(r.set), rally: Number(r.rally), logged: r.serving, log: r }));
   S.players = { file: filePlayer($("#video")), youtube: youtubePlayer($("#ytWrap")) };
   $("#source").onchange = (e) => { localStorage.setItem("tagger.source", e.target.value); e.target.blur(); playRally(); };
   $("#ytShield").onclick = togglePlay;

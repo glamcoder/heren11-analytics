@@ -177,7 +177,7 @@ class SaveTrackerTest(unittest.TestCase):
     def run_js(self, body):
         src = (ts.STATIC / "tagger.js").read_text(encoding="utf-8")
         tracker = src[src.index("/* save-tracker:start */"):src.index("/* save-tracker:end */")]
-        r = subprocess.run(["node", "-e", tracker + body], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["node", "-"], input=tracker + body, capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
@@ -244,7 +244,7 @@ class DetailsPageTest(unittest.TestCase):
     def run_js(self, body):
         src = (ts.STATIC / "tagger.js").read_text(encoding="utf-8")
         block = src[src.index("/* details:start */"):src.index("/* details:end */")]
-        r = subprocess.run(["node", "-e", block + "console.log(JSON.stringify((() => {" + body + "})()))"],
+        r = subprocess.run(["node", "-"], input=block + "console.log(JSON.stringify((() => {" + body + "})()))",
                            capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
@@ -360,6 +360,30 @@ class DetailsPageTest(unittest.TestCase):
         # The middle in the back row, unless they serve first or are not chosen yet.
         self.assertEqual(out["middles"], [6, None, 1, None, None])
 
+    def test_corrected_winners_as_the_compiler_has_them(self):
+        import random
+        rnd, fields = random.Random(5), ("winner", "score_us_before", "score_them_before", "score_us_after", "score_them_after", "serving")
+        cases = []
+        for _ in range(60):
+            us = them = 0
+            rows, serving = [], rnd.choice(["us", "them"])
+            for rally in range(1, 21):
+                winner = rnd.choice(["us", "them"])
+                rows.append({"set": 1, "rally": rally, "winner": winner, "serving": serving if rnd.random() > .1 else "unknown", "outcome": "unknown",
+                             "score_us_before": us, "score_them_before": them, "score_us_after": us + (winner == "us"), "score_them_after": them + (winner == "them")})
+                us, them, serving = us + (winner == "us"), them + (winner == "them"), winner
+            rows = [r for r in rows if rnd.random() > .1]
+            ours, theirs = ([r for r in rows if r["winner"] == side] for side in ("us", "them"))
+            winners = {f"1:{r['rally']}": {"winner": {"us": "them", "them": "us"}[r["winner"]]} for r in (rnd.choice(ours), rnd.choice(theirs))}
+            cases.append((rows, winners))
+        page = self.run_js(f"""return {json.dumps(cases)}.map(([rows, winners]) => {{ const own = rows.map((r) => ({{ ...r, log: r }}));
+          return [correctWinners(own, winners), own.map((r) => ({{ ...r, log: 0, serving: r.logged, logged: 0 }})), correctWinners(own, Object.fromEntries(Object.entries(winners).slice(0, 1)))]; }})""")
+        for (rows, winners), (off, got, half) in zip(cases, page):
+            by_key = {(1, r["rally"]): {k: str(v) for k, v in r.items()} for r in rows}
+            ts.tag_compile.correct_winners(winners, by_key, {})
+            self.assertEqual([[str(r[f]) for f in fields] for r in got], [[r[f] for f in fields] for r in by_key.values()])
+            self.assertEqual((off, half), ({}, {"1": -1}))
+
     def test_missing_rallies_the_score_explains(self):
         self.assertEqual(self.run_js("""return [sideOutsMissed("them", 0, 2, "them"), sideOutsMissed("them", 1, 1, "them"),
           sideOutsMissed("us", 1, 1, "us"), sideOutsMissed("them", 2, 0, "us"), sideOutsMissed("us", 2, 3, "them"),
@@ -428,7 +452,7 @@ class DetailsPageTest(unittest.TestCase):
         ids = set(re.findall(r' id="([^"]+)"', html))
         self.assertEqual({x for x in re.findall(r"""\$\("#([A-Za-z]+)""", js) if x not in ids}, set())
         texts = js[js.index("const T = {"):js.index("\n};\n") + 4]
-        r = subprocess.run(["node", "-e", texts + "console.log(JSON.stringify([Object.keys(T.en), Object.keys(T.ru)]))"], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["node", "-"], input=texts + "console.log(JSON.stringify([Object.keys(T.en), Object.keys(T.ru)]))", capture_output=True, text=True, timeout=30)
         en, ru = json.loads(r.stdout)
         self.assertEqual(set(en), set(ru))
         used = set(re.findall(r'data-i18n(?:-title)?="([^"]+)"', html)) | set(re.findall(r'\bt\("(\w+)"[,)]', js))
