@@ -227,7 +227,7 @@
         "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-10T17:38:52+01:00",
+      "available_at": "2026-12-25T22:29:50.143169+00:00",
       "breakpoint": {
         "attempts": 76,
         "rate": 0.5,
@@ -235,8 +235,8 @@
       },
       "classified_outcomes": {
         "attempts": 150,
-        "rate": 0.3667,
-        "won": 55
+        "rate": 0.4,
+        "won": 60
       },
       "coverage": {
         "attempts": 181,
@@ -250,8 +250,8 @@
       "opponent": "vv Jonas HS 4",
       "phase_classified": {
         "attempts": 150,
-        "rate": 0.14,
-        "won": 21
+        "rate": 0.1533,
+        "won": 23
       },
       "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
@@ -266,11 +266,11 @@
         "won": 40
       },
       "technical_review": {
-        "classified": 55,
+        "classified": 60,
         "logged": 150,
         "not_reviewed": 0,
         "reviewed": 150,
-        "unclassified": 95,
+        "unclassified": 90,
         "unknown": 0
       },
       "warnings": []
@@ -482,19 +482,19 @@
         "won": 139
       },
       "outcome_confidence": {
-        "low": 53,
-        "medium": 113,
-        "unknown": 900
+        "low": 51,
+        "medium": 120,
+        "unknown": 895
       },
       "outcomes": {
-        "them:ace": 7,
+        "them:ace": 9,
         "them:attack_error": 6,
         "them:block": 11,
-        "them:kill": 45,
+        "them:kill": 48,
         "them:other_error": 1,
         "them:reception_error": 3,
         "them:serve_error": 18,
-        "them:unknown": 449,
+        "them:unknown": 444,
         "us:ace": 2,
         "us:attack_error": 6,
         "us:block": 5,
@@ -504,15 +504,15 @@
       },
       "phase_confidence": {
         "low": 23,
-        "medium": 53,
-        "unknown": 990
+        "medium": 55,
+        "unknown": 988
       },
       "rally_phases": {
         "them:first_attack": 6,
         "them:reception": 9,
-        "them:serve": 20,
+        "them:serve": 22,
         "them:transition": 10,
-        "them:unknown": 495,
+        "them:unknown": 493,
         "us:first_attack": 14,
         "us:reception": 2,
         "us:serve": 8,

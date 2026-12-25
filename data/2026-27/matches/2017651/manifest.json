@@ -24,7 +24,7 @@
       23
     ]
   ],
-  "available_at": "2026-12-10T17:38:52+01:00",
+  "available_at": "2026-12-25T22:29:50.143169+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "videos": [
@@ -39,7 +39,7 @@
   ],
   "youtube_url": "https://www.youtube.com/watch?v=xqdA3kAk3IY",
   "sha256": {
-    "rallies.csv": "cc250282afa14c774cdfd2fa9977afb9116f3828b18d59ccf4772c2e137c9286",
+    "rallies.csv": "2dd1d3fe36b55b7c0c751c24adcf4aeba5cf7a9a8e7afcc90926b9bd720cff59",
     "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a"
   },
   "review_notes": {
@@ -54,8 +54,8 @@
     "migration": "Source: legacy recordings/analysis CSV (not a schema 1.0 export). Set 4 legacy rally numbers converted to absolute indices; four rows with unescaped commas in notes repaired.",
     "original_analysis_available_at": "2026-12-10T12:33:00+01:00",
     "reviewed_rallies": 150,
-    "reviewed_classified": 55,
-    "reviewed_unclassified": 95,
+    "reviewed_classified": 60,
+    "reviewed_unclassified": 90,
     "not_reviewed": 0
   }
 }
