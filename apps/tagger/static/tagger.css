@@ -140,7 +140,7 @@ button.flow-name, .summary, .remove { cursor: pointer; }
 .mini-court button { font: inherit; font-size: .75rem; height: 21px; border: 0; border-radius: 3px; background: #fff; color: var(--muted); cursor: pointer; padding: 0; }
 .mini-court button:hover { background: #f1f0ec; } .mini-court button.on { background: var(--ink); color: #fff; }
 #positions { margin-top: 10px; }
-.positions { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px 14px; }
+.positions { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 5px 12px; }
 .positions label { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 6px; font-size: .88rem; font-variant-numeric: tabular-nums; }
 .positions select { font: inherit; min-width: 0; padding: 3px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; }
 .rally-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
@@ -227,7 +227,7 @@ pre.report { white-space: pre-wrap; font-size: .8rem; background: #f6f5f2; paddi
   .fields { min-height: 0; overflow: auto; }
   .rally-foot { margin-top: 8px; padding-top: 8px; gap: 8px 10px; }
   .under { grid-area: under; grid-template-columns: auto minmax(0, 1fr); align-content: stretch; min-height: 0; }
-  .under > .panel { max-width: 350px; } .under > .list-panel { max-width: none; overflow: hidden; }
+  .under > .panel { width: 326px; max-width: none; overflow: auto; } .under > .list-panel { width: auto; overflow: hidden; }
   .court { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 36px); } .set-actions { gap: 5px; }
 }
 @media (min-width: 1100px) and (max-width: 1399px) { .transport .clock { display: none; } }  /* the line above it shows where the video is */
@@ -235,5 +235,5 @@ pre.report { white-space: pre-wrap; font-size: .8rem; background: #f6f5f2; paddi
 @media (min-width: 1100px) and (max-aspect-ratio: 1/1) {
   .app { grid-template: "watch watch" auto "entry under" minmax(0, 1fr) / minmax(0, 1.35fr) minmax(0, 1fr); }
   .video-wrap { max-height: none; width: min(100%, calc((100vh - 760px) * 16 / 9)); justify-self: center; }
-  .under { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .under > .panel { max-width: none; }
+  .under { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .under > .panel { width: auto; }
 }

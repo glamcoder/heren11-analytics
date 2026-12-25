@@ -1040,23 +1040,22 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     keep_in_order(records, by_key, set(tagged) | first_contacts)
     drop_impossible_line_ups(records, by_key)
 
-    # Who played where, per set. What these tags say wins over what is published. An older
-    # published list has one position per shirt: it counts in the sets where the shirt played.
-    by_set = {s: dict(v) for s, v in actions_doc.get("positions_by_set", {}).items()}
-    earlier = actions_doc.pop("positions", {})
-    for (s, _), record in records.items():
-        for a in record["actions"]:
-            if a["side"] == "us" and str(a["actor"]) in earlier:
-                by_set.setdefault(str(s), {}).setdefault(str(a["actor"]), earlier[str(a["actor"])])
+    # Who played where, per set. Without anything about it in these tags, the published positions stay as they are.
     told = rally_details.positions_by_set(state["lineups"], state["subs"],
                                           state.get("positions"), state.get("set_positions"))
-    for s, here in told.items():
-        by_set.setdefault(s, {}).update(here)
-    by_set = {s: {k: v for k, v in sorted(here.items(), key=lambda x: int(x[0])) if numbers is None or int(k) in numbers}
-              for s, here in sorted(by_set.items()) if int(s) <= len(manifest["official_set_scores"])}
-    actions_doc.pop("positions_by_set", None)
-    if any(by_set.values()):
-        actions_doc["positions_by_set"] = {s: here for s, here in by_set.items() if here}
+    told = {s: {k: v for k, v in here.items() if numbers is None or int(k) in numbers}
+            for s, here in told.items() if int(s) <= len(manifest["official_set_scores"])}
+    if any(told.values()):
+        by_set = actions_doc.pop("positions_by_set", {})
+        # An older published list has one position per shirt: it counts in the sets where the shirt played.
+        earlier = actions_doc.pop("positions", {})
+        for (s, _), record in records.items():
+            for shirt in {str(a["actor"]) for a in record["actions"] if a["side"] == "us"} & set(earlier):
+                by_set.setdefault(str(s), {}).setdefault(shirt, earlier[shirt])
+        for s, here in told.items():
+            by_set.setdefault(s, {}).update(here)
+        actions_doc["positions_by_set"] = {s: dict(sorted(here.items(), key=lambda x: int(x[0])))
+                                           for s, here in sorted(by_set.items()) if here}
         report["positions"] = {s: len(here) for s, here in actions_doc["positions_by_set"].items()}
 
     actions_doc["rallies"] = [records[k] for k in sorted(records)]
