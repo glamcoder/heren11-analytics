@@ -31,7 +31,7 @@
         "evidence": {
           "basis": "visible_first_serve",
           "confidence": "medium",
-          "time": 2821.5,
+          "time": 2816.35,
           "video_id": "part1"
         },
         "source": "observed",
@@ -41,7 +41,7 @@
         "evidence": {
           "basis": "visible_formation",
           "confidence": "medium",
-          "time": 2821.5,
+          "time": 2816.35,
           "video_id": "part1"
         },
         "label": "R6",
@@ -54,7 +54,7 @@
         "evidence": {
           "basis": "visible_first_serve",
           "confidence": "medium",
-          "time": 4188.0,
+          "time": 4185.5,
           "video_id": "part1"
         },
         "source": "observed",
@@ -62,9 +62,9 @@
       },
       "start_rotation": {
         "evidence": {
-          "basis": "visible_zone_one",
-          "confidence": "high",
-          "time": 4188.0,
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 4185.5,
           "video_id": "part1"
         },
         "label": "R1",
@@ -77,7 +77,7 @@
         "evidence": {
           "basis": "visible_first_serve",
           "confidence": "medium",
-          "time": 5651.0,
+          "time": 5633.08,
           "video_id": "part1"
         },
         "source": "observed",
@@ -85,13 +85,13 @@
       },
       "start_rotation": {
         "evidence": {
-          "basis": "verified_service_order",
+          "basis": "visible_formation",
           "confidence": "medium",
-          "time": 5690.0,
+          "time": 5633.08,
           "video_id": "part1"
         },
         "label": "R6",
-        "source": "derived"
+        "source": "observed"
       }
     },
     "5": {
@@ -111,28 +111,28 @@
       ],
       "first_server": {
         "evidence": {
-          "basis": "verified_lineup",
+          "basis": "visible_first_serve",
           "confidence": "medium",
-          "time": 7107.0,
+          "time": 7099.35,
           "video_id": "part1"
         },
-        "source": "derived",
+        "source": "observed",
         "team": "us"
       },
       "start_rotation": {
         "evidence": {
-          "basis": "verified_lineup",
+          "basis": "visible_formation",
           "confidence": "medium",
-          "time": 7107.0,
+          "time": 7099.35,
           "video_id": "part1"
         },
         "label": "R1",
-        "source": "derived"
+        "source": "observed"
       }
     }
   },
   "source_sha256": {
-    "match.json": "009a6547dc5945557e58a8f998b4cd5c39a2c34f7233b7426924cb004835d270",
-    "rallies.csv": "32732b0dc6d12ebca6830e3c6bab632e73f66a9e0363eeb717b6ebc32f2200eb"
+    "match.json": "ecc7fa345ebb2136ff82dc8411eedc0d90cff8a2e6c58609e34240fa99a39ad8",
+    "rallies.csv": "f4f44f505624d38b422653de6cbd97019b0482f18747db4e9e2c30c67ea51246"
   }
 }
