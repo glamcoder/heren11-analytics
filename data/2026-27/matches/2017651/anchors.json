@@ -1,0 +1,95 @@
+{
+  "match_id": "2017651",
+  "schema_version": "pilot-0.2",
+  "sets": {
+    "1": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "medium",
+          "time": 1050.26,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "us"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 1050.26,
+          "video_id": "part1"
+        },
+        "label": "R1",
+        "source": "observed"
+      }
+    },
+    "2": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "medium",
+          "time": 2469.2,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "them"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 2469.2,
+          "video_id": "part1"
+        },
+        "label": "R6",
+        "source": "observed"
+      }
+    },
+    "3": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "medium",
+          "time": 249.47,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "us"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 249.47,
+          "video_id": "part1"
+        },
+        "label": "R1",
+        "source": "observed"
+      }
+    },
+    "4": {
+      "checkpoints": [
+        {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
+            "time": 548.33,
+            "video_id": "part2"
+          },
+          "label": "R5",
+          "rally": 31,
+          "serving": "them",
+          "source": "observed"
+        }
+      ]
+    }
+  },
+  "source_sha256": {
+    "match.json": "2fc12a3ccfa683b573ef704371a6ae9402e4f266fac4a56e7ae1019d283a9c91",
+    "rallies.csv": "2dd1d3fe36b55b7c0c751c24adcf4aeba5cf7a9a8e7afcc90926b9bd720cff59"
+  }
+}

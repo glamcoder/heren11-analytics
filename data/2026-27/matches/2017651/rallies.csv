@@ -3,11 +3,11 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 1,2,part1,1063.7,1065.5,1,0,2,0,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1069.5,unknown,unknown
 1,3,part1,1080,1093,2,0,3,0,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1100,unknown,unknown
 1,4,part1,1118,1126,3,0,3,1,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1136.5,unknown,unknown
-1,5,part1,1140.5,1142,3,1,3,2,them,observed,them,unknown,unknown,high,unknown,medium,partial,reviewed,1147.5,unknown,unknown
+1,5,part1,1140.50,1142.50,3,1,3,2,them,observed,them,ace,them,high,medium,medium,partial,reviewed,1147.5,serve,medium
 1,6,part1,1152,1157,3,2,4,2,them,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1161,unknown,unknown
 1,7,part1,1168.3,1175,4,2,5,2,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1177,unknown,unknown
 1,8,part1,1186.3,1198,5,2,6,2,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1205,unknown,unknown
-1,9,part1,1210.3,1218,6,2,6,3,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1222,unknown,unknown
+1,9,part1,1210.30,1217.20,6,2,6,3,us,inferred,them,kill,them,high,medium,medium,partial,reviewed,1222,unknown,unknown
 1,10,part1,1229,1247,6,3,6,4,them,inferred,them,unknown,unknown,high,unknown,low,partial,reviewed,1255,unknown,unknown
 1,11,part1,1264,1283,6,4,6,5,them,inferred,them,unknown,unknown,high,unknown,low,partial,reviewed,1290,unknown,unknown
 1,12,part1,1300,1303,6,5,7,5,them,inferred,us,attack_error,them,high,low,medium,full,reviewed,1308.5,unknown,unknown
@@ -24,7 +24,7 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 1,23,part1,1559,1567,11,11,12,11,them,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1573,unknown,unknown
 1,24,part1,1584.3,1589,12,11,13,11,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1592.5,unknown,unknown
 1,25,part1,1601.8,1604,13,11,13,12,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1610.5,unknown,unknown
-1,26,part1,1615,1619,13,12,13,13,them,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1624,unknown,unknown
+1,26,part1,1617.50,1619.00,13,12,13,13,them,inferred,them,ace,them,high,medium,medium,partial,reviewed,1624,serve,medium
 1,27,part1,1632,1648,13,13,13,14,them,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1654,unknown,unknown
 1,28,part1,1666,1683,13,14,13,15,them,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1688,unknown,unknown
 1,29,part1,1693,1708,13,15,14,15,them,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1713,unknown,unknown
@@ -32,7 +32,7 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 1,31,part1,1741,1749,14,16,15,16,them,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1754,unknown,unknown
 1,32,part1,1762.3,1768,15,16,16,16,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,1774.5,unknown,unknown
 1,33,part1,1781,1801,16,16,17,16,us,inferred,us,unknown,unknown,high,unknown,low,partial,reviewed,1806.5,unknown,unknown
-1,34,part1,1819.3,1831,17,16,17,17,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1837,unknown,unknown
+1,34,part1,1819.30,1831.00,17,16,17,17,us,inferred,them,kill,them,high,medium,medium,partial,reviewed,1837,unknown,unknown
 1,35,part1,1842,1851,17,17,17,18,them,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1861.5,unknown,unknown
 1,36,part1,1866,1874,17,18,17,19,them,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,1879.5,unknown,unknown
 1,37,part1,1937,1950,17,19,18,19,them,inferred,us,unknown,unknown,high,unknown,low,partial,reviewed,1956,unknown,unknown
@@ -42,7 +42,7 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 1,41,part1,2058,2063,19,21,19,22,them,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,2067.5,unknown,unknown
 1,42,part1,2079,2083,19,22,20,22,them,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,2088.5,unknown,unknown
 1,43,part1,2097.8,2110,20,22,21,22,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,2113,unknown,unknown
-1,44,part1,2124.3,2129,21,22,21,23,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,2133.5,unknown,unknown
+1,44,part1,2124.30,2128.30,21,22,21,23,us,inferred,them,kill,them,high,medium,medium,partial,reviewed,2133.5,unknown,unknown
 1,45,part1,2145,2151,21,23,22,23,them,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,2155.5,unknown,unknown
 1,46,part1,2166.8,2177,22,23,22,24,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,2182,unknown,unknown
 1,47,part1,2188,2197,22,24,23,24,them,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,2202,unknown,unknown
@@ -63,7 +63,7 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 2,12,part1,2768.8,2775.0,4,7,5,7,them,observed,us,unknown,unknown,high,unknown,low,partial,reviewed,2774.5,unknown,unknown
 2,13,part1,2786.0,2807.0,5,7,6,7,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,2813,unknown,unknown
 2,14,part1,2826.0,2827.5,6,7,6,8,us,observed,them,serve_error,us,high,low,medium,full,reviewed,2832,serve,low
-2,15,part1,2841.0,2850.5,6,8,7,8,them,observed,us,kill,us,high,low,medium,full,reviewed,2854.5,unknown,unknown
+2,15,part1,2841.00,2850.00,6,8,7,8,them,observed,us,kill,us,high,medium,medium,full,reviewed,2854.5,unknown,unknown
 2,16,part1,2862.0,2886.0,7,8,8,8,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,2891,unknown,unknown
 2,17,part1,2900.5,2912.5,8,8,8,9,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,2918,unknown,unknown
 2,18,part1,2931.0,2951.5,8,9,9,9,them,observed,us,unknown,unknown,high,unknown,medium,partial,reviewed,2954.5,unknown,unknown
@@ -83,7 +83,7 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 2,32,part1,3405.0,3428.0,19,12,19,13,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,3430,unknown,unknown
 2,33,part1,3440.3,3446.5,19,13,20,13,them,observed,us,kill,us,high,low,medium,full,reviewed,3460,unknown,unknown
 2,34,part1,3463.0,3471.5,20,13,20,14,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,3475.5,unknown,unknown
-2,35,part1,3491.8,3496.0,20,14,21,14,them,observed,us,kill,us,high,low,medium,full,reviewed,3500,unknown,unknown
+2,35,part1,3491.80,3496.00,20,14,21,14,them,observed,us,kill,us,high,medium,medium,full,reviewed,3500,unknown,unknown
 2,36,part1,3517.0,3529.0,21,14,21,15,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,3533.5,unknown,unknown
 2,37,part1,3541.8,3549.0,21,15,22,15,them,observed,us,kill,us,high,low,medium,full,reviewed,3552.5,unknown,unknown
 2,38,part1,3564.0,3576.0,22,15,22,16,us,inferred,them,unknown,unknown,high,unknown,medium,partial,reviewed,3580,unknown,unknown
@@ -94,7 +94,7 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 3,2,part1,3850.0,3875.5,0,1,1,1,them,inferred,us,unknown,unknown,high,unknown,low,partial,reviewed,3887,unknown,unknown
 3,3,part1,3897.0,3903.0,1,1,2,1,us,observed,us,unknown,unknown,high,unknown,medium,partial,reviewed,3911,transition,low
 3,4,part1,3920.3,3926.0,2,1,3,1,us,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,3929.5,unknown,unknown
-3,5,part1,3942.5,3964.5,3,1,3,2,us,inferred,them,kill,them,high,medium,medium,full,reviewed,3972,unknown,unknown
+3,5,part1,3942.50,3964.30,3,1,3,2,us,inferred,them,kill,them,high,medium,medium,full,reviewed,3972,unknown,unknown
 3,6,part1,3986.5,3989.5,3,2,3,3,them,observed,them,ace,them,high,low,medium,partial,reviewed,3996.5,reception,low
 3,7,part1,4007.0,4015.5,3,3,3,4,them,inferred,them,block,them,high,medium,medium,full,reviewed,4021.5,unknown,unknown
 3,8,part1,4033.5,4040.0,3,4,4,4,them,inferred,us,unknown,unknown,high,unknown,medium,partial,reviewed,4052,unknown,unknown
