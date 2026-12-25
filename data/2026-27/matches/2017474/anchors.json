@@ -29,9 +29,9 @@
       "checkpoints": [],
       "first_server": {
         "evidence": {
-          "basis": "visible_formation",
+          "basis": "visible_first_serve",
           "confidence": "medium",
-          "time": 2035,
+          "time": 2023.65,
           "video_id": "part1"
         },
         "source": "observed",
@@ -41,7 +41,7 @@
         "evidence": {
           "basis": "visible_formation",
           "confidence": "medium",
-          "time": 2035,
+          "time": 2023.65,
           "video_id": "part1"
         },
         "label": "R1",
@@ -132,7 +132,7 @@
     }
   },
   "source_sha256": {
-    "match.json": "1a13913fe69c17c9aebdd758d6c07ce82b8ae44d0dcf787f7b57be56dc0e35ac",
-    "rallies.csv": "9fb7be3c02546c31709353af033e52d3da254968c6b366a1e0286cdf7837e9f6"
+    "match.json": "0acc2e8607e94257e4c7e32888fb4fe68ae6ee2597f600f5af823d6ebbef10c0",
+    "rallies.csv": "beebf2e8bd4e0743ad6a660e0e39c7163cbaa732ec7b6f747fda25e8173c37ca"
   }
 }
