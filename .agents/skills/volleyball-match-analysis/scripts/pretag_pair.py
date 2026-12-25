@@ -11,6 +11,9 @@ every answer in recordings/work/<id>/ai-pretag/pair/ (private). It stops when a
 subscription limit is reached (exit 75): run the same command again later, finished
 rallies are skipped. --wait sleeps until the 5-hour window resets instead.
 
+A 4K video costs no more than a 1080p one: the clips and sheets stay the same size, and
+only the close looks (a zoom, a second look) come from the 4K picture. --no-4k ignores it.
+
 `merge` compares the answers by fixed rules (references/ai-pretag.md, "Two models").
 The public file gets shirt numbers and fixed sentences only, never a model's own words.
 """
@@ -34,6 +37,7 @@ sys.path.insert(0, str(HERE))
 import ai_tags  # noqa: E402  (also puts <repo>/scripts on the path)
 import rally_details  # noqa: E402
 import tag_compile  # noqa: E402
+import vbutil  # noqa: E402
 
 REPO = ai_tags.REPO
 # Green (nobody checks it) for rallies on which both models agree. Off until a blind
@@ -46,6 +50,7 @@ MODELS = {"codex": os.environ.get("PRETAG_CODEX_MODEL", "gpt-6.3-astra"),
 BATCH = 6            # rallies per model call
 CLIP_MAX = 40.0      # seconds before the score change, at most
 SHEET_SECONDS = 18.0  # the end of the clip that Codex gets as contact sheets
+SHARP_WIDTH = 2880   # px; from here on a video is sharp enough for closer looks than the 1080p clip gives
 SAME_TIME = 2.0      # seconds two readers may differ on the serve or the end
 PAUSED = 75
 LIMIT = re.compile(r"usage limit|rate.?limit|limit reached|quota|RESOURCE_EXHAUSTED|\b429\b", re.I)
@@ -97,8 +102,11 @@ Each clip starts after the previous point and ends when the scoreboard changes, 
 
 {view}
 """
-VIEW_NEON = """Watch each clip with your file viewing tool in two steps: first the whole clip once at VideoOptions FPS 1, MediaResolution low, only to find the serve; then only the part from 1 second before the serve to 1 second after the ball is dead, at FPS 5, MediaResolution high. Never view the dead time at high resolution. Look once more at the reception or the last contacts only if a shirt or the ending is still unclear. Use only what you see; null is better than a guess. Do not run shell commands and do not open any other file."""
-VIEW_CODEX = """You cannot play video. For each clip there are contact sheets sheets/<id>_01.jpg, _02.jpg, ... Each sheet has 6 tiles (2 columns, 3 rows, read left to right, then down) at 3 frames per second, so one sheet covers 2 seconds. Clip time of the first tile of sheet 01: {starts}. Look at every sheet of a clip with your image viewing tool. When you need detail (who received the serve, a shirt number, the last contacts), or the serve is before the first sheet, cut your own frames from clips/<id>.mp4 with ffmpeg, for example: ffmpeg -v error -ss 12.4 -t 1 -i clips/s1r07.mp4 -vf "fps=8,crop=900:700:300:380,tile=2x4" -y zoom/s1r07_a.jpg (run ffmpeg directly, one command per call). At most 4 zooms per rally. Use only what you see; null is better than a guess. Do not read any other file or folder."""
+VIEW_NEON = """Watch each clip with your file viewing tool in two steps: first the whole clip once at VideoOptions FPS 1, MediaResolution low, only to find the serve; then only the part from 1 second before the serve to 1 second after the ball is dead, at FPS 5, MediaResolution high. Never view the dead time at high resolution. Look once more at the reception or the last contacts only if a shirt or the ending is still unclear.{sharp} Use only what you see; null is better than a guess. Do not run shell commands and do not open any other file."""
+VIEW_CODEX = """You cannot play video. For each clip there are contact sheets sheets/<id>_01.jpg, _02.jpg, ... Each sheet has 6 tiles (2 columns, 3 rows, read left to right, then down) at 3 frames per second, so one sheet covers 2 seconds. Clip time of the first tile of sheet 01: {starts}. Look at every sheet of a clip with your image viewing tool. When you need detail (who received the serve, a shirt number, the last contacts), or the serve is before the first sheet, cut your own frames from clips/<id>.mp4 with ffmpeg, for example: ffmpeg -v error -ss 12.4 -t 1 -i clips/s1r07.mp4 -vf "fps=8,crop=900:700:300:380,tile=2x4" -y zoom/s1r07_a.jpg (run ffmpeg directly, one command per call). At most 4 zooms per rally.{sharp} Use only what you see; null is better than a guess. Do not read any other file or folder."""
+# Added for rallies filmed in 4K. They replace a look that is allowed anyway, so the cost stays the same.
+SHARP_NEON = """ For {ids} make that extra look in close/<id>_left.mp4 or close/<id>_right.mp4 (the same moments, the left or right part of the picture about twice as large): one of the two, only those seconds, and not the normal clip again."""
+SHARP_CODEX = """ For {ids} cut the zooms from full/<id>.mp4 instead: the same moments in 4K. {places} Keep each crop about 900x700 px there: the image costs the same and shows a smaller area twice as sharp. Never look at a whole 4K frame, and cut from clips/ when you need a larger area. These count towards the 4 zooms."""
 LINE_UP = """The players on court are given per rally. A shirt you report must be one of them. Use position, role and the readable number together; but if what you see contradicts the given line-up, report what you see and say so in notes.
 """
 QUESTION = """
@@ -143,7 +151,21 @@ def describe(r, dur, line_up):
     return text
 
 
-def build_prompt(reader, batch, ctx, cut, starts=None, details=False):
+def sharp_view(reader, batch, sizes):
+    """How to use the 4K picture, for the rallies that have one ({rally id: (width, height)}); else ""."""
+    have = {rally_id(r): sizes[rally_id(r)] for r in batch if (sizes or {}).get(rally_id(r))}
+    if not have:
+        return ""
+    ids = ", ".join(have)
+    if reader == "neon":
+        return SHARP_NEON.format(ids=ids)
+    places = " ".join(
+        f"A point x, y in a tile of a sheet is at {w / 960:g}*x, {w / 960:g}*y + {h * 0.3:.0f} in the {w}x{h} picture"
+        f" ({', '.join(i for i in have if have[i] == (w, h))})." for w, h in dict.fromkeys(have.values()))
+    return SHARP_CODEX.format(ids=ids, places=places)
+
+
+def build_prompt(reader, batch, ctx, cut, starts=None, details=False, sizes=None):
     """Codex gets the line-up. Neon gets only the roster, so that the two stay independent."""
     kit = (ctx["team_sheet"] or {}).get("kit") or {}
     bits = [f"HS11 shirts {kit['us']}" if kit.get("us") else "", f"HS11 libero in {kit['libero']}" if kit.get("libero") else "",
@@ -151,10 +173,11 @@ def build_prompt(reader, batch, ctx, cut, starts=None, details=False):
     bits = "; ".join(b for b in bits if b)
     liberos = set((ctx["roster"] or {}).get("liberos") or [])
     shirts = ", ".join(f"{n} (libero)" if n in liberos else str(n) for n in (ctx["roster"] or {}).get("numbers", [])) or "unknown"
+    sharp = sharp_view(reader, batch, sizes)
     if reader == "codex":
-        view = VIEW_CODEX.format(starts=", ".join(f"{rally_id(r)} {starts[rally_id(r)]} s" for r in batch))
+        view = VIEW_CODEX.format(sharp=sharp, starts=", ".join(f"{rally_id(r)} {starts[rally_id(r)]} s" for r in batch))
     else:
-        view = VIEW_NEON
+        view = VIEW_NEON.format(sharp=sharp)
     head = HEAD.format(kit=f" ({bits})" if bits else "", shirts=shirts, view=view)
     told = reader == "codex" and any(r["line_up"] for r in batch)
     lines = [describe(r, cut[rally_id(r)][2] - cut[rally_id(r)][1], told) for r in batch]
@@ -198,7 +221,7 @@ def ask_codex(prompt, ws, log):
 
 def ask_neon(prompt, ws, log):
     cmd = [find_agy(), "-p", prompt, "--model", MODELS["neon"], "--output-format", "json", "--sandbox",
-           "--add-dir", str(ws / "clips"), "--print-timeout", "540s"]
+           "--add-dir", str(ws / "clips"), "--add-dir", str(ws / "close"), "--print-timeout", "540s"]
     r = subprocess.run(cmd, cwd=ws, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=700)
     log.write_text(r.stdout + "\n" + r.stderr, encoding="utf-8")
     try:
@@ -249,8 +272,8 @@ def usage(reader, ws):
 
 # ------------------------------------------------------------------ clips
 
-def _encoder():
-    return (["-c:v", "h264_videotoolbox", "-b:v", "9M"] if sys.platform == "darwin"
+def _encoder(rate="9M"):
+    return (["-c:v", "h264_videotoolbox", "-b:v", rate] if sys.platform == "darwin"
             else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20"])
 
 
@@ -263,12 +286,39 @@ def cut_clip(rid, window, videos, ws):
             _cut(ws / "clips" / f"{rid}.mp4", window, videos)
 
 
-def _cut(clip, window, videos):
+def _cut(clip, window, videos, vf="scale='min(1920,iw)':-2", rate="9M", decode=()):
     video, start, end = window
     tmp = clip.with_name(f"{clip.stem}.part.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-t", f"{end - start:.2f}", "-i", videos[video],
-                    "-vf", "scale='min(1920,iw)':-2,fps=30", *_encoder(), "-c:a", "aac", str(tmp)], check=True)
+    # yuv420p: phones record HDR in 10 bits, which the H.264 encoders refuse
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *decode, "-ss", str(start), "-t", f"{end - start:.2f}", "-i", videos[video],
+                    "-vf", f"{vf},fps=30,format=yuv420p", *_encoder(rate), "-c:a", "aac", str(tmp)], check=True)
     tmp.replace(clip)
+
+
+def sharp_size(path):
+    """(width, height) of a video that is clearly sharper than the 1080p clips, else None."""
+    info = vbutil.probe(path)
+    return (info["width"], info["height"]) if info["width"] >= SHARP_WIDTH and info["width"] > info["height"] else None
+
+
+def cut_sharp(reader, rid, window, videos, ws):
+    """The 4K picture for one reader's close looks: the whole frame to zoom into, or two halves to watch.
+
+    A half is 55% of the width, so that they overlap, without the ceiling and the nearest floor."""
+    if reader == "codex":
+        files = {ws / "full" / f"{rid}.mp4": ("null", "30M")}
+    else:
+        files = {ws / "close" / f"{rid}_{side}.mp4": (f"crop=iw*0.55:ih*0.55:{x}:ih*0.3,scale=1920:-2", "9M")
+                 for side, x in (("left", "0"), ("right", "iw*0.45"))}
+    for f, (vf, rate) in files.items():
+        if not f.is_file():
+            _cut(f, window, videos, vf, rate, ("-hwaccel", "auto"))  # 4K is slow to decode in software
+
+
+def drop_sharp(reader, rid, ws):
+    """Only one reader uses these large files, so they go as soon as it has answered."""
+    for f in [ws / "full" / f"{rid}.mp4"] if reader == "codex" else (ws / "close").glob(f"{rid}_*.mp4"):
+        f.unlink(missing_ok=True)
 
 
 def cut_sheets(rid, window, ws):
@@ -282,6 +332,8 @@ def cut_sheets(rid, window, ws):
 
 
 def drop_footage(rid, ws):
+    for reader in (LEAD, CHECK):
+        drop_sharp(reader, rid, ws)
     for f in [ws / "clips" / f"{rid}.mp4", *(ws / "sheets").glob(f"{rid}_*.jpg"), *(ws / "zoom").glob(f"{rid}_*")]:
         f.unlink(missing_ok=True)
 
@@ -301,6 +353,7 @@ class Job:
         self.videos = {v["video_id"]: v["local_path"] for v in self.ctx["videos"]}
         self.ws = REPO / self.ctx["work_dir"] / "pair"
         self.details = bool(getattr(a, "details", False))
+        self.sharp = {}  # {video id: (width, height)}, only for videos in 4K; run() fills it
 
     def path(self, reader, rid):
         return self.ws / "answers" / reader / f"{rid}.json"
@@ -334,21 +387,25 @@ def read_all(job, reader, jobs, keep_weekly, wait):
 
     def batch_of(rs):
         ids = {rally_id(r) for r in rs}
-        starts = {}
+        starts, sizes = {}, {}
         for rid in sorted(ids):
             cut_clip(rid, job.windows[rid], job.videos, job.ws)
             if reader == "codex":
                 starts[rid] = cut_sheets(rid, job.windows[rid], job.ws)
+            if size := job.sharp.get(job.windows[rid][0]):
+                sizes[rid] = size
+                cut_sharp(reader, rid, job.windows[rid], job.videos, job.ws)
         log = job.ws / "logs" / f"{reader}-{min(ids)}-{int(time.time())}.log"
         try:
-            text, errors = ASK[reader](build_prompt(reader, rs, job.ctx, job.windows, starts, job.details), job.ws, log)
+            text, errors = ASK[reader](build_prompt(reader, rs, job.ctx, job.windows, starts, job.details, sizes), job.ws, log)
         except subprocess.TimeoutExpired:
             text, errors = "", "timed out"
         got = parse_answer(text, ids)
         for rid, ans in got.items():
             p = job.path(reader, rid)
             p.write_text(json.dumps({"model": MODELS[reader], "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                                     "window": job.windows[rid], "details": job.details, "answer": ans}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                     "window": job.windows[rid], "details": job.details, "sharp": rid in sizes, "answer": ans}, ensure_ascii=False, indent=1), encoding="utf-8")
+            drop_sharp(reader, rid, job.ws)
             if all(job.done(x, rid) for x in (LEAD, CHECK)):
                 drop_footage(rid, job.ws)
         return len(got), "" if len(got) == len(ids) else (errors or text[-500:] or "no answer")
@@ -387,13 +444,18 @@ def run(a):
     missing = sorted({job.windows[i][0] for i in open_ids if not job.videos.get(job.windows[i][0])})
     if missing:
         raise SystemExit(f"error: no local video for {', '.join(missing)} (recordings/video/ or TAGGER_VIDEO_DIR)")
-    for d in ("clips", "sheets", "zoom", "logs", *(f"answers/{x}" for x in readers)):
+    for d in ("clips", "full", "close", "sheets", "zoom", "logs", *(f"answers/{x}" for x in readers)):
         (job.ws / d).mkdir(parents=True, exist_ok=True)
     for tool in ["ffmpeg"] + ["codex"] * ("codex" in readers):
         if not shutil.which(tool):
             raise SystemExit(f"error: {tool} is not installed")
     if "neon" in readers:
         find_agy()
+    if not a.no_4k:
+        for v in sorted({job.windows[i][0] for i in open_ids}):
+            if size := sharp_size(job.videos[v]):
+                job.sharp[v] = size
+                print(f"{v} is {size[0]}x{size[1]}: close looks use the full picture (--no-4k turns this off)")
     with ThreadPoolExecutor(2) as ex:
         stopped = dict(zip(readers, ex.map(lambda x: read_all(job, x, a.jobs, a.keep_weekly, a.wait), readers)))
     for i in open_ids:  # footage is cut again when a later run needs it
@@ -748,6 +810,7 @@ def main(argv=None):
     ap.add_argument("--wait", action="store_true", help="run: sleep until a 5-hour window resets")
     ap.add_argument("--details", action="store_true",
                     help="run: also ask for the optional details (serve type and zone, attack types, earlier attacks); untested")
+    ap.add_argument("--no-4k", action="store_true", help="run: treat a 4K video as 1080p")
     ap.add_argument("--partial", action="store_true", help="merge: also rallies only one model has read")
     ap.add_argument("--tags", help="compare: a tags.jsonl from the tagger (default: the local log, else published data)")
     a = ap.parse_args(argv)

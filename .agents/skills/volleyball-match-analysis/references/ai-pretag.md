@@ -40,6 +40,7 @@ python3 -I .agents/skills/volleyball-match-analysis/scripts/frames.py "<local_pa
 ```
 
 - Window per rally: from `t_serve - 2` to `t_end + 1` when both are known. Otherwise from `t_score_change - 15` to `t_score_change`. Never cross into the next rally.
+- `--crop` counts in pixels of the source video. If the video is 4K, crop a smaller area at the same `--width 900`: the image costs the same and shows twice the detail. Do not raise `--width`.
 - Start at `--fps 2`. Zoom on the deciding moment (`--fps 4 --crop x:y:w:h --width 900 --cols 2 --rows 2`) to read a shirt number or see the ball land. Use at most 2 zooms per rally, then decide with what you have.
 - First establish, from the first rallies of each set, which side of the court and which shirt colour HS11 has. Teams change ends between sets. A HS11 shirt number must be on `roster.numbers`. A number you cannot read, or that is not on the roster, is null.
 - Look at the images yourself. Never guess from the score log alone what happened in a rally.
@@ -158,6 +159,7 @@ Rules:
 This section describes the default run. An agent working alone from this document can skip it.
 
 - **Independent readers.** Codex gets contact sheets and the team's line-up. Neon gets the clip and only the roster. Neither sees the other's answer, earlier tags or anyone's labels.
+- **4K videos.** Used only when the local video is at least 2880 px wide; a 1080p video is read exactly as before. `fetch_video.sh` downloads 1080p by default, so 4K needs the original file in `recordings/video/`. The clips and contact sheets stay the same size. Only the close looks that are allowed anyway use the 4K picture: Codex cuts its zooms from it, and Neon's extra look is at the left or right half of the picture. So the number and size of the images should not grow. `pretag_pair.py run --no-4k` turns it off. Not yet compared with people's tags: 4K answers are stored with `"sharp": true`.
 - **What the rules fix.** Our server comes from the team sheet and the score log. A shirt that is not on court (without a team sheet: not on the roster) is dropped. So is an ending that does not fit who served and who won.
 - **What must match:** `outcome`, `player`, `server` and the receiver. Where they differ, the tag shows Codex's value and the doubt gives both.
 - **Colour.** Every rally is `low` for now, also when both agree. `GREEN` in `pretag_pair.py` turns agreed rallies `high`. Switch it on only after a blind test against people's tags that were made without seeing AI suggestions. Even then a rally stays `low` when the pass grades or times differ, something was dropped, or neither model read the player's number (named by elimination).
