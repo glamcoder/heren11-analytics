@@ -1,0 +1,159 @@
+{
+  "match_id": "2017335",
+  "participants": [
+    117,
+    200,
+    243
+  ],
+  "participants_complete": false,
+  "positions_by_set": {
+    "1": {
+      "117": "outside",
+      "121": "middle",
+      "200": "libero",
+      "243": "setter",
+      "262": "opposite",
+      "273": "outside",
+      "36": "middle"
+    },
+    "2": {
+      "200": "libero"
+    },
+    "3": {
+      "112": "opposite",
+      "117": "outside",
+      "121": "middle",
+      "200": "libero",
+      "243": "setter",
+      "262": "opposite",
+      "273": "outside",
+      "63": "middle"
+    },
+    "4": {
+      "112": "opposite",
+      "117": "outside",
+      "121": "middle",
+      "200": "libero",
+      "243": "setter",
+      "262": "opposite",
+      "273": "outside",
+      "36": "middle",
+      "63": "middle"
+    }
+  },
+  "rallies": [
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "serve_type": "float",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "target_zone": 6,
+          "time": 1113.54,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "them",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 1113.54,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "attack_phase": "first",
+          "attack_type": "tip",
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "continued",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1113.54,
+          "touches": 3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 4,
+          "observation": "observed",
+          "outcome": "controlled",
+          "side": "us",
+          "skill": "dig",
+          "tagged": "new",
+          "time": 1113.54,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 5,
+          "observation": "observed",
+          "outcome": null,
+          "set_destination": 117,
+          "side": "us",
+          "skill": "set",
+          "tagged": "new",
+          "time": 1113.54,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 117,
+          "attack_from": "left",
+          "attack_phase": "transition",
+          "attack_type": "spike",
+          "confidence": "medium",
+          "contact": 6,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1113.54,
+          "touches": 3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "complete",
+        "block": "not_reviewed",
+        "dig": "partial",
+        "reception": "partial",
+        "serve": "complete",
+        "set": "partial"
+      },
+      "on_court": null,
+      "rally": 1,
+      "review": "partial",
+      "set": 1
+    }
+  ],
+  "replay_windows": [],
+  "schema_version": "1.0",
+  "season": "2026-27",
+  "source_sha256": {
+    "manifest.json": "c24690e2ed07588d7cdf2557000fbc617cfcb0b044e1b28f30afaf78a837eb7b",
+    "match.json": "5950df422b1c2a494e99122eb424e8d52e7b2f19cca03e965cd992725a8a18c2",
+    "rallies.csv": "aca42c705d304ae97de930d4caad796cf93f2840911346f84b01b4193028db76"
+  },
+  "team": "Spaarnestad HS 11"
+}
