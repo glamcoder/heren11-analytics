@@ -1,0 +1,125 @@
+{
+  "match_id": "2017464",
+  "schema_version": "pilot-0.2",
+  "sets": {
+    "1": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "medium",
+          "time": 618.45,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "them"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 618.45,
+          "video_id": "part1"
+        },
+        "label": "R6",
+        "source": "observed"
+      }
+    },
+    "2": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "medium",
+          "time": 2024.45,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "us"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 2024.45,
+          "video_id": "part1"
+        },
+        "label": "R1",
+        "source": "observed"
+      }
+    },
+    "3": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "medium",
+          "time": 3578.53,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "them"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 3578.53,
+          "video_id": "part1"
+        },
+        "label": "R6",
+        "source": "observed"
+      }
+    },
+    "4": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "medium",
+          "time": 5308.09,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "us"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 5308.09,
+          "video_id": "part1"
+        },
+        "label": "R1",
+        "source": "observed"
+      }
+    },
+    "5": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_first_serve",
+          "confidence": "medium",
+          "time": 6706.5,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "us"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 6706.5,
+          "video_id": "part1"
+        },
+        "label": "R1",
+        "source": "observed"
+      }
+    }
+  },
+  "source_sha256": {
+    "match.json": "b6f1c557668281882af3f07c0f3f8fb99f0a07963fb50976f30b8e809b8c8747",
+    "rallies.csv": "599f27ec1d0e5ebf0ee6f7950e9c2a1f58728cc456d2fb33f19ec4ac4568e184"
+  }
+}
