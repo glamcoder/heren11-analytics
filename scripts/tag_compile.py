@@ -556,7 +556,7 @@ def turn_serve(record, side):
     acts = []
     for a in record["actions"]:
         if a["skill"] == "serve" and a["side"] != side:
-            a = dict(a, side=side, actor=None)
+            a = dict(a, side=side, actor=None, outcome=None if a["outcome"] in ("ace", "error") else a["outcome"])
         elif a["skill"] == "reception" and a["side"] == side:
             continue
         acts.append(dict(a, contact=len(acts) + 1))
@@ -565,6 +565,23 @@ def turn_serve(record, side):
 
 UNKNOWN_ENDING = {"outcome": "unknown", "actor": "unknown", "outcome_confidence": "unknown", "phase": "unknown", "phase_confidence": "unknown"}
 LAST_CONTACTS = {"kill", "error", "ace", "point", "blocked_terminal"}
+
+
+def forget_ending(key, by_key, records):
+    """The published ending of a rally that cannot be right any more: to tag again."""
+    by_key[key] = dict(by_key[key], **UNKNOWN_ENDING)
+    if key in records:
+        left = [a for a in records[key]["actions"] if a["outcome"] not in LAST_CONTACTS]
+        records[key] = dict(records[key], actions=[dict(a, contact=i) for i, a in enumerate(left, 1)])
+
+
+def served_by(key, side, source, by_key, records):
+    """Rally key was served by side after all. The other team's ace or serve error, or this team's reception error, did not happen then."""
+    row = by_key[key] = dict(by_key[key], serving=side, serving_source=source)
+    if row["outcome"] in ("ace", "serve_error") and row["actor"] != side or row["outcome"] == "reception_error" and row["actor"] == side:
+        forget_ending(key, by_key, records)
+    if key in records:
+        records[key] = turn_serve(records[key], side)
 
 
 def correct_winners(winners, by_key, records):
@@ -588,20 +605,14 @@ def correct_winners(winners, by_key, records):
             new.update(score_us_after=str(score[0]), score_them_after=str(score[1]))
             if min(score) < 0 or (key != keys[-1] and max(score) >= (15 if s == 5 else 25) and abs(score[0] - score[1]) >= 2):
                 impossible = impossible or f"rally {key[1]} would end at {score[0]}-{score[1]}, and the set goes on"
-            after_corrected = before in out and before[1] == key[1] - 1
-            if after_corrected and row["serving"] != by_key[before]["winner"]:
-                new.update(serving=by_key[before]["winner"], serving_source="inferred")
+            by_key[key] = new
             if won != row["winner"]:
                 out[key] = row["winner"]
                 new["score_confidence"] = "medium"
-            if won != row["winner"] or (row["outcome"] in ("ace", "serve_error") and new["serving"] not in (row["actor"], "unknown")):
-                new.update(UNKNOWN_ENDING)
-                if key in records:
-                    records[key] = dict(records[key], actions=[
-                        dict(a, contact=i) for i, a in enumerate((a for a in records[key]["actions"] if a["outcome"] not in LAST_CONTACTS), 1)])
-            if new["serving"] != row["serving"] and key in records:
-                records[key] = turn_serve(records[key], new["serving"])
-            by_key[key], before = new, key
+                forget_ending(key, by_key, records)
+            if before in out and before[1] == key[1] - 1 and row["serving"] != by_key[before]["winner"]:
+                served_by(key, by_key[before]["winner"], "inferred", by_key, records)
+            before = key
         need(off == 0, f"set {s}: with the corrected winners we end {abs(off)} point{'s' if abs(off) > 1 else ''} too "
                        f"{'high' if off > 0 else 'low'}. Correct the winner of another rally in this set, or take one correction back")
         need(impossible is None, f"set {s}: with the corrected winners, {impossible}. Check which rallies were wrong")
@@ -620,9 +631,7 @@ def correct_first_serves(lineups, marks, by_key, records):
         if row is None or lineup.get("source") or row["serving"] == side or is_published(lineup, marks.get(set_s)):
             continue
         out[key] = row["serving"]
-        by_key[key] = dict(row, serving=side, serving_source="observed")
-        if key in records:
-            records[key] = turn_serve(records[key], side)
+        served_by(key, side, "observed", by_key, records)
     return out
 
 
@@ -1085,7 +1094,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
 
     records = {(r["set"], r["rally"]): r for r in actions_doc["rallies"]}
     participants = set(actions_doc["participants"])
-    served = correct_first_serves(state["lineups"], marks["lineups"], by_key, records)
+    first_serves = correct_first_serves(state["lineups"], marks["lineups"], by_key, records)
     winners = correct_winners(state.get("winners", {}), by_key, records)
     report["winners_corrected"] = [f"set {s} rally {n}: {was} → {by_key[(s, n)]['winner']}" for (s, n), was in sorted(winners.items())]
     rescored = {ev["set"] for ev in state.get("winners", {}).values()}
@@ -1099,11 +1108,10 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         if key in scored and "row" in held:
             if held["row"]["winner"] != scored[key]["winner"]:
                 continue  # its winner was corrected, or that was taken back, since it was sent
-            row = dict(held["row"], **{k: scored[key][k] for k in SCORE_FIELDS})
-            record = held["record"]
-            if record and row["serving"] != held["row"]["serving"] and row["serving"] != "unknown":
-                record = turn_serve(record, row["serving"])
-            held = dict(held, row=row, record=record)
+            rows_, records_ = {key: dict(held["row"], **{k: scored[key][k] for k in SCORE_FIELDS})}, {key: held["record"]} if held["record"] else {}
+            if scored[key]["serving"] not in (held["row"]["serving"], "unknown"):
+                served_by(key, scored[key]["serving"], scored[key]["serving_source"], rows_, records_)
+            held = dict(held, row=rows_[key], record=records_.get(key))
         if held["id"]:
             marks["rallies"][key_s] = held["id"]
         if "row" in held:
@@ -1126,11 +1134,11 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         elif "anchor" in held:
             anchors_doc["sets"].pop(set_s, None)
 
-    served.update({k: v for k, v in correct_first_serves(state["lineups"], marks["lineups"], by_key, records).items() if k not in served})
+    first_serves.update({k: v for k, v in correct_first_serves(state["lineups"], marks["lineups"], by_key, records).items() if k not in first_serves})
     # A correction that the open pull request already holds changes the log as well.
-    served.update({(int(r["set"]), 1): r["serving"] for r in rows if r["rally"] == "1" and r["set"] in state["lineups"]
+    first_serves.update({(int(r["set"]), 1): r["serving"] for r in rows if r["rally"] == "1" and r["set"] in state["lineups"]
                    and by_key[(int(r["set"]), 1)]["serving"] == state["lineups"][r["set"]]["first_server"] != r["serving"]})
-    report["first_serves_corrected"] = [f"set {s}: {was} → {by_key[(s, 1)]['serving']}" for (s, _), was in sorted(served.items())]
+    report["first_serves_corrected"] = [f"set {s}: {was} → {by_key[(s, 1)]['serving']}" for (s, _), was in sorted(first_serves.items())]
 
     tagged, included, first_contacts = {}, {}, set()
     for key_s, tag in state["rallies"].items():
@@ -1274,7 +1282,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     for set_s in noted:
         report["rotations_skipped"] += add_checkpoints(anchors_doc, set_s, state["lineups"][set_s], state["subs"], buf.getvalue())
     anchors_doc["sets"] = {s: x for s, x in anchors_doc["sets"].items() if x != {"checkpoints": []}}
-    rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue(), served, rescored)
+    rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue(), first_serves, rescored)
     for (s, n), row in by_key.items():  # rotations noted at a rally whose server is another team now
         for c in anchors_doc["sets"].get(str(s), {}).get("checkpoints", []) if s in rescored else []:
             if c["rally"] == n and "serving" in c and row["serving"] != "unknown":

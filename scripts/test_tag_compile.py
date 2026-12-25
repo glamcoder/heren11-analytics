@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import io
 import json
 import shutil
@@ -628,12 +629,21 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertEqual(served(tc.compile_match(path, path, tc.replay([json.dumps(ev)]), roster, marks)[0]), before)
 
     def test_a_corrected_first_serve_turns_the_recorded_serve_around(self):
-        act = lambda n, side, skill, actor: {"contact": n, "side": side, "skill": skill, "actor": actor}
+        act = lambda n, side, skill, actor: {"contact": n, "side": side, "skill": skill, "actor": actor, "outcome": None}
         records = {(1, 1): {"actions": [act(1, "them", "serve", None), act(2, "us", "reception", 5), act(3, "us", "attack", 7)]}}
         rows = {(1, 1): row(rally="1", serving="them")}
         self.assertEqual(tc.correct_first_serves({"1": lineup(first_server="us")}, {}, rows, records), {(1, 1): "them"})
         self.assertEqual(records[(1, 1)]["actions"], [act(1, "us", "serve", None), act(2, "us", "attack", 7)])
         self.assertEqual((rows[(1, 1)]["serving"], rows[(1, 1)]["serving_source"]), ("us", "observed"))
+        rows = {(1, 1): row(rally="1", serving="them", winner="them", outcome="ace", actor="them", outcome_confidence="medium")}
+        tc.correct_first_serves({"1": lineup(first_server="us")}, {}, rows, {})
+        self.assertEqual((rows[(1, 1)]["outcome"], rows[(1, 1)]["actor"]), ("unknown", "unknown"))  # their ace on our serve: to tag again
+        # An ace that only the record knows, and a reception error of the team that served.
+        rows = {(1, 1): row(rally="1", serving="them", winner="them", outcome="reception_error", actor="us", outcome_confidence="low")}
+        records = {(1, 1): {"actions": [dict(act(1, "them", "serve", None), outcome="ace")]}}
+        tc.served_by((1, 1), "us", "inferred", rows, records)
+        self.assertEqual((rows[(1, 1)]["outcome"], records[(1, 1)]["actions"]), ("unknown", []))
+        self.assertEqual(tc.turn_serve({"actions": [dict(act(1, "them", "serve", None), outcome="ace")]}, "us")["actions"], [dict(act(1, "us", "serve", None), outcome=None)])
 
     def test_corrected_winners(self):
         """2017564 set 1: a referee gave rally 33 to the wrong team and put it right by leaving rally 36 out."""
@@ -676,6 +686,17 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertEqual(score(read(compiled(flip(33), flip(36), *undo, sent=sent)[0]["export/rallies.csv"])), score(old))
         lines = tc.published_changes(start, units(files))["lines"]
         self.assertEqual(sum("point for" in x for x in lines), 2)
+
+    def test_more_tags_for_a_match_with_published_tags_and_a_reviewed_decision(self):
+        """2017564 has both: its reviewed set order is bound to the rally log, which a new tag changes."""
+        path = REPO / "data" / SEASON / "matches" / "2017564"
+        roster = tc.load_roster(REPO, SEASON, "2017564")
+        event = lambda n, day: tag("net_fault", rally=n, t_serve=None, t_end=None, at=f"2026-12-{day}T10:00:00+00:00")
+        marks = {"rallies": {"1:1": event(1, 24)["at"]}, "lineups": {}}
+        files, report = tc.compile_match(path, path, tc.replay([json.dumps(event(1, 24)), json.dumps(event(20, 26))]), roster, marks)
+        self.assertEqual((report["already_published"], report["tagged_rallies"]), (1, 1))
+        log = files["export/rallies.csv"].encode("utf-8")
+        self.assertEqual(json.loads(files["export/manifest.json"])["observed_chronology"]["rallies_sha256"], hashlib.sha256(log).hexdigest())
 
     def test_a_corrected_winner_corrects_what_was_recorded(self):
         def r(n, winner, us, them, serving, **kw):

@@ -177,7 +177,7 @@ class SaveTrackerTest(unittest.TestCase):
     def run_js(self, body):
         src = (ts.STATIC / "tagger.js").read_text(encoding="utf-8")
         tracker = src[src.index("/* save-tracker:start */"):src.index("/* save-tracker:end */")]
-        r = subprocess.run(["node", "-e", tracker + body], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["node", "-"], input=tracker + body, capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
@@ -244,7 +244,7 @@ class DetailsPageTest(unittest.TestCase):
     def run_js(self, body):
         src = (ts.STATIC / "tagger.js").read_text(encoding="utf-8")
         block = src[src.index("/* details:start */"):src.index("/* details:end */")]
-        r = subprocess.run(["node", "-e", block + "console.log(JSON.stringify((() => {" + body + "})()))"],
+        r = subprocess.run(["node", "-"], input=block + "console.log(JSON.stringify((() => {" + body + "})()))",
                            capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
@@ -452,7 +452,7 @@ class DetailsPageTest(unittest.TestCase):
         ids = set(re.findall(r' id="([^"]+)"', html))
         self.assertEqual({x for x in re.findall(r"""\$\("#([A-Za-z]+)""", js) if x not in ids}, set())
         texts = js[js.index("const T = {"):js.index("\n};\n") + 4]
-        r = subprocess.run(["node", "-e", texts + "console.log(JSON.stringify([Object.keys(T.en), Object.keys(T.ru)]))"], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["node", "-"], input=texts + "console.log(JSON.stringify([Object.keys(T.en), Object.keys(T.ru)]))", capture_output=True, text=True, timeout=30)
         en, ru = json.loads(r.stdout)
         self.assertEqual(set(en), set(ru))
         used = set(re.findall(r'data-i18n(?:-title)?="([^"]+)"', html)) | set(re.findall(r'\bt\("(\w+)"[,)]', js))

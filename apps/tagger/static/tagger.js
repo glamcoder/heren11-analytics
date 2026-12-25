@@ -70,6 +70,7 @@ const T = {
     offHigh: "Set {set} no longer ends on the right score: we have {n} too many. The scoreboard was put right later, so find a rally it gave to us that they won, and correct it too. Until then the tags cannot be sent.",
     offLow: "Set {set} no longer ends on the right score: we have {n} too few. The scoreboard was put right later, so find a rally it gave to them that we won, and correct it too. Until then the tags cannot be sent.",
     staleServer: "Server #{n} was saved here, but that does not fit the score and the rotation. Check who served and save again.", staleTip: "check the server",
+    staleEnding: "This does not fit who served, so the rally cannot have ended like this. Choose how it ended and save again.", staleEndTip: "check how it ended",
     whoStands: "Who stands in zone {z}?", standsOne: "One player is enough, the others follow. Not the libero: choose anybody else.",
     standsFix: "Changes the rotation from this rally on. If the whole set is wrong, correct the starting six.",
     rotationOpen: "The log does not show our rotation here. Click a zone and choose who stands there.",
@@ -217,6 +218,7 @@ const T = {
     offHigh: "Партия {set} больше не заканчивается верным счётом: у нас лишних очков — {n}. Табло потом поправили: найдите розыгрыш, который записали нам, а выиграли они, и исправьте его тоже. До этого разметку нельзя отправить.",
     offLow: "Партия {set} больше не заканчивается верным счётом: нам не хватает очков — {n}. Табло потом поправили: найдите розыгрыш, который записали им, а выиграли мы, и исправьте его тоже. До этого разметку нельзя отправить.",
     staleServer: "Здесь сохранён подающий #{n}, но это не сходится со счётом и расстановкой. Проверьте, кто подавал, и сохраните ещё раз.", staleTip: "проверьте подающего",
+    staleEnding: "Это не сходится с тем, кто подавал: так розыгрыш закончиться не мог. Выберите, чем он закончился, и сохраните ещё раз.", staleEndTip: "проверьте, чем закончился",
     whoStands: "Кто стоит в зоне {z}?", standsOne: "Достаточно одного игрока, остальные встанут сами. Не либеро: выберите любого другого.",
     standsFix: "Меняет расстановку с этого розыгрыша. Если неверна вся партия, исправьте стартовую шестёрку.",
     rotationOpen: "По записи не видно, как мы стоим. Нажмите на зону и выберите, кто в ней.",
@@ -1662,7 +1664,7 @@ function renderRally() {
   clear.disabled = !undo && !tag && !ai && !dirty();
   $("#saveBtn").textContent = t(statusOf(r) === "verify" && !dirty() ? "saveRight" : "saveNext");
 
-  warn(staleServer(tag, r, rot) ? t("staleServer", { n: tag.server }) : tag?.corrected ? t("corrected") : "");
+  warn(staleEnding(tag, r) ? t("staleEnding") : staleServer(tag, r, rot) ? t("staleServer", { n: tag.server }) : tag?.corrected ? t("corrected") : "");
   $("#rallyList .cur")?.classList.remove("cur");
   $(`#rallyList li[data-i="${S.idx}"]`)?.classList.add("cur");
   showCurrent();
@@ -1827,6 +1829,9 @@ function renderSetPanel() {
 
 // A saved server who cannot have served, now that the score or the rotation says otherwise.
 const staleServer = (tag, r, rot) => tag?.server != null && (r.serving === "them" || (rot?.server != null && rot.server !== tag.server));
+// A saved ending that cannot be right with the team that, by the corrected score, served.
+const staleEnding = (tag, r) => !!tag && r.serving !== "unknown" && (SERVE_ENDINGS.includes(tag.outcome) ? actorOf(tag.outcome, r.winner) !== r.serving
+  : tag.outcome === "reception_error" && actorOf(tag.outcome, r.winner) === r.serving);
 function renderList() {
   const rots = {}, rotAt = (r) => (rots[r.set] ||= rotationFor(r.set))[r.rally];
   const total = S.rows.length, st = S.rows.map(statusOf), left = S.rows.filter(needsYou).length, set = cur().set;
@@ -1857,7 +1862,7 @@ function renderList() {
     const what = tag ? `${outcomeLabel(tag.outcome, actorOf(tag.outcome, r.winner))}${tag.player != null ? ` #${tag.player}` : ""}` : "";
     const old = s === "todo" && r.outcome !== "unknown" && !S.blind;  // published, but nobody has checked it here
     const [mark, cls, title] = s === "verify" ? ["?", "verify", "lgVerify"] : s === "todo" ? [old ? "•" : "", old ? "old" : "todo", "lgTodo"]
-      : staleServer(S.state.rallies[key(r)], r, rotAt(r)) ? ["✓ !", "unsure", "staleTip"] : tag.unsure ? ["✓ ?", "unsure", "unsure"] : ["✓", "done", s === "ai" ? "lgAi" : "lgHuman"];
+      : staleEnding(S.state.rallies[key(r)], r) ? ["✓ !", "unsure", "staleEndTip"] : staleServer(S.state.rallies[key(r)], r, rotAt(r)) ? ["✓ !", "unsure", "staleTip"] : tag.unsure ? ["✓ ?", "unsure", "unsure"] : ["✓", "done", s === "ai" ? "lgAi" : "lgHuman"];
     items.push(el("li", { "data-i": i, class: `${i === S.idx ? "cur" : ""}${gap ? " gap" : ""}`, title: gap ? t("gap") : "", onclick: () => go(i) },
       el("span", { class: "muted" }, `${r.set}.${r.rally}`),
       el("span", { class: `w-${r.winner}` }, `${r.score_us_after}–${r.score_them_after}`),
