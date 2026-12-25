@@ -93,7 +93,7 @@ Skip any of them: an empty field means "not recorded", and nothing here stops a 
 - **Attacks.** Most rallies need only the last one, and it appears when you choose the rally end. For a longer rally, press **K** for each attack, starting with the first after the reception. The page switches teams by itself (**Us / Them** in the open attack corrects it) and asks for the next number: our attacker, or who dug their attack. For our attack, "Blocked, covered by" means that they blocked it and we kept the ball up. One attack is open at a time. Click another one to open it.
 - **Tick "no attack missing" (O) when that is true.** Only those rallies count towards attack percentages.
 - **Times.** An attack's time is a link: click it to see that moment. ⏱ sets it to the moment the video is at. An attack added after the rally, with the video already at its end, gets no time.
-- **Positions (P)** lists who played where. It is filled in from the starting sixes, so save it only to correct something.
+- **Positions (P)** stand under the rotation, for the set you are in, because a player can change position between sets. They are filled in from the starting six and the substitutions. Change one where it is wrong: it is saved at once, for that set only.
 
 ## AI pre-tags
 
@@ -148,7 +148,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
   - Details become fields of these contacts, or contacts of their own: our set, earlier attacks, digs, block touches ([data contract](data-contract.md), sections 5 and 5e). Our server is recorded with or without a serve mark. A rally that was published without its server gets it from its tag at the next **Send tags** (`servers_added` in the report); nothing else in it changes.
   - A tagged rally keeps the contacts a video analysis recorded for it. The tag completes and corrects them, and wins where they differ. The compile report lists these rallies (`completed_records`), and details it had to leave out (`details_skipped`).
   - What an earlier tag wrote for the rally is replaced by the new tag.
-  - `positions`: who played where, from the starting sixes or your own list.
+  - `positions_by_set`: who played where in each set, from the starting sixes and your corrections. A list saved before positions were per set still counts for the whole match, except for a player whose position changed between sets according to the starting sixes.
 - **`anchors.json`:** per set, `first_server` and `start_rotation` (`R1`–`R6` from the setter's zone, per [`hs11-rotation-reference.md`](hs11-rotation-reference.md)), both `observed`. Existing checkpoints are kept.
 - **Kept private:** substitutions and timeouts entered here stay in `tags.jsonl`. Substitutions the team gave before the analysis are public, in `team-sheet.json`.
 

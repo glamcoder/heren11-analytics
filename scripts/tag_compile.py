@@ -82,8 +82,9 @@ def validate_event(ev):
     if t == "remove":
         need(isinstance(ev.get("id"), str) and ev["id"], "remove needs id")
         return ev
-    if t == "positions":  # who plays where in this match, for all shirts at once
+    if t == "positions":  # who plays where: changes for one set, or (older) one list for the whole match
         need(isinstance(ev.get("positions"), dict), "positions must be an object")
+        need(ev.get("set") is None or (type(ev["set"]) is int and 1 <= ev["set"] <= 5), "set must be 1..5")
         return ev
     need(type(ev.get("set")) is int and 1 <= ev["set"] <= 5, "set must be 1..5")
     if t == "rally":
@@ -258,7 +259,8 @@ def replay(lines):
     # cleared: rallies a person cleared. A clear also rejects any AI pre-tag for the
     # rally, so it stays untagged until someone tags it again, or takes the clear back
     # (a "remove" of "clear:<set>:<rally>").
-    state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}, "cleared": {}, "positions": {}}
+    state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}, "cleared": {},
+             "positions": {}, "set_positions": {}}
     events = []
     for n, line in enumerate(lines, 1):
         line = line.strip()
@@ -283,7 +285,11 @@ def replay(lines):
         elif t in ("sub", "timeout"):
             state[t + "s"][ev["id"]] = ev
         elif t == "positions":
-            state["positions"] = rally_details.clean_positions(ev["positions"])
+            cleaned = rally_details.clean_positions(ev["positions"])
+            if ev.get("set") is None:
+                state["positions"] = cleaned
+            else:
+                state["set_positions"].setdefault(str(ev["set"]), {}).update(cleaned)
         else:
             state["subs"].pop(ev["id"], None)
             state["timeouts"].pop(ev["id"], None)
@@ -1034,13 +1040,24 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     keep_in_order(records, by_key, set(tagged) | first_contacts)
     drop_impossible_line_ups(records, by_key)
 
-    # A person's list is complete and wins; otherwise the starting sixes say who played where.
-    positions = state.get("positions") or {
-        **actions_doc.get("positions", {}), **rally_details.positions_from(state["lineups"], state["subs"])}
-    positions = {k: v for k, v in positions.items() if numbers is None or int(k) in numbers}
-    if positions:
-        actions_doc["positions"] = positions
-        report["positions"] = len(positions)
+    # Who played where, per set. What these tags say wins over what is published. An older
+    # published list has one position per shirt: it counts in the sets where the shirt played.
+    by_set = {s: dict(v) for s, v in actions_doc.get("positions_by_set", {}).items()}
+    earlier = actions_doc.pop("positions", {})
+    for (s, _), record in records.items():
+        for a in record["actions"]:
+            if a["side"] == "us" and str(a["actor"]) in earlier:
+                by_set.setdefault(str(s), {}).setdefault(str(a["actor"]), earlier[str(a["actor"])])
+    told = rally_details.positions_by_set(state["lineups"], state["subs"],
+                                          state.get("positions"), state.get("set_positions"))
+    for s, here in told.items():
+        by_set.setdefault(s, {}).update(here)
+    by_set = {s: {k: v for k, v in sorted(here.items(), key=lambda x: int(x[0])) if numbers is None or int(k) in numbers}
+              for s, here in sorted(by_set.items()) if int(s) <= len(manifest["official_set_scores"])}
+    actions_doc.pop("positions_by_set", None)
+    if any(by_set.values()):
+        actions_doc["positions_by_set"] = {s: here for s, here in by_set.items() if here}
+        report["positions"] = {s: len(here) for s, here in actions_doc["positions_by_set"].items()}
 
     actions_doc["rallies"] = [records[k] for k in sorted(records)]
     actions_doc["participants"] = sorted(participants)

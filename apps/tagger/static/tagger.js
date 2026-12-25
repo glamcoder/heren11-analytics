@@ -93,12 +93,11 @@ const T = {
     e_attack_error: "attack", e_serve_error: "serve", e_reception_error: "reception", e_ball_handling: "ball handling", e_net_fault: "net",
     e_line_fault: "line", e_rotation_fault: "rotation", e_other_error: "other",
     removeRow: "Remove",
-    positions: "Positions", positionsTitle: "Who plays where in this match", positionsHint: "Filled in from the starting six. Correct it where needed.",
+    positionsTitle: "Positions in set {set}", positionsHint: "Filled in from the starting six. Correct it where needed: it is saved at once, for this set only.",
     po_setter: "setter", po_outside: "outside", po_middle: "middle", po_opposite: "opposite", po_libero: "libero", liberoBlock: "A libero cannot serve or block.",
     kF: "serve type: float, power", kShiftDigit: "zone where the serve landed", kZ: "type of the attack: spike, tip, setter dump, free ball",
     kShiftZ: "where it came from: left, middle, right, back row", kM: "error: into the net, out", kK: "add the next attack", kO: "no attack is missing",
-    kP: "positions",
-    lineupMenu: "Line-up",
+    kP: "positions in this set",
     kShiftK: "add an attack by the other team",
     legend: "In the list of rallies",
     setLeft: "Set {set}: {left}",
@@ -227,12 +226,11 @@ const T = {
     e_attack_error: "атака", e_serve_error: "подача", e_reception_error: "приём", e_ball_handling: "касание", e_net_fault: "сетка",
     e_line_fault: "заступ", e_rotation_fault: "расстановка", e_other_error: "другое",
     removeRow: "Убрать",
-    positions: "Амплуа", positionsTitle: "Кто на какой позиции в этом матче", positionsHint: "Заполнено по стартовой шестёрке. Исправьте, где нужно.",
+    positionsTitle: "Амплуа в партии {set}", positionsHint: "Заполнено по стартовой шестёрке. Исправьте, где нужно: сохраняется сразу, только для этой партии.",
     po_setter: "связующий", po_outside: "доигровщик", po_middle: "центральный", po_opposite: "диагональный", po_libero: "либеро", liberoBlock: "Либеро не может подавать и блокировать.",
     kF: "тип подачи: планер, силовая", kShiftDigit: "зона, куда пришла подача", kZ: "тип атаки: удар, скидка, скидка связующего, перебили",
     kShiftZ: "откуда атака: слева, центр, справа, задняя линия", kM: "ошибка: в сетку, в аут", kK: "добавить следующую атаку", kO: "все атаки указаны",
-    kP: "амплуа",
-    lineupMenu: "Состав",
+    kP: "амплуа в этой партии",
     kShiftK: "добавить атаку другой команды",
     legend: "В списке розыгрышей",
     setLeft: "Партия {set}: {left}",
@@ -718,21 +716,32 @@ function nextSide(rows, serving, received) {
 const asSeen = (side, from) => (side === "them" ? { left: "right", right: "left" }[from] || from : from);
 // Zones of the receiving court, row by row, as seen on the video.
 const zonesAsSeen = (receiving) => (receiving === "us" ? [4, 3, 2, 5, 6, 1] : [1, 6, 5, 2, 3, 4]);
-// Positions from the starting sixes (same rule as rally_details.positions_from).
+// Who plays where in each set (same rule as rally_details.positions_by_set).
 const SERVICE_ORDER = ["setter", "outside", "middle", "opposite", "outside", "middle"];
-function positionsFrom(lineups, subs) {
-  const found = {};
+function positionsBySet(lineups, subs, matchWide = {}, chosen = {}) {
+  const out = {}, seen = {};
   for (const ev of lineups) {
-    const at = ev.zones.indexOf(ev.setter), here = {};
+    const at = ev.zones.indexOf(ev.setter);
+    let here = {};
     SERVICE_ORDER.forEach((name, i) => { here[ev.zones[(at + i) % 6]] = name; });
-    if (ev.libero_for != null && here[ev.libero_for] !== "middle") continue;
+    if (ev.libero_for != null && here[ev.libero_for] !== "middle") here = {};
     for (const s of subs.filter((x) => x.set === ev.set).sort((a, b) => a.before_rally - b.before_rally)) {
       if (here[s.out]) here[s.in] ??= here[s.out];
     }
     if (ev.libero != null) here[ev.libero] = "libero";
-    for (const [shirt, name] of Object.entries(here)) (found[shirt] ||= new Set()).add(name);
+    out[ev.set] = here;
+    for (const [shirt, name] of Object.entries(here)) (seen[shirt] ||= new Set()).add(name);
   }
-  return Object.fromEntries(Object.entries(found).filter(([, v]) => v.size === 1).map(([k, v]) => [k, [...v][0]]));
+  for (const ev of lineups) {
+    for (const n of playersOf(ev, subs)) if (matchWide[n] && !(seen[n]?.size > 1)) out[ev.set][n] = matchWide[n];
+  }
+  for (const [set, here] of Object.entries(chosen)) Object.assign(out[set] ||= {}, here);
+  return Object.fromEntries(Object.entries(out).filter(([, here]) => Object.keys(here).length));
+}
+// Everybody who plays in the set of this line-up.
+function playersOf(lineup, subs) {
+  const all = [...lineup.zones, lineup.libero, ...subs.filter((x) => x.set === lineup.set).map((x) => x.in)];
+  return [...new Set(all.filter((n) => n != null))];
 }
 // The libero plays for the two middles while they are in the back row (same rule as team_sheet.states):
 // for the player named in the line-up and the one opposite, or else for the middles by the usual order.
@@ -1585,6 +1594,7 @@ function renderRally() {
   $(`#rallyList li[data-i="${S.idx}"]`)?.classList.add("cur");
   showCurrent();
   renderCourt(rot);
+  renderPositions();
   renderLine();
   renderNumbers();
 }
@@ -1809,24 +1819,31 @@ function lineupDialog() {
     if (await sendEvent(ev)) { S.state.lineups[String(r.set)] = ev; keepDraft(); loadDraft(); renderAll(); }
   });
 }
-function positionsDialog() {
-  const roster = S.match.roster;
-  const lineups = S.match.sets.map((_, i) => lineupFor(i + 1)).filter(Boolean);
-  const subs = S.match.sets.flatMap((_, i) => subsFor(i + 1));
-  // A saved list is complete; otherwise the starting sixes and the match form fill it in.
-  const saved = Object.keys(S.state.positions || {}).length ? S.state.positions : null;
-  const now_ = saved ? { ...saved } : positionsFrom(lineups, subs);
-  if (!saved) for (const n of roster?.liberos || []) now_[n] ??= "libero";
-  const numbers = roster ? roster.numbers : Object.keys(now_).map(Number).sort((a, b) => a - b);
-  dialog(t("positionsTitle"), [
-    el("p", { class: "muted small" }, t(lineups.length ? "positionsHint" : "needLineup")),
+// The positions of this set, under the rotation. A choice is saved at once.
+function renderPositions() {
+  const set = cur().set, lineup = lineupFor(set), sets = S.match.sets.map((_, i) => i + 1);
+  const now_ = positionsBySet(sets.map(lineupFor).filter(Boolean), sets.flatMap(subsFor), S.state.positions, S.state.set_positions)[set] || {};
+  const numbers = [...new Set([...(lineup ? playersOf(lineup, subsFor(set)) : []), ...Object.keys(now_).map(Number)])].sort((a, b) => a - b);
+  const box = $("#positions"), shown = JSON.stringify([lang, set, numbers, now_]);
+  if (box.dataset.shown === shown) return;  // an open list of positions stays open
+  box.dataset.shown = shown;
+  box.hidden = !numbers.length;
+  box.replaceChildren(el("div", { class: "step-label", title: t("positionsHint") }, el("span", { class: "kbd" }, "P"), ` ${t("positionsTitle", { set })}`),
     el("div", { class: "positions" }, ...numbers.map((n) => el("label", {}, el("b", {}, `#${n}`),
-      el("select", { name: `p${n}` }, el("option", { value: "" }, "–"),
-        ...POSITIONS.map((x) => el("option", { value: x, selected: now_[n] === x }, t("po_" + x))))))),
-  ], async (f) => {
-    const positions = Object.fromEntries(numbers.map((n) => [String(n), f.get(`p${n}`)]).filter(([, v]) => v));
-    if (await sendEvent({ type: "positions", positions })) S.state.positions = positions;
-  });
+      el("select", { onchange: (e) => { e.target.blur(); setPosition(set, n, e.target.value); } },
+        now_[n] ? null : el("option", { value: "", disabled: true, selected: true }, "–"),
+        ...POSITIONS.map((x) => el("option", { value: x, selected: now_[n] === x }, t("po_" + x))))))));
+}
+const savedPositions = {};  // what the server has, for shirts changed on this page
+async function setPosition(set, n, name) {
+  const here = (S.state.set_positions ||= {})[set] ||= {}, at = `${set}:${n}`;
+  if (!(at in savedPositions)) savedPositions[at] = here[n];
+  here[n] = name;
+  renderPositions();
+  if (await sendEvent({ type: "positions", set, positions: { [n]: name } })) { savedPositions[at] = name; return; }
+  if (here[n] !== name) return;  // changed again since
+  if (savedPositions[at]) here[n] = savedPositions[at]; else delete here[n];  // not saved: show what is
+  renderPositions();
 }
 function subDialog() {
   const r = cur();
@@ -1936,7 +1953,7 @@ function extraKey(e) {
     }
     case "KeyK": if (!canHaveEarlier()) return false; addAttack(); return true;
     case "KeyO": if ($("#allRow").hidden) return false; x.all_attacks = !x.all_attacks; break;
-    case "KeyP": positionsDialog(); return true;
+    case "KeyP": $("#positions select")?.focus(); return true;
     default: return false;
   }
   renderRally();
@@ -2095,7 +2112,7 @@ async function boot() {
     markServe: () => { markServe(S.draft, now()); renderRally(); },
     markEnd: () => { markEnd(S.draft, now()); renderRally(); },
     save: () => saveRally(true),
-    lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog, positions: positionsDialog,
+    lineup: lineupDialog, sub: subDialog, timeout: timeoutDialog,
   })[b.dataset.act]?.()));
   $("#autoStop").onchange = (e) => e.target.blur();
   $("#unsure").onchange = (e) => { S.draft.unsure = e.target.checked; e.target.blur(); renderRally(); };

@@ -649,7 +649,11 @@ class PublishedMatchTest(unittest.TestCase):
     def test_details_and_positions_pass_the_validators(self):
         numbers = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
         libero = self.roster["liberos"][0]
-        state = tc.replay([json.dumps({"type": "positions", "positions": {str(numbers[0]): "setter", "999": "middle"}})])
+        state = tc.replay([json.dumps(x) for x in (
+            {"type": "positions", "set": 1, "positions": {str(numbers[0]): "opposite", "999": "middle"}},
+            {"type": "positions", "set": 2, "positions": {str(numbers[0]): "outside"}},
+            {"type": "positions", "set": 1, "positions": {str(numbers[1]): "outside"}},
+            {"type": "positions", "set": 1, "positions": {str(numbers[0]): "setter"}})])
         _, r = self.pick("them", "us")
         tsc = float(r["t_score_change"])
         state["rallies"][f"1:{r['rally']}"] = tag(
@@ -662,7 +666,14 @@ class PublishedMatchTest(unittest.TestCase):
                 "end": {"type": "tip", "from": "left", "touches": 3, "setter": numbers[0]}})
         files, report = self.compile(state)
         doc = json.loads(files["player-evidence/player-actions.json"])
-        self.assertEqual(doc["positions"], {str(numbers[0]): "setter"})  # 999 is not on the match form
+        sets = doc["positions_by_set"]
+        self.assertEqual((sets["1"][str(numbers[0])], sets["1"][str(numbers[1])], sets["2"][str(numbers[0])]),
+                         ("setter", "outside", "outside"))
+        self.assertNotIn("999", sets["1"])  # not on the match form
+        # The list published earlier, for the whole match, now stands under the sets where the shirt played.
+        self.assertNotIn("positions", doc)
+        with self.assertRaises(tc.TagError):
+            tc.replay([json.dumps({"type": "positions", "set": 6, "positions": {}})])
         record = next(x for x in doc["rallies"] if (x["set"], x["rally"]) == (1, int(r["rally"])))
         self.assertEqual(record["coverage"]["attack"], "complete")
         last = record["actions"][-1]

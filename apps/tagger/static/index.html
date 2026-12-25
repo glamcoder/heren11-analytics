@@ -126,18 +126,13 @@
           <div class="court" id="court"></div>
         </div>
         <div class="set-actions">
+          <button class="btn" data-act="lineup"><span class="kbd">L</span> <span data-i18n="lineup">Starting six</span></button>
           <button class="btn" data-act="sub"><span class="kbd">B</span> <span data-i18n="sub">Substitution</span></button>
           <button class="btn" data-act="timeout"><span class="kbd">T</span> <span data-i18n="timeout">Timeout</span></button>
-          <details class="menu" id="lineupMenu">
-            <summary class="btn"><span data-i18n="lineupMenu">Line-up</span> ▾</summary>
-            <div class="menu-box">
-              <button class="btn" data-act="lineup"><span class="kbd">L</span> <span data-i18n="lineup">Starting six</span></button>
-              <button class="btn" data-act="positions"><span class="kbd">P</span> <span data-i18n="positions">Positions</span></button>
-            </div>
-          </details>
         </div>
       </div>
       <div id="lineupHint" class="lineup-hint small"></div>
+      <div id="positions" hidden></div>
     </div>
     <div class="panel list-panel">
       <div class="list-head">
@@ -176,7 +171,7 @@
       <tr><td><span class="kbd">K</span></td><td data-i18n="kK">add the next attack</td></tr>
       <tr><td><span class="kbd">Shift</span> + <span class="kbd">K</span></td><td data-i18n="kShiftK">add an attack by the other team</td></tr>
       <tr><td><span class="kbd">O</span></td><td data-i18n="kO">no attack is missing</td></tr>
-      <tr><td><span class="kbd">P</span></td><td data-i18n="kP">positions</td></tr>
+      <tr><td><span class="kbd">P</span></td><td data-i18n="kP">positions in this set</td></tr>
       <tr><td><span class="kbd">U</span></td><td data-i18n="kU">mark not sure</td></tr>
       <tr><td><span class="kbd">Enter</span></td><td data-i18n="kEnter">save and go to the next rally</td></tr>
       <tr><td><span class="kbd">L B T</span></td><td data-i18n="kLBT">starting six, substitution, timeout</td></tr>

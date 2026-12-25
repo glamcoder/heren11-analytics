@@ -65,7 +65,6 @@ video { width: 100%; height: 100%; display: block; }
 .menu[open] > summary { border-color: var(--ink); }
 .menu-box { position: absolute; z-index: 6; right: 0; top: calc(100% + 5px); display: grid; gap: 6px; width: max-content; max-width: min(340px, 92vw); padding: 10px; background: var(--panel); border: 1px solid var(--ink); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
 .menu-box .btn { text-align: left; }
-#lineupMenu .menu-box { top: auto; bottom: calc(100% + 5px); }
 .transport { position: relative; } #syncMenu { position: static; }  /* the menu keeps to the edge of the bar, also when its button wraps */
 .sync-box { width: 320px; gap: 10px; } .sync-box label { display: grid; gap: 4px; }
 .transport { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -140,9 +139,10 @@ button.flow-name, .summary, .remove { cursor: pointer; }
 .mini-court.us { border-top: 3px solid #555; } .mini-court.them { border-bottom: 3px solid #555; }
 .mini-court button { font: inherit; font-size: .75rem; height: 21px; border: 0; border-radius: 3px; background: #fff; color: var(--muted); cursor: pointer; padding: 0; }
 .mini-court button:hover { background: #f1f0ec; } .mini-court button.on { background: var(--ink); color: #fff; }
-.positions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 16px; }
-.positions label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-dialog .positions select { width: 150px; }
+#positions { margin-top: 10px; }
+.positions { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px 14px; }
+.positions label { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 6px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.positions select { font: inherit; min-width: 0; padding: 3px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; }
 .rally-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
 .rally-foot .warn { width: 100%; margin: 0; }
 .complete { width: 100%; min-height: 1.3em; margin: -4px 0; font-size: .88rem; font-weight: 600; line-height: 1.3; color: var(--ok); }

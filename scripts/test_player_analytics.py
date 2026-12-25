@@ -173,6 +173,17 @@ class PilotTests(unittest.TestCase):
         self.doc["positions"] = {"94": "keeper"}
         self.fail("positions")
 
+    def test_positions_per_set(self):
+        self.doc["positions_by_set"] = {"1": {"94": "outside", "91": "setter"}}
+        r = self.run_calc()
+        self.assertEqual((self.player(r, 94)["position"], self.player(r, 94)["positions_by_set"]), ("outside", {"1": "outside"}))
+        self.doc["positions"] = {"94": "outside"}
+        self.fail("positions")
+        del self.doc["positions"]
+        for wrong in ({"9": {"94": "outside"}}, {"1": {"94": "keeper"}}, {"1": "outside"}, []):
+            self.doc["positions_by_set"] = wrong
+            self.fail("positions")
+
     def test_defence_may_follow_a_kill_only_on_the_other_side(self):
         acts = self.doc["rallies"][2]["actions"]
         kill = acts[-1]
