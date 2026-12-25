@@ -1,8 +1,2181 @@
 {
-  "player_analysis": null,
+  "player_analysis": {
+    "calculator_sha256": {
+      "player_analytics.py": "cb36dd85cbbe0d143df36b104565aab75a2ce93b68ec8d073d5d901f390a4661",
+      "rotation_pilot.py": "ab81b72ea5e0ffc26653980564200a1e9620d26f9fb534984d9fa9fc495d8bfc"
+    },
+    "evidence_directory": "data/2026-27/matches/2017335",
+    "evidence_revision": null,
+    "players": {
+      "action_sha256": "a64d4a4bae7369fdef86a6b1b0e1e62d92fa5123adcf2731c74ecd378510eb0b",
+      "coverage": {
+        "logged_rallies": 145,
+        "missing_rallies": 32,
+        "official_rallies": 177,
+        "replay_windows": 0,
+        "review": {
+          "complete": 0,
+          "not_reviewed": 144,
+          "partial": 1
+        },
+        "verified_lineups": 0
+      },
+      "match_id": "2017335",
+      "participants_complete": false,
+      "performance_allowed": false,
+      "players": [
+        {
+          "number": 36,
+          "on_court": null,
+          "position": "middle",
+          "positions_by_set": {
+            "1": "middle",
+            "4": "middle"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": false
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 63,
+          "on_court": null,
+          "position": "middle",
+          "positions_by_set": {
+            "3": "middle",
+            "4": "middle"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": false
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 112,
+          "on_court": null,
+          "position": "opposite",
+          "positions_by_set": {
+            "3": "opposite",
+            "4": "opposite"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": false
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 117,
+          "on_court": null,
+          "position": "outside",
+          "positions_by_set": {
+            "1": "outside",
+            "3": "outside",
+            "4": "outside"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": true
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 121,
+          "on_court": null,
+          "position": "middle",
+          "positions_by_set": {
+            "1": "middle",
+            "3": "middle",
+            "4": "middle"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": false
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 200,
+          "on_court": null,
+          "position": "libero",
+          "positions_by_set": {
+            "1": "libero",
+            "2": "libero",
+            "3": "libero",
+            "4": "libero"
+          },
+          "roster": {
+            "captain": false,
+            "libero": true,
+            "marked_played": true,
+            "observed_participant": true
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 243,
+          "on_court": null,
+          "position": "setter",
+          "positions_by_set": {
+            "1": "setter",
+            "3": "setter",
+            "4": "setter"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": true
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 262,
+          "on_court": null,
+          "position": "opposite",
+          "positions_by_set": {
+            "1": "opposite",
+            "3": "opposite",
+            "4": "opposite"
+          },
+          "roster": {
+            "captain": true,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": false
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 273,
+          "on_court": null,
+          "position": "outside",
+          "positions_by_set": {
+            "1": "outside",
+            "3": "outside",
+            "4": "outside"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": false
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "block": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": null,
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        }
+      ],
+      "roster": {
+        "dwf_reference": "H2C-BE",
+        "not_observed": [
+          36,
+          63,
+          112,
+          121,
+          262,
+          273
+        ],
+        "numbers": [
+          36,
+          63,
+          112,
+          117,
+          121,
+          200,
+          243,
+          262,
+          273
+        ],
+        "source": "nevobo-dwf"
+      },
+      "schema_version": "1.0",
+      "scope": "private_scored_rally_observed_sample",
+      "season": "2026-27",
+      "sets": [
+        {
+          "official_rallies": 43,
+          "review": {
+            "complete": 0,
+            "not_reviewed": 37,
+            "partial": 1
+          },
+          "set": 1,
+          "skill_coverage": {
+            "attack": {
+              "complete": 1,
+              "eligible_rallies": null,
+              "not_reviewed": 37,
+              "partial": 0
+            },
+            "block": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 38,
+              "partial": 0
+            },
+            "dig": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 37,
+              "partial": 1
+            },
+            "reception": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 37,
+              "partial": 1
+            },
+            "serve": {
+              "complete": 1,
+              "eligible_rallies": null,
+              "not_reviewed": 37,
+              "partial": 0
+            },
+            "set": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 37,
+              "partial": 1
+            }
+          },
+          "verified_lineups": 0
+        },
+        {
+          "official_rallies": 46,
+          "review": {
+            "complete": 0,
+            "not_reviewed": 39,
+            "partial": 0
+          },
+          "set": 2,
+          "skill_coverage": {
+            "attack": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 39,
+              "partial": 0
+            },
+            "block": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 39,
+              "partial": 0
+            },
+            "dig": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 39,
+              "partial": 0
+            },
+            "reception": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 39,
+              "partial": 0
+            },
+            "serve": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 39,
+              "partial": 0
+            },
+            "set": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 39,
+              "partial": 0
+            }
+          },
+          "verified_lineups": 0
+        },
+        {
+          "official_rallies": 45,
+          "review": {
+            "complete": 0,
+            "not_reviewed": 30,
+            "partial": 0
+          },
+          "set": 3,
+          "skill_coverage": {
+            "attack": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 30,
+              "partial": 0
+            },
+            "block": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 30,
+              "partial": 0
+            },
+            "dig": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 30,
+              "partial": 0
+            },
+            "reception": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 30,
+              "partial": 0
+            },
+            "serve": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 30,
+              "partial": 0
+            },
+            "set": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 30,
+              "partial": 0
+            }
+          },
+          "verified_lineups": 0
+        },
+        {
+          "official_rallies": 43,
+          "review": {
+            "complete": 0,
+            "not_reviewed": 38,
+            "partial": 0
+          },
+          "set": 4,
+          "skill_coverage": {
+            "attack": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 38,
+              "partial": 0
+            },
+            "block": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 38,
+              "partial": 0
+            },
+            "dig": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 38,
+              "partial": 0
+            },
+            "reception": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 38,
+              "partial": 0
+            },
+            "serve": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 38,
+              "partial": 0
+            },
+            "set": {
+              "complete": 0,
+              "eligible_rallies": null,
+              "not_reviewed": 38,
+              "partial": 0
+            }
+          },
+          "verified_lineups": 0
+        }
+      ],
+      "skills": {
+        "attack": {
+          "attributed": 1,
+          "classified": null,
+          "confidence": {
+            "medium": 1
+          },
+          "coverage": {
+            "complete": 1,
+            "eligible_rallies": null,
+            "not_reviewed": 144,
+            "official_rallies": 177,
+            "partial": 0
+          },
+          "eligible": null,
+          "low_or_inferred": 0,
+          "observed": 1,
+          "records": 1,
+          "unknown_actor": 0,
+          "unknown_outcome": 0
+        },
+        "block": {
+          "attributed": 0,
+          "classified": null,
+          "confidence": {},
+          "coverage": {
+            "complete": 0,
+            "eligible_rallies": null,
+            "not_reviewed": 145,
+            "official_rallies": 177,
+            "partial": 0
+          },
+          "eligible": null,
+          "low_or_inferred": 0,
+          "observed": 0,
+          "records": 0,
+          "unknown_actor": 0,
+          "unknown_outcome": 0
+        },
+        "dig": {
+          "attributed": 1,
+          "classified": null,
+          "confidence": {
+            "medium": 1
+          },
+          "coverage": {
+            "complete": 0,
+            "eligible_rallies": null,
+            "not_reviewed": 144,
+            "official_rallies": 177,
+            "partial": 1
+          },
+          "eligible": null,
+          "low_or_inferred": 0,
+          "observed": 1,
+          "records": 1,
+          "unknown_actor": 0,
+          "unknown_outcome": 0
+        },
+        "reception": {
+          "attributed": 0,
+          "classified": null,
+          "confidence": {},
+          "coverage": {
+            "complete": 0,
+            "eligible_rallies": null,
+            "not_reviewed": 144,
+            "official_rallies": 177,
+            "partial": 1
+          },
+          "eligible": null,
+          "low_or_inferred": 0,
+          "observed": 0,
+          "records": 0,
+          "unknown_actor": 0,
+          "unknown_outcome": 0
+        },
+        "serve": {
+          "attributed": 1,
+          "classified": null,
+          "confidence": {
+            "medium": 1
+          },
+          "coverage": {
+            "complete": 1,
+            "eligible_rallies": null,
+            "not_reviewed": 144,
+            "official_rallies": 177,
+            "partial": 0
+          },
+          "eligible": null,
+          "low_or_inferred": 0,
+          "observed": 1,
+          "records": 1,
+          "unknown_actor": 0,
+          "unknown_outcome": 0
+        },
+        "set": {
+          "attributed": 1,
+          "classified": null,
+          "confidence": {
+            "medium": 1
+          },
+          "coverage": {
+            "complete": 0,
+            "eligible_rallies": null,
+            "not_reviewed": 144,
+            "official_rallies": 177,
+            "partial": 1
+          },
+          "eligible": null,
+          "low_or_inferred": 0,
+          "observed": 1,
+          "records": 1,
+          "unknown_actor": 0,
+          "unknown_outcome": 1
+        }
+      },
+      "source_sha256": {
+        "manifest.json": "c24690e2ed07588d7cdf2557000fbc617cfcb0b044e1b28f30afaf78a837eb7b",
+        "match.json": "5950df422b1c2a494e99122eb424e8d52e7b2f19cca03e965cd992725a8a18c2",
+        "rallies.csv": "aca42c705d304ae97de930d4caad796cf93f2840911346f84b01b4193028db76"
+      },
+      "team": "Spaarnestad HS 11"
+    },
+    "rotations": {
+      "anchor_provenance": {
+        "1": {
+          "checkpoints": [],
+          "first_server": {
+            "evidence": {
+              "basis": "visible_first_serve",
+              "confidence": "medium",
+              "time": 1099.08,
+              "video_id": "part1"
+            },
+            "source": "observed",
+            "team": "us"
+          },
+          "start_rotation": {
+            "evidence": {
+              "basis": "visible_formation",
+              "confidence": "medium",
+              "time": 1099.08,
+              "video_id": "part1"
+            },
+            "label": "R1",
+            "source": "observed"
+          }
+        },
+        "2": {
+          "checkpoints": [],
+          "first_server": {
+            "evidence": {
+              "basis": "visible_first_serve",
+              "confidence": "medium",
+              "time": 2449.62,
+              "video_id": "part1"
+            },
+            "source": "observed",
+            "team": "them"
+          },
+          "start_rotation": {
+            "evidence": {
+              "basis": "visible_formation",
+              "confidence": "medium",
+              "time": 2449.62,
+              "video_id": "part1"
+            },
+            "label": "R6",
+            "source": "observed"
+          }
+        },
+        "3": {
+          "checkpoints": [],
+          "first_server": {
+            "evidence": {
+              "basis": "visible_first_serve",
+              "confidence": "medium",
+              "time": 3743.72,
+              "video_id": "part1"
+            },
+            "source": "observed",
+            "team": "us"
+          },
+          "start_rotation": {
+            "evidence": {
+              "basis": "visible_formation",
+              "confidence": "medium",
+              "time": 3743.72,
+              "video_id": "part1"
+            },
+            "label": "R1",
+            "source": "observed"
+          }
+        },
+        "4": {
+          "checkpoints": [],
+          "first_server": {
+            "evidence": {
+              "basis": "visible_first_serve",
+              "confidence": "medium",
+              "time": 5065.94,
+              "video_id": "part1"
+            },
+            "source": "observed",
+            "team": "them"
+          },
+          "start_rotation": {
+            "evidence": {
+              "basis": "visible_formation",
+              "confidence": "medium",
+              "time": 5065.94,
+              "video_id": "part1"
+            },
+            "label": "R6",
+            "source": "observed"
+          }
+        }
+      },
+      "coverage": {
+        "eligible_rallies": null,
+        "known_rotation": 99,
+        "logged_rallies": 145,
+        "official_rallies": 177
+      },
+      "eligibility": {
+        "rates_allowed": false,
+        "score_flow": true,
+        "season_rate_aggregation": false,
+        "technical_observations": false
+      },
+      "inputs": {
+        "anchors_sha256": "8f27b091507b5dc4f72bf0a13ce8e548adac2238f09e93c6fc185c022d97a419",
+        "match_json_sha256": "5950df422b1c2a494e99122eb424e8d52e7b2f19cca03e965cd992725a8a18c2",
+        "rallies_sha256": "aca42c705d304ae97de930d4caad796cf93f2840911346f84b01b4193028db76"
+      },
+      "match_id": "2017335",
+      "per_rotation": {
+        "R1": null,
+        "R2": null,
+        "R3": null,
+        "R4": null,
+        "R5": null,
+        "R6": null
+      },
+      "per_set_per_rotation": {
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "schema_version": "pilot-0.2",
+      "sets": {
+        "1": {
+          "checkpoints": 0,
+          "conflicts": [],
+          "coverage": {
+            "discontinuities": [
+              43
+            ],
+            "eligible": null,
+            "inferred": 36,
+            "known": 37,
+            "observed": 1,
+            "official_rallies": 43,
+            "rallies": 38,
+            "unknown": 1
+          },
+          "first_server": "us",
+          "rows": [
+            [
+              1,
+              "us",
+              "R1",
+              "observed"
+            ],
+            [
+              2,
+              "us",
+              "R1",
+              "inferred"
+            ],
+            [
+              3,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              4,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              5,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              6,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              7,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              8,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              9,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              10,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              11,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              12,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              13,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              14,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              15,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              16,
+              "them",
+              "R3",
+              "inferred"
+            ],
+            [
+              17,
+              "them",
+              "R3",
+              "inferred"
+            ],
+            [
+              18,
+              "us",
+              "R4",
+              "inferred"
+            ],
+            [
+              19,
+              "us",
+              "R4",
+              "inferred"
+            ],
+            [
+              20,
+              "us",
+              "R4",
+              "inferred"
+            ],
+            [
+              21,
+              "them",
+              "R4",
+              "inferred"
+            ],
+            [
+              22,
+              "us",
+              "R5",
+              "inferred"
+            ],
+            [
+              23,
+              "them",
+              "R5",
+              "inferred"
+            ],
+            [
+              24,
+              "us",
+              "R6",
+              "inferred"
+            ],
+            [
+              25,
+              "us",
+              "R6",
+              "inferred"
+            ],
+            [
+              26,
+              "them",
+              "R6",
+              "inferred"
+            ],
+            [
+              27,
+              "them",
+              "R6",
+              "inferred"
+            ],
+            [
+              28,
+              "them",
+              "R6",
+              "inferred"
+            ],
+            [
+              29,
+              "us",
+              "R1",
+              "inferred"
+            ],
+            [
+              30,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              31,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              32,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              33,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              34,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              35,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              36,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              37,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              43,
+              "unknown",
+              "unknown",
+              "unknown"
+            ]
+          ],
+          "serving_diagnostics": {
+            "compared": 37,
+            "csv_mismatches": []
+          },
+          "start_rotation_used": true
+        },
+        "2": {
+          "checkpoints": 0,
+          "conflicts": [],
+          "coverage": {
+            "discontinuities": [
+              25,
+              32
+            ],
+            "eligible": null,
+            "inferred": 20,
+            "known": 21,
+            "observed": 1,
+            "official_rallies": 46,
+            "rallies": 39,
+            "unknown": 18
+          },
+          "first_server": "them",
+          "rows": [
+            [
+              1,
+              "them",
+              "R6",
+              "observed"
+            ],
+            [
+              2,
+              "them",
+              "R6",
+              "inferred"
+            ],
+            [
+              3,
+              "us",
+              "R1",
+              "inferred"
+            ],
+            [
+              4,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              5,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              6,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              7,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              8,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              9,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              10,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              11,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              12,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              13,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              14,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              15,
+              "them",
+              "R3",
+              "inferred"
+            ],
+            [
+              16,
+              "them",
+              "R3",
+              "inferred"
+            ],
+            [
+              17,
+              "us",
+              "R4",
+              "inferred"
+            ],
+            [
+              18,
+              "us",
+              "R4",
+              "inferred"
+            ],
+            [
+              19,
+              "them",
+              "R4",
+              "inferred"
+            ],
+            [
+              20,
+              "us",
+              "R5",
+              "inferred"
+            ],
+            [
+              21,
+              "us",
+              "R5",
+              "inferred"
+            ],
+            [
+              25,
+              "unknown",
+              "unknown",
+              "unknown"
+            ],
+            [
+              26,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              27,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              32,
+              "unknown",
+              "unknown",
+              "unknown"
+            ],
+            [
+              33,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              34,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              35,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              36,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              37,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              38,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              39,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              40,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              41,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              42,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              43,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              44,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              45,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              46,
+              "us",
+              "unknown",
+              "unknown"
+            ]
+          ],
+          "serving_diagnostics": {
+            "compared": 37,
+            "csv_mismatches": []
+          },
+          "start_rotation_used": true
+        },
+        "3": {
+          "checkpoints": 0,
+          "conflicts": [],
+          "coverage": {
+            "discontinuities": [
+              14,
+              33,
+              40,
+              43
+            ],
+            "eligible": null,
+            "inferred": 9,
+            "known": 10,
+            "observed": 1,
+            "official_rallies": 45,
+            "rallies": 30,
+            "unknown": 20
+          },
+          "first_server": "us",
+          "rows": [
+            [
+              1,
+              "us",
+              "R1",
+              "observed"
+            ],
+            [
+              2,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              3,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              4,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              5,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              6,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              7,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              8,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              9,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              10,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              14,
+              "unknown",
+              "unknown",
+              "unknown"
+            ],
+            [
+              15,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              16,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              17,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              18,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              19,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              20,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              21,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              22,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              23,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              24,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              25,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              26,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              27,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              28,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              33,
+              "unknown",
+              "unknown",
+              "unknown"
+            ],
+            [
+              40,
+              "unknown",
+              "unknown",
+              "unknown"
+            ],
+            [
+              43,
+              "unknown",
+              "unknown",
+              "unknown"
+            ],
+            [
+              44,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              45,
+              "them",
+              "unknown",
+              "unknown"
+            ]
+          ],
+          "serving_diagnostics": {
+            "compared": 25,
+            "csv_mismatches": []
+          },
+          "start_rotation_used": true
+        },
+        "4": {
+          "checkpoints": 0,
+          "conflicts": [],
+          "coverage": {
+            "discontinuities": [
+              37
+            ],
+            "eligible": null,
+            "inferred": 30,
+            "known": 31,
+            "observed": 1,
+            "official_rallies": 43,
+            "rallies": 38,
+            "unknown": 7
+          },
+          "first_server": "them",
+          "rows": [
+            [
+              1,
+              "them",
+              "R6",
+              "observed"
+            ],
+            [
+              2,
+              "them",
+              "R6",
+              "inferred"
+            ],
+            [
+              3,
+              "us",
+              "R1",
+              "inferred"
+            ],
+            [
+              4,
+              "us",
+              "R1",
+              "inferred"
+            ],
+            [
+              5,
+              "us",
+              "R1",
+              "inferred"
+            ],
+            [
+              6,
+              "us",
+              "R1",
+              "inferred"
+            ],
+            [
+              7,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              8,
+              "them",
+              "R1",
+              "inferred"
+            ],
+            [
+              9,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              10,
+              "us",
+              "R2",
+              "inferred"
+            ],
+            [
+              11,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              12,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              13,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              14,
+              "them",
+              "R2",
+              "inferred"
+            ],
+            [
+              15,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              16,
+              "us",
+              "R3",
+              "inferred"
+            ],
+            [
+              17,
+              "them",
+              "R3",
+              "inferred"
+            ],
+            [
+              18,
+              "them",
+              "R3",
+              "inferred"
+            ],
+            [
+              19,
+              "them",
+              "R3",
+              "inferred"
+            ],
+            [
+              20,
+              "them",
+              "R3",
+              "inferred"
+            ],
+            [
+              21,
+              "us",
+              "R4",
+              "inferred"
+            ],
+            [
+              22,
+              "them",
+              "R4",
+              "inferred"
+            ],
+            [
+              23,
+              "them",
+              "R4",
+              "inferred"
+            ],
+            [
+              24,
+              "them",
+              "R4",
+              "inferred"
+            ],
+            [
+              25,
+              "them",
+              "R4",
+              "inferred"
+            ],
+            [
+              26,
+              "them",
+              "R4",
+              "inferred"
+            ],
+            [
+              27,
+              "them",
+              "R4",
+              "inferred"
+            ],
+            [
+              28,
+              "us",
+              "R5",
+              "inferred"
+            ],
+            [
+              29,
+              "them",
+              "R5",
+              "inferred"
+            ],
+            [
+              30,
+              "them",
+              "R5",
+              "inferred"
+            ],
+            [
+              31,
+              "them",
+              "R5",
+              "inferred"
+            ],
+            [
+              37,
+              "unknown",
+              "unknown",
+              "unknown"
+            ],
+            [
+              38,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              39,
+              "them",
+              "unknown",
+              "unknown"
+            ],
+            [
+              40,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              41,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              42,
+              "us",
+              "unknown",
+              "unknown"
+            ],
+            [
+              43,
+              "us",
+              "unknown",
+              "unknown"
+            ]
+          ],
+          "serving_diagnostics": {
+            "compared": 36,
+            "csv_mismatches": []
+          },
+          "start_rotation_used": true
+        }
+      },
+      "status": "observed rotation sample; analyst acceptance for publication"
+    }
+  },
   "player_inputs": {
-    "anchors.json": null,
-    "player-actions.json": null,
+    "anchors.json": "8f27b091507b5dc4f72bf0a13ce8e548adac2238f09e93c6fc185c022d97a419",
+    "player-actions.json": "a64d4a4bae7369fdef86a6b1b0e1e62d92fa5123adcf2731c74ecd378510eb0b",
     "roster.json": "b17154b0a2031ffa4198a0180fee4aecf3a4c577caff67415cefdd39aafca333"
   },
   "team": {
@@ -12,12 +2185,12 @@
       "season_rate_aggregation": false,
       "technical_observations": false
     },
-    "available_at": "2026-12-10T18:14:58+01:00",
+    "available_at": "2026-12-25T21:55:49.555378+00:00",
     "breakpoint": null,
     "classified_outcomes": {
       "attempts": 145,
-      "rate": 0.0,
-      "won": 0
+      "rate": 0.0138,
+      "won": 2
     },
     "close_late": null,
     "coverage": {
@@ -219,30 +2392,36 @@
     "official_url": "https://api.nevobo.nl/permalink/wedstrijd/2017335",
     "opponent": "Zaanstad HS 6",
     "outcome_confidence": {
-      "unknown": 145
+      "medium": 2,
+      "unknown": 143
     },
     "outcomes": {
       "them:unknown": 79,
-      "us:unknown": 66
+      "us:kill": 1,
+      "us:serve_error": 1,
+      "us:unknown": 64
     },
     "overlay_game_id": 14,
     "overlay_status": "scores_agree",
     "partial_or_score_only": 145,
     "phase_classified": {
       "attempts": 145,
-      "rate": 0.0,
-      "won": 0
+      "rate": 0.0069,
+      "won": 1
     },
     "phase_confidence": {
-      "unknown": 145
+      "medium": 1,
+      "unknown": 144
     },
     "rally_phases": {
       "them:unknown": 79,
-      "us:unknown": 66
+      "us:serve": 1,
+      "us:unknown": 65
     },
     "rate_scope": "restricted_sample",
     "review_scope": {
-      "not_reviewed": 145
+      "not_reviewed": 143,
+      "reviewed": 2
     },
     "schema_version": "1.2",
     "score_timestamp_coverage": {
@@ -315,26 +2494,32 @@
           25
         ],
         "outcome_confidence": {
-          "unknown": 38
+          "medium": 2,
+          "unknown": 36
         },
         "outcomes": {
           "them:unknown": 22,
-          "us:unknown": 16
+          "us:kill": 1,
+          "us:serve_error": 1,
+          "us:unknown": 14
         },
         "phase_confidence": {
-          "unknown": 38
+          "medium": 1,
+          "unknown": 37
         },
         "rally_phases": {
           "them:unknown": 22,
-          "us:unknown": 16
+          "us:serve": 1,
+          "us:unknown": 15
         },
         "rate_scope": "restricted_sample",
         "review_scope": {
-          "not_reviewed": 38
+          "not_reviewed": 36,
+          "reviewed": 2
         },
         "score_timeline": [
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               1,
               0
@@ -343,12 +2528,12 @@
               0,
               0
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 1,
-            "review_status": "not_reviewed",
+            "review_status": "reviewed",
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "observed",
@@ -1117,7 +3302,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               12,
               18
@@ -1126,12 +3311,12 @@
               11,
               18
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
-            "phase": "unknown",
-            "phase_confidence": "unknown",
+            "outcome": "serve_error",
+            "outcome_confidence": "medium",
+            "phase": "serve",
+            "phase_confidence": "medium",
             "rally": 30,
-            "review_status": "not_reviewed",
+            "review_status": "reviewed",
             "score_confidence": "medium",
             "serving": "them",
             "serving_source": "observed",
@@ -4494,15 +6679,15 @@
     "sideout": null,
     "source_schema_version": "1.2",
     "source_sha256": {
-      "manifest.json": "68e166499fa4f0167f51e8684d16392205009bb59eadbec17b347ff1a3d45dea",
+      "manifest.json": "c24690e2ed07588d7cdf2557000fbc617cfcb0b044e1b28f30afaf78a837eb7b",
       "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb",
-      "rallies.csv": "509e2ab98232183735ca33f303cdef07bd3943ed3e11bd0a072ce303658a94f0"
+      "rallies.csv": "aca42c705d304ae97de930d4caad796cf93f2840911346f84b01b4193028db76"
     },
     "technical_review": {
-      "classified": 0,
+      "classified": 2,
       "logged": 145,
-      "not_reviewed": 145,
-      "reviewed": 0,
+      "not_reviewed": 143,
+      "reviewed": 2,
       "unclassified": 0,
       "unknown": 0
     },

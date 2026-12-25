@@ -1,5 +1,5 @@
 set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_after,score_them_after,serving,serving_source,winner,outcome,actor,score_confidence,outcome_confidence,timing_confidence,visibility,review_status,t_score_change,phase,phase_confidence
-1,1,part1,1090,1101,0,0,1,0,us,observed,us,unknown,unknown,high,unknown,low,partial,not_reviewed,1111.5,unknown,unknown
+1,1,part1,1090,1101,0,0,1,0,us,observed,us,kill,us,high,medium,low,partial,reviewed,1111.5,unknown,unknown
 1,2,part1,1115,1124,1,0,1,1,us,inferred,them,unknown,unknown,high,unknown,low,partial,not_reviewed,1130,unknown,unknown
 1,3,part1,1137,1150,1,1,2,1,them,observed,us,unknown,unknown,medium,unknown,low,partial,not_reviewed,,unknown,unknown
 1,4,part1,1157.5,1166,2,1,2,2,us,observed,them,unknown,unknown,medium,unknown,low,partial,not_reviewed,,unknown,unknown
@@ -28,7 +28,7 @@ set,rally,video_id,t_serve,t_end,score_us_before,score_them_before,score_us_afte
 1,27,part1,1845,1860,10,16,10,17,them,observed,them,unknown,unknown,medium,unknown,low,partial,not_reviewed,,unknown,unknown
 1,28,part1,1868,1884,10,17,11,17,them,observed,us,unknown,unknown,medium,unknown,low,partial,not_reviewed,1888,unknown,unknown
 1,29,part1,1902,1913,11,17,11,18,us,observed,them,unknown,unknown,medium,unknown,low,partial,not_reviewed,,unknown,unknown
-1,30,part1,1920,1935,11,18,12,18,them,observed,us,unknown,unknown,medium,unknown,low,partial,not_reviewed,,unknown,unknown
+1,30,part1,1920,1935,11,18,12,18,them,observed,us,serve_error,them,medium,medium,low,partial,reviewed,,serve,medium
 1,31,part1,1945,1960,12,18,12,19,us,observed,them,unknown,unknown,medium,unknown,low,partial,not_reviewed,,unknown,unknown
 1,32,part1,1965,1973,12,19,12,20,them,observed,them,unknown,unknown,medium,unknown,low,partial,not_reviewed,1975,unknown,unknown
 1,33,part1,1985,2000,12,20,12,21,them,inferred,them,unknown,unknown,medium,unknown,low,partial,not_reviewed,2002,unknown,unknown
