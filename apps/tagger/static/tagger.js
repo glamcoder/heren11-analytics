@@ -62,6 +62,7 @@ const T = {
     timeoutTitle: "Timeout before rally", needLineup: "Enter the starting six (L) to get server suggestions.",
     gap: "Rallies are missing here. If the score does not show who served, the rotation continues once you enter our server or click a zone under “Our rotation”.",
     removeSix: "Remove the starting six", sixLate: "The log of this set starts at rally {n}. Enter the six as they stand there, then click a zone under “Our rotation” in that rally to confirm who stands in it.",
+    serveLogged: "The score log says: {who}. If that is wrong, choose the right team here: it corrects rally 1.",
     whoStands: "Who stands in zone {z}?", standsOne: "One player is enough, the others follow. Not the libero: choose anybody else.",
     standsFix: "Changes the rotation from this rally on. If the whole set is wrong, correct the starting six.",
     rotationOpen: "The log does not show our rotation here. Click a zone and choose who stands there.",
@@ -201,6 +202,7 @@ const T = {
     timeoutTitle: "Тайм-аут перед розыгрышем", needLineup: "Введите стартовую шестёрку (L), чтобы видеть подающего.",
     gap: "Здесь пропущены розыгрыши. Если по счёту не понять, кто подавал, расстановка продолжится, когда вы укажете нашего подающего или нажмёте на зону в «Нашей расстановке».",
     removeSix: "Убрать стартовую шестёрку", sixLate: "Запись этой партии начинается с розыгрыша {n}. Введите шестёрку, как она стоит там, затем в этом розыгрыше нажмите на зону в «Нашей расстановке» и подтвердите, кто в ней.",
+    serveLogged: "По записи счёта: {who}. Если это неверно, выберите здесь нужную команду: это исправит розыгрыш 1.",
     whoStands: "Кто стоит в зоне {z}?", standsOne: "Достаточно одного игрока, остальные встанут сами. Не либеро: выберите любого другого.",
     standsFix: "Меняет расстановку с этого розыгрыша. Если неверна вся партия, исправьте стартовую шестёрку.",
     rotationOpen: "По записи не видно, как мы стоим. Нажмите на зону и выберите, кто в ней.",
@@ -506,8 +508,12 @@ function rotationFor(set) {
   return out;
 }
 // Who served each rally: from the score log, else who won the rally before, else the line-up's first server.
+// Who served first, as a person entered it here, corrects the log (same rule as tag_compile.correct_first_serves).
 function fillServing() {
-  S.rows.forEach((r, i) => { r.serving = servingOf(r, S.rows[i - 1], lineupFor(r.set)?.first_server); });
+  S.rows.forEach((r, i) => {
+    const told = r.rally === 1 && S.state.lineups[String(r.set)];
+    r.serving = told ? told.first_server : servingOf(r, S.rows[i - 1], lineupFor(r.set)?.first_server);
+  });
 }
 
 /* ---------------- rally timing ---------------- */
@@ -1890,6 +1896,7 @@ function lineupDialog() {
     el("div", { class: "row" }, `${t("setter")}:`, setter),
     el("div", { class: "row" }, `${t("libero")}:`, libero, t("liberoFor"), liberoFor),
     el("div", { class: "row" }, `${t("firstServe")}:`, firstServe),
+    first && first.logged !== "unknown" ? el("p", { class: "muted small" }, t("serveLogged", { who: t(first.logged) })) : "",
     el("div", { class: "row muted small" }, `${t("atTime")}: ${fmt(old?.time ?? at)} (${r.video_id})`),
     S.state.lineups[String(r.set)] ? el("button", { class: "btn small", type: "button", onclick: remove }, t("removeSix")) : "",
   ], async (f) => {
