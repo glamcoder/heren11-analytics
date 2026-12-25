@@ -60,7 +60,11 @@ const T = {
     liberoFor: "replaces at first serve", firstServe: "First serve", atTime: "Taken at video time",
     cancel: "Cancel", save: "Save", subTitle: "Substitution before rally", out: "Out", in: "In",
     timeoutTitle: "Timeout before rally", needLineup: "Enter the starting six (L) to get server suggestions.",
-    gap: "Rallies are missing here. If the score does not show who served, the rotation continues once you enter our server.",
+    gap: "Rallies are missing here. If the score does not show who served, the rotation continues once you enter our server or click a zone under “Our rotation”.",
+    whoStands: "Who stands in zone {z}?", standsOne: "One player is enough, the others follow. Not the libero: choose anybody else.",
+    standsFix: "Changes the rotation from this rally on. If the whole set is wrong, correct the starting six.",
+    rotationOpen: "The log does not show our rotation here. Click a zone and choose who stands there.",
+    rotationSeen: "#{player} in zone {zone}", somebodyElse: "Somebody else?",
     existing: "touches known from the video analysis: {n}, your tag adds to them",
     oldOutcome: "Published", compiling: "Compiling…", compileOk: "Candidate is valid",
     compileBad: "Validation failed",
@@ -194,7 +198,11 @@ const T = {
     liberoFor: "заменяет на первой подаче", firstServe: "Первая подача", atTime: "Время в видео",
     cancel: "Отмена", save: "Сохранить", subTitle: "Замена перед розыгрышем", out: "Ушёл", in: "Вошёл",
     timeoutTitle: "Тайм-аут перед розыгрышем", needLineup: "Введите стартовую шестёрку (L), чтобы видеть подающего.",
-    gap: "Здесь пропущены розыгрыши. Если по счёту не понять, кто подавал, расстановка продолжится, когда вы укажете нашего подающего.",
+    gap: "Здесь пропущены розыгрыши. Если по счёту не понять, кто подавал, расстановка продолжится, когда вы укажете нашего подающего или нажмёте на зону в «Нашей расстановке».",
+    whoStands: "Кто стоит в зоне {z}?", standsOne: "Достаточно одного игрока, остальные встанут сами. Не либеро: выберите любого другого.",
+    standsFix: "Меняет расстановку с этого розыгрыша. Если неверна вся партия, исправьте стартовую шестёрку.",
+    rotationOpen: "По записи не видно, как мы стоим. Нажмите на зону и выберите, кто в ней.",
+    rotationSeen: "#{player} в зоне {zone}", somebodyElse: "Кто-то другой?",
     existing: "из видеоанализа уже известно касаний: {n}, разметка их дополнит",
     oldOutcome: "Опубликовано", compiling: "Сборка…", compileOk: "Кандидат прошёл проверку",
     compileBad: "Проверка не пройдена",
@@ -490,8 +498,9 @@ function rotationFor(set) {
   const lineup = lineupFor(set);
   if (!lineup) return {};
   const named = (r) => S.state.rallies[key(r)]?.server;
-  const out = rotations(lineup, subsFor(set), S.rows.filter((r) => r.set === set), named);
-  for (const x of Object.values(out)) x.label = LABEL_BY_SETTER_ZONE[x.zones.indexOf(lineup.setter) + 1] ?? null;
+  const seen = Object.fromEntries(Object.values(S.state.rotations || {}).filter((x) => x.set === set).map((x) => [x.rally, x]));
+  const out = rotations(lineup, subsFor(set), S.rows.filter((r) => r.set === set), named, seen);
+  for (const x of Object.values(out)) x.label = LABEL_BY_SETTER_ZONE[x.setterZone];
   return out;
 }
 // Who served each rally: from the score log, else who won the rally before, else the line-up's first server.
@@ -775,41 +784,62 @@ function sideOutsMissed(last, us, them, next) {
   })(last, us, them, 0);
   return found.size === 1 ? [...found][0] : null;
 }
-// Where we stood in each rally of a set, from the starting six, the score and the substitutions. Unknown after missing
-// rallies that the score does not explain, until somebody names our server. named(r): the server a person gave.
-function rotations(lineup, subs, rows, named) {
-  const out = {}, turn = (z) => z.slice(1).concat(z[0]);
-  let zones = lineup.zones.slice(), covered = coveredByLibero(lineup), known = true;
-  let prev = { rally: 0, winner: lineup.first_server, us: 0, them: 0 };
-  for (const r of rows) {
-    const missing = r.rally - prev.rally - 1;
-    if (missing > 0 && known) {
-      const us = Number(r.score_us_before) - prev.us, them = Number(r.score_them_before) - prev.them;
-      const n = us + them === missing ? sideOutsMissed(prev.winner, us, them, r.serving) : null;
-      if (n == null) known = false; else for (let i = 0; i < n; i++) zones = turn(zones);
-    }
-    for (const sb of subs.filter((x) => x.before_rally > prev.rally && x.before_rally <= r.rally).sort((a, b) => a.before_rally - b.before_rally)) {
-      zones = zones.map((p) => (p === sb.out ? sb.in : p));
-      covered = covered.map((p) => (p === sb.out ? sb.in : p));
-    }
-    if (!known && r.serving === "us" && zones.includes(named(r))) {
-      while (zones[0] !== named(r)) zones = turn(zones);
-      known = true;
-    }
-    if (known) {
-      const away = liberoReplaces(zones, covered, r.serving);
-      out[r.rally] = {
-        libero: away == null ? null : { in: lineup.libero, out: away },
-        onCourt: zones.map((p) => (p === away ? lineup.libero : p)),
-        setter: zones.includes(lineup.setter) ? lineup.setter : null,
-        zones, server: r.serving === "us" ? zones[0] : null,
-      };
-      if (r.winner === "us" && r.serving === "unknown") known = false;  // perhaps a side-out, perhaps not
-      if (r.winner === "us" && r.serving === "them") zones = turn(zones);
-    }
-    prev = { rally: r.rally, winner: r.winner, us: Number(r.score_us_after), them: Number(r.score_them_after) };
+// Who holds each place of the service order at a rally: the starting six (zone 1 first) after the substitutions.
+function placesAt(lineup, subs, rally) {
+  let places = lineup.zones.slice(), covered = coveredByLibero(lineup);
+  for (const sb of subs.filter((x) => x.before_rally <= rally).sort((a, b) => a.before_rally - b.before_rally)) {
+    places = places.map((p) => (p === sb.out ? sb.in : p));
+    covered = covered.map((p) => (p === sb.out ? sb.in : p));
   }
+  return { places, covered };
+}
+// How often we rotated between two logged rallies, or null when the log leaves it open. before: null at the set's start.
+function turnsBetween(before, r, firstServer) {
+  const p = before || { rally: 0, winner: firstServer, score_us_after: 0, score_them_after: 0 };
+  if (before && p.winner === "us" && p.serving === "unknown") return null;  // perhaps a side-out, perhaps not
+  const won = before && p.winner === "us" && p.serving === "them" ? 1 : 0, missing = r.rally - p.rally - 1;
+  if (missing <= 0) return won;
+  const us = Number(r.score_us_before) - Number(p.score_us_after), them = Number(r.score_them_before) - Number(p.score_them_after);
+  const n = us + them === missing ? sideOutsMissed(p.winner, us, them, r.serving) : null;
+  return n == null ? null : won + n;
+}
+// Where we stood in each rally of a set, from the starting six, the score and the substitutions. Where the log leaves
+// it open, one player whose place is known decides: seen (by rally: {zone, player}, wins over the score), or our server.
+// From there it is followed both ways, as far as the log is clear. named(r): the server a person gave.
+function rotations(lineup, subs, rows, named, seen = {}) {
+  const out = {}, setter = lineup.zones.indexOf(lineup.setter);
+  const at = rows.map((r) => placesAt(lineup, subs, r.rally)), turns = rows.map((r, i) => turnsBetween(rows[i - 1], r, lineup.first_server));
+  const turned = [];  // rotations since the start, null when unknown
+  rows.forEach((r, i) => {
+    const mark = seen[r.rally], place = mark?.player != null ? at[i].places.indexOf(mark.player) : -1;
+    const before = i ? turned[i - 1] : 0;
+    turned[i] = place >= 0 ? place - (mark.zone - 1) : before != null && turns[i] != null ? before + turns[i] : null;
+    if (turned[i] == null && r.serving === "us") {
+      const server = at[i].places.indexOf(named(r));
+      if (server >= 0) turned[i] = server;
+    }
+  });
+  for (let i = rows.length - 1; i > 0; i--) if (turned[i - 1] == null && turned[i] != null && turns[i] != null) turned[i - 1] = turned[i] - turns[i];
+  rows.forEach((r, i) => {
+    if (turned[i] == null) return;
+    const n = ((turned[i] % 6) + 6) % 6, { places, covered } = at[i], zones = places.slice(n).concat(places.slice(0, n));
+    const away = liberoReplaces(zones, covered, r.serving);
+    out[r.rally] = {
+      libero: away == null ? null : { in: lineup.libero, out: away },
+      onCourt: zones.map((p) => (p === away ? lineup.libero : p)),
+      setter: zones.includes(lineup.setter) ? lineup.setter : null,
+      setterZone: ((setter - n + 6) % 6) + 1,  // also when somebody came in for the setter
+      zones, server: r.serving === "us" ? zones[0] : null,
+    };
+  });
   return out;
+}
+// The middle whom the libero replaces at the first serve, or null: the one in the back row, unless they serve first.
+function middleInBack(zones, setter, firstServer) {
+  const at = zones.indexOf(setter);
+  if (at < 0) return null;
+  const i = [(at + 2) % 6, (at + 5) % 6].find((x) => [0, 4, 5].includes(x));
+  return i === 0 && firstServer === "us" ? null : zones[i] ?? null;
 }
 /* details:end */
 
@@ -865,7 +895,7 @@ function loadDraft() {
   }
   S.typed = "";
   S.target = "player";
-  S.open = null;
+  S.open = S.zone = null;
   S.live = false; S.folded = S.parked = S.stamped = null;
   S.clean = essence(S.draft);
   const kept = S.unsaved[key(r)];
@@ -1579,7 +1609,7 @@ function renderRally() {
   const rot = rotationFor(r.set)[r.rally];
   const aiSix = S.ai.lineups[String(r.set)];
   $("#lineupHint").replaceChildren(...(lineupFor(r.set) ? [] : [aiSix ? t("aiLineupLow", { d: doubtsText(aiSix.doubts) }) : t("needLineup"),
-    el("button", { class: "btn", onclick: lineupDialog }, el("span", { class: "kbd" }, "L"), " ", t("lineup"))]));
+    el("button", { class: "btn", onclick: lineupDialog }, el("span", { class: "kbd" }, "L"), " ", t("lineup"))]), lineupFor(r.set) && !rot ? t("rotationOpen") : "");
   $("#unsure").checked = !!d.unsure;
   $("#allRow").hidden = !d.outcome || !canHaveEarlier();
   $("#allAttacks").checked = !!d.details.all_attacks;
@@ -1694,10 +1724,37 @@ function markEnd(d, time) {
 function renderCourt(rot) {
   const z = rot?.onCourt, swap = rot?.libero;
   const order = [4, 3, 2, 5, 6, 1];
-  $("#court").replaceChildren(...order.map((zone) => el("div", { class: zone === 1 && rot?.server ? "srv" : "" },
-    el("small", {}, String(zone)), z ? String(z[zone - 1]) : "·",
+  $("#court").replaceChildren(...order.map((zone) => el("button", {
+    class: `cell${zone === 1 && rot?.server ? " srv" : ""}`, "aria-expanded": String(S.zone === zone), title: t("whoStands", { z: zone }),
+    onclick: () => { if (!lineupFor(cur().set)) return lineupDialog(); S.zone = S.zone === zone ? null : zone; renderCourt(rot); },
+  }, el("small", {}, String(zone)), z ? String(z[zone - 1]) : "·",
     swap && z[zone - 1] === swap.in ? el("small", { class: "swap", title: t("liberoIn", swap) }, `L ↔ ${swap.out}`) : "")));
   $("#rotLabel").textContent = rot?.label || "";
+  renderCourtPick(rot);
+}
+// Who stands in the zone somebody clicked. The order never changes within a set, so one player places all six.
+function renderCourtPick(rot) {
+  const box = $("#courtPick"), r = cur(), zone = S.zone;
+  box.hidden = !zone;
+  if (!zone) return;
+  const { places } = placesAt(lineupFor(r.set), subsFor(r.set), r.rally), here = rot?.zones[zone - 1];
+  box.replaceChildren(el("b", {}, t("whoStands", { z: zone })),
+    el("div", { class: "numpad" }, ...places.slice().sort((a, b) => a - b).map((n) => el("button", {
+      class: `btn num${n === here ? " on" : ""}`, onclick: () => (n === here ? closeCourtPick() : placePlayer(r, zone, n)),
+    }, String(n)))),
+    el("div", { class: "muted small" }, t(rot ? "standsFix" : "standsOne")),
+    el("div", { class: "row small" }, t("somebodyElse"), el("button", { class: "btn small", onclick: subDialog }, t("sub"))));
+  // Under the court, or over it when the window ends there.
+  box.style.marginTop = "";
+  const b = box.getBoundingClientRect();
+  if (b.bottom > innerHeight && $("#court").getBoundingClientRect().top > b.height + 12) box.style.marginTop = `${-($("#court").offsetHeight + b.height + 6)}px`;
+}
+function closeCourtPick() { S.zone = null; $("#courtPick").hidden = true; for (const x of document.querySelectorAll("#court .cell")) x.setAttribute("aria-expanded", "false"); }
+// player null takes the note back.
+async function placePlayer(r, zone, player) {
+  const i = S.rows.findIndex((x) => key(x) === key(r)), w = i >= 0 ? window_(i) : null, at = now(), seen = w && at != null && at >= w.start && at <= w.end + 5;
+  const ev = { type: "rotation", set: r.set, rally: r.rally, zone: player == null ? null : zone, player, video_id: r.video_id, time: seen ? round(at) : null };
+  if (await sendEvent(ev)) { (S.state.rotations ||= {})[key(r)] = ev; keepDraft(); loadDraft(); renderAll(); }
 }
 
 // "35 to check, 3 to tag", or "all done".
@@ -1737,10 +1794,11 @@ function renderList() {
   }, label)));
   // Timeouts and substitutions stand before the rally they came before.
   const events = [...subsFor(set).map((x) => ({ ...x, text: `⇄ ${t("subLine", x)}`, bucket: x.source === "sheet" ? null : "subs" })),
-    ...Object.values(S.state.timeouts).map((x) => ({ ...x, text: `⏸ ${t("timeoutBy", { team: t(x.team) })}`, bucket: "timeouts" }))]
+    ...Object.values(S.state.timeouts).map((x) => ({ ...x, text: `⏸ ${t("timeoutBy", { team: t(x.team) })}`, bucket: "timeouts" })),
+    ...Object.values(S.state.rotations || {}).filter((x) => x.player != null).map((x) => ({ ...x, before_rally: x.rally, text: `⟳ ${t("rotationSeen", x)}`, bucket: "rotations" }))]
     .filter((x) => x.set === set).sort((a, b) => a.before_rally - b.before_rally);
   const eventLine = (x) => el("li", { class: "ev" }, x.text,
-    x.bucket ? el("button", { title: t("removeRow"), "aria-label": t("removeRow"), onclick: () => removeEvent(x.id, x.bucket) }, "×") : null);
+    x.bucket ? el("button", { title: t("removeRow"), "aria-label": t("removeRow"), onclick: () => (x.bucket === "rotations" ? placePlayer(x, null, null) : removeEvent(x.id, x.bucket)) }, "×") : null);
   const items = [];
   S.rows.forEach((r, i) => {
     const s = st[i], tag = S.state.rallies[key(r)] || aiFor(r), prev = S.rows[i - 1];
@@ -1786,6 +1844,8 @@ function shirtInput(name, value, required = true) {
   return el("input", { type: "number", name, min: 0, max: 999, value: value ?? "", required });
 }
 
+// Our usual setter and libero, filled in when they are on the match roster.
+const USUAL = { setter: 243, libero: 200 };
 function lineupDialog() {
   const r = cur();
   const told = S.state.lineups[String(r.set)] || S.sheet.lineups[String(r.set)];
@@ -1795,19 +1855,37 @@ function lineupDialog() {
   const at = round(now() ?? 0);
   const doubted = new Set(ai?.confidence === "low" ? ai.doubts.map((x) => x.field) : []);
   const mark = (input, field) => { if (doubted.has(field)) input.classList.add("doubt"); return input; };
-  const zoneCell = (z) => el("label", {}, `${t("zone")} ${z}`, mark(shirtInput(`z${z}`, old?.zones[z - 1]), "zones"));
+  const usual = (role) => (S.match.roster?.numbers.includes(USUAL[role]) ? USUAL[role] : null);
+  const zone = [1, 2, 3, 4, 5, 6].map((z) => mark(shirtInput(`z${z}`, old?.zones[z - 1]), "zones"));
+  const setter = mark(shirtInput("setter", told || (ai && !ai.zones.includes(usual("setter"))) ? old.setter : usual("setter") ?? ai?.setter), "setter");
+  const libero = shirtInput("libero", told ? told.libero : ai?.libero ?? usual("libero"), false);
+  const liberoFor = shirtInput("libero_for", old?.libero_for, false);
+  const firstServe = el("select", { name: "first_server" }, ...["us", "them"].map((s) => el("option", {
+    value: s, selected: (old?.first_server || (first?.serving !== "unknown" ? first?.serving : "us")) === s,
+  }, t(s))));
+  let byHand = old?.libero_for != null;  // somebody chose whom the libero replaces: keep it while it is possible
+  const follow = (changed) => {
+    const zones = zone.map((x) => num(x.value));
+    if (changed !== setter) {
+      if (!zones.includes(null) && !zones.includes(num(setter.value))) setter.value = "";
+      if (!setter.value && zones.includes(usual("setter"))) setter.value = usual("setter");
+    }
+    if (zones.includes(num(libero.value))) libero.value = "";
+    if (changed === liberoFor) byHand = true;
+    if (!libero.value || (liberoFor.value && !zones.includes(num(liberoFor.value)))) byHand = false;
+    if (!byHand) liberoFor.value = (libero.value && middleInBack(zones, num(setter.value), firstServe.value)) || "";
+  };
+  for (const x of [...zone, setter, libero, liberoFor, firstServe]) x.addEventListener("change", () => follow(x));
+  if (!told) follow();
+  const zoneCell = (z) => el("label", {}, `${t("zone")} ${z}`, zone[z - 1]);
   dialog(`${t("lineupTitle")} ${r.set}`, [
     ...(ai ? [el("div", { class: `ai-box${ai.confidence === "high" ? "" : " low"}` },
       el("span", { class: `ai-tag${ai.confidence === "high" ? "" : " low"}` }, "AI"),
       ai.confidence === "high" ? t("aiLineupHigh") : doubtsText(ai.doubts))] : []),
     el("div", { class: "zones" }, ...[4, 3, 2, 5, 6, 1].map(zoneCell)),
-    el("div", { class: "row" }, `${t("setter")}:`, mark(shirtInput("setter", old?.setter), "setter")),
-    el("div", { class: "row" }, `${t("libero")}:`, shirtInput("libero", old?.libero, false),
-      t("liberoFor"), shirtInput("libero_for", old?.libero_for, false)),
-    el("div", { class: "row" }, `${t("firstServe")}:`,
-      el("select", { name: "first_server" }, ...["us", "them"].map((s) => el("option", {
-        value: s, selected: (old?.first_server || (first?.serving !== "unknown" ? first?.serving : "us")) === s,
-      }, t(s))))),
+    el("div", { class: "row" }, `${t("setter")}:`, setter),
+    el("div", { class: "row" }, `${t("libero")}:`, libero, t("liberoFor"), liberoFor),
+    el("div", { class: "row" }, `${t("firstServe")}:`, firstServe),
     el("div", { class: "row muted small" }, `${t("atTime")}: ${fmt(old?.time ?? at)} (${r.video_id})`),
   ], async (f) => {
     const zones = [1, 2, 3, 4, 5, 6].map((z) => num(f.get(`z${z}`)));
@@ -1982,7 +2060,7 @@ function onKey(e) {
   const opt = outcomeOptions(r).find((x) => x.key === k);
   if (opt) { e.preventDefault(); return opt.o === d.outcome ? undefined : chooseOutcome(opt.o); }
   switch (k) {
-    case "Escape": if (S.open) { S.open = null; renderRally(); } break;
+    case "Escape": closeCourtPick(); if (S.open) { S.open = null; renderRally(); } break;
     case " ": e.preventDefault(); togglePlay(); break;
     case "r": case "R": playRally(); break;
     case "a": case "A": alignHere(); break;
@@ -2019,6 +2097,7 @@ function onKey(e) {
     case "Enter": e.preventDefault(); saveRally(true); break;
     case "Delete": if (!canUndo()) clearRally(); break;
     case "l": case "L": lineupDialog(); break;
+    case "p": case "P": positionsDialog(); break;
     case "b": case "B": subDialog(); break;
     case "t": case "T": timeoutDialog(); break;
     case "[": setRate(-1); break;
@@ -2092,6 +2171,7 @@ async function boot() {
   $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}`;
   document.addEventListener("keydown", onKey);
   document.addEventListener("click", closeNumbers, true);
+  document.addEventListener("click", (e) => { if (S.zone && !e.target.closest("#courtPick, #court, .watch, dialog")) closeCourtPick(); }, true);
   window.addEventListener("resize", placeNumbers);
   // Unsent saves live only in this page's queue: warn before leaving while any are pending.
   window.addEventListener("beforeunload", (e) => { if (pending > 0 || dirty() || Object.keys(S.unsaved).length) { e.preventDefault(); e.returnValue = ""; } });
