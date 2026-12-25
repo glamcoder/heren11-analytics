@@ -542,13 +542,41 @@ SCORE_FIELDS = ("set", "rally", "video_id", "score_us_before", "score_them_befor
                 "score_them_after", "serving", "serving_source", "winner", "score_confidence", "t_score_change")
 
 
-def rebind_decisions(manifest, published_csv, old_rows, new_rows, new_text):
+def correct_first_serves(lineups, marks, by_key, records):
+    """Who served first, as a person entered it with the starting six, corrects rally 1 in the log.
+
+    Only for line-ups that are not published yet (marks), and never from an AI or the team sheet.
+    Changes by_key and records; returns {(set, 1): what the log said} for the rallies it corrected."""
+    out = {}
+    for set_s, lineup in lineups.items():
+        key, side = (int(set_s), 1), lineup["first_server"]
+        row = by_key.get(key)
+        if row is None or lineup.get("source") or row["serving"] == side or is_published(lineup, marks.get(set_s)):
+            continue
+        out[key] = row["serving"]
+        by_key[key] = dict(row, serving=side, serving_source="observed")
+        record = records.get(key)
+        if not record:
+            continue
+        acts = []
+        for a in record["actions"]:
+            if a["skill"] == "serve" and a["side"] != side:
+                a = dict(a, side=side, actor=None)  # the same serve, by the other team
+            elif a["skill"] == "reception" and a["side"] == side:
+                continue  # nobody receives their own team's serve
+            acts.append(dict(a, contact=len(acts) + 1))
+        records[key] = dict(record, actions=acts)
+    return out
+
+
+def rebind_decisions(manifest, published_csv, old_rows, new_rows, new_text, served=()):
     """Re-point reviewed decisions bound to the published rally log at the tagged log.
 
     Decisions (observed_chronology, reconciliation_decisions) are bound to the
     exact rallies.csv bytes. Tags only fill classification columns, so a
     decision that was current for the published log stays valid once the
-    score-bearing columns are proven unchanged.
+    score-bearing columns are proven unchanged. served: the rallies whose server a
+    person corrected (correct_first_serves); the score of those stays the same too.
     """
     old_hash = hashlib.sha256(published_csv.read_bytes()).hexdigest()
     new_hash = hashlib.sha256(new_text.encode("utf-8")).hexdigest()
@@ -556,7 +584,9 @@ def rebind_decisions(manifest, published_csv, old_rows, new_rows, new_text):
              if isinstance(d, dict) and d.get("rallies_sha256") == old_hash]
     if not bound:
         return
-    need([{k: r[k] for k in SCORE_FIELDS} for r in old_rows] == [{k: r[k] for k in SCORE_FIELDS} for r in new_rows],
+    score = lambda r: {k: r[k] for k in SCORE_FIELDS
+                       if not (k.startswith("serving") and (int(r["set"]), int(r["rally"])) in served)}
+    need([score(r) for r in old_rows] == [score(r) for r in new_rows],
          "score-bearing rally columns changed; reviewed decisions cannot be rebound")
     for d in bound:
         d["rallies_sha256"] = new_hash
@@ -992,6 +1022,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
 
     records = {(r["set"], r["rally"]): r for r in actions_doc["rallies"]}
     participants = set(actions_doc["participants"])
+    served = correct_first_serves(state["lineups"], marks["lineups"], by_key, records)
     # What the open pull request holds comes first; newer tags go on top.
     for key_s, held in sent["rallies"].items():
         key, tag = _key_order(key_s), state["rallies"].get(key_s)
@@ -1019,6 +1050,12 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
             anchors_doc["sets"][set_s] = held["anchor"]
         elif "anchor" in held:
             anchors_doc["sets"].pop(set_s, None)
+
+    served.update({k: v for k, v in correct_first_serves(state["lineups"], marks["lineups"], by_key, records).items() if k not in served})
+    # A correction that the open pull request already holds changes the log as well.
+    served.update({(int(r["set"]), 1): r["serving"] for r in rows if r["rally"] == "1" and r["set"] in state["lineups"]
+                   and by_key[(int(r["set"]), 1)]["serving"] == state["lineups"][r["set"]]["first_server"] != r["serving"]})
+    report["first_serves_corrected"] = [f"set {s}: {was} → {by_key[(s, 1)]['serving']}" for (s, _), was in sorted(served.items())]
 
     tagged, included, first_contacts = {}, {}, set()
     for key_s, tag in state["rallies"].items():
@@ -1162,7 +1199,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     for set_s in noted:
         report["rotations_skipped"] += add_checkpoints(anchors_doc, set_s, state["lineups"][set_s], state["subs"], buf.getvalue())
     anchors_doc["sets"] = {s: x for s, x in anchors_doc["sets"].items() if x != {"checkpoints": []}}
-    rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue())
+    rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue(), served)
     files = {
         "export/manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         "export/rallies.csv": buf.getvalue(),

@@ -564,7 +564,10 @@ class PublishedMatchTest(unittest.TestCase):
 
     def test_a_set_whose_start_was_not_recorded(self):
         """2017651 set 4 is logged from rally 10 (6-3), on the second video."""
-        path = REPO / "data" / SEASON / "matches" / "2017651"
+        path = self.tmp / "published"  # without what people have published for it since
+        shutil.copytree(REPO / "data" / SEASON / "matches" / "2017651", path)
+        for name in ("anchors.json", tc.MARKS):
+            (path / name).unlink(missing_ok=True)
         roster = tc.load_roster(REPO, SEASON, "2017651")
         six = [n for n in roster["numbers"] if n not in roster["liberos"]][:6]
         six_ev = lineup(set=4, zones=six, setter=six[0], libero=None, libero_for=None, first_server="us", video_id="part2", time=3.0,
@@ -594,6 +597,43 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertEqual(tc.anchor_for(lineup(video_id="part2"), {1: start})["start_rotation"]["evidence"]["time"], 50.0)
         self.assertIsNone(tc.anchor_for(lineup(video_id="part2"), {1: dict(start, t_score_change="")}))
         self.assertIsNone(tc.on_court_for(lineup(video_id="part2"), start, tag("kill"), []))
+
+    def test_the_first_serve_a_person_entered_corrects_the_log(self):
+        """2017479 set 4: the log and an unsure video analysis say they served first."""
+        path = REPO / "data" / SEASON / "matches" / "2017479"
+        roster = tc.load_roster(REPO, SEASON, "2017479")
+        with (path / "rallies.csv").open(newline="", encoding="utf-8") as fh:
+            logged = next(r for r in csv.DictReader(fh) if (r["set"], r["rally"]) == ("4", "1"))
+        other = {"us": "them", "them": "us"}[logged["serving"]]
+        six = [n for n in roster["numbers"] if n not in roster["liberos"]][:6]
+        ev = lineup(set=4, zones=six, setter=six[0], libero=None, libero_for=None, first_server=other,
+                    video_id=logged["video_id"], time=5640.0, at="2026-12-26T10:00:00+00:00")
+        served = lambda files: {(r["set"], r["rally"]): r["serving"] for r in csv.DictReader(io.StringIO(files["export/rallies.csv"]))}
+        before = {(r["set"], r["rally"]): r["serving"] for r in csv.DictReader(io.StringIO((path / "rallies.csv").read_text(encoding="utf-8")))}
+        files, report = tc.compile_match(path, path, tc.replay([json.dumps(ev)]), roster)
+        self.assertEqual({k: v for k, v in served(files).items() if v != before[k]}, {("4", "1"): other})
+        self.assertEqual(len(report["first_serves_corrected"]), 1)
+        self.assertEqual(json.loads(files["player-evidence/anchors.json"])["sets"]["4"]["first_server"]["team"], other)
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(path / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        for source in ("sheet", "ai"):  # only a person corrects the log
+            with self.assertRaisesRegex(tc.TagError, "served first"):
+                tc.compile_match(path, path, dict(tc.replay([]), lineups={"4": dict(ev, source=source)}), roster)
+        # Published once, a reviewer's own correction afterwards stays.
+        marks = {"rallies": {}, "lineups": {"4": ev["at"]}}
+        self.assertEqual(served(tc.compile_match(path, path, tc.replay([json.dumps(ev)]), roster, marks)[0]), before)
+
+    def test_a_corrected_first_serve_turns_the_recorded_serve_around(self):
+        act = lambda n, side, skill, actor: {"contact": n, "side": side, "skill": skill, "actor": actor}
+        records = {(1, 1): {"actions": [act(1, "them", "serve", None), act(2, "us", "reception", 5), act(3, "us", "attack", 7)]}}
+        rows = {(1, 1): row(rally="1", serving="them")}
+        self.assertEqual(tc.correct_first_serves({"1": lineup(first_server="us")}, {}, rows, records), {(1, 1): "them"})
+        self.assertEqual(records[(1, 1)]["actions"], [act(1, "us", "serve", None), act(2, "us", "attack", 7)])
+        self.assertEqual((rows[(1, 1)]["serving"], rows[(1, 1)]["serving_source"]), ("us", "observed"))
 
     def test_an_anchor_removed_on_the_pull_request_stays_removed(self):
         pub = REPO / "data" / SEASON / "matches" / MATCH
