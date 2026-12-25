@@ -190,17 +190,69 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(pp.parse_codex_usage(log, 500), {"five_hour": (100, 100), "weekly": (8, 900)})
 
 
+class SharpTest(unittest.TestCase):
+    CTX = {"team_sheet": None, "roster": ROSTER}
+    CUT = {"s1r01": ("part1", 0.0, 10.0), "s1r02": ("part2", 0.0, 10.0)}
+
+    def prompt(self, reader, sizes):
+        return pp.build_prompt(reader, [rally(n=1), rally(n=2)], self.CTX, self.CUT, {"s1r01": 0.0, "s1r02": 0.0}, False, sizes)
+
+    def test_1080p_prompts_never_mention_the_sharp_files(self):
+        for reader in ("codex", "neon"):
+            for text in (self.prompt(reader, {}), self.prompt(reader, None)):
+                self.assertNotRegex(text, r"full/|close/|4K|\{sharp\}")
+
+    def test_only_the_4k_rallies_get_a_closer_look(self):
+        sizes = {"s1r02": (3840, 2160)}
+        codex, neon = self.prompt("codex", sizes), self.prompt("neon", sizes)
+        self.assertIn("For s1r02 cut the zooms from full/<id>.mp4", codex)
+        self.assertIn("4*x, 4*y + 648 in the 3840x2160 picture (s1r02)", codex)
+        self.assertIn("At most 4 zooms per rally.", codex)
+        self.assertIn("For s1r02 make that extra look in close/<id>_left.mp4", neon)
+
+    def test_what_counts_as_4k(self):
+        for w, h, want in ((3840, 2160, (3840, 2160)), (1920, 1080, None), (2560, 1440, None), (1280, 720, None)):
+            with mock.patch.object(pp.vbutil, "probe", return_value={"width": w, "height": h}):
+                self.assertEqual(pp.sharp_size("x.mp4"), want)
+
+    def test_each_reader_cuts_and_drops_only_its_own_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws, cut = Path(tmp), []
+
+            def fake(clip, *a):
+                cut.append(clip.relative_to(ws).as_posix())
+                clip.touch()
+            for d in ("full", "close"):
+                (ws / d).mkdir()
+            with mock.patch.object(pp, "_cut", fake):
+                for reader in ("codex", "neon"):
+                    pp.cut_sharp(reader, "s1r01", self.CUT["s1r01"], {}, ws)
+            self.assertEqual(sorted(cut), ["close/s1r01_left.mp4", "close/s1r01_right.mp4", "full/s1r01.mp4"])
+            pp.drop_sharp("codex", "s1r01", ws)
+            self.assertEqual(sorted(f.name for f in ws.glob("*/*")), ["s1r01_left.mp4", "s1r01_right.mp4"])
+            pp.drop_sharp("neon", "s1r01", ws)
+            self.assertEqual(list(ws.glob("*/*")), [])
+
+
 class FakeJob:
     def __init__(self, ws, n):
         self.ws, self.rallies, self.ctx, self.videos = ws, [rally(n=i) for i in range(1, n + 1)], {}, {}
         self.windows = {pp.rally_id(r): ("part1", 90.0, 131.5) for r in self.rallies}
         for d in ("logs", "answers/neon"):
             (ws / d).mkdir(parents=True)
-    details = False
+    details, sharp = False, {}
     path, answer, done, todo = pp.Job.path, pp.Job.answer, pp.Job.done, pp.Job.todo
 
 
 class ResumeTest(unittest.TestCase):
+    def test_4k_files_are_cut_only_for_4k_videos(self):
+        for sharp, want in (({}, 0), ({"part1": (3840, 2160)}, 8)):
+            with mock.patch.object(pp, "cut_sharp") as cut, mock.patch.object(FakeJob, "sharp", sharp):
+                job, _, why = self.run_reader(lambda n, p: self.full(p))
+            self.assertIsNone(why)
+            self.assertEqual(cut.call_count, want)
+            self.assertEqual(job.answer("neon", "s1r01")["sharp"], bool(want))
+
     def run_reader(self, replies, n=8):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
