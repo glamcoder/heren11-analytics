@@ -237,7 +237,8 @@ def derive_set(rows, anchor):
                 if rot[i] is not None and rot[i] != anchors[i]:
                     conflicts.append({"kind": "rotation", "rally": seg[i]["rally"], "expected": rot[i], "observed": anchors[i]})
                 rot[i], st[i] = anchors[i], "observed" if anchor_sources[i] == "observed" else "inferred"
-            if i + 1 < n and rot[i] is not None and srv[i] is not None:
+            # A rally they won never rotates us, whoever served it.
+            if i + 1 < n and rot[i] is not None and (srv[i] is not None or seg[i]["winner"] == "them"):
                 rot[i + 1] = step(rot[i], srv[i] == "them" and seg[i]["winner"] == "us")
                 st[i + 1] = "inferred"
         for i, r in enumerate(seg):
