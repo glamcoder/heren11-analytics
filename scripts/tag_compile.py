@@ -301,6 +301,8 @@ def replay(lines):
             state["subs"].pop(ev["id"], None)
             state["timeouts"].pop(ev["id"], None)
             state["cleared"].pop(ev["id"].removeprefix("clear:"), None)
+            if ev["id"].startswith("lineup:"):
+                state["lineups"].pop(ev["id"].removeprefix("lineup:"), None)
     return state
 
 
@@ -574,15 +576,24 @@ def recount_review_notes(manifest, rows):
             notes[k] = v
 
 
+def row_time(row):
+    """A moment of this rally in its video, or None."""
+    return next((float(row[k]) for k in ("t_serve", "t_score_change", "t_end") if row[k]), None)
+
+
 def anchor_for(lineup, rows_in_set):
+    """The set's start from its line-up, or None when the log or the video does not have the first rally."""
     first = rows_in_set.get(1)
-    need(first is not None, f"set {lineup['set']}: rally 1 not logged, cannot anchor lineup")
-    need(lineup["video_id"] == first["video_id"], f"set {lineup['set']}: lineup on a different video part")
+    if first is None:
+        return None
+    time = lineup["time"] if lineup["video_id"] == first["video_id"] else row_time(first)  # entered later in the set
+    if time is None:
+        return None
     server = first["serving"] if first["serving"] in ("us", "them") else lineup["first_server"]
     need(server == lineup["first_server"],
          f"set {lineup['set']}: lineup says {lineup['first_server']} served first, log says {server}")
     label = LABEL_BY_SETTER_ZONE[lineup["zones"].index(lineup["setter"]) + 1]
-    ev = {"video_id": lineup["video_id"], "time": round(float(lineup["time"]), 2), "confidence": "medium"}
+    ev = {"video_id": first["video_id"], "time": round(float(time), 2), "confidence": "medium"}
     if lineup.get("source") == "sheet":  # told by the team, not seen in the video
         told = {"source": "derived", "evidence": dict(ev, basis="verified_lineup")}
         return {"first_server": {"team": server, **told}, "start_rotation": {"label": label, **told}}
@@ -636,7 +647,7 @@ def add_checkpoints(anchors_doc, set_s, lineup, subs, csv_text):
             continue
         row = by_rally[n]
         if time is None or video_id != row["video_id"]:
-            time = next((float(times[n][k]) for k in ("t_serve", "t_score_change", "t_end") if times[n][k]), None)
+            time = row_time(times[n])
         if time is None:
             left_out.append(f"{where}: no video time")
             continue
@@ -657,7 +668,7 @@ def add_checkpoints(anchors_doc, set_s, lineup, subs, csv_text):
 def on_court_for(lineup, row, tag, acts):
     """Observed six at the first serve of a set, or None when not provable."""
     ts = tag.get("t_serve") if tag else None
-    if ts is None or row["rally"] != "1" or lineup["time"] > ts or lineup.get("source") == "sheet":
+    if ts is None or row["rally"] != "1" or lineup["video_id"] != row["video_id"] or lineup["time"] > ts or lineup.get("source") == "sheet":
         return None
     six = [lineup["libero"] if p == lineup.get("libero_for") else p for p in lineup["zones"]]
     if any(a["side"] == "us" and a["actor"] is not None and a["actor"] not in six for a in acts):
@@ -974,7 +985,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     liberos = set(roster.get("liberos") or []) if roster else set()
     report = {"tagged_rallies": 0, "already_published": 0, "already_sent": 0,
               "player_actions": 0, "lineups": 0, "completed_records": [], "servers_added": [],
-              "skipped": [], "details_skipped": [], "rotations_skipped": [], "subs": len(state["subs"]), "timeouts": len(state["timeouts"])}
+              "skipped": [], "details_skipped": [], "rotations_skipped": [], "lineups_skipped": [], "subs": len(state["subs"]), "timeouts": len(state["timeouts"])}
 
     def check_shirt(n, where):
         need(numbers is None or n in numbers, f"{where}: #{n} is not on the DWF match roster")
@@ -1076,6 +1087,9 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         rows_in_set = {int(r["rally"]): r for (ks, _), r in by_key.items() if ks == s}
         anchor = anchor_for(lineup, rows_in_set)
         old = anchors_doc["sets"].get(set_s, {})
+        if anchor is None:  # the start cannot be shown; rotations noted later in the set can
+            anchor = {}
+            report["lineups_skipped"].append(f"set {s}: rally 1 is not in the log or has no video time, so the start is not published")
         anchor["checkpoints"] = old.get("checkpoints", [])
         anchors_doc["sets"][set_s] = anchor
         marks["lineups"][set_s] = tag_id(lineup)
@@ -1147,6 +1161,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     writer.writerows(out_rows)
     for set_s in noted:
         report["rotations_skipped"] += add_checkpoints(anchors_doc, set_s, state["lineups"][set_s], state["subs"], buf.getvalue())
+    anchors_doc["sets"] = {s: x for s, x in anchors_doc["sets"].items() if x != {"checkpoints": []}}
     rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue())
     files = {
         "export/manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",

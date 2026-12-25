@@ -61,6 +61,7 @@ const T = {
     cancel: "Cancel", save: "Save", subTitle: "Substitution before rally", out: "Out", in: "In",
     timeoutTitle: "Timeout before rally", needLineup: "Enter the starting six (L) to get server suggestions.",
     gap: "Rallies are missing here. If the score does not show who served, the rotation continues once you enter our server or click a zone under “Our rotation”.",
+    removeSix: "Remove the starting six", sixLate: "The log of this set starts at rally {n}. Enter the six as they stand there, then click a zone under “Our rotation” in that rally to confirm who stands in it.",
     whoStands: "Who stands in zone {z}?", standsOne: "One player is enough, the others follow. Not the libero: choose anybody else.",
     standsFix: "Changes the rotation from this rally on. If the whole set is wrong, correct the starting six.",
     rotationOpen: "The log does not show our rotation here. Click a zone and choose who stands there.",
@@ -199,6 +200,7 @@ const T = {
     cancel: "Отмена", save: "Сохранить", subTitle: "Замена перед розыгрышем", out: "Ушёл", in: "Вошёл",
     timeoutTitle: "Тайм-аут перед розыгрышем", needLineup: "Введите стартовую шестёрку (L), чтобы видеть подающего.",
     gap: "Здесь пропущены розыгрыши. Если по счёту не понять, кто подавал, расстановка продолжится, когда вы укажете нашего подающего или нажмёте на зону в «Нашей расстановке».",
+    removeSix: "Убрать стартовую шестёрку", sixLate: "Запись этой партии начинается с розыгрыша {n}. Введите шестёрку, как она стоит там, затем в этом розыгрыше нажмите на зону в «Нашей расстановке» и подтвердите, кто в ней.",
     whoStands: "Кто стоит в зоне {z}?", standsOne: "Достаточно одного игрока, остальные встанут сами. Не либеро: выберите любого другого.",
     standsFix: "Меняет расстановку с этого розыгрыша. Если неверна вся партия, исправьте стартовую шестёрку.",
     rotationOpen: "По записи не видно, как мы стоим. Нажмите на зону и выберите, кто в ней.",
@@ -1878,7 +1880,9 @@ function lineupDialog() {
   for (const x of [...zone, setter, libero, liberoFor, firstServe]) x.addEventListener("change", () => follow(x));
   if (!told) follow();
   const zoneCell = (z) => el("label", {}, `${t("zone")} ${z}`, zone[z - 1]);
+  const remove = async () => { $("#dlg").close(); await removeEvent(`lineup:${r.set}`, "lineups", String(r.set)); };
   dialog(`${t("lineupTitle")} ${r.set}`, [
+    first ? "" : el("p", { class: "muted small" }, t("sixLate", { n: S.rows.find((x) => x.set === r.set).rally })),
     ...(ai ? [el("div", { class: `ai-box${ai.confidence === "high" ? "" : " low"}` },
       el("span", { class: `ai-tag${ai.confidence === "high" ? "" : " low"}` }, "AI"),
       ai.confidence === "high" ? t("aiLineupHigh") : doubtsText(ai.doubts))] : []),
@@ -1887,6 +1891,7 @@ function lineupDialog() {
     el("div", { class: "row" }, `${t("libero")}:`, libero, t("liberoFor"), liberoFor),
     el("div", { class: "row" }, `${t("firstServe")}:`, firstServe),
     el("div", { class: "row muted small" }, `${t("atTime")}: ${fmt(old?.time ?? at)} (${r.video_id})`),
+    S.state.lineups[String(r.set)] ? el("button", { class: "btn small", type: "button", onclick: remove }, t("removeSix")) : "",
   ], async (f) => {
     const zones = [1, 2, 3, 4, 5, 6].map((z) => num(f.get(`z${z}`)));
     const ev = {
@@ -1932,8 +1937,8 @@ function timeoutDialog() {
     if (await sendEvent(ev)) S.state.timeouts[ev.id] = ev;
   });
 }
-async function removeEvent(id, bucket) {
-  if (await sendEvent({ type: "remove", id })) { delete S.state[bucket][id]; keepDraft(); loadDraft(); renderAll(); }
+async function removeEvent(id, bucket, at = id) {
+  if (await sendEvent({ type: "remove", id })) { delete S.state[bucket][at]; keepDraft(); loadDraft(); renderAll(); }
 }
 
 async function compileNow() {

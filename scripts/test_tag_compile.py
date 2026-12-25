@@ -562,6 +562,39 @@ class PublishedMatchTest(unittest.TestCase):
             with self.assertRaises(tc.TagError, msg=bad):
                 tc.validate_event({"type": "rotation", "set": 1, "rally": 2, "zone": 3, "player": 5, **bad})
 
+    def test_a_set_whose_start_was_not_recorded(self):
+        """2017651 set 4 is logged from rally 10 (6-3), on the second video."""
+        path = REPO / "data" / SEASON / "matches" / "2017651"
+        roster = tc.load_roster(REPO, SEASON, "2017651")
+        six = [n for n in roster["numbers"] if n not in roster["liberos"]][:6]
+        six_ev = lineup(set=4, zones=six, setter=six[0], libero=None, libero_for=None, first_server="us", video_id="part2", time=3.0,
+                        at="2026-12-25T10:00:00+00:00")
+        note = {"type": "rotation", "set": 4, "rally": 10, "zone": 1, "player": six[1], "video_id": "part2", "time": 3.0, "at": "2026-12-25T11:00:00+00:00"}
+        sets = lambda files: json.loads(files["player-evidence/anchors.json"])["sets"]
+        files, report = tc.compile_match(path, path, tc.replay([json.dumps(six_ev)]), roster)
+        self.assertEqual((sets(files).get("4"), len(report["lineups_skipped"])), (None, 1))
+        files, report = tc.compile_match(path, path, tc.replay([json.dumps(six_ev), json.dumps(note)]), roster)
+        self.assertEqual(([(c["rally"], c["label"]) for c in sets(files)["4"]["checkpoints"]], report["rotations_skipped"]), ([(10, "R2")], []))
+        self.assertNotIn("start_rotation", sets(files)["4"])
+        for rel, text in files.items():
+            (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.tmp / rel).write_text(text, encoding="utf-8")
+        shutil.copy2(path / "observations.json", self.tmp / "export/observations.json")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        rows = json.loads((self.tmp / "rotation-stats.json").read_text())["sets"]["4"]["rows"]
+        self.assertGreater(sum(r[2] != "unknown" for r in rows), 5)  # it goes on after rally 10, whose server is not known
+
+    def test_a_starting_six_can_be_removed_or_entered_on_a_later_video(self):
+        taken = {"type": "remove", "id": "lineup:1", "at": "2026-12-25T11:00:00+00:00"}
+        first = dict(lineup(), at="2026-12-25T10:00:00+00:00")
+        self.assertEqual(tc.replay([json.dumps(first), json.dumps(taken)])["lineups"], {})
+        self.assertIn("1", tc.replay([json.dumps(first), json.dumps(dict(taken, id="lineup:2"))])["lineups"])
+        start = row(rally="1", serving="them", t_score_change="50.0")
+        self.assertEqual(tc.anchor_for(lineup(video_id="part2"), {1: start})["start_rotation"]["evidence"]["time"], 50.0)
+        self.assertIsNone(tc.anchor_for(lineup(video_id="part2"), {1: dict(start, t_score_change="")}))
+        self.assertIsNone(tc.on_court_for(lineup(video_id="part2"), start, tag("kill"), []))
+
     def test_an_anchor_removed_on_the_pull_request_stays_removed(self):
         pub = REPO / "data" / SEASON / "matches" / MATCH
         sent = {"rallies": {}, "lineups": {"1": {"id": None, "anchor": None}}}
