@@ -524,6 +524,44 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertEqual(on["players"] if on else None, numbers[:6] if ours <= set(numbers[:6]) else None)
         self.assertEqual(json.loads(files[tc.MARKS])["lineups"], {"1": "2026-12-20T11:00:00+00:00"})
 
+    def test_a_player_seen_in_a_zone_becomes_a_checkpoint(self):
+        import rotation_pilot
+        first = next(r for r in self.rows if (r["set"], r["rally"]) == ("1", "1"))
+        six = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]][:6]
+        base = json.dumps(lineup(zones=six, setter=six[0], libero=None, libero_for=None, first_server=first["serving"],
+                                 video_id=first["video_id"], time=1.0, at="2026-12-25T10:00:00+00:00"))
+        note = lambda rally, zone, player, at="2026-12-25T11:00:00+00:00": json.dumps(
+            {"type": "rotation", "set": 1, "rally": rally, "zone": zone, "player": player, "video_id": None, "time": None, "at": at})
+        rows = rotation_pilot.read_rallies((REPO / "data" / SEASON / "matches" / MATCH / "rallies.csv").read_bytes())[1]
+        start = {"first_server": first["serving"], "start_rotation": "R1", "start_source": "observed", "checkpoints": {}}
+        rally, label = next((k, v) for k, v in rotation_pilot.derive_set(rows, start)["rotation"].items() if v not in (None, "R1"))
+        turned = int(label[1]) - 1
+        anchors = lambda files: json.loads(files["player-evidence/anchors.json"])["sets"]["1"]["checkpoints"]
+
+        files, report = self.compile(tc.replay([base, note(rally, 3, six[(turned + 2) % 6])]))
+        self.assertEqual(([(c["rally"], c["label"], c["source"]) for c in anchors(files)], report["rotations_skipped"]),
+                         ([(rally, label, "observed")], []))
+        self.assertEqual(json.loads(files[tc.MARKS])["lineups"]["1"], "2026-12-25T11:00:00+00:00")
+        res = subprocess.run([sys.executable, str(HELPER), "validate", str(self.tmp)], cwd=REPO, capture_output=True, text=True)
+        self.assertIn(res.returncode, (0, 3), res.stderr)
+        # Published once: the same tags change nothing more. Taken back: it goes away again.
+        published = self.tmp / "published"
+        shutil.copytree(REPO / "data" / SEASON / "matches" / MATCH, published)
+        for rel, text in files.items():
+            (published / Path(rel).name).write_text(text, encoding="utf-8")
+        marks = tc.load_marks(published / tc.MARKS)
+        log = [base, note(rally, 3, six[(turned + 2) % 6])]
+        again, report = tc.compile_match(published, published, tc.replay(log), self.roster, marks)
+        self.assertEqual((report["lineups"], len(anchors(again))), (0, 1))
+        back, report = tc.compile_match(published, published, tc.replay(log + [note(rally, None, None, "2026-12-25T12:00:00+00:00")]), self.roster, marks)
+        self.assertEqual((report["lineups"], anchors(back)), (1, []))
+        # One that contradicts the score, or names somebody who is not on court, is left out and reported.
+        files, report = self.compile(tc.replay([base, note(rally, 3, six[(turned + 3) % 6]), note(rally + 1, 3, self.roster["liberos"][0])]))
+        self.assertEqual((anchors(files), len(report["rotations_skipped"])), ([], 2))
+        for bad in ({"zone": 7, "player": 5}, {"zone": 3, "player": None}, {"zone": None, "player": 5}, {"rally": 0}, {"time": -1}):
+            with self.assertRaises(tc.TagError, msg=bad):
+                tc.validate_event({"type": "rotation", "set": 1, "rally": 2, "zone": 3, "player": 5, **bad})
+
     def test_an_anchor_removed_on_the_pull_request_stays_removed(self):
         pub = REPO / "data" / SEASON / "matches" / MATCH
         sent = {"rallies": {}, "lineups": {"1": {"id": None, "anchor": None}}}

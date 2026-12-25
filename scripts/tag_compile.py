@@ -48,7 +48,7 @@ _ATTACK_PHASES = ("unknown", "first_attack", "transition")
 COMPATIBLE_PHASES = {"kill": _ATTACK_PHASES, "block": _ATTACK_PHASES, "attack_error": _ATTACK_PHASES,
                      **{o: _ATTACK_PHASES + ("reception",) for o in
                         ("ball_handling", "net_fault", "line_fault", "rotation_fault", "other_error")}}
-EVENT_TYPES = ("rally", "lineup", "sub", "timeout", "positions", "remove")
+EVENT_TYPES = ("rally", "lineup", "sub", "timeout", "positions", "rotation", "remove")
 
 
 class TagError(ValueError):
@@ -112,6 +112,11 @@ def validate_event(ev):
     elif t == "sub":
         need(isinstance(ev.get("id"), str) and type(ev.get("before_rally")) is int, "sub needs id/rally")
         need(_shirt(ev.get("out")) and _shirt(ev.get("in")) and ev["out"] != ev["in"], "invalid sub")
+    elif t == "rotation":  # one player seen in a zone; null takes it back
+        need(type(ev.get("rally")) is int and ev["rally"] >= 1, "rally must be >= 1")
+        need((ev.get("zone") is None and ev.get("player") is None) or (
+            type(ev.get("zone")) is int and 1 <= ev["zone"] <= 6 and _shirt(ev.get("player"))), "rotation needs a zone and a player")
+        need(_opt(ev.get("time"), _time) and _opt(ev.get("video_id"), lambda v: isinstance(v, str)), "invalid time")
     elif t == "timeout":
         need(isinstance(ev.get("id"), str) and type(ev.get("before_rally")) is int, "timeout needs id/rally")
         need(ev.get("team") in ("us", "them"), "timeout team must be us/them")
@@ -260,7 +265,7 @@ def replay(lines):
     # rally, so it stays untagged until someone tags it again, or takes the clear back
     # (a "remove" of "clear:<set>:<rally>").
     state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}, "cleared": {},
-             "positions": {}, "set_positions": {}}
+             "positions": {}, "set_positions": {}, "rotations": {}}
     events = []
     for n, line in enumerate(lines, 1):
         line = line.strip()
@@ -284,6 +289,8 @@ def replay(lines):
             state["lineups"][str(ev["set"])] = ev
         elif t in ("sub", "timeout"):
             state[t + "s"][ev["id"]] = ev
+        elif t == "rotation":
+            state["rotations"][f"{ev['set']}:{ev['rally']}"] = ev
         elif t == "positions":
             cleaned = rally_details.clean_positions(ev["positions"])
             if ev.get("set") is None:
@@ -585,6 +592,68 @@ def anchor_for(lineup, rows_in_set):
     }
 
 
+def with_rotations(state):
+    """The line-ups with what was noted about the rotation later in the set, as one tag: a new note is a new line-up tag."""
+    out = dict(state["lineups"])
+    for ev in state.get("rotations", {}).values():
+        s = str(ev["set"])
+        if s not in out:
+            continue
+        out[s] = dict(out[s], rotations={**out[s].get("rotations", {}), str(ev["rally"]): [ev.get("zone"), ev.get("player"), ev.get("video_id"), ev.get("time")]})
+        saved, noted = _when(out[s].get("at")), _when(ev.get("at"))
+        if saved and noted and noted > saved:
+            out[s]["at"] = ev["at"]
+    return out
+
+
+def add_checkpoints(anchors_doc, set_s, lineup, subs, csv_text):
+    """Publish the rotations noted during a set as checkpoints of its anchor. Returns what was left out, and why.
+
+    One that contradicts the starting six and the score would make the whole set's rotations unknown: left out."""
+    import rotation_pilot
+    rallies = rotation_pilot.read_rallies(csv_text.encode("utf-8"))
+    rows = rallies[int(set_s)]
+    entry, left_out = anchors_doc["sets"][set_s], []
+
+    def conflicts(checkpoints):
+        doc = {"schema_version": rotation_pilot.SCHEMA_VERSION, "match_id": anchors_doc["match_id"], "source_sha256": {},
+               "sets": {set_s: dict(entry, checkpoints=checkpoints)}}
+        return len(rotation_pilot.derive_set(rows, rotation_pilot.load_anchors(doc, rallies)[int(set_s)])["conflicts"])
+
+    by_rally = {r["rally"]: r for r in rows}
+    times = {int(r["rally"]): r for r in csv.DictReader(io.StringIO(csv_text)) if r["set"] == set_s}
+    for rally, (zone, player, video_id, time) in sorted(lineup["rotations"].items(), key=lambda x: int(x[0])):
+        n, where = int(rally), f"set {set_s} rally {rally}"
+        kept = [c for c in entry["checkpoints"] if c["rally"] != n]
+        if player is None:  # taken back
+            entry["checkpoints"] = kept
+            continue
+        places = list(lineup["zones"])
+        for x in sorted((x for x in subs.values() if x["set"] == int(set_s) and x["before_rally"] <= n), key=lambda x: x["before_rally"]):
+            places = [x["in"] if p == x["out"] else p for p in places]
+        if n not in by_rally or player not in places:
+            left_out.append(f"{where}: " + ("not in published rally log" if n not in by_rally else f"#{player} is not one of the six"))
+            continue
+        row = by_rally[n]
+        if time is None or video_id != row["video_id"]:
+            time = next((float(times[n][k]) for k in ("t_serve", "t_score_change", "t_end") if times[n][k]), None)
+        if time is None:
+            left_out.append(f"{where}: no video time")
+            continue
+        turned = places.index(player) - (zone - 1)
+        checkpoint = {"rally": n, "label": LABEL_BY_SETTER_ZONE[(lineup["zones"].index(lineup["setter"]) - turned) % 6 + 1],
+                      "source": "observed", "evidence": {"video_id": row["video_id"], "time": round(float(time), 2),
+                                                         "basis": "visible_formation", "confidence": "medium"}}
+        if row["csv_serving"] in ("us", "them"):
+            checkpoint["serving"] = row["csv_serving"]
+        new = sorted(kept + [checkpoint], key=lambda c: c["rally"])
+        if conflicts(new) > conflicts(kept):
+            left_out.append(f"{where}: does not follow from the starting six and the score")
+        else:
+            entry["checkpoints"] = new
+    return left_out
+
+
 def on_court_for(lineup, row, tag, acts):
     """Observed six at the first serve of a set, or None when not provable."""
     ts = tag.get("t_serve") if tag else None
@@ -879,6 +948,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     applied again. sent: what an open pull request already holds (carry_over)."""
     marks = {k: dict(v) for k, v in (marks or {"rallies": {}, "lineups": {}}).items()}
     sent = sent or {"rallies": {}, "lineups": {}}
+    state = dict(state, lineups=with_rotations(state))
     published_dir, evidence_dir = Path(published_dir), Path(evidence_dir)
     manifest = json.loads((published_dir / "manifest.json").read_text(encoding="utf-8"))
     durations = {v["video_id"]: float(v["duration_seconds"]) for v in manifest["videos"]}
@@ -904,7 +974,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     liberos = set(roster.get("liberos") or []) if roster else set()
     report = {"tagged_rallies": 0, "already_published": 0, "already_sent": 0,
               "player_actions": 0, "lineups": 0, "completed_records": [], "servers_added": [],
-              "skipped": [], "details_skipped": [], "subs": len(state["subs"]), "timeouts": len(state["timeouts"])}
+              "skipped": [], "details_skipped": [], "rotations_skipped": [], "subs": len(state["subs"]), "timeouts": len(state["timeouts"])}
 
     def check_shirt(n, where):
         need(numbers is None or n in numbers, f"{where}: #{n} is not on the DWF match roster")
@@ -996,6 +1066,7 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         tagged[(s, n)] = (tag, acts, old if recorded else None)
         marks["rallies"][key_s] = tag_id(state["rallies"][key_s])  # as it was saved: tag may have a clamped time
 
+    noted = []  # sets whose rotations are published below, once the rally log is final
     for set_s, lineup in sorted(state["lineups"].items()):
         s = int(set_s)
         if is_published(lineup, marks["lineups"].get(set_s)):
@@ -1009,6 +1080,8 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
         anchors_doc["sets"][set_s] = anchor
         marks["lineups"][set_s] = tag_id(lineup)
         report["lineups"] += 1
+        if lineup.get("rotations"):
+            noted.append(set_s)
         if (s, 1) in included and lineup.get("source") != "sheet":
             # The first rally stays as published; only who stood on court follows the new line-up.
             old = records.pop((s, 1), None)
@@ -1072,6 +1145,8 @@ def compile_match(published_dir, evidence_dir, state, roster=None, marks=None, s
     writer = csv.DictWriter(buf, fieldnames=FIELDS_V11, lineterminator="\n")
     writer.writeheader()
     writer.writerows(out_rows)
+    for set_s in noted:
+        report["rotations_skipped"] += add_checkpoints(anchors_doc, set_s, state["lineups"][set_s], state["subs"], buf.getvalue())
     rebind_decisions(manifest, published_dir / "rallies.csv", rows, out_rows, buf.getvalue())
     files = {
         "export/manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",

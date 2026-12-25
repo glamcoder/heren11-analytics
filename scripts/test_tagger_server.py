@@ -303,7 +303,7 @@ class DetailsPageTest(unittest.TestCase):
         """600 played sets, some with rallies missing from the log: what the page says about a rally is always true."""
         out = self.run_js("""
           let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, one = (list) => list[Math.floor(rnd() * list.length)];
-          const wrong = []; let said = 0, silent = 0, afterGap = 0, afterName = 0;
+          const wrong = []; let said = 0, silent = 0, afterGap = 0, afterName = 0, afterNote = 0;
           for (let game = 0; game < 600; game++) {
             const first = one(["us", "them"]), lineup = { zones: [1, 2, 3, 4, 5, 6], setter: 1, libero: 9, libero_for: 3, first_server: first };
             const subs = [{ out: 2, in: 7, before_rally: 12 }], truth = {}, all = [];
@@ -321,8 +321,11 @@ class DetailsPageTest(unittest.TestCase):
             const rows = all.filter((r) => r.rally < from || r.rally >= from + size);
             rows.forEach((r) => { if (rnd() < 0.1) r.logged = "unknown"; });
             rows.forEach((r, i) => { r.serving = servingOf(r, rows[i - 1], first); if (r.serving !== "unknown" && r.serving !== truth[r.rally].serving) wrong.push(["serving", game, r.rally]); });
-            for (const named of [() => null, (r) => (truth[r.rally].serving === "us" ? Number(truth[r.rally].zones.split(",")[0]) : null)]) {
-              const got = rotations(lineup, subs, rows, named);
+            const server = (r) => (truth[r.rally].serving === "us" ? Number(truth[r.rally].zones.split(",")[0]) : null);
+            const zone = 1 + Math.floor(rnd() * 6), pick = one(rows).rally, seen = { [pick]: { zone, player: Number(truth[pick].zones.split(",")[zone - 1]) } };
+            for (const [named, noted] of [[() => null, {}], [server, {}], [() => null, seen]]) {
+              const got = rotations(lineup, subs, rows, named, noted);
+              if (noted[pick]) { if (!got[pick]) wrong.push(["noted", game, pick]); afterNote += rows.filter((r) => got[r.rally] && !rotations(lineup, subs, rows, named)[r.rally]).length; }
               for (const r of rows) {
                 const x = got[r.rally];
                 if (!x) { silent++; if (!size) wrong.push(["silent", game, r.rally]); continue; }
@@ -331,10 +334,31 @@ class DetailsPageTest(unittest.TestCase):
               }
             }
           }
-          return { wrong: wrong.slice(0, 5), said, silent, afterGap, afterName };""")
+          return { wrong: wrong.slice(0, 5), said, silent, afterGap, afterName, afterNote };""")
         self.assertEqual(out["wrong"], [])
-        for name in ("said", "silent", "afterGap", "afterName"):  # every case really came up
+        for name in ("said", "silent", "afterGap", "afterName", "afterNote"):  # every case really came up
             self.assertGreater(out[name], 500, name)
+
+    def test_one_player_in_a_zone_places_the_others(self):
+        out = self.run_js("""
+          const lineup = { zones: [1, 2, 3, 4, 5, 6], setter: 1, libero: 9, libero_for: 3, first_server: "us" };
+          const row = (rally, winner, us, them, serving) => ({ rally, winner, serving, score_us_before: us, score_them_before: them,
+            score_us_after: us + (winner === "us"), score_them_after: them + (winner === "them") });
+          // Rallies 3-7 are missing (3-2), and the score leaves more than one answer.
+          const rows = [row(1, "us", 0, 0, "us"), row(2, "them", 1, 0, "us"), row(8, "them", 4, 3, "them"), row(9, "us", 4, 4, "them"), row(10, "us", 5, 4, "us")];
+          const show = (seen, subs = []) => Object.fromEntries(Object.entries(rotations(lineup, subs, rows, () => null, seen)).map(([k, x]) => [k, x.zones.join("")]));
+          return { none: show({}), later: show({ 9: { zone: 4, player: 6 } }), sub: show({ 9: { zone: 4, player: 7 } }, [{ out: 6, in: 7, before_rally: 10 }, { out: 6, in: 7, before_rally: 9 }]),
+                   gone: show({ 9: { zone: 4, player: 8 } }), back: show({ 9: { zone: null, player: null } }), over: show({ 2: { zone: 1, player: 2 } }),
+                   middles: [middleInBack([1, 2, 3, 4, 5, 6], 1, "us"), middleInBack([1, 2, 3, 4, 5, 6], 5, "us"), middleInBack([1, 2, 3, 4, 5, 6], 5, "them"),
+                             middleInBack([1, null, 3, 4, 5, null], 1, "us"), middleInBack([1, 2, 3, 4, 5, 6], null, "us")] };""")
+        start = {"1": "123456", "2": "123456"}
+        self.assertEqual(out["none"], start)
+        self.assertEqual(out["later"], {**start, "8": "345612", "9": "345612", "10": "456123"})  # both ways from the player seen
+        self.assertEqual(out["sub"], {**start, "8": "345612", "9": "345712", "10": "457123"})
+        self.assertEqual((out["gone"], out["back"]), (start, start))
+        self.assertEqual(out["over"], {"1": "123456", "2": "234561"})  # what somebody saw wins over the score
+        # The middle in the back row, unless they serve first or are not chosen yet.
+        self.assertEqual(out["middles"], [6, None, 1, None, None])
 
     def test_missing_rallies_the_score_explains(self):
         self.assertEqual(self.run_js("""return [sideOutsMissed("them", 0, 2, "them"), sideOutsMissed("them", 1, 1, "them"),
