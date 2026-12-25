@@ -545,25 +545,35 @@ class PublishedMatchTest(unittest.TestCase):
         self.assertEqual((again["tagged_rallies"], again["already_published"]), (0, 1))
 
     def test_retag_without_actions_keeps_what_the_video_analysis_saw(self):
-        doc = json.loads((REPO / "data" / SEASON / "matches" / MATCH / "player-actions.json").read_text())
-        rec = next((r for r in doc["rallies"] if r["actions"]), None)
-        if rec is None:
-            self.skipTest("no coded rally")
-        state = tc.replay([])
-        state["rallies"][f"{rec['set']}:{rec['rally']}"] = tag("net_fault", set=rec["set"], rally=rec["rally"],
-                                                               t_serve=None, t_end=None)
-        files, report = self.compile(state)
+        # The record is made here: the published rallies change with every tag that is merged.
+        _, r = self.pick("us", "us")
+        shirts = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
+        key = (int(r["set"]), int(r["rally"]))
+        end = float(r["t_score_change"]) - 1
+        seen = tag("kill", set=key[0], rally=key[1], player=shirts[0], server=shirts[1], t_serve=end - 5, t_end=end)
+        rec = {"set": key[0], "rally": key[1], "on_court": None, "review": "partial",
+               # Only a tag marks its contacts as its own ("tagged"); the video analysis does not.
+               "actions": [{k: v for k, v in a.items() if k != "tagged"}
+                           for a in tc.rally_actions(dict(r, outcome="kill"), seen)]}
+        rec["coverage"] = tc.coverage_for(rec["actions"], r["serving"])
+        self.assertEqual([a["skill"] for a in rec["actions"]], ["serve", "attack"])
+        published = self.tmp / "published"
+        shutil.copytree(REPO / "data" / SEASON / "matches" / MATCH, published)
+        doc = json.loads((published / "player-actions.json").read_text())
+        doc["rallies"] = sorted([x for x in doc["rallies"] if (x["set"], x["rally"]) != key] + [rec],
+                                key=lambda x: (x["set"], x["rally"]))
+        (published / "player-actions.json").write_text(json.dumps(doc), encoding="utf-8")
+        state = tc.replay([json.dumps(tag("net_fault", set=key[0], rally=key[1], t_serve=None, t_end=None))])
+        files, report = tc.compile_match(published, published, state, self.roster)
         out = json.loads(files["player-evidence/player-actions.json"])
-        kept = next(r for r in out["rallies"] if (r["set"], r["rally"]) == (rec["set"], rec["rally"]))
+        kept = next(x for x in out["rallies"] if (x["set"], x["rally"]) == key)
         self.assertEqual([(a["side"], a["skill"], a["actor"]) for a in kept["actions"]],
                          [(a["side"], a["skill"], a["actor"]) for a in rec["actions"]])
         # A net fault ended it, so no contact may still claim to have.
         self.assertFalse({(a["skill"], a["outcome"]) for a in kept["actions"]} & tc.rally_details.TERMINAL)
         self.assertEqual(len(report["completed_records"]), 1)
         # The same record written by an earlier tag gives way to the new one.
-        plain = [a for a in rec["actions"] if set(a) == tc._PLAIN]
-        if len(plain) == len(rec["actions"]) <= 3:
-            self.assertEqual(tc.recorded_contacts(rec, True), [])
+        self.assertEqual(tc.recorded_contacts(rec, True), [])
 
     def test_published_rallies_get_the_server_that_their_tag_names(self):
         shirts = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
