@@ -411,6 +411,11 @@ def cmd_install(args):
     (dest_match / "published-tags.json").unlink(missing_ok=True)
     if (work / "published-tags.json").is_file():
         shutil.copy2(work / "published-tags.json", dest_match / "published-tags.json")
+        # The tagger's compile carries the team sheet along; without one, its last set was taken back.
+        if (work / "team-sheet.json").is_file():
+            shutil.copy2(work / "team-sheet.json", dest_match / "team-sheet.json")
+        elif "sheets" in json.loads((work / "published-tags.json").read_text(encoding="utf-8")):
+            (dest_match / "team-sheet.json").unlink(missing_ok=True)
 
     if has_pe:
         r = subprocess.run([sys.executable, str(repo / "scripts/analyze_recordings.py"),

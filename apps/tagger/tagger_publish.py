@@ -36,7 +36,7 @@ import tag_compile
 
 # The files of a match that publishing writes.
 PRODUCTS = ("manifest.json", "rallies.csv", "observations.json", "player-actions.json", "anchors.json",
-            "statistics.json", tag_compile.MARKS)
+            "statistics.json", tag_compile.MARKS, tag_compile.team_sheet.NAME)
 HELPER = ".agents/skills/volleyball-match-analysis/scripts/export_helper.py"
 BOT = {"GIT_AUTHOR_NAME": "HS11 tagger", "GIT_AUTHOR_EMAIL": "hs11-tagger@users.noreply.github.com",
        "GIT_COMMITTER_NAME": "HS11 tagger", "GIT_COMMITTER_EMAIL": "hs11-tagger@users.noreply.github.com"}
@@ -301,7 +301,7 @@ class Publisher:
 
     @staticmethod
     def _candidate_file(cand, name):
-        folder = {"rallies.csv": "export", tag_compile.MARKS: "."}.get(name, "player-evidence")
+        folder = {"rallies.csv": "export", tag_compile.MARKS: ".", tag_compile.team_sheet.NAME: "."}.get(name, "player-evidence")
         path = cand / folder / name
         return path.read_text(encoding="utf-8") if path.is_file() else None
 
@@ -365,7 +365,7 @@ class Publisher:
             return doc
 
         return (any(content(self._candidate_file(cand, n), n) != content(self._file(ref, match_id, n), n)
-                    for n in ("rallies.csv", "player-actions.json", "anchors.json"))
+                    for n in ("rallies.csv", "player-actions.json", "anchors.json", tag_compile.team_sheet.NAME))
                 or self._candidate_units(cand)["marks"] != self._units(ref, match_id)["marks"])
 
     @staticmethod
@@ -373,7 +373,8 @@ class Publisher:
         """The tagger's part of the pull request text: every published value it would replace."""
         lines = [BODY_START, "Tags from the hosted HS11 tagger. Check the diff and CI before merging.", "",
                  f"- Rallies with a new ending: {changes['new']}",
-                 f"- Other rallies updated: {changes['changed']}", "",
+                 f"- Other rallies updated: {changes['changed']}",
+                 f"- Line-ups and substitutions updated: {'set ' + ', '.join(changes['sheets']) if changes['sheets'] else 'none'}", "",
                  "### Published values this replaces", ""]
         lines += [f"- {line}" for line in changes["lines"]] or ["None."]
         return "\n".join([*lines, BODY_END])

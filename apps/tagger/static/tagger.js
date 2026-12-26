@@ -1928,7 +1928,14 @@ function lineupDialog() {
   for (const x of [...zone, setter, libero, liberoFor, firstServe]) x.addEventListener("change", () => follow(x));
   if (!told) follow();
   const zoneCell = (z) => el("label", {}, `${t("zone")} ${z}`, zone[z - 1]);
-  const remove = async () => { $("#dlg").close(); await removeEvent(`lineup:${r.set}`, "lineups", String(r.set)); };
+  const remove = async () => {
+    $("#dlg").close();
+    if (S.match.sheet_from_tags?.includes(String(r.set))) {  // the stored sheet holds this line-up: it was sent from here
+      delete S.sheet.lineups[String(r.set)];
+      for (const [id, x] of Object.entries(S.sheet.subs)) if (x.set === r.set) delete S.sheet.subs[id];
+    }
+    await removeEvent(`lineup:${r.set}`, "lineups", String(r.set));
+  };
   dialog(`${t("lineupTitle")} ${r.set}`, [
     first ? "" : el("p", { class: "muted small" }, t("sixLate", { n: S.rows.find((x) => x.set === r.set).rally })),
     ...(ai ? [el("div", { class: `ai-box${ai.confidence === "high" ? "" : " low"}` },

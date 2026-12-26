@@ -130,7 +130,7 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 | `apps/tagger/tagger_server.py`, `apps/tagger/static/` | Server and page (tested in `scripts/test_tagger_server.py`). |
 | `data/<season>/matches/<id>/ai-tags.jsonl` | AI pre-tags from the video-analysis skill (public, read only by the tagger). |
 | `data/<season>/matches/<id>/published-tags.json` | Which tags the published data already includes (public, no names; see [Corrections outside the tagger](#corrections-outside-the-tagger)). |
-| `data/<season>/matches/<id>/team-sheet.json` | Line-ups and substitutions the team gave before the analysis (public, read only by the tagger). |
+| `data/<season>/matches/<id>/team-sheet.json` | Line-ups and substitutions: those the team gave before the analysis, and those entered in the tagger (public). |
 | `recordings/work/<id>/tagging/videos.json` | Optional video overrides: file paths, YouTube links and offsets. |
 | `recordings/work/video-durations.json` | Lengths of the local video files, so they aren't read again after a restart. Safe to delete. |
 | `apps/tagger/tagger_publish.py` | The **Send tags** job (tested in `scripts/test_tagger_publish.py` against a local repository). |
@@ -152,7 +152,8 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
   - What an earlier tag wrote for the rally is replaced by the new tag.
   - `positions_by_set`: who played where in each set, from the starting sixes and your corrections. A list saved before positions were per set still counts for the whole match, except for a player whose position changed between sets according to the starting sixes.
 - **`anchors.json`:** per set, `first_server` and `start_rotation` (`R1`–`R6` from the setter's zone, per [`hs11-rotation-reference.md`](hs11-rotation-reference.md)), both `observed`. A player you placed under "Our rotation" becomes a checkpoint (the rotation at that rally, never the shirt number). One that contradicts the starting six and the score is left out and listed in the report (`rotations_skipped`), because it would make the rotations of the whole set unknown. A set whose first rally is not in the log gets no start, only these checkpoints (`lineups_skipped` says so). Existing checkpoints are kept.
-- **Kept private:** substitutions and timeouts entered here stay in `tags.jsonl`. Substitutions the team gave before the analysis are public, in `team-sheet.json`.
+- **`team-sheet.json`:** the starting sixes and substitutions entered here, with the score when each player came on (shirt numbers only). A set replaces what the sheet had for it; the shirt colours and the camera corner stay. Substitutions entered for a set without a starting six join the six the team gave. A set that does not fit, for example because the player who goes out is not on court, is left out and listed in the report (`sheet_skipped`), and the other tags are still sent. Taking a starting six back removes its set.
+- **Kept private:** timeouts entered here, and who entered what, stay in `tags.jsonl`.
 
 **Corrected winners** (`winners_corrected` in the report) change `winner`, the scores and `serving` in `rallies.csv`. The scoreboard's own file in `data/overlay/` and the official result stay as they are, and the pull request lists each one. Once published, take one back by correcting the winner again.
 
@@ -266,7 +267,7 @@ You can correct published data in a normal pull request. You don't have to chang
 - `published-tags.json` in the match folder records which tag each published rally and line-up came from (the time it was saved, or a digest for AI tags; never who). It is part of the pull request, so `main` lists a tag only once it is merged.
 - A tag that `main` already lists is not sent again, so your correction stays. Tagging that rally again in the tagger is a new decision: it is sent, and the pull request lists the value it replaces.
 - You can also correct a rally on the tagger's open pull request, or on `main` while that pull request is open. The next send keeps both. If the same rally changed in both places, `main` wins.
-- After **Pull from GitHub** or a deploy, the tagger shows the corrected values, with a note. A corrected line-up is kept in the published data, but the tagger still shows the line-up as it was entered: published data holds only the rotation and the first server, not the six.
+- After **Pull from GitHub** or a deploy, the tagger shows the corrected values, with a note. A corrected line-up is kept in the published data, but the tagger still shows the line-up as it was entered. A corrected `team-sheet.json` stays until somebody changes that set's line-up, substitutions or point winners in the tagger.
 - On the open pull request, change only the match's rallies and line-ups. If it touches files the tagger does not write, sending stops rather than drop your change: merge or close it first.
 - A pull request closed without merging published nothing, so its tags are sent again next time. To drop a tag, clear or change it in the tagger.
 - Installing a recording that was not compiled from tags (a new extraction) removes `published-tags.json`. All tags are then sent again, and the pull request lists what they replace.

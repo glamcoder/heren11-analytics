@@ -107,7 +107,7 @@ They are not published evidence. They enter `rallies.csv`, `player-actions.json`
 
 ## 5c. Team Sheet (`data/<season>/matches/<id>/team-sheet.json`)
 
-What the team tells the recording processor before a match is analysed: per set the six by zone, setter, libero and the players they replace, first server, substitutions with their score, and the camera corner; per match the shirt colours. Shirt numbers only, no names and no free text. `scripts/team_sheet.py` (`questions`, `save`, `show`, `check`) is the reference; the field list is in the skill's `references/extraction-schemas.md` §7.
+What the team tells us about a match, before its analysis (`team_sheet.py save`) or in the tagger (sent with the tags): per set the six by zone, setter, libero and the players they replace, first server, substitutions with their score, and the camera corner; per match the shirt colours. Shirt numbers only, no names and no free text. `scripts/team_sheet.py` (`questions`, `save`, `show`, `check`) is the reference; the field list is in the skill's `references/extraction-schemas.md` §7.
 
 - With the score log it gives the on-court six, server, rotation and usual passers for every rally up to the first gap in the log (`team_sheet.states`). It never bridges a gap and never changes a score or who served.
 - It is told, not observed. On compile a set's line-up becomes an `anchors.json` entry with source `derived` and basis `verified_lineup`. It never fills `on_court` or player actions on its own.
@@ -115,9 +115,9 @@ What the team tells the recording processor before a match is analysed: per set 
 
 ## 5d. Published Tags (`data/<season>/matches/<id>/published-tags.json`)
 
-`{schema_version: "1.0", match_id, rallies: {"<set>:<rally>": id}, lineups: {"<set>": id}}`, written by the tagger's compile (`scripts/tag_compile.py`: `tag_id`, `is_published`). An id is the time a person saved the tag, or a `sha256:` digest of the content for AI pre-tags and the team sheet. It never says who tagged.
+`{schema_version: "1.0", match_id, rallies: {"<set>:<rally>": id}, lineups: {"<set>": id}, sheets: {"<set>": id}}`, written by the tagger's compile (`scripts/tag_compile.py`: `tag_id`, `is_published`). An id is the time a person saved the tag, or a `sha256:` digest of the content for AI pre-tags and the team sheet. `sheets` lists the sets of `team-sheet.json` that came from the tagger, with the time of their last change there. It never says who tagged.
 
-A listed tag is not applied again, so a reviewed correction of `rallies.csv`, `player-actions.json` or `anchors.json` stays until someone tags that rally again. Leave this file alone when you correct a match. It is not evidence, and no analysis reads it. `export_helper.py install` removes it when the candidate was not compiled from tags. See [`docs/video-tagger.md`](video-tagger.md#corrections-outside-the-tagger).
+A listed tag is not applied again, so a reviewed correction of `rallies.csv`, `player-actions.json`, `anchors.json` or `team-sheet.json` stays until someone tags that rally again. Leave this file alone when you correct a match. It is not evidence, and no analysis reads it. `export_helper.py install` removes it when the candidate was not compiled from tags. See [`docs/video-tagger.md`](video-tagger.md#corrections-outside-the-tagger).
 
 ## 5e. Tag Details
 
