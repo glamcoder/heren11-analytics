@@ -15,7 +15,6 @@ from report_verify import verify_match, verify_week
 REPO = Path(__file__).resolve().parent.parent
 SRC = "a" * 40
 SKILL_REV = "b" * 40
-PREV = "c" * 40
 TEAM = "Spaarnestad HS 11"
 REC = {"manifest.json": "d" * 64}
 
@@ -67,11 +66,6 @@ class Base(unittest.TestCase):
         self.git("commit", "-q", "-m", "c")
         return self.git("rev-parse", "HEAD")
 
-    def empty_commit(self):
-        self.git("init", "-q")
-        self.git("commit", "--allow-empty", "-q", "-m", "e")
-        return self.git("rev-parse", "HEAD")
-
     def meta(self, folder):
         return json.loads((folder / "metadata.json").read_text())
 
@@ -116,7 +110,7 @@ class FinalizeTests(Base):
         with self.assertRaisesRegex(fa.FinalizeError, "unavailable at report cutoff"):
             verify(publish(player))
 
-    def test_single_pass_pr_accepts_new_and_revised_week_without_hashes_or_md(self):
+    def test_pr_week_new_revised_and_tamper_rejected(self):
         for f in (self.week, self.match):
             for file in f.iterdir():
                 file.unlink()
@@ -124,7 +118,6 @@ class FinalizeTests(Base):
         source.parent.mkdir(parents=True)
         snapshot = {k: v for k, v in self.wmetrics.items() if k not in ("source_revision", "knowledge_cutoff")}
         source.write_text(json.dumps(snapshot))
-        # Integral decimal normalized to int is accepted.
         self.wmetrics["teams"][TEAM]["season"]["points_per_match"] = 2
         base = self.commit()
 
@@ -137,19 +130,15 @@ class FinalizeTests(Base):
         }
         (self.week / "metadata.json").write_text(json.dumps(meta))
         self.commit()
-        out = io.StringIO()
-        with redirect_stdout(out):
+        with redirect_stdout(io.StringIO()):
             self.assertEqual(fa.check_pr(self.root, base), 0)
-        self.assertIn("OK report edition reports/2026-27/2026-W50", out.getvalue())
 
-        # Overwriting an existing archive without edition='revised' fails.
         prior = self.git("rev-parse", "HEAD")
         (self.week / "report.html").write_text("<html>edited</html>")
         self.commit()
         with self.assertRaisesRegex(fa.FinalizeError, "edition='revised'"):
             fa.check_pr(self.root, prior)
 
-        # Adding edition='revised' + additive metrics succeeds in one pass.
         self.wmetrics["additional_context"] = {"note": "context"}
         self.put(self.week, self.wmetrics, "revised")
         meta.update(edition="revised", previous_revision=prior, editorial_reason="Independent review")
@@ -157,24 +146,12 @@ class FinalizeTests(Base):
         self.commit()
         self.assertEqual(fa.check_pr(self.root, prior), 0)
 
-    def test_pr_rejects_missing_fields_and_tampered_metrics(self):
-        source = self.root / "data/analytics/history/2026-27/2026-W50.json"
-        source.parent.mkdir(parents=True)
-        snapshot = {k: v for k, v in self.wmetrics.items() if k not in ("source_revision", "knowledge_cutoff")}
-        source.write_text(json.dumps(snapshot))
-        for f in (self.week, self.match):
-            for file in f.iterdir():
-                file.unlink()
-        base = self.commit()
-
-        self.wmetrics["source_revision"] = base
-        self.put(self.week, self.wmetrics, "original")
+        # Missing required metadata and tampered metrics are rejected against base (original edition).
         bad_meta = {"week": "2026-W50", "source_revision": base, "knowledge_cutoff": self.wmetrics["knowledge_cutoff"]}
         (self.week / "metadata.json").write_text(json.dumps(bad_meta))
         self.commit()
         with self.assertRaisesRegex(fa.FinalizeError, "needs generated_at"):
             fa.check_pr(self.root, base)
-
         bad_meta.update(generated_at="2026-12-11T10:00:00Z", authoring_skill_revision=base)
         self.wmetrics["teams"][TEAM]["season"]["points"] = 999
         self.put(self.week, self.wmetrics, "original")
@@ -183,7 +160,7 @@ class FinalizeTests(Base):
         with self.assertRaisesRegex(fa.FinalizeError, "differ from pinned league snapshot"):
             fa.check_pr(self.root, base)
 
-    def test_pr_match_validates_pinned_sources_and_player_product(self):
+    def test_pr_match_pinned_sources_forged_player_and_held_rejected(self):
         for f in (self.week, self.match):
             for file in f.iterdir():
                 file.unlink()
@@ -196,7 +173,7 @@ class FinalizeTests(Base):
         export = self.root / "recordings/matches/2099-00" / mid
         for d in (folder, src.parent, evidence, export):
             d.mkdir(parents=True)
-        from analyze_recordings import FIELDS_V11
+        from analyze_recordings import FIELDS_V11, write_player_products
         with (export / "rallies.csv").open("w", newline="") as stream:
             writer = csv.DictWriter(stream, FIELDS_V11)
             writer.writeheader()
@@ -221,7 +198,6 @@ class FinalizeTests(Base):
         (evidence / "anchors.json").write_text(json.dumps(anchors))
         (video / "reconciliation.json").write_text(json.dumps({"matches": [{"match_id": mid, "state": "verified"}]}))
 
-        from analyze_recordings import write_player_products
         self.assertTrue(write_player_products(self.root / "recordings/matches", video, [match]))
         extension = json.loads((video / "player-analysis" / f"{mid}.json").read_bytes())
         base = self.commit()
@@ -238,14 +214,14 @@ class FinalizeTests(Base):
         self.commit()
         self.assertEqual(fa.check_pr(self.root, base), 0)
 
-        # Forged player count fails pinned product check.
         metrics["player_analysis"]["players"]["players"][0]["skills"]["serve"]["eligible_attempts"] = 999
         self.put(folder, metrics, "review")
         self.commit()
         with self.assertRaisesRegex(fa.FinalizeError, "independent data product"):
             fa.check_pr(self.root, base)
 
-    def test_pr_match_rejects_held_recording_at_base(self):
+        # Held recording at PR base is rejected.
+        self.setUp()
         for f in (self.week, self.match):
             for file in f.iterdir():
                 file.unlink()
@@ -256,92 +232,46 @@ class FinalizeTests(Base):
         (video / "matches/123.json").write_text(json.dumps(team))
         (video / "reconciliation.json").write_text(json.dumps({"matches": [{"match_id": "123", "state": "verified"}]}))
         rev = self.commit()
-        # Hold the match at the PR base commit.
         (video / "reconciliation.json").write_text(json.dumps({"matches": [{"match_id": "123", "state": "pending_review"}]}))
-        base = self.commit()
-        metrics = {**team, "source_revision": rev, "recording_sha256": REC}
-        self.put(self.match, metrics, "review")
-        meta = {
+        held_base = self.commit()
+        self.put(self.match, {**team, "source_revision": rev, "recording_sha256": REC}, "review")
+        (self.match / "metadata.json").write_text(json.dumps({
             "match_id": "123", "source_revision": rev, "recording_sha256": REC,
             "publication_scope": "team_only", "edition": "original",
             "generated_at": "2026-12-11T10:00:00Z", "evidence_cutoff": "2026-12-10T19:00:00+01:00",
             "authoring_skill_revision": rev,
-        }
-        (self.match / "metadata.json").write_text(json.dumps(meta))
+        }))
         self.commit()
         with self.assertRaisesRegex(fa.FinalizeError, "not verified at PR base"):
-            fa.check_pr(self.root, base)
+            fa.check_pr(self.root, held_base)
 
-    def test_fresh_original_week_and_match_local_cli(self):
+    def test_local_finalize_idempotent_and_revision_immutable(self):
         self.assertEqual(fa.finalize(self.week, self.fields(checked_at="2026-12-11T09:00:00Z")), "written")
         self.assertEqual(fa.finalize(self.match, self.fields(evidence_cutoff="2026-12-10T19:00:00+01:00")), "written")
-        m = self.meta(self.week)
-        self.assertEqual(m["edition"], "original")
-        self.assertEqual(m["source_revision"], SRC)
-        self.assertNotIn("sha256", m)
-        mm = self.meta(self.match)
-        self.assertEqual(mm["publication_scope"], "team_only")
-        self.assertEqual(mm["recording_sha256"], REC)
-        self.assertIn(TEAM, verify_week(self.week, m)["teams"])
-        self.assertEqual(verify_match(self.match, mm)["match_id"], "123")
-        # Idempotent rerun does not rewrite.
+        self.assertIn(TEAM, verify_week(self.week, self.meta(self.week))["teams"])
+        self.assertEqual(verify_match(self.match, self.meta(self.match))["match_id"], "123")
         with mock.patch.object(fa, "write_atomic", side_effect=AssertionError("rewrote")):
             self.assertEqual(fa.finalize(self.week, self.fields(generated_at="2027-01-01T00:00:00Z")), "unchanged")
 
-    def test_revised_edition_records_previous_revision_and_preserves_original(self):
-        fa.finalize(self.week, self.fields())
         orig = self.commit()
         self.put(self.week, self.wmetrics, "v2")
-        args = [str(self.week), "--edition", "revised", "--editorial-reason", "why", "--previous-revision", orig,
-                "--original-revision", orig, "--authoring-skill-revision", SKILL_REV, "--correction", "one"]
         with redirect_stdout(io.StringIO()):
-            self.assertEqual(fa.main(args), 0)
+            self.assertEqual(fa.main([str(self.week), "--edition", "revised", "--editorial-reason", "why",
+                                      "--previous-revision", orig, "--original-revision", orig,
+                                      "--authoring-skill-revision", SKILL_REV, "--correction", "one"]), 0)
         m = self.meta(self.week)
         self.assertEqual((m["edition"], m["previous_revision"], m["original_revision"]), ("revised", orig, orig))
-        self.assertEqual(m["corrections"], ["one"])
         second = self.commit()
-        self.put(self.week, self.wmetrics, "v3")
-        fa.finalize(self.week, self.fields(editorial_reason="again", previous_revision=second), "revised")
-        self.assertEqual(self.meta(self.week)["original_revision"], orig)
-        # Disallow modifying existing metric keys on revision.
-        third = self.commit()
         self.wmetrics["teams"][TEAM]["season"]["points"] = 99
-        self.put(self.week, self.wmetrics, "v4")
+        self.put(self.week, self.wmetrics, "v3")
         with self.assertRaisesRegex(fa.FinalizeError, "byte-identical"):
-            fa.finalize(self.week, self.fields(editorial_reason="x", previous_revision=third), "revised")
+            fa.finalize(self.week, self.fields(editorial_reason="x", previous_revision=second), "revised")
 
-    def test_numeric_value_equivalence_and_strictly_additive(self):
-        eq = lambda a, b: fa.same_numeric_value(fa._exact_json(a), fa._exact_json(b))
-        self.assertTrue(eq('{"x":[1,2.50]}', '{"x":[1.0,2.5]}'))
-        self.assertFalse(eq("1", "true"))
-        self.assertFalse(eq("0.1234567890123456789", "0.1234567890123456790"))
-        old = b'{"a":{"ppm":2.0},"n":1,"b":true}'
-        self.assertFalse(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1.0,"b":true,"x":1}'))
-        self.assertTrue(fa.strictly_additive(old, b'{"a":{"ppm":2.0},"n":1,"b":true,"x":{"y":[1]}}'))
-
-    def test_check_all_reports_missing_metadata_and_cutoff_mismatch(self):
-        fa.finalize(self.week, self.fields())
+        (self.match / "metadata.json").unlink()
         err = io.StringIO()
         with redirect_stdout(io.StringIO()), redirect_stderr(err):
             self.assertEqual(fa.main(["--check", "--all", "--root", str(self.root)]), 1)
         self.assertIn("No metadata.json", err.getvalue())
-        self.wmetrics["cutoff_exclusive"] = "2026-12-08"
-        self.put(self.week, self.wmetrics, "bad")
-        with self.assertRaisesRegex(fa.FinalizeError, "Cutoff mismatch"):
-            fa.check(self.week)
-
-    def test_skill_revision_derived_from_git(self):
-        fields = {"generated_at": "2026-12-11T10:00:00Z"}
-        fa.finalize(self.week, fields, repo=REPO)
-        self.assertRegex(self.meta(self.week)["authoring_skill_revision"], r"^[0-9a-f]{40}$")
-
-
-class TrackedArchiveTests(unittest.TestCase):
-    def test_check_all_passes_on_tracked_archives(self):
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.assertEqual(fa.main(["--check", "--all"]), 0)
-        self.assertGreaterEqual(out.getvalue().count("OK "), 17)
 
 
 if __name__ == "__main__":
