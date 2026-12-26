@@ -1,6 +1,8 @@
 import contextlib
 import io
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -138,6 +140,45 @@ class Planning(unittest.TestCase):
 
 def message(clock, a, b, s=1, date="2 Oct 2026"):
     return f"Bot, [{date} at {clock}]:\n🏠 Us 1 {a}-{b} ✈️ Them'63 HS 2\nCurrent set: {s} | Game score: 0-0\n\n\n"
+
+
+class Footage(unittest.TestCase):
+    """Two runs at the same time: the first to finish must not delete what the other is reading."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.ws = Path(tmp.name)
+        self.files = [self.ws / x for x in ("clips/s1r07.mp4", "sheets/s1r07_01.jpg", "zoom/opus/s1r07_a.jpg", "full/s1r07.mp4")]
+        for f in self.files:
+            f.parent.mkdir(parents=True)
+            f.touch()
+
+    def left(self):
+        return sum(f.is_file() for f in self.files)
+
+    def test_kept_while_another_run_reads_it(self):
+        code = ("import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import pretag_pair as pp\n"
+                "with pp.in_use(['s1r07'], Path(sys.argv[2])): print('reading', flush=True); sys.stdin.read()")
+        other = subprocess.Popen([sys.executable, "-c", code, str(Path(pp.__file__).parent), str(self.ws)],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual(other.stdout.readline().strip(), "reading")
+            pp.drop_sharp("opus", "s1r07", self.ws)
+            pp.drop_footage("s1r07", self.ws)
+            self.assertEqual(self.left(), 4)
+        finally:
+            other.communicate()
+        pp.drop_footage("s1r07", self.ws)
+        self.assertEqual(self.left(), 0)
+
+    def test_two_readers_may_use_it_and_other_rallies_still_go(self):
+        with pp.in_use(["s1r07"], self.ws), pp.in_use(["s1r07", "s1r08"], self.ws):
+            pp.drop_footage("s1r07", self.ws)
+            self.assertEqual(self.left(), 4)
+        with pp.in_use(["s1r08"], self.ws):
+            pp.drop_footage("s1r07", self.ws)
+        self.assertEqual(self.left(), 0)
 
 
 class ScoreLog(unittest.TestCase):
