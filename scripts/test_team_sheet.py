@@ -38,6 +38,19 @@ def rows(points, first="us", start=(0, 0), set_no="1"):
     return out
 
 
+class SeenRotation(unittest.TestCase):
+    def test_a_rotation_seen_on_video_wins_from_there_on(self):
+        log = rows("tuut")  # we serve and lose, win their serve, win ours, lose
+        plain, seen = ts.states(entry(), log), ts.states(entry(), log, {3: "R3"})
+        self.assertEqual([plain[n]["rotation"] for n in (1, 2, 3, 4)], ["R1", "R1", "R2", "R2"])
+        self.assertEqual([seen[n]["rotation"] for n in (1, 2, 3, 4)], ["R1", "R1", "R3", "R3"])
+        self.assertEqual((plain[3]["server"], seen[3]["server"]), (2, 3))
+
+    def test_only_observed_checkpoints_count(self):
+        points = [{"rally": 3, "label": "R3", "source": "observed"}, {"rally": 5, "label": "R1", "source": "derived"}]
+        self.assertEqual(ts.seen_rotations({"sets": {"1": {"checkpoints": points}, "2": {}}}), {"1": {3: "R3"}, "2": {}})
+
+
 class ValidateTest(unittest.TestCase):
     def test_privacy_and_schema_validation(self):
         ts.validate(sheet(), "123")

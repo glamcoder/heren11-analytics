@@ -28,6 +28,11 @@ def _paths(season, match_id):
     return tag_compile.paths(REPO, season, match_id)
 
 
+def _seen(p):
+    path = p["published"] / "anchors.json"
+    return team_sheet.seen_rotations(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else {}
+
+
 def context(season, match_id, sets=None):
     p = _paths(season, match_id)
     manifest = json.loads((p["published"] / "manifest.json").read_text(encoding="utf-8"))
@@ -37,7 +42,7 @@ def context(season, match_id, sets=None):
     found = tagger_server.find_videos(manifest, match_id, repo=REPO)
     num = lambda v: float(v) if v not in ("", None) else None
     sheet = team_sheet.load(p["sheet"], match_id, roster)
-    lineups = team_sheet.all_states(sheet, rows)
+    lineups = team_sheet.all_states(sheet, rows, _seen(p))
     rallies = []
     for r in rows:
         if sets and int(r["set"]) not in sets:
@@ -141,7 +146,7 @@ def validate(season, match_id):
         rows = {f"{r['set']}:{r['rally']}": r for r in csv.DictReader(fh)}
     problems = fit_problems(state, rows) + detail_problems(p["ai"].read_text(encoding="utf-8"), rows, roster)
     try:
-        lineups = team_sheet.all_states(team_sheet.load(p["sheet"], match_id, roster), list(rows.values()))
+        lineups = team_sheet.all_states(team_sheet.load(p["sheet"], match_id, roster), list(rows.values()), _seen(p))
         problems += line_up_problems(state, lineups)
     except team_sheet.SheetError as exc:
         problems.append(f"team sheet: {exc}")

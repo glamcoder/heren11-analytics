@@ -130,8 +130,11 @@ def load(path, match_id=None, roster=None):
     return validate(doc, match_id, roster)
 
 
-def states(entry, rows):
+def states(entry, rows, seen=None):
     """{rally: state before the serve} for one set, up to the first gap in the score log.
+
+    seen: {rally: "R1".."R6"}, rotations somebody saw on video (the checkpoints in anchors.json). From
+    such a rally on they win over the order that follows from the score: a team can skip a serve.
 
     A slot is None from the start when a substitution there has no known score.
     Raises SheetError when the sheet and the score log disagree on the first server.
@@ -163,6 +166,10 @@ def states(entry, rows):
             sub = pending.pop(0)
             if sub["out"] in zones:
                 zones[zones.index(sub["out"])] = sub["in"]
+        label_seen = (seen or {}).get(int(r["rally"]))
+        if label_seen:
+            turn = (setter + 1 - next(z for z, x in LABEL_BY_SETTER_ZONE.items() if x == label_seen)) % 6
+            zones, setter = zones[turn:] + zones[:turn], (setter - turn) % 6
         known = [None if p in unclear else p for p in zones]
         serves = serving == "us"
         covered = next((known[i] for i in BACK_ROW if zones[i] in entry["libero_for"] and not (serves and i == 0)), None)
@@ -182,13 +189,19 @@ def states(entry, rows):
     return out
 
 
-def all_states(doc, rows):
-    """{"set:rally": state} for the whole match."""
+def all_states(doc, rows, seen=None):
+    """{"set:rally": state} for the whole match. seen: {set: {rally: label}}, see states()."""
     out = {}
     for k, entry in (doc or {"sets": {}})["sets"].items():
         mine = [r for r in rows if str(r["set"]) == k]
-        out.update({f"{k}:{n}": s for n, s in states(entry, mine).items()})
+        out.update({f"{k}:{n}": s for n, s in states(entry, mine, (seen or {}).get(k)).items()})
     return out
+
+
+def seen_rotations(anchors):
+    """{set: {rally: label}}: the rotations in anchors.json that somebody saw during a set."""
+    return {k: {c["rally"]: c["label"] for c in s.get("checkpoints") or [] if c.get("source") == "observed" and c.get("label")}
+            for k, s in ((anchors or {}).get("sets") or {}).items()}
 
 
 def tag_events(doc, rows):
