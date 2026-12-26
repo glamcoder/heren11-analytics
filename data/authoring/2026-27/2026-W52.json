@@ -10,7 +10,7 @@
    "2017564",
    "2017651"
   ],
-  "cutoff": "2026-12-26T11:44:54.747059+00:00",
+  "cutoff": "2026-12-26T15:12:01.816180+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -22,7 +22,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "06e0e16315dbe8b24d428b495fe0f2dfbb4a373681fca8e9892a9da8d57107a0"
+    "sha256": "cfe52ba9e4199944d2873e249e4ec866e92cac56eec2a551bb8a6357f26c13f8"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -30,7 +30,7 @@
    },
    {
     "path": "data/2026-27/matches/2017424/statistics.json",
-    "sha256": "d80b3c72bb922219e25591dd488b2365841ed31dd9b98060815ce13164b6ada7"
+    "sha256": "79bbbcd885b1ac505fb198d5515ef65b51de70cba82b84ca92c78d3670be8eba"
    },
    {
     "path": "data/2026-27/matches/2017455/statistics.json",
@@ -72,8 +72,8 @@
   "seasons": {
    "2026-27": {
     "breakpoint": {
-     "attempts": 710,
-     "rate": 0.4606,
+     "attempts": 712,
+     "rate": 0.4593,
      "won": 327
     },
     "by_score_phase": {
@@ -103,14 +103,14 @@
      },
      "opening": {
       "breakpoint": {
-       "attempts": 215,
-       "rate": 0.4744,
+       "attempts": 217,
+       "rate": 0.47,
        "won": 102
       },
       "sideout": {
-       "attempts": 221,
-       "rate": 0.5068,
-       "won": 112
+       "attempts": 224,
+       "rate": 0.5089,
+       "won": 114
       }
      }
     },
@@ -143,58 +143,58 @@
      "won": 149
     },
     "next_sideout_after_lost_serve": {
-     "attempts": 369,
-     "rate": 0.5068,
-     "won": 187
+     "attempts": 371,
+     "rate": 0.5094,
+     "won": 189
     },
     "outcome_confidence": {
      "low": 52,
-     "medium": 138,
-     "unknown": 1274
+     "medium": 226,
+     "unknown": 1186
     },
     "outcomes": {
-     "them:ace": 10,
-     "them:attack_error": 7,
+     "them:ace": 15,
+     "them:attack_error": 12,
      "them:ball_handling": 2,
-     "them:block": 11,
-     "them:kill": 52,
+     "them:block": 14,
+     "them:kill": 87,
      "them:other_error": 1,
      "them:reception_error": 4,
-     "them:serve_error": 20,
-     "them:unknown": 639,
-     "us:ace": 2,
-     "us:attack_error": 6,
-     "us:block": 6,
-     "us:kill": 60,
-     "us:serve_error": 9,
-     "us:unknown": 635
+     "them:serve_error": 30,
+     "them:unknown": 581,
+     "us:ace": 8,
+     "us:attack_error": 13,
+     "us:block": 10,
+     "us:kill": 66,
+     "us:serve_error": 16,
+     "us:unknown": 605
     },
     "phase_confidence": {
      "low": 23,
-     "medium": 67,
-     "unknown": 1374
+     "medium": 95,
+     "unknown": 1346
     },
     "rally_phases": {
      "them:first_attack": 6,
      "them:reception": 10,
-     "them:serve": 25,
+     "them:serve": 40,
      "them:transition": 15,
-     "them:unknown": 690,
+     "them:unknown": 675,
      "us:first_attack": 14,
      "us:reception": 2,
-     "us:serve": 9,
+     "us:serve": 22,
      "us:transition": 9,
-     "us:unknown": 684
+     "us:unknown": 671
     },
     "review_scope": {
-     "not_reviewed": 839,
-     "reviewed": 625
+     "not_reviewed": 751,
+     "reviewed": 713
     },
     "score_update_timestamps": 1449,
     "sideout": {
-     "attempts": 736,
-     "rate": 0.519,
-     "won": 382
+     "attempts": 739,
+     "rate": 0.5196,
+     "won": 384
     }
    }
   }
@@ -217,7 +217,7 @@
   },
   {
    "path": "data/2026-27/matches/2017424/statistics.json",
-   "sha256": "d80b3c72bb922219e25591dd488b2365841ed31dd9b98060815ce13164b6ada7"
+   "sha256": "79bbbcd885b1ac505fb198d5515ef65b51de70cba82b84ca92c78d3670be8eba"
   },
   {
    "path": "data/2026-27/matches/2017455/statistics.json",
@@ -257,7 +257,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "06e0e16315dbe8b24d428b495fe0f2dfbb4a373681fca8e9892a9da8d57107a0"
+   "sha256": "cfe52ba9e4199944d2873e249e4ec866e92cac56eec2a551bb8a6357f26c13f8"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -301,12 +301,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "af343e21f2c7f25b5ba8ef33acd4aa077a21b11efd998a98a1fd2d6489528d24"
+   "sha256": "771ed5cdcbb35f52dec2f3dfacc0d1c7936d07009854ca683ef5d94ae05b0649"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-26T11:44:54.747059+00:00",
- "latest_published_available_at": "2026-12-26T11:23:45.348419+00:00",
+ "knowledge_cutoff": "2026-12-26T15:12:01.816180+00:00",
+ "latest_published_available_at": "2026-12-26T15:12:01.117269+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -826,12 +826,12 @@
   },
   "2017424": {
    "analytical_eligibility": {
-    "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed.",
+    "reason": "Complete score flow (202/202 rallies cross-checked with scoreboard message log), confirmed opening serves and human-verified team-sheet lineups/substitutions for all five sets. 96/202 rallies have high-confidence video-verified point-ending actions and player contacts (164 actions); 105 remain pending human verification and 1 (5:1) is obscured by the set-break overlay.",
     "score_flow": true,
     "season_rate_aggregation": true,
-    "technical_observations": false
+    "technical_observations": true
    },
-   "available_at": "2026-12-26T07:19:53.365448+00:00",
+   "available_at": "2026-12-26T15:12:01.117269+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
@@ -860,14 +860,14 @@
      },
      "opening": {
       "breakpoint": {
-       "attempts": 30,
-       "rate": 0.4667,
+       "attempts": 32,
+       "rate": 0.4375,
        "won": 14
       },
       "sideout": {
-       "attempts": 27,
-       "rate": 0.6296,
-       "won": 17
+       "attempts": 30,
+       "rate": 0.6333,
+       "won": 19
       }
      }
     },
@@ -875,14 +875,14 @@
     "match_id": "2017424",
     "opponent": "vc De Where HS 4",
     "opponent_breakpoint_implied": {
-     "attempts": 96,
-     "rate": 0.4271,
-     "won": 41
+     "attempts": 99,
+     "rate": 0.4242,
+     "won": 42
     },
     "opponent_sideout_implied": {
-     "attempts": 101,
-     "rate": 0.5347,
-     "won": 54
+     "attempts": 103,
+     "rate": 0.5437,
+     "won": 56
     },
     "rate_eligible": true,
     "sets": [
@@ -914,8 +914,8 @@
        },
        "opening": {
         "breakpoint": {
-         "attempts": 7,
-         "rate": 0.7143,
+         "attempts": 8,
+         "rate": 0.625,
          "won": 5
         },
         "sideout": {
@@ -948,7 +948,10 @@
        "scored_2plus": 1
       },
       "reviewed_phase_counts": {
-       "us:serve": 1
+       "them:serve": 1,
+       "them:unknown": 6,
+       "us:serve": 5,
+       "us:unknown": 3
       },
       "runs": [
        {
@@ -1061,8 +1064,8 @@
          "won": 0
         },
         "sideout": {
-         "attempts": 7,
-         "rate": 0.4286,
+         "attempts": 8,
+         "rate": 0.375,
          "won": 3
         }
        }
@@ -1085,13 +1088,15 @@
       "opponent_serve_turns": {
        "count": 12,
        "max": 4,
-       "scored_0": 5,
-       "scored_1": 5,
+       "scored_0": 4,
+       "scored_1": 6,
        "scored_2plus": 2
       },
       "reviewed_phase_counts": {
-       "them:unknown": 2,
-       "us:serve": 2
+       "them:serve": 3,
+       "them:unknown": 12,
+       "us:serve": 4,
+       "us:unknown": 6
       },
       "runs": [
        {
@@ -1199,8 +1204,8 @@
        },
        "opening": {
         "breakpoint": {
-         "attempts": 6,
-         "rate": 0.3333,
+         "attempts": 7,
+         "rate": 0.2857,
          "won": 2
         },
         "sideout": {
@@ -1233,8 +1238,10 @@
        "scored_2plus": 4
       },
       "reviewed_phase_counts": {
-       "them:unknown": 1,
-       "us:serve": 1
+       "them:serve": 6,
+       "them:unknown": 10,
+       "us:serve": 1,
+       "us:unknown": 2
       },
       "runs": [
        {
@@ -1364,9 +1371,9 @@
          "won": 4
         },
         "sideout": {
-         "attempts": 4,
-         "rate": 0.75,
-         "won": 3
+         "attempts": 5,
+         "rate": 0.8,
+         "won": 4
         }
        }
       },
@@ -1386,14 +1393,17 @@
        22
       ],
       "opponent_serve_turns": {
-       "count": 13,
+       "count": 14,
        "max": 3,
-       "scored_0": 8,
+       "scored_0": 9,
        "scored_1": 3,
        "scored_2plus": 2
       },
       "reviewed_phase_counts": {
-       "them:unknown": 1
+       "them:serve": 3,
+       "them:unknown": 13,
+       "us:serve": 4,
+       "us:unknown": 4
       },
       "runs": [
        {
@@ -1540,9 +1550,9 @@
          "won": 3
         },
         "sideout": {
-         "attempts": 5,
-         "rate": 0.8,
-         "won": 4
+         "attempts": 6,
+         "rate": 0.8333,
+         "won": 5
         }
        }
       },
@@ -1562,13 +1572,18 @@
        11
       ],
       "opponent_serve_turns": {
-       "count": 9,
+       "count": 10,
        "max": 1,
-       "scored_0": 7,
+       "scored_0": 8,
        "scored_1": 2,
        "scored_2plus": 0
       },
-      "reviewed_phase_counts": {},
+      "reviewed_phase_counts": {
+       "them:serve": 2,
+       "them:unknown": 6,
+       "us:serve": 3,
+       "us:unknown": 2
+      },
       "runs": [
        {
         "after": [
@@ -1614,7 +1629,7 @@
       "set": 5
      }
     ],
-    "technical_observations": false
+    "technical_observations": true
    },
    "match_date": "2026-10-09",
    "rate_eligible": true
@@ -7584,17 +7599,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-26T11:44:54.747059+00:00",
+  "checked_at": "2026-12-26T15:12:01.816180+00:00",
   "fresh_until": "2026-12-27T11:46:46+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "af343e21f2c7f25b5ba8ef33acd4aa077a21b11efd998a98a1fd2d6489528d24",
+  "sha256": "771ed5cdcbb35f52dec2f3dfacc0d1c7936d07009854ca683ef5d94ae05b0649",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "4898a0ef48d942fa228d9850de4b0319e5e06340",
+  "source_revision": null,
   "warnings": []
  },
  "recording": {
