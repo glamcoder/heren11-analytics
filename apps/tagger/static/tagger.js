@@ -8,13 +8,13 @@ const T = {
     pull: "Pull from GitHub", pullRunning: "Pulling the latest matches from GitHub ({step})…",
     pullDone: "Up to date with GitHub.", pullNew: "Updated from GitHub.", pullFailed: "Pull failed",
     pullData: "Match data: {source} {sha}, committed {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "deployed copy",
-    publish: "Send tags", publishConfirm: "Send everyone's tags for this match for review?\nThey appear on the website after the review. You can keep tagging and send again later.",
-    publishRunning: "Sending the tags… You can keep tagging.", publishDone: "Sent for review.", publishPr: "See it on GitHub",
-    publishNoChange: "Nothing new to send.", publishEmpty: "This match has no tags to send yet.",
+    publish: "Send tags", publishConfirm: "Send everyone's new tags for review, from all matches?\nThey appear on the website after the review. You can keep tagging and send again later.",
+    publishRunning: "Sending the tags… You can keep tagging.", publishDone: "Sent for review: {m}.", publishUpdated: "Sent for review.", publishPr: "See it on GitHub",
+    publishNoChange: "Nothing new to send.", publishEmpty: "There are no tags to send yet.",
     publishBusy: "Tags are already being sent. Try again in a minute.",
     publishFix: "Not sent yet: a tag needs a fix. {e}",
     publishFailed: "Your tags are saved, but sending them failed. Please tell {who}.", publishWho: "whoever runs the tagger",
-    publishDetails: "Technical details", publishSkipped: "Not included:",
+    publishLeftOut: "{m} was not sent. The tags are saved, please tell {who}.", publishDetails: "Technical details", publishSkipped: "Not included:",
     corrected: "This rally was corrected after its tag was published. You see the corrected values.",
     pickHint: "Only published matches are listed. Video plays from the match's unlisted YouTube upload, or from the file in recordings/video/ on the server.",
     date: "Date", opponent: "Opponent", sets: "Sets", rallies: "Rallies logged", tagged: "Tagged", video: "Video",
@@ -156,13 +156,13 @@ const T = {
     pull: "Обновить с GitHub", pullRunning: "Загружаю свежие матчи с GitHub ({step})…",
     pullDone: "Данные совпадают с GitHub.", pullNew: "Обновлено с GitHub.", pullFailed: "Обновление не удалось",
     pullData: "Данные матчей: {source} {sha}, коммит от {date}.", pullSourceGithub: "GitHub main", pullSourceDeploy: "развёрнутая копия",
-    publish: "Отправить разметку", publishConfirm: "Отправить общую разметку этого матча на проверку?\nНа сайте она появится после проверки. Можно размечать дальше и отправить ещё раз позже.",
-    publishRunning: "Отправляю разметку… Можно размечать дальше.", publishDone: "Отправлено на проверку.", publishPr: "Открыть на GitHub",
-    publishNoChange: "Нового для отправки нет.", publishEmpty: "В этом матче пока нечего отправлять.",
+    publish: "Отправить разметку", publishConfirm: "Отправить на проверку всю новую разметку, по всем матчам?\nНа сайте она появится после проверки. Можно размечать дальше и отправить ещё раз позже.",
+    publishRunning: "Отправляю разметку… Можно размечать дальше.", publishDone: "Отправлено на проверку: {m}.", publishUpdated: "Отправлено на проверку.", publishPr: "Открыть на GitHub",
+    publishNoChange: "Нового для отправки нет.", publishEmpty: "Отправлять пока нечего.",
     publishBusy: "Разметка уже отправляется. Попробуйте через минуту.",
     publishFix: "Пока не отправлено: нужно исправить разметку. {e}",
     publishFailed: "Ваша разметка сохранена, но отправить её не удалось. Кому сообщить: {who}.", publishWho: "администратор разметки",
-    publishDetails: "Технические подробности", publishSkipped: "Не вошло:",
+    publishLeftOut: "{m}: не отправлено. Разметка сохранена, кому сообщить: {who}.", publishDetails: "Технические подробности", publishSkipped: "Не вошло:",
     corrected: "Этот розыгрыш исправили после публикации разметки. Показаны исправленные значения.",
     pickHint: "Показаны только опубликованные матчи. Видео идёт с закрытой (по ссылке) загрузки на YouTube или из файла в recordings/video/ на сервере.",
     date: "Дата", opponent: "Соперник", sets: "Партии", rallies: "Розыгрышей в логе", tagged: "Размечено", video: "Видео",
@@ -2041,7 +2041,7 @@ async function publishNow() {
   btn.disabled = true;
   await queue;  // publish only after every queued save has reached the log
   try {
-    await api(`/api/match/${S.match.match_id}/publish`, { by: S.by });
+    await api("/api/publish", { by: S.by, match_id: S.match?.match_id });
   } catch (e) {
     btn.disabled = false;
     return showPublish({ state: "failed", error: e.message, kind: e.status === 409 ? "busy" : null });
@@ -2050,7 +2050,7 @@ async function publishNow() {
 }
 async function pollPublish() {
   let st;
-  try { st = await api(`/api/match/${S.match.match_id}/publish`); } catch (e) { st = { state: "failed", error: e.message }; }
+  try { st = await api("/api/publish"); } catch (e) { st = { state: "failed", error: e.message }; }
   showPublish(st);
   if (st.state === "running") setTimeout(pollPublish, 2000);
   else $("#publishBtn").disabled = false;
@@ -2071,8 +2071,15 @@ function showPublish(st) {
   }
   if (st.state === "done") {
     const link = st.pr_url ? el("a", { href: st.pr_url, target: "_blank", rel: "noopener noreferrer" }, t("publishPr")) : null;
-    const skipped = st.report?.skipped?.length ? ` ${t("publishSkipped")} ${st.report.skipped.join("; ")}` : "";
-    box.replaceChildren(st.changed === false ? t("publishNoChange") : t("publishDone"), " ", link ?? "", skipped);
+    const skipped = st.skipped?.length ? ` ${t("publishSkipped")} ${st.skipped.join("; ")}` : "";
+    const said = st.changed === false ? t("publishNoChange")
+      : st.matches.length ? t("publishDone", { m: st.matches.join("; ") }) : t("publishUpdated");
+    // A match that could not be sent doesn't hold back the others.
+    const failed = st.failed.map((m) => m.kind === "tags"
+      ? el("p", { class: "err" }, t("publishFix", { e: `${m.title}: ${m.error}` }))
+      : el("div", { class: "err" }, t("publishLeftOut", { m: m.title, who: S.config.contact || t("publishWho") }),
+        el("details", {}, el("summary", {}, t("publishDetails")), el("p", {}, m.error))));
+    box.replaceChildren(said, " ", link ?? "", skipped, ...failed);
   }
 }
 
@@ -2223,6 +2230,11 @@ async function boot() {
   applyLang();
   S.config = await api("/api/config");
   if (S.config.tutorial) Object.assign($("#tutorialLink"), { href: S.config.tutorial, hidden: false });
+  if (S.config.publish) {
+    $("#publishBtn").hidden = false;
+    $("#publishBtn").onclick = (e) => { e.currentTarget.blur(); publishNow(); };
+    pollPublish();  // show the last result, or follow a job already running
+  }
   const id = new URLSearchParams(location.search).get("m");
   if (!id) return showPicker();
   S.match = await api(`/api/match/${id}`);
@@ -2240,11 +2252,6 @@ async function boot() {
   $("#app").hidden = false;
   $("#compileBtn").hidden = false;
   $("#compileBtn").onclick = compileNow;
-  if (S.config.publish) {
-    $("#publishBtn").hidden = false;
-    $("#publishBtn").onclick = (e) => { e.currentTarget.blur(); publishNow(); };
-    pollPublish();  // show the last result, or follow a job already running
-  }
   $("#matchTitle").textContent = `${S.match.date} · ${S.match.opponent} · ${S.match.sets.map((s) => s.join("–")).join(", ")}`;
   document.addEventListener("keydown", onKey);
   document.addEventListener("click", closeNumbers, true);

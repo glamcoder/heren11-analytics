@@ -245,20 +245,24 @@ python3 .agents/skills/volleyball-match-analysis/scripts/export_helper.py instal
 
 ### Publishing from the website
 
-With a GitHub token set up, the hosted page has a **Send tags** button. It sends everyone's tags for the open match for review, as a pull request:
+With a GitHub token set up, the hosted page has a **Send tags** button. It sends everyone's new tags for review, **from all matches at once**, as one pull request. It doesn't matter which match is open, and the match list has the button too:
 
 1. Updates a private working clone (`NAS_DIR/publish/`) and checks out the latest `main`.
-2. Copies in the match's `tags.jsonl` and `videos.json`. They stay gitignored, and who tagged is never committed.
-3. Puts the tags on top of `main`, rally by rally: first what the match's open pull request already holds, then the newer tags. Then it compiles and validates. Reconciliation must be `verified`.
-4. Runs `install`, which regenerates the analytics and runs the privacy scan.
-5. Stages the accepted recording, evidence and statistics files under `data/<season>/matches/<id>/` together with the regenerated video indexes, readiness and active weekly bundle when available. If regeneration changes unrelated files, publication stops so the base data can be refreshed first.
-6. Commits as "HS11 tagger" and pushes to the match's open pull request. If there is none, or the last one was merged or closed, it opens a new one from a new branch (`tagger/<id>`, then `tagger/<id>-2`, and so on). A branch whose pull request was merged or closed is never used again, so it does not matter whether you delete it.
+2. Copies in the `tags.jsonl` and `videos.json` of every match somebody tagged. They stay gitignored, and who tagged is never committed.
+3. Puts the tags on top of `main`, rally by rally: first what the tagger's open pull request already holds, then the newer tags. Then it compiles and validates. Reconciliation must be `verified`.
+4. Runs `install` for each match with something new, which regenerates the analytics and runs the privacy scan.
+5. Stages the accepted recording, evidence and statistics files of those matches under `data/<season>/matches/<id>/` together with the regenerated video indexes, readiness and active weekly bundle when available. If regeneration changes unrelated files, publication stops so the base data can be refreshed first.
+6. Commits as "HS11 tagger" and pushes to the tagger's open pull request. If there is none, or the last one was merged or closed, it opens a new one from a new branch (`tagger/tags`, then `tagger/tags-2`, and so on). A branch whose pull request was merged or closed is never used again, so it does not matter whether you delete it.
+
+**Why one pull request.** Every match changes the same shared files (season analytics, readiness, the weekly bundle). With a pull request per match, merging one would leave the others in conflict.
+
+**A match that needs a fix** is left out and named on the page; the others are still sent. The exception is a match that the open pull request already holds: then nothing is sent until its tag is fixed, because leaving it out would remove it from the pull request.
 
 Git merges nothing, so sending tags cannot run into a merge conflict. It never pushes to `main`, never force-pushes and never merges: review the pull request and its CI as usual. Any failure stops the job before the push.
 
-**The pull request text lists every published value it would replace**, for example "Set 1, rally 7: deciding player #54 → #121". Check those first. You can write around that list; only the tagger's own part is updated.
+**The pull request text lists, per match, every published value it would replace**, for example "Set 1, rally 7: deciding player #54 → #121". Check those first. You can write around that list; only the tagger's own part is updated.
 
-**What people see.** "Sent for review", "Nothing new to send", or what to do next. If a tag itself is wrong (a libero serving, a shirt not on the roster), the page names the rally. For anything else it says that the tags are saved and whom to tell (`TAGGER_CONTACT` in `.env`), with the error under **Technical details**.
+**What people see.** "Sent for review" with the matches, "Nothing new to send", or what to do next. If a tag itself is wrong (a libero serving, a shirt not on the roster), the page names the rally. For anything else it says that the tags are saved and whom to tell (`TAGGER_CONTACT` in `.env`), with the error under **Technical details**.
 
 ### Corrections outside the tagger
 
@@ -268,7 +272,7 @@ You can correct published data in a normal pull request. You don't have to chang
 - A tag that `main` already lists is not sent again, so your correction stays. Tagging that rally again in the tagger is a new decision: it is sent, and the pull request lists the value it replaces.
 - You can also correct a rally on the tagger's open pull request, or on `main` while that pull request is open. The next send keeps both. If the same rally changed in both places, `main` wins.
 - After **Pull from GitHub** or a deploy, the tagger shows the corrected values, with a note. A corrected line-up is kept in the published data, but the tagger still shows the line-up as it was entered. A corrected `team-sheet.json` stays until somebody changes that set's line-up, substitutions or point winners in the tagger.
-- On the open pull request, change only the match's rallies and line-ups. If it touches files the tagger does not write, sending stops rather than drop your change: merge or close it first.
+- On the open pull request, change only rallies and line-ups of matches. If it touches files the tagger does not write, sending stops rather than drop your change: merge or close it first.
 - A pull request closed without merging published nothing, so its tags are sent again next time. To drop a tag, clear or change it in the tagger.
 - Installing a recording that was not compiled from tags (a new extraction) removes `published-tags.json`. All tags are then sent again, and the pull request lists what they replace.
 
