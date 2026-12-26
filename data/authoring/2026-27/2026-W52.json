@@ -10,7 +10,7 @@
    "2017564",
    "2017651"
   ],
-  "cutoff": "2026-12-26T08:07:29.779597+00:00",
+  "cutoff": "2026-12-26T11:21:18.446001+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -22,7 +22,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "ef0b5720fe9b4aaef8dbc88cda1c42d830e800ae103edd8a3dc544fbc7359a04"
+    "sha256": "41967720f59bdf88010346d3ee7ce3c8bc2c46c9260ae957890af5940e620103"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -54,7 +54,7 @@
    },
    {
     "path": "data/2026-27/matches/2017564/statistics.json",
-    "sha256": "c34c974f15e24781aeb41fdb0a6c8fdcb57a143a60f56640b0f5bafe86183acc"
+    "sha256": "7009875c6ed5a561eddc485565727ebca4b9b4add2a4d90d60d72493d58b6e91"
    },
    {
     "path": "data/2026-27/matches/2017651/statistics.json",
@@ -73,20 +73,20 @@
    "2026-27": {
     "breakpoint": {
      "attempts": 710,
-     "rate": 0.4634,
-     "won": 329
+     "rate": 0.4606,
+     "won": 327
     },
     "by_score_phase": {
      "closing": {
       "breakpoint": {
        "attempts": 247,
-       "rate": 0.4453,
-       "won": 110
+       "rate": 0.4372,
+       "won": 108
       },
       "sideout": {
        "attempts": 261,
-       "rate": 0.5134,
-       "won": 134
+       "rate": 0.5211,
+       "won": 136
       }
      },
      "middle": {
@@ -138,19 +138,19 @@
      "2017335"
     ],
     "late": {
-     "attempts": 322,
-     "rate": 0.4627,
+     "attempts": 320,
+     "rate": 0.4656,
      "won": 149
     },
     "next_sideout_after_lost_serve": {
-     "attempts": 367,
-     "rate": 0.5014,
-     "won": 184
+     "attempts": 369,
+     "rate": 0.5068,
+     "won": 187
     },
     "outcome_confidence": {
      "low": 52,
-     "medium": 139,
-     "unknown": 1273
+     "medium": 138,
+     "unknown": 1274
     },
     "outcomes": {
      "them:ace": 10,
@@ -163,11 +163,11 @@
      "them:serve_error": 20,
      "them:unknown": 639,
      "us:ace": 2,
-     "us:attack_error": 7,
+     "us:attack_error": 6,
      "us:block": 6,
      "us:kill": 60,
      "us:serve_error": 9,
-     "us:unknown": 634
+     "us:unknown": 635
     },
     "phase_confidence": {
      "low": 23,
@@ -193,8 +193,8 @@
     "score_update_timestamps": 1449,
     "sideout": {
      "attempts": 736,
-     "rate": 0.5163,
-     "won": 380
+     "rate": 0.519,
+     "won": 382
     }
    }
   }
@@ -241,7 +241,7 @@
   },
   {
    "path": "data/2026-27/matches/2017564/statistics.json",
-   "sha256": "c34c974f15e24781aeb41fdb0a6c8fdcb57a143a60f56640b0f5bafe86183acc"
+   "sha256": "7009875c6ed5a561eddc485565727ebca4b9b4add2a4d90d60d72493d58b6e91"
   },
   {
    "path": "data/2026-27/matches/2017651/statistics.json",
@@ -257,7 +257,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "ef0b5720fe9b4aaef8dbc88cda1c42d830e800ae103edd8a3dc544fbc7359a04"
+   "sha256": "41967720f59bdf88010346d3ee7ce3c8bc2c46c9260ae957890af5940e620103"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -301,12 +301,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "8cf18cb8bd0047538bbc9f10b59b21d32ac9765388d87f5ec3f360dffab39e10"
+   "sha256": "154ce48981e150cb05e28f142318c9f330f011d2dbac337ed0096e2b362ed5c2"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-26T08:07:29.779597+00:00",
- "latest_published_available_at": "2026-12-26T08:03:02.205650+00:00",
+ "knowledge_cutoff": "2026-12-26T11:21:18.446001+00:00",
+ "latest_published_available_at": "2026-12-26T11:21:15.611983+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -6025,19 +6025,19 @@
     "season_rate_aggregation": true,
     "technical_observations": true
    },
-   "available_at": "2026-12-26T00:26:41.904746+00:00",
+   "available_at": "2026-12-26T11:21:15.611983+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
       "breakpoint": {
        "attempts": 37,
-       "rate": 0.4865,
-       "won": 18
+       "rate": 0.4324,
+       "won": 16
       },
       "sideout": {
        "attempts": 37,
-       "rate": 0.5135,
-       "won": 19
+       "rate": 0.5676,
+       "won": 21
       }
      },
      "middle": {
@@ -6070,13 +6070,13 @@
     "opponent": "Croonenburg HS 2",
     "opponent_breakpoint_implied": {
      "attempts": 109,
-     "rate": 0.4771,
-     "won": 52
+     "rate": 0.4587,
+     "won": 50
     },
     "opponent_sideout_implied": {
      "attempts": 110,
-     "rate": 0.5273,
-     "won": 58
+     "rate": 0.5455,
+     "won": 60
     },
     "rate_eligible": true,
     "sets": [
@@ -6085,13 +6085,13 @@
        "closing": {
         "breakpoint": {
          "attempts": 13,
-         "rate": 0.3846,
-         "won": 5
+         "rate": 0.2308,
+         "won": 3
         },
         "sideout": {
          "attempts": 18,
-         "rate": 0.3889,
-         "won": 7
+         "rate": 0.5,
+         "won": 9
         }
        },
        "middle": {
@@ -6139,16 +6139,16 @@
        25
       ],
       "opponent_serve_turns": {
-       "count": 14,
+       "count": 16,
        "max": 2,
-       "scored_0": 5,
+       "scored_0": 8,
        "scored_1": 2,
-       "scored_2plus": 7
+       "scored_2plus": 6
       },
       "reviewed_phase_counts": {
        "them:transition": 1,
-       "them:unknown": 10,
-       "us:unknown": 9
+       "them:unknown": 11,
+       "us:unknown": 8
       },
       "runs": [
        {
@@ -6235,40 +6235,6 @@
         "serving_known": 3,
         "side": "them",
         "to_rally": 31
-       },
-       {
-        "after": [
-         20,
-         14
-        ],
-        "before": [
-         17,
-         14
-        ],
-        "from_rally": 32,
-        "length": 3,
-        "lower_bound": false,
-        "on_own_serve": 2,
-        "serving_known": 3,
-        "side": "us",
-        "to_rally": 34
-       },
-       {
-        "after": [
-         20,
-         17
-        ],
-        "before": [
-         20,
-         14
-        ],
-        "from_rally": 35,
-        "length": 3,
-        "lower_bound": false,
-        "on_own_serve": 2,
-        "serving_known": 3,
-        "side": "them",
-        "to_rally": 37
        },
        {
         "after": [
@@ -7618,17 +7584,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-26T08:07:29.779597+00:00",
+  "checked_at": "2026-12-26T11:21:18.446001+00:00",
   "fresh_until": "2026-12-27T11:46:46+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "8cf18cb8bd0047538bbc9f10b59b21d32ac9765388d87f5ec3f360dffab39e10",
+  "sha256": "154ce48981e150cb05e28f142318c9f330f011d2dbac337ed0096e2b362ed5c2",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "3914373d89e37f1d0dbadea52f9e9d0bd36bda74",
+  "source_revision": "27bada86571c4017581ee00a2e54c7d44dc34fa8",
   "warnings": []
  },
  "recording": {
