@@ -29,25 +29,39 @@
       "117": "outside",
       "121": "middle",
       "200": "libero",
+      "273": "outside",
       "54": "opposite",
       "63": "middle"
     },
     "3": {
       "102": "setter",
-      "117": "outside"
-    },
-    "4": {
-      "102": "setter",
       "117": "outside",
       "121": "middle",
       "200": "libero",
+      "262": "opposite",
+      "273": "outside",
+      "277": "middle"
+    },
+    "4": {
+      "102": "setter",
+      "112": "outside",
+      "117": "outside",
+      "121": "middle",
+      "200": "libero",
+      "262": "opposite",
+      "273": "outside",
+      "277": "middle",
       "54": "opposite"
     },
     "5": {
       "102": "setter",
       "112": "outside",
       "121": "middle",
-      "200": "libero"
+      "200": "libero",
+      "262": "opposite",
+      "273": "outside",
+      "277": "middle",
+      "54": "opposite"
     }
   },
   "rallies": [
@@ -5386,8 +5400,8 @@
   "schema_version": "1.0",
   "season": "2026-27",
   "source_sha256": {
-    "manifest.json": "e4d47fc3bf6736d99c7302d6f4c1b10692dba72c7cd4693ab9671ccf0e169a53",
-    "match.json": "cdc255b0bc0c63097b552020162e515481bae2bfc5e8543df350756fdad63295",
+    "manifest.json": "78b77f72968b6094de7da4045a8fc3a1afa14bcb5738ed2afe12c60146d6eb32",
+    "match.json": "80c7481bce476cfa56ab0de2faf501141568aa3c37eef7c8286508721aa69c1e",
     "rallies.csv": "a3164c5549e05f5361198dd6ad4fcdabf41cbfbf327e3699b0bda61d36df5d69"
   },
   "team": "Spaarnestad HS 11"

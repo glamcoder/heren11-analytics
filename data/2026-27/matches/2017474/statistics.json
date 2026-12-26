@@ -7,7 +7,7 @@
     "evidence_directory": "data/2026-27/matches/2017474",
     "evidence_revision": null,
     "players": {
-      "action_sha256": "c959ab970064d89873d467810b0f4ef92bae67eb25b2d7da5acf2628ef9b5d2e",
+      "action_sha256": "1aa74acec104767935b2207598ac2b7f53bc80ea27c8851593e5b22867d37163",
       "coverage": {
         "logged_rallies": 189,
         "missing_rallies": 4,
@@ -116,7 +116,8 @@
           "positions_by_set": {
             "1": "opposite",
             "2": "opposite",
-            "4": "opposite"
+            "4": "opposite",
+            "5": "opposite"
           },
           "roster": {
             "captain": false,
@@ -674,6 +675,7 @@
           "positions_by_set": {
             "1": "outside",
             "2": "outside",
+            "4": "outside",
             "5": "outside"
           },
           "roster": {
@@ -1123,6 +1125,7 @@
           "positions_by_set": {
             "1": "middle",
             "2": "middle",
+            "3": "middle",
             "4": "middle",
             "5": "middle"
           },
@@ -1300,6 +1303,7 @@
           "positions_by_set": {
             "1": "libero",
             "2": "libero",
+            "3": "libero",
             "4": "libero",
             "5": "libero"
           },
@@ -1457,6 +1461,12 @@
             "unknown_serving_lost": 0,
             "unknown_serving_won": 0
           },
+          "position": "opposite",
+          "positions_by_set": {
+            "3": "opposite",
+            "4": "opposite",
+            "5": "opposite"
+          },
           "roster": {
             "captain": true,
             "libero": false,
@@ -1548,6 +1558,13 @@
             "unknown_serving": 0,
             "unknown_serving_lost": 0,
             "unknown_serving_won": 0
+          },
+          "position": "outside",
+          "positions_by_set": {
+            "2": "outside",
+            "3": "outside",
+            "4": "outside",
+            "5": "outside"
           },
           "roster": {
             "captain": false,
@@ -1687,6 +1704,12 @@
         {
           "number": 277,
           "on_court": null,
+          "position": "middle",
+          "positions_by_set": {
+            "3": "middle",
+            "4": "middle",
+            "5": "middle"
+          },
           "roster": {
             "captain": false,
             "libero": false,
@@ -2196,8 +2219,8 @@
         }
       },
       "source_sha256": {
-        "manifest.json": "e4d47fc3bf6736d99c7302d6f4c1b10692dba72c7cd4693ab9671ccf0e169a53",
-        "match.json": "cdc255b0bc0c63097b552020162e515481bae2bfc5e8543df350756fdad63295",
+        "manifest.json": "78b77f72968b6094de7da4045a8fc3a1afa14bcb5738ed2afe12c60146d6eb32",
+        "match.json": "80c7481bce476cfa56ab0de2faf501141568aa3c37eef7c8286508721aa69c1e",
         "rallies.csv": "a3164c5549e05f5361198dd6ad4fcdabf41cbfbf327e3699b0bda61d36df5d69"
       },
       "team": "Spaarnestad HS 11"
@@ -2254,9 +2277,9 @@
           "checkpoints": [],
           "first_server": {
             "evidence": {
-              "basis": "visible_formation",
+              "basis": "visible_first_serve",
               "confidence": "medium",
-              "time": 3209,
+              "time": 3199.06,
               "video_id": "part1"
             },
             "source": "observed",
@@ -2266,7 +2289,7 @@
             "evidence": {
               "basis": "visible_formation",
               "confidence": "medium",
-              "time": 3209,
+              "time": 3199.06,
               "video_id": "part1"
             },
             "label": "R6",
@@ -2290,9 +2313,9 @@
           ],
           "first_server": {
             "evidence": {
-              "basis": "visible_formation",
+              "basis": "visible_first_serve",
               "confidence": "medium",
-              "time": 4571,
+              "time": 4556.73,
               "video_id": "part1"
             },
             "source": "observed",
@@ -2302,7 +2325,7 @@
             "evidence": {
               "basis": "visible_formation",
               "confidence": "medium",
-              "time": 4571,
+              "time": 4556.73,
               "video_id": "part1"
             },
             "label": "R1",
@@ -2313,9 +2336,9 @@
           "checkpoints": [],
           "first_server": {
             "evidence": {
-              "basis": "visible_formation",
+              "basis": "visible_first_serve",
               "confidence": "medium",
-              "time": 5755,
+              "time": 5741.53,
               "video_id": "part1"
             },
             "source": "observed",
@@ -2325,7 +2348,7 @@
             "evidence": {
               "basis": "visible_formation",
               "confidence": "medium",
-              "time": 5755,
+              "time": 5741.53,
               "video_id": "part1"
             },
             "label": "R6",
@@ -2346,8 +2369,8 @@
         "technical_observations": true
       },
       "inputs": {
-        "anchors_sha256": "5183793209f9a4e5f780c6d8c093f8fc82895da79589f892f28447d64aeb089a",
-        "match_json_sha256": "cdc255b0bc0c63097b552020162e515481bae2bfc5e8543df350756fdad63295",
+        "anchors_sha256": "a05e8dddff55fb481df70b8fbb4261b2775170b29784aeac78b535bd1aeee0e3",
+        "match_json_sha256": "80c7481bce476cfa56ab0de2faf501141568aa3c37eef7c8286508721aa69c1e",
         "rallies_sha256": "a3164c5549e05f5361198dd6ad4fcdabf41cbfbf327e3699b0bda61d36df5d69"
       },
       "match_id": "2017474",
@@ -4074,8 +4097,8 @@
     }
   },
   "player_inputs": {
-    "anchors.json": "5183793209f9a4e5f780c6d8c093f8fc82895da79589f892f28447d64aeb089a",
-    "player-actions.json": "c959ab970064d89873d467810b0f4ef92bae67eb25b2d7da5acf2628ef9b5d2e",
+    "anchors.json": "a05e8dddff55fb481df70b8fbb4261b2775170b29784aeac78b535bd1aeee0e3",
+    "player-actions.json": "1aa74acec104767935b2207598ac2b7f53bc80ea27c8851593e5b22867d37163",
     "roster.json": "40f6a8dd117dd7b23b07f5b6b478ae371bc745866389ede77227635a39e6fe36"
   },
   "team": {
@@ -4085,7 +4108,7 @@
       "season_rate_aggregation": true,
       "technical_observations": true
     },
-    "available_at": "2026-12-26T07:19:57.266262+00:00",
+    "available_at": "2026-12-26T08:03:02.205650+00:00",
     "breakpoint": {
       "attempts": 86,
       "rate": 0.3953,
@@ -9734,7 +9757,7 @@
     },
     "source_schema_version": "1.2",
     "source_sha256": {
-      "manifest.json": "e4d47fc3bf6736d99c7302d6f4c1b10692dba72c7cd4693ab9671ccf0e169a53",
+      "manifest.json": "78b77f72968b6094de7da4045a8fc3a1afa14bcb5738ed2afe12c60146d6eb32",
       "observations.json": "a517002b4cc899a136010933060da695fcf900a3c4d0ec0752f074acf7d0fa4b",
       "rallies.csv": "a3164c5549e05f5361198dd6ad4fcdabf41cbfbf327e3699b0bda61d36df5d69"
     },
