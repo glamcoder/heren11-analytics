@@ -22,7 +22,8 @@
       "setter": 243,
       "libero": 200,
       "libero_for": [
-        277
+        277,
+        121
       ],
       "first_server": "us",
       "camera_corner": null,
@@ -40,7 +41,8 @@
       "setter": 243,
       "libero": 200,
       "libero_for": [
-        277
+        277,
+        121
       ],
       "first_server": "them",
       "camera_corner": null,
@@ -49,20 +51,30 @@
     "3": {
       "zones": [
         243,
-        241,
+        112,
         121,
         262,
-        112,
+        241,
         277
       ],
       "setter": 243,
       "libero": 200,
       "libero_for": [
-        277
+        277,
+        121
       ],
       "first_server": "us",
       "camera_corner": null,
-      "substitutions": []
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 117,
+          "at_score": [
+            3,
+            5
+          ]
+        }
+      ]
     },
     "4": {
       "zones": [
@@ -76,7 +88,8 @@
       "setter": 243,
       "libero": 200,
       "libero_for": [
-        121
+        121,
+        36
       ],
       "first_server": "them",
       "camera_corner": null,

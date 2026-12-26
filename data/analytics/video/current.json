@@ -7,21 +7,21 @@
   "matches": [
     {
       "analytical_eligibility": {
-        "reason": "Complete score flow for all 179 rallies from the scoreboard message log, checked against the on-screen board. The picture freezes often, so point endings and individual actions were not reviewed.",
+        "reason": "Complete score flow (179/179 rallies, from the scoreboard message log) with team line-ups and substitutions for all four sets. 36/179 rallies have point endings and player contacts read from video with high confidence; 90 wait for a person; 53 are not tagged, nearly all because the picture stands still.",
         "score_flow": true,
         "season_rate_aggregation": true,
-        "technical_observations": false
+        "technical_observations": true
       },
-      "available_at": "2026-12-26T00:39:49.184812+00:00",
+      "available_at": "2026-12-26T19:09:43.417666+00:00",
       "breakpoint": {
         "attempts": 83,
-        "rate": 0.494,
-        "won": 41
+        "rate": 0.4819,
+        "won": 40
       },
       "classified_outcomes": {
         "attempts": 179,
-        "rate": 0.0,
-        "won": 0
+        "rate": 0.2011,
+        "won": 36
       },
       "coverage": {
         "attempts": 179,
@@ -35,8 +35,8 @@
       "opponent": "VVM'63 HS 1",
       "phase_classified": {
         "attempts": 179,
-        "rate": 0.0,
-        "won": 0
+        "rate": 0.0894,
+        "won": 16
       },
       "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
@@ -47,15 +47,15 @@
       "season": "2026-27",
       "sideout": {
         "attempts": 95,
-        "rate": 0.4421,
-        "won": 42
+        "rate": 0.4526,
+        "won": 43
       },
       "technical_review": {
-        "classified": 0,
+        "classified": 36,
         "logged": 179,
-        "not_reviewed": 176,
-        "reviewed": 3,
-        "unclassified": 3,
+        "not_reviewed": 142,
+        "reviewed": 37,
+        "unclassified": 1,
         "unknown": 0
       },
       "warnings": []
@@ -509,8 +509,8 @@
     "2026-27": {
       "breakpoint": {
         "attempts": 713,
-        "rate": 0.46,
-        "won": 328
+        "rate": 0.4586,
+        "won": 327
       },
       "close_late": {
         "attempts": 96,
@@ -541,58 +541,58 @@
         "won": 149
       },
       "next_sideout_after_lost_serve": {
-        "attempts": 372,
-        "rate": 0.5081,
-        "won": 189
+        "attempts": 373,
+        "rate": 0.5094,
+        "won": 190
       },
       "outcome_confidence": {
         "low": 52,
-        "medium": 258,
-        "unknown": 1156
+        "medium": 294,
+        "unknown": 1120
       },
       "outcomes": {
         "them:ace": 16,
         "them:attack_error": 14,
         "them:ball_handling": 2,
         "them:block": 15,
-        "them:kill": 92,
+        "them:kill": 105,
         "them:other_error": 1,
         "them:reception_error": 4,
-        "them:serve_error": 36,
-        "them:unknown": 568,
-        "us:ace": 13,
+        "them:serve_error": 38,
+        "them:unknown": 553,
+        "us:ace": 20,
         "us:attack_error": 14,
         "us:block": 10,
-        "us:kill": 72,
-        "us:serve_error": 21,
-        "us:unknown": 588
+        "us:kill": 79,
+        "us:serve_error": 28,
+        "us:unknown": 567
       },
       "phase_confidence": {
         "low": 23,
-        "medium": 112,
-        "unknown": 1331
+        "medium": 128,
+        "unknown": 1315
       },
       "rally_phases": {
         "them:first_attack": 6,
         "them:reception": 10,
-        "them:serve": 47,
+        "them:serve": 49,
         "them:transition": 15,
-        "them:unknown": 670,
+        "them:unknown": 668,
         "us:first_attack": 14,
         "us:reception": 2,
-        "us:serve": 32,
+        "us:serve": 46,
         "us:transition": 9,
-        "us:unknown": 661
+        "us:unknown": 647
       },
       "review_scope": {
-        "not_reviewed": 721,
-        "reviewed": 745
+        "not_reviewed": 687,
+        "reviewed": 779
       },
       "score_update_timestamps": 1451,
       "sideout": {
         "attempts": 743,
-        "rate": 0.5182,
-        "won": 385
+        "rate": 0.5195,
+        "won": 386
       }
     }
   }
