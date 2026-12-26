@@ -10,7 +10,7 @@
    "2017564",
    "2017651"
   ],
-  "cutoff": "2026-12-26T08:07:29.779597+00:00",
+  "cutoff": "2026-12-26T11:23:48.159803+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -22,7 +22,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "ef0b5720fe9b4aaef8dbc88cda1c42d830e800ae103edd8a3dc544fbc7359a04"
+    "sha256": "a2ae8628ed4249de44fbfe1546ddaabc74266d12fbd89f39f166963ff396db32"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -42,7 +42,7 @@
    },
    {
     "path": "data/2026-27/matches/2017474/statistics.json",
-    "sha256": "25a07709c07785fa51547da1bb72cf80e08639f85cc40b0e309223a4b23e222a"
+    "sha256": "15c370f069ecac571acf503126e5549933116ed5ba5d4b317e90e2c029f26ca8"
    },
    {
     "path": "data/2026-27/matches/2017479/statistics.json",
@@ -229,7 +229,7 @@
   },
   {
    "path": "data/2026-27/matches/2017474/statistics.json",
-   "sha256": "25a07709c07785fa51547da1bb72cf80e08639f85cc40b0e309223a4b23e222a"
+   "sha256": "15c370f069ecac571acf503126e5549933116ed5ba5d4b317e90e2c029f26ca8"
   },
   {
    "path": "data/2026-27/matches/2017479/statistics.json",
@@ -257,7 +257,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "ef0b5720fe9b4aaef8dbc88cda1c42d830e800ae103edd8a3dc544fbc7359a04"
+   "sha256": "a2ae8628ed4249de44fbfe1546ddaabc74266d12fbd89f39f166963ff396db32"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -301,12 +301,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "8cf18cb8bd0047538bbc9f10b59b21d32ac9765388d87f5ec3f360dffab39e10"
+   "sha256": "f74c40e8df89e94e3ed999ed8866e6caf2c1969b953aa59b7e12c860a1963f79"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-26T08:07:29.779597+00:00",
- "latest_published_available_at": "2026-12-26T08:03:02.205650+00:00",
+ "knowledge_cutoff": "2026-12-26T11:23:48.159803+00:00",
+ "latest_published_available_at": "2026-12-26T11:23:45.348419+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -3182,7 +3182,7 @@
     "season_rate_aggregation": true,
     "technical_observations": true
    },
-   "available_at": "2026-12-26T08:03:02.205650+00:00",
+   "available_at": "2026-12-26T11:23:45.348419+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
@@ -7618,17 +7618,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-26T08:07:29.779597+00:00",
+  "checked_at": "2026-12-26T11:23:48.159803+00:00",
   "fresh_until": "2026-12-27T11:46:46+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "8cf18cb8bd0047538bbc9f10b59b21d32ac9765388d87f5ec3f360dffab39e10",
+  "sha256": "f74c40e8df89e94e3ed999ed8866e6caf2c1969b953aa59b7e12c860a1963f79",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "3914373d89e37f1d0dbadea52f9e9d0bd36bda74",
+  "source_revision": "27bada86571c4017581ee00a2e54c7d44dc34fa8",
   "warnings": []
  },
  "recording": {

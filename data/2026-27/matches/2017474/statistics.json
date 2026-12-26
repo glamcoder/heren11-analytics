@@ -7,7 +7,7 @@
     "evidence_directory": "data/2026-27/matches/2017474",
     "evidence_revision": null,
     "players": {
-      "action_sha256": "1aa74acec104767935b2207598ac2b7f53bc80ea27c8851593e5b22867d37163",
+      "action_sha256": "f0c590ef13e2bd01bd7c4352151170802f58484c9fa1d0b63d794772580a7ed4",
       "coverage": {
         "logged_rallies": 189,
         "missing_rallies": 4,
@@ -2219,8 +2219,8 @@
         }
       },
       "source_sha256": {
-        "manifest.json": "78b77f72968b6094de7da4045a8fc3a1afa14bcb5738ed2afe12c60146d6eb32",
-        "match.json": "80c7481bce476cfa56ab0de2faf501141568aa3c37eef7c8286508721aa69c1e",
+        "manifest.json": "0769099c04b344ca00ad8f6df1778ecfda0502aab251e283847175f8df261e30",
+        "match.json": "34a9e08f70ac7a6fd49ea29f6e8ad3302ee3b4827022a7601d3de7d892295832",
         "rallies.csv": "a3164c5549e05f5361198dd6ad4fcdabf41cbfbf327e3699b0bda61d36df5d69"
       },
       "team": "Spaarnestad HS 11"
@@ -2369,8 +2369,8 @@
         "technical_observations": true
       },
       "inputs": {
-        "anchors_sha256": "a05e8dddff55fb481df70b8fbb4261b2775170b29784aeac78b535bd1aeee0e3",
-        "match_json_sha256": "80c7481bce476cfa56ab0de2faf501141568aa3c37eef7c8286508721aa69c1e",
+        "anchors_sha256": "75169c4bab1880d04532122630059dabfac97c046de528fde60d6a64d56b38c9",
+        "match_json_sha256": "34a9e08f70ac7a6fd49ea29f6e8ad3302ee3b4827022a7601d3de7d892295832",
         "rallies_sha256": "a3164c5549e05f5361198dd6ad4fcdabf41cbfbf327e3699b0bda61d36df5d69"
       },
       "match_id": "2017474",
@@ -4097,8 +4097,8 @@
     }
   },
   "player_inputs": {
-    "anchors.json": "a05e8dddff55fb481df70b8fbb4261b2775170b29784aeac78b535bd1aeee0e3",
-    "player-actions.json": "1aa74acec104767935b2207598ac2b7f53bc80ea27c8851593e5b22867d37163",
+    "anchors.json": "75169c4bab1880d04532122630059dabfac97c046de528fde60d6a64d56b38c9",
+    "player-actions.json": "f0c590ef13e2bd01bd7c4352151170802f58484c9fa1d0b63d794772580a7ed4",
     "roster.json": "40f6a8dd117dd7b23b07f5b6b478ae371bc745866389ede77227635a39e6fe36"
   },
   "team": {
@@ -4108,7 +4108,7 @@
       "season_rate_aggregation": true,
       "technical_observations": true
     },
-    "available_at": "2026-12-26T08:03:02.205650+00:00",
+    "available_at": "2026-12-26T11:23:45.348419+00:00",
     "breakpoint": {
       "attempts": 86,
       "rate": 0.3953,
@@ -9757,7 +9757,7 @@
     },
     "source_schema_version": "1.2",
     "source_sha256": {
-      "manifest.json": "78b77f72968b6094de7da4045a8fc3a1afa14bcb5738ed2afe12c60146d6eb32",
+      "manifest.json": "0769099c04b344ca00ad8f6df1778ecfda0502aab251e283847175f8df261e30",
       "observations.json": "a517002b4cc899a136010933060da695fcf900a3c4d0ec0752f074acf7d0fa4b",
       "rallies.csv": "a3164c5549e05f5361198dd6ad4fcdabf41cbfbf327e3699b0bda61d36df5d69"
     },
