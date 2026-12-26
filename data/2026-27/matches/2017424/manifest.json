@@ -28,14 +28,14 @@
       11
     ]
   ],
-  "available_at": "2026-12-26T07:19:53.365448+00:00",
+  "available_at": "2026-12-26T15:12:01.117269+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "analytical_eligibility": {
     "score_flow": true,
     "season_rate_aggregation": true,
-    "technical_observations": false,
-    "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed."
+    "technical_observations": true,
+    "reason": "Complete score flow (202/202 rallies cross-checked with scoreboard message log), confirmed opening serves and human-verified team-sheet lineups/substitutions for all five sets. 96/202 rallies have high-confidence video-verified point-ending actions and player contacts (164 actions); 105 remain pending human verification and 1 (5:1) is obscured by the set-break overlay."
   },
   "videos": [
     {
@@ -44,13 +44,17 @@
     }
   ],
   "sha256": {
-    "rallies.csv": "e1f2c296810761ae8e6507c8ec05908e51732a646d97bbc13f2587660ae1ba41",
-    "observations.json": "63a593e904614e02893585e9f462e4a6457cf1a7b2de84c78e8801aba420f547"
+    "rallies.csv": "a06308a293f72908480bcd8a9591c8fed304603c7063efea614c7fcdcc376f1f",
+    "observations.json": "6859885b3dea8e59635919303abd2b4bed23d2db4f7c5fd1c328a555856ab016"
   },
   "youtube_url": "https://www.youtube.com/watch?v=gF32vZ0jtNc",
   "review_notes": {
-    "review_scope": "Score flow only: all 202 official rallies are logged from the on-screen scoreboard (set 5 includes the side switch at 8 points). No point-ending action, phase or shirt number was reviewed.",
-    "serving": "Winner-serves-next within contiguous rallies; the first rally of each set has an unknown server. No first server was observed.",
-    "timestamps": "t_score_change is the first scoreboard sample (2 per second) that shows the accepted score; the board can update several seconds after the rally. Short-lived mis-taps that the scorekeeper reverted within about 3 seconds are not counted as rallies."
+    "review_scope": "All 202 official rallies logged and cross-checked against the scoreboard message log (20261009-De Where HS 4-vs-Spaarnestad HS 11_LOG.txt; 10 reverted mis-taps excluded; ~5s constant stream/bot delay shift from set 4 rally 13 onward). 96 rallies reviewed with high-confidence point-ending actions and 164 player actions; 105 low-confidence AI pre-tags await human check in the video tagger; 1 rally (5:1) is obscured by the set-break overlay.",
+    "reviewed_rallies": 96,
+    "reviewed_classified": 96,
+    "reviewed_unclassified": 0,
+    "not_reviewed": 106,
+    "serving": "Opening first serves observed from video and confirmed by team-sheet.json for all five sets (1:us, 2:them, 3:us, 4:them, 5:them). Subsequent serves inferred from winner-serves-next within contiguous rallies.",
+    "timestamps": "t_score_change is the first scoreboard sample showing the accepted score. High-confidence tagged rallies also carry video-relative t_serve/t_end where observed."
   }
 }
