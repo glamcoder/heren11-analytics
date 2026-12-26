@@ -10,7 +10,7 @@
    "2017564",
    "2017651"
   ],
-  "cutoff": "2026-12-26T07:19:57.934312+00:00",
+  "cutoff": "2026-12-26T07:43:48.983372+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -46,7 +46,7 @@
    },
    {
     "path": "data/2026-27/matches/2017479/statistics.json",
-    "sha256": "4392ef4c2426005176ff739afdcaf4244161ad17f96aee101b14b738bc4683e1"
+    "sha256": "f0e50bb64ce190365155bb3d7af4f770ff03b0d96fc07550fd5b21ef8d2e0d01"
    },
    {
     "path": "data/2026-27/matches/2017494/statistics.json",
@@ -233,7 +233,7 @@
   },
   {
    "path": "data/2026-27/matches/2017479/statistics.json",
-   "sha256": "4392ef4c2426005176ff739afdcaf4244161ad17f96aee101b14b738bc4683e1"
+   "sha256": "f0e50bb64ce190365155bb3d7af4f770ff03b0d96fc07550fd5b21ef8d2e0d01"
   },
   {
    "path": "data/2026-27/matches/2017494/statistics.json",
@@ -301,11 +301,11 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "ed4fd180608debb28349f4e02a92be6ee3e7a9246fe55e527e1b215af4ed3863"
+   "sha256": "4bc359643773ff54fc6040f32e3f4561948983a7e6bee8a54cd934f7baf7b439"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-26T07:19:57.934312+00:00",
+ "knowledge_cutoff": "2026-12-26T07:43:48.983372+00:00",
  "latest_published_available_at": "2026-12-26T07:19:57.266262+00:00",
  "league": {
   "current": {
@@ -7618,17 +7618,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-26T07:19:57.934312+00:00",
+  "checked_at": "2026-12-26T07:43:48.983372+00:00",
   "fresh_until": "2026-12-27T11:46:46+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "ed4fd180608debb28349f4e02a92be6ee3e7a9246fe55e527e1b215af4ed3863",
+  "sha256": "4bc359643773ff54fc6040f32e3f4561948983a7e6bee8a54cd934f7baf7b439",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "762f4a49f72d069b5b635608a9647c5a381e4b05",
+  "source_revision": "6a5137cd3f498ad5832487ed6fc814bf21ccc8b8",
   "warnings": []
  },
  "recording": {
