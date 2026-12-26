@@ -575,7 +575,10 @@ class RepositoryTest(unittest.TestCase):
     def test_impossible_or_missing_result_waits_and_never_blocks_the_site(self):
         # Without a recording or a review, the only warning is about the result.
         for name in ("data/2026-27/matches/2017494/statistics.json", "reports/2026-27/matches/2017494.json"):
-            (self.root / name).unlink(missing_ok=True)
+            path = self.root / name
+            if path.is_file():
+                self.addCleanup(path.write_bytes, path.read_bytes())
+                path.unlink()
         for sets in ({"home_sets": 0, "away_sets": 3}, {"home_sets": None, "away_sets": None}):
             model, match = self.edit_rows("2017494", lambda r: {**r, **sets})
             self.assertEqual((match["result"], match["state"]), (None, "awaiting_result"))
