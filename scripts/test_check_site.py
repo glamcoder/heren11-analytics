@@ -73,7 +73,7 @@ class CheckSiteTest(unittest.TestCase):
             self.assertEqual(check_site.check_matches(site, pages, [54, 102], {"8"}), [])
 
     def test_restricted_matches_are_read_from_the_data(self):
-        self.assertLessEqual({"2017335", "2017564"}, check_site.restricted_matches(check_site.REPO))
+        self.assertLessEqual({"2017335"}, check_site.restricted_matches(check_site.REPO))
 
     def public(self, extra="", *, more=(), pages=("index.html", "404.html")):
         page = GOOD.replace("/a.css", "/_astro/a.css").replace("old.html#set1", "/")

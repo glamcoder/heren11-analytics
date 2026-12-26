@@ -8,6 +8,7 @@ Authoritative contract for Nevobo league sync, match recordings, player/rotation
 |---|---|---|
 | Nevobo RSS | Authoritative for official results, set scores, competition points, standings, and fixtures. | `raw/*.xml`, `data/normalized.json`, `data/analytics/` |
 | Scoreboard API & video overlay | **One** observational source (same app); never independent confirmation of each other. | `data/overlay/game-<id>.json` |
+| Scoreboard message log | The same scoreboard app, as the messages it posted during the match. Use it when the API kept only the set scores (`history: "none"`). Move its clock to the video, read the on-screen board after every award, and say in `review_notes` that the log was the source. | `recordings/video/*_LOG.txt` (local) |
 | Recording export | Analyst-accepted team-level evidence and rally timeline. | `data/<season>/matches/<id>/` |
 | Player & rotation evidence | Analyst-accepted HS11 shirt-number actions and rotation anchors. | `data/<season>/matches/<id>/` |
 | Nevobo DWF match form | Authoritative for who was on each team's official match form (shirt numbers, libero, captain). **Not** a score source: DWF scoresheets are usually filled in after the match. | `data/<season>/matches/<id>/roster.json` |

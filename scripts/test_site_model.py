@@ -340,23 +340,27 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(match["sets"][0], [28, 30])
 
     def test_restricted_match_keeps_descriptive_rotations(self):
-        context = self.by_id["2017564"]["analysis"]["rotation_context"]
-        self.assertEqual((context["known"], context["rallies"]), (149, 217))
+        context = self.by_id["2017335"]["analysis"]["rotation_context"]
+        self.assertEqual((context["known"], context["rallies"]), (99, 177))
         self.assertEqual([(s["first_server"], s["start"]) for s in context["sets"][:2]], [("us", "R1"), ("them", "R6")])
         self.assertEqual({k for s in context["sets"] for k in s}, {"number", "first_server", "start", "checkpoints"})
 
     def test_scoreboard_conflict_of_a_published_review_stays_visible(self):
-        third = self.by_id["2017564"]["analysis"]["sets"][2]
+        # The edition of 2017564 before sets 3 and 4 were completed: 10 rallies, then only the scoreboard.
+        revision = "ee800c30f44230dd1df45cadeeaab30de03656fd"
+        raw = sm.pinned_file(self.root, revision, "reports/2026-27/matches/2017564.json")
+        metrics = json.loads(raw)["metrics"]
+        insights = sm.pinned_insights(self.root, metrics, revision)
+        third = sm.analysis_view(metrics, insights, None, {}, "review 2017564")["sets"][2]
         self.assertEqual((third["score"], third["board_final"]), ([25, 18], [25, 19]))
         self.assertEqual(third["flow"]["unlogged"][-1]["board"][-1][-1], [25, 19])
         self.assertNotIn([25, 18], [p for path in third["flow"]["unlogged"][-1]["board"] for p in path])
 
     def test_restricted_match_has_no_rates_anywhere(self):
-        for mid in ("2017564", "2017335"):
-            match = self.by_id[mid]
-            self.assertEqual(match["state"], "restricted")
-            for part in [match["analysis"], *match["analysis"]["sets"]]:
-                self.assertFalse(set(part) & set(sm.RATE_FIELDS))
+        match = self.by_id["2017335"]
+        self.assertEqual(match["state"], "restricted")
+        for part in [match["analysis"], *match["analysis"]["sets"]]:
+            self.assertFalse(set(part) & set(sm.RATE_FIELDS))
         season = self.model["season_analysis"]
         for path in (REPO / "data/2026-27/matches").glob("*/statistics.json"):
             if not json.loads(path.read_text())["team"]["analytical_eligibility"]["season_rate_aggregation"]:
@@ -366,16 +370,16 @@ class RepositoryTest(unittest.TestCase):
 
     def test_a_restricted_match_with_rates_is_rejected(self):
         model = copy.deepcopy(self.model)
-        next(m for m in model["matches"] if m["id"] == "2017564")["analysis"]["sets"][0]["rates"] = {}
-        with self.assertRaisesRegex(sm.SiteModelError, "2017564: rates must not"):
+        next(m for m in model["matches"] if m["id"] == "2017335")["analysis"]["sets"][0]["rates"] = {}
+        with self.assertRaisesRegex(sm.SiteModelError, "2017335: rates must not"):
             sm.validate_model(model)
 
     def test_a_restricted_match_names_only_runs_as_reasons(self):
-        lost = self.by_id["2017564"]["lost_sets"]
+        lost = self.by_id["2017335"]["lost_sets"]
         self.assertEqual({r["kind"] for s in lost for r in s["reasons"]}, {"run"})
         model = copy.deepcopy(self.model)
-        next(m for m in model["matches"] if m["id"] == "2017564")["lost_sets"][0]["reasons"] = [{"kind": "receive"}]
-        with self.assertRaisesRegex(sm.SiteModelError, "2017564: a restricted match may only name runs"):
+        next(m for m in model["matches"] if m["id"] == "2017335")["lost_sets"][0]["reasons"] = [{"kind": "receive"}]
+        with self.assertRaisesRegex(sm.SiteModelError, "2017335: a restricted match may only name runs"):
             sm.validate_model(model)
 
     def test_every_lost_set_with_video_is_explained(self):
