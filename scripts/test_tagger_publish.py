@@ -37,8 +37,8 @@ def git(*args, cwd):
 
 
 def without_ai_pretags(bare, sha, tmp):
-    """A commit like sha but without AI pre-tag files and records of published tags: these tests
-    are about people's tags only (AI pre-tags with high confidence would publish on their own),
+    """A commit like sha but without AI pre-tag files, team sheets and records of published tags: these tests
+    are about people's tags only (AI pre-tags with high confidence and team sheets would publish on their own),
     and start from a match no tag was published for."""
     (tmp / "no-worktree").mkdir(exist_ok=True)  # update-index wants a work tree; it reads no files here
     env = {"GIT_INDEX_FILE": str(tmp / "index"), "GIT_DIR": str(bare), "GIT_WORK_TREE": str(tmp / "no-worktree"),
@@ -47,7 +47,7 @@ def without_ai_pretags(bare, sha, tmp):
     run = lambda *a: subprocess.run(["git", *a], env=env, capture_output=True, text=True, check=True).stdout.strip()
     run("read-tree", sha)
     paths = run("ls-files", "--", "recordings/ai-tags", "data/*/matches/*/ai-tags.jsonl",
-                "data/*/matches/*/published-tags.json").splitlines()
+                "data/*/matches/*/team-sheet.json", "data/*/matches/*/published-tags.json").splitlines()
     if not paths:
         return sha
     run("update-index", "--force-remove", "--", *paths)

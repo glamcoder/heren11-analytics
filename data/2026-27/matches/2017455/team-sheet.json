@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "season": "2026-27",
+  "match_id": "2017455",
+  "source": "team",
+  "confirmed_on": "2026-12-26",
+  "kit": {
+    "us": null,
+    "libero": null,
+    "them": null
+  },
+  "sets": {
+    "1": {
+      "zones": [
+        277,
+        243,
+        36,
+        112,
+        262,
+        273
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        277,
+        112
+      ],
+      "first_server": "them",
+      "camera_corner": null,
+      "substitutions": []
+    },
+    "2": {
+      "zones": [
+        243,
+        273,
+        277,
+        262,
+        112,
+        36
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        36,
+        277
+      ],
+      "first_server": "us",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 117,
+          "at_score": [
+            7,
+            1
+          ]
+        }
+      ]
+    },
+    "3": {
+      "zones": [
+        36,
+        243,
+        273,
+        277,
+        262,
+        112
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        36,
+        277
+      ],
+      "first_server": "them",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 117,
+          "at_score": [
+            6,
+            4
+          ]
+        }
+      ]
+    },
+    "4": {
+      "zones": [
+        243,
+        117,
+        121,
+        262,
+        273,
+        36
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        36,
+        121
+      ],
+      "first_server": "us",
+      "camera_corner": null,
+      "substitutions": []
+    }
+  }
+}

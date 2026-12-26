@@ -67,7 +67,7 @@
         "season_rate_aggregation": true,
         "technical_observations": false
       },
-      "available_at": "2026-12-25T11:17:03.507402+00:00",
+      "available_at": "2026-12-26T07:19:53.365448+00:00",
       "breakpoint": {
         "attempts": 101,
         "rate": 0.4653,
@@ -451,7 +451,7 @@
         "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-24T12:28:06.574284+00:00",
+      "available_at": "2026-12-26T08:03:02.205650+00:00",
       "breakpoint": {
         "attempts": 86,
         "rate": 0.3953,
@@ -459,8 +459,8 @@
       },
       "classified_outcomes": {
         "attempts": 189,
-        "rate": 0.2857,
-        "won": 54
+        "rate": 0.2963,
+        "won": 56
       },
       "coverage": {
         "attempts": 193,
@@ -474,8 +474,8 @@
       "opponent": "MOVE HS 3",
       "phase_classified": {
         "attempts": 189,
-        "rate": 0.1005,
-        "won": 19
+        "rate": 0.1058,
+        "won": 20
       },
       "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
@@ -490,11 +490,11 @@
         "won": 51
       },
       "technical_review": {
-        "classified": 54,
+        "classified": 56,
         "logged": 189,
         "not_reviewed": 0,
         "reviewed": 189,
-        "unclassified": 135,
+        "unclassified": 133,
         "unknown": 0
       },
       "warnings": [
@@ -547,19 +547,19 @@
       },
       "outcome_confidence": {
         "low": 52,
-        "medium": 137,
-        "unknown": 1275
+        "medium": 139,
+        "unknown": 1273
       },
       "outcomes": {
-        "them:ace": 9,
+        "them:ace": 10,
         "them:attack_error": 7,
         "them:ball_handling": 2,
         "them:block": 11,
-        "them:kill": 51,
+        "them:kill": 52,
         "them:other_error": 1,
         "them:reception_error": 4,
         "them:serve_error": 20,
-        "them:unknown": 641,
+        "them:unknown": 639,
         "us:ace": 2,
         "us:attack_error": 7,
         "us:block": 6,
@@ -569,15 +569,15 @@
       },
       "phase_confidence": {
         "low": 23,
-        "medium": 66,
-        "unknown": 1375
+        "medium": 67,
+        "unknown": 1374
       },
       "rally_phases": {
         "them:first_attack": 6,
         "them:reception": 10,
-        "them:serve": 24,
+        "them:serve": 25,
         "them:transition": 15,
-        "them:unknown": 691,
+        "them:unknown": 690,
         "us:first_attack": 14,
         "us:reception": 2,
         "us:serve": 9,

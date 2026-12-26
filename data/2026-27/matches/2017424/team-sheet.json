@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "season": "2026-27",
+  "match_id": "2017424",
+  "source": "team",
+  "confirmed_on": "2026-12-26",
+  "kit": {
+    "us": null,
+    "libero": null,
+    "them": null
+  },
+  "sets": {
+    "1": {
+      "zones": [
+        243,
+        112,
+        63,
+        262,
+        273,
+        36
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        36,
+        63
+      ],
+      "first_server": "us",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 241,
+          "at_score": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "2": {
+      "zones": [
+        36,
+        243,
+        112,
+        63,
+        262,
+        273
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        36,
+        63
+      ],
+      "first_server": "them",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 241,
+          "at_score": [
+            1,
+            3
+          ]
+        },
+        {
+          "out": 63,
+          "in": 121,
+          "at_score": [
+            3,
+            7
+          ]
+        }
+      ]
+    },
+    "3": {
+      "zones": [
+        243,
+        241,
+        121,
+        262,
+        273,
+        36
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        36,
+        121
+      ],
+      "first_server": "us",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 112,
+          "at_score": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "4": {
+      "zones": [
+        121,
+        243,
+        241,
+        63,
+        262,
+        273
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        121,
+        63
+      ],
+      "first_server": "them",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 112,
+          "at_score": [
+            9,
+            5
+          ]
+        }
+      ]
+    },
+    "5": {
+      "zones": [
+        121,
+        243,
+        241,
+        63,
+        262,
+        273
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        121,
+        63
+      ],
+      "first_server": "them",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 112,
+          "at_score": [
+            2,
+            1
+          ]
+        }
+      ]
+    }
+  }
+}
