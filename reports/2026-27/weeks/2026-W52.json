@@ -195,8 +195,8 @@
               "ru": "Восемь матчей в сезонной выборке"
             },
             "body": {
-              "en": "1,464 of 1,506 rallies recorded (97.2%). Side-out 380/736 (51.6%), break-point 329/710 (46.3%), immediate recovery 184/367 (50.1%). Added since 21 December: VVM'63 of 2 October and the complete Croonenburg match of 11 December. Zaanstad stays out because its recording is incomplete.",
-              "ru": "Записано 1464 из 1506 розыгрышей (97,2%). На приёме 380/736 (51,6%), на своей подаче 329/710 (46,3%), сразу после потери подачи 184/367 (50,1%). С 21 декабря добавлены VVM'63 от 2 октября и полный матч с Croonenburg от 11 декабря. Zaanstad не входит: запись неполная."
+              "en": "1,464 of 1,506 rallies recorded (97.2%). Side-out 382/736 (51.9%), break-point 327/710 (46.1%), immediate recovery 187/369 (50.7%). Added since 21 December: VVM'63 of 2 October and the complete Croonenburg match of 11 December. Zaanstad stays out because its recording is incomplete.",
+              "ru": "Записано 1464 из 1506 розыгрышей (97,2%). На приёме 382/736 (51,9%), на своей подаче 327/710 (46,1%), сразу после потери подачи 187/369 (50,7%). С 21 декабря добавлены VVM'63 от 2 октября и полный матч с Croonenburg от 11 декабря. Zaanstad не входит: запись неполная."
             }
           }
         ]
@@ -231,24 +231,24 @@
               "en": "R1",
               "ru": "№1"
             },
-            "75/158 (47.5%)",
-            "64/142 (45.1%)"
+            "75/157 (47.8%)",
+            "63/141 (44.7%)"
           ],
           [
             {
               "en": "R2",
               "ru": "№2"
             },
-            "69/137 (50.4%)",
-            "80/152 (52.6%)"
+            "70/136 (51.5%)",
+            "77/149 (51.7%)"
           ],
           [
             {
               "en": "R3",
               "ru": "№3"
             },
-            "63/115 (54.8%)",
-            "48/115 (41.7%)"
+            "64/117 (54.7%)",
+            "49/117 (41.9%)"
           ],
           [
             {
@@ -256,7 +256,7 @@
               "ru": "№4"
             },
             "51/117 (43.6%)",
-            "50/107 (46.7%)"
+            "51/109 (46.8%)"
           ],
           [
             {
@@ -322,8 +322,8 @@
               "en": "From 16",
               "ru": "От 16"
             },
-            "134/261 (51.3%)",
-            "110/247 (44.5%)"
+            "136/261 (52.1%)",
+            "108/247 (43.7%)"
           ]
         ]
       },
@@ -380,7 +380,7 @@
               "en": "Side-out",
               "ru": "Съём"
             },
-            "380/736 (51.6%)",
+            "382/736 (51.9%)",
             "≥55%"
           ],
           [
@@ -388,7 +388,7 @@
               "en": "Immediate recovery",
               "ru": "Первый съём"
             },
-            "184/367 (50.1%)",
+            "187/369 (50.7%)",
             "≥60%"
           ],
           [
@@ -396,7 +396,7 @@
               "en": "Break-point",
               "ru": "Очки на подаче"
             },
-            "329/710 (46.3%)",
+            "327/710 (46.1%)",
             "≥50%"
           ],
           [
@@ -548,8 +548,8 @@
           "ru": "Тренируйте приём, когда связующий стоит сзади справа."
         },
         "why": {
-          "en": "From there we win 75 of 158 points on their serve; with the setter at the front right, 62 of 98.",
-          "ru": "Так мы берём 75 из 158 очков на чужой подаче, а со связующим впереди справа — 62 из 98."
+          "en": "From there we win 75 of 157 points on their serve; with the setter at the front right, 62 of 98.",
+          "ru": "Так мы берём 75 из 157 очков на чужой подаче, а со связующим впереди справа — 62 из 98."
         }
       },
       {
@@ -567,6 +567,10 @@
       {
         "en": "Revised on 26 December 2026. New: the plan, the October match against VVM'63, rotations, and season shares from eight matches instead of six. The standings and results are still those of 21 December.",
         "ru": "Обновлено 26 декабря 2026 года. Новое: план, октябрьский матч с VVM'63, расстановки и сезонные доли по восьми матчам вместо шести. Таблица и результаты — по-прежнему на 21 декабря."
+      },
+      {
+        "en": "Later on 26 December 2026: two rally winners in set 1 of the 11 December match were corrected. Season shares and rotations moved by about one percentage point at most.",
+        "ru": "Позже 26 декабря 2026 года: исправлены победители двух розыгрышей 1-го сета матча 11 декабря. Сезонные доли и расстановки сдвинулись не больше чем примерно на один процентный пункт."
       }
     ]
   },
@@ -6627,6 +6631,99 @@
           }
         }
       }
+    },
+    "revision_verification_2": {
+      "main_revision": "7628e20eed17bfcd90f79e218ce4b3bf6afdbe8c",
+      "checked_at": "2026-12-26T11:44:54.747059+00:00",
+      "readiness": {
+        "ready": true,
+        "report_week": "2026-W52",
+        "fresh_until": "2026-12-27T11:46:46+00:00",
+        "blocking": []
+      },
+      "recording_status": "ok",
+      "recording_cutoff": "2026-12-26T11:44:54.747059+00:00",
+      "contributing_matches": [
+        "2017424",
+        "2017455",
+        "2017464",
+        "2017474",
+        "2017479",
+        "2017494",
+        "2017564",
+        "2017651"
+      ],
+      "revised_reviews": [
+        "2017494",
+        "2017564",
+        "2017424",
+        "2017455",
+        "2017464",
+        "2017651",
+        "2017335",
+        "2017479",
+        "2017474"
+      ],
+      "season": {
+        "sideout": {
+          "attempts": 736,
+          "rate": 0.519,
+          "won": 382
+        },
+        "breakpoint": {
+          "attempts": 710,
+          "rate": 0.4606,
+          "won": 327
+        },
+        "next_sideout_after_lost_serve": {
+          "attempts": 369,
+          "rate": 0.5068,
+          "won": 187
+        },
+        "contributing_coverage": {
+          "attempts": 1506,
+          "rate": 0.9721,
+          "won": 1464
+        },
+        "by_score_phase": {
+          "closing": {
+            "breakpoint": {
+              "attempts": 247,
+              "rate": 0.4372,
+              "won": 108
+            },
+            "sideout": {
+              "attempts": 261,
+              "rate": 0.5211,
+              "won": 136
+            }
+          },
+          "middle": {
+            "breakpoint": {
+              "attempts": 248,
+              "rate": 0.4718,
+              "won": 117
+            },
+            "sideout": {
+              "attempts": 254,
+              "rate": 0.5276,
+              "won": 134
+            }
+          },
+          "opening": {
+            "breakpoint": {
+              "attempts": 215,
+              "rate": 0.4744,
+              "won": 102
+            },
+            "sideout": {
+              "attempts": 221,
+              "rate": 0.5068,
+              "won": 112
+            }
+          }
+        }
+      }
     }
   },
   "metadata": {
@@ -6634,9 +6731,9 @@
     "edition": "revised",
     "source_revision": "9757e631151e406b8b47ed0ec04a2afad16d5839",
     "knowledge_cutoff": "2026-12-21T05:29:16.990197+00:00",
-    "generated_at": "2026-12-26T01:15:56Z",
-    "previous_revision": "9041d9b588930f3b724206d39d237983bb21d05a",
-    "editorial_reason": "Season shares now come from eight matches, with rotations, the October match against VVM'63 and a plan.",
+    "generated_at": "2026-12-26T11:45:55Z",
+    "previous_revision": "7628e20eed17bfcd90f79e218ce4b3bf6afdbe8c",
+    "editorial_reason": "Two rally winners of the 11 December match were corrected, which moves the season shares slightly.",
     "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
     "authoring_skill_revision": "8d290d13b8d8c368943475adce69d95f2b61b629",
     "qa": {
