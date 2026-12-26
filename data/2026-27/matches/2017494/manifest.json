@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.2",
+  "season": "2026-27",
+  "nevobo_match_id": "2017494",
+  "overlay_game_id": 10,
+  "match_date": "2026-10-02",
+  "team": "Spaarnestad HS 11",
+  "opponent": "VVM'63 HS 1",
+  "official_set_scores": [
+    [
+      16,
+      25
+    ],
+    [
+      23,
+      25
+    ],
+    [
+      25,
+      21
+    ],
+    [
+      19,
+      25
+    ]
+  ],
+  "available_at": "2026-12-26T00:39:49.184812+00:00",
+  "status": "finalized",
+  "approved_for_publication": true,
+  "analytical_eligibility": {
+    "score_flow": true,
+    "season_rate_aggregation": true,
+    "technical_observations": false,
+    "reason": "Complete score flow for all 179 rallies from the scoreboard message log, checked against the on-screen board. The picture freezes often, so point endings and individual actions were not reviewed."
+  },
+  "videos": [
+    {
+      "video_id": "part1",
+      "duration_seconds": 6990.6
+    }
+  ],
+  "sha256": {
+    "rallies.csv": "893072545125341449e4a32a5253df7a8c8fa95a326fedab7da21a6fd67e7f80",
+    "observations.json": "49db8d664f9ef2d88be1d4830f569b0e5a82a3761b61291e6a60027461ec764c"
+  },
+  "review_notes": {
+    "review_scope": "Score flow only: all 179 official rallies come from the scoreboard's message log. The on-screen board was read once after every award and shows the same score, except set 1 rally 33 before a scorer's correction. No point ending or individual action was reviewed.",
+    "serving": "Winner serves next. The first server was seen in sets 1, 2 and 4. The picture is black at the start of set 3; rally 1 has an unknown server in the log, and the rotation starts from the team's line-up sheet.",
+    "chronology": "The scorer corrected the board ten times. Corrections were folded into the accepted sequence; the rallies around them have medium score confidence. In set 1 the correction from 15-19 to 14-21 leaves the order of rallies 33 to 36 as the scorer entered it, not as confirmed on video.",
+    "timestamps": "t_score_change is the time of the scoreboard message moved to the video clock (constant offset, about 1 s accuracy). It is later than the end of the rally.",
+    "coverage": "The recording freezes repeatedly for 10 to 75 s, mostly in sets 1 and 3."
+  }
+}

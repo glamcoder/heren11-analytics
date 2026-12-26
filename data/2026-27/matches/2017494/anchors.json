@@ -1,0 +1,102 @@
+{
+  "match_id": "2017494",
+  "schema_version": "pilot-0.2",
+  "sets": {
+    "1": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 1213.5,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "us"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 1213.5,
+          "video_id": "part1"
+        },
+        "label": "R1",
+        "source": "observed"
+      }
+    },
+    "2": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 2463.0,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "them"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 2463.0,
+          "video_id": "part1"
+        },
+        "label": "R6",
+        "source": "observed"
+      }
+    },
+    "3": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "verified_lineup",
+          "confidence": "medium",
+          "time": 3920.5,
+          "video_id": "part1"
+        },
+        "source": "derived",
+        "team": "us"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "verified_lineup",
+          "confidence": "medium",
+          "time": 3920.5,
+          "video_id": "part1"
+        },
+        "label": "R1",
+        "source": "derived"
+      }
+    },
+    "4": {
+      "checkpoints": [],
+      "first_server": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 5530.0,
+          "video_id": "part1"
+        },
+        "source": "observed",
+        "team": "them"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "visible_formation",
+          "confidence": "medium",
+          "time": 5530.0,
+          "video_id": "part1"
+        },
+        "label": "R6",
+        "source": "observed"
+      }
+    }
+  },
+  "source_sha256": {
+    "match.json": "33c97ccefd73fad2a3320bacec7230778bef25fad8ad8164055063e8dec38636",
+    "rallies.csv": "893072545125341449e4a32a5253df7a8c8fa95a326fedab7da21a6fd67e7f80"
+  }
+}

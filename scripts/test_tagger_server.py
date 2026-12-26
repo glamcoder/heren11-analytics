@@ -50,7 +50,8 @@ class YouTubeTest(unittest.TestCase):
     def test_published_manifests_map_to_youtube(self):
         app = ts.Tagger(REPO, "2026-27")
         for m in app.matches():
-            if m["match_id"] != "2017464":
+            manifest = json.loads((REPO / "data/2026-27/matches" / m["match_id"] / "manifest.json").read_text())
+            if "youtube_url" in manifest:  # not every match was uploaded
                 self.assertEqual(m["youtube"], m["videos"], m["match_id"])
 
     def test_video_config_accepts_paths_and_objects(self):
