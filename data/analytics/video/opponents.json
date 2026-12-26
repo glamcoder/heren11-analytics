@@ -158,16 +158,16 @@
       },
       {
         "analytical_eligibility": {
-          "reason": "Video confirms the first two sets were played in reverse feed order. Unresolved scoreboard totals in sets 3 and 4 restrict the export to reconciled score flow and selected technical observations.",
+          "reason": "Complete score flow for all 219 rallies from the scoreboard history. Team decision: the recording and scoreboard are what was played; official Nevobo scores stay authoritative for standings. Technical observations are a partial sample.",
           "score_flow": true,
-          "season_rate_aggregation": false,
+          "season_rate_aggregation": true,
           "technical_observations": true
         },
-        "available_at": "2026-12-25T23:50:04.459221+00:00",
+        "available_at": "2026-12-26T00:26:41.904746+00:00",
         "coverage": {
-          "attempts": 217,
-          "rate": 0.6866,
-          "won": 149
+          "attempts": 219,
+          "rate": 1.0,
+          "won": 219
         },
         "match_date": "2026-12-11",
         "match_id": "2017564",
@@ -241,9 +241,34 @@
             "finding": "In set 1 HS11 led 22-18 and 24-22 and lost 28-30 after the score was level at 24-24 and 28-28. From 22-18 the opponent won 12 of the last 18 rallies.",
             "id": "set1-lead-lost",
             "recommendation": "Use the set 1 finish together with set 5 as the closing-practice scenario: play out sets from 22-18 and 10-4 in training."
+          },
+          {
+            "category": "score_flow",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 23,
+                "set": 3
+              },
+              {
+                "rally": 27,
+                "set": 3
+              },
+              {
+                "rally": 29,
+                "set": 4
+              },
+              {
+                "rally": 32,
+                "set": 4
+              }
+            ],
+            "finding": "HS11 won sets 3 and 4 after trailing by four in each: five points in a row from 9-13 to 14-13 in set 3 (rallies 23-27), and four in a row from 12-16 to 16-16 in set 4 (rallies 29-32).",
+            "id": "sets34-comebacks",
+            "recommendation": "Descriptive score-flow finding from the scoreboard; what ended these rallies was not reviewed."
           }
         ],
-        "rate_scope": "restricted_sample",
+        "rate_scope": "full_match",
         "season": "2026-27"
       }
     ],
@@ -427,6 +452,136 @@
             "finding": "Over the match HS11 won 43/64 side-outs (67.2%) against 53/96 break-points (55.2%); the opponent won 21 of its 64 serving points (32.8%). The break-point rate fell from 20/28 (71.4%) when the leader had 0–7 points to 16/36 (44.4%) at 16 and above, while side-out stayed at 20/27 (74.1%) in the closing phase. Serving is inferred from the previous point's winner; the first rally of each set and the first logged rally after the set 3 gap have no known server.",
             "id": "obs-5",
             "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+          }
+        ],
+        "rate_scope": "observed_sample",
+        "season": "2026-27"
+      }
+    ],
+    "VVM'63 HS 1": [
+      {
+        "analytical_eligibility": {
+          "reason": "Complete score flow for all 179 rallies from the scoreboard message log, checked against the on-screen board. The picture freezes often, so point endings and individual actions were not reviewed.",
+          "score_flow": true,
+          "season_rate_aggregation": true,
+          "technical_observations": false
+        },
+        "available_at": "2026-12-26T00:26:38.879863+00:00",
+        "coverage": {
+          "attempts": 179,
+          "rate": 1.0,
+          "won": 179
+        },
+        "match_date": "2026-10-02",
+        "match_id": "2017494",
+        "observations": [
+          {
+            "category": "other",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 1,
+                "set": 1
+              },
+              {
+                "rally": 4,
+                "set": 1
+              },
+              {
+                "rally": 5,
+                "set": 1
+              },
+              {
+                "rally": 38,
+                "set": 1
+              },
+              {
+                "rally": 41,
+                "set": 1
+              }
+            ],
+            "finding": "Set 1 (16-25): HS11 won the first four points on its own serve (4-0), then won 12 of the last 37 rallies. HS11 won 9 of 24 rallies on the opponent's serve. The opponent closed the set with four points in a row (16-21 to 16-25, rallies 38-41).",
+            "id": "obs-1",
+            "recommendation": "Descriptive score-flow finding from the scoreboard only; point endings and individual actions were not reviewed."
+          },
+          {
+            "category": "other",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 25,
+                "set": 2
+              },
+              {
+                "rally": 26,
+                "set": 2
+              },
+              {
+                "rally": 48,
+                "set": 2
+              }
+            ],
+            "finding": "Set 2 (23-25): HS11 won 16 of 25 rallies on the opponent's serve, the best share of the match, and 7 of 23 on its own serve. HS11 led 15-10 after rally 25; the opponent won 15 of the last 23 rallies.",
+            "id": "obs-2",
+            "recommendation": "Descriptive score-flow finding from the scoreboard only; point endings and individual actions were not reviewed."
+          },
+          {
+            "category": "other",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 30,
+                "set": 3
+              },
+              {
+                "rally": 35,
+                "set": 3
+              },
+              {
+                "rally": 36,
+                "set": 3
+              },
+              {
+                "rally": 40,
+                "set": 3
+              }
+            ],
+            "finding": "Set 3 (25-21): HS11 won six points in a row from 15-14 to 21-14 (rallies 30-35), five of them on its own serve. The opponent answered with five in a row to 21-19 (rallies 36-40).",
+            "id": "obs-3",
+            "recommendation": "Descriptive score-flow finding from the scoreboard only; point endings and individual actions were not reviewed."
+          },
+          {
+            "category": "other",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 32,
+                "set": 4
+              },
+              {
+                "rally": 33,
+                "set": 4
+              },
+              {
+                "rally": 37,
+                "set": 4
+              },
+              {
+                "rally": 38,
+                "set": 4
+              },
+              {
+                "rally": 39,
+                "set": 4
+              },
+              {
+                "rally": 44,
+                "set": 4
+              }
+            ],
+            "finding": "Set 4 (19-25): HS11 led 18-14 after rally 32. The opponent then won 11 of the last 12 rallies, with runs of five (18-14 to 18-19, rallies 33-37) and six (19-19 to 19-25, rallies 39-44).",
+            "id": "obs-4",
+            "recommendation": "Descriptive score-flow finding from the scoreboard only; point endings and individual actions were not reviewed."
           }
         ],
         "rate_scope": "observed_sample",

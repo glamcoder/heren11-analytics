@@ -2,10 +2,10 @@
   "matches": [
     {
       "date": "2026-10-02T21:00:00+02:00",
-      "has_video_analytics": false,
+      "has_video_analytics": true,
       "match_id": "2017494",
       "opponent": "VVM'63 HS 1",
-      "season_rate_eligible": false
+      "season_rate_eligible": true
     },
     {
       "date": "2026-10-09T21:00:00+02:00",
@@ -54,7 +54,7 @@
       "has_video_analytics": true,
       "match_id": "2017564",
       "opponent": "Croonenburg HS 2",
-      "season_rate_eligible": false
+      "season_rate_eligible": true
     },
     {
       "date": "2026-12-18T19:15:00+01:00",
@@ -65,8 +65,8 @@
     }
   ],
   "official_matches": 9,
-  "rate_eligible_matches": 6,
+  "rate_eligible_matches": 8,
   "rejected": [],
-  "reviewed_matches": 8,
+  "reviewed_matches": 9,
   "schema_version": "1.2"
 }

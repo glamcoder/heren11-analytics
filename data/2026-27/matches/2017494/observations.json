@@ -1,0 +1,110 @@
+[
+  {
+    "id": "obs-1",
+    "category": "other",
+    "finding": "Set 1 (16-25): HS11 won the first four points on its own serve (4-0), then won 12 of the last 37 rallies. HS11 won 9 of 24 rallies on the opponent's serve. The opponent closed the set with four points in a row (16-21 to 16-25, rallies 38-41).",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 1
+      },
+      {
+        "set": 1,
+        "rally": 4
+      },
+      {
+        "set": 1,
+        "rally": 5
+      },
+      {
+        "set": 1,
+        "rally": 38
+      },
+      {
+        "set": 1,
+        "rally": 41
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point endings and individual actions were not reviewed."
+  },
+  {
+    "id": "obs-2",
+    "category": "other",
+    "finding": "Set 2 (23-25): HS11 won 16 of 25 rallies on the opponent's serve, the best share of the match, and 7 of 23 on its own serve. HS11 led 15-10 after rally 25; the opponent won 15 of the last 23 rallies.",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 2,
+        "rally": 25
+      },
+      {
+        "set": 2,
+        "rally": 26
+      },
+      {
+        "set": 2,
+        "rally": 48
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point endings and individual actions were not reviewed."
+  },
+  {
+    "id": "obs-3",
+    "category": "other",
+    "finding": "Set 3 (25-21): HS11 won six points in a row from 15-14 to 21-14 (rallies 30-35), five of them on its own serve. The opponent answered with five in a row to 21-19 (rallies 36-40).",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 3,
+        "rally": 30
+      },
+      {
+        "set": 3,
+        "rally": 35
+      },
+      {
+        "set": 3,
+        "rally": 36
+      },
+      {
+        "set": 3,
+        "rally": 40
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point endings and individual actions were not reviewed."
+  },
+  {
+    "id": "obs-4",
+    "category": "other",
+    "finding": "Set 4 (19-25): HS11 led 18-14 after rally 32. The opponent then won 11 of the last 12 rallies, with runs of five (18-14 to 18-19, rallies 33-37) and six (19-19 to 19-25, rallies 39-44).",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 4,
+        "rally": 32
+      },
+      {
+        "set": 4,
+        "rally": 33
+      },
+      {
+        "set": 4,
+        "rally": 37
+      },
+      {
+        "set": 4,
+        "rally": 38
+      },
+      {
+        "set": 4,
+        "rally": 39
+      },
+      {
+        "set": 4,
+        "rally": 44
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard only; point endings and individual actions were not reviewed."
+  }
+]

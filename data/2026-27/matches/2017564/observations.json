@@ -68,5 +68,30 @@
       }
     ],
     "recommendation": "Use the set 1 finish together with set 5 as the closing-practice scenario: play out sets from 22-18 and 10-4 in training."
+  },
+  {
+    "id": "sets34-comebacks",
+    "category": "score_flow",
+    "finding": "HS11 won sets 3 and 4 after trailing by four in each: five points in a row from 9-13 to 14-13 in set 3 (rallies 23-27), and four in a row from 12-16 to 16-16 in set 4 (rallies 29-32).",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 3,
+        "rally": 23
+      },
+      {
+        "set": 3,
+        "rally": 27
+      },
+      {
+        "set": 4,
+        "rally": 29
+      },
+      {
+        "set": 4,
+        "rally": 32
+      }
+    ],
+    "recommendation": "Descriptive score-flow finding from the scoreboard; what ended these rallies was not reviewed."
   }
 ]

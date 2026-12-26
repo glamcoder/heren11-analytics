@@ -574,9 +574,10 @@ class RepositoryTest(unittest.TestCase):
 
     def test_impossible_or_missing_result_waits_and_never_blocks_the_site(self):
         for sets in ({"home_sets": 0, "away_sets": 3}, {"home_sets": None, "away_sets": None}):
-            model, match = self.edit_rows("2017494", lambda r: {**r, **sets})
+            # A match without a recording or a review, so the only warning is about its result.
+            model, match = self.edit_rows("2010579", lambda r: {**r, **sets})
             self.assertEqual((match["result"], match["state"]), (None, "awaiting_result"))
-            self.assertEqual(sum("2017494" in w for w in model["warnings"]), 1)
+            self.assertEqual(sum("2010579" in w for w in model["warnings"]), 1)
 
     def test_odd_result_of_two_other_teams_never_blocks_the_site(self):
         row = next(r for r in json.loads((self.root / "data/normalized.json").read_text())["results"]
