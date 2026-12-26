@@ -157,7 +157,7 @@ class ReviewFixRegressionTests(unittest.TestCase):
 
 class MatchRendererIntegrationTests(unittest.TestCase):
     def test_restricted_match_rejects_rate_kpis_and_rate_widgets(self):
-        restricted_metrics = archived_json("match-reviews/2026-27/2017564", "metrics")
+        restricted_metrics = archived_json("match-reviews/2026-27/2017335", "metrics")
         valid_ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
         validate_match_editorial(valid_ed, restricted_metrics)
 

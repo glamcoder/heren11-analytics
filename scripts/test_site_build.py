@@ -151,7 +151,7 @@ class SiteBuildTest(unittest.TestCase):
         self.assertIn('id="lost-sets" data-rates', page)
         self.assertLess(page.index("We started the set 0–9."), page.index('<div class="fw"'))
         self.assertIn("This set is not on the video.", self.page(f"matches/{MATCH}"))
-        self.assertNotIn("data-rates", self.page("matches/2017564"))
+        self.assertNotIn("data-rates", self.page("matches/2017335"))
 
     def follow(self, address):
         """Where the script of a redirect page sends a visitor."""
