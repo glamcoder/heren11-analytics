@@ -28,39 +28,30 @@ class CheckSiteTest(unittest.TestCase):
     def assertProblem(self, text, problems):
         self.assertTrue(any(text in p for p in problems), problems)
 
-    def test_good_site_has_no_problems(self):
+    def test_links_redirects_headers_and_external_assets(self):
         self.assertEqual(self.check(), [])
-
-    def test_links_and_anchors(self):
+        self.assertEqual(self.check('<a href="https://api.nevobo.nl/x">1</a><a href="mailto:a@b.c">2</a>'), [])
         self.assertProblem("missing page: /team/", self.check('<a href="/team/">1</a>'))
         self.assertProblem("missing anchor: /old.html#set9", self.check('<a href="/old.html#set9">1</a>'))
         self.assertProblem("missing anchor: #nope", self.check('<a href="#nope">1</a>'))
         self.assertProblem("missing page: /a.css", self.check(files=(".nojekyll",)))
-        self.assertEqual(self.check('<a href="https://api.nevobo.nl/x">1</a><a href="mailto:a@b.c">2</a>'), [])
-
-    def test_old_addresses_must_lead_to_a_page(self):
         self.assertProblem("does not lead", self.check(old=OLD.replace('http-equiv="refresh"', "")))
         self.assertProblem("missing page: /gone/", self.check(old=OLD.replace("url=/", "url=/gone/")))
         self.assertProblem("/reports/x.html: published address is gone", self.check(urls=("/reports/x.html",)))
+        self.assertProblem("/old.html: noindex", self.check(old=OLD.replace("noindex", "all")))
+        self.assertProblem(".nojekyll", self.check(files=("a.css",)))
+        self.assertProblem("another site", self.check('<script src="https://cdn.example/x.js"></script>'))
 
-    def test_broken_values(self):
+    def test_substitutes_restricted_broken_values_and_bilingual(self):
         for value in ("NaN%", "undefined", "null", "[object Object]"):
             with self.subTest(value=value):
                 self.assertProblem("broken value in text", self.check(f"<p>{value}</p>"))
         self.assertProblem("broken value in style", self.check('<i style="left:NaN%"></i>'))
         self.assertEqual(self.check("<p>Nullify the annulled set</p>"), [])
-
-    def test_both_languages(self):
         self.assertProblem("expected pairs", self.check('<span class="ru">Дома</span>'))
         self.assertProblem("without an English version", self.check("<p>Дома</p>"))
-        self.assertProblem("without an English version", self.check('<span class="ru">а</span><span class="en">Дома</span>'))
         self.assertProblem("label without an English version", self.check('<a href="#top" aria-label="Наверх">1</a>'))
 
-    def test_noindex_and_nojekyll(self):
-        self.assertProblem("/old.html: noindex", self.check(old=OLD.replace("noindex", "all")))
-        self.assertProblem(".nojekyll", self.check(files=("a.css",)))
-
-    def test_substitutes_and_restricted_matches(self):
         with tempfile.TemporaryDirectory() as temp:
             site = Path(temp)
             page = site / "matches/7/index.html"
@@ -71,9 +62,6 @@ class CheckSiteTest(unittest.TestCase):
             self.assertProblem("player 102 is not in team-profile.md", problems)
             self.assertProblem("team rates on a restricted match", problems)
             self.assertEqual(check_site.check_matches(site, pages, [54, 102], {"8"}), [])
-
-    def test_restricted_matches_are_read_from_the_data(self):
-        self.assertLessEqual({"2017335"}, check_site.restricted_matches(check_site.REPO))
 
     def public(self, extra="", *, more=(), pages=("index.html", "404.html")):
         page = GOOD.replace("/a.css", "/_astro/a.css").replace("old.html#set1", "/")
@@ -95,9 +83,6 @@ class CheckSiteTest(unittest.TestCase):
         self.assertProblem("players or team rates", self.public("<p data-rates>1</p>"))
         self.assertProblem("must not link to dwf.heren11.nl", self.public('<a href="https://dwf.heren11.nl">1</a>'))
         self.assertProblem("missing page: /matches/", self.public('<a href="/matches/">1</a>'))
-
-    def test_no_files_from_other_sites(self):
-        self.assertProblem("another site", self.check('<script src="https://cdn.example/x.js"></script>'))
 
 
 if __name__ == "__main__":

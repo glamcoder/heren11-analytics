@@ -2,7 +2,6 @@ import base64
 import functools
 import hashlib
 import json
-import random
 import sys
 import time
 import unittest
@@ -13,20 +12,24 @@ import access  # noqa: E402
 
 DOMAIN, AUD, EMAIL = "team.cloudflareaccess.com", "ab" * 32, "zoe@example.org"
 
-
-def _prime(rng, bits=1024):
-    while True:
-        n = rng.getrandbits(bits) | (3 << (bits - 2)) | 1
-        if all(n % p for p in (3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)) and n % 65537 != 1 \
-                and all(pow(a, n - 1, n) == 1 for a in (2, 3, 5, 7)):
-            return n
+# Precomputed throwaway RSA primes (generated with random.Random(1) and random.Random(2)).
+# For tests only: anyone can read or recompute them.
+_TEST_PRIMES = {
+    1: (
+        int("eab71cab529b97728b9d3f47844497a462e1faa4491b8f6edc59bb7f84fe09a34e1c2f72f9e1167a3da14a118a55fc2e5b4e6012868befb0d3bdc69856c1294de2a1bcfd6f20ab1fdbe3ef75172059b20e8eac3e8620e74d0d7e541ae6d9c9c45b33a9c69782277f86e1ccc098d5a3e6faa34cd45a0322d948b70083ee09f973", 16),
+        int("fedd353b8579f73a11e50608f76f450352506368eb38ba5bbdfcf2d4cd609e91efb3b13b82af614a205caf09d0f492148ce5d24e435457a75a30e51ccb49db1d2e5171e2ff71df500a3e0673b76e10c83fa00a4f8eba6a34b51745918a757c035f97e3d87bf907d0b976dc40e277029642894c84f4015e18ae85b4ce7110bb43", 16),
+    ),
+    2: (
+        int("e251be8c2110d5893f8e2df7406da8816b0f4c495ab94f28107a6872d99a48fbd48f803b51c0d0d96144c509181cec19acece21a0b56fc255d2af83e717297fb824def4f99bda280feec33f232d4ec70919c7d41fc4f5695b511f1421c03821323af56cd05cdc4ad80094c2de69c4becdb85c6778bacb3fce46447f2b048145d", 16),
+        int("d3b172cbffbd2f1ad588a68b29181094670d6b18979ddd01789293c519861388179bc2c6a7ae002099f122609ec33585ae37aa89504c6172a451dbfabb7eabfcfe0f9a6b8f1267713a3ea23bc80c667f6a8ff2f8e8ec6db7d5e6376c97abf82aa87f7be90163e8eab47597990cd2c6f3c51ac10ee361c8d3c7c88a8983d1c7d1", 16),
+    ),
+}
 
 
 @functools.cache
 def key(seed=1):
-    """A throwaway RSA key (n, d), the same on every run. For tests only: anyone can recompute it."""
-    rng = random.Random(seed)
-    p, q = _prime(rng), _prime(rng)
+    """A throwaway RSA key (n, d), the same on every run."""
+    p, q = _TEST_PRIMES[seed]
     return p * q, pow(65537, -1, (p - 1) * (q - 1))
 
 
@@ -59,17 +62,16 @@ def checker(fetch=lambda: certs(("k1", 1))):
 
 
 class AccessTest(unittest.TestCase):
-    def test_valid_pass_names_the_person(self):
-        self.assertEqual(checker().person(pass_for()), EMAIL)
-        self.assertEqual(checker().person(pass_for("Zoe@Example.org", aud=AUD)), EMAIL)
-
-    def test_everything_else_is_refused(self):
+    def test_valid_pass_and_all_invalid_tokens_refused(self):
+        a = checker()
         good = pass_for()
+        self.assertEqual(a.person(good), EMAIL)
+        self.assertEqual(a.person(pass_for("Zoe@Example.org", aud=AUD)), EMAIL)
+
         head, body, signature = good.split(".")
         forged = b64(json.dumps({"aud": [AUD], "iss": f"https://{DOMAIN}", "exp": time.time() + 600,
                                  "email": "evil@example.org"}).encode())
         unsigned = b64(json.dumps({"alg": "none", "kid": "k1"}).encode())
-        a = checker()
         for name, token in {
             "nothing": None, "empty": "", "garbage": "a.b.c", "not base64": "é.é.é",
             "changed claims": f"{head}.{forged}.{signature}", "no signature": f"{head}.{body}.",
@@ -84,35 +86,29 @@ class AccessTest(unittest.TestCase):
                 self.assertIsNone(a.person(token))
         self.assertEqual(a.person(good), EMAIL)
 
-    def test_new_signing_key_is_picked_up(self):
+    def test_key_rotation_flood_guard_and_outage(self):
         served = [certs(("k1", 1))]
-        a = checker(lambda: served[0])
-        self.assertEqual(a.person(pass_for()), EMAIL)
-        served[0] = certs(("k1", 1), ("k2", 2))
-        a._tried = float("-inf")  # the pause between two fetches is over
-        self.assertEqual(a.person(pass_for(seed=2, kid="k2")), EMAIL)
-
-    def test_made_up_key_ids_do_not_flood_cloudflare(self):
         fetched = []
 
         def fetch():
             fetched.append(1)
-            return certs(("k1", 1))
+            return served[0]
+
         a = checker(fetch)
+        self.assertEqual(a.person(pass_for()), EMAIL)
         for i in range(20):
             a.person(pass_for(kid=f"x{i}"))
-        self.assertEqual(len(fetched), 1)
+        self.assertEqual(len(fetched), 1)  # unknown kids do not flood Cloudflare
+        served[0] = certs(("k1", 1), ("k2", 2))
+        a._tried = float("-inf")
+        self.assertEqual(a.person(pass_for(seed=2, kid="k2")), EMAIL)
 
-    def test_outage(self):
         def down():
             raise OSError("no network")
-        a = checker(down)
         with self.assertRaises(access.Unavailable):
-            a.person(pass_for())
-        a = checker()
-        self.assertEqual(a.person(pass_for()), EMAIL)
+            checker(down).person(pass_for())
         a._fetch, a._tried, a._fetched = down, float("-inf"), float("-inf")
-        self.assertEqual(a.person(pass_for()), EMAIL)  # goes on with the keys it has
+        self.assertEqual(a.person(pass_for()), EMAIL)
 
 
 if __name__ == "__main__":
