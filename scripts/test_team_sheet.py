@@ -196,6 +196,104 @@ class StoreTest(unittest.TestCase):
         _, report = tc.build_candidate(self.root, "2026-27", self.mid)
         self.assertIn("needs exactly", report["sheet_error"])
 
+    # ---------------------------------------- what people enter in the tagger
+    def enter(self, *events):
+        """Compile these tagger events; returns (the candidate's sheet or None, its marks, the report)."""
+        log = self.root / "recordings/work" / self.mid / "tagging/tags.jsonl"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+        cand, report = tc.build_candidate(self.root, "2026-27", self.mid)
+        path = cand / ts.NAME
+        return (json.loads(path.read_text()) if path.is_file() else None), json.loads((cand / tc.MARKS).read_text())["sheets"], report
+
+    def six(self, at, **kw):
+        return {"type": "lineup", "set": 1, "zones": [63, 102, 117, 121, 54, 112], "setter": 102, "libero": 200, "libero_for": 63,
+                "first_server": "them", "video_id": "part1", "time": 672.24, "by": "someone@example.com", "at": at, **kw}
+
+    def change(self, at, n=10, out=54, into=262, id="s1"):
+        return {"type": "sub", "id": id, "set": 1, "before_rally": n, "out": out, "in": into, "by": "someone@example.com", "at": at}
+
+    def keep(self, sheet, marks):
+        """As if this candidate was merged."""
+        (self.folder / ts.NAME).write_text(json.dumps(sheet), encoding="utf-8")
+        published = json.loads((self.folder / tc.MARKS).read_text())
+        (self.folder / tc.MARKS).write_text(json.dumps({**published, "sheets": marks}), encoding="utf-8")
+
+    def without_marks(self):
+        published = json.loads((self.folder / tc.MARKS).read_text())
+        published.pop("sheets", None)
+        (self.folder / tc.MARKS).write_text(json.dumps(published), encoding="utf-8")
+
+    T = "2026-12-27T10:0{}:00+00:00".format
+
+    def test_entered_six_and_substitution_reach_the_sheet(self):
+        self.without_marks()
+        _, _, rs = ts._match(self.root, "2026-27", self.mid)
+        row = next(r for r in rs if (r["set"], r["rally"]) == ("1", "10"))
+        doc, marks, report = self.enter(self.six(self.T(1)), self.change(self.T(2)))
+        self.assertEqual(doc["sets"], {"1": entry(
+            zones=[63, 102, 117, 121, 54, 112], setter=102, libero=200, libero_for=[63, 121], first_server="them", camera_corner=None,
+            substitutions=[{"out": 54, "in": 262, "at_score": [int(row["score_us_before"]), int(row["score_them_before"])]}])})
+        self.assertEqual((marks, report["sheet_skipped"]), ({"1": self.T(2)}, []))
+        self.assertNotIn("someone", json.dumps(doc))
+
+    def test_a_correction_stays_until_the_set_changes_in_the_tagger(self):
+        self.without_marks()
+        log = [self.six(self.T(1)), self.change(self.T(2))]
+        doc, marks, _ = self.enter(*log)
+        doc["sets"]["1"]["camera_corner"] = "left"
+        doc["sets"]["1"]["substitutions"] = []
+        self.keep(doc, marks)
+        self.assertEqual(self.enter(*log)[0], doc)
+        again = self.enter(*log, self.change(self.T(3), out=117, into=273, id="s2"))[0]["sets"]["1"]
+        self.assertEqual(([x["in"] for x in again["substitutions"]], again["camera_corner"]), ([262, 273], "left"))
+
+    def test_taking_back(self):
+        self.without_marks()
+        log = [self.six(self.T(1)), self.change(self.T(2)), self.six(self.T(3), set=2, zones=[102, 117, 121, 54, 112, 63], first_server="us")]
+        doc, marks, _ = self.enter(*log)
+        self.assertEqual(sorted(doc["sets"]), ["1", "2"])
+        self.keep(doc, marks)
+        fewer = self.enter(*log, {"type": "remove", "id": "s1", "at": self.T(4)})[0]
+        self.assertEqual(fewer["sets"]["1"]["substitutions"], [])
+        log.append({"type": "remove", "id": "lineup:1", "at": self.T(5)})
+        self.assertEqual(sorted(self.enter(*log)[0]["sets"]), ["2"])
+        # The page and the compile stop using the stored six at once, before it is sent.
+        roster = tc.load_roster(self.root, "2026-27", self.mid)
+        sheet, _ = tc.load_sheet(self.folder / ts.NAME, self.mid, roster, ts._match(self.root, "2026-27", self.mid)[2])
+        left = tc.without_taken_back(sheet, tc.replay(map(json.dumps, log)), {"sheets": marks})
+        self.assertEqual((sorted(left["lineups"]), left["subs"]), (["2"], {}))
+        # One that the team gave, and never came from the tagger, stays.
+        self.assertEqual(sorted(tc.without_taken_back(sheet, tc.replay(map(json.dumps, log)), {})["lineups"]), ["1", "2"])
+        log.append({"type": "remove", "id": "lineup:2", "at": self.T(6)})
+        self.assertIsNone(self.enter(*log)[0])
+
+    def test_what_does_not_fit_is_reported_and_never_blocks(self):
+        self.without_marks()
+        doc, marks, report = self.enter(self.six(self.T(1)), self.change(self.T(2), out=273, into=262))
+        self.assertEqual((doc, marks, len(report["sheet_skipped"])), (None, {}, 1))
+        self.assertIn("#273 is not on court", report["sheet_skipped"][0])
+        doc, marks, report = self.enter(self.change(self.T(2)))
+        self.assertEqual((doc, marks, report["sheet_skipped"]), (None, {}, ["set 1: substitutions need a starting six"]))
+
+    def test_a_substitution_added_to_a_six_the_team_gave(self):
+        self.without_marks()
+        ts.save(self.root, "2026-27", self.mid, copy.deepcopy(self.answers))
+        doc, _, _ = self.enter(self.change(self.T(1)))
+        self.assertEqual([x["in"] for x in doc["sets"]["1"]["substitutions"]], [262])
+        self.assertEqual(doc["kit"]["us"], "black/red")
+
+    def test_an_open_pull_request_keeps_its_sets(self):
+        given = {"1": entry(), "2": entry()}
+        side = lambda sheet, marks={}: {"rows": {}, "records": {}, "anchors": {}, "sheet": sheet, "kit": {},
+                                        "marks": {"rallies": {}, "lineups": {}, "sheets": marks}}
+        start = side({"1": entry()})
+        self.assertEqual(tc.carry_over(start, side(given, {"2": self.T(1)}), start)["sheets"], {"2": {"id": self.T(1), "entry": entry()}})
+        self.assertEqual(tc.carry_over(start, side({}), start)["sheets"], {"1": {"id": None, "entry": None}})
+        # main changed the same set since: main wins
+        moved = side({"1": entry(first_server="them")})
+        self.assertEqual(tc.carry_over(start, side({"1": entry(setter=2)}, {"1": self.T(1)}), moved)["sheets"], {"1": {"id": self.T(1)}})
+
 
 class StoredSheetsTest(unittest.TestCase):
     def test_every_stored_sheet_is_valid(self):

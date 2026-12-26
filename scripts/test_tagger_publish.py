@@ -191,6 +191,26 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(git("for-each-ref", cwd=self.origin), before)  # nothing pushed
         self.assertFalse([c for c in self.api.calls if c[0] == "POST"])
 
+    def test_line_up_and_substitutions_are_sent(self):
+        log = self.work / "tags.jsonl"
+        six = {"type": "lineup", "set": 1, "zones": [63, 102, 117, 121, 54, 112], "setter": 102, "libero": 200, "libero_for": 63,
+               "first_server": "them", "video_id": "part1", "time": 672.24, "by": "x@y.example", "at": "2026-12-27T10:01:00+00:00"}
+        change = {"type": "sub", "id": "s1", "set": 1, "before_rally": 10, "out": 54, "in": 262, "by": "x@y.example", "at": "2026-12-27T10:02:00+00:00"}
+        path = f"data/{SEASON}/matches/{MATCH}/team-sheet.json"
+        sheet = lambda: json.loads(git("show", f"tagger/{MATCH}:{path}", cwd=self.origin))["sets"]
+        log.write_text(json.dumps(six) + "\n", encoding="utf-8")
+        self.assertEqual(self.pub.start(MATCH, None, background=False).get("changed"), True, self.pub.status(MATCH))
+        self.assertEqual(sheet()["1"]["substitutions"], [])
+        self.assertIn("Line-ups and substitutions updated: set 1", self.api.prs[0]["body"])
+        # Entered after the pull request was opened: the substitution alone is new.
+        with log.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(change) + "\n")
+        self.assertEqual(self.pub.start(MATCH, None, background=False).get("changed"), True, self.pub.status(MATCH))
+        self.assertEqual([(x["out"], x["in"]) for x in sheet()["1"]["substitutions"]], [(54, 262)])
+        self.assertEqual(self.pub.start(MATCH, None, background=False).get("changed"), False)
+        self.assertEqual(len(self.api.prs), 1)
+        self.assertNotIn("y.example", git("show", f"tagger/{MATCH}", cwd=self.origin))
+
     # ---------------------------------------- several rounds, and edits outside the tagger
     FILES = f"data/{SEASON}/matches/{MATCH}/"
 

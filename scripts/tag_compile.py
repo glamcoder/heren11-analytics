@@ -236,6 +236,98 @@ def with_sheet(human, sheet):
     return state
 
 
+def without_taken_back(sheet, human, marks):
+    """The sheet's events without the sets that came from the tagger and whose line-up a person took back since."""
+    back = {s for s in human["unlined"] if s in marks.get("sheets", {})}
+    return {"lineups": {s: ev for s, ev in sheet["lineups"].items() if s not in back},
+            "subs": {i: ev for i, ev in sheet["subs"].items() if str(ev["set"]) not in back}}
+
+
+def entered_set(human, set_s, rows, old=None):
+    """What people entered about a set as a team-sheet set, or None without a starting six.
+
+    old: the set as the sheet has it. Its camera corner stays, and so do its six and its
+    substitutions when people entered only substitutions."""
+    lineup = human["lineups"].get(set_s)
+    if lineup is None and old is None:
+        return None
+    before = {int(r["rally"]): [int(r["score_us_before"]), int(r["score_them_before"])]
+              for r in rows if str(r["set"]) == set_s}
+    mine = sorted((x for x in human["subs"].values() if str(x["set"]) == set_s),
+                  key=lambda x: (x["before_rally"], _when(x.get("at")) or _NO_TIME))
+    # No score when the rally is not in the log: the time of the substitution is then unknown.
+    subs = [{"out": x["out"], "in": x["in"], "at_score": before.get(x["before_rally"])} for x in mine]
+    if lineup is None:
+        known = {(x["out"], x["in"]) for x in old["substitutions"]}
+        subs = old["substitutions"] + [x for x in subs if (x["out"], x["in"]) not in known]
+        subs.sort(key=lambda x: sum(x["at_score"]) if x["at_score"] else float("inf"))
+        return dict(old, substitutions=subs)
+    zones, libero = list(lineup["zones"]), lineup.get("libero")
+    named = lineup.get("libero_for")
+    # The libero plays for the player named and the one opposite (tagger.js: coveredByLibero).
+    at = zones.index(named) if named is not None else (zones.index(lineup["setter"]) + 2) % 6
+    return {"zones": zones, "setter": lineup["setter"], "libero": libero,
+            "libero_for": [] if libero is None else [zones[at], zones[(at + 3) % 6]],
+            "first_server": lineup["first_server"], "camera_corner": (old or {}).get("camera_corner"),
+            "substitutions": subs}
+
+
+def merge_sheet(text, human, rows, manifest, roster=None, marks=None, sent=None):
+    """The team sheet with what people entered in the tagger: (text or None, marks per set, skipped).
+
+    text: the published sheet. marks: per set, what it already includes; a later correction of the
+    file stays until somebody changes that set in the tagger again. sent: what the open pull request
+    holds (carry_over). A set that does not fit is left out and reported; it never blocks the tags."""
+    marks, sent, skipped = dict((marks or {}).get("sheets", {})), sent or {}, []
+    season, match_id = manifest["season"], str(manifest["nevobo_match_id"])
+    try:
+        doc = team_sheet.validate(json.loads(text), match_id, roster) if text else {
+            "schema_version": team_sheet.VERSION, "season": season, "match_id": match_id, "source": "team",
+            "confirmed_on": None, "kit": {"us": None, "libero": None, "them": None}, "sets": {}}
+    except (ValueError, TypeError, KeyError) as exc:
+        return text, marks, [f"the stored team sheet is not valid, so line-ups and substitutions were not added: {exc}"]
+    sets, kit = dict(doc["sets"]), sent.get("kit", doc["kit"])
+
+    def fits(s, entry):
+        trial = dict(doc, confirmed_on=dt.date.today().isoformat(), kit=kit, sets={s: entry})
+        team_sheet.validate(trial, match_id, roster)
+        team_sheet.all_states(trial, rows)
+
+    for s, held in sorted(sent.get("sheets", {}).items()):
+        if held["id"]:
+            marks[s] = held["id"]
+        if held.get("entry"):
+            sets[s] = held["entry"]
+        elif "entry" in held:
+            sets.pop(s, None)
+    for s, at in sorted(human["sheet_at"].items()):
+        mine = human["lineups"].get(s) or any(str(x["set"]) == s for x in human["subs"].values())
+        entry = entered_set(human, s, rows, sets.get(s)) if mine else None
+        new = {"at": at, "entry": entry}
+        if is_published(new, marks.get(s)):
+            continue
+        if s in human["unlined"] and s in marks:
+            sets.pop(s, None)
+            marks[s] = tag_id(new)
+        elif entry is not None:
+            try:
+                need(int(s) <= len(manifest["official_set_scores"]), "this match has fewer sets")
+                fits(s, entry)
+            except (team_sheet.SheetError, TagError) as exc:
+                skipped.append(f"set {s}: {exc}")
+                continue
+            sets[s] = entry
+            marks[s] = tag_id(new)
+        elif mine:
+            skipped.append(f"set {s}: substitutions need a starting six")
+    if sets == doc["sets"] and kit == doc["kit"]:
+        return text, marks, skipped
+    if not sets:
+        return None, marks, skipped
+    doc = dict(doc, confirmed_on=dt.date.today().isoformat(), kit=kit, sets=dict(sorted(sets.items())))
+    return json.dumps(doc, indent=2) + "\n", marks, skipped
+
+
 _NO_TIME = dt.datetime.min.replace(tzinfo=dt.timezone.utc)
 
 
@@ -269,8 +361,10 @@ def replay(lines):
     # cleared: rallies a person cleared. A clear also rejects any AI pre-tag for the
     # rally, so it stays untagged until someone tags it again, or takes the clear back
     # (a "remove" of "clear:<set>:<rally>").
+    # sheet_at: per set, the last event that changed its line-up, substitutions or scores.
+    # unlined: sets whose line-up a person took back.
     state = {"rallies": {}, "lineups": {}, "subs": {}, "timeouts": {}, "cleared": {},
-             "positions": {}, "set_positions": {}, "rotations": {}, "winners": {}}
+             "positions": {}, "set_positions": {}, "rotations": {}, "winners": {}, "sheet_at": {}, "unlined": {}}
     events = []
     for n, line in enumerate(lines, 1):
         line = line.strip()
@@ -282,6 +376,10 @@ def replay(lines):
             raise TagError(f"tags.jsonl line {n}: {exc}") from exc
     for _, ev in sorted(events, key=_replay_key):
         t = ev["type"]
+        if t in ("lineup", "sub", "winner"):
+            state["sheet_at"][str(ev["set"])] = ev.get("at")
+        if t == "sub" and ev["id"] in state["subs"]:  # moved from another set
+            state["sheet_at"][str(state["subs"][ev["id"]]["set"])] = ev.get("at")
         if t == "rally":
             key = f"{ev['set']}:{ev['rally']}"
             if ev.get("outcome") is None:
@@ -292,6 +390,7 @@ def replay(lines):
                 state["cleared"].pop(key, None)
         elif t == "lineup":
             state["lineups"][str(ev["set"])] = ev
+            state["unlined"].pop(str(ev["set"]), None)
         elif t in ("sub", "timeout"):
             state[t + "s"][ev["id"]] = ev
         elif t == "winner":
@@ -307,11 +406,15 @@ def replay(lines):
             else:
                 state["set_positions"].setdefault(str(ev["set"]), {}).update(cleaned)
         else:
-            state["subs"].pop(ev["id"], None)
+            gone = state["subs"].pop(ev["id"], None)
+            if gone:
+                state["sheet_at"][str(gone["set"])] = ev.get("at")
             state["timeouts"].pop(ev["id"], None)
             state["cleared"].pop(ev["id"].removeprefix("clear:"), None)
             if ev["id"].startswith("lineup:"):
-                state["lineups"].pop(ev["id"].removeprefix("lineup:"), None)
+                s = ev["id"].removeprefix("lineup:")
+                if state["lineups"].pop(s, None):
+                    state["unlined"][s], state["sheet_at"][s] = ev, ev.get("at")
     return state
 
 
@@ -861,6 +964,7 @@ def parse_marks(text):
     try:
         doc = json.loads(text)
         marks = {kind: dict(doc[kind]) for kind in ("rallies", "lineups")}
+        marks.update({"sheets": dict(doc["sheets"])} if doc.get("sheets") else {})  # empty is the same as none
     except (ValueError, KeyError, TypeError) as exc:
         raise TagError(f"{MARKS} is not valid: {exc}") from exc
     need(all(isinstance(v, str) for kind in marks.values() for v in kind.values()), f"{MARKS} is not valid")
@@ -1006,6 +1110,20 @@ def published_changes(before, after):
             a, b = (old.get(name) or {}).get(field), (new.get(name) or {}).get(field)
             if a not in (None, "unknown", b):
                 out["lines"].append(f"Set {s}: {label} {a} → {b or 'none'}")
+    old_sets, new_sets = before.get("sheet", {}), after.get("sheet", {})
+    out["sheets"] = sorted(s for s in {*old_sets, *new_sets} if old_sets.get(s) != new_sets.get(s))
+    shirts = lambda v: "none" if v in (None, []) else " ".join(map(str, v)) if isinstance(v, list) else str(v)
+    subs = lambda v: ", ".join(f"#{x['out']} → #{x['in']} at {'-'.join(map(str, x['at_score'])) if x['at_score'] else 'an unknown score'}"
+                               for x in v) or "none"
+    for s in out["sheets"]:
+        old, new = old_sets.get(s), new_sets.get(s)
+        if old and not new:
+            out["lines"].append(f"Set {s}: line-up and substitutions removed")
+        elif old:
+            for name, label, show in (("zones", "starting six", shirts), ("setter", "setter", shirts), ("libero", "libero", shirts),
+                                      ("libero_for", "libero replaces", shirts), ("substitutions", "substitutions", subs)):
+                if old[name] != new[name] and (name != "substitutions" or old[name]):
+                    out["lines"].append(f"Set {s}: {label} {show(old[name])}; now {show(new[name])}")
     return out
 
 
@@ -1015,11 +1133,16 @@ def _key_order(key):
 
 def load_units(read):
     """A match as separately comparable rallies and line-ups. read(name) returns a file's text or None."""
-    rallies, actions, anchors, marks = map(read, ("rallies.csv", "player-actions.json", "anchors.json", MARKS))
+    rallies, actions, anchors, marks, sheet = map(read, ("rallies.csv", "player-actions.json", "anchors.json", MARKS, team_sheet.NAME))
+    try:
+        sheet = json.loads(sheet) if sheet else {}
+        sheet = {"sheet": dict(sheet["sets"]), "kit": sheet["kit"]} if sheet else {}
+    except (ValueError, KeyError, TypeError):
+        sheet = {}  # an invalid sheet is reported by the compile
     return {"rows": {f"{r['set']}:{r['rally']}": r for r in csv.DictReader(io.StringIO(rallies or ""))},
             "records": {f"{r['set']}:{r['rally']}": r for r in json.loads(actions)["rallies"]} if actions else {},
             "anchors": json.loads(anchors)["sets"] if anchors else {},
-            "marks": parse_marks(marks) if marks else {"rallies": {}, "lineups": {}}}
+            "marks": parse_marks(marks) if marks else {"rallies": {}, "lineups": {}}, **sheet}
 
 
 def carry_over(start, sent, base):
@@ -1051,6 +1174,17 @@ def carry_over(start, sent, base):
         if base["anchors"].get(s) == start["anchors"].get(s):
             entry["anchor"] = sent["anchors"].get(s)
         out["lineups"][s] = entry
+    sheets, (first, now, last) = {}, (side.get("sheet", {}) for side in (start, sent, base))
+    at = lambda side, s: side["marks"].get("sheets", {}).get(s)
+    for s in sorted({*first, *now, *sent["marks"].get("sheets", {})}):
+        new_mark = at(sent, s) is not None and at(sent, s) != at(base, s)
+        if new_mark or now.get(s) != first.get(s):
+            sheets[s] = {"id": at(sent, s) if new_mark else None,
+                         **({"entry": now.get(s)} if last.get(s) == first.get(s) else {})}
+    if sheets:
+        out["sheets"] = sheets
+    if sent.get("kit") and sent.get("kit") != start.get("kit") and base.get("kit") == start.get("kit"):
+        out["kit"] = sent["kit"]
     return out
 
 
@@ -1369,9 +1503,17 @@ def build_candidate(repo, season, match_id, work=None, sent=None):
         ai, ai_error = {"rallies": {}, "lineups": {}}, f"AI pre-tags ignored: {exc}"
     with (p["published"] / "rallies.csv").open(newline="", encoding="utf-8") as fh:
         sheet, sheet_error = load_sheet(p["sheet"], match_id, roster, list(csv.DictReader(fh)))
-    human = with_sheet(load_state(p["tagging"] / "tags.jsonl"), sheet)
+    entered, marks = load_state(p["tagging"] / "tags.jsonl"), load_marks(p["marks"])
+    human = with_sheet(entered, without_taken_back(sheet, entered, marks))
     state, ai_report = effective_state(human, ai)
-    files, report = compile_match(p["published"], p["evidence"], state, roster, load_marks(p["marks"]), sent)
+    files, report = compile_match(p["published"], p["evidence"], state, roster, marks, sent)
+    # What people entered about who played goes to the team sheet, with the scores as they are now.
+    text, sheet_marks, report["sheet_skipped"] = merge_sheet(
+        p["sheet"].read_text(encoding="utf-8") if p["sheet"].is_file() else None, entered,
+        list(csv.DictReader(io.StringIO(files["export/rallies.csv"]))), json.loads(files["export/manifest.json"]), roster, marks, sent)
+    if text is not None:
+        files[team_sheet.NAME] = text
+    files[MARKS] = json.dumps({**json.loads(files[MARKS]), "sheets": dict(sorted(sheet_marks.items()))}, indent=2) + "\n"
     report.update(ai_report, ai_error=ai_error, sheet_error=sheet_error)
     cand = p["tagging"] / "candidate"
     if cand.exists():

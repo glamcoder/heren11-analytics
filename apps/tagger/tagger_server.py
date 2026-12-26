@@ -287,8 +287,8 @@ class Tagger:
         if pa.is_file():
             records = {f"{r['set']}:{r['rally']}": r for r in json.loads(pa.read_text(encoding="utf-8"))["rallies"]}
         durations = {v["video_id"]: float(v["duration_seconds"]) for v in manifest["videos"]}
-        state = tag_compile.show_corrections(tag_compile.load_state(p["tagging"] / "tags.jsonl"),
-                                             tag_compile.load_marks(p["marks"]), rows, records, durations)
+        marks = tag_compile.load_marks(p["marks"])
+        state = tag_compile.show_corrections(tag_compile.load_state(p["tagging"] / "tags.jsonl"), marks, rows, records, durations)
         config = video_config(self.repo, match_id)
         found = find_videos(manifest, match_id, config, self.repo)
         youtube = find_youtube(manifest, config)
@@ -300,7 +300,8 @@ class Tagger:
         return {
             "match_id": match_id, "season": self.season, "date": manifest["match_date"],
             "opponent": manifest["opponent"], "sets": manifest["official_set_scores"],
-            "roster": roster, "sheet": sheet, "sheet_error": sheet_error,
+            "roster": roster, "sheet": tag_compile.without_taken_back(sheet, state, marks), "sheet_error": sheet_error,
+            "sheet_from_tags": sorted(marks.get("sheets", {})),
             "videos": [{"video_id": v["video_id"], "duration": v["duration_seconds"],
                         "available": v["video_id"] in found, "youtube": youtube.get(v["video_id"])}
                        for v in manifest["videos"]],
