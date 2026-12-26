@@ -29,7 +29,7 @@ Use `line_up` like this:
 
 - `server` is the rotation's answer. Copy it. If the video clearly shows somebody else serving, tag the rally low and say so.
 - Only the six (with the libero in place of `libero_for`) can be `player` or `reception.player`. When a number is unreadable, the place on court, the role and who else is visible elsewhere can still settle it. If two players remain possible, use null and a doubt.
-- `team_sheet.kit` gives the shirt colours and `team_sheet.camera_corner` the camera corner per set. The camera stands behind HS11, so HS11 is the near team.
+- `team_sheet.kit` gives the shirt colours and `team_sheet.camera_corner` the camera corner per set. The camera usually stands behind HS11, so that HS11 is the near team, but not always: check one frame per set. When HS11 is on the far side, everything is mirrored: their zone 4 is on the right of the picture.
 
 ## Looking at the video
 
@@ -101,7 +101,7 @@ Leave out what you did not clearly see. An absent field means "not recorded"; ne
 | Field | Values | Meaning |
 |---|---|---|
 | `serve.type` | `float`, `force` | `float`: little or no spin, the ball wobbles. `force`: hit hard with spin, usually from a jump. |
-| `serve.zone` | 1–6 | Where the serve lands or is received, as a zone of the **receiving** team. In the picture (camera behind HS11), HS11's court is 4 3 2 at the net and 5 6 1 at the back, left to right. The opponent's court is 1 6 5 at the back and 2 3 4 at the net. |
+| `serve.zone` | 1–6 | Where the serve lands or is received, as a zone of the **receiving** team. In the picture (camera behind HS11; mirrored when HS11 is on the far side), HS11's court is 4 3 2 at the net and 5 6 1 at the back, left to right. The opponent's court is 1 6 5 at the back and 2 3 4 at the net. |
 | `serve.miss` | `net`, `out` | Only for a serve error. |
 | `received` | `positive`, `difficult`, `overpass` | How the opponent received **our** serve. `overpass`: the ball came straight back to us. |
 | `received_dig` | `{"player", "grade"}` | Only with `overpass`: who of HS11 played that ball, and `controlled` or `difficult`. |
@@ -154,18 +154,21 @@ Rules:
 - Public file. Refer to players only by HS11 shirt number. Never write names, never describe faces, bodies or anyone in the crowd, and nothing about anyone's physical condition. Write about the opponent only as "the opponent" or "their" (no shirt numbers).
 - Write nothing else to the repository. Frames and notes go in `work_dir`, which is private and gitignored. Do not commit.
 
-## Two models (`scripts/pretag_pair.py`)
+## Several models (`scripts/pretag_pair.py`)
 
 This section describes the default run. An agent working alone from this document can skip it.
 
-- **Independent readers.** Codex gets contact sheets and the team's line-up. Neon gets the clip and only the roster. Neither sees the other's answer, earlier tags or anyone's labels.
+- **Readers.** `--readers` (or `PRETAG_READERS`) takes any of `codex`, `opus`, `sonnet` (Claude Code), `neon` and `carbon` (Antigravity); the default is `codex,neon`. Use the same list for `run`, `merge` and `compare`. Take at least one clip reader (`neon` or `carbon`): it sees movement, and it gets only the roster. The others get contact sheets and the team's line-up. None sees another one's answer, earlier tags or anyone's labels.
+- **Look first, once per match.** Take one frame per set from the local video and write `recordings/work/<id>/ai-pretag/view.json`: `{"far_sets": [2, 4], "crop": [0.84, 0.45, 0.1, 0.31]}`. `far_sets` are the sets in which HS11 plays on the far side: the prompts are then mirrored. `crop` is the part of the picture for the contact sheets, as fractions (width, height, x, y): the whole court with some air above the net, without a score banner. Without the file HS11 is near in every set and only the top 30% is cut off, which is wrong when the banner is at the bottom.
+- **What cannot be read** is skipped and listed: a rally whose picture stands still for more than half of its last 14 seconds, and one of less than 6 seconds between two score changes (a scorer's correction). Score, serve order and rotation of those rallies still come from the log and the line-up; see `scripts/score_log.py`.
+- **Check the line-up against the first readings.** Run six rallies of a set, then read the notes in `pair/answers/`. "Line-up contradicted" from two readers means that the team sheet is probably wrong: look at the servers yourself, ask the user, correct the sheet, and read that set again. When a team skipped a serve, put the rotation that was seen in `anchors.json` as an observed checkpoint: the line-up given to the models follows it from that rally on.
 - **4K videos.** Used only when the local video is at least 2880 px wide; a 1080p video is read exactly as before. `fetch_video.sh` downloads 1080p by default, so 4K needs the original file in `recordings/video/`. The clips and contact sheets stay the same size. Only the close looks that are allowed anyway use the 4K picture: Codex cuts its zooms from it, and Neon's extra look is at the left or right half of the picture. So the number and size of the images should not grow. `pretag_pair.py run --no-4k` turns it off. Not yet compared with people's tags: 4K answers are stored with `"sharp": true`.
 - **What the rules fix.** Our server comes from the team sheet and the score log. A shirt that is not on court (without a team sheet: not on the roster) is dropped. So is an ending that does not fit who served and who won.
-- **What must match:** `outcome`, `player`, `server` and the receiver. Where they differ, the tag shows Codex's value and the doubt gives both.
-- **Colour.** Every rally is `low` for now, also when both agree. `GREEN` in `pretag_pair.py` turns agreed rallies `high`. Switch it on only after a blind test against people's tags that were made without seeing AI suggestions. Even then a rally stays `low` when the pass grades or times differ, something was dropped, or neither model read the player's number (named by elimination).
+- **What must match:** `outcome`, `player`, `server` and the receiver. Where they differ, the tag shows the whole answer that the others support most, and the doubt names what each reader said.
+- **Colour.** Every rally is `low` by default, also when all agree. `merge --green` turns agreed rallies `high`. Use it only after a blind test against people's tags that were made without seeing AI suggestions. Even then a rally stays `low` when a reader could not tell, the pass grades or times differ, something was dropped, or no model read the player's number (named by elimination).
 - **Public text.** Doubts are fixed sentences. The models' own descriptions stay in the private work folder.
-- **Optional details** are asked for only with `PRETAG_DETAILS=1` (`pretag_pair.py run --details`). Only values that both models give alike are written. The rest is dropped without a doubt, so that the yellow notes stay about the basics.
-- **Neither can tell:** the rally is left out, and an older AI tag for it is removed.
+- **Optional details** are asked for only with `PRETAG_DETAILS=1` (`pretag_pair.py run --details`). Only values that two models give alike are written. The rest is dropped without a doubt, so that the yellow notes stay about the basics.
+- **None can tell:** the rally is left out, and an older AI tag for it is removed.
 
 ## Check your work
 
