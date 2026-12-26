@@ -314,16 +314,16 @@
     "Spaarnestad HS 8": [
       {
         "analytical_eligibility": {
-          "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed.",
+          "reason": "Complete score flow (167/167 rallies, checked against the scoreboard message log) with team line-ups and substitutions for all four sets. 32/167 rallies have point endings and player contacts read from video with high confidence; 43 wait for a person; 92 cannot be read because the picture stands still.",
           "score_flow": true,
           "season_rate_aggregation": true,
-          "technical_observations": false
+          "technical_observations": true
         },
-        "available_at": "2026-12-25T11:53:05.532656+00:00",
+        "available_at": "2026-12-26T18:24:31.581568+00:00",
         "coverage": {
           "attempts": 167,
-          "rate": 0.988,
-          "won": 165
+          "rate": 1.0,
+          "won": 167
         },
         "match_date": "2026-10-23",
         "match_id": "2017455",
@@ -359,7 +359,7 @@
             ],
             "finding": "Set 1 (25–22): HS11 won eight straight points from 2–1 (2–1 → 10–1, rallies 4–11, seven of them on its own serve), led 9–1 after ten rallies and 14–6 after twenty. The opponent then scored two 4–0 runs (14–6 → 14–10, rallies 21–24, and 18–12 → 18–16, rallies 31–34), cutting a lead of up to 9 to two points before HS11 closed 25–22.",
             "id": "obs-1",
-            "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+            "recommendation": "Descriptive score-flow finding cross-checked against the scoreboard message log; point-ending actions are partially classified (32 of 167 rallies with high confidence)."
           },
           {
             "category": "other",
@@ -384,7 +384,7 @@
             ],
             "finding": "Set 2 (25–14): HS11 never trailed (no lead change, largest lead 11) and led 8–2 after ten rallies, with 4–0 runs at rallies 5–8 (3–1 → 7–1) and 22–25 (13–8 → 17–8). Side-out 10/14 (71.4%); the opponent scored zero on 7 of its 10 serving turns.",
             "id": "obs-2",
-            "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+            "recommendation": "Descriptive score-flow finding cross-checked against the scoreboard message log; point-ending actions are partially classified (32 of 167 rallies with high confidence)."
           },
           {
             "category": "other",
@@ -399,9 +399,9 @@
                 "set": 3
               }
             ],
-            "finding": "Set 3 (25–21): the closest set, with two lead changes, a largest deficit of 2 and no run longer than three points for either side. The scoreboard jumped from 18–13 to 18–15 (two opponent points) across a 54-second stretch in which the recording shows a static picture and then restarts after a black frame, so rallies 32–33 are not logged. Side-out 13/18 (72.2%), break-point 11/24 (45.8%).",
+            "finding": "Set 3 (25–21): the closest set, with two lead changes and a largest deficit of 2. The opponent had the longest run, 4–0 from 18–12 to 18–16 (rallies 31–34); HS11 never won more than three in a row. The scoreboard message log posted 18–14 and 18–15 in the same second, while the recording showed a static picture, so rallies 32–33 come from the log only. Side-out 13/21 (61.9%), break-point 11/24 (45.8%).",
             "id": "obs-3",
-            "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+            "recommendation": "Descriptive score-flow finding cross-checked against the scoreboard message log; point-ending actions are partially classified (32 of 167 rallies with high confidence)."
           },
           {
             "category": "other",
@@ -424,9 +424,9 @@
                 "set": 4
               }
             ],
-            "finding": "Set 4 (25–10): HS11 led 8–2 after ten rallies and by 15 points at the largest. The opponent never scored more than two in a row and scored zero on 8 of its 9 serving turns. Side-out 9/10 (90.0%), break-point 15/24 (62.5%).",
+            "finding": "Set 4 (25–10): HS11 led 8–2 after ten rallies and by 15 points at the largest. The opponent never scored more than two in a row and scored zero on 8 of its 9 serving turns. Side-out 9/10 (90.0%), break-point 16/25 (64.0%).",
             "id": "obs-4",
-            "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+            "recommendation": "Descriptive score-flow finding cross-checked against the scoreboard message log; point-ending actions are partially classified (32 of 167 rallies with high confidence)."
           },
           {
             "category": "other",
@@ -449,9 +449,9 @@
                 "set": 4
               }
             ],
-            "finding": "Over the match HS11 won 43/64 side-outs (67.2%) against 53/96 break-points (55.2%); the opponent won 21 of its 64 serving points (32.8%). The break-point rate fell from 20/28 (71.4%) when the leader had 0–7 points to 16/36 (44.4%) at 16 and above, while side-out stayed at 20/27 (74.1%) in the closing phase. Serving is inferred from the previous point's winner; the first rally of each set and the first logged rally after the set 3 gap have no known server.",
+            "finding": "Over the match HS11 won 44/68 side-outs (64.7%) against 54/97 break-points (55.7%); the opponent won 24 of its 68 serving points (35.3%). The break-point rate fell from 21/29 (72.4%) when the leader had 0–7 points to 16/36 (44.4%) at 16 and above, where side-out was 20/30 (66.7%). Serving is inferred from the previous point's winner, except the first serves of sets 1 and 4, which were seen on video; the first rallies of sets 2 and 3 have no server in the log.",
             "id": "obs-5",
-            "recommendation": "Descriptive score-flow finding from the scoreboard only; point-ending actions and shirt numbers were not reviewed."
+            "recommendation": "Descriptive score-flow finding cross-checked against the scoreboard message log; point-ending actions are partially classified (32 of 167 rallies with high confidence)."
           }
         ],
         "rate_scope": "observed_sample",

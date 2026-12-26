@@ -10,7 +10,7 @@
    "2017564",
    "2017651"
   ],
-  "cutoff": "2026-12-26T15:41:54.006428+00:00",
+  "cutoff": "2026-12-26T18:24:32.231753+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -22,7 +22,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "cfe52ba9e4199944d2873e249e4ec866e92cac56eec2a551bb8a6357f26c13f8"
+    "sha256": "ef8cfaa814e1d538626e94e4928eb2849f22098701e2642dd69145fa0b683b9c"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -34,7 +34,7 @@
    },
    {
     "path": "data/2026-27/matches/2017455/statistics.json",
-    "sha256": "94320124f1f9433970aafea2fdce5cafa34f636fc4b05f6ce45e5c28679b7346"
+    "sha256": "ea65cde4359d3255485248051ca1393cb6132d285044f3d5e0eeb77bddce8f73"
    },
    {
     "path": "data/2026-27/matches/2017464/statistics.json",
@@ -72,9 +72,9 @@
   "seasons": {
    "2026-27": {
     "breakpoint": {
-     "attempts": 712,
-     "rate": 0.4593,
-     "won": 327
+     "attempts": 713,
+     "rate": 0.46,
+     "won": 328
     },
     "by_score_phase": {
      "closing": {
@@ -84,8 +84,8 @@
        "won": 108
       },
       "sideout": {
-       "attempts": 261,
-       "rate": 0.5211,
+       "attempts": 264,
+       "rate": 0.5152,
        "won": 136
       }
      },
@@ -103,14 +103,14 @@
      },
      "opening": {
       "breakpoint": {
-       "attempts": 217,
-       "rate": 0.47,
-       "won": 102
+       "attempts": 218,
+       "rate": 0.4725,
+       "won": 103
       },
       "sideout": {
-       "attempts": 224,
-       "rate": 0.5089,
-       "won": 114
+       "attempts": 225,
+       "rate": 0.5111,
+       "won": 115
       }
      }
     },
@@ -121,8 +121,8 @@
     },
     "contributing_coverage": {
      "attempts": 1506,
-     "rate": 0.9721,
-     "won": 1464
+     "rate": 0.9734,
+     "won": 1466
     },
     "contributing_match_ids": [
      "2017424",
@@ -143,58 +143,58 @@
      "won": 149
     },
     "next_sideout_after_lost_serve": {
-     "attempts": 371,
-     "rate": 0.5094,
+     "attempts": 372,
+     "rate": 0.5081,
      "won": 189
     },
     "outcome_confidence": {
      "low": 52,
-     "medium": 226,
-     "unknown": 1186
+     "medium": 258,
+     "unknown": 1156
     },
     "outcomes": {
-     "them:ace": 15,
-     "them:attack_error": 12,
+     "them:ace": 16,
+     "them:attack_error": 14,
      "them:ball_handling": 2,
-     "them:block": 14,
-     "them:kill": 87,
+     "them:block": 15,
+     "them:kill": 92,
      "them:other_error": 1,
      "them:reception_error": 4,
-     "them:serve_error": 30,
-     "them:unknown": 581,
-     "us:ace": 8,
-     "us:attack_error": 13,
+     "them:serve_error": 36,
+     "them:unknown": 568,
+     "us:ace": 13,
+     "us:attack_error": 14,
      "us:block": 10,
-     "us:kill": 66,
-     "us:serve_error": 16,
-     "us:unknown": 605
+     "us:kill": 72,
+     "us:serve_error": 21,
+     "us:unknown": 588
     },
     "phase_confidence": {
      "low": 23,
-     "medium": 95,
-     "unknown": 1346
+     "medium": 112,
+     "unknown": 1331
     },
     "rally_phases": {
      "them:first_attack": 6,
      "them:reception": 10,
-     "them:serve": 40,
+     "them:serve": 47,
      "them:transition": 15,
-     "them:unknown": 675,
+     "them:unknown": 670,
      "us:first_attack": 14,
      "us:reception": 2,
-     "us:serve": 22,
+     "us:serve": 32,
      "us:transition": 9,
-     "us:unknown": 671
+     "us:unknown": 661
     },
     "review_scope": {
-     "not_reviewed": 751,
-     "reviewed": 713
+     "not_reviewed": 721,
+     "reviewed": 745
     },
-    "score_update_timestamps": 1449,
+    "score_update_timestamps": 1451,
     "sideout": {
-     "attempts": 739,
-     "rate": 0.5196,
-     "won": 384
+     "attempts": 743,
+     "rate": 0.5182,
+     "won": 385
     }
    }
   }
@@ -221,7 +221,7 @@
   },
   {
    "path": "data/2026-27/matches/2017455/statistics.json",
-   "sha256": "94320124f1f9433970aafea2fdce5cafa34f636fc4b05f6ce45e5c28679b7346"
+   "sha256": "ea65cde4359d3255485248051ca1393cb6132d285044f3d5e0eeb77bddce8f73"
   },
   {
    "path": "data/2026-27/matches/2017464/statistics.json",
@@ -257,7 +257,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "cfe52ba9e4199944d2873e249e4ec866e92cac56eec2a551bb8a6357f26c13f8"
+   "sha256": "ef8cfaa814e1d538626e94e4928eb2849f22098701e2642dd69145fa0b683b9c"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -301,12 +301,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "4d2e98d559ff3d9e152f7fc69d9467bd81251ff9b0d9631ab1f027aaf0349da7"
+   "sha256": "231e5e97ee3e2de24992550eb71a26ceaff3608861bbb4e3b5a6dc4755487a23"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-26T15:41:54.006428+00:00",
- "latest_published_available_at": "2026-12-26T15:12:01.117269+00:00",
+ "knowledge_cutoff": "2026-12-26T18:24:32.231753+00:00",
+ "latest_published_available_at": "2026-12-26T18:24:31.581568+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -1636,12 +1636,12 @@
   },
   "2017455": {
    "analytical_eligibility": {
-    "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed.",
+    "reason": "Complete score flow (167/167 rallies, checked against the scoreboard message log) with team line-ups and substitutions for all four sets. 32/167 rallies have point endings and player contacts read from video with high confidence; 43 wait for a person; 92 cannot be read because the picture stands still.",
     "score_flow": true,
     "season_rate_aggregation": true,
-    "technical_observations": false
+    "technical_observations": true
    },
-   "available_at": "2026-12-25T11:53:05.532656+00:00",
+   "available_at": "2026-12-26T18:24:31.581568+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
@@ -1651,8 +1651,8 @@
        "won": 16
       },
       "sideout": {
-       "attempts": 27,
-       "rate": 0.7407,
+       "attempts": 30,
+       "rate": 0.6667,
        "won": 20
       }
      },
@@ -1670,14 +1670,14 @@
      },
      "opening": {
       "breakpoint": {
-       "attempts": 28,
-       "rate": 0.7143,
-       "won": 20
+       "attempts": 29,
+       "rate": 0.7241,
+       "won": 21
       },
       "sideout": {
-       "attempts": 10,
-       "rate": 0.8,
-       "won": 8
+       "attempts": 11,
+       "rate": 0.8182,
+       "won": 9
       }
      }
     },
@@ -1685,13 +1685,13 @@
     "match_id": "2017455",
     "opponent": "Spaarnestad HS 8",
     "opponent_breakpoint_implied": {
-     "attempts": 64,
-     "rate": 0.3281,
-     "won": 21
+     "attempts": 68,
+     "rate": 0.3529,
+     "won": 24
     },
     "opponent_sideout_implied": {
-     "attempts": 96,
-     "rate": 0.4479,
+     "attempts": 97,
+     "rate": 0.4433,
      "won": 43
     },
     "rate_eligible": true,
@@ -1729,9 +1729,9 @@
          "won": 6
         },
         "sideout": {
-         "attempts": 1,
+         "attempts": 2,
          "rate": 1.0,
-         "won": 1
+         "won": 2
         }
        }
       },
@@ -1751,13 +1751,18 @@
        22
       ],
       "opponent_serve_turns": {
-       "count": 11,
+       "count": 12,
        "max": 3,
-       "scored_0": 5,
+       "scored_0": 6,
        "scored_1": 3,
        "scored_2plus": 3
       },
-      "reviewed_phase_counts": {},
+      "reviewed_phase_counts": {
+       "them:serve": 2,
+       "them:unknown": 4,
+       "us:serve": 4,
+       "us:unknown": 3
+      },
       "runs": [
        {
         "after": [
@@ -2019,8 +2024,8 @@
          "won": 4
         },
         "sideout": {
-         "attempts": 6,
-         "rate": 0.8333,
+         "attempts": 9,
+         "rate": 0.5556,
          "won": 5
         }
        },
@@ -2058,26 +2063,43 @@
        "them": 4,
        "us": 6
       },
-      "gaps": [
-       [
-        32,
-        33
-       ]
-      ],
-      "logged": 44,
+      "gaps": [],
+      "logged": 46,
       "official_score": [
        25,
        21
       ],
       "opponent_serve_turns": {
        "count": 13,
-       "max": 2,
-       "scored_0": 9,
+       "max": 3,
+       "scored_0": 8,
        "scored_1": 3,
-       "scored_2plus": 1
+       "scored_2plus": 2
       },
-      "reviewed_phase_counts": {},
+      "reviewed_phase_counts": {
+       "them:serve": 2,
+       "them:unknown": 2,
+       "us:serve": 1,
+       "us:unknown": 1
+      },
       "runs": [
+       {
+        "after": [
+         18,
+         16
+        ],
+        "before": [
+         18,
+         12
+        ],
+        "from_rally": 31,
+        "length": 4,
+        "lower_bound": false,
+        "on_own_serve": 3,
+        "serving_known": 4,
+        "side": "them",
+        "to_rally": 34
+       },
        {
         "after": [
          1,
@@ -2150,10 +2172,6 @@
       "segments": [
        [
         1,
-        31
-       ],
-       [
-        34,
         46
        ]
       ],
@@ -2187,9 +2205,9 @@
        },
        "opening": {
         "breakpoint": {
-         "attempts": 7,
-         "rate": 0.7143,
-         "won": 5
+         "attempts": 8,
+         "rate": 0.75,
+         "won": 6
         },
         "sideout": {
          "attempts": 2,
@@ -2220,7 +2238,12 @@
        "scored_1": 1,
        "scored_2plus": 0
       },
-      "reviewed_phase_counts": {},
+      "reviewed_phase_counts": {
+       "them:serve": 3,
+       "them:unknown": 2,
+       "us:serve": 5,
+       "us:unknown": 3
+      },
       "runs": [
        {
         "after": [
@@ -2251,8 +2274,8 @@
         "from_rally": 1,
         "length": 3,
         "lower_bound": false,
-        "on_own_serve": 2,
-        "serving_known": 2,
+        "on_own_serve": 3,
+        "serving_known": 3,
         "side": "us",
         "to_rally": 3
        },
@@ -2317,7 +2340,7 @@
       "set": 4
      }
     ],
-    "technical_observations": false
+    "technical_observations": true
    },
    "match_date": "2026-10-23",
    "rate_eligible": true
@@ -7599,17 +7622,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-26T15:41:54.006428+00:00",
+  "checked_at": "2026-12-26T18:24:32.231753+00:00",
   "fresh_until": "2026-12-27T11:46:46+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "4d2e98d559ff3d9e152f7fc69d9467bd81251ff9b0d9631ab1f027aaf0349da7",
+  "sha256": "231e5e97ee3e2de24992550eb71a26ceaff3608861bbb4e3b5a6dc4755487a23",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "533911ff8dc5b38837663eda8c9ff0d09d8ac9bd",
+  "source_revision": "8bc9e0513ae81d19d108ccf7e4185a02d7373738",
   "warnings": []
  },
  "recording": {
