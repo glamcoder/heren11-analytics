@@ -87,10 +87,10 @@ class PublishEndpointTest(unittest.TestCase):
         def __init__(self):
             self.busy, self.started = False, []
 
-        def status(self, match_id):
+        def status(self):
             return {"state": "running" if self.started else "idle"}
 
-        def start(self, match_id, by):
+        def start(self, by, match_id):
             if self.busy:
                 raise ts.tagger_publish.PublishError("busy")
             self.started.append((match_id, by))
@@ -120,11 +120,11 @@ class PublishEndpointTest(unittest.TestCase):
             self.assertEqual(ts.Tagger(REPO, "2026-27", tutorial=value).tutorial, link)
         self.assertIsNone(ts.youtube_id("https://www.youtube.com/watch?v=GFtkDHZ07lw<script>"))
         self.assertEqual(self.call("GET", "/api/config")[1]["user"], EMAIL)
-        self.assertEqual(self.call("POST", "/api/match/2017474/publish", '{"by": "ZQ"}', **{"Content-Type": "application/json"})[0], 202)
+        self.assertEqual(self.call("POST", "/api/publish", '{"by": "ZQ", "match_id": "2017474"}', **{"Content-Type": "application/json"})[0], 202)
         self.assertEqual(self.pub.started, [("2017474", EMAIL)])
         self.pub.busy = True
-        self.assertEqual(self.call("POST", "/api/match/2017474/publish", "{}", **{"Content-Type": "application/json"})[0], 409)
-        self.assertEqual(self.call("POST", "/api/match/2017474/publish", "{}", **{"Content-Type": "application/json", "Origin": "https://evil.example"})[0], 403)
+        self.assertEqual(self.call("POST", "/api/publish", "{}", **{"Content-Type": "application/json"})[0], 409)
+        self.assertEqual(self.call("POST", "/api/publish", "{}", **{"Content-Type": "application/json", "Origin": "https://evil.example"})[0], 403)
 
         saved = []
         with mock.patch.object(ts.Tagger, "append", lambda app, match_id, event: saved.append(event)):

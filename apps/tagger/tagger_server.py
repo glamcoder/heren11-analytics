@@ -19,7 +19,7 @@ Environment: TAGGER_HOST, TAGGER_PORT, TAGGER_ACCESS_DOMAIN
 (<team>.cloudflareaccess.com), TAGGER_ACCESS_AUD (the Access application's
 audience tag), TAGGER_VIDEO_DIR, TAGGER_ORIGIN (public https origin, for the
 POST origin check).
-Publishing from the page (a pull request per match) needs GITHUB_TOKEN,
+Publishing from the page (one pull request for all matches) needs GITHUB_TOKEN,
 GITHUB_REPO (owner/name) and TAGGER_PUBLISH_DIR (a writable folder for its
 working clone); see tagger_publish.py. TAGGER_CONTACT is who the page tells people to
 contact when sending their tags fails. TAGGER_TUTORIAL is the YouTube link of a
@@ -473,10 +473,10 @@ def make_handler(app):
                     if app.updater is None:
                         return self.fail(HTTPStatus.NOT_FOUND, "pulling from GitHub is not set up")
                     return self.send_json(app.updater.status())
-                if len(p) == 4 and p[:2] == ["api", "match"] and MATCH_ID.match(p[2]) and p[3] == "publish":
+                if p == ["api", "publish"]:
                     if app.publisher is None:
                         return self.fail(HTTPStatus.NOT_FOUND, "publishing is not set up")
-                    return self.send_json(app.publisher.status(p[2]))
+                    return self.send_json(app.publisher.status())
                 if p == ["api", "matches"]:
                     return self.send_json(app.matches())
                 if p == ["api", "videos"]:
@@ -497,7 +497,7 @@ def make_handler(app):
             if not same_origin(self.headers, app.origins):
                 return self.fail(HTTPStatus.FORBIDDEN, "cross-site or non-JSON request refused")
             p = self.parts()
-            if p != ["api", "update"] and (len(p) != 4 or p[:2] != ["api", "match"] or not MATCH_ID.match(p[2])):
+            if p not in (["api", "update"], ["api", "publish"]) and (len(p) != 4 or p[:2] != ["api", "match"] or not MATCH_ID.match(p[2])):
                 return self.fail(HTTPStatus.NOT_FOUND, "not found")
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_BODY:
@@ -516,6 +516,14 @@ def make_handler(app):
                         return self.send_json(app.updater.start(by), HTTPStatus.ACCEPTED)
                     except tagger_update.UpdateError as exc:
                         return self.fail(HTTPStatus.CONFLICT, str(exc))
+                if p == ["api", "publish"]:
+                    if app.publisher is None:
+                        return self.fail(HTTPStatus.NOT_FOUND, "publishing is not set up")
+                    by, match_id = (body.get(k) if isinstance(body.get(k), str) else None for k in ("by", "match_id"))
+                    try:
+                        return self.send_json(app.publisher.start(by, match_id), HTTPStatus.ACCEPTED)
+                    except tagger_publish.PublishError as exc:
+                        return self.fail(HTTPStatus.CONFLICT, str(exc))
                 if p[3] == "event":
                     app.append(p[2], body)
                     return self.send_json({"ok": True})
@@ -523,14 +531,6 @@ def make_handler(app):
                     return self.send_json(app.compile(p[2]))
                 if p[3] == "youtube-offset":
                     return self.send_json(app.set_youtube_offset(p[2], body))
-                if p[3] == "publish":
-                    if app.publisher is None:
-                        return self.fail(HTTPStatus.NOT_FOUND, "publishing is not set up")
-                    try:
-                        by = body.get("by") if isinstance(body.get("by"), str) else None
-                        return self.send_json(app.publisher.start(p[2], by), HTTPStatus.ACCEPTED)
-                    except tagger_publish.PublishError as exc:
-                        return self.fail(HTTPStatus.CONFLICT, str(exc))
             except (BrokenPipeError, ConnectionResetError):
                 return
             except (tag_compile.TagError, ValueError, OSError, KeyError) as exc:

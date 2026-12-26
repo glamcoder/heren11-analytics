@@ -15,6 +15,7 @@ body { margin: 0; font: 1rem/1.4 system-ui, -apple-system, "Segoe UI", sans-seri
 .save-state.err { color: #b91c1c; }
 .publish-state { padding: 6px 16px; background: #eef6ee; border-bottom: 1px solid var(--line); }
 .publish-state.err { background: #fdecea; color: #b91c1c; }
+.publish-state p.err, .publish-state div.err { margin: 4px 0 0; color: #b91c1c; }
 .publish-state details { margin-top: 2px; color: var(--muted, #666); }
 .publish-state details p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .btn { font: inherit; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 5px 10px; cursor: pointer; color: inherit; }

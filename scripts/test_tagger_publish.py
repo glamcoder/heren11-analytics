@@ -70,7 +70,7 @@ class FakeGitHub:
             raise tp.PublishError("GitHub POST: 502 bad gateway")
         n = len(self.prs) + 1
         pr = {"html_url": f"https://github.example/pr/{n}", "number": n, "state": "open",
-              "head": body["head"], "body": body["body"]}
+              "head": body["head"], "title": body["title"], "body": body["body"]}
         self.prs.append(pr)
         return dict(pr)
 
@@ -82,9 +82,9 @@ class PublishUnitTest(unittest.TestCase):
                                remote_url="file:///none", api=FakeGitHub(), env=GIT_ENV)
             b64 = base64.b64encode(f"x-access-token:{TOKEN}".encode()).decode()
             self.assertNotIn("TESTSECRET", pub.scrub(f"fatal: {TOKEN} and {b64}"))
-            pub._running = "2017479"
+            pub.job = {"state": "running"}
             with self.assertRaises(tp.PublishError):
-                pub.start(MATCH, None, background=False)
+                pub.start(background=False)
 
 
 class PublishTest(unittest.TestCase):
@@ -142,7 +142,7 @@ class PublishTest(unittest.TestCase):
         (self.work / "tags.jsonl").write_text(json.dumps(ev) + "\n")
 
     def send(self):
-        st = self.pub.start(MATCH, "ZQ", background=False)
+        st = self.pub.start("ZQ", background=False)
         self.assertEqual(st["state"], "done", st.get("error"))
         return st
 
@@ -176,11 +176,11 @@ class PublishTest(unittest.TestCase):
 
     def test_pr_lifecycle_privacy_corrections_and_guards(self):
         # Empty tags & unrostered shirt fail cleanly.
-        st = self.pub.start(MATCH, None, background=False)
+        st = self.pub.start(background=False)
         self.assertEqual((st["state"], st["kind"]), ("failed", "empty"))
         a, b, c = list(self.kills())[:3]
         self.tag(a, 999, "10:00")
-        st = self.pub.start(MATCH, None, background=False)
+        st = self.pub.start(background=False)
         self.assertEqual((st["state"], st["kind"]), ("failed", "tags"))
         self.assertIn("#999 is not on the DWF match roster", st["error"])
         (self.work / "tags.jsonl").unlink()
@@ -196,9 +196,9 @@ class PublishTest(unittest.TestCase):
             return res
         before = git("for-each-ref", cwd=self.origin)
         with mock.patch.object(self.pub, "run_py", mutate_other):
-            st = self.pub.start(MATCH, None, background=False)
+            st = self.pub.start(background=False)
         self.assertEqual(st["state"], "failed")
-        self.assertIn("regeneration changed files outside this match", st["error"])
+        self.assertIn("regeneration changed files outside the sent matches", st["error"])
         self.assertEqual(git("for-each-ref", cwd=self.origin), before)
 
         # Opens PR with lineups, scrubs secrets/author emails, and stays idempotent.
@@ -209,7 +209,7 @@ class PublishTest(unittest.TestCase):
             fh.write(json.dumps(six) + "\n" + json.dumps(change) + "\n")
         st = self.send()
         self.assertEqual(st["pr_url"], "https://github.example/pr/1")
-        branch = f"refs/heads/tagger/{MATCH}"
+        branch = "refs/heads/tagger/tags"
         self.assertEqual(git("rev-parse", "main", cwd=self.origin), self.main_sha)
         files = git("diff", "--name-only", f"main...{branch}", cwd=self.origin).splitlines()
         allowed = {f"data/analytics/video/{n}.json" for n in ("current", "coverage", "opponents", "reconciliation")} | {"data/readiness.json"}
@@ -218,12 +218,12 @@ class PublishTest(unittest.TestCase):
             allowed.add(authoring_bundle.bundle_path(params["season"], params["report_week"]))
         self.assertTrue(all(f.startswith(self.FILES) or f in allowed for f in files), files)
         self.assertEqual(self.pub.run_py("scripts/authoring_bundle.py", "--check-latest").returncode, 0)
-        sheet = json.loads(git("show", f"tagger/{MATCH}:{self.FILES}team-sheet.json", cwd=self.origin))["sets"]
+        sheet = json.loads(git("show", f"tagger/tags:{self.FILES}team-sheet.json", cwd=self.origin))["sets"]
         self.assertEqual([(x["out"], x["in"]) for x in sheet["1"]["substitutions"]], [(54, 262)])
         committed = git("show", branch, cwd=self.origin)
         for secret in (TOKEN, '"by"', "y.example"):
             self.assertNotIn(secret, committed)
-        again = self.pub.start(MATCH, "ZQ", background=False)
+        again = self.pub.start("ZQ", background=False)
         self.assertEqual((again["state"], again["changed"]), ("done", False))
         self.assertEqual(len([x for x in self.api.calls if x[0] == "POST"]), 1)
 
@@ -232,24 +232,24 @@ class PublishTest(unittest.TestCase):
         self.correct("main", a, 54)
         self.tag(b, 117, "11:00")
         self.assertEqual(self.send()["pr_url"], "https://github.example/pr/2")
-        self.assertEqual((self.attacker(f"tagger/{MATCH}-2", a), self.attacker(f"tagger/{MATCH}-2", b)), (54, 117))
+        self.assertEqual((self.attacker("tagger/tags-2", a), self.attacker("tagger/tags-2", b)), (54, 117))
         self.assertNotIn("#54", self.api.prs[1]["body"])
         self.merge(2)
         self.tag(a, 121, "12:00")
         self.send()
-        self.assertEqual(self.attacker(f"tagger/{MATCH}-3", a), 121)
+        self.assertEqual(self.attacker("tagger/tags-3", a), 121)
         self.assertIn(f"- Set {a[0]}, rally {a[1]}: deciding player #54 → #121", self.api.prs[2]["body"])
         self.api.prs[2]["state"] = "closed"
         self.tag(c, 63, "13:00")
         self.send()
-        self.assertEqual(self.attacker(f"tagger/{MATCH}-4", a), 121)
+        self.assertEqual(self.attacker("tagger/tags-4", a), 121)
 
     def test_conflict_free_update_and_merge_race(self):
         a, b, c = list(self.kills())[:3]
         self.tag(a, 121, "10:00")
         self.tag(b, 117, "10:01")
         self.send()
-        branch = f"tagger/{MATCH}"
+        branch = "tagger/tags"
         self.correct(branch, b, 63)
         self.api.prs[0]["body"] = "Reviewer's note\n\n" + self.api.prs[0]["body"] + "\n\nAfter"
         doc = json.loads(git("show", f"{branch}:{self.FILES}player-actions.json", cwd=self.origin))
@@ -273,7 +273,7 @@ class PublishTest(unittest.TestCase):
         # Unrelated hand edit on open PR branch is never dropped.
         self.correct(branch, None, None, "README.md", "a change made by hand\n")
         before_refs = git("for-each-ref", cwd=self.origin)
-        st = self.pub.start(MATCH, None, background=False)
+        st = self.pub.start(background=False)
         self.assertEqual((st["state"], st["kind"]), ("failed", None))
         self.assertIn("README.md", st["error"])
         self.assertEqual(git("for-each-ref", cwd=self.origin), before_refs)
@@ -290,7 +290,53 @@ class PublishTest(unittest.TestCase):
         self.pub._commit = merged_meanwhile
         self.tag(c, 277, "13:00")
         st = self.send()
-        self.assertEqual((st["pr_url"], self.attacker(f"tagger/{MATCH}-3", c)), ("https://github.example/pr/3", 277))
+        self.assertEqual((st["pr_url"], self.attacker("tagger/tags-3", c)), ("https://github.example/pr/3", 277))
+
+    def test_every_match_in_one_pull_request(self):
+        other = "2017479"
+        def tag_other(player, at):
+            folder = f"data/{SEASON}/matches/{other}/"
+            with (REPO / folder / "rallies.csv").open(encoding="utf-8") as fh:
+                row = next(r for r in csv.DictReader(fh) if r["winner"] == "us" and r["t_score_change"])
+            tags = self.live / "recordings/work" / other / "tagging"
+            tags.mkdir(parents=True, exist_ok=True)
+            with (tags / "tags.jsonl").open("a") as fh:
+                fh.write(json.dumps({"type": "rally", "set": int(row["set"]), "rally": int(row["rally"]), "outcome": "kill",
+                                     "player": player, "server": None, "reception": None, "t_serve": None,
+                                     "t_end": float(row["t_score_change"]) - 1, "unsure": False, "by": "ZQ",
+                                     "at": f"2026-12-20T{at}:00.000001+00:00"}) + "\n")
+            return folder
+
+        # A match with a wrong tag is left out; the other one is still sent.
+        a, b = list(self.kills())[:2]
+        self.tag(a, 121, "10:00")
+        folder = tag_other(999, "10:00")
+        st = self.send()
+        self.assertEqual((len(st["matches"]), [(m["match_id"], m["kind"]) for m in st["failed"]]), (1, [(other, "tags")]))
+        held = lambda: git("diff", "--name-only", "main...tagger/tags", cwd=self.origin)
+        self.assertNotIn(folder, held())
+
+        # Once fixed it joins the same pull request, which keeps the first match.
+        tag_other(121, "11:00")
+        st = self.send()
+        self.assertEqual((st["pr_url"], len(st["matches"]), st["failed"]), ("https://github.example/pr/1", 1, []))
+        self.assertIn(folder, held())
+        self.assertIn(self.FILES, held())
+        self.assertEqual(self.attacker("tagger/tags", a), 121)
+        pr = self.api.prs[0]
+        self.assertEqual((len(self.api.prs), pr["title"]), (1, f"Tags: 2 matches ({other}, {MATCH})"))
+        self.assertTrue(f"({other})\n" in pr["body"] and f"({MATCH})\n" in pr["body"])
+        self.assertEqual(self.pub.run_py("scripts/authoring_bundle.py", "--check-latest").returncode, 0)
+        self.assertFalse(self.send()["changed"])
+
+        # A match already in the pull request can't be left out of it: nothing is sent, and it is named.
+        self.tag(b, 117, "12:00")
+        tag_other(999, "12:00")
+        before = git("rev-parse", "tagger/tags", cwd=self.origin)
+        st = self.pub.start(background=False)
+        self.assertEqual((st["state"], st["kind"]), ("failed", "tags"))
+        self.assertIn("2026-12-04", st["error"])
+        self.assertEqual(git("rev-parse", "tagger/tags", cwd=self.origin), before)
 
 
 if __name__ == "__main__":
