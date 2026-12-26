@@ -775,12 +775,20 @@ class PublishedMatchTest(unittest.TestCase):
 
     def test_published_rallies_get_the_server_that_their_tag_names(self):
         shirts = [n for n in self.roster["numbers"] if n not in self.roster["liberos"]]
-        path = REPO / "data" / SEASON / "matches" / MATCH
-        before = {(r["set"], r["rally"]): r for r in json.loads((path / "player-actions.json").read_text())["rallies"]}
+        # The serve is taken out here: the published rallies change with every tag that is merged.
+        path = self.tmp / "published"
+        shutil.copytree(REPO / "data" / SEASON / "matches" / MATCH, path)
+        doc = json.loads((path / "player-actions.json").read_text())
         serving = {(int(r["set"]), int(r["rally"])): r for r in self.rows if r["serving"] == "us"}
-        key = next(k for k, r in sorted(before.items()) if k in serving and r["actions"]
-                   and not any(a["skill"] in ("serve", "reception") for a in r["actions"]))
-        ev = tag(serving[key]["outcome"] if serving[key]["outcome"] != "unknown" else "kill", set=key[0], rally=key[1],
+        known = (tc.EARNED | tc.ERRORS) - {"ace", "serve_error"}
+        record = next(r for r in doc["rallies"] if serving.get((r["set"], r["rally"]), {}).get("outcome") in known
+                      and [a["skill"] for a in r["actions"]].count("serve") == 1 < len(r["actions"]) and r["actions"][0]["skill"] == "serve")
+        key = (record["set"], record["rally"])
+        record["actions"] = [dict(a, contact=n) if "contact" in a else a for n, a in enumerate(record["actions"][1:], 1)]
+        record["coverage"]["serve"] = "not_reviewed"
+        (path / "player-actions.json").write_text(json.dumps(doc), encoding="utf-8")
+        before = {(r["set"], r["rally"]): r for r in doc["rallies"]}
+        ev = tag(serving[key]["outcome"], set=key[0], rally=key[1],
                  server=shirts[1], t_serve=None, at="2026-12-20T10:00:00+00:00")
         state = tc.replay([json.dumps(ev)])
         marks = {"rallies": {f"{key[0]}:{key[1]}": "2026-12-20T10:00:00+00:00"}, "lineups": {}}

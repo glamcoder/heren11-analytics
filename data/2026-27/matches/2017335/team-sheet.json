@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "season": "2026-27",
+  "match_id": "2017335",
+  "source": "team",
+  "confirmed_on": "2026-12-26",
+  "kit": {
+    "us": null,
+    "libero": null,
+    "them": null
+  },
+  "sets": {
+    "1": {
+      "zones": [
+        243,
+        117,
+        36,
+        262,
+        273,
+        121
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        121,
+        36
+      ],
+      "first_server": "us",
+      "camera_corner": null,
+      "substitutions": []
+    },
+    "2": {
+      "zones": [
+        273,
+        243,
+        117,
+        121,
+        262,
+        63
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        63,
+        117
+      ],
+      "first_server": "them",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 112,
+          "at_score": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    "3": {
+      "zones": [
+        243,
+        117,
+        121,
+        262,
+        273,
+        63
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        63,
+        121
+      ],
+      "first_server": "us",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 112,
+          "at_score": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "4": {
+      "zones": [
+        63,
+        243,
+        117,
+        121,
+        262,
+        273
+      ],
+      "setter": 243,
+      "libero": 200,
+      "libero_for": [
+        63,
+        121
+      ],
+      "first_server": "them",
+      "camera_corner": null,
+      "substitutions": [
+        {
+          "out": 121,
+          "in": 36,
+          "at_score": [
+            7,
+            7
+          ]
+        },
+        {
+          "out": 262,
+          "in": 112,
+          "at_score": [
+            9,
+            12
+          ]
+        }
+      ]
+    }
+  }
+}

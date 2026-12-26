@@ -7,7 +7,7 @@
     "evidence_directory": "data/2026-27/matches/2017424",
     "evidence_revision": null,
     "players": {
-      "action_sha256": "3e5b9796001659dce388113770e9f28a9c06b1535fd5f40580b5f1495ff3569c",
+      "action_sha256": "2e614302b7e9ca21616251f68f626cf456c208550bc4cb6a99ae2f76f1ac7020",
       "coverage": {
         "logged_rallies": 202,
         "missing_rallies": 0,
@@ -28,6 +28,11 @@
           "number": 36,
           "on_court": null,
           "position": "middle",
+          "positions_by_set": {
+            "1": "middle",
+            "2": "middle",
+            "3": "middle"
+          },
           "roster": {
             "captain": false,
             "libero": false,
@@ -101,6 +106,12 @@
           "number": 63,
           "on_court": null,
           "position": "middle",
+          "positions_by_set": {
+            "1": "middle",
+            "2": "middle",
+            "4": "middle",
+            "5": "middle"
+          },
           "roster": {
             "captain": false,
             "libero": false,
@@ -173,7 +184,13 @@
         {
           "number": 112,
           "on_court": null,
-          "position": "outside",
+          "positions_by_set": {
+            "1": "outside",
+            "2": "outside",
+            "3": "opposite",
+            "4": "opposite",
+            "5": "opposite"
+          },
           "roster": {
             "captain": false,
             "libero": false,
@@ -247,6 +264,12 @@
           "number": 121,
           "on_court": null,
           "position": "middle",
+          "positions_by_set": {
+            "2": "middle",
+            "3": "middle",
+            "4": "middle",
+            "5": "middle"
+          },
           "roster": {
             "captain": false,
             "libero": false,
@@ -320,6 +343,13 @@
           "number": 200,
           "on_court": null,
           "position": "libero",
+          "positions_by_set": {
+            "1": "libero",
+            "2": "libero",
+            "3": "libero",
+            "4": "libero",
+            "5": "libero"
+          },
           "roster": {
             "captain": false,
             "libero": true,
@@ -392,6 +422,13 @@
         {
           "number": 241,
           "on_court": null,
+          "positions_by_set": {
+            "1": "opposite",
+            "2": "opposite",
+            "3": "outside",
+            "4": "outside",
+            "5": "outside"
+          },
           "roster": {
             "captain": false,
             "libero": false,
@@ -465,6 +502,13 @@
           "number": 243,
           "on_court": null,
           "position": "setter",
+          "positions_by_set": {
+            "1": "setter",
+            "2": "setter",
+            "3": "setter",
+            "4": "setter",
+            "5": "setter"
+          },
           "roster": {
             "captain": false,
             "libero": false,
@@ -538,6 +582,13 @@
           "number": 262,
           "on_court": null,
           "position": "opposite",
+          "positions_by_set": {
+            "1": "opposite",
+            "2": "opposite",
+            "3": "opposite",
+            "4": "opposite",
+            "5": "opposite"
+          },
           "roster": {
             "captain": true,
             "libero": false,
@@ -611,6 +662,13 @@
           "number": 273,
           "on_court": null,
           "position": "outside",
+          "positions_by_set": {
+            "1": "outside",
+            "2": "outside",
+            "3": "outside",
+            "4": "outside",
+            "5": "outside"
+          },
           "roster": {
             "captain": false,
             "libero": false,
@@ -1064,8 +1122,8 @@
         }
       },
       "source_sha256": {
-        "manifest.json": "6d7f0cd54dba7afe7d5a4dadaf03a662e0248213a00f827c5651540685d323b1",
-        "match.json": "92440436d05f7e1ba80dde5a129ff2525f61a01464a2997d897b544af9139546",
+        "manifest.json": "8dfbe2c9d16cd202736e476560d301c099804f548978d424a735b7f3f02ffd48",
+        "match.json": "8cef6705ba050fb95048192759b05db1066d14e2590c91002d4914670be48f62",
         "rallies.csv": "e1f2c296810761ae8e6507c8ec05908e51732a646d97bbc13f2587660ae1ba41"
       },
       "team": "Spaarnestad HS 11"
@@ -1201,8 +1259,8 @@
         "technical_observations": false
       },
       "inputs": {
-        "anchors_sha256": "4db094b58c7965422e5d5094ca55634158e73338e2916b53a3b257cf08e37654",
-        "match_json_sha256": "92440436d05f7e1ba80dde5a129ff2525f61a01464a2997d897b544af9139546",
+        "anchors_sha256": "b38fa4cdf5539a1a869b4135182fd13de60c09e43833d0f68601a9d33c11af4b",
+        "match_json_sha256": "8cef6705ba050fb95048192759b05db1066d14e2590c91002d4914670be48f62",
         "rallies_sha256": "e1f2c296810761ae8e6507c8ec05908e51732a646d97bbc13f2587660ae1ba41"
       },
       "match_id": "2017424",
@@ -3005,8 +3063,8 @@
     }
   },
   "player_inputs": {
-    "anchors.json": "4db094b58c7965422e5d5094ca55634158e73338e2916b53a3b257cf08e37654",
-    "player-actions.json": "3e5b9796001659dce388113770e9f28a9c06b1535fd5f40580b5f1495ff3569c",
+    "anchors.json": "b38fa4cdf5539a1a869b4135182fd13de60c09e43833d0f68601a9d33c11af4b",
+    "player-actions.json": "2e614302b7e9ca21616251f68f626cf456c208550bc4cb6a99ae2f76f1ac7020",
     "roster.json": "ceb0347b54422ccce96644b09e0d38af91a150931879920948ba396b90e1c156"
   },
   "team": {
@@ -3016,7 +3074,7 @@
       "season_rate_aggregation": true,
       "technical_observations": false
     },
-    "available_at": "2026-12-25T11:17:03.507402+00:00",
+    "available_at": "2026-12-26T07:19:53.365448+00:00",
     "breakpoint": {
       "attempts": 101,
       "rate": 0.4653,
@@ -9157,7 +9215,7 @@
     },
     "source_schema_version": "1.2",
     "source_sha256": {
-      "manifest.json": "6d7f0cd54dba7afe7d5a4dadaf03a662e0248213a00f827c5651540685d323b1",
+      "manifest.json": "8dfbe2c9d16cd202736e476560d301c099804f548978d424a735b7f3f02ffd48",
       "observations.json": "63a593e904614e02893585e9f462e4a6457cf1a7b2de84c78e8801aba420f547",
       "rallies.csv": "e1f2c296810761ae8e6507c8ec05908e51732a646d97bbc13f2587660ae1ba41"
     },

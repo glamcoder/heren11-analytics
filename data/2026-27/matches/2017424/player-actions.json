@@ -4,15 +4,58 @@
     262
   ],
   "participants_complete": false,
-  "positions": {
-    "112": "outside",
-    "121": "middle",
-    "200": "libero",
-    "243": "setter",
-    "262": "opposite",
-    "273": "outside",
-    "36": "middle",
-    "63": "middle"
+  "positions_by_set": {
+    "1": {
+      "112": "outside",
+      "200": "libero",
+      "241": "opposite",
+      "243": "setter",
+      "262": "opposite",
+      "273": "outside",
+      "36": "middle",
+      "63": "middle"
+    },
+    "2": {
+      "112": "outside",
+      "121": "middle",
+      "200": "libero",
+      "241": "opposite",
+      "243": "setter",
+      "262": "opposite",
+      "273": "outside",
+      "36": "middle",
+      "63": "middle"
+    },
+    "3": {
+      "112": "opposite",
+      "121": "middle",
+      "200": "libero",
+      "241": "outside",
+      "243": "setter",
+      "262": "opposite",
+      "273": "outside",
+      "36": "middle"
+    },
+    "4": {
+      "112": "opposite",
+      "121": "middle",
+      "200": "libero",
+      "241": "outside",
+      "243": "setter",
+      "262": "opposite",
+      "273": "outside",
+      "63": "middle"
+    },
+    "5": {
+      "112": "opposite",
+      "121": "middle",
+      "200": "libero",
+      "241": "outside",
+      "243": "setter",
+      "262": "opposite",
+      "273": "outside",
+      "63": "middle"
+    }
   },
   "rallies": [
     {
@@ -265,8 +308,8 @@
   "schema_version": "1.0",
   "season": "2026-27",
   "source_sha256": {
-    "manifest.json": "6d7f0cd54dba7afe7d5a4dadaf03a662e0248213a00f827c5651540685d323b1",
-    "match.json": "92440436d05f7e1ba80dde5a129ff2525f61a01464a2997d897b544af9139546",
+    "manifest.json": "8dfbe2c9d16cd202736e476560d301c099804f548978d424a735b7f3f02ffd48",
+    "match.json": "8cef6705ba050fb95048192759b05db1066d14e2590c91002d4914670be48f62",
     "rallies.csv": "e1f2c296810761ae8e6507c8ec05908e51732a646d97bbc13f2587660ae1ba41"
   },
   "team": "Spaarnestad HS 11"
