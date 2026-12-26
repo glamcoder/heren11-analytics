@@ -573,11 +573,13 @@ class RepositoryTest(unittest.TestCase):
         return model, next((m for m in model["matches"] if m["id"] == mid), None)
 
     def test_impossible_or_missing_result_waits_and_never_blocks_the_site(self):
+        # Without a recording or a review, the only warning is about the result.
+        for name in ("data/2026-27/matches/2017494/statistics.json", "reports/2026-27/matches/2017494.json"):
+            (self.root / name).unlink(missing_ok=True)
         for sets in ({"home_sets": 0, "away_sets": 3}, {"home_sets": None, "away_sets": None}):
-            # A match without a recording or a review, so the only warning is about its result.
-            model, match = self.edit_rows("2010579", lambda r: {**r, **sets})
+            model, match = self.edit_rows("2017494", lambda r: {**r, **sets})
             self.assertEqual((match["result"], match["state"]), (None, "awaiting_result"))
-            self.assertEqual(sum("2010579" in w for w in model["warnings"]), 1)
+            self.assertEqual(sum("2017494" in w for w in model["warnings"]), 1)
 
     def test_odd_result_of_two_other_teams_never_blocks_the_site(self):
         row = next(r for r in json.loads((self.root / "data/normalized.json").read_text())["results"]
