@@ -392,16 +392,16 @@
         "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-26T00:26:41.904746+00:00",
+      "available_at": "2026-12-26T11:21:15.611983+00:00",
       "breakpoint": {
         "attempts": 110,
-        "rate": 0.4727,
-        "won": 52
+        "rate": 0.4545,
+        "won": 50
       },
       "classified_outcomes": {
         "attempts": 219,
-        "rate": 0.0639,
-        "won": 14
+        "rate": 0.0594,
+        "won": 13
       },
       "coverage": {
         "attempts": 219,
@@ -427,15 +427,15 @@
       "season": "2026-27",
       "sideout": {
         "attempts": 109,
-        "rate": 0.5229,
-        "won": 57
+        "rate": 0.5413,
+        "won": 59
       },
       "technical_review": {
-        "classified": 14,
+        "classified": 13,
         "logged": 219,
         "not_reviewed": 165,
         "reviewed": 54,
-        "unclassified": 40,
+        "unclassified": 41,
         "unknown": 0
       },
       "warnings": [
@@ -509,8 +509,8 @@
     "2026-27": {
       "breakpoint": {
         "attempts": 710,
-        "rate": 0.4634,
-        "won": 329
+        "rate": 0.4606,
+        "won": 327
       },
       "close_late": {
         "attempts": 96,
@@ -536,19 +536,19 @@
         "2017335"
       ],
       "late": {
-        "attempts": 322,
-        "rate": 0.4627,
+        "attempts": 320,
+        "rate": 0.4656,
         "won": 149
       },
       "next_sideout_after_lost_serve": {
-        "attempts": 367,
-        "rate": 0.5014,
-        "won": 184
+        "attempts": 369,
+        "rate": 0.5068,
+        "won": 187
       },
       "outcome_confidence": {
         "low": 52,
-        "medium": 139,
-        "unknown": 1273
+        "medium": 138,
+        "unknown": 1274
       },
       "outcomes": {
         "them:ace": 10,
@@ -561,11 +561,11 @@
         "them:serve_error": 20,
         "them:unknown": 639,
         "us:ace": 2,
-        "us:attack_error": 7,
+        "us:attack_error": 6,
         "us:block": 6,
         "us:kill": 60,
         "us:serve_error": 9,
-        "us:unknown": 634
+        "us:unknown": 635
       },
       "phase_confidence": {
         "low": 23,
@@ -591,8 +591,8 @@
       "score_update_timestamps": 1449,
       "sideout": {
         "attempts": 736,
-        "rate": 0.5163,
-        "won": 380
+        "rate": 0.519,
+        "won": 382
       }
     }
   }
