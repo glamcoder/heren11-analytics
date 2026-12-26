@@ -24,14 +24,14 @@
       10
     ]
   ],
-  "available_at": "2026-12-25T11:53:05.532656+00:00",
+  "available_at": "2026-12-26T18:24:31.581568+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "analytical_eligibility": {
     "score_flow": true,
     "season_rate_aggregation": true,
-    "technical_observations": false,
-    "reason": "Score flow read from the video scoreboard for every set; serving inferred from winner-serves-next within contiguous rallies. No point-ending actions or shirt numbers were reviewed."
+    "technical_observations": true,
+    "reason": "Complete score flow (167/167 rallies, checked against the scoreboard message log) with team line-ups and substitutions for all four sets. 32/167 rallies have point endings and player contacts read from video with high confidence; 43 wait for a person; 92 cannot be read because the picture stands still."
   },
   "videos": [
     {
@@ -40,14 +40,20 @@
     }
   ],
   "sha256": {
-    "rallies.csv": "b8c8ac877157a8eaed568999eb04f1ba8a92b40aa69e1701b4bb5c7bca84befe",
-    "observations.json": "e0241cf85ab563245219f9f685da3620e9a049c619d1ce269183704265bcac7c"
+    "rallies.csv": "2be6076aacc9640587473c6ee99bed58d786ec7b03d071c5600a30e860a7bcbe",
+    "observations.json": "c4de9530ff0795ab1ae4aa4abe9983302756c5a8789d29bfd7b4c13e5bfe000b"
   },
   "youtube_url": "https://www.youtube.com/watch?v=2gSJk5oEs0Y",
   "review_notes": {
-    "review_scope": "Score flow only: 165 of 167 official rallies are logged from the on-screen scoreboard. No point-ending action, phase or shirt number was reviewed.",
-    "coverage": "Set 3 rallies 32-33 are not logged: the board moves from 18-13 to 18-15 while the picture is static and the camera restarts after a black frame, so the intermediate score was never displayed.",
-    "serving": "Winner-serves-next within contiguous rallies; the first rally of each set and the first logged rally after the set 3 gap have an unknown server. No first server was observed.",
-    "timestamps": "t_score_change is the first scoreboard sample (2 per second) that shows the accepted score; the board can update several seconds after the rally. Short-lived mis-taps that the scorekeeper reverted within about 3 seconds are not counted as rallies."
+    "review_scope": "All 167 official rallies are logged. 75 rallies have a moving picture (set 1 rallies 1-27, set 3 rallies 34-46, set 4) and were read by two independent models; 32 have an accepted point ending, 43 stay as low-confidence pre-tags for the video tagger.",
+    "coverage": "The recording shows a still picture from set 1 rally 28 to set 3 rally 33. Those 92 rallies have score, serve order and rotation only. Set 3 rallies 32-33 (18-14, 18-15) come from the scoreboard message log, which posted both in the same second.",
+    "chronology": "Set 4 rallies 19-21: the scorer missed an HS11 point and caught up two rallies later. The video shows HS11 winning rally 19 (14-5) and the opponent rally 20 (14-6). The team confirmed the corrected order; the final score is unchanged.",
+    "serving": "Winner serves next. The first serves of sets 1 and 4 were seen on video. The first rallies of sets 2 and 3 have no server in the log; the rotation there starts from the team line-up sheet.",
+    "line_up": "The team corrected the starting six of sets 1, 2 and 3 after the video of sets 1 and 3 showed another serving order.",
+    "timestamps": "t_score_change is the first scoreboard sample (2 per second) that shows the accepted score; the board can lag by several seconds and in set 4 by a whole rally. Rallies with an accepted ending also carry t_serve and t_end from the video.",
+    "reviewed_rallies": 32,
+    "reviewed_classified": 32,
+    "reviewed_unclassified": 0,
+    "not_reviewed": 135
   }
 }
