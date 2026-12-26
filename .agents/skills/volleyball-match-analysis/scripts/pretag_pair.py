@@ -18,15 +18,16 @@ only the close looks (a zoom, a second look) come from the 4K picture. --no-4k i
 The public file gets shirt numbers and fixed sentences only, never a model's own words.
 """
 import argparse
+import contextlib
 import csv
 import datetime as dt
+import fcntl
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -329,11 +330,36 @@ def _encoder(rate="9M"):
             else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20"])
 
 
-_cutting = {}  # one lock per clip: both readers may want it at the same time
+@contextlib.contextmanager
+def locked(ws, name, how):
+    """A file lock, so that it also holds between two runs of this script. Yields False when LOCK_NB finds it taken."""
+    folder = ws / "locks"
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / name).open("w") as fh:
+        try:
+            fcntl.flock(fh, how)
+        except BlockingIOError:
+            yield False
+        else:
+            yield True
+
+
+@contextlib.contextmanager
+def in_use(rids, ws):
+    """Footage of these rallies stays as long as anybody, also another run, is reading it."""
+    with contextlib.ExitStack() as stack:
+        for rid in sorted(rids):
+            stack.enter_context(locked(ws, f"{rid}.use", fcntl.LOCK_SH))
+        yield
+
+
+def cutting(rid, ws):
+    """One at a time per clip: several readers may want it at the same moment."""
+    return locked(ws, f"{rid}.cut", fcntl.LOCK_EX)
 
 
 def cut_clip(rid, window, videos, ws):
-    with _cutting.setdefault(rid, threading.Lock()):
+    with cutting(rid, ws):
         if not (ws / "clips" / f"{rid}.mp4").is_file():
             _cut(ws / "clips" / f"{rid}.mp4", window, videos)
 
@@ -362,13 +388,20 @@ def cut_sharp(reader, rid, window, videos, ws):
     else:
         files = {ws / "close" / f"{rid}_{side}.mp4": (f"crop=iw*0.55:ih*0.55:{x}:ih*0.3,scale=1920:-2", "9M")
                  for side, x in (("left", "0"), ("right", "iw*0.45"))}
-    for f, (vf, rate) in files.items():
-        if not f.is_file():
-            _cut(f, window, videos, vf, rate, ("-hwaccel", "auto"))  # 4K is slow to decode in software
+    with cutting(rid, ws):
+        for f, (vf, rate) in files.items():
+            if not f.is_file():
+                _cut(f, window, videos, vf, rate, ("-hwaccel", "auto"))  # 4K is slow to decode in software
 
 
 def drop_sharp(reader, rid, ws):
-    """Only one reader uses these large files, so they go as soon as it has answered."""
+    """These large files go as soon as the readers of this kind have answered, unless another run still reads the rally."""
+    with locked(ws, f"{rid}.use", fcntl.LOCK_EX | fcntl.LOCK_NB) as free:
+        if free:
+            _remove_sharp(reader, rid, ws)
+
+
+def _remove_sharp(reader, rid, ws):
     for f in [ws / "full" / f"{rid}.mp4"] if reader not in CLIP_READERS else (ws / "close").glob(f"{rid}_*.mp4"):
         f.unlink(missing_ok=True)
 
@@ -377,7 +410,7 @@ def cut_sheets(rid, window, ws, crop=(1, 0.68, 0, 0.3)):
     """Returns the clip time of the first tile. Only the crop (fractions w, h, x, y) is shown; by default all but the top 30%."""
     start = round(max(0.0, window[2] - window[1] - SHEET_SECONDS), 1)
     w, h, x, y = crop
-    with _cutting.setdefault(rid, threading.Lock()):
+    with cutting(rid, ws):
         if (ws / "sheets" / f"{rid}_01.jpg").is_file():
             return start
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", str(ws / "clips" / f"{rid}.mp4"), "-vf",
@@ -402,10 +435,14 @@ def parse_frozen(text, length):
 
 
 def drop_footage(rid, ws):
-    for reader in (LEAD, CHECK):  # one of each kind
-        drop_sharp(reader, rid, ws)
-    for f in [ws / "clips" / f"{rid}.mp4", *(ws / "sheets").glob(f"{rid}_*.jpg"), *(ws / "zoom").glob(f"*/{rid}_*")]:
-        f.unlink(missing_ok=True)
+    """Remove a rally's clip, sheets and zooms, unless somebody is still reading them: then the last one does it."""
+    with locked(ws, f"{rid}.use", fcntl.LOCK_EX | fcntl.LOCK_NB) as free:
+        if not free:
+            return
+        for reader in (LEAD, CHECK):  # one of each kind
+            _remove_sharp(reader, rid, ws)
+        for f in [ws / "clips" / f"{rid}.mp4", *(ws / "sheets").glob(f"{rid}_*.jpg"), *(ws / "zoom").glob(f"*/{rid}_*")]:
+            f.unlink(missing_ok=True)
 
 
 # ------------------------------------------------------------------ run
@@ -504,20 +541,21 @@ def read_all(job, reader, jobs, keep_weekly, wait):
     def batch_of(rs):
         ids = {rally_id(r) for r in rs}
         starts, sizes = {}, {}
-        for rid in sorted(ids):
-            cut_clip(rid, job.windows[rid], job.videos, job.ws)
-            if reader not in CLIP_READERS:
-                starts[rid] = cut_sheets(rid, job.windows[rid], job.ws, job.crop)
-            if size := job.sharp.get(job.windows[rid][0]):
-                sizes[rid] = size
-                cut_sharp(reader, rid, job.windows[rid], job.videos, job.ws)
-        log = job.ws / "logs" / f"{reader}-{min(ids)}-{int(time.time())}.log"
-        info = vbutil.probe(job.ws / "clips" / f"{min(ids)}.mp4")
-        try:
-            text, errors = ASK[reader](build_prompt(reader, rs, job.ctx, job.windows, starts, job.details, sizes, job.side(rs[0]), job.crop,
-                                                    (info["width"], info["height"])), job.ws, log)
-        except subprocess.TimeoutExpired:
-            text, errors = "", "timed out"
+        with in_use(ids, job.ws):
+            for rid in sorted(ids):
+                cut_clip(rid, job.windows[rid], job.videos, job.ws)
+                if reader not in CLIP_READERS:
+                    starts[rid] = cut_sheets(rid, job.windows[rid], job.ws, job.crop)
+                if size := job.sharp.get(job.windows[rid][0]):
+                    sizes[rid] = size
+                    cut_sharp(reader, rid, job.windows[rid], job.videos, job.ws)
+            log = job.ws / "logs" / f"{reader}-{min(ids)}-{int(time.time())}.log"
+            info = vbutil.probe(job.ws / "clips" / f"{min(ids)}.mp4")
+            try:
+                text, errors = ASK[reader](build_prompt(reader, rs, job.ctx, job.windows, starts, job.details, sizes, job.side(rs[0]), job.crop,
+                                                        (info["width"], info["height"])), job.ws, log)
+            except subprocess.TimeoutExpired:
+                text, errors = "", "timed out"
         got = parse_answer(text, ids)
         for rid, ans in got.items():
             p = job.path(reader, rid)
