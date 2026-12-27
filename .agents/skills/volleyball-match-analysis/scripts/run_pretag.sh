@@ -6,6 +6,8 @@
 # pair: Codex and Gemini Neon (or PRETAG_READERS) read every rally independently and fixed rules compare
 #   them (pretag_pair.py). Exit 75 = a subscription limit was reached: run the same
 #   command again later. PRETAG_WAIT=1 sleeps until the 5-hour window resets instead.
+#   First Sonnet (Claude Code) finds serve and end of every rally, so that the clips are cut to the
+#   rally. PRETAG_LOCATE=0 leaves that out.
 # codex, claude: one agent does all the work itself from the prompt and writes
 #   data/<season>/matches/<id>/ai-tags.jsonl. PRETAG_MODEL sets its model (default
 #   gpt-6.3-astra for codex, claude-opus-5-6 for claude).
@@ -47,6 +49,14 @@ if [ "$engine" = pair ]; then
   args=(--match-id "$id" --season "$season")
   if [ -n "$sets" ]; then args+=(--sets "$sets"); fi
   if [ -n "${PRETAG_READERS:-}" ]; then args+=(--readers "$PRETAG_READERS"); fi
+  if [ "${PRETAG_LOCATE:-1}" != 0 ]; then
+    if command -v claude >/dev/null; then
+      python3 "$here/pretag_pair.py" locate "${args[@]}" || {
+        code=$?; echo "Finding the rallies stopped. Run again later, or set PRETAG_LOCATE=0 to read without it." >&2; exit "$code"; }
+    else
+      echo "claude is not installed: reading without finding the rallies first." >&2
+    fi
+  fi
   code=0
   python3 "$here/pretag_pair.py" run "${args[@]}" ${PRETAG_WAIT:+--wait} ${details:+--details} || code=$?
   if [ "$code" != 0 ] && [ "$code" != 75 ]; then exit "$code"; fi
