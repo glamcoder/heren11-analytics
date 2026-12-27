@@ -1,8 +1,8 @@
 {
   "coverage": {
     "attempts": 1683,
-    "rate": 0.9572,
-    "won": 1611
+    "rate": 0.9596,
+    "won": 1615
   },
   "matches": [
     {
@@ -177,50 +177,50 @@
         "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-25T12:06:47.924701+00:00",
+      "available_at": "2026-12-27T00:06:40.182016+00:00",
       "breakpoint": {
-        "attempts": 83,
-        "rate": 0.4458,
-        "won": 37
+        "attempts": 85,
+        "rate": 0.4471,
+        "won": 38
       },
       "classified_outcomes": {
-        "attempts": 190,
-        "rate": 0.2105,
-        "won": 40
+        "attempts": 194,
+        "rate": 0.2165,
+        "won": 42
       },
       "coverage": {
         "attempts": 195,
-        "rate": 0.9744,
-        "won": 190
+        "rate": 0.9949,
+        "won": 194
       },
       "expected_rallies": 195,
-      "logged_rallies": 190,
+      "logged_rallies": 194,
       "match_date": "2026-10-30",
       "match_id": "2017464",
       "opponent": "vc De Where HS 3",
       "phase_classified": {
-        "attempts": 190,
-        "rate": 0.0368,
-        "won": 7
+        "attempts": 194,
+        "rate": 0.0412,
+        "won": 8
       },
       "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
-        "attempts": 190,
-        "rate": 0.9316,
-        "won": 177
+        "attempts": 194,
+        "rate": 0.933,
+        "won": 181
       },
       "season": "2026-27",
       "sideout": {
-        "attempts": 101,
-        "rate": 0.4455,
-        "won": 45
+        "attempts": 104,
+        "rate": 0.4519,
+        "won": 47
       },
       "technical_review": {
-        "classified": 40,
-        "logged": 190,
-        "not_reviewed": 0,
+        "classified": 42,
+        "logged": 194,
+        "not_reviewed": 4,
         "reviewed": 190,
-        "unclassified": 150,
+        "unclassified": 148,
         "unknown": 0
       },
       "warnings": [
@@ -508,9 +508,9 @@
   "season_metrics": {
     "2026-27": {
       "breakpoint": {
-        "attempts": 713,
-        "rate": 0.4586,
-        "won": 327
+        "attempts": 715,
+        "rate": 0.4587,
+        "won": 328
       },
       "close_late": {
         "attempts": 96,
@@ -519,8 +519,8 @@
       },
       "contributing_coverage": {
         "attempts": 1506,
-        "rate": 0.9734,
-        "won": 1466
+        "rate": 0.9761,
+        "won": 1470
       },
       "contributing_match_ids": [
         "2017494",
@@ -536,63 +536,63 @@
         "2017335"
       ],
       "late": {
-        "attempts": 320,
-        "rate": 0.4656,
-        "won": 149
+        "attempts": 322,
+        "rate": 0.4658,
+        "won": 150
       },
       "next_sideout_after_lost_serve": {
-        "attempts": 373,
-        "rate": 0.5094,
-        "won": 190
+        "attempts": 375,
+        "rate": 0.5093,
+        "won": 191
       },
       "outcome_confidence": {
-        "low": 52,
-        "medium": 294,
-        "unknown": 1120
+        "low": 51,
+        "medium": 297,
+        "unknown": 1122
       },
       "outcomes": {
         "them:ace": 16,
         "them:attack_error": 14,
         "them:ball_handling": 2,
         "them:block": 15,
-        "them:kill": 105,
+        "them:kill": 106,
         "them:other_error": 1,
         "them:reception_error": 4,
-        "them:serve_error": 38,
+        "them:serve_error": 39,
         "them:unknown": 553,
         "us:ace": 20,
         "us:attack_error": 14,
         "us:block": 10,
-        "us:kill": 79,
-        "us:serve_error": 28,
-        "us:unknown": 567
+        "us:kill": 78,
+        "us:serve_error": 29,
+        "us:unknown": 569
       },
       "phase_confidence": {
-        "low": 23,
-        "medium": 128,
-        "unknown": 1315
+        "low": 22,
+        "medium": 130,
+        "unknown": 1318
       },
       "rally_phases": {
         "them:first_attack": 6,
         "them:reception": 10,
-        "them:serve": 49,
+        "them:serve": 50,
         "them:transition": 15,
-        "them:unknown": 668,
-        "us:first_attack": 14,
+        "them:unknown": 669,
+        "us:first_attack": 13,
         "us:reception": 2,
-        "us:serve": 46,
+        "us:serve": 47,
         "us:transition": 9,
-        "us:unknown": 647
+        "us:unknown": 649
       },
       "review_scope": {
-        "not_reviewed": 687,
+        "not_reviewed": 691,
         "reviewed": 779
       },
-      "score_update_timestamps": 1451,
+      "score_update_timestamps": 1455,
       "sideout": {
-        "attempts": 743,
-        "rate": 0.5195,
-        "won": 386
+        "attempts": 746,
+        "rate": 0.5201,
+        "won": 388
       }
     }
   }
