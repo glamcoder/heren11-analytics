@@ -76,6 +76,18 @@
         {
           "evidence": {
             "basis": "visible_zone_one",
+            "confidence": "high",
+            "time": 5158.5,
+            "video_id": "part1"
+          },
+          "label": "R6",
+          "rally": 23,
+          "serving": "us",
+          "source": "observed"
+        },
+        {
+          "evidence": {
+            "basis": "visible_zone_one",
             "confidence": "medium",
             "time": 5208,
             "video_id": "part1"
@@ -132,7 +144,7 @@
     }
   },
   "source_sha256": {
-    "match.json": "34a9e08f70ac7a6fd49ea29f6e8ad3302ee3b4827022a7601d3de7d892295832",
-    "rallies.csv": "a3164c5549e05f5361198dd6ad4fcdabf41cbfbf327e3699b0bda61d36df5d69"
+    "match.json": "a8cdae46db607daa0eef47c0a6fd66128fbfb1c5491bc6f8bf52a1efa8b66ee9",
+    "rallies.csv": "768d3014749653764e0d6c013e3d3b78e35bb36500359e27959726b26f211765"
   }
 }

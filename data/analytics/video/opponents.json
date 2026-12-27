@@ -280,7 +280,7 @@
           "season_rate_aggregation": true,
           "technical_observations": true
         },
-        "available_at": "2026-12-26T11:23:45.348419+00:00",
+        "available_at": "2026-12-27T13:21:47.731230+00:00",
         "coverage": {
           "attempts": 193,
           "rate": 0.9793,
@@ -305,6 +305,40 @@
             "finding": "HS11 converted two first attacks from the left after receiving serve in set one.",
             "id": "obs-1",
             "recommendation": "These examples cover only the two cited rallies."
+          },
+          {
+            "category": "attack",
+            "confidence": "medium",
+            "evidence": [
+              {
+                "rally": 42,
+                "set": 3
+              },
+              {
+                "rally": 44,
+                "set": 3
+              }
+            ],
+            "finding": "In set three, the same receiver passed to target on two late side-outs. Both ended with a first-attack kill by the same outside hitter.",
+            "id": "obs-2",
+            "recommendation": "These two sequences describe the closing points only."
+          },
+          {
+            "category": "rotation",
+            "confidence": "high",
+            "evidence": [
+              {
+                "rally": 23,
+                "set": 4
+              },
+              {
+                "rally": 25,
+                "set": 4
+              }
+            ],
+            "finding": "The fourth-set scoreboard correction interrupts the point sequence. The next visible home serve at 6–16 and the serve at 7–17 establish the rotation again.",
+            "id": "obs-3",
+            "recommendation": "The four missing points are excluded from rally and player totals."
           }
         ],
         "rate_scope": "observed_sample",
