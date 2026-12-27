@@ -24,7 +24,7 @@
       23
     ]
   ],
-  "available_at": "2026-12-25T22:29:50.143169+00:00",
+  "available_at": "2026-12-27T09:03:27.940308+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "videos": [
@@ -39,23 +39,31 @@
   ],
   "youtube_url": "https://www.youtube.com/watch?v=xqdA3kAk3IY",
   "sha256": {
-    "rallies.csv": "2dd1d3fe36b55b7c0c751c24adcf4aeba5cf7a9a8e7afcc90926b9bd720cff59",
-    "observations.json": "be7ef3fe656f7b665d331db0a23ba51a0abdb85e5929a4ccac7e0cc3efff2c9a"
+    "rallies.csv": "3e5dd35433982ba97471522989d3e40145757c13e09dae8c3e6a20dd70d47e30",
+    "observations.json": "b2ca53338df57facf90995f3c4a496056e2afc9cac89fca2370bec34bdd92a01"
   },
   "review_notes": {
-    "review_scope": "Migrated from a legacy analysis that produced per-rally contact sheets and notes for every logged rally; all 150 logged rallies are treated as reviewed. No new video review was done for the migration.",
-    "coverage": "Set 3 recording ends at 8-12 (rallies 21-42 missing); set 4 recording (separate video part2, own clock) starts at 6-3 (rallies 1-9 missing). Missing points are not reconstructed.",
-    "serving": "observed only where the original note describes the serve or reception; otherwise winner-serves-next within contiguous rallies; unknown for the first logged point after a gap.",
+    "review_scope": "All 181 points follow the score log. 150 rallies are on video; 149 of them were read again by AI on 27 Dec 2026 with the corrected line-ups, and every reading was checked on frames. Only the high-confidence endings are published; the others wait for a person's check. Endings from the first analysis of 10 Dec 2026 stay where no new one was accepted.",
+    "coverage": "Set 3 is not filmed after 8-12 (rallies 21-42) and set 4 not before 6-3 (rallies 1-9). Score, serving order and rotation of these 31 rallies come from the scoreboard message log and the line-ups; their actions are unknown.",
+    "serving": "Observed where the serve or reception is visible, otherwise the winner of the previous rally serves. The first server of set 4, which was not filmed, comes from the team line-up.",
     "confidence_mapping": "legacy med -> medium, low -> low; outcome confidence unknown when outcome unknown. No legacy value is mapped to high.",
     "visibility": "full = classified ending with no note of an unreadable ending; partial = reviewed but ending or start not fully readable; score_only = only the score change visible.",
     "timestamps": "t_serve/t_end from the legacy log (some serve times estimated: timing_confidence low). t_score_change is the score_changes.py onset of the accepted board state (2 fps), not the legacy sheet time; it lags the rally end and is not a duration.",
     "phase_coding": "The legacy log has no phase column. Phase is set only where the note states the sequence, or the outcome defines it (serve_error -> serve, ace -> reception); otherwise unknown.",
-    "attribution": "No reliable individual point-ending attribution exists; the export is team-level only.",
+    "attribution": "Players are named from shirt numbers, position and the confirmed line-ups. Contact coverage is partial: serves, receptions and the deciding contact only.",
     "migration": "Source: legacy recordings/analysis CSV (not a schema 1.0 export). Set 4 legacy rally numbers converted to absolute indices; four rows with unescaped commas in notes repaired.",
     "original_analysis_available_at": "2026-12-10T12:33:00+01:00",
     "reviewed_rallies": 150,
-    "reviewed_classified": 60,
-    "reviewed_unclassified": 90,
-    "not_reviewed": 0
+    "reviewed_classified": 109,
+    "reviewed_unclassified": 41,
+    "not_reviewed": 31,
+    "score_log": "One scorer reversal was resolved: after 9-14 in set 3 the board briefly showed 9-15 and was corrected to 10-14, then 10-15.",
+    "line_ups": "Corrected on 27 Dec 2026 from the shirts visible on video and confirmed by the team. The team reports no substitutions in the part of set 3 that was not filmed."
+  },
+  "analytical_eligibility": {
+    "score_flow": true,
+    "season_rate_aggregation": true,
+    "technical_observations": true,
+    "reason": "All 181 points, serving sides and rotations are resolved. Technical tags cover 150 filmed rallies in part; 31 rallies are score only."
   }
 }
