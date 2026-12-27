@@ -10,7 +10,7 @@
    "2017564",
    "2017651"
   ],
-  "cutoff": "2026-12-26T19:35:42.912831+00:00",
+  "cutoff": "2026-12-27T03:35:18.915299+00:00",
   "excluded": [
    {
     "match_id": "2017335",
@@ -22,7 +22,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "c6fe56adfe351dd63c60d3bc4bf52e0d82006e87ff7daa837f18aeb232871dee"
+    "sha256": "7432f5474c0ef3b687f24c4cd30e00934f934bb1ca56e0bedb113d9de5171aed"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -46,7 +46,7 @@
    },
    {
     "path": "data/2026-27/matches/2017479/statistics.json",
-    "sha256": "f0e50bb64ce190365155bb3d7af4f770ff03b0d96fc07550fd5b21ef8d2e0d01"
+    "sha256": "725a01f6139d77cfa4d65bca2bd0254b38cef87715373e4eac7ee64adc248dcd"
    },
    {
     "path": "data/2026-27/matches/2017494/statistics.json",
@@ -148,47 +148,47 @@
      "won": 190
     },
     "outcome_confidence": {
-     "low": 52,
-     "medium": 294,
-     "unknown": 1120
+     "low": 48,
+     "medium": 397,
+     "unknown": 1021
     },
     "outcomes": {
-     "them:ace": 16,
-     "them:attack_error": 14,
+     "them:ace": 24,
+     "them:attack_error": 17,
      "them:ball_handling": 2,
-     "them:block": 15,
-     "them:kill": 105,
+     "them:block": 16,
+     "them:kill": 132,
      "them:other_error": 1,
-     "them:reception_error": 4,
-     "them:serve_error": 38,
-     "them:unknown": 553,
-     "us:ace": 20,
-     "us:attack_error": 14,
-     "us:block": 10,
-     "us:kill": 79,
-     "us:serve_error": 28,
-     "us:unknown": 567
+     "them:reception_error": 3,
+     "them:serve_error": 45,
+     "them:unknown": 508,
+     "us:ace": 21,
+     "us:attack_error": 18,
+     "us:block": 13,
+     "us:kill": 114,
+     "us:serve_error": 39,
+     "us:unknown": 513
     },
     "phase_confidence": {
-     "low": 23,
-     "medium": 128,
-     "unknown": 1315
+     "low": 21,
+     "medium": 153,
+     "unknown": 1292
     },
     "rally_phases": {
-     "them:first_attack": 6,
-     "them:reception": 10,
-     "them:serve": 49,
+     "them:first_attack": 5,
+     "them:reception": 8,
+     "them:serve": 65,
      "them:transition": 15,
-     "them:unknown": 668,
-     "us:first_attack": 14,
+     "them:unknown": 655,
+     "us:first_attack": 12,
      "us:reception": 2,
-     "us:serve": 46,
+     "us:serve": 58,
      "us:transition": 9,
-     "us:unknown": 647
+     "us:unknown": 637
     },
     "review_scope": {
-     "not_reviewed": 687,
-     "reviewed": 779
+     "not_reviewed": 597,
+     "reviewed": 869
     },
     "score_update_timestamps": 1451,
     "sideout": {
@@ -233,7 +233,7 @@
   },
   {
    "path": "data/2026-27/matches/2017479/statistics.json",
-   "sha256": "f0e50bb64ce190365155bb3d7af4f770ff03b0d96fc07550fd5b21ef8d2e0d01"
+   "sha256": "725a01f6139d77cfa4d65bca2bd0254b38cef87715373e4eac7ee64adc248dcd"
   },
   {
    "path": "data/2026-27/matches/2017494/statistics.json",
@@ -257,7 +257,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "c6fe56adfe351dd63c60d3bc4bf52e0d82006e87ff7daa837f18aeb232871dee"
+   "sha256": "7432f5474c0ef3b687f24c4cd30e00934f934bb1ca56e0bedb113d9de5171aed"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -301,12 +301,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "3c7c8b1922f15df298da0a9e86ac17458315e4f5c52376cb62a3fcec54441ad3"
+   "sha256": "76f6afca3fd16a46c525d7f4c74f09d59c5fbf976b1d97dbcefbc54244a53c47"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-26T19:35:42.912831+00:00",
- "latest_published_available_at": "2026-12-26T19:09:43.417666+00:00",
+ "knowledge_cutoff": "2026-12-27T03:35:18.915299+00:00",
+ "latest_published_available_at": "2026-12-27T03:35:18.189396+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -4564,7 +4564,7 @@
     "season_rate_aggregation": true,
     "technical_observations": true
    },
-   "available_at": "2026-12-25T23:07:03.475662+00:00",
+   "available_at": "2026-12-27T03:35:18.189396+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
@@ -4681,9 +4681,11 @@
        "scored_2plus": 3
       },
       "reviewed_phase_counts": {
-       "them:first_attack": 2,
-       "them:reception": 2,
-       "them:serve": 1
+       "them:first_attack": 1,
+       "them:serve": 8,
+       "them:unknown": 8,
+       "us:serve": 5,
+       "us:unknown": 11
       },
       "runs": [
        {
@@ -4858,7 +4860,12 @@
        "scored_1": 6,
        "scored_2plus": 3
       },
-      "reviewed_phase_counts": {},
+      "reviewed_phase_counts": {
+       "them:serve": 5,
+       "them:unknown": 10,
+       "us:serve": 4,
+       "us:unknown": 15
+      },
       "runs": [
        {
         "after": [
@@ -5016,12 +5023,13 @@
        "scored_2plus": 1
       },
       "reviewed_phase_counts": {
-       "them:serve": 3,
+       "them:serve": 5,
        "them:transition": 3,
-       "them:unknown": 2,
-       "us:first_attack": 3,
+       "them:unknown": 5,
+       "us:first_attack": 1,
+       "us:serve": 3,
        "us:transition": 5,
-       "us:unknown": 1
+       "us:unknown": 11
       },
       "runs": [
        {
@@ -5148,8 +5156,10 @@
       "reviewed_phase_counts": {
        "them:first_attack": 1,
        "them:reception": 1,
+       "them:serve": 2,
        "them:transition": 6,
-       "them:unknown": 1
+       "them:unknown": 7,
+       "us:unknown": 4
       },
       "runs": [
        {
@@ -7615,17 +7625,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-26T19:35:42.912831+00:00",
+  "checked_at": "2026-12-27T03:35:18.915299+00:00",
   "fresh_until": "2026-12-27T11:46:46+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "3c7c8b1922f15df298da0a9e86ac17458315e4f5c52376cb62a3fcec54441ad3",
+  "sha256": "76f6afca3fd16a46c525d7f4c74f09d59c5fbf976b1d97dbcefbc54244a53c47",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "4310424027628342f047a85fe7b334bc5178c1c8",
+  "source_revision": "75b29c23b2640314146a8f908f53fa93a4ff966f",
   "warnings": []
  },
  "recording": {

@@ -337,7 +337,7 @@
         "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-25T23:07:03.475662+00:00",
+      "available_at": "2026-12-27T03:35:18.189396+00:00",
       "breakpoint": {
         "attempts": 75,
         "rate": 0.36,
@@ -345,8 +345,8 @@
       },
       "classified_outcomes": {
         "attempts": 170,
-        "rate": 0.0765,
-        "won": 13
+        "rate": 0.6588,
+        "won": 112
       },
       "coverage": {
         "attempts": 170,
@@ -360,8 +360,8 @@
       "opponent": "Croonenburg HS 2",
       "phase_classified": {
         "attempts": 170,
-        "rate": 0.1588,
-        "won": 27
+        "rate": 0.2941,
+        "won": 50
       },
       "rate_scope": "full_match",
       "score_timestamp_coverage": {
@@ -376,11 +376,11 @@
         "won": 47
       },
       "technical_review": {
-        "classified": 13,
+        "classified": 112,
         "logged": 170,
-        "not_reviewed": 139,
-        "reviewed": 31,
-        "unclassified": 18,
+        "not_reviewed": 49,
+        "reviewed": 121,
+        "unclassified": 9,
         "unknown": 0
       },
       "warnings": []
@@ -546,47 +546,47 @@
         "won": 190
       },
       "outcome_confidence": {
-        "low": 52,
-        "medium": 294,
-        "unknown": 1120
+        "low": 48,
+        "medium": 397,
+        "unknown": 1021
       },
       "outcomes": {
-        "them:ace": 16,
-        "them:attack_error": 14,
+        "them:ace": 24,
+        "them:attack_error": 17,
         "them:ball_handling": 2,
-        "them:block": 15,
-        "them:kill": 105,
+        "them:block": 16,
+        "them:kill": 132,
         "them:other_error": 1,
-        "them:reception_error": 4,
-        "them:serve_error": 38,
-        "them:unknown": 553,
-        "us:ace": 20,
-        "us:attack_error": 14,
-        "us:block": 10,
-        "us:kill": 79,
-        "us:serve_error": 28,
-        "us:unknown": 567
+        "them:reception_error": 3,
+        "them:serve_error": 45,
+        "them:unknown": 508,
+        "us:ace": 21,
+        "us:attack_error": 18,
+        "us:block": 13,
+        "us:kill": 114,
+        "us:serve_error": 39,
+        "us:unknown": 513
       },
       "phase_confidence": {
-        "low": 23,
-        "medium": 128,
-        "unknown": 1315
+        "low": 21,
+        "medium": 153,
+        "unknown": 1292
       },
       "rally_phases": {
-        "them:first_attack": 6,
-        "them:reception": 10,
-        "them:serve": 49,
+        "them:first_attack": 5,
+        "them:reception": 8,
+        "them:serve": 65,
         "them:transition": 15,
-        "them:unknown": 668,
-        "us:first_attack": 14,
+        "them:unknown": 655,
+        "us:first_attack": 12,
         "us:reception": 2,
-        "us:serve": 46,
+        "us:serve": 58,
         "us:transition": 9,
-        "us:unknown": 647
+        "us:unknown": 637
       },
       "review_scope": {
-        "not_reviewed": 687,
-        "reviewed": 779
+        "not_reviewed": 597,
+        "reviewed": 869
       },
       "score_update_timestamps": 1451,
       "sideout": {
