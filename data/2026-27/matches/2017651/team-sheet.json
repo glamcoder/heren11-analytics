@@ -3,11 +3,11 @@
   "season": "2026-27",
   "match_id": "2017651",
   "source": "team",
-  "confirmed_on": "2026-12-26",
+  "confirmed_on": "2026-12-27",
   "kit": {
-    "us": null,
-    "libero": null,
-    "them": null
+    "us": "black red and blue",
+    "libero": "green",
+    "them": "teal"
   },
   "sets": {
     "1": {
@@ -32,34 +32,34 @@
           "out": 262,
           "in": 112,
           "at_score": [
-            4,
-            2
+            9,
+            9
           ]
         },
         {
           "out": 277,
           "in": 121,
           "at_score": [
-            6,
-            5
+            18,
+            20
           ]
         }
       ]
     },
     "2": {
       "zones": [
-        36,
+        121,
         243,
         117,
-        121,
+        277,
         262,
         273
       ],
       "setter": 243,
       "libero": 200,
       "libero_for": [
-        36,
-        121
+        121,
+        277
       ],
       "first_server": "them",
       "camera_corner": null,
@@ -69,7 +69,7 @@
           "in": 112,
           "at_score": [
             1,
-            2
+            1
           ]
         }
       ]
@@ -77,34 +77,25 @@
     "3": {
       "zones": [
         243,
-        117,
-        36,
+        112,
+        277,
         262,
         273,
-        277
+        36
       ],
       "setter": 243,
       "libero": 200,
       "libero_for": [
-        277,
-        36
+        36,
+        277
       ],
       "first_server": "us",
       "camera_corner": null,
-      "substitutions": [
-        {
-          "out": 262,
-          "in": 112,
-          "at_score": [
-            3,
-            1
-          ]
-        }
-      ]
+      "substitutions": []
     },
     "4": {
       "zones": [
-        36,
+        277,
         243,
         117,
         121,
@@ -114,12 +105,21 @@
       "setter": 243,
       "libero": 200,
       "libero_for": [
-        36,
+        277,
         121
       ],
       "first_server": "them",
       "camera_corner": null,
-      "substitutions": []
+      "substitutions": [
+        {
+          "out": 262,
+          "in": 112,
+          "at_score": [
+            7,
+            6
+          ]
+        }
+      ]
     }
   }
 }

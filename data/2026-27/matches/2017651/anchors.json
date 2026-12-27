@@ -77,19 +77,51 @@
           "evidence": {
             "basis": "visible_formation",
             "confidence": "medium",
+            "time": 13.3,
+            "video_id": "part2"
+          },
+          "label": "R3",
+          "rally": 11,
+          "serving": "them",
+          "source": "observed"
+        },
+        {
+          "evidence": {
+            "basis": "visible_formation",
+            "confidence": "medium",
             "time": 548.33,
             "video_id": "part2"
           },
-          "label": "R5",
+          "label": "R2",
           "rally": 31,
           "serving": "them",
           "source": "observed"
         }
-      ]
+      ],
+      "first_server": {
+        "evidence": {
+          "basis": "verified_lineup",
+          "confidence": "medium",
+          "time": 1.78,
+          "video_id": "part2"
+        },
+        "source": "derived",
+        "team": "them"
+      },
+      "start_rotation": {
+        "evidence": {
+          "basis": "verified_lineup",
+          "confidence": "medium",
+          "time": 1.78,
+          "video_id": "part2"
+        },
+        "label": "R6",
+        "source": "derived"
+      }
     }
   },
   "source_sha256": {
-    "match.json": "2fc12a3ccfa683b573ef704371a6ae9402e4f266fac4a56e7ae1019d283a9c91",
-    "rallies.csv": "2dd1d3fe36b55b7c0c751c24adcf4aeba5cf7a9a8e7afcc90926b9bd720cff59"
+    "match.json": "5848e3d9e4dcae0e404024cc28af020838bc6933904b3e1b230e74883f5980d3",
+    "rallies.csv": "3e5dd35433982ba97471522989d3e40145757c13e09dae8c3e6a20dd70d47e30"
   }
 }
