@@ -1,8 +1,8 @@
 {
   "coverage": {
     "attempts": 1683,
-    "rate": 0.9572,
-    "won": 1611
+    "rate": 0.9786,
+    "won": 1647
   },
   "matches": [
     {
@@ -177,50 +177,50 @@
         "season_rate_aggregation": true,
         "technical_observations": true
       },
-      "available_at": "2026-12-25T12:06:47.924701+00:00",
+      "available_at": "2026-12-27T00:06:40.182016+00:00",
       "breakpoint": {
-        "attempts": 83,
-        "rate": 0.4458,
-        "won": 37
+        "attempts": 85,
+        "rate": 0.4471,
+        "won": 38
       },
       "classified_outcomes": {
-        "attempts": 190,
-        "rate": 0.2105,
-        "won": 40
+        "attempts": 194,
+        "rate": 0.2165,
+        "won": 42
       },
       "coverage": {
         "attempts": 195,
-        "rate": 0.9744,
-        "won": 190
+        "rate": 0.9949,
+        "won": 194
       },
       "expected_rallies": 195,
-      "logged_rallies": 190,
+      "logged_rallies": 194,
       "match_date": "2026-10-30",
       "match_id": "2017464",
       "opponent": "vc De Where HS 3",
       "phase_classified": {
-        "attempts": 190,
-        "rate": 0.0368,
-        "won": 7
+        "attempts": 194,
+        "rate": 0.0412,
+        "won": 8
       },
       "rate_scope": "observed_sample",
       "score_timestamp_coverage": {
-        "attempts": 190,
-        "rate": 0.9316,
-        "won": 177
+        "attempts": 194,
+        "rate": 0.933,
+        "won": 181
       },
       "season": "2026-27",
       "sideout": {
-        "attempts": 101,
-        "rate": 0.4455,
-        "won": 45
+        "attempts": 104,
+        "rate": 0.4519,
+        "won": 47
       },
       "technical_review": {
-        "classified": 40,
-        "logged": 190,
-        "not_reviewed": 0,
+        "classified": 42,
+        "logged": 194,
+        "not_reviewed": 4,
         "reviewed": 190,
-        "unclassified": 150,
+        "unclassified": 148,
         "unknown": 0
       },
       "warnings": [
@@ -230,46 +230,54 @@
     },
     {
       "analytical_eligibility": {
-        "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated.",
+        "reason": "All 177 points and serving sides are resolved. Technical tags cover a selective subset pending review.",
         "score_flow": true,
-        "season_rate_aggregation": false,
+        "season_rate_aggregation": true,
         "technical_observations": false
       },
-      "available_at": "2026-12-25T21:55:49.555378+00:00",
-      "breakpoint": null,
+      "available_at": "2026-12-26T20:07:57.523432+00:00",
+      "breakpoint": {
+        "attempts": 79,
+        "rate": 0.4304,
+        "won": 34
+      },
       "classified_outcomes": {
-        "attempts": 145,
-        "rate": 0.0138,
-        "won": 2
+        "attempts": 177,
+        "rate": 0.3559,
+        "won": 63
       },
       "coverage": {
         "attempts": 177,
-        "rate": 0.8192,
-        "won": 145
+        "rate": 1.0,
+        "won": 177
       },
       "expected_rallies": 177,
-      "logged_rallies": 145,
+      "logged_rallies": 177,
       "match_date": "2026-11-06",
       "match_id": "2017335",
       "opponent": "Zaanstad HS 6",
       "phase_classified": {
-        "attempts": 145,
-        "rate": 0.0069,
-        "won": 1
+        "attempts": 177,
+        "rate": 0.113,
+        "won": 20
       },
-      "rate_scope": "restricted_sample",
+      "rate_scope": "full_match",
       "score_timestamp_coverage": {
-        "attempts": 145,
-        "rate": 0.5586,
-        "won": 81
+        "attempts": 177,
+        "rate": 1.0,
+        "won": 177
       },
       "season": "2026-27",
-      "sideout": null,
+      "sideout": {
+        "attempts": 98,
+        "rate": 0.4388,
+        "won": 43
+      },
       "technical_review": {
-        "classified": 2,
-        "logged": 145,
-        "not_reviewed": 143,
-        "reviewed": 2,
+        "classified": 63,
+        "logged": 177,
+        "not_reviewed": 114,
+        "reviewed": 63,
         "unclassified": 0,
         "unknown": 0
       },
@@ -502,97 +510,96 @@
       ]
     }
   ],
-  "rate_eligible_matches": 8,
+  "rate_eligible_matches": 9,
   "reviewed_matches": 9,
   "schema_version": "1.2",
   "season_metrics": {
     "2026-27": {
       "breakpoint": {
-        "attempts": 713,
-        "rate": 0.4586,
-        "won": 327
+        "attempts": 794,
+        "rate": 0.4559,
+        "won": 362
       },
       "close_late": {
-        "attempts": 96,
-        "rate": 0.5312,
+        "attempts": 100,
+        "rate": 0.51,
         "won": 51
       },
       "contributing_coverage": {
-        "attempts": 1506,
-        "rate": 0.9734,
-        "won": 1466
+        "attempts": 1683,
+        "rate": 0.9786,
+        "won": 1647
       },
       "contributing_match_ids": [
         "2017494",
         "2017424",
         "2017455",
         "2017464",
+        "2017335",
         "2017651",
         "2017479",
         "2017564",
         "2017474"
       ],
-      "excluded_match_ids": [
-        "2017335"
-      ],
+      "excluded_match_ids": [],
       "late": {
-        "attempts": 320,
-        "rate": 0.4656,
-        "won": 149
+        "attempts": 363,
+        "rate": 0.4711,
+        "won": 171
       },
       "next_sideout_after_lost_serve": {
-        "attempts": 373,
-        "rate": 0.5094,
-        "won": 190
+        "attempts": 418,
+        "rate": 0.5072,
+        "won": 212
       },
       "outcome_confidence": {
-        "low": 48,
-        "medium": 397,
-        "unknown": 1021
+        "low": 47,
+        "medium": 463,
+        "unknown": 1137
       },
       "outcomes": {
-        "them:ace": 24,
-        "them:attack_error": 17,
+        "them:ace": 26,
+        "them:attack_error": 19,
         "them:ball_handling": 2,
-        "them:block": 16,
-        "them:kill": 132,
+        "them:block": 19,
+        "them:kill": 157,
         "them:other_error": 1,
         "them:reception_error": 3,
-        "them:serve_error": 45,
-        "them:unknown": 508,
-        "us:ace": 21,
-        "us:attack_error": 18,
+        "them:serve_error": 54,
+        "them:unknown": 569,
+        "us:ace": 27,
+        "us:attack_error": 20,
         "us:block": 13,
-        "us:kill": 114,
-        "us:serve_error": 39,
-        "us:unknown": 513
+        "us:kill": 125,
+        "us:serve_error": 44,
+        "us:unknown": 568
       },
       "phase_confidence": {
-        "low": 21,
-        "medium": 153,
-        "unknown": 1292
+        "low": 20,
+        "medium": 175,
+        "unknown": 1452
       },
       "rally_phases": {
         "them:first_attack": 5,
         "them:reception": 8,
-        "them:serve": 65,
+        "them:serve": 76,
         "them:transition": 15,
-        "them:unknown": 655,
-        "us:first_attack": 12,
+        "them:unknown": 746,
+        "us:first_attack": 11,
         "us:reception": 2,
-        "us:serve": 58,
+        "us:serve": 69,
         "us:transition": 9,
-        "us:unknown": 637
+        "us:unknown": 706
       },
       "review_scope": {
-        "not_reviewed": 597,
-        "reviewed": 869
+        "not_reviewed": 715,
+        "reviewed": 932
       },
-      "score_update_timestamps": 1451,
+      "score_update_timestamps": 1632,
       "sideout": {
-        "attempts": 743,
-        "rate": 0.5195,
-        "won": 386
+        "attempts": 844,
+        "rate": 0.5107,
+        "won": 431
       }
     }
   }
