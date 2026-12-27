@@ -591,16 +591,16 @@
     "Zaanstad HS 6": [
       {
         "analytical_eligibility": {
-          "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated.",
+          "reason": "All 177 points and serving sides are resolved. Technical tags cover a selective subset pending review.",
           "score_flow": true,
-          "season_rate_aggregation": false,
+          "season_rate_aggregation": true,
           "technical_observations": false
         },
-        "available_at": "2026-12-25T21:55:49.555378+00:00",
+        "available_at": "2026-12-26T20:07:57.523432+00:00",
         "coverage": {
           "attempts": 177,
-          "rate": 0.8192,
-          "won": 145
+          "rate": 1.0,
+          "won": 177
         },
         "match_date": "2026-11-06",
         "match_id": "2017335",
@@ -610,17 +610,37 @@
             "confidence": "high",
             "evidence": [
               {
-                "rally": 1,
+                "rally": 38,
                 "set": 1
               },
               {
-                "rally": 2,
-                "set": 1
+                "rally": 7,
+                "set": 2
+              },
+              {
+                "rally": 8,
+                "set": 2
+              },
+              {
+                "rally": 46,
+                "set": 2
+              },
+              {
+                "rally": 13,
+                "set": 3
+              },
+              {
+                "rally": 14,
+                "set": 3
+              },
+              {
+                "rally": 32,
+                "set": 4
               }
             ],
-            "finding": "145 of 177 rallies are validated and exported. The other 32 lie between hand-updated scoreboard checkpoints with points for both teams, where the rally order could not be fixed even after a targeted check of the serving team; they are left out. The checkpoints show that HS11 won 11 and Zaanstad 21 of those 32 rallies, so the exported rallies over-represent HS11 points. No point ending was reviewed.",
+            "finding": "All 177 points are accounted for. The corrected scoreboard messages resolve the eight previously incomplete intervals. The serving sequence in the video matches the corrected order at 1-5 in set 2 and 7-5 in set 3.",
             "id": "2017335-coverage",
-            "recommendation": "Use this match for score flow only. Do not quote side-out or break-point rates from it, for this match or in season comparisons."
+            "recommendation": "Score-flow rates cover the full match. Contact counts cover only classified actions."
           },
           {
             "category": "score-flow",
@@ -660,11 +680,47 @@
             "confidence": "high",
             "evidence": [
               {
+                "rally": 32,
+                "set": 3
+              },
+              {
                 "rally": 33,
                 "set": 3
               },
               {
+                "rally": 34,
+                "set": 3
+              },
+              {
+                "rally": 35,
+                "set": 3
+              },
+              {
+                "rally": 36,
+                "set": 3
+              },
+              {
+                "rally": 37,
+                "set": 3
+              },
+              {
+                "rally": 38,
+                "set": 3
+              },
+              {
+                "rally": 39,
+                "set": 3
+              },
+              {
                 "rally": 40,
+                "set": 3
+              },
+              {
+                "rally": 41,
+                "set": 3
+              },
+              {
+                "rally": 42,
                 "set": 3
               },
               {
@@ -680,9 +736,9 @@
                 "set": 3
               }
             ],
-            "finding": "In set 3, HS11 led 18-14 (board) and lost the set 20-25: Zaanstad won 11 of the last 13 points (board checkpoints 18-15, 19-20, 19-21, 20-22, 20-24, 20-25). How these points were lost was not reviewed.",
+            "finding": "HS11 led 18-14 in set 3. The opponent won 11 of the last 13 points to take the set 25-20.",
             "id": "2017335-set3-lead-lost",
-            "recommendation": "Review the video of set 3 from 18-14 before drawing technical conclusions; until then, practise closing a set from a four-point lead with side-out as the target."
+            "recommendation": "The score sequence is complete. Several point endings still need confirmation."
           },
           {
             "category": "late-set",
@@ -714,7 +770,7 @@
             "recommendation": "Use this sequence as a positive reference for playing under set-point pressure. One match is a baseline, not a trend."
           }
         ],
-        "rate_scope": "restricted_sample",
+        "rate_scope": "full_match",
         "season": "2026-27"
       }
     ],
