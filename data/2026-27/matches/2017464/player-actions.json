@@ -1,6 +1,9 @@
 {
   "match_id": "2017464",
-  "participants": [],
+  "participants": [
+    121,
+    262
+  ],
   "participants_complete": false,
   "positions_by_set": {
     "1": {
@@ -55,14 +58,115 @@
       "277": "middle"
     }
   },
-  "rallies": [],
+  "rallies": [
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 858.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 9,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 873.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 10,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 262,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 912.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 916.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 12,
+      "review": "partial",
+      "set": 1
+    }
+  ],
   "replay_windows": [],
   "schema_version": "1.0",
   "season": "2026-27",
   "source_sha256": {
-    "manifest.json": "28c73d659641b0ef7cba7bb7af60db23d1d5d7584f6ee36a7072afe4589f7418",
-    "match.json": "b6f1c557668281882af3f07c0f3f8fb99f0a07963fb50976f30b8e809b8c8747",
-    "rallies.csv": "599f27ec1d0e5ebf0ee6f7950e9c2a1f58728cc456d2fb33f19ec4ac4568e184"
+    "manifest.json": "97fcbc45846f1318423162c72b4b2fcfc97cb02276297567864b30dc20195f20",
+    "match.json": "75004f2a15648725c013c83cb884f41a935b802eb2481a63f10fe483c488e3b5",
+    "rallies.csv": "9f021659970d8197802f4a352a602d4511dd91b5212ca289080aefe392a1f9c3"
   },
   "team": "Spaarnestad HS 11"
 }

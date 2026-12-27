@@ -1,8 +1,8 @@
 {
   "blocking": [],
-  "checked_at": "2026-12-26T19:35:42.912831+00:00",
+  "checked_at": "2026-12-27T00:06:40.840012+00:00",
   "data_last_changed_at": "2026-12-19T05:02:56.504062+00:00",
-  "fetch_age_hours": 13.82,
+  "fetch_age_hours": 18.33,
   "fresh_until": "2026-12-27T11:46:46+00:00",
   "freshness_target_hours": 30.0,
   "last_successful_fetch_at": "2026-12-26T05:46:46+00:00",
@@ -10,7 +10,7 @@
     "completed_matches": 43,
     "warnings": []
   },
-  "now_local": "2026-12-26T20:35:42.912831+01:00",
+  "now_local": "2026-12-27T01:06:40.840012+01:00",
   "ready": true,
   "recording": {
     "blocking": [],
@@ -36,10 +36,10 @@
     }
   ],
   "run": {
-    "attempt": "1",
-    "event": "push",
-    "id": "51998002958",
-    "workflow": "Analyze recordings"
+    "attempt": null,
+    "event": null,
+    "id": null,
+    "workflow": null
   },
   "schema_version": "1.0",
   "snapshot": {
@@ -47,6 +47,6 @@
     "exists": true,
     "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "4310424027628342f047a85fe7b334bc5178c1c8",
+  "source_revision": null,
   "warnings": []
 }
