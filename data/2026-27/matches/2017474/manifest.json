@@ -28,14 +28,14 @@
       15
     ]
   ],
-  "available_at": "2026-12-27T13:21:47.731230+00:00",
+  "available_at": "2026-12-27T18:12:29.325702+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "analytical_eligibility": {
     "score_flow": true,
     "season_rate_aggregation": true,
     "technical_observations": true,
-    "reason": "Video score flow with an explicit gap at the fourth-set correction. Only confirmed rallies contribute to rates. Technical and shirt-level observations are a partial sample."
+    "reason": "Video score flow with an explicit gap at the fourth-set correction. Technical observations cover tagged contacts only."
   },
   "videos": [
     {
@@ -44,8 +44,11 @@
     }
   ],
   "sha256": {
-    "rallies.csv": "768d3014749653764e0d6c013e3d3b78e35bb36500359e27959726b26f211765",
+    "rallies.csv": "49f11fcdd4c09b1159355ba2cbbae4628621fbad193b02dd91282a7bee183ad5",
     "observations.json": "7af3a19591a00206b279cfd4a8683bdbfb7f8d9815250688d7c9a6c71506db61"
   },
-  "youtube_url": "https://www.youtube.com/watch?v=GFtkDHZ07lw"
+  "youtube_url": "https://www.youtube.com/watch?v=GFtkDHZ07lw",
+  "review_notes": {
+    "review_scope": "27 December refresh includes 53 human, 47 verified green AI and 89 provisional yellow AI rally tags. Human tags take precedence. Both AI tiers count as medium-confidence observations in the compiled data. Contact coverage remains partial."
+  }
 }

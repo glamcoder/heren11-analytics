@@ -7,7 +7,7 @@
     "evidence_directory": "data/2026-27/matches/2017651",
     "evidence_revision": null,
     "players": {
-      "action_sha256": "24e0291a867dc09e1f843c112d31ca93304d11f36e570d6fb3bc4a159e36bbed",
+      "action_sha256": "2cbe5599f6bc685a7e4152d1d6cd71434cde3d8749ba1921c4c528f9b2d18b75",
       "coverage": {
         "logged_rallies": 181,
         "missing_rallies": 0,
@@ -15,8 +15,8 @@
         "replay_windows": 0,
         "review": {
           "complete": 0,
-          "not_reviewed": 82,
-          "partial": 99
+          "not_reviewed": 32,
+          "partial": 149
         },
         "verified_lineups": 0
       },
@@ -40,29 +40,464 @@
           },
           "skills": {
             "attack": {
-              "classified_attempts": 1,
+              "classified_attempts": 2,
               "confidence": {
-                "medium": 1
+                "medium": 2
               },
               "context": {
                 "by_phase": {
                   "first": {},
                   "transition": {},
                   "unknown": {
-                    "kill": 1
+                    "kill": 2
                   }
                 },
                 "target_zones": {
-                  "unknown": 1
+                  "unknown": 2
                 }
               },
               "eligible_attempts": 0,
-              "observed_attempts": 1,
+              "observed_attempts": 2,
               "outcomes": {
                 "blocked_terminal": 0,
                 "continued": 0,
                 "error": 0,
-                "kill": 1
+                "kill": 2
+              },
+              "rates": null,
+              "unknown_outcome": 0
+            },
+            "block": {
+              "classified_attempts": 2,
+              "confidence": {
+                "medium": 2
+              },
+              "context": null,
+              "eligible_attempts": 0,
+              "observed_attempts": 2,
+              "outcomes": {
+                "error": 0,
+                "no_touch": 0,
+                "point": 2,
+                "touch": 0
+              },
+              "rates": null,
+              "unknown_outcome": 0
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": {},
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": null,
+              "confidence": {},
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "serve": {
+              "classified_attempts": 4,
+              "confidence": {
+                "medium": 4
+              },
+              "context": {
+                "target_zones": {
+                  "unknown": 4
+                }
+              },
+              "eligible_attempts": 4,
+              "observed_attempts": 4,
+              "outcomes": {
+                "ace": 1,
+                "error": 0,
+                "in_play": 3
+              },
+              "rates": {
+                "ace": {
+                  "denominator": 4,
+                  "numerator": 1,
+                  "rate": 0.25
+                },
+                "error": {
+                  "denominator": 4,
+                  "numerator": 0,
+                  "rate": 0.0
+                },
+                "in_play": {
+                  "denominator": 4,
+                  "numerator": 3,
+                  "rate": 0.75
+                }
+              },
+              "unknown_outcome": 0
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": {},
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 112,
+          "on_court": null,
+          "positions_by_set": {
+            "1": "opposite",
+            "2": "opposite",
+            "3": "outside",
+            "4": "opposite"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": true
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": 13,
+              "confidence": {
+                "medium": 13
+              },
+              "context": {
+                "by_phase": {
+                  "first": {},
+                  "transition": {},
+                  "unknown": {
+                    "blocked_terminal": 1,
+                    "error": 5,
+                    "kill": 7
+                  }
+                },
+                "target_zones": {
+                  "unknown": 13
+                }
+              },
+              "eligible_attempts": 0,
+              "observed_attempts": 13,
+              "outcomes": {
+                "blocked_terminal": 1,
+                "continued": 0,
+                "error": 5,
+                "kill": 7
+              },
+              "rates": null,
+              "unknown_outcome": 0
+            },
+            "block": {
+              "classified_attempts": 1,
+              "confidence": {
+                "medium": 1
+              },
+              "context": null,
+              "eligible_attempts": 0,
+              "observed_attempts": 1,
+              "outcomes": {
+                "error": 0,
+                "no_touch": 0,
+                "point": 1,
+                "touch": 0
+              },
+              "rates": null,
+              "unknown_outcome": 0
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": {},
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": 3,
+              "confidence": {
+                "medium": 3
+              },
+              "context": null,
+              "eligible_attempts": 3,
+              "observed_attempts": 3,
+              "outcomes": {
+                "difficult": 0,
+                "error": 1,
+                "positive": 2
+              },
+              "rates": {
+                "difficult": {
+                  "denominator": 3,
+                  "numerator": 0,
+                  "rate": 0.0
+                },
+                "error": {
+                  "denominator": 3,
+                  "numerator": 1,
+                  "rate": 0.3333333333333333
+                },
+                "positive": {
+                  "denominator": 3,
+                  "numerator": 2,
+                  "rate": 0.6666666666666666
+                }
+              },
+              "unknown_outcome": 0
+            },
+            "serve": {
+              "classified_attempts": 8,
+              "confidence": {
+                "medium": 8
+              },
+              "context": {
+                "target_zones": {
+                  "unknown": 8
+                }
+              },
+              "eligible_attempts": 8,
+              "observed_attempts": 8,
+              "outcomes": {
+                "ace": 0,
+                "error": 0,
+                "in_play": 8
+              },
+              "rates": {
+                "ace": {
+                  "denominator": 8,
+                  "numerator": 0,
+                  "rate": 0.0
+                },
+                "error": {
+                  "denominator": 8,
+                  "numerator": 0,
+                  "rate": 0.0
+                },
+                "in_play": {
+                  "denominator": 8,
+                  "numerator": 8,
+                  "rate": 1.0
+                }
+              },
+              "unknown_outcome": 0
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": {},
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 117,
+          "on_court": null,
+          "position": "outside",
+          "positions_by_set": {
+            "1": "outside",
+            "2": "outside",
+            "4": "outside"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": true
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": 9,
+              "confidence": {
+                "medium": 9
+              },
+              "context": {
+                "by_phase": {
+                  "first": {},
+                  "transition": {},
+                  "unknown": {
+                    "error": 2,
+                    "kill": 7
+                  }
+                },
+                "target_zones": {
+                  "unknown": 9
+                }
+              },
+              "eligible_attempts": 0,
+              "observed_attempts": 9,
+              "outcomes": {
+                "blocked_terminal": 0,
+                "continued": 0,
+                "error": 2,
+                "kill": 7
+              },
+              "rates": null,
+              "unknown_outcome": 0
+            },
+            "block": {
+              "classified_attempts": 2,
+              "confidence": {
+                "medium": 2
+              },
+              "context": null,
+              "eligible_attempts": 0,
+              "observed_attempts": 2,
+              "outcomes": {
+                "error": 0,
+                "no_touch": 0,
+                "point": 2,
+                "touch": 0
+              },
+              "rates": null,
+              "unknown_outcome": 0
+            },
+            "dig": {
+              "classified_attempts": null,
+              "confidence": {},
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            },
+            "reception": {
+              "classified_attempts": 19,
+              "confidence": {
+                "medium": 19
+              },
+              "context": null,
+              "eligible_attempts": 19,
+              "observed_attempts": 19,
+              "outcomes": {
+                "difficult": 9,
+                "error": 1,
+                "positive": 9
+              },
+              "rates": {
+                "difficult": {
+                  "denominator": 19,
+                  "numerator": 9,
+                  "rate": 0.47368421052631576
+                },
+                "error": {
+                  "denominator": 19,
+                  "numerator": 1,
+                  "rate": 0.05263157894736842
+                },
+                "positive": {
+                  "denominator": 19,
+                  "numerator": 9,
+                  "rate": 0.47368421052631576
+                }
+              },
+              "unknown_outcome": 0
+            },
+            "serve": {
+              "classified_attempts": 13,
+              "confidence": {
+                "medium": 13
+              },
+              "context": {
+                "target_zones": {
+                  "unknown": 13
+                }
+              },
+              "eligible_attempts": 13,
+              "observed_attempts": 13,
+              "outcomes": {
+                "ace": 0,
+                "error": 2,
+                "in_play": 11
+              },
+              "rates": {
+                "ace": {
+                  "denominator": 13,
+                  "numerator": 0,
+                  "rate": 0.0
+                },
+                "error": {
+                  "denominator": 13,
+                  "numerator": 2,
+                  "rate": 0.15384615384615385
+                },
+                "in_play": {
+                  "denominator": 13,
+                  "numerator": 11,
+                  "rate": 0.8461538461538461
+                }
+              },
+              "unknown_outcome": 0
+            },
+            "set": {
+              "classified_attempts": null,
+              "confidence": {},
+              "context": null,
+              "eligible_attempts": null,
+              "observed_attempts": null,
+              "outcomes": null,
+              "rates": null,
+              "unknown_outcome": null
+            }
+          }
+        },
+        {
+          "number": 121,
+          "on_court": null,
+          "position": "middle",
+          "positions_by_set": {
+            "1": "middle",
+            "2": "middle",
+            "4": "middle"
+          },
+          "roster": {
+            "captain": false,
+            "libero": false,
+            "marked_played": true,
+            "observed_participant": true
+          },
+          "skills": {
+            "attack": {
+              "classified_attempts": 9,
+              "confidence": {
+                "medium": 9
+              },
+              "context": {
+                "by_phase": {
+                  "first": {},
+                  "transition": {},
+                  "unknown": {
+                    "error": 2,
+                    "kill": 7
+                  }
+                },
+                "target_zones": {
+                  "unknown": 9
+                }
+              },
+              "eligible_attempts": 0,
+              "observed_attempts": 9,
+              "outcomes": {
+                "blocked_terminal": 0,
+                "continued": 0,
+                "error": 2,
+                "kill": 7
               },
               "rates": null,
               "unknown_outcome": 0
@@ -105,450 +540,37 @@
               "unknown_outcome": null
             },
             "serve": {
-              "classified_attempts": 3,
-              "confidence": {
-                "medium": 3
-              },
-              "context": {
-                "target_zones": {
-                  "unknown": 3
-                }
-              },
-              "eligible_attempts": 3,
-              "observed_attempts": 3,
-              "outcomes": {
-                "ace": 1,
-                "error": 0,
-                "in_play": 2
-              },
-              "rates": {
-                "ace": {
-                  "denominator": 3,
-                  "numerator": 1,
-                  "rate": 0.3333333333333333
-                },
-                "error": {
-                  "denominator": 3,
-                  "numerator": 0,
-                  "rate": 0.0
-                },
-                "in_play": {
-                  "denominator": 3,
-                  "numerator": 2,
-                  "rate": 0.6666666666666666
-                }
-              },
-              "unknown_outcome": 0
-            },
-            "set": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            }
-          }
-        },
-        {
-          "number": 112,
-          "on_court": null,
-          "positions_by_set": {
-            "1": "opposite",
-            "2": "opposite",
-            "3": "outside",
-            "4": "opposite"
-          },
-          "roster": {
-            "captain": false,
-            "libero": false,
-            "marked_played": true,
-            "observed_participant": true
-          },
-          "skills": {
-            "attack": {
-              "classified_attempts": 12,
-              "confidence": {
-                "medium": 12
-              },
-              "context": {
-                "by_phase": {
-                  "first": {},
-                  "transition": {},
-                  "unknown": {
-                    "blocked_terminal": 1,
-                    "error": 4,
-                    "kill": 7
-                  }
-                },
-                "target_zones": {
-                  "unknown": 12
-                }
-              },
-              "eligible_attempts": 0,
-              "observed_attempts": 12,
-              "outcomes": {
-                "blocked_terminal": 1,
-                "continued": 0,
-                "error": 4,
-                "kill": 7
-              },
-              "rates": null,
-              "unknown_outcome": 0
-            },
-            "block": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            },
-            "dig": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            },
-            "reception": {
-              "classified_attempts": 2,
-              "confidence": {
-                "medium": 2
-              },
-              "context": null,
-              "eligible_attempts": 2,
-              "observed_attempts": 2,
-              "outcomes": {
-                "difficult": 0,
-                "error": 1,
-                "positive": 1
-              },
-              "rates": {
-                "difficult": {
-                  "denominator": 2,
-                  "numerator": 0,
-                  "rate": 0.0
-                },
-                "error": {
-                  "denominator": 2,
-                  "numerator": 1,
-                  "rate": 0.5
-                },
-                "positive": {
-                  "denominator": 2,
-                  "numerator": 1,
-                  "rate": 0.5
-                }
-              },
-              "unknown_outcome": 0
-            },
-            "serve": {
-              "classified_attempts": 6,
-              "confidence": {
-                "medium": 6
-              },
-              "context": {
-                "target_zones": {
-                  "unknown": 6
-                }
-              },
-              "eligible_attempts": 6,
-              "observed_attempts": 6,
-              "outcomes": {
-                "ace": 0,
-                "error": 0,
-                "in_play": 6
-              },
-              "rates": {
-                "ace": {
-                  "denominator": 6,
-                  "numerator": 0,
-                  "rate": 0.0
-                },
-                "error": {
-                  "denominator": 6,
-                  "numerator": 0,
-                  "rate": 0.0
-                },
-                "in_play": {
-                  "denominator": 6,
-                  "numerator": 6,
-                  "rate": 1.0
-                }
-              },
-              "unknown_outcome": 0
-            },
-            "set": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            }
-          }
-        },
-        {
-          "number": 117,
-          "on_court": null,
-          "position": "outside",
-          "positions_by_set": {
-            "1": "outside",
-            "2": "outside",
-            "4": "outside"
-          },
-          "roster": {
-            "captain": false,
-            "libero": false,
-            "marked_played": true,
-            "observed_participant": true
-          },
-          "skills": {
-            "attack": {
               "classified_attempts": 5,
               "confidence": {
                 "medium": 5
               },
               "context": {
-                "by_phase": {
-                  "first": {},
-                  "transition": {},
-                  "unknown": {
-                    "kill": 5
-                  }
-                },
                 "target_zones": {
                   "unknown": 5
                 }
               },
-              "eligible_attempts": 0,
+              "eligible_attempts": 5,
               "observed_attempts": 5,
               "outcomes": {
-                "blocked_terminal": 0,
-                "continued": 0,
-                "error": 0,
-                "kill": 5
-              },
-              "rates": null,
-              "unknown_outcome": 0
-            },
-            "block": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            },
-            "dig": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            },
-            "reception": {
-              "classified_attempts": 12,
-              "confidence": {
-                "medium": 12
-              },
-              "context": null,
-              "eligible_attempts": 12,
-              "observed_attempts": 12,
-              "outcomes": {
-                "difficult": 3,
-                "error": 1,
-                "positive": 8
-              },
-              "rates": {
-                "difficult": {
-                  "denominator": 12,
-                  "numerator": 3,
-                  "rate": 0.25
-                },
-                "error": {
-                  "denominator": 12,
-                  "numerator": 1,
-                  "rate": 0.08333333333333333
-                },
-                "positive": {
-                  "denominator": 12,
-                  "numerator": 8,
-                  "rate": 0.6666666666666666
-                }
-              },
-              "unknown_outcome": 0
-            },
-            "serve": {
-              "classified_attempts": 10,
-              "confidence": {
-                "medium": 10
-              },
-              "context": {
-                "target_zones": {
-                  "unknown": 10
-                }
-              },
-              "eligible_attempts": 10,
-              "observed_attempts": 10,
-              "outcomes": {
                 "ace": 0,
                 "error": 1,
-                "in_play": 9
+                "in_play": 4
               },
               "rates": {
                 "ace": {
-                  "denominator": 10,
+                  "denominator": 5,
                   "numerator": 0,
                   "rate": 0.0
                 },
                 "error": {
-                  "denominator": 10,
+                  "denominator": 5,
                   "numerator": 1,
-                  "rate": 0.1
+                  "rate": 0.2
                 },
                 "in_play": {
-                  "denominator": 10,
-                  "numerator": 9,
-                  "rate": 0.9
-                }
-              },
-              "unknown_outcome": 0
-            },
-            "set": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            }
-          }
-        },
-        {
-          "number": 121,
-          "on_court": null,
-          "position": "middle",
-          "positions_by_set": {
-            "1": "middle",
-            "2": "middle",
-            "4": "middle"
-          },
-          "roster": {
-            "captain": false,
-            "libero": false,
-            "marked_played": true,
-            "observed_participant": true
-          },
-          "skills": {
-            "attack": {
-              "classified_attempts": 8,
-              "confidence": {
-                "medium": 8
-              },
-              "context": {
-                "by_phase": {
-                  "first": {},
-                  "transition": {},
-                  "unknown": {
-                    "error": 2,
-                    "kill": 6
-                  }
-                },
-                "target_zones": {
-                  "unknown": 8
-                }
-              },
-              "eligible_attempts": 0,
-              "observed_attempts": 8,
-              "outcomes": {
-                "blocked_terminal": 0,
-                "continued": 0,
-                "error": 2,
-                "kill": 6
-              },
-              "rates": null,
-              "unknown_outcome": 0
-            },
-            "block": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            },
-            "dig": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            },
-            "reception": {
-              "classified_attempts": null,
-              "confidence": {},
-              "context": null,
-              "eligible_attempts": null,
-              "observed_attempts": null,
-              "outcomes": null,
-              "rates": null,
-              "unknown_outcome": null
-            },
-            "serve": {
-              "classified_attempts": 3,
-              "confidence": {
-                "medium": 3
-              },
-              "context": {
-                "target_zones": {
-                  "unknown": 3
-                }
-              },
-              "eligible_attempts": 3,
-              "observed_attempts": 3,
-              "outcomes": {
-                "ace": 0,
-                "error": 1,
-                "in_play": 2
-              },
-              "rates": {
-                "ace": {
-                  "denominator": 3,
-                  "numerator": 0,
-                  "rate": 0.0
-                },
-                "error": {
-                  "denominator": 3,
-                  "numerator": 1,
-                  "rate": 0.3333333333333333
-                },
-                "in_play": {
-                  "denominator": 3,
-                  "numerator": 2,
-                  "rate": 0.6666666666666666
+                  "denominator": 5,
+                  "numerator": 4,
+                  "rate": 0.8
                 }
               },
               "unknown_outcome": 0
@@ -613,33 +635,33 @@
               "unknown_outcome": null
             },
             "reception": {
-              "classified_attempts": 11,
+              "classified_attempts": 19,
               "confidence": {
-                "medium": 11
+                "medium": 19
               },
               "context": null,
-              "eligible_attempts": 11,
-              "observed_attempts": 11,
+              "eligible_attempts": 19,
+              "observed_attempts": 19,
               "outcomes": {
-                "difficult": 4,
+                "difficult": 9,
                 "error": 1,
-                "positive": 6
+                "positive": 9
               },
               "rates": {
                 "difficult": {
-                  "denominator": 11,
-                  "numerator": 4,
-                  "rate": 0.36363636363636365
+                  "denominator": 19,
+                  "numerator": 9,
+                  "rate": 0.47368421052631576
                 },
                 "error": {
-                  "denominator": 11,
+                  "denominator": 19,
                   "numerator": 1,
-                  "rate": 0.09090909090909091
+                  "rate": 0.05263157894736842
                 },
                 "positive": {
-                  "denominator": 11,
-                  "numerator": 6,
-                  "rate": 0.5454545454545454
+                  "denominator": 19,
+                  "numerator": 9,
+                  "rate": 0.47368421052631576
                 }
               },
               "unknown_outcome": 0
@@ -724,37 +746,37 @@
               "unknown_outcome": null
             },
             "serve": {
-              "classified_attempts": 13,
+              "classified_attempts": 22,
               "confidence": {
-                "medium": 13
+                "medium": 22
               },
               "context": {
                 "target_zones": {
-                  "unknown": 13
+                  "unknown": 22
                 }
               },
-              "eligible_attempts": 13,
-              "observed_attempts": 13,
+              "eligible_attempts": 22,
+              "observed_attempts": 22,
               "outcomes": {
                 "ace": 3,
                 "error": 0,
-                "in_play": 10
+                "in_play": 19
               },
               "rates": {
                 "ace": {
-                  "denominator": 13,
+                  "denominator": 22,
                   "numerator": 3,
-                  "rate": 0.23076923076923078
+                  "rate": 0.13636363636363635
                 },
                 "error": {
-                  "denominator": 13,
+                  "denominator": 22,
                   "numerator": 0,
                   "rate": 0.0
                 },
                 "in_play": {
-                  "denominator": 13,
-                  "numerator": 10,
-                  "rate": 0.7692307692307693
+                  "denominator": 22,
+                  "numerator": 19,
+                  "rate": 0.8636363636363636
                 }
               },
               "unknown_outcome": 0
@@ -789,9 +811,9 @@
           },
           "skills": {
             "attack": {
-              "classified_attempts": 3,
+              "classified_attempts": 4,
               "confidence": {
-                "medium": 3
+                "medium": 4
               },
               "context": {
                 "by_phase": {
@@ -799,20 +821,20 @@
                   "transition": {},
                   "unknown": {
                     "error": 1,
-                    "kill": 2
+                    "kill": 3
                   }
                 },
                 "target_zones": {
-                  "unknown": 3
+                  "unknown": 4
                 }
               },
               "eligible_attempts": 0,
-              "observed_attempts": 3,
+              "observed_attempts": 4,
               "outcomes": {
                 "blocked_terminal": 0,
                 "continued": 0,
                 "error": 1,
-                "kill": 2
+                "kill": 3
               },
               "rates": null,
               "unknown_outcome": 0
@@ -913,31 +935,31 @@
           },
           "skills": {
             "attack": {
-              "classified_attempts": 8,
+              "classified_attempts": 14,
               "confidence": {
-                "medium": 8
+                "medium": 14
               },
               "context": {
                 "by_phase": {
                   "first": {},
                   "transition": {},
                   "unknown": {
-                    "blocked_terminal": 2,
-                    "error": 1,
-                    "kill": 5
+                    "blocked_terminal": 5,
+                    "error": 2,
+                    "kill": 7
                   }
                 },
                 "target_zones": {
-                  "unknown": 8
+                  "unknown": 14
                 }
               },
               "eligible_attempts": 0,
-              "observed_attempts": 8,
+              "observed_attempts": 14,
               "outcomes": {
-                "blocked_terminal": 2,
+                "blocked_terminal": 5,
                 "continued": 0,
-                "error": 1,
-                "kill": 5
+                "error": 2,
+                "kill": 7
               },
               "rates": null,
               "unknown_outcome": 0
@@ -963,69 +985,69 @@
               "unknown_outcome": null
             },
             "reception": {
-              "classified_attempts": 12,
+              "classified_attempts": 23,
               "confidence": {
-                "medium": 12
+                "medium": 23
               },
               "context": null,
-              "eligible_attempts": 12,
-              "observed_attempts": 12,
+              "eligible_attempts": 23,
+              "observed_attempts": 23,
               "outcomes": {
-                "difficult": 2,
+                "difficult": 7,
                 "error": 0,
-                "positive": 10
+                "positive": 16
               },
               "rates": {
                 "difficult": {
-                  "denominator": 12,
-                  "numerator": 2,
-                  "rate": 0.16666666666666666
+                  "denominator": 23,
+                  "numerator": 7,
+                  "rate": 0.30434782608695654
                 },
                 "error": {
-                  "denominator": 12,
+                  "denominator": 23,
                   "numerator": 0,
                   "rate": 0.0
                 },
                 "positive": {
-                  "denominator": 12,
-                  "numerator": 10,
-                  "rate": 0.8333333333333334
+                  "denominator": 23,
+                  "numerator": 16,
+                  "rate": 0.6956521739130435
                 }
               },
               "unknown_outcome": 0
             },
             "serve": {
-              "classified_attempts": 10,
+              "classified_attempts": 13,
               "confidence": {
-                "medium": 10
+                "medium": 13
               },
               "context": {
                 "target_zones": {
-                  "unknown": 10
+                  "unknown": 13
                 }
               },
-              "eligible_attempts": 10,
-              "observed_attempts": 10,
+              "eligible_attempts": 13,
+              "observed_attempts": 13,
               "outcomes": {
                 "ace": 0,
                 "error": 4,
-                "in_play": 6
+                "in_play": 9
               },
               "rates": {
                 "ace": {
-                  "denominator": 10,
+                  "denominator": 13,
                   "numerator": 0,
                   "rate": 0.0
                 },
                 "error": {
-                  "denominator": 10,
+                  "denominator": 13,
                   "numerator": 4,
-                  "rate": 0.4
+                  "rate": 0.3076923076923077
                 },
                 "in_play": {
-                  "denominator": 10,
-                  "numerator": 6,
-                  "rate": 0.6
+                  "denominator": 13,
+                  "numerator": 9,
+                  "rate": 0.6923076923076923
                 }
               },
               "unknown_outcome": 0
@@ -1060,47 +1082,47 @@
           },
           "skills": {
             "attack": {
-              "classified_attempts": 7,
+              "classified_attempts": 10,
               "confidence": {
-                "medium": 7
+                "medium": 10
               },
               "context": {
                 "by_phase": {
                   "first": {},
                   "transition": {},
                   "unknown": {
-                    "blocked_terminal": 1,
-                    "error": 2,
-                    "kill": 4
+                    "blocked_terminal": 2,
+                    "error": 3,
+                    "kill": 5
                   }
                 },
                 "target_zones": {
-                  "unknown": 7
+                  "unknown": 10
                 }
               },
               "eligible_attempts": 0,
-              "observed_attempts": 7,
+              "observed_attempts": 10,
               "outcomes": {
-                "blocked_terminal": 1,
+                "blocked_terminal": 2,
                 "continued": 0,
-                "error": 2,
-                "kill": 4
+                "error": 3,
+                "kill": 5
               },
               "rates": null,
               "unknown_outcome": 0
             },
             "block": {
-              "classified_attempts": 1,
+              "classified_attempts": 4,
               "confidence": {
-                "medium": 1
+                "medium": 4
               },
               "context": null,
               "eligible_attempts": 0,
-              "observed_attempts": 1,
+              "observed_attempts": 4,
               "outcomes": {
                 "error": 0,
                 "no_touch": 0,
-                "point": 1,
+                "point": 4,
                 "touch": 0
               },
               "rates": null,
@@ -1127,37 +1149,37 @@
               "unknown_outcome": null
             },
             "serve": {
-              "classified_attempts": 6,
+              "classified_attempts": 8,
               "confidence": {
-                "medium": 6
+                "medium": 8
               },
               "context": {
                 "target_zones": {
-                  "unknown": 6
+                  "unknown": 8
                 }
               },
-              "eligible_attempts": 6,
-              "observed_attempts": 6,
+              "eligible_attempts": 8,
+              "observed_attempts": 8,
               "outcomes": {
                 "ace": 0,
                 "error": 1,
-                "in_play": 5
+                "in_play": 7
               },
               "rates": {
                 "ace": {
-                  "denominator": 6,
+                  "denominator": 8,
                   "numerator": 0,
                   "rate": 0.0
                 },
                 "error": {
-                  "denominator": 6,
+                  "denominator": 8,
                   "numerator": 1,
-                  "rate": 0.16666666666666666
+                  "rate": 0.125
                 },
                 "in_play": {
-                  "denominator": 6,
-                  "numerator": 5,
-                  "rate": 0.8333333333333334
+                  "denominator": 8,
+                  "numerator": 7,
+                  "rate": 0.875
                 }
               },
               "unknown_outcome": 0
@@ -1199,22 +1221,22 @@
           "official_rallies": 50,
           "review": {
             "complete": 0,
-            "not_reviewed": 16,
-            "partial": 34
+            "not_reviewed": 0,
+            "partial": 50
           },
           "set": 1,
           "skill_coverage": {
             "attack": {
               "complete": 0,
               "eligible_rallies": 0,
-              "not_reviewed": 26,
-              "partial": 24
+              "not_reviewed": 20,
+              "partial": 30
             },
             "block": {
               "complete": 0,
               "eligible_rallies": 0,
-              "not_reviewed": 48,
-              "partial": 2
+              "not_reviewed": 44,
+              "partial": 6
             },
             "dig": {
               "complete": 0,
@@ -1223,15 +1245,15 @@
               "partial": 0
             },
             "reception": {
-              "complete": 13,
-              "eligible_rallies": 13,
-              "not_reviewed": 37,
+              "complete": 20,
+              "eligible_rallies": 20,
+              "not_reviewed": 30,
               "partial": 0
             },
             "serve": {
-              "complete": 22,
-              "eligible_rallies": 22,
-              "not_reviewed": 28,
+              "complete": 31,
+              "eligible_rallies": 31,
+              "not_reviewed": 19,
               "partial": 0
             },
             "set": {
@@ -1247,22 +1269,22 @@
           "official_rallies": 41,
           "review": {
             "complete": 0,
-            "not_reviewed": 16,
-            "partial": 25
+            "not_reviewed": 0,
+            "partial": 41
           },
           "set": 2,
           "skill_coverage": {
             "attack": {
               "complete": 0,
               "eligible_rallies": 0,
-              "not_reviewed": 19,
-              "partial": 22
+              "not_reviewed": 12,
+              "partial": 29
             },
             "block": {
               "complete": 0,
               "eligible_rallies": 0,
-              "not_reviewed": 39,
-              "partial": 2
+              "not_reviewed": 34,
+              "partial": 7
             },
             "dig": {
               "complete": 0,
@@ -1271,15 +1293,15 @@
               "partial": 0
             },
             "reception": {
-              "complete": 10,
-              "eligible_rallies": 10,
-              "not_reviewed": 31,
+              "complete": 16,
+              "eligible_rallies": 16,
+              "not_reviewed": 25,
               "partial": 0
             },
             "serve": {
-              "complete": 15,
-              "eligible_rallies": 15,
-              "not_reviewed": 26,
+              "complete": 25,
+              "eligible_rallies": 25,
+              "not_reviewed": 16,
               "partial": 0
             },
             "set": {
@@ -1295,22 +1317,22 @@
           "official_rallies": 42,
           "review": {
             "complete": 0,
-            "not_reviewed": 27,
-            "partial": 15
+            "not_reviewed": 22,
+            "partial": 20
           },
           "set": 3,
           "skill_coverage": {
             "attack": {
               "complete": 0,
               "eligible_rallies": 0,
-              "not_reviewed": 31,
-              "partial": 11
+              "not_reviewed": 27,
+              "partial": 15
             },
             "block": {
               "complete": 0,
               "eligible_rallies": 0,
-              "not_reviewed": 40,
-              "partial": 2
+              "not_reviewed": 39,
+              "partial": 3
             },
             "dig": {
               "complete": 0,
@@ -1319,15 +1341,15 @@
               "partial": 0
             },
             "reception": {
-              "complete": 7,
-              "eligible_rallies": 7,
-              "not_reviewed": 35,
+              "complete": 11,
+              "eligible_rallies": 11,
+              "not_reviewed": 31,
               "partial": 0
             },
             "serve": {
-              "complete": 10,
-              "eligible_rallies": 10,
-              "not_reviewed": 32,
+              "complete": 11,
+              "eligible_rallies": 11,
+              "not_reviewed": 31,
               "partial": 0
             },
             "set": {
@@ -1343,22 +1365,22 @@
           "official_rallies": 48,
           "review": {
             "complete": 0,
-            "not_reviewed": 23,
-            "partial": 25
+            "not_reviewed": 10,
+            "partial": 38
           },
           "set": 4,
           "skill_coverage": {
             "attack": {
               "complete": 0,
               "eligible_rallies": 0,
-              "not_reviewed": 31,
-              "partial": 17
+              "not_reviewed": 22,
+              "partial": 26
             },
             "block": {
               "complete": 0,
               "eligible_rallies": 0,
-              "not_reviewed": 48,
-              "partial": 0
+              "not_reviewed": 46,
+              "partial": 2
             },
             "dig": {
               "complete": 0,
@@ -1367,15 +1389,15 @@
               "partial": 0
             },
             "reception": {
-              "complete": 7,
-              "eligible_rallies": 7,
-              "not_reviewed": 41,
+              "complete": 17,
+              "eligible_rallies": 17,
+              "not_reviewed": 31,
               "partial": 0
             },
             "serve": {
-              "complete": 18,
-              "eligible_rallies": 18,
-              "not_reviewed": 30,
+              "complete": 21,
+              "eligible_rallies": 21,
+              "not_reviewed": 27,
               "partial": 0
             },
             "set": {
@@ -1390,42 +1412,42 @@
       ],
       "skills": {
         "attack": {
-          "attributed": 44,
-          "classified": 44,
+          "attributed": 61,
+          "classified": 61,
           "confidence": {
-            "medium": 44
+            "medium": 61
           },
           "coverage": {
             "complete": 0,
             "eligible_rallies": 0,
-            "not_reviewed": 107,
+            "not_reviewed": 81,
             "official_rallies": 181,
-            "partial": 74
+            "partial": 100
           },
           "eligible": 0,
           "low_or_inferred": 0,
-          "observed": 44,
-          "records": 44,
+          "observed": 61,
+          "records": 61,
           "unknown_actor": 0,
           "unknown_outcome": 0
         },
         "block": {
-          "attributed": 2,
-          "classified": 2,
+          "attributed": 10,
+          "classified": 10,
           "confidence": {
-            "medium": 2
+            "medium": 10
           },
           "coverage": {
             "complete": 0,
             "eligible_rallies": 0,
-            "not_reviewed": 175,
+            "not_reviewed": 163,
             "official_rallies": 181,
-            "partial": 6
+            "partial": 18
           },
           "eligible": 0,
           "low_or_inferred": 0,
-          "observed": 2,
-          "records": 2,
+          "observed": 10,
+          "records": 10,
           "unknown_actor": 0,
           "unknown_outcome": 0
         },
@@ -1448,42 +1470,42 @@
           "unknown_outcome": 0
         },
         "reception": {
-          "attributed": 37,
-          "classified": 37,
+          "attributed": 64,
+          "classified": 64,
           "confidence": {
-            "medium": 37
+            "medium": 64
           },
           "coverage": {
-            "complete": 37,
-            "eligible_rallies": 37,
-            "not_reviewed": 144,
+            "complete": 64,
+            "eligible_rallies": 64,
+            "not_reviewed": 117,
             "official_rallies": 181,
             "partial": 0
           },
-          "eligible": 37,
+          "eligible": 64,
           "low_or_inferred": 0,
-          "observed": 37,
-          "records": 37,
+          "observed": 64,
+          "records": 64,
           "unknown_actor": 0,
           "unknown_outcome": 0
         },
         "serve": {
-          "attributed": 54,
-          "classified": 54,
+          "attributed": 76,
+          "classified": 76,
           "confidence": {
-            "medium": 54
+            "medium": 76
           },
           "coverage": {
-            "complete": 65,
-            "eligible_rallies": 65,
-            "not_reviewed": 116,
+            "complete": 88,
+            "eligible_rallies": 88,
+            "not_reviewed": 93,
             "official_rallies": 181,
             "partial": 0
           },
-          "eligible": 54,
+          "eligible": 76,
           "low_or_inferred": 0,
-          "observed": 54,
-          "records": 54,
+          "observed": 76,
+          "records": 76,
           "unknown_actor": 0,
           "unknown_outcome": 0
         },
@@ -1507,9 +1529,9 @@
         }
       },
       "source_sha256": {
-        "manifest.json": "6037804cb11cfd200db8cb7a2a081047f64762b80024398aaf1cf9a913f00a48",
-        "match.json": "5848e3d9e4dcae0e404024cc28af020838bc6933904b3e1b230e74883f5980d3",
-        "rallies.csv": "3e5dd35433982ba97471522989d3e40145757c13e09dae8c3e6a20dd70d47e30"
+        "manifest.json": "f2628ab42e7ab8a87fcb576db24414bc49b36dac14e3c2735d5f2cea19c68bb9",
+        "match.json": "1fb1ba91c1a7a061c9686dc15486aac80aa45a1e6541c7d87dbbe90960ea6a74",
+        "rallies.csv": "15225ffededa3fbbc34b1922f151908c35978fc9ec6b319d46e96cc52ae293bd"
       },
       "team": "Spaarnestad HS 11"
     },
@@ -1646,9 +1668,9 @@
         "technical_observations": true
       },
       "inputs": {
-        "anchors_sha256": "6ad1808334e4df65810816e9d62bcd3ef61eb137eb50c31f0571ed2504fc164c",
-        "match_json_sha256": "5848e3d9e4dcae0e404024cc28af020838bc6933904b3e1b230e74883f5980d3",
-        "rallies_sha256": "3e5dd35433982ba97471522989d3e40145757c13e09dae8c3e6a20dd70d47e30"
+        "anchors_sha256": "36f024fc300612158832d757ad9b61b1f861d0222e5b7f8475bf2257cf405cf5",
+        "match_json_sha256": "1fb1ba91c1a7a061c9686dc15486aac80aa45a1e6541c7d87dbbe90960ea6a74",
+        "rallies_sha256": "15225ffededa3fbbc34b1922f151908c35978fc9ec6b319d46e96cc52ae293bd"
       },
       "match_id": "2017651",
       "per_rotation": {
@@ -1660,9 +1682,9 @@
           "serve_aces": 3,
           "serve_attempts": 27,
           "serve_classified_high": 0,
-          "serve_classified_medium": 14,
+          "serve_classified_medium": 17,
           "serve_errors": 0,
-          "serve_outcome_classified": 14,
+          "serve_outcome_classified": 17,
           "serve_rate": 0.6667,
           "serve_reviewed": 22,
           "serve_small_sample": false,
@@ -1676,9 +1698,9 @@
           "serve_aces": 0,
           "serve_attempts": 19,
           "serve_classified_high": 0,
-          "serve_classified_medium": 14,
+          "serve_classified_medium": 16,
           "serve_errors": 2,
-          "serve_outcome_classified": 14,
+          "serve_outcome_classified": 16,
           "serve_rate": 0.5789,
           "serve_reviewed": 16,
           "serve_small_sample": false,
@@ -1708,9 +1730,9 @@
           "serve_aces": 0,
           "serve_attempts": 10,
           "serve_classified_high": 0,
-          "serve_classified_medium": 6,
+          "serve_classified_medium": 7,
           "serve_errors": 1,
-          "serve_outcome_classified": 6,
+          "serve_outcome_classified": 7,
           "serve_rate": 0.2,
           "serve_reviewed": 8,
           "serve_small_sample": false,
@@ -1724,9 +1746,9 @@
           "serve_aces": 0,
           "serve_attempts": 15,
           "serve_classified_high": 0,
-          "serve_classified_medium": 10,
+          "serve_classified_medium": 12,
           "serve_errors": 4,
-          "serve_outcome_classified": 10,
+          "serve_outcome_classified": 12,
           "serve_rate": 0.4667,
           "serve_reviewed": 13,
           "serve_small_sample": false,
@@ -1740,9 +1762,9 @@
           "serve_aces": 0,
           "serve_attempts": 11,
           "serve_classified_high": 0,
-          "serve_classified_medium": 6,
+          "serve_classified_medium": 8,
           "serve_errors": 1,
-          "serve_outcome_classified": 6,
+          "serve_outcome_classified": 8,
           "serve_rate": 0.3636,
           "serve_reviewed": 9,
           "serve_small_sample": false,
@@ -1769,9 +1791,9 @@
             "serve_aces": 0,
             "serve_attempts": 6,
             "serve_classified_high": 0,
-            "serve_classified_medium": 5,
+            "serve_classified_medium": 6,
             "serve_errors": 0,
-            "serve_outcome_classified": 5,
+            "serve_outcome_classified": 6,
             "serve_reviewed": 6,
             "serve_won": 4
           },
@@ -1805,9 +1827,9 @@
             "serve_aces": 0,
             "serve_attempts": 4,
             "serve_classified_high": 0,
-            "serve_classified_medium": 2,
+            "serve_classified_medium": 3,
             "serve_errors": 1,
-            "serve_outcome_classified": 2,
+            "serve_outcome_classified": 3,
             "serve_reviewed": 4,
             "serve_won": 2
           },
@@ -1817,9 +1839,9 @@
             "serve_aces": 0,
             "serve_attempts": 3,
             "serve_classified_high": 0,
-            "serve_classified_medium": 1,
+            "serve_classified_medium": 2,
             "serve_errors": 1,
-            "serve_outcome_classified": 1,
+            "serve_outcome_classified": 2,
             "serve_reviewed": 3,
             "serve_won": 1
           }
@@ -1831,9 +1853,9 @@
             "serve_aces": 0,
             "serve_attempts": 8,
             "serve_classified_high": 0,
-            "serve_classified_medium": 3,
+            "serve_classified_medium": 6,
             "serve_errors": 0,
-            "serve_outcome_classified": 3,
+            "serve_outcome_classified": 6,
             "serve_reviewed": 8,
             "serve_won": 6
           },
@@ -1843,9 +1865,9 @@
             "serve_aces": 0,
             "serve_attempts": 5,
             "serve_classified_high": 0,
-            "serve_classified_medium": 4,
+            "serve_classified_medium": 5,
             "serve_errors": 2,
-            "serve_outcome_classified": 4,
+            "serve_outcome_classified": 5,
             "serve_reviewed": 5,
             "serve_won": 3
           },
@@ -1867,9 +1889,9 @@
             "serve_aces": 0,
             "serve_attempts": 2,
             "serve_classified_high": 0,
-            "serve_classified_medium": 1,
+            "serve_classified_medium": 2,
             "serve_errors": 0,
-            "serve_outcome_classified": 1,
+            "serve_outcome_classified": 2,
             "serve_reviewed": 2,
             "serve_won": 0
           },
@@ -1879,9 +1901,9 @@
             "serve_aces": 0,
             "serve_attempts": 3,
             "serve_classified_high": 0,
-            "serve_classified_medium": 2,
+            "serve_classified_medium": 3,
             "serve_errors": 1,
-            "serve_outcome_classified": 2,
+            "serve_outcome_classified": 3,
             "serve_reviewed": 3,
             "serve_won": 1
           },
@@ -1891,9 +1913,9 @@
             "serve_aces": 0,
             "serve_attempts": 3,
             "serve_classified_high": 0,
-            "serve_classified_medium": 2,
+            "serve_classified_medium": 3,
             "serve_errors": 0,
-            "serve_outcome_classified": 2,
+            "serve_outcome_classified": 3,
             "serve_reviewed": 3,
             "serve_won": 1
           }
@@ -3228,18 +3250,18 @@
     }
   },
   "player_inputs": {
-    "anchors.json": "6ad1808334e4df65810816e9d62bcd3ef61eb137eb50c31f0571ed2504fc164c",
-    "player-actions.json": "24e0291a867dc09e1f843c112d31ca93304d11f36e570d6fb3bc4a159e36bbed",
+    "anchors.json": "36f024fc300612158832d757ad9b61b1f861d0222e5b7f8475bf2257cf405cf5",
+    "player-actions.json": "2cbe5599f6bc685a7e4152d1d6cd71434cde3d8749ba1921c4c528f9b2d18b75",
     "roster.json": "5c32bfe87282f87b2cb93b454ecd539a91170122a6de924c5c3626e510e60042"
   },
   "team": {
     "analytical_eligibility": {
-      "reason": "All 181 points, serving sides and rotations are resolved. Technical tags cover 150 filmed rallies in part; 31 rallies are score only.",
+      "reason": "All 181 points, serving sides and rotations are resolved. Technical observations cover tagged contacts only.",
       "score_flow": true,
       "season_rate_aggregation": true,
       "technical_observations": true
     },
-    "available_at": "2026-12-27T09:03:27.940308+00:00",
+    "available_at": "2026-12-27T18:12:30.142364+00:00",
     "breakpoint": {
       "attempts": 92,
       "rate": 0.4783,
@@ -3247,8 +3269,8 @@
     },
     "classified_outcomes": {
       "attempts": 181,
-      "rate": 0.6022,
-      "won": 109
+      "rate": 0.8232,
+      "won": 149
     },
     "close_late": {
       "attempts": 19,
@@ -3610,43 +3632,48 @@
     "official_url": "https://api.nevobo.nl/permalink/wedstrijd/2017651",
     "opponent": "vv Jonas HS 4",
     "outcome_confidence": {
-      "low": 2,
-      "medium": 107,
-      "unknown": 72
+      "medium": 149,
+      "unknown": 32
     },
     "outcomes": {
       "them:ace": 5,
-      "them:attack_error": 10,
-      "them:block": 5,
-      "them:kill": 22,
+      "them:attack_error": 15,
+      "them:ball_handling": 3,
+      "them:block": 8,
+      "them:kill": 27,
+      "them:net_fault": 3,
+      "them:other_error": 1,
       "them:serve_error": 9,
-      "them:unknown": 37,
+      "them:unknown": 17,
       "us:ace": 4,
-      "us:attack_error": 10,
-      "us:block": 3,
-      "us:kill": 34,
+      "us:attack_error": 12,
+      "us:ball_handling": 4,
+      "us:block": 10,
+      "us:kill": 38,
+      "us:line_fault": 1,
+      "us:net_fault": 1,
+      "us:other_error": 1,
       "us:serve_error": 7,
-      "us:unknown": 35
+      "us:unknown": 15
     },
     "overlay_game_id": 15,
     "overlay_status": "scores_agree",
     "partial_or_score_only": 128,
     "phase_classified": {
       "attempts": 181,
-      "rate": 0.1768,
-      "won": 32
+      "rate": 0.1713,
+      "won": 31
     },
     "phase_confidence": {
-      "low": 5,
+      "low": 4,
       "medium": 27,
-      "unknown": 149
+      "unknown": 150
     },
     "rally_phases": {
       "them:first_attack": 2,
-      "them:reception": 2,
-      "them:serve": 13,
+      "them:serve": 14,
       "them:transition": 1,
-      "them:unknown": 70,
+      "them:unknown": 71,
       "us:first_attack": 2,
       "us:serve": 11,
       "us:transition": 1,
@@ -3716,22 +3743,23 @@
           24
         ],
         "outcome_confidence": {
-          "medium": 34,
-          "unknown": 16
+          "medium": 50
         },
         "outcomes": {
           "them:ace": 2,
-          "them:attack_error": 4,
-          "them:block": 1,
+          "them:attack_error": 5,
+          "them:ball_handling": 2,
+          "them:block": 3,
           "them:kill": 8,
+          "them:net_fault": 2,
           "them:serve_error": 2,
-          "them:unknown": 7,
           "us:ace": 2,
-          "us:attack_error": 2,
-          "us:block": 1,
-          "us:kill": 9,
-          "us:serve_error": 3,
-          "us:unknown": 9
+          "us:attack_error": 3,
+          "us:ball_handling": 3,
+          "us:block": 3,
+          "us:kill": 11,
+          "us:other_error": 1,
+          "us:serve_error": 3
         },
         "phase_confidence": {
           "medium": 9,
@@ -3803,7 +3831,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               3,
               0
@@ -3812,8 +3840,8 @@
               2,
               0
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "ball_handling",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 3,
@@ -3821,16 +3849,16 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 1093.0,
+            "t_end": 1091.5,
             "t_score_change": 1100.0,
-            "t_serve": 1080.0,
+            "t_serve": 1080.2,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               3,
               1
@@ -3839,8 +3867,8 @@
               3,
               0
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "net_fault",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 4,
@@ -3848,9 +3876,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 1126.0,
+            "t_end": 1127.0,
             "t_score_change": 1136.5,
-            "t_serve": 1118.0,
+            "t_serve": 1119.1,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -3911,7 +3939,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               5,
               2
@@ -3920,8 +3948,8 @@
               4,
               2
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 7,
@@ -3929,9 +3957,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 1175.0,
+            "t_end": 1174.2,
             "t_score_change": 1177.0,
-            "t_serve": 1168.3,
+            "t_serve": 1168.8,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -4100,7 +4128,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               8,
               6
@@ -4109,8 +4137,8 @@
               8,
               5
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "ball_handling",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 14,
@@ -4118,9 +4146,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 1346.0,
+            "t_end": 1343.1,
             "t_score_change": 1351.5,
-            "t_serve": 1334.8,
+            "t_serve": 1335.8,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -4154,7 +4182,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               8,
               8
@@ -4163,8 +4191,8 @@
               8,
               7
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 16,
@@ -4172,7 +4200,7 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 1389.0,
+            "t_end": 1387.8,
             "t_score_change": 1395.5,
             "t_serve": 1373.0,
             "timing_confidence": "medium",
@@ -4181,7 +4209,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               9,
               8
@@ -4190,8 +4218,8 @@
               8,
               8
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 17,
@@ -4199,9 +4227,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 1415.0,
+            "t_end": 1415.4,
             "t_score_change": 1421.5,
-            "t_serve": 1401.0,
+            "t_serve": 1400.1,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -4235,7 +4263,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               10,
               9
@@ -4244,8 +4272,8 @@
               9,
               9
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "attack_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 19,
@@ -4253,16 +4281,16 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 1486.0,
+            "t_end": 1485.7,
             "t_score_change": 1489.5,
-            "t_serve": 1471.0,
+            "t_serve": 1478.5,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               11,
               9
@@ -4271,8 +4299,8 @@
               10,
               9
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 20,
@@ -4280,9 +4308,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 1505.0,
+            "t_end": 1507.0,
             "t_score_change": 1511.0,
-            "t_serve": 1500.8,
+            "t_serve": 1501.0,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -4316,7 +4344,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               11,
               11
@@ -4325,8 +4353,8 @@
               11,
               10
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "net_fault",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 22,
@@ -4334,10 +4362,10 @@
             "score_confidence": "medium",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 1548.0,
+            "t_end": 1549.6,
             "t_score_change": 1565.0,
-            "t_serve": 1536.0,
-            "timing_confidence": "low",
+            "t_serve": 1539.2,
+            "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "them"
@@ -4370,7 +4398,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               13,
               11
@@ -4379,8 +4407,8 @@
               12,
               11
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "ball_handling",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 24,
@@ -4388,9 +4416,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 1589.0,
+            "t_end": 1588.9,
             "t_score_change": 1592.5,
-            "t_serve": 1584.3,
+            "t_serve": 1584.6,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -4694,7 +4722,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               17,
               19
@@ -4703,8 +4731,8 @@
               17,
               18
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 36,
@@ -4712,9 +4740,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 1874.0,
+            "t_end": 1873.0,
             "t_score_change": 1879.5,
-            "t_serve": 1866.0,
+            "t_serve": 1868.3,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -4775,7 +4803,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               19,
               20
@@ -4784,8 +4812,8 @@
               18,
               20
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 39,
@@ -4793,16 +4821,16 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 2008.0,
+            "t_end": 2007.9,
             "t_score_change": 2014.5,
-            "t_serve": 1995.0,
+            "t_serve": 1998.5,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               19,
               21
@@ -4811,8 +4839,8 @@
               19,
               20
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "ball_handling",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 40,
@@ -4820,9 +4848,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 2043.0,
+            "t_end": 2042.1,
             "t_score_change": 2049.5,
-            "t_serve": 2028.0,
+            "t_serve": 2027.3,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -4883,7 +4911,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               21,
               22
@@ -4892,8 +4920,8 @@
               20,
               22
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "ball_handling",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 43,
@@ -4901,9 +4929,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 2110.0,
+            "t_end": 2109.2,
             "t_score_change": 2113.0,
-            "t_serve": 2097.8,
+            "t_serve": 2098.2,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -4964,7 +4992,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               22,
               24
@@ -4973,8 +5001,8 @@
               22,
               23
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "attack_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 46,
@@ -4982,16 +5010,16 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 2177.0,
+            "t_end": 2176.4,
             "t_score_change": 2182.0,
-            "t_serve": 2166.8,
+            "t_serve": 2167.4,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               23,
               24
@@ -5000,8 +5028,8 @@
               22,
               24
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "other_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 47,
@@ -5009,9 +5037,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 2197.0,
+            "t_end": 2198.0,
             "t_score_change": 2202.0,
-            "t_serve": 2188.0,
+            "t_serve": 2189.2,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -5120,7 +5148,7 @@
         },
         "duration_sample": {
           "count": 11,
-          "sum_seconds": 55.7
+          "sum_seconds": 55.3
         },
         "gaps": [],
         "largest_observed_deficit": 3,
@@ -5147,19 +5175,20 @@
           16
         ],
         "outcome_confidence": {
-          "medium": 26,
-          "unknown": 15
+          "medium": 41
         },
         "outcomes": {
-          "them:attack_error": 2,
+          "them:attack_error": 5,
           "them:block": 2,
-          "them:kill": 3,
+          "them:kill": 5,
+          "them:net_fault": 1,
           "them:serve_error": 3,
-          "them:unknown": 6,
           "us:attack_error": 4,
-          "us:kill": 11,
-          "us:serve_error": 1,
-          "us:unknown": 9
+          "us:ball_handling": 1,
+          "us:block": 5,
+          "us:kill": 13,
+          "us:net_fault": 1,
+          "us:serve_error": 1
         },
         "phase_confidence": {
           "low": 2,
@@ -5180,7 +5209,7 @@
         },
         "score_timeline": [
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               1,
               0
@@ -5189,8 +5218,8 @@
               0,
               0
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "net_fault",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 1,
@@ -5198,9 +5227,9 @@
             "score_confidence": "medium",
             "serving": "them",
             "serving_source": "observed",
-            "t_end": 2481.0,
+            "t_end": 2481.7,
             "t_score_change": 2493.5,
-            "t_serve": 2471.0,
+            "t_serve": 2471.6,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -5234,7 +5263,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               1,
               2
@@ -5243,8 +5272,8 @@
               1,
               1
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "attack_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 3,
@@ -5252,16 +5281,16 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "observed",
-            "t_end": 2562.0,
+            "t_end": 2560.9,
             "t_score_change": 2565.5,
-            "t_serve": 2555.0,
+            "t_serve": 2555.5,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               2,
               2
@@ -5270,8 +5299,8 @@
               1,
               2
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 4,
@@ -5279,9 +5308,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "observed",
-            "t_end": 2582.5,
+            "t_end": 2583.3,
             "t_score_change": 2585.5,
-            "t_serve": 2575.0,
+            "t_serve": 2575.1,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "full",
@@ -5306,16 +5335,16 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "observed",
-            "t_end": 2600.8,
+            "t_end": 2600.2,
             "t_score_change": 2607.5,
-            "t_serve": 2599.5,
+            "t_serve": 2599.4,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "full",
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               3,
               3
@@ -5324,8 +5353,8 @@
               2,
               3
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 6,
@@ -5333,9 +5362,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "observed",
-            "t_end": 2629.0,
+            "t_end": 2627.9,
             "t_score_change": 2634.0,
-            "t_serve": 2620.8,
+            "t_serve": 2620.3,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "full",
@@ -5396,7 +5425,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               4,
               5
@@ -5405,8 +5434,8 @@
               4,
               4
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 9,
@@ -5414,16 +5443,16 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 2697.5,
+            "t_end": 2695.6,
             "t_score_change": 2701.0,
-            "t_serve": 2690.0,
+            "t_serve": 2692.8,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               4,
               6
@@ -5432,8 +5461,8 @@
               4,
               5
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "attack_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 10,
@@ -5441,10 +5470,10 @@
             "score_confidence": "medium",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 2741.0,
+            "t_end": 2727.6,
             "t_score_change": 2744.0,
-            "t_serve": 2717.0,
-            "timing_confidence": "low",
+            "t_serve": 2714.7,
+            "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "them"
@@ -5504,7 +5533,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               6,
               7
@@ -5513,8 +5542,8 @@
               5,
               7
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 13,
@@ -5522,9 +5551,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 2807.0,
+            "t_end": 2806.7,
             "t_score_change": 2813.0,
-            "t_serve": 2786.0,
+            "t_serve": 2790.4,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -5666,7 +5695,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               10,
               9
@@ -5675,8 +5704,8 @@
               9,
               9
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "first_attack",
             "phase_confidence": "low",
             "rally": 19,
@@ -5684,9 +5713,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "observed",
-            "t_end": 2971.5,
+            "t_end": 2970.7,
             "t_score_change": 2975.0,
-            "t_serve": 2966.0,
+            "t_serve": 2966.5,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -5720,7 +5749,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               12,
               9
@@ -5729,8 +5758,8 @@
               11,
               9
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 21,
@@ -5738,9 +5767,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 3031.0,
+            "t_end": 3029.5,
             "t_score_change": 3034.5,
-            "t_serve": 3019.0,
+            "t_serve": 3019.9,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -5774,7 +5803,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               13,
               10
@@ -5783,8 +5812,8 @@
               13,
               9
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "net_fault",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 23,
@@ -5792,16 +5821,16 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 3146.0,
+            "t_end": 3141.7,
             "t_score_change": 3154.0,
-            "t_serve": 3116.0,
+            "t_serve": 3119.6,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               13,
               11
@@ -5810,8 +5839,8 @@
               13,
               10
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 24,
@@ -5819,10 +5848,10 @@
             "score_confidence": "medium",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 3225.0,
+            "t_end": 3222.9,
             "t_score_change": 3227.5,
-            "t_serve": 3215.0,
-            "timing_confidence": "low",
+            "t_serve": 3215.2,
+            "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "them"
@@ -5882,7 +5911,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               16,
               11
@@ -5891,8 +5920,8 @@
               15,
               11
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 27,
@@ -5900,9 +5929,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 3320.0,
+            "t_end": 3316.3,
             "t_score_change": 3325.5,
-            "t_serve": 3310.0,
+            "t_serve": 3311.1,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -6179,7 +6208,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               22,
               16
@@ -6188,8 +6217,8 @@
               22,
               15
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "attack_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 38,
@@ -6197,9 +6226,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 3576.0,
+            "t_end": 3573.7,
             "t_score_change": 3580.0,
-            "t_serve": 3564.0,
+            "t_serve": 3564.7,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -6233,7 +6262,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               24,
               16
@@ -6242,8 +6271,8 @@
               23,
               16
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "ball_handling",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 40,
@@ -6251,16 +6280,16 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "observed",
-            "t_end": 3619.0,
+            "t_end": 3616.9,
             "t_score_change": 3623.0,
-            "t_serve": 3612.0,
+            "t_serve": 3612.1,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               25,
               16
@@ -6269,8 +6298,8 @@
               24,
               16
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 41,
@@ -6278,9 +6307,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 3663.0,
+            "t_end": 3661.0,
             "t_score_change": 3668.5,
-            "t_serve": 3635.0,
+            "t_serve": 3634.8,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -6308,7 +6337,7 @@
         },
         "duration_sample": {
           "count": 8,
-          "sum_seconds": 67.0
+          "sum_seconds": 66.5
         },
         "gaps": [],
         "largest_observed_deficit": 8,
@@ -6335,15 +6364,16 @@
           25
         ],
         "outcome_confidence": {
-          "medium": 16,
-          "unknown": 26
+          "medium": 20,
+          "unknown": 22
         },
         "outcomes": {
           "them:ace": 2,
-          "them:attack_error": 2,
-          "them:block": 1,
-          "them:kill": 3,
-          "them:unknown": 17,
+          "them:attack_error": 3,
+          "them:block": 2,
+          "them:kill": 4,
+          "them:other_error": 1,
+          "them:unknown": 13,
           "us:attack_error": 1,
           "us:block": 1,
           "us:kill": 5,
@@ -6531,7 +6561,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               3,
               4
@@ -6540,8 +6570,8 @@
               3,
               3
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 7,
@@ -6549,9 +6579,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 4015.5,
+            "t_end": 4015.7,
             "t_score_change": 4021.5,
-            "t_serve": 4007.0,
+            "t_serve": 4006.5,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "full",
@@ -6585,7 +6615,7 @@
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               4,
               5
@@ -6594,8 +6624,8 @@
               4,
               4
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "other_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 9,
@@ -6603,9 +6633,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 4078.5,
+            "t_end": 4077.5,
             "t_score_change": 4083.0,
-            "t_serve": 4061.5,
+            "t_serve": 4062.0,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -6630,9 +6660,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 4099.5,
+            "t_end": 4099.7,
             "t_score_change": 4104.5,
-            "t_serve": 4093.0,
+            "t_serve": 4094.4,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "full",
@@ -6693,7 +6723,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               5,
               8
@@ -6702,8 +6732,8 @@
               5,
               7
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "block",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 13,
@@ -6711,9 +6741,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 4192.5,
+            "t_end": 4192.1,
             "t_score_change": 4208.5,
-            "t_serve": 4179.0,
+            "t_serve": 4176.9,
             "timing_confidence": "medium",
             "video_id": "part1",
             "visibility": "partial",
@@ -6774,7 +6804,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               6,
               10
@@ -6783,8 +6813,8 @@
               6,
               9
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "attack_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 16,
@@ -6792,7 +6822,7 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 4256.5,
+            "t_end": 4255.0,
             "t_score_change": 4267.5,
             "t_serve": 4246.5,
             "timing_confidence": "medium",
@@ -7524,7 +7554,7 @@
         },
         "duration_sample": {
           "count": 33,
-          "sum_seconds": 197.8
+          "sum_seconds": 202.7
         },
         "gaps": [],
         "largest_observed_deficit": 3,
@@ -7551,35 +7581,35 @@
           23
         ],
         "outcome_confidence": {
-          "low": 2,
-          "medium": 31,
-          "unknown": 15
+          "medium": 38,
+          "unknown": 10
         },
         "outcomes": {
           "them:ace": 1,
           "them:attack_error": 2,
+          "them:ball_handling": 1,
           "them:block": 1,
-          "them:kill": 8,
+          "them:kill": 10,
           "them:serve_error": 4,
-          "them:unknown": 7,
+          "them:unknown": 4,
           "us:ace": 2,
-          "us:attack_error": 3,
+          "us:attack_error": 4,
           "us:block": 1,
           "us:kill": 9,
+          "us:line_fault": 1,
           "us:serve_error": 2,
-          "us:unknown": 8
+          "us:unknown": 6
         },
         "phase_confidence": {
-          "low": 2,
+          "low": 1,
           "medium": 11,
-          "unknown": 35
+          "unknown": 36
         },
         "rally_phases": {
           "them:first_attack": 1,
-          "them:reception": 2,
-          "them:serve": 4,
+          "them:serve": 5,
           "them:transition": 1,
-          "them:unknown": 15,
+          "them:unknown": 16,
           "us:first_attack": 1,
           "us:serve": 4,
           "us:unknown": 20
@@ -7872,16 +7902,16 @@
             ],
             "outcome": "kill",
             "outcome_confidence": "medium",
-            "phase": "reception",
-            "phase_confidence": "medium",
+            "phase": "unknown",
+            "phase_confidence": "unknown",
             "rally": 11,
             "review_status": "reviewed",
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "observed",
-            "t_end": 19.5,
+            "t_end": 19.7,
             "t_score_change": 25.0,
-            "t_serve": 16.3,
+            "t_serve": 17.0,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
@@ -7906,9 +7936,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 53.3,
+            "t_end": 50.7,
             "t_score_change": 57.0,
-            "t_serve": 44.0,
+            "t_serve": 43.6,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
@@ -8014,16 +8044,16 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "observed",
-            "t_end": 123.3,
+            "t_end": 122.8,
             "t_score_change": 130.5,
-            "t_serve": 118.8,
+            "t_serve": 118.5,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               8,
               9
@@ -8032,8 +8062,8 @@
               8,
               8
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 17,
@@ -8041,9 +8071,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 137.3,
+            "t_end": 138.0,
             "t_score_change": 142.5,
-            "t_serve": 134.8,
+            "t_serve": 134.2,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
@@ -8068,9 +8098,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 160.3,
+            "t_end": 160.5,
             "t_score_change": 167.0,
-            "t_serve": 155.5,
+            "t_serve": 154.9,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
@@ -8230,16 +8260,16 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 298.3,
+            "t_end": 298.7,
             "t_score_change": 308.0,
-            "t_serve": 293.5,
+            "t_serve": 294.0,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
             "winner": "us"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               14,
               11
@@ -8248,8 +8278,8 @@
               13,
               11
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "line_fault",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 25,
@@ -8257,9 +8287,9 @@
             "score_confidence": "high",
             "serving": "us",
             "serving_source": "inferred",
-            "t_end": 329.7,
+            "t_end": 327.8,
             "t_score_change": 335.5,
-            "t_serve": 318.0,
+            "t_serve": 314.9,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "partial",
@@ -8320,7 +8350,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               15,
               13
@@ -8329,8 +8359,8 @@
               14,
               13
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "attack_error",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 28,
@@ -8338,9 +8368,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 435.5,
+            "t_end": 434.2,
             "t_score_change": 442.5,
-            "t_serve": 418.0,
+            "t_serve": 419.1,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
@@ -8465,17 +8495,17 @@
               15
             ],
             "outcome": "ace",
-            "outcome_confidence": "low",
-            "phase": "reception",
-            "phase_confidence": "low",
+            "outcome_confidence": "medium",
+            "phase": "serve",
+            "phase_confidence": "medium",
             "rally": 33,
             "review_status": "reviewed",
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "observed",
-            "t_end": 593.8,
+            "t_end": 594.1,
             "t_score_change": 602.0,
-            "t_serve": 592.3,
+            "t_serve": 591.9,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
@@ -8563,7 +8593,7 @@
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "us",
             "after": [
               19,
               18
@@ -8572,8 +8602,8 @@
               19,
               17
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "ball_handling",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 37,
@@ -8581,9 +8611,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "observed",
-            "t_end": 687.5,
+            "t_end": 686.8,
             "t_score_change": 694.0,
-            "t_serve": 683.3,
+            "t_serve": 681.5,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "partial",
@@ -8600,7 +8630,7 @@
               18
             ],
             "outcome": "kill",
-            "outcome_confidence": "low",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 38,
@@ -8608,16 +8638,16 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 713.5,
+            "t_end": 712.5,
             "t_score_change": 721.5,
-            "t_serve": 709.0,
+            "t_serve": 700.2,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
             "winner": "them"
           },
           {
-            "actor": "unknown",
+            "actor": "them",
             "after": [
               19,
               20
@@ -8626,8 +8656,8 @@
               19,
               19
             ],
-            "outcome": "unknown",
-            "outcome_confidence": "unknown",
+            "outcome": "kill",
+            "outcome_confidence": "medium",
             "phase": "unknown",
             "phase_confidence": "unknown",
             "rally": 39,
@@ -8635,9 +8665,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 734.5,
+            "t_end": 733.8,
             "t_score_change": 749.0,
-            "t_serve": 727.2,
+            "t_serve": 727.0,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "partial",
@@ -8716,9 +8746,9 @@
             "score_confidence": "high",
             "serving": "them",
             "serving_source": "inferred",
-            "t_end": 892.5,
+            "t_end": 891.4,
             "t_score_change": 896.0,
-            "t_serve": 886.3,
+            "t_serve": 885.5,
             "timing_confidence": "medium",
             "video_id": "part2",
             "visibility": "full",
@@ -8903,16 +8933,16 @@
     },
     "source_schema_version": "1.1",
     "source_sha256": {
-      "manifest.json": "6037804cb11cfd200db8cb7a2a081047f64762b80024398aaf1cf9a913f00a48",
+      "manifest.json": "f2628ab42e7ab8a87fcb576db24414bc49b36dac14e3c2735d5f2cea19c68bb9",
       "observations.json": "b2ca53338df57facf90995f3c4a496056e2afc9cac89fca2370bec34bdd92a01",
-      "rallies.csv": "3e5dd35433982ba97471522989d3e40145757c13e09dae8c3e6a20dd70d47e30"
+      "rallies.csv": "15225ffededa3fbbc34b1922f151908c35978fc9ec6b319d46e96cc52ae293bd"
     },
     "technical_review": {
-      "classified": 109,
+      "classified": 149,
       "logged": 181,
       "not_reviewed": 31,
       "reviewed": 150,
-      "unclassified": 41,
+      "unclassified": 1,
       "unknown": 0
     },
     "visibility_counts": {

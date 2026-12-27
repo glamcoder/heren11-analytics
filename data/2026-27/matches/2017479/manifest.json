@@ -24,7 +24,7 @@
       25
     ]
   ],
-  "available_at": "2026-12-27T03:35:18.189396+00:00",
+  "available_at": "2026-12-27T18:12:29.537849+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "videos": [
@@ -35,15 +35,15 @@
   ],
   "youtube_url": "https://www.youtube.com/watch?v=BGarfIeemiU",
   "sha256": {
-    "rallies.csv": "075e2af6f97bc11ddb76e7ac6751f77f7711d031fe47a28b2733655ad27cff95",
+    "rallies.csv": "0f1a0888d16f6b2b461e4a60757d06cf6d9ecb9aea8e75c58091242d00b44c1a",
     "observations.json": "4dc3c81ce7962743ebfa83bbca45d8af0bab8f480f940eb7b08ebed5613d28c4"
   },
   "review_notes": {
-    "review_scope": "Score flow and serving were reconstructed for all logged rallies. The point-ending action was reviewed on 11 Dec 2026 for 29 rallies and, on 27 Dec 2026, in an AI video reading of 165 of the 170 rallies: 105 of those endings are published, 60 wait for a person's check. Set 2 rally 1 is hidden behind the summary card.",
-    "reviewed_rallies": 121,
-    "reviewed_classified": 112,
-    "reviewed_unclassified": 9,
-    "not_reviewed": 49,
+    "review_scope": "Score flow and serving were reconstructed for all logged rallies. 27 December refresh includes 2 human, 107 verified green AI and 60 provisional yellow AI rally tags. Human tags take precedence. Both AI tiers count as medium-confidence observations in the compiled data. Contact coverage remains partial.",
+    "reviewed_rallies": 169,
+    "reviewed_classified": 169,
+    "reviewed_unclassified": 0,
+    "not_reviewed": 1,
     "timestamps": "Scoreboard update timestamps identify accepted score states, not rally endings. Reversed or wrong-side opening updates are omitted where no reliable accepted timestamp is established.",
     "phase_coding": "Phases of the 29 reviewed rallies were mapped from the second-pass review notes: first-ball attack -> first_attack; defence -> unknown. Confidence is medium where the rally start and deciding sequence were seen, otherwise low. Not-reviewed rallies have phase unknown.",
     "migration": "Upgraded from source schema 1.0 without new video review; all v1.0 values retained.",

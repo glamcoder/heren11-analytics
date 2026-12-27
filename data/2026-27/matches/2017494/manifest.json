@@ -24,14 +24,14 @@
       25
     ]
   ],
-  "available_at": "2026-12-26T19:09:43.417666+00:00",
+  "available_at": "2026-12-27T18:12:29.740466+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "analytical_eligibility": {
     "score_flow": true,
     "season_rate_aggregation": true,
     "technical_observations": true,
-    "reason": "Complete score flow (179/179 rallies, from the scoreboard message log) with team line-ups and substitutions for all four sets. 36/179 rallies have point endings and player contacts read from video with high confidence; 90 wait for a person; 53 are not tagged, nearly all because the picture stands still."
+    "reason": "Complete score flow (179/179 rallies, from the scoreboard message log) with team line-ups and substitutions for all four sets. Technical observations cover tagged contacts only."
   },
   "videos": [
     {
@@ -40,19 +40,19 @@
     }
   ],
   "sha256": {
-    "rallies.csv": "57e1a9afc57947f9086f7034dde71a8aa0c7cba38fb28890f88bacfb339621af",
+    "rallies.csv": "9b654ff3118919dab57595947b61d2aa4c0c6650e3d4e9887c69460fb70417fd",
     "observations.json": "d4c7f4c74b78782ef1bbabe093d60fc4ddb4923b8d50908c2c8cdc6b94be9f37"
   },
   "review_notes": {
-    "review_scope": "All 179 official rallies come from the scoreboard's message log. 126 rallies have a usable picture and were read by two or three independent models; 36 have an accepted point ending, 90 stay as low-confidence pre-tags for the video tagger.",
+    "review_scope": "All 179 official rallies come from the scoreboard's message log. 27 December refresh includes 0 human, 36 verified green AI and 90 provisional yellow AI rally tags. Human tags take precedence. Both AI tiers count as medium-confidence observations in the compiled data. Contact coverage remains partial.",
     "serving": "Winner serves next. The first server was seen in sets 1, 2 and 4. The picture is black at the start of set 3; rally 1 has an unknown server in the log, and the rotation starts from the team's line-up sheet.",
     "chronology": "The scorer corrected the board ten times. Corrections were folded into the accepted sequence; the rallies around them have medium score confidence. In set 1 the correction from 15-19 to 14-21 leaves the order of rallies 33 to 36 as the scorer entered it, not as confirmed on video. Set 3 rallies 11 and 12: the scorer entered them the other way round. The video shows the opponent winning rally 11 (5-6) and HS11 rally 12 (6-6). The team confirmed the corrected order; the final score is unchanged.",
     "timestamps": "t_score_change is the time of the scoreboard message moved to the video clock (constant offset, about 1 s accuracy). It is later than the end of the rally. Rallies with an accepted ending also carry t_serve and t_end from the video.",
     "coverage": "The recording freezes repeatedly for 10 to 75 s, mostly in sets 1 and 2 and at the start of set 3. Those rallies, and set 1 rallies 33 to 36 whose order is not confirmed, have score, serve order and rotation only. HS11 plays on the far side in sets 2 and 4: no shirt number is readable there, so an ending that depends on one stays a low-confidence pre-tag.",
     "line_up": "The team corrected the starting six of set 3 after the video showed another serving order, and added the substitution at 3-5. The set 1 line-up was checked on video in all six rotations. The line-ups of sets 2 and 4 are the team's; the video cannot confirm them.",
-    "reviewed_rallies": 37,
-    "reviewed_classified": 36,
-    "reviewed_unclassified": 1,
-    "not_reviewed": 142
+    "reviewed_rallies": 126,
+    "reviewed_classified": 126,
+    "reviewed_unclassified": 0,
+    "not_reviewed": 53
   }
 }
