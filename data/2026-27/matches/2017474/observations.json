@@ -4,7 +4,50 @@
     "category": "attack",
     "finding": "HS11 converted two first attacks from the left after receiving serve in set one.",
     "confidence": "medium",
-    "evidence": [{"set": 1, "rally": 18}, {"set": 1, "rally": 35}],
+    "evidence": [
+      {
+        "set": 1,
+        "rally": 18
+      },
+      {
+        "set": 1,
+        "rally": 35
+      }
+    ],
     "recommendation": "These examples cover only the two cited rallies."
+  },
+  {
+    "id": "obs-2",
+    "category": "attack",
+    "finding": "In set three, the same receiver passed to target on two late side-outs. Both ended with a first-attack kill by the same outside hitter.",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "set": 3,
+        "rally": 42
+      },
+      {
+        "set": 3,
+        "rally": 44
+      }
+    ],
+    "recommendation": "These two sequences describe the closing points only."
+  },
+  {
+    "id": "obs-3",
+    "category": "rotation",
+    "finding": "The fourth-set scoreboard correction interrupts the point sequence. The next visible home serve at 6–16 and the serve at 7–17 establish the rotation again.",
+    "confidence": "high",
+    "evidence": [
+      {
+        "set": 4,
+        "rally": 23
+      },
+      {
+        "set": 4,
+        "rally": 25
+      }
+    ],
+    "recommendation": "The four missing points are excluded from rally and player totals."
   }
 ]
