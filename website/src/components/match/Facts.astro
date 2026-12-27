@@ -2,6 +2,7 @@
 // Hero of a played match: who, when, the score and one sentence why.
 import { leaguePoints, matchPoints, scoreOnlyLede, where, wonMatch } from '../../lib/answers';
 import { bi, date, score, short } from '../../lib/text';
+import Go from '../Go.astro';
 import T from '../T.astro';
 const { match: m, video } = Astro.props;
 const d = date(m.date), won = wonMatch(m);
@@ -17,6 +18,6 @@ const chips = (sets: [number, number][]) => sets.map(s => ({ s, c: s[0] > s[1] ?
     {m.withdrawn && <p class="co warn"><T t={{ ru: 'В Nevobo больше нет результата этого матча. Разбор остаётся, но матч не входит в цифры сезона.', en: 'Nevobo no longer has a result for this match. The review stays, but the match is not in the season numbers.' }} /></p>}
     {m.result_corrected && <p class="co warn"><T t={{ ru: 'Nevobo исправил результат после публикации разбора. Разбор описывает прежний счёт.', en: 'Nevobo corrected this result after the review was published. The review describes the old score.' }} /></p>}
     {m.review ? <p class="lede"><T t={m.review.editorial.hero.lede} rich /></p> : m.state === 'score_only' && <p class="lede"><T t={scoreOnlyLede(m)} /></p>}
-    {video && <div class="bts"><a class="btn o" href={video.url}><T t={{ ru: 'Смотреть запись', en: 'Watch the video' }} /></a></div>}
+    {(video || m.stats) && <div class="bts">{video && <a class="btn o" href={video.url}><T t={{ ru: 'Смотреть запись', en: 'Watch the video' }} /></a>}{m.stats && <Go class="btn o" to={`/matches/${m.id}/poster/`} t={{ ru: 'Матч одной картинкой', en: 'The match in one picture' }} />}</div>}
   </div>
 </div>

@@ -24,7 +24,7 @@ SPOKEN = ("aria-label", "title", "alt", "placeholder")
 PUBLIC_PAGES = {"index.html", "404.html"}
 PUBLIC_FILES = {".nojekyll", "robots.txt", "favicon.svg"}
 PUBLIC_ASSETS = {".css", ".woff", ".woff2"}
-PUBLIC_LINKS = {"team.heren11.nl", "www.volleybal.nl"}
+PUBLIC_LINKS = {"team.heren11.nl", "www.volleybal.nl", "www.youtube.com"}
 
 
 class Page(HTMLParser):

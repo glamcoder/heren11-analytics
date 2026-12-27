@@ -61,3 +61,17 @@ button.btn{background:none;cursor:pointer;font-family:inherit}
 .topi.one{flex-wrap:nowrap}
 .league th,.league td{padding-right:6px}@container page (max-width:430px){.league{font-size:13px}}
 .league td:nth-child(n+3),.league th:nth-child(n+3){text-align:right}.league .me>*{background:var(--usb)}.league tr>:first-child{padding-left:8px}.league tr>:last-child{padding-right:8px}
+/* Counts per player and rotation. */
+.stats th,.stats td{white-space:nowrap}.stats thead th{white-space:normal;vertical-align:bottom}.stats td,.stats thead th{text-align:right}.stats tbody th{position:sticky;left:0;background:var(--bg)}.stats tbody .strong>*{font-weight:700;background:var(--usb)}
+.seg.line{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.seg.line button{white-space:nowrap;flex:none}
+@container page (max-width:480px){.hs .stats{font-size:13px}.hs .stats th,.hs .stats td{padding-right:6px}.hs .stats thead th{font-size:12px;letter-spacing:-.02em}}
+[data-one] [data-view=court] tr>:nth-child(2){display:none}
+/* Us against them. */
+.pb{display:flex;flex-direction:column;gap:10px}.pbh{display:flex;justify-content:space-between}.pbr{display:grid;grid-template-columns:32px 1fr 104px 1fr 32px;gap:8px;align-items:center;font-size:14px}.pbr b:last-child{text-align:right}.pbn{text-align:center;line-height:1.2}.pbl{height:18px;display:flex;justify-content:flex-end}.pbl i{background:var(--us)}.pbl.r{justify-content:flex-start}.pbl.r i{background:var(--th)}
+/* One match in one picture, and the blocks of the half-season review. */
+.poster-page{width:100%;max-width:520px;margin:0 auto;padding:8px 0 24px}.poster-page .bar{display:flex;justify-content:space-between;align-items:center;padding:0 16px 8px}
+.poster{padding:24px 20px;display:flex;flex-direction:column;gap:16px}.hs .poster h1{font-size:44px}.hs .poster h2{font-size:26px}.hs .poster .sc{font-size:96px}.pline{display:flex;align-items:center;gap:20px}.best{display:flex;flex-direction:column;gap:10px}.best p{display:grid;grid-template-columns:84px 1fr;align-items:center;font-size:14px}.best .dn{font-size:36px;line-height:1}
+.slide{background:var(--sf);border:1px solid var(--ln);border-top:4px solid var(--act);border-radius:4px;padding:20px 16px;margin-top:20px;display:flex;flex-direction:column;gap:16px;min-width:0}.slide .stats tbody th{background:var(--sf)}
+/* Match videos: the player loads from YouTube only after a tap. */
+.vids{display:grid;gap:16px}@container page (min-width:860px){.vids{grid-template-columns:repeat(3,1fr)}}
+.vcard{display:flex;flex-direction:column;gap:8px;min-width:0}.hs .vplay{color:var(--kfg)}.vplay{aspect-ratio:16/9;border-radius:4px;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px}.vplay .sc{font-size:56px}.vplay svg{background:var(--act);color:var(--afg);border-radius:50%;padding:10px;width:44px;height:44px}.vcard iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:4px}

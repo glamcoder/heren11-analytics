@@ -1,16 +1,19 @@
 ---
 import DotLegend from '../../components/DotLegend.astro';
 import Dots from '../../components/Dots.astro';
+import RateTrend from '../../components/RateTrend.astro';
 import EvidenceChip from '../../components/EvidenceChip.astro';
 import Go from '../../components/Go.astro';
 import Skill from '../../components/match/Skill.astro';
 import Section from '../../components/Section.astro';
 import T from '../../components/T.astro';
 import Base from '../../layouts/Base.astro';
+import { focusText } from '../../lib/focus';
 import { matchById, model, playedMatches } from '../../lib/model';
-import { MIN_SKILL, roleName, SKILLS } from '../../lib/players';
+import { dots, MIN_RATE, MIN_SKILL, roleName, SKILLS } from '../../lib/players';
 import { href } from '../../lib/routes';
-import { bi, both, date, en, rate, ru, short } from '../../lib/text';
+import { errors, scored } from '../../lib/stats';
+import { bi, both, date, en, rate, ru, short, signed } from '../../lib/text';
 
 // One page per person. [shirt]/index.html.ts leads every other shirt of that person here.
 export const getStaticPaths = () => model.players.map(player => ({ params: { number: String(player.number) }, props: { player } }));
@@ -18,16 +21,34 @@ const { player: p } = Astro.props;
 const shirts = [p.number, ...p.also], total = playedMatches.length, tagged = model.season_analysis.tagged_match_ids, forms = model.season_analysis.form_match_ids.length;
 const role = both(roleName(p.role)), seen = p.appearances.filter(a => tagged.includes(a.match_id)).map(a => ({ ...a, match: matchById(a.match_id) }));
 const rated = seen.filter(a => a.rated).length;
-const [top, best] = Object.entries(p.skills).filter(([, s]) => s.rated >= MIN_SKILL).sort(([, a], [, b]) => b.rated - a.rated)[0] ?? [];
+const [top, best] = Object.entries(p.skills).filter(([k, s]) => SKILLS[k].share && s.rated >= MIN_SKILL).sort(([, a], [, b]) => b.rated - a.rated)[0] ?? [];
 const share = best && rate({ won: SKILLS[top].share!.count(best), attempts: best.rated }), skill = best && both(SKILLS[top].name), what = best && both((top === 'serve' ? SKILLS[top].play : SKILLS[top].good)!);
 const title = best ? bi(`${skill.ru}: ${what.ru} ${share}`, `${skill.en}: ${what.en} ${share}`) : p.rated ? bi('Что видно на записи', 'What the video shows') : bi('Оценить пока нечего', 'Nothing to rate yet');
 const notes = playedMatches.toReversed().flatMap(m => shirts.map(n => m.review?.editorial.players?.notes[n]).filter(Boolean).map(note => ({ m, note })));
 const older = notes.filter(n => n.m.newer_data);
+const focus = focusText(p.focus);
+// One line per match the player was on court. A share needs enough actions in that match.
+const games = model.stats.matches.map(({ id, sets }) => {
+  const lines = sets.map(s => s.players[p.number]).filter(l => l?.on), sum = f => lines.reduce((n, l) => n + l[f], 0);
+  return { m: matchById(id), sets: lines.length, on: sum('on'), won: sum('won'), lost: sum('lost'), points: lines.reduce((n, l) => n + scored(l), 0), errors: lines.reduce((n, l) => n + errors(l), 0),
+    serves: sum('serves'), served: sum('serves') - sum('serve_error'), received: sum('received'), clean: sum('clean') };
+}).filter(g => g.on);
+const trends = [['serve', bi('Подача в игру, %', 'Serves in play, %'), 'served', 'serves'], ['reception', bi('Чистый приём, %', 'Clean reception, %'), 'clean', 'received']].map(([key, title, won, all]) => ({
+  title, rates: Object.fromEntries(games.filter(g => g[all] >= MIN_RATE).map(g => [g.m.id, { value: { won: g[won], attempts: g[all] } }])) })).filter(t => Object.keys(t.rates).length > 1);
 const day = m => date(m.date).short;
 ---
 <Base title={bi(`№${p.number}`, `#${p.number}`)} section="team">
   <div class="hero" slot="hero"><div class="heroi" data-shirt={p.number}><a class="back" href={href('/team/#players')}>← <T t={{ ru: 'Состав', en: 'Squad' }} /></a><h1 class="shirt">{shirts.join(' / ')}</h1><p class="lead"><T t={p.captain ? bi(`${role.ru}, капитан`, `${role.en}, captain`) : role} /></p><p class="meta"><span><T t={bi(`В протоколе ${p.matches_on_form} из ${ru(forms, 'матча', 'матчей', 'матчей')}`, `On the form in ${p.matches_on_form} of ${forms} matches`)} /></span><span><T t={bi(`Оценено действий: ${p.rated}`, `Rated actions: ${p.rated}`)} /></span></p></div></div>
   {shirts.length > 1 && <p class="mut sm top20"><T t={{ ru: 'Один игрок, две майки: в разных матчах номер разный.', en: 'One player, two shirts: the number changes between matches.' }} /></p>}
+  {games.length > 0 && <div class="gd g2">
+    <Section id="focus" q={{ ru: 'Что тренировать?', en: 'What to train?' }} title={focus.title}><p><T t={focus.body} /></p><p class="mut sm"><T t={{ ru: 'Подсказка из цифр, а не оценка игрока. Разметка неполная.', en: 'A hint from the numbers, not a judgement. Tagging is incomplete.' }} /></p>
+      {trends.map(t => <RateTrend title={t.title} matches={games.map(g => g.m)} rates={t.rates} field="value" />)}
+      {trends.length > 0 && <p class="leg"><span><i class="sw h" /><T t={bi(`меньше ${MIN_RATE} действий, процент не считаем`, `fewer than ${MIN_RATE} actions, no percentage`)} /></span></p>}</Section>
+    <Section id="matches" q={{ ru: 'Как от матча к матчу?', en: 'How does it go match to match?' }} title={bi(`${ru(games.length, 'матч', 'матча', 'матчей')} на площадке`, `${en(games.length, 'match', 'matches')} on court`)}>
+      <div class="ts"><table class="tb stats"><thead><tr><td></td>{[bi('Очки', 'Points'), bi('Ошибки', 'Errors'), bi('Сеты', 'Sets'), bi('Розыгрыши', 'Rallies'), bi('Команда +/−', 'Team +/−')].map(t => <th scope="col"><T {t} /></th>)}</tr></thead><tbody>{games.toReversed().map(g => <tr><th scope="row"><T t={day(g.m)} />, {short(g.m.opponent)}</th><td>{g.points}</td><td>{g.errors}</td><td>{g.sets}</td><td>{g.on}</td><td>{signed(g.won - g.lost)}</td></tr>)}</tbody></table></div>
+      <p class="mut sm"><T t={{ ru: '«Команда +/−» — выигранные минус проигранные очки команды, пока игрок был на площадке. Очки: атака, эйсы, блок. Ошибки: подача, приём, атака мимо или в блок.', en: '“Team +/−” is team points won minus lost while the player was on court. Points: attack, aces, blocks. Errors: serve, reception, attacks out or blocked.' }} /></p>
+    </Section>
+  </div>}
   <div class="gd g2">
     <Section q={{ ru: 'Что делает для команды?', en: 'What does this player contribute?' }} {title}>
       {p.rated > 0 ? <DotLegend /> : <p><T t={p.appearances.length ? { ru: 'Игрок участвовал в матчах, но на размеченных записях нет действий, которые можно оценить. Это пробел в данных, а не оценка игры.', en: 'The player took part in matches, but the tagged videos have no actions we can rate. That is a gap in the data, not a judgement.' } : { ru: 'В известных нам протоколах этого сезона игрока ещё не было.', en: 'The player is on none of the match forms we have for this season.' }} /></p>}
@@ -35,7 +56,7 @@ const day = m => date(m.date).short;
     </Section>
     {total > 0 && <Section q={{ ru: 'Насколько мы уверены?', en: 'How sure are we?' }} title={bi(`${ru(rated, 'матч', 'матча', 'матчей')} из ${total}, ${ru(p.rated, 'действие', 'действия', 'действий')}`, `${rated} of ${total} matches, ${en(p.rated, 'action')}`)}>
       <EvidenceChip slot="evidence" used={tagged.length} {total} />
-      <div>{seen.map(a => <div class="seen"><Go to={`/matches/${a.match_id}/`} t={bi(`${day(a.match).ru}, ${short(a.match.opponent)}`, `${day(a.match).en}, ${short(a.match.opponent)}`)} />{shirts.length > 1 && <Fragment> <span class="mut sm"><T t={bi(`в майке №${a.number}`, `wearing #${a.number}`)} /></span></Fragment>}{Object.keys(SKILLS).filter(k => a.skills[k]?.rated).map(k => <div class="seenrow"><span class="sm"><T t={SKILLS[k].name} /></span><Dots skill={a.skills[k]} /></div>)}{!a.rated && <p class="mut sm"><T t={{ ru: 'Оценённых действий нет', en: 'No rated actions' }} /></p>}</div>)}</div>
+      <div>{seen.map(a => <div class="seen"><Go to={`/matches/${a.match_id}/`} t={bi(`${day(a.match).ru}, ${short(a.match.opponent)}`, `${day(a.match).en}, ${short(a.match.opponent)}`)} />{shirts.length > 1 && <Fragment> <span class="mut sm"><T t={bi(`в майке №${a.number}`, `wearing #${a.number}`)} /></span></Fragment>}{Object.keys(SKILLS).filter(k => a.skills[k] && dots(a.skills[k]).rated).map(k => <div class="seenrow"><span class="sm"><T t={SKILLS[k].name} /></span><Dots skill={dots(a.skills[k])} /></div>)}{!a.rated && <p class="mut sm"><T t={{ ru: 'Оценённых действий нет', en: 'No rated actions' }} /></p>}</div>)}</div>
     </Section>}
   </div>
   {notes.length > 0 && <Section q={{ ru: 'Над чем работать?', en: 'What to work on?' }} title={{ ru: 'Заметки из разборов', en: 'Notes from the reviews' }}>

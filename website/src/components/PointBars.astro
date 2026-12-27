@@ -1,0 +1,14 @@
+---
+// Us against them: where the points came from. Their errors are our points, so they stand on our side.
+import { pointTotals, type SetStats } from '../lib/stats';
+import T from './T.astro';
+const { sets } = Astro.props as { sets: SetStats[] };
+const { won, lost } = pointTotals(sets);
+const ROWS = [['attack', { ru: 'Атака', en: 'Attack' }], ['ace', { ru: 'Эйсы', en: 'Aces' }], ['block', { ru: 'Блок', en: 'Blocks' }], ['error', { ru: 'Ошибки соперника', en: 'Opponent errors' }], ['unknown', { ru: 'Причина неизвестна', en: 'Cause unknown' }]]
+  .filter(([k]) => won[k] + lost[k]);
+const top = Math.max(...ROWS.flatMap(([k]) => [won[k], lost[k]]), 1), width = n => `width:${Math.round((100 * n) / top)}%`;
+---
+<div class="pb">
+  <p class="pbh"><b class="us"><T t={{ ru: 'Мы', en: 'Us' }} /></b><b class="th"><T t={{ ru: 'Они', en: 'Them' }} /></b></p>
+  {ROWS.map(([k, name]) => <div class="pbr"><b>{won[k]}</b><span class="pbl"><i style={width(won[k])} /></span><span class="pbn"><T t={name} /></span><span class="pbl r"><i style={width(lost[k])} /></span><b>{lost[k]}</b></div>)}
+</div>

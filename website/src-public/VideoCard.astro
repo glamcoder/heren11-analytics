@@ -1,0 +1,12 @@
+---
+// A match video. The card is our own drawing; nothing loads from YouTube until someone taps it.
+import T from '../src/components/T.astro';
+import { where, wonMatch } from '../src/lib/answers';
+import { date, short } from '../src/lib/text';
+const { match: m } = Astro.props;
+const won = wonMatch(m), name = short(m.opponent);
+---
+<div class="vcard" data-video={m.video.split('v=')[1]} data-title={`HS 11 – ${name}`}>
+  <a class="vplay hero" href={m.video}><span class="sc"><b class={won ? 'us' : undefined}>{m.result[0]}</b><i>–</i><b class={won ? undefined : 'th'}>{m.result[1]}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z" fill="currentColor" /></svg><span class="sr"><T t={{ ru: 'Смотреть матч:', en: 'Watch the match:' }} /> {name}</span></a>
+  <p><strong>HS 11 – {name}</strong><br /><span class="mut sm"><T t={date(m.date).long} />, <T t={where(m)} /></span></p>
+</div>

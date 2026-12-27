@@ -117,6 +117,11 @@ class SiteBuildTest(unittest.TestCase):
         for path, link in (("matches", f"/matches/{MATCH}/"), ("weeks", f"/weeks/{WEEK.lower()}/"),
                            ("team", f"/team/{PLAYER}/"), ("", f"/weeks/{WEEK.lower()}/")):
             self.assertIn(f'href="{link}"', self.page(path), path or "home")
+        self.assertIn('href="/matches/2017474/poster/"', self.page("matches/2017474"))
+        self.assertFalse((self.site / f"matches/{MATCH}/poster").exists())  # no stored contacts, no picture
+        self.assertNotIn("102", re.findall(r'data-shirt="(\d+)"', self.page("matches/2017474")))
+        # Later matches do not change the review of the first half.
+        self.assertNotIn("MOVE 3, 22", self.page("half-season"))
         week_page = self.page(f"weeks/{WEEK.lower()}")
         self.assertNotIn("<img", week_page)
         self.assertIn("<strong>&lt;img src=x onerror=alert(1)&gt;</strong> &amp; <b class=\"n\">a &lt; b</b>", week_page)
@@ -141,9 +146,11 @@ class SiteBuildTest(unittest.TestCase):
         for shown in ("Zaanstad HS 6", "MOVE 3", "https://team.heren11.nl/"):
             self.assertIn(shown, page)
         files = "".join(p.read_text(encoding="utf-8") for p in self.public.rglob("*") if p.suffix in (".html", ".css", ".txt"))
-        for private in (PLAN, "onerror", "side-out", "youtu", f">{PLAYER}<"):
+        self.assertIn('href="https://www.youtube.com/watch?v=GFtkDHZ07lw"', page)
+        self.assertNotIn("<iframe", page)  # nothing loads from YouTube before a tap
+        for private in (PLAN, "onerror", "side-out", f">{PLAYER}<"):
             self.assertNotIn(private, files)
-        for address in ("/weeks/2026-w52/?lang=en#next-match", "/matches/2017479/#player-243", "/train/", "/card"):
+        for address in ("/weeks/2026-w52/?lang=en#next-match", "/matches/2017479/#player-243", "/train/", "/card", "/coach/", "/half-season/"):
             with self.subTest(address=address):
                 self.assertEqual(self.follow_public(address), "https://team.heren11.nl" + address)
         for address in ("/nothing/", "/teams.php", "//example.org/"):

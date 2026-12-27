@@ -1,6 +1,6 @@
 import { matchById, model } from './model';
 
-const SECTIONS = ['', 'matches', 'train', 'league', 'team', 'weeks', 'card'];
+const SECTIONS = ['', 'matches', 'train', 'league', 'team', 'weeks', 'card', 'coach', 'half-season'];
 
 /** Frozen report text can point to a match or week that has no page; its words then stay without a link. */
 function exists(path: string) {
@@ -8,7 +8,7 @@ function exists(path: string) {
   if (!SECTIONS.includes(section)) return false;
   if (!id) return true;
   if (section === 'weeks') return model.weeks.some(w => w.slug === id);
-  if (section === 'matches') return !!matchById(id.replace(/\.ics$/, ''));
+  if (section === 'matches') { const m = matchById(id.replace(/\.ics$/, '')); return !!m && (path.split('/')[3] !== 'poster' || !!m.stats); }
   return section === 'team' && model.players.some((p: any) => [p.number, ...p.also].includes(Number(id)));
 }
 

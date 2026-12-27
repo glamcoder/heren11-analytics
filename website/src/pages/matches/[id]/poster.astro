@@ -1,0 +1,30 @@
+---
+// One match in one picture: made to fit a phone screen and to be shared as a screenshot.
+import PointBars from '../../../components/PointBars.astro';
+import T from '../../../components/T.astro';
+import Tools from '../../../components/Tools.astro';
+import Base from '../../../layouts/Base.astro';
+import { where, wonMatch } from '../../../lib/answers';
+import { isPartial, statsOf, topScorers } from '../../../lib/focus';
+import { model } from '../../../lib/model';
+import { href } from '../../../lib/routes';
+import { bi, date, points, score, short } from '../../../lib/text';
+export const getStaticPaths = () => model.matches.filter(m => m.stats).map(match => ({ params: { id: match.id }, props: { match } }));
+const { match: m } = Astro.props;
+const d = date(m.date), won = wonMatch(m), name = short(m.opponent), best = topScorers(statsOf(m));
+const sum = f => m.stats.reduce((n, s) => n + s[f], 0);
+const parts = c => [[c.kill, 'атака', 'attack'], [c.ace, 'эйсы', 'aces'], [c.block, 'блок', 'blocks']].filter(([n]) => n);
+---
+<Base title={bi(`${name}, картинка матча`, `${name}, match picture`)} section="matches" bare>
+  <main class="poster-page" id="main">
+    <div class="bar"><a class="back" href={href(`/matches/${m.id}/`)}>← <T t={{ ru: 'К матчу', en: 'Back to the match' }} /></a><Tools /></div>
+    <article class="poster hero">
+      <p class="q"><T t={bi(`${d.weekdayShort.ru} ${d.long.ru}`, `${d.weekdayShort.en} ${d.long.en}`)} /> · <T t={where(m)} /></p>
+      <h1>HS 11 – {name}</h1>
+      <div class="pline"><span class="sc"><b class={won ? 'us' : undefined}>{m.result[0]}</b><i>–</i><b class={won ? undefined : 'th'}>{m.result[1]}</b></span><span class="chips">{m.sets.map(s => <span class={s[0] > s[1] ? 'w' : 'l'}>{score(s)}</span>)}</span></div>
+      <PointBars sets={m.stats} />
+      {best.length > 0 && <div class="best"><h2><T t={{ ru: 'Больше всего очков', en: 'Most points' }} /></h2>{best.map(p => <p data-shirt={p.shirt}><b class="dn">№{p.shirt}</b><span><strong><T t={points(p.points)} /></strong><br /><T t={bi(parts(p.c).map(([n, r]) => `${r} ${n}`).join(', '), parts(p.c).map(([n, , e]) => `${e} ${n}`).join(', '))} /></span></p>)}</div>}
+      <p class="mut sm"><T t={bi(`${isPartial(m.stats) ? 'Неполные данные. ' : ''}Игроки: по записи, ${sum('tagged')} из ${sum('rallies')} розыгрышей.`, `${isPartial(m.stats) ? 'Incomplete data. ' : ''}Players: from the video, ${sum('tagged')} of ${sum('rallies')} rallies.`)} /></p>
+    </article>
+  </main>
+</Base>

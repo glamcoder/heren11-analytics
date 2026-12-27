@@ -1,0 +1,36 @@
+---
+import Go from '../components/Go.astro';
+import PointBars from '../components/PointBars.astro';
+import Section from '../components/Section.astro';
+import StatsBoard from '../components/StatsBoard.astro';
+import T from '../components/T.astro';
+import Base from '../layouts/Base.astro';
+import { focusText, lostTitle, pointsTitle } from '../lib/focus';
+import { matchById, model, playedMatches } from '../lib/model';
+import { byRole, roleName } from '../lib/players';
+import { href } from '../lib/routes';
+import { setsOf } from '../lib/stats';
+import { bi, date, ru, short } from '../lib/text';
+const { matches, periods } = model.stats, sets = setsOf(matches);
+const NAMES = { season: bi('Сезон', 'Season'), first_half: bi('До зимнего перерыва', 'Before the winter break'), second_half: bi('После перерыва', 'After the break'), last3: bi('Последние 3 матча', 'Last 3 matches') };
+const same = (a, b) => periods[a].join() === periods[b].join();
+const choice = [
+  ...['season', 'first_half', 'second_half', 'last3'].filter(k => periods[k].length && (k === 'season' || !same(k, 'season'))).map(k => ({ name: NAMES[k], ids: periods[k] })),
+  ...matches.toReversed().map(({ id }) => { const m = matchById(id), d = date(m.date).short; return { name: bi(`${short(m.opponent)}, ${d.ru}`, `${short(m.opponent)}, ${d.en}`), ids: [id] }; }),
+];
+const players = model.players.filter(p => p.focus?.weakest).sort(byRole);
+---
+<Base title={{ ru: 'Тренеру', en: 'For the coach' }} section="team">
+  <div class="hero" slot="hero"><div class="heroi"><a class="back" href={href('/team/')}>← <T t={{ ru: 'Команда', en: 'Team' }} /></a><h1><T t={{ ru: 'Цифры для тренера', en: 'Numbers for the coach' }} /></h1><p class="lede"><T t={bi(`Выберите таблицу, период и сет. Записи: ${matches.length} из ${ru(playedMatches.length, 'матча', 'матчей', 'матчей')}.`, `Pick a table, a period and a set. Recordings: ${matches.length} of ${playedMatches.length} matches.`)} /></p></div></div>
+  {matches.length === 0 ? <p class="co top20"><T t={{ ru: 'Записанных матчей пока нет.', en: 'No recorded matches yet.' }} /></p> : <Fragment>
+    <Section id="numbers" q={{ ru: 'Кто сколько играл и что сделал?', en: 'Who played how much and did what?' }} title={{ ru: 'Игроки и расстановки', en: 'Players and rotations' }}><StatsBoard {matches} periods={choice} /></Section>
+    <div class="gd g2">
+      <Section q={{ ru: 'Откуда очки за сезон?', en: 'Where do the points come from this season?' }} title={pointsTitle(sets)}><PointBars {sets} /><p><T t={lostTitle(sets)} />.</p></Section>
+      <Section id="focus" q={{ ru: 'Кому что тренировать?', en: 'Who should train what?' }} title={{ ru: 'Где ошибок больше среднего', en: 'Where errors are above average' }}>
+        {players.length > 0 ? <div>{players.map(p => { const f = focusText(p.focus); return <a class="row squad" href={href(`/team/${p.number}/`)} data-shirt={p.number}><span class="dn">{p.number}</span><span><strong><T t={f.title} /></strong><span class="sm mut"><T t={roleName(p.role)} />. <T t={f.body} /></span></span></a>; })}</div> : <p><T t={{ ru: 'Сейчас никто не выделяется.', en: 'Nobody stands out right now.' }} /></p>}
+        <p class="mut sm"><T t={{ ru: 'Это подсказка из цифр, а не оценка игрока: разметка неполная, соперники разные.', en: 'A hint from the numbers, not a judgement: tagging is incomplete and opponents differ.' }} /></p>
+      </Section>
+    </div>
+    <Go class="btn" to="/half-season/" t={{ ru: 'Итоги половины сезона', en: 'Half-season review' }} />
+  </Fragment>}
+</Base>
