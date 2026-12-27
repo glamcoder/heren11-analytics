@@ -60,6 +60,7 @@ class ReportBlocksUnitTests(unittest.TestCase):
 class ReportIntegrationTests(unittest.TestCase):
     def test_restricted_match_rejects_rate_kpis_and_widgets(self):
         restricted_metrics = archived_json("match-reviews/2026-27/2017335", "metrics")
+        restricted_metrics["analytical_eligibility"]["season_rate_aggregation"] = False
         valid_ed = json.loads(M564_FIXTURE.read_text(encoding="utf-8"))
         validate_match_editorial(valid_ed, restricted_metrics)
 

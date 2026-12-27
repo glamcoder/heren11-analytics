@@ -71,6 +71,20 @@ class Base(unittest.TestCase):
 
 
 class FinalizeTests(Base):
+    def test_legacy_weekly_original_requires_matching_analysis_and_metrics(self):
+        rel = self.week.relative_to(self.root).as_posix()
+        analysis = {"week": self.week.name, "source_revision": SRC, "sections": [{"title": "Review"}]}
+        path = self.week / "analysis.json"
+        path.write_text(json.dumps(analysis))
+        rev = self.commit()
+        self.assertEqual(fa.check_archive_commit(self.root, rel, rev, "original_revision")["week"], self.week.name)
+        with self.assertRaises(fa.FinalizeError):
+            fa.check_archive_commit(self.root, rel, rev, "previous_revision")
+        for change in ({"source_revision": SKILL_REV}, {"week": "2026-W49"}):
+            path.write_text(json.dumps({**analysis, **change}))
+            with self.assertRaises(fa.FinalizeError):
+                fa.check_archive_commit(self.root, rel, self.commit(), "original_revision")
+
     def test_player_cutoff_tracks_value_across_storage_migration_and_withdrawal(self):
         video = self.root / "data/analytics/video"
         legacy = video / "player-analysis/123.json"
