@@ -11,12 +11,12 @@
    "2017564",
    "2017651"
   ],
-  "cutoff": "2026-12-27T05:37:45.172478+00:00",
+  "cutoff": "2026-12-27T05:41:19.445466+00:00",
   "excluded": [],
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "52137aa30273c7758f7a50f35c11d20330a415645306b122b32ba2d56e9c5939"
+    "sha256": "08bc609b6fa31273d29fafa1e0c6e055bd445416955115b8e63e27c14a7653e2"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -40,7 +40,7 @@
    },
    {
     "path": "data/2026-27/matches/2017479/statistics.json",
-    "sha256": "f0e50bb64ce190365155bb3d7af4f770ff03b0d96fc07550fd5b21ef8d2e0d01"
+    "sha256": "725a01f6139d77cfa4d65bca2bd0254b38cef87715373e4eac7ee64adc248dcd"
    },
    {
     "path": "data/2026-27/matches/2017494/statistics.json",
@@ -141,47 +141,47 @@
      "won": 212
     },
     "outcome_confidence": {
-     "low": 51,
-     "medium": 360,
-     "unknown": 1236
+     "low": 47,
+     "medium": 463,
+     "unknown": 1137
     },
     "outcomes": {
-     "them:ace": 18,
-     "them:attack_error": 16,
+     "them:ace": 26,
+     "them:attack_error": 19,
      "them:ball_handling": 2,
-     "them:block": 18,
-     "them:kill": 130,
+     "them:block": 19,
+     "them:kill": 157,
      "them:other_error": 1,
-     "them:reception_error": 4,
-     "them:serve_error": 47,
-     "them:unknown": 614,
-     "us:ace": 26,
-     "us:attack_error": 16,
-     "us:block": 10,
-     "us:kill": 90,
-     "us:serve_error": 33,
-     "us:unknown": 622
+     "them:reception_error": 3,
+     "them:serve_error": 54,
+     "them:unknown": 569,
+     "us:ace": 27,
+     "us:attack_error": 20,
+     "us:block": 13,
+     "us:kill": 125,
+     "us:serve_error": 44,
+     "us:unknown": 568
     },
     "phase_confidence": {
-     "low": 22,
-     "medium": 150,
-     "unknown": 1475
+     "low": 20,
+     "medium": 175,
+     "unknown": 1452
     },
     "rally_phases": {
-     "them:first_attack": 6,
-     "them:reception": 10,
-     "them:serve": 60,
+     "them:first_attack": 5,
+     "them:reception": 8,
+     "them:serve": 76,
      "them:transition": 15,
-     "them:unknown": 759,
-     "us:first_attack": 13,
+     "them:unknown": 746,
+     "us:first_attack": 11,
      "us:reception": 2,
-     "us:serve": 57,
+     "us:serve": 69,
      "us:transition": 9,
-     "us:unknown": 716
+     "us:unknown": 706
     },
     "review_scope": {
-     "not_reviewed": 805,
-     "reviewed": 842
+     "not_reviewed": 715,
+     "reviewed": 932
     },
     "score_update_timestamps": 1632,
     "sideout": {
@@ -226,7 +226,7 @@
   },
   {
    "path": "data/2026-27/matches/2017479/statistics.json",
-   "sha256": "f0e50bb64ce190365155bb3d7af4f770ff03b0d96fc07550fd5b21ef8d2e0d01"
+   "sha256": "725a01f6139d77cfa4d65bca2bd0254b38cef87715373e4eac7ee64adc248dcd"
   },
   {
    "path": "data/2026-27/matches/2017494/statistics.json",
@@ -250,7 +250,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "52137aa30273c7758f7a50f35c11d20330a415645306b122b32ba2d56e9c5939"
+   "sha256": "08bc609b6fa31273d29fafa1e0c6e055bd445416955115b8e63e27c14a7653e2"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -294,12 +294,12 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "180c746d15439dc8f39392b76c9b78efe5c0fd119171daf20fb198173490dca8"
+   "sha256": "afbeffd51801b32a533096ef057c8a182aa30cb91c52685413bc76532cfc2f9a"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-27T05:37:45.172478+00:00",
- "latest_published_available_at": "2026-12-27T00:06:40.182016+00:00",
+ "knowledge_cutoff": "2026-12-27T05:41:19.445466+00:00",
+ "latest_published_available_at": "2026-12-27T03:35:18.189396+00:00",
  "league": {
   "current": {
    "path": "data/analytics/current.json",
@@ -4818,7 +4818,7 @@
     "season_rate_aggregation": true,
     "technical_observations": true
    },
-   "available_at": "2026-12-25T23:07:03.475662+00:00",
+   "available_at": "2026-12-27T03:35:18.189396+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
@@ -4935,9 +4935,11 @@
        "scored_2plus": 3
       },
       "reviewed_phase_counts": {
-       "them:first_attack": 2,
-       "them:reception": 2,
-       "them:serve": 1
+       "them:first_attack": 1,
+       "them:serve": 8,
+       "them:unknown": 8,
+       "us:serve": 5,
+       "us:unknown": 11
       },
       "runs": [
        {
@@ -5112,7 +5114,12 @@
        "scored_1": 6,
        "scored_2plus": 3
       },
-      "reviewed_phase_counts": {},
+      "reviewed_phase_counts": {
+       "them:serve": 5,
+       "them:unknown": 10,
+       "us:serve": 4,
+       "us:unknown": 15
+      },
       "runs": [
        {
         "after": [
@@ -5270,12 +5277,13 @@
        "scored_2plus": 1
       },
       "reviewed_phase_counts": {
-       "them:serve": 3,
+       "them:serve": 5,
        "them:transition": 3,
-       "them:unknown": 2,
-       "us:first_attack": 3,
+       "them:unknown": 5,
+       "us:first_attack": 1,
+       "us:serve": 3,
        "us:transition": 5,
-       "us:unknown": 1
+       "us:unknown": 11
       },
       "runs": [
        {
@@ -5402,8 +5410,10 @@
       "reviewed_phase_counts": {
        "them:first_attack": 1,
        "them:reception": 1,
+       "them:serve": 2,
        "them:transition": 6,
-       "them:unknown": 1
+       "them:unknown": 7,
+       "us:unknown": 4
       },
       "runs": [
        {
@@ -7869,17 +7879,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-27T05:37:45.172478+00:00",
+  "checked_at": "2026-12-27T05:41:19.445466+00:00",
   "fresh_until": "2026-12-28T11:37:42+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W52",
-  "sha256": "180c746d15439dc8f39392b76c9b78efe5c0fd119171daf20fb198173490dca8",
+  "sha256": "afbeffd51801b32a533096ef057c8a182aa30cb91c52685413bc76532cfc2f9a",
   "snapshot": {
    "cutoff_exclusive": "2026-12-21",
    "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "b37f649dc2326b1064c59a10f0aaa78d7fcf4d1d",
+  "source_revision": "9346af12d5411a89c1fe860a756ead7ec2105ede",
   "warnings": []
  },
  "recording": {

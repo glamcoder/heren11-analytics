@@ -1,8 +1,8 @@
 {
   "blocking": [],
-  "checked_at": "2026-12-27T05:37:45.172478+00:00",
+  "checked_at": "2026-12-27T05:41:19.445466+00:00",
   "data_last_changed_at": "2026-12-19T05:02:56.504062+00:00",
-  "fetch_age_hours": 0.0,
+  "fetch_age_hours": 0.06,
   "fresh_until": "2026-12-28T11:37:42+00:00",
   "freshness_target_hours": 30.0,
   "last_successful_fetch_at": "2026-12-27T05:37:42+00:00",
@@ -10,7 +10,7 @@
     "completed_matches": 43,
     "warnings": []
   },
-  "now_local": "2026-12-27T06:37:45.172478+01:00",
+  "now_local": "2026-12-27T06:41:19.445466+01:00",
   "ready": true,
   "recording": {
     "blocking": [],
@@ -36,10 +36,10 @@
     }
   ],
   "run": {
-    "attempt": "1",
-    "event": "schedule",
-    "id": "52063786433",
-    "workflow": "Sync Nevobo"
+    "attempt": null,
+    "event": null,
+    "id": null,
+    "workflow": null
   },
   "schema_version": "1.0",
   "snapshot": {
@@ -47,6 +47,6 @@
     "exists": true,
     "path": "data/analytics/history/2026-27/2026-W52.json"
   },
-  "source_revision": "b37f649dc2326b1064c59a10f0aaa78d7fcf4d1d",
+  "source_revision": "9346af12d5411a89c1fe860a756ead7ec2105ede",
   "warnings": []
 }
