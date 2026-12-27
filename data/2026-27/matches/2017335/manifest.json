@@ -24,14 +24,14 @@
       25
     ]
   ],
-  "available_at": "2026-12-25T21:55:49.555378+00:00",
+  "available_at": "2026-12-26T20:07:57.523432+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "analytical_eligibility": {
     "score_flow": true,
-    "season_rate_aggregation": false,
+    "season_rate_aggregation": true,
     "technical_observations": false,
-    "reason": "Non-representative rally sample caused by ambiguous scoreboard intervals; 145 of 177 rallies validated."
+    "reason": "All 177 points and serving sides are resolved. Technical tags cover a selective subset pending review."
   },
   "videos": [
     {
@@ -41,25 +41,20 @@
   ],
   "youtube_url": "https://www.youtube.com/watch?v=Tf5Trz7-L2M",
   "sha256": {
-    "rallies.csv": "aca42c705d304ae97de930d4caad796cf93f2840911346f84b01b4193028db76",
-    "observations.json": "13b170bbaf498dec4c4612fff25847faea848858a7ea2e2605ded0e9d921c7bb"
+    "rallies.csv": "1419608eb452d777a68518b36135b659a9e4c187a81d1a7dcff7a2a94f8aca3e",
+    "observations.json": "32d875b405b95cfca85015bc118cb8e8af6f0327e6c4da3293898d2d33f17f3a"
   },
   "review_notes": {
-    "coverage": "All 177 rallies are on video. 145 are exported. 32 are kept privately in 8 scoreboard gaps with points for both teams whose order could not be fixed (set 1 rallies 38-42; set 2 rallies 22-24 and 28-31; set 3 rallies 11-13, 29-32, 34-39 and 41-42; set 4 rallies 32-36). Missing rallies are not reconstructed.",
-    "sample_bias": "The 32 excluded rallies were won 11 by HS11 and 21 by Zaanstad (fixed by the scoreboard checkpoints; exported: 66 and 79), so the validated subset over-represents HS11 points. Rates computed from this export are diagnostic only and are not full-match performance. No full-match bounds are certified: an independent enumeration (first servers of sets 3 and 4 not observed) did not reproduce an earlier private estimate.",
-    "score_confidence": "high = before and after states fixed by a board checkpoint or a single-team gap; medium = state fixed by the recovery pass (observed serving order); low rows are not exported.",
-    "serving": "observed where the recovery pass clearly saw the serving team, or a legacy medium-confidence row names the serve; otherwise winner-serves-next within contiguous exported rallies; unknown after an excluded rally.",
-    "timestamps": "t_serve/t_end from the legacy log (approximately +-10 s, many interpolated): timing_confidence low. t_score_change is the score_changes.py onset of the board checkpoint that first displayed the row's after-state; blank when the board skipped that state. The board showed 22-25 at the end of set 2 (scorer error; set card and Nevobo 21-25), which is not used. Rows whose order was recovered keep the legacy (approximate) rally times.",
-    "visibility": "partial: the near court is visible, but contacts were not readable at the sampling used.",
-    "phase_coding": "No phases: point endings were not reviewed.",
-    "attribution": "No individual attribution.",
-    "migration": "Source: legacy recordings/analysis CSV (not a schema 1.0 export). Board checkpoints transcribed from the existing board sheets; targeted serve-order pass on existing footage; no point endings reviewed.",
     "original_analysis_available_at": "2026-11-07T13:34:00+01:00",
-    "recovery_pass": "A targeted score-sequence pass (10 Dec 2026) reviewed the serving team in the 28 ambiguous intervals using 2-s contact sheets of HS11's or Zaanstad's near half plus 1-1.5 s detail sheets. A rally order was accepted only when observed serves (HS11 server at its end line, or receive formation; consecutive serves by the same player) fixed it uniquely together with the checkpoint counts. 56 rallies were recovered in 20 intervals; for 16 of them the legacy log's estimated order was wrong. Checkpoint scores were not changed.",
-    "review_scope": "Score flow only: the legacy analysis sampled the whole court every 2.5 s to reconstruct winners and serving; point endings were not reviewed (outcome unknown for every rally).",
-    "reviewed_rallies": 2,
-    "reviewed_classified": 2,
+    "reviewed_rallies": 63,
+    "reviewed_classified": 63,
     "reviewed_unclassified": 0,
-    "not_reviewed": 143
+    "not_reviewed": 114,
+    "coverage": "All 177 points match the four official set scores. The scoreboard message history resolves 32 omitted points in eight intervals.",
+    "score_confidence": "The log and overlay are one source. Scorer reversals in sets 1 and 3 were applied before indexing. Video confirms the order at 1-5 in set 2 and 7-5 in set 3. Set 2 ended after the rally at 21-24. The extra 22nd point was retracted and no further rally was played.",
+    "serving": "Confirmed first serves and winner of the preceding contiguous rally. Existing human review retained.",
+    "timestamps": "Score changes use message time minus 75405.5 seconds, the median alignment with the video overlay. The opening point retains its published timing. Serve and end times are video estimates. Scorer updates may lag play.",
+    "visibility": "Near court in sets 1 and 3, far court in sets 2 and 4. Players at the net can obscure the far side.",
+    "review_scope": "Only human tags and high-confidence AI outcomes are classified here. Other proposals await confirmation in the tagger. Contact and phase coverage is partial."
   }
 }
