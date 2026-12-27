@@ -16,7 +16,7 @@
   "inputs": [
    {
     "path": "data/analytics/video/current.json",
-    "sha256": "08bc609b6fa31273d29fafa1e0c6e055bd445416955115b8e63e27c14a7653e2"
+    "sha256": "a49360c7903a00e5f27eeda5193404a08651cd68f7c7bbd4e000035df11ee8e1"
    },
    {
     "path": "data/2026-27/matches/2017335/statistics.json",
@@ -48,7 +48,7 @@
    },
    {
     "path": "data/2026-27/matches/2017564/statistics.json",
-    "sha256": "7009875c6ed5a561eddc485565727ebca4b9b4add2a4d90d60d72493d58b6e91"
+    "sha256": "884c4b9e02de27fbdc31a017f3c1b9f48a372cb085578f97fd3cbc217b056292"
    },
    {
     "path": "data/2026-27/matches/2017651/statistics.json",
@@ -142,46 +142,46 @@
     },
     "outcome_confidence": {
      "low": 47,
-     "medium": 463,
-     "unknown": 1137
+     "medium": 511,
+     "unknown": 1089
     },
     "outcomes": {
-     "them:ace": 26,
+     "them:ace": 28,
      "them:attack_error": 19,
      "them:ball_handling": 2,
-     "them:block": 19,
-     "them:kill": 157,
+     "them:block": 24,
+     "them:kill": 169,
      "them:other_error": 1,
-     "them:reception_error": 3,
-     "them:serve_error": 54,
-     "them:unknown": 569,
-     "us:ace": 27,
-     "us:attack_error": 20,
-     "us:block": 13,
-     "us:kill": 125,
-     "us:serve_error": 44,
-     "us:unknown": 568
+     "them:reception_error": 2,
+     "them:serve_error": 65,
+     "them:unknown": 540,
+     "us:ace": 29,
+     "us:attack_error": 21,
+     "us:block": 14,
+     "us:kill": 135,
+     "us:serve_error": 49,
+     "us:unknown": 549
     },
     "phase_confidence": {
      "low": 20,
-     "medium": 175,
-     "unknown": 1452
+     "medium": 194,
+     "unknown": 1433
     },
     "rally_phases": {
      "them:first_attack": 5,
-     "them:reception": 8,
-     "them:serve": 76,
+     "them:reception": 7,
+     "them:serve": 89,
      "them:transition": 15,
-     "them:unknown": 746,
+     "them:unknown": 734,
      "us:first_attack": 11,
      "us:reception": 2,
-     "us:serve": 69,
+     "us:serve": 76,
      "us:transition": 9,
-     "us:unknown": 706
+     "us:unknown": 699
     },
     "review_scope": {
-     "not_reviewed": 715,
-     "reviewed": 932
+     "not_reviewed": 684,
+     "reviewed": 963
     },
     "score_update_timestamps": 1632,
     "sideout": {
@@ -234,7 +234,7 @@
   },
   {
    "path": "data/2026-27/matches/2017564/statistics.json",
-   "sha256": "7009875c6ed5a561eddc485565727ebca4b9b4add2a4d90d60d72493d58b6e91"
+   "sha256": "884c4b9e02de27fbdc31a017f3c1b9f48a372cb085578f97fd3cbc217b056292"
   },
   {
    "path": "data/2026-27/matches/2017651/statistics.json",
@@ -250,7 +250,7 @@
   },
   {
    "path": "data/analytics/video/current.json",
-   "sha256": "08bc609b6fa31273d29fafa1e0c6e055bd445416955115b8e63e27c14a7653e2"
+   "sha256": "a49360c7903a00e5f27eeda5193404a08651cd68f7c7bbd4e000035df11ee8e1"
   },
   {
    "path": "data/analytics/video/reconciliation.json",
@@ -6320,7 +6320,7 @@
     "season_rate_aggregation": true,
     "technical_observations": true
    },
-   "available_at": "2026-12-26T11:21:15.611983+00:00",
+   "available_at": "2026-12-27T01:42:41.856167+00:00",
    "insights": {
     "by_score_phase": {
      "closing": {
@@ -6441,9 +6441,11 @@
        "scored_2plus": 6
       },
       "reviewed_phase_counts": {
+       "them:serve": 2,
        "them:transition": 1,
-       "them:unknown": 11,
-       "us:unknown": 8
+       "them:unknown": 12,
+       "us:serve": 2,
+       "us:unknown": 10
       },
       "runs": [
        {
@@ -6657,7 +6659,9 @@
        "scored_2plus": 4
       },
       "reviewed_phase_counts": {
-       "them:unknown": 2
+       "them:serve": 2,
+       "them:unknown": 5,
+       "us:serve": 2
       },
       "runs": [
        {
@@ -6803,6 +6807,9 @@
        "scored_2plus": 2
       },
       "reviewed_phase_counts": {
+       "them:serve": 5,
+       "them:unknown": 2,
+       "us:serve": 2,
        "us:unknown": 2
       },
       "runs": [
@@ -6949,8 +6956,10 @@
        "scored_2plus": 2
       },
       "reviewed_phase_counts": {
-       "them:unknown": 1,
-       "us:serve": 1
+       "them:serve": 2,
+       "them:unknown": 3,
+       "us:serve": 2,
+       "us:unknown": 3
       },
       "runs": [
        {
@@ -7096,9 +7105,9 @@
        "scored_2plus": 2
       },
       "reviewed_phase_counts": {
-       "them:reception": 1,
+       "them:serve": 2,
        "them:transition": 4,
-       "them:unknown": 10,
+       "them:unknown": 9,
        "us:transition": 2,
        "us:unknown": 11
       },
