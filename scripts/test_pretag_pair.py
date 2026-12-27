@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / ".agents/skills/volleyball-match-analysis/scripts"))
@@ -76,6 +77,12 @@ class Merge(unittest.TestCase):
         ev = self.merged({x: answer(reception=None) for x in ("opus", "sonnet", "neon")}, green=True)
         self.assertEqual({d["field"] for d in ev["doubts"]}, {"reception"})
 
+    def test_a_number_read_on_the_passer_counts_for_an_ace(self):
+        aced = lambda basis: answer(outcome="ace", decider=None, reception={"shirt": 5, "basis": basis, "grade": "error"})  # noqa: E731
+        merged = lambda basis: pp.merge_rally(rally(winner="them"), {x: aced(basis) for x in ("opus", "sonnet", "neon")}, ROSTER, green=True)  # noqa: E731
+        self.assertEqual((merged("digits")["player"], merged("digits")["confidence"]), (5, "high"))
+        self.assertIn("none read the number", merged("position")["doubts"][-1]["note"])
+
     def test_one_reader_far_off_in_time_is_outvoted(self):
         ev = self.merged({"opus": answer(t_serve=1.0), "sonnet": answer(), "neon": answer()}, green=True)
         self.assertEqual((ev["t_serve"], ev["confidence"]), (85.0, "high"))
@@ -93,7 +100,7 @@ class FarSide(unittest.TestCase):
 
     def prompt(self, reader, side):
         ctx = {"team_sheet": None, "roster": ROSTER}
-        return pp.build_prompt(reader, [rally()], ctx, {"s1r04": ("part1", 80.0, 101.5)}, {"s1r04": 3.5}, True, None, side,
+        return pp.build_prompt(reader, [rally()], ctx, {"s1r04": ("part1", 80.0, 101.5)}, {"s1r04": "3.5 s"}, True, None, side,
                                (0.5, 0.5, 0.25, 0.25), (1280, 720))
 
     def test_prompt_says_where_hs11_plays(self):
@@ -109,8 +116,8 @@ class FarSide(unittest.TestCase):
         self.assertNotIn("on court by zone", self.prompt("neon", "near"))
 
     def test_place_of_a_tile_point(self):
-        self.assertEqual(pp.place((0.75, 0.5, 0.25, 0.5), 1280, 720), "1*x + 320, 1*y + 360")
-        self.assertEqual(pp.place((1, 0.68, 0, 0.3), 1920, 1080), "2*x, 2*y + 324")
+        self.assertEqual(pp.place((0.75, 0.5, 0.25, 0.5), 1024, 576), "1*x + 256, 1*y + 288")
+        self.assertEqual(pp.place((1, 0.68, 0, 0.3), 1920, 1080), "2.5*x, 2.5*y + 324")
 
 
 class Planning(unittest.TestCase):
@@ -136,6 +143,69 @@ class Planning(unittest.TestCase):
         self.assertEqual(pp.parse_readers("opus, sonnet"), ["opus", "sonnet"])
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             pp.parse_readers("opus,opus")
+
+
+class Locate(unittest.TestCase):
+    """The scoreboard can be 20 s late, so the rally is found first and the clip cut to it."""
+
+    def test_strips_reach_back_to_the_previous_point(self):
+        rows = [rally(rally=n, t_score_change=t) for n, t in ((1, 100.0), (2, 130.4), (3, None), (4, 300.0), (5, 320.0))]
+        got = {k: v[1:] for k, v in pp.strips(rows, {"part1": 321.0}).items()}
+        self.assertEqual(got, {"s1r01": (55, 102), "s1r02": (96, 132), "s1r04": (255, 302), "s1r05": (296, 321)})
+
+    def test_answers(self):
+        span = ("part1", 96, 132)
+        self.assertEqual(pp.located_answer({"serve": 4, "end": 9, "sure": True}, span), {"t_serve": 100, "t_end": 105, "sure": True})
+        self.assertIsNone(pp.located_answer({"serve": None, "end": None}, span)["t_serve"])
+        for bad in ((9, 4), (4, 99), ("4", 9), (True, 9)):
+            self.assertIsNone(pp.located_answer({"serve": bad[0], "end": bad[1]}, span))
+
+    def test_window_has_more_room_when_unsure(self):
+        self.assertEqual(pp.located_window({"t_serve": 100, "t_end": 105, "sure": True}, 500.0), (97.5, 107.6))
+        self.assertEqual(pp.located_window({"t_serve": 2, "t_end": 499, "sure": False}, 500.0), (0.0, 500.0))
+
+    def test_times_to_check_by_hand(self):
+        ids = [f"s1r0{n}" for n in range(1, 6)] + ["s2r01"]
+        located = {i: {"t_serve": 1, "sure": True} for i in ids} | {"s1r01": {"t_serve": None, "sure": False}, "s1r02": {"t_serve": 1, "sure": False}}
+        del located["s1r04"]
+        why = pp.to_check(ids, ids, located, lambda i: i == "s1r04")
+        self.assertEqual(set(why), {"s1r01", "s1r02", "s1r03", "s1r04"})
+        self.assertIn("s1r04 was entered right after", why["s1r03"])
+
+    def test_sheets(self):
+        self.assertEqual(pp.sheet_parts(40.0, False), [(1, 22.0, 18.0)])
+        self.assertEqual(pp.sheet_parts(20.0, True), [(1, 0.0, 20.0)])
+        self.assertEqual(pp.sheet_parts(40.0, True), [(1, 0.0, 7), (5, 28.0, 12)])  # 7 s are 21 tiles: sheets 1 to 4
+
+    def test_prompts(self):
+        ctx = {"team_sheet": {"kit": {"us": "black"}}, "roster": ROSTER}
+        text = pp.locate_prompt([rally()], ctx, "far")
+        self.assertIn("strips/s1r04.jpg. the opponent serves, HS11 wins", text)
+        self.assertIn("HS11 is the FAR team", text)
+        self.assertIn('{"id": "...", "serve"', text)
+        window = {"s1r04": ("part1", 80.0, 101.5)}
+        self.assertIn("dead time", pp.build_prompt("neon", [rally()], ctx, window))
+        self.assertIn("cut to one rally", pp.build_prompt("neon", [rally()], ctx, window, located=True))
+
+    def test_number_in_the_corner(self):
+        frame = bytearray(b"\x80" * (60 * 40 * 3))
+        pp.draw_number(frame, 60, 17)
+        self.assertEqual(len(frame), 60 * 40 * 3)
+        self.assertIn(b"\xff\xff\x00", bytes(frame))
+        self.assertEqual(bytes(frame[-60 * 3:]), b"\x80" * 180)
+
+    def test_new_times_replace_the_old_footage_and_picture_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "clips").mkdir()
+            (ws / "clips/s1r04.mp4").touch()
+            (ws / "frozen.json").write_text('{"s1r04": 0.9, "s1r05": 0.1}')
+            (ws / "located.json").write_text('{"s1r05": {"t_serve": 1}}')
+            job = SimpleNamespace(ws=ws, located={})
+            pp.store_located(job, {"s1r04": {"t_serve": 5}})
+            self.assertEqual(set(pp.read_json(ws / "located.json")), {"s1r04", "s1r05"})
+            self.assertEqual(pp.read_json(ws / "frozen.json"), {"s1r05": 0.1})
+            self.assertFalse((ws / "clips/s1r04.mp4").exists())
 
 
 def message(clock, a, b, s=1, date="2 Oct 2026"):
