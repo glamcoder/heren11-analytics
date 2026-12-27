@@ -24,7 +24,7 @@
       23
     ]
   ],
-  "available_at": "2026-12-27T09:03:27.940308+00:00",
+  "available_at": "2026-12-27T18:12:30.142364+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "videos": [
@@ -39,11 +39,11 @@
   ],
   "youtube_url": "https://www.youtube.com/watch?v=xqdA3kAk3IY",
   "sha256": {
-    "rallies.csv": "3e5dd35433982ba97471522989d3e40145757c13e09dae8c3e6a20dd70d47e30",
+    "rallies.csv": "15225ffededa3fbbc34b1922f151908c35978fc9ec6b319d46e96cc52ae293bd",
     "observations.json": "b2ca53338df57facf90995f3c4a496056e2afc9cac89fca2370bec34bdd92a01"
   },
   "review_notes": {
-    "review_scope": "All 181 points follow the score log. 150 rallies are on video; 149 of them were read again by AI on 27 Dec 2026 with the corrected line-ups, and every reading was checked on frames. Only the high-confidence endings are published; the others wait for a person's check. Endings from the first analysis of 10 Dec 2026 stay where no new one was accepted.",
+    "review_scope": "All 181 points follow the score log. 27 December refresh includes 0 human, 99 verified green AI and 50 provisional yellow AI rally tags. Human tags take precedence. Both AI tiers count as medium-confidence observations in the compiled data. Contact coverage remains partial.",
     "coverage": "Set 3 is not filmed after 8-12 (rallies 21-42) and set 4 not before 6-3 (rallies 1-9). Score, serving order and rotation of these 31 rallies come from the scoreboard message log and the line-ups; their actions are unknown.",
     "serving": "Observed where the serve or reception is visible, otherwise the winner of the previous rally serves. The first server of set 4, which was not filmed, comes from the team line-up.",
     "confidence_mapping": "legacy med -> medium, low -> low; outcome confidence unknown when outcome unknown. No legacy value is mapped to high.",
@@ -54,8 +54,8 @@
     "migration": "Source: legacy recordings/analysis CSV (not a schema 1.0 export). Set 4 legacy rally numbers converted to absolute indices; four rows with unescaped commas in notes repaired.",
     "original_analysis_available_at": "2026-12-10T12:33:00+01:00",
     "reviewed_rallies": 150,
-    "reviewed_classified": 109,
-    "reviewed_unclassified": 41,
+    "reviewed_classified": 149,
+    "reviewed_unclassified": 1,
     "not_reviewed": 31,
     "score_log": "One scorer reversal was resolved: after 9-14 in set 3 the board briefly showed 9-15 and was corrected to 10-14, then 10-15.",
     "line_ups": "Corrected on 27 Dec 2026 from the shirts visible on video and confirmed by the team. The team reports no substitutions in the part of set 3 that was not filmed."
@@ -64,6 +64,6 @@
     "score_flow": true,
     "season_rate_aggregation": true,
     "technical_observations": true,
-    "reason": "All 181 points, serving sides and rotations are resolved. Technical tags cover 150 filmed rallies in part; 31 rallies are score only."
+    "reason": "All 181 points, serving sides and rotations are resolved. Technical observations cover tagged contacts only."
   }
 }

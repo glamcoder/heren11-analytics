@@ -1216,6 +1216,7 @@
           "outcome": "in_play",
           "side": "them",
           "skill": "serve",
+          "tagged": "filled",
           "time": 1220.5,
           "video_id": "part1",
           "visibility": "partial"
@@ -1226,7 +1227,7 @@
         "block": "not_reviewed",
         "dig": "not_reviewed",
         "reception": "not_reviewed",
-        "serve": "partial",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
@@ -1303,24 +1304,38 @@
     {
       "actions": [
         {
-          "actor": null,
+          "actor": 45,
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 1282.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1288.0,
           "video_id": "part1",
           "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
+        "attack": "partial",
         "block": "not_reviewed",
         "dig": "not_reviewed",
         "reception": "not_reviewed",
-        "serve": "partial",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
@@ -1341,14 +1356,40 @@
           "time": 1300.0,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 1305.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1310.0,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
+        "attack": "partial",
         "block": "not_reviewed",
         "dig": "not_reviewed",
-        "reception": "not_reviewed",
-        "serve": "partial",
+        "reception": "complete",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
@@ -1369,14 +1410,40 @@
           "time": 1320.5,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 1324.75,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1329.0,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
+        "attack": "partial",
         "block": "not_reviewed",
         "dig": "not_reviewed",
-        "reception": "not_reviewed",
-        "serve": "partial",
+        "reception": "complete",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
@@ -1387,14 +1454,351 @@
     {
       "actions": [
         {
-          "actor": null,
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1369.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 17,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 1385.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 1390.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 18,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1403.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1408.6,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 19,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1459.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1459.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 21,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1482.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1482.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 1482.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 22,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1540.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 23,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 36,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1558.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 1562.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 24,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 36,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1588.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1588.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 25,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 36,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1610.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 1610.2,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -1403,12 +1807,138 @@
         "attack": "not_reviewed",
         "block": "not_reviewed",
         "dig": "not_reviewed",
-        "reception": "not_reviewed",
-        "serve": "partial",
+        "reception": "partial",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
-      "rally": 18,
+      "rally": 26,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1633.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 27,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1667.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1667.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 28,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1773.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1773.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 1773.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 29,
       "review": "partial",
       "set": 1
     },
@@ -1457,6 +1987,35 @@
     {
       "actions": [
         {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1839.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 31,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
           "actor": 117,
           "confidence": "medium",
           "contact": 1,
@@ -1480,6 +2039,203 @@
       },
       "on_court": null,
       "rally": 33,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 1904.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1904.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 34,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1927.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 1927.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "partial",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 35,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 1941.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1945.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 36,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 1963.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 1974.6,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 37,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 36,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 1994.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 38,
       "review": "partial",
       "set": 1
     },
@@ -1558,13 +2314,27 @@
       "actions": [
         {
           "actor": 36,
-          "confidence": "high",
+          "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 2056.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2065.4,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -1579,6 +2349,119 @@
       },
       "on_court": null,
       "rally": 41,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "ace",
+          "side": "them",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 2083.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 2083.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 42,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2109.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 2109.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 43,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 2180.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 44,
       "review": "partial",
       "set": 1
     },
@@ -1621,6 +2504,35 @@
       },
       "on_court": null,
       "rally": 45,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2291.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 46,
       "review": "partial",
       "set": 1
     },
@@ -1682,13 +2594,14 @@
         },
         {
           "actor": 117,
-          "confidence": "high",
+          "confidence": "medium",
           "contact": 2,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "positive",
           "side": "us",
           "skill": "reception",
-          "time": 2328.1,
+          "tagged": "filled",
+          "time": 2327.5,
           "video_id": "part1",
           "visibility": "partial"
         },
@@ -1703,18 +2616,341 @@
           "time": 2330.5,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 4,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2332.0,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
-        "serve": "partial",
+        "reception": "complete",
+        "serve": "complete",
         "set": "partial"
       },
       "on_court": null,
       "rally": 48,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 2347.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2347.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 2347.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 49,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2407.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 50,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "ace",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 2427.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 51,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 2449.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2449.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 2449.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 52,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2469.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 53,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 2488.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2488.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 54,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "ace",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 2501.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 55,
+      "review": "partial",
+      "set": 1
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 2568.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 2568.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "partial",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 56,
       "review": "partial",
       "set": 1
     },
@@ -1825,14 +3061,27 @@
           "time": 2850.6,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 4,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2854.5,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
+        "attack": "partial",
         "block": "not_reviewed",
         "dig": "partial",
         "reception": "not_reviewed",
-        "serve": "partial",
+        "serve": "complete",
         "set": "partial"
       },
       "on_court": null,
@@ -1843,14 +3092,28 @@
     {
       "actions": [
         {
-          "actor": null,
+          "actor": 243,
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 2871.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 2880.5,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -1859,8 +3122,8 @@
         "attack": "not_reviewed",
         "block": "not_reviewed",
         "dig": "not_reviewed",
-        "reception": "not_reviewed",
-        "serve": "partial",
+        "reception": "partial",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
@@ -1871,24 +3134,80 @@
     {
       "actions": [
         {
-          "actor": null,
+          "actor": 112,
           "confidence": "medium",
           "contact": 1,
-          "observation": "inferred",
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 2892.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2898.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 4,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 2915.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 2923.2,
           "video_id": "part1",
           "visibility": "partial"
         }
       ],
       "coverage": {
         "attack": "not_reviewed",
-        "block": "not_reviewed",
+        "block": "partial",
         "dig": "not_reviewed",
         "reception": "not_reviewed",
-        "serve": "partial",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
@@ -1899,24 +3218,51 @@
     {
       "actions": [
         {
-          "actor": null,
+          "actor": 117,
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 2937.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2945.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 2945.8,
           "video_id": "part1",
           "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
-        "block": "not_reviewed",
+        "attack": "partial",
+        "block": "partial",
         "dig": "not_reviewed",
         "reception": "not_reviewed",
-        "serve": "partial",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
@@ -1937,14 +3283,40 @@
           "time": 2959.5,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 2969.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 2969.3,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
-        "block": "not_reviewed",
+        "attack": "partial",
+        "block": "partial",
         "dig": "not_reviewed",
         "reception": "not_reviewed",
-        "serve": "partial",
+        "serve": "complete",
         "set": "not_reviewed"
       },
       "on_court": null,
@@ -2014,13 +3386,56 @@
       "actions": [
         {
           "actor": 121,
-          "confidence": "high",
+          "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
-          "time": 3121.75,
+          "tagged": "new",
+          "time": 3105.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3105.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 10,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "filled",
+          "time": 3121.8,
           "video_id": "part1",
           "visibility": "partial"
         },
@@ -2035,11 +3450,37 @@
           "time": 3127.2,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3130.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 4,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 3130.5,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
-        "block": "not_reviewed",
+        "attack": "partial",
+        "block": "partial",
         "dig": "partial",
         "reception": "not_reviewed",
         "serve": "complete",
@@ -2095,6 +3536,187 @@
     {
       "actions": [
         {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3179.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3179.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 3179.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 13,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3218.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3218.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 14,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3239.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3239.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 15,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3268.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 3268.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 16,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
           "actor": 45,
           "confidence": "medium",
           "contact": 1,
@@ -2124,6 +3746,132 @@
     {
       "actions": [
         {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3332.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3332.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 19,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3359.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3359.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 20,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3381.6,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3381.6,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 21,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
           "actor": null,
           "confidence": "medium",
           "contact": 1,
@@ -2147,6 +3895,497 @@
       },
       "on_court": null,
       "rally": 22,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3459.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3459.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 24,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3482.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3482.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 25,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3499.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 26,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3521.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3521.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 27,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3541.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3541.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 28,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3566.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3566.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 29,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3594.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3594.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 30,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3617.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3617.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 31,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3664.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 3664.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 32,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3683.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 33,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3758.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3758.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 3758.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 34,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3778.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 36,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3778.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 35,
       "review": "partial",
       "set": 2
     },
@@ -2199,6 +4438,103 @@
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3838.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3838.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 3838.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 37,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3868.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3868.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 38,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
           "outcome": "error",
           "side": "us",
           "skill": "serve",
@@ -2218,6 +4554,145 @@
       },
       "on_court": null,
       "rally": 39,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3908.1,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3908.1,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 3908.1,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 40,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "ace",
+          "side": "them",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 3924.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3924.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 41,
+      "review": "partial",
+      "set": 2
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 3942.6,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 117,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 3942.6,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 42,
       "review": "partial",
       "set": 2
     },
@@ -2267,13 +4742,27 @@
       "actions": [
         {
           "actor": 243,
-          "confidence": "high",
+          "confidence": "medium",
           "contact": 1,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "in_play",
           "side": "us",
           "skill": "serve",
-          "time": 4188,
+          "tagged": "filled",
+          "time": 4188.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4200.5,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -2283,7 +4772,7 @@
         "block": "partial",
         "dig": "partial",
         "reception": "partial",
-        "serve": "partial",
+        "serve": "complete",
         "set": "partial"
       },
       "on_court": {
@@ -2378,10 +4867,11 @@
           "confidence": "medium",
           "contact": 2,
           "observation": "observed",
-          "outcome": "difficult",
+          "outcome": "positive",
           "side": "us",
           "skill": "reception",
-          "time": 4238.2,
+          "tagged": "filled",
+          "time": 4237.6,
           "video_id": "part1",
           "visibility": "partial"
         },
@@ -2409,13 +4899,26 @@
           "time": 4252.5,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 5,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4261.3,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
+        "reception": "complete",
         "serve": "complete",
         "set": "partial"
       },
@@ -2456,16 +4959,17 @@
     {
       "actions": [
         {
-          "actor": null,
+          "actor": 112,
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
-          "time": 4294.3,
+          "tagged": "filled",
+          "time": 4294.1,
           "video_id": "part1",
-          "visibility": "full"
+          "visibility": "partial"
         },
         {
           "actor": null,
@@ -2490,6 +4994,19 @@
           "time": 4300.0,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 4,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4306.8,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
@@ -2508,16 +5025,17 @@
     {
       "actions": [
         {
-          "actor": null,
+          "actor": 112,
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 4323.9,
           "video_id": "part1",
-          "visibility": "full"
+          "visibility": "partial"
         },
         {
           "actor": null,
@@ -2541,6 +5059,19 @@
           "side": "them",
           "skill": "attack",
           "time": 4327.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 4,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4328.6,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -2568,21 +5099,22 @@
           "outcome": "in_play",
           "side": "them",
           "skill": "serve",
-          "time": 4343.7,
+          "time": 4343.8,
           "video_id": "part1",
           "visibility": "full"
         },
         {
-          "actor": null,
+          "actor": 273,
           "confidence": "medium",
           "contact": 2,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "difficult",
           "side": "us",
           "skill": "reception",
-          "time": 4345.0,
+          "tagged": "filled",
+          "time": 4344.8,
           "video_id": "part1",
-          "visibility": "full"
+          "visibility": "partial"
         },
         {
           "actor": null,
@@ -2597,15 +5129,16 @@
           "visibility": "partial"
         },
         {
-          "actor": null,
+          "actor": 121,
           "attack_phase": "first",
           "confidence": "medium",
           "contact": 4,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "kill",
           "side": "us",
           "skill": "attack",
-          "time": 4347.9,
+          "tagged": "filled",
+          "time": 4348.2,
           "video_id": "part1",
           "visibility": "partial"
         },
@@ -2617,7 +5150,7 @@
           "outcome": null,
           "side": "them",
           "skill": "block",
-          "time": 4348.0,
+          "time": 4348.2,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -2626,7 +5159,7 @@
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
+        "reception": "complete",
         "serve": "complete",
         "set": "partial"
       },
@@ -2638,13 +5171,14 @@
     {
       "actions": [
         {
-          "actor": null,
+          "actor": 121,
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 4368.4,
           "video_id": "part1",
           "visibility": "partial"
@@ -2667,7 +5201,7 @@
         "block": "partial",
         "dig": "partial",
         "reception": "partial",
-        "serve": "partial",
+        "serve": "complete",
         "set": "partial"
       },
       "on_court": null,
@@ -2690,16 +5224,17 @@
           "visibility": "full"
         },
         {
-          "actor": null,
+          "actor": 273,
           "confidence": "medium",
           "contact": 2,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "positive",
           "side": "us",
           "skill": "reception",
+          "tagged": "filled",
           "time": 4393.6,
           "video_id": "part1",
-          "visibility": "full"
+          "visibility": "partial"
         },
         {
           "actor": null,
@@ -2737,13 +5272,26 @@
           "time": 4401.0,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 6,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 4422.4,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
+        "reception": "complete",
         "serve": "complete",
         "set": "partial"
       },
@@ -2762,6 +5310,7 @@
           "outcome": "in_play",
           "side": "us",
           "skill": "serve",
+          "tagged": "filled",
           "time": 4480.0,
           "video_id": "part1",
           "visibility": "partial"
@@ -2787,6 +5336,19 @@
           "side": "us",
           "skill": "block",
           "time": 4484.1,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 4,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4485.5,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -2836,6 +5398,90 @@
     {
       "actions": [
         {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 4515.1,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "blocked_terminal",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4519.6,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "them",
+          "skill": "block",
+          "tagged": "new",
+          "time": 4519.6,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 12,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4562.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 14,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
           "actor": 273,
           "confidence": "medium",
           "contact": 1,
@@ -2859,6 +5505,48 @@
       },
       "on_court": null,
       "rally": 16,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 4612.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4616.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 17,
       "review": "partial",
       "set": 3
     },
@@ -2920,6 +5608,48 @@
     {
       "actions": [
         {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 4718.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4732.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 20,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
           "actor": 277,
           "confidence": "medium",
           "contact": 1,
@@ -2949,6 +5679,300 @@
     {
       "actions": [
         {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 4769.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4769.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 22,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 4792.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4817.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 23,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 4838.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4847.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 24,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 4896.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4906.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 26,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 4943.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 4950.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 28,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 4966.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 4975.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 29,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5043.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5043.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 31,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
           "actor": 121,
           "confidence": "medium",
           "contact": 1,
@@ -2972,6 +5996,48 @@
       },
       "on_court": null,
       "rally": 33,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5104.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5104.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 34,
       "review": "partial",
       "set": 3
     },
@@ -3036,6 +6102,258 @@
     {
       "actions": [
         {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5174.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 277,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 5197.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 38,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5216.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5222.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 39,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5287.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5299.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "partial",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 40,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5336.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5345.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 42,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5388.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5392.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 43,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
+          "actor": 277,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5410.1,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5437.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 44,
+      "review": "partial",
+      "set": 3
+    },
+    {
+      "actions": [
+        {
           "actor": null,
           "confidence": "medium",
           "contact": 1,
@@ -3043,7 +6361,20 @@
           "outcome": "in_play",
           "side": "them",
           "skill": "serve",
-          "time": 5651,
+          "time": 5651.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5657.0,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -3053,7 +6384,7 @@
         "block": "partial",
         "dig": "partial",
         "reception": "partial",
-        "serve": "partial",
+        "serve": "complete",
         "set": "partial"
       },
       "on_court": null,
@@ -3065,27 +6396,83 @@
       "actions": [
         {
           "actor": 273,
-          "confidence": "high",
+          "confidence": "medium",
           "contact": 1,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "difficult",
           "side": "us",
           "skill": "reception",
-          "time": 5671.8,
+          "tagged": "filled",
+          "time": 5671.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5674.5,
           "video_id": "part1",
           "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
+        "attack": "partial",
         "block": "not_reviewed",
         "dig": "not_reviewed",
-        "reception": "partial",
+        "reception": "complete",
         "serve": "not_reviewed",
         "set": "not_reviewed"
       },
       "on_court": null,
       "rally": 2,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5697.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5697.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 3,
       "review": "partial",
       "set": 4
     },
@@ -3138,6 +6525,216 @@
           "confidence": "medium",
           "contact": 1,
           "observation": "observed",
+          "outcome": "ace",
+          "side": "them",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5734.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5738.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 5,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5752.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5756.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 6,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5771.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5779.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 7,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5801.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5801.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 8,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5822.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5822.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 9,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
           "outcome": "error",
           "side": "them",
           "skill": "serve",
@@ -3157,6 +6754,426 @@
       },
       "on_court": null,
       "rally": 10,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5882.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5882.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 11,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 5904.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5908.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 12,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5947.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5947.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 13,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 5986.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 5986.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 14,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6001.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6005.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 15,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6026.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6026.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 16,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6038.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6056.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 17,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 277,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6069.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6073.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 18,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6140.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6150.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 19,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6162.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6175.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 20,
       "review": "partial",
       "set": 4
     },
@@ -3218,6 +7235,132 @@
     {
       "actions": [
         {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6216.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 6224.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 22,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6261.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6261.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 23,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6279.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6293.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 24,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
           "actor": 112,
           "confidence": "medium",
           "contact": 1,
@@ -3247,6 +7390,161 @@
     {
       "actions": [
         {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6321.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6325.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 26,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6343.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6373.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 27,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6418.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6418.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 28,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6454.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 29,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
           "actor": 45,
           "confidence": "medium",
           "contact": 1,
@@ -3270,6 +7568,203 @@
       },
       "on_court": null,
       "rally": 30,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6487.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6487.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 31,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6501.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6501.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 32,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6558.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 33,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6572.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6577.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 34,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6599.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6599.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 35,
       "review": "partial",
       "set": 4
     },
@@ -3341,6 +7836,132 @@
       },
       "on_court": null,
       "rally": 37,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6653.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6657.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 38,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6696.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6696.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 39,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 243,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6731.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6731.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 40,
       "review": "partial",
       "set": 4
     },
@@ -3431,6 +8052,174 @@
     {
       "actions": [
         {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6880.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6880.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 43,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 6898.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6902.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 44,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6924.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 277,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "point",
+          "side": "us",
+          "skill": "block",
+          "tagged": "new",
+          "time": 6924.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "partial",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 45,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 6962.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 6962.0,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 46,
+      "review": "partial",
+      "set": 4
+    },
+    {
+      "actions": [
+        {
           "actor": 243,
           "confidence": "medium",
           "contact": 1,
@@ -3507,19 +8296,20 @@
           "outcome": "in_play",
           "side": "them",
           "skill": "serve",
-          "time": 7130,
+          "time": 7130.3,
           "video_id": "part1",
           "visibility": "partial"
         },
         {
           "actor": 273,
-          "confidence": "high",
+          "confidence": "medium",
           "contact": 2,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "positive",
           "side": "us",
           "skill": "reception",
-          "time": 7131.6,
+          "tagged": "filled",
+          "time": 7131.3,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -3528,8 +8318,8 @@
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
-        "serve": "partial",
+        "reception": "complete",
+        "serve": "complete",
         "set": "partial"
       },
       "on_court": null,
@@ -3547,7 +8337,33 @@
           "outcome": "in_play",
           "side": "them",
           "skill": "serve",
-          "time": 7156,
+          "time": 7156.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 7157.3,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 121,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 7163.8,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -3556,12 +8372,54 @@
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
-        "serve": "partial",
+        "reception": "complete",
+        "serve": "complete",
         "set": "partial"
       },
       "on_court": null,
       "rally": 3,
+      "review": "partial",
+      "set": 5
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 7190.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 7190.8,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 4,
       "review": "partial",
       "set": 5
     },
@@ -3701,7 +8559,33 @@
           "outcome": "in_play",
           "side": "them",
           "skill": "serve",
-          "time": 7293,
+          "time": 7293.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 7294.7,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 7308.1,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -3710,8 +8594,8 @@
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
-        "serve": "partial",
+        "reception": "complete",
+        "serve": "complete",
         "set": "partial"
       },
       "on_court": null,
@@ -3758,6 +8642,77 @@
       },
       "on_court": null,
       "rally": 9,
+      "review": "partial",
+      "set": 5
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 7357.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "kill",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 7357.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 10,
+      "review": "partial",
+      "set": 5
+    },
+    {
+      "actions": [
+        {
+          "actor": 45,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 7379.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 11,
       "review": "partial",
       "set": 5
     },
@@ -4006,7 +8961,8 @@
           "outcome": "difficult",
           "side": "us",
           "skill": "reception",
-          "time": 7593.6,
+          "tagged": "filled",
+          "time": 7593.5,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -4037,13 +8993,39 @@
           "time": 7652.4,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 7653.4,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 7657.8,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
+        "attack": "partial",
         "block": "not_reviewed",
         "dig": "not_reviewed",
-        "reception": "not_reviewed",
+        "reception": "complete",
         "serve": "complete",
         "set": "not_reviewed"
       },
@@ -4065,13 +9047,39 @@
           "time": 7671.9,
           "video_id": "part1",
           "visibility": "partial"
+        },
+        {
+          "actor": 200,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "difficult",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 7672.9,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 3,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "us",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 7690.4,
+          "video_id": "part1",
+          "visibility": "partial"
         }
       ],
       "coverage": {
-        "attack": "not_reviewed",
+        "attack": "partial",
         "block": "not_reviewed",
         "dig": "not_reviewed",
-        "reception": "not_reviewed",
+        "reception": "complete",
         "serve": "complete",
         "set": "not_reviewed"
       },
@@ -4096,13 +9104,14 @@
         },
         {
           "actor": 112,
-          "confidence": "high",
+          "confidence": "medium",
           "contact": 2,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "difficult",
           "side": "us",
           "skill": "reception",
-          "time": 7707.7,
+          "tagged": "filled",
+          "time": 7707.5,
           "video_id": "part1",
           "visibility": "partial"
         },
@@ -4123,10 +9132,11 @@
           "confidence": "medium",
           "contact": 4,
           "observation": "observed",
-          "outcome": null,
+          "outcome": "error",
           "side": "us",
           "skill": "attack",
-          "time": 7711.2,
+          "tagged": "filled",
+          "time": 7712.1,
           "video_id": "part1",
           "visibility": "partial"
         }
@@ -4135,7 +9145,7 @@
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
+        "reception": "complete",
         "serve": "complete",
         "set": "partial"
       },
@@ -4334,9 +9344,22 @@
     {
       "actions": [
         {
+          "actor": 273,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 7831.5,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
           "actor": 200,
           "confidence": "high",
-          "contact": 1,
+          "contact": 2,
           "observation": "observed",
           "outcome": "controlled",
           "side": "us",
@@ -4350,7 +9373,7 @@
         "attack": "partial",
         "block": "partial",
         "dig": "partial",
-        "reception": "partial",
+        "reception": "complete",
         "serve": "partial",
         "set": "partial"
       },
@@ -4398,6 +9421,77 @@
       },
       "on_court": null,
       "rally": 25,
+      "review": "partial",
+      "set": 5
+    },
+    {
+      "actions": [
+        {
+          "actor": 277,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "in_play",
+          "side": "us",
+          "skill": "serve",
+          "tagged": "new",
+          "time": 7882.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "not_reviewed",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "not_reviewed",
+        "serve": "complete",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 26,
+      "review": "partial",
+      "set": 5
+    },
+    {
+      "actions": [
+        {
+          "actor": 112,
+          "confidence": "medium",
+          "contact": 1,
+          "observation": "observed",
+          "outcome": "positive",
+          "side": "us",
+          "skill": "reception",
+          "tagged": "new",
+          "time": 7929.1,
+          "video_id": "part1",
+          "visibility": "partial"
+        },
+        {
+          "actor": null,
+          "confidence": "medium",
+          "contact": 2,
+          "observation": "observed",
+          "outcome": "error",
+          "side": "them",
+          "skill": "attack",
+          "tagged": "new",
+          "time": 7959.2,
+          "video_id": "part1",
+          "visibility": "partial"
+        }
+      ],
+      "coverage": {
+        "attack": "partial",
+        "block": "not_reviewed",
+        "dig": "not_reviewed",
+        "reception": "complete",
+        "serve": "not_reviewed",
+        "set": "not_reviewed"
+      },
+      "on_court": null,
+      "rally": 27,
       "review": "partial",
       "set": 5
     },
@@ -4467,9 +9561,9 @@
   "schema_version": "1.0",
   "season": "2026-27",
   "source_sha256": {
-    "manifest.json": "ad51c32048b5c9b155f4b1e1da463e218bb403f84ab1599bb5be8e338ceb6ea3",
-    "match.json": "574374564133f9498db172929df675b8b02d612a028bc8c793143424ac7f2551",
-    "rallies.csv": "93803b4c86cb160e362c1aba9c5162a39e1aca0ee68dbfab60b365644b3518ba"
+    "manifest.json": "e40940519e133ab62405c3ae89529da0254dd636abf5d8a4ddcd506de87d2027",
+    "match.json": "018cf58446762668c5ca2577ae8cf1e13eb9186a9fc5857269f901e74b420b87",
+    "rallies.csv": "aa7e046bee305bc5ffd5c39b89807668fe1e0f8f6f801290bde56abb51238f77"
   },
   "team": "Spaarnestad HS 11"
 }

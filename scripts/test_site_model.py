@@ -163,16 +163,23 @@ class RepositoryTest(unittest.TestCase):
         model["matches"][0]["withdrawn"], model["matches"][1]["season"] = True, "2025-26"
         self.assertEqual([m["id"] for m in sm.public_model(model)["matches"]], [m["id"] for m in model["matches"][2:]])
 
-        match = self.by_id["2017335"]
+        # Current reviews can all be rate-eligible. Exercise a restricted edition explicitly.
+        def restrict(doc):
+            doc["metrics"]["analytical_eligibility"]["season_rate_aggregation"] = False
+            doc["metrics"]["player_analysis"]["rotations"]["eligibility"]["rates_allowed"] = False
+            doc["editorial"] = json.loads((REPO / "scripts/fixtures/match-editorial-2017564.json").read_text())
+        self.edit("reports/2026-27/matches/2017335.json", restrict)
+        restricted = self.build()
+        match = next(m for m in restricted["matches"] if m["id"] == "2017335")
         self.assertEqual(match["state"], "restricted")
         for part in [match["analysis"], *match["analysis"]["sets"]]:
             self.assertFalse(set(part) & set(sm.RATE_FIELDS))
         self.assertEqual({r["kind"] for s in match["lost_sets"] for r in s["reasons"]}, {"run"})
-        bad_rates = copy.deepcopy(self.model)
+        bad_rates = copy.deepcopy(restricted)
         next(m for m in bad_rates["matches"] if m["id"] == "2017335")["analysis"]["sets"][0]["rates"] = {}
         with self.assertRaisesRegex(sm.SiteModelError, "2017335: rates must not"):
             sm.validate_model(bad_rates)
-        bad_reason = copy.deepcopy(self.model)
+        bad_reason = copy.deepcopy(restricted)
         next(m for m in bad_reason["matches"] if m["id"] == "2017335")["lost_sets"][0]["reasons"] = [{"kind": "receive"}]
         with self.assertRaisesRegex(sm.SiteModelError, "2017335: a restricted match may only name runs"):
             sm.validate_model(bad_reason)

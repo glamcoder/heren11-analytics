@@ -28,14 +28,14 @@
       15
     ]
   ],
-  "available_at": "2026-12-27T01:42:41.856167+00:00",
+  "available_at": "2026-12-27T18:12:29.941253+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "analytical_eligibility": {
     "score_flow": true,
     "season_rate_aggregation": true,
     "technical_observations": true,
-    "reason": "Complete score flow for all 219 rallies from the scoreboard history. Team decision: the recording and scoreboard are what was played; official Nevobo scores stay authoritative for standings. Technical observations are a partial sample."
+    "reason": "Complete score flow for all 219 rallies from the scoreboard history. Technical observations cover tagged contacts only."
   },
   "videos": [
     {
@@ -45,15 +45,15 @@
   ],
   "youtube_url": "https://www.youtube.com/watch?v=x9vTGARhu5k",
   "sha256": {
-    "rallies.csv": "93803b4c86cb160e362c1aba9c5162a39e1aca0ee68dbfab60b365644b3518ba",
+    "rallies.csv": "aa7e046bee305bc5ffd5c39b89807668fe1e0f8f6f801290bde56abb51238f77",
     "observations.json": "67cc6bae38bb85768bfd5ea67da51a62cefa06875859bf286a4295aa75a2dcc4"
   },
   "review_notes": {
-    "review_scope": "All 219 rallies were checked against game 17 and the team sheet, retaining the reviewed set 1 score correction. The technical counts include accepted evidence only. Low-confidence AI suggestions remain separate for human review.",
-    "reviewed_rallies": 85,
-    "reviewed_classified": 61,
-    "reviewed_unclassified": 24,
-    "not_reviewed": 134,
+    "review_scope": "All 219 rallies were checked against game 17 and the team sheet, retaining the reviewed set 1 score correction. 27 December refresh includes 12 human, 50 verified green AI and 155 provisional yellow AI rally tags. Human tags take precedence. Both AI tiers count as medium-confidence observations in the compiled data. Contact coverage remains partial.",
+    "reviewed_rallies": 218,
+    "reviewed_classified": 216,
+    "reviewed_unclassified": 2,
+    "not_reviewed": 1,
     "timestamps": "Video-relative scoreboard update times can differ from actual phase and contact times. The 10-8 award in set 5 was displayed in the following live rally. On the opening rally of set 5, HS11 service is visible through ball flight and the receiving formation; serve contact is outside the frame. For off-camera serves in the new player evidence, time marks the first visible ball flight. The AI tag leaves the serve contact unset.",
     "chronology": "Video set order for the first two is 28-30, then 18-25, HS11 first. The scoreboard ends sets 3 and 4 at 25-19 and 25-21; the official form gives 25-18 and 25-20. The scoreboard is used for analysis, the official form for standings. Which single rally accounts for each difference is not established."
   },
@@ -81,7 +81,7 @@
       ]
     ],
     "overlay_sha256": "7da245f0b5318524a7b47decb8039870cb9a7e7ee7ca81b00366a727e07f5998",
-    "rallies_sha256": "93803b4c86cb160e362c1aba9c5162a39e1aca0ee68dbfab60b365644b3518ba",
+    "rallies_sha256": "aa7e046bee305bc5ffd5c39b89807668fe1e0f8f6f801290bde56abb51238f77",
     "reason": "Video shows sets 1 and 2 in reverse feed order. Team decision: the scoreboard is what was played. It ended sets 3 and 4 at 25-19 and 25-21, one opponent point more than the official form in each. A separate video check could neither confirm nor refute those two points."
   }
 }

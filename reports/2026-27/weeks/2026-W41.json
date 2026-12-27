@@ -537,31 +537,23 @@
         "columns": 2,
         "cards": [
           {
-            "tag": {
-              "en": "Season start · Nevobo",
-              "ru": "Старт сезона · Nevobo"
-            },
             "title": {
-              "en": "One match: −13 rallies, but zero heavy set losses",
-              "ru": "Один матч: −13 по мячам, но ноль разгромных сетов"
+              "en": "2026-10-02 · VVM'63 HS 1",
+              "ru": "2026-10-02 · VVM'63 HS 1"
             },
             "body": {
-              "en": "HS11 sits 9th (1 pt / 1 MP, PPM 1.00, PPM rank #9/10) with a 46.4% rally share (83–96), set margin dispersion 4.867 and **0 heavy set losses** — the −13 came from Set 1 (−9) and two sets lost from a lead (23–25, 19–25), while Set 3 was won 25–21. One match is not a trend: the table mixes teams with 1 and 2 matches played.",
-              "ru": "HS11 9-й (1 очко / 1 игра, О/И 1,00, №9 из 10 по О/И) с долей мячей 46,4% (83–96), разбросом разниц сетов 4,867 и **нулевыми разгромными сетами** — все −13 пришли из 1-го сета (−9) и двух сетов, проигранных из выигрышного положения (23–25, 19–25), при этом 3-й сет выигран 25–21. Один матч — не тренд: в таблице смешаны команды, сыгравшие 1 и 2 матча."
+              "en": "Every set opened 5–5. At 18–14 in the fourth, VVM scored five in a row, then six more from 19–19. Practise the next reception while still ahead.",
+              "ru": "Во всех партиях стартовали 5–5. В четвёртой с 18–14 VVM взял пять очков подряд, а с 19–19 ещё шесть. Отработайте приём, пока ещё ведёте."
             }
           },
           {
             "title": {
-              "en": "One match recorded, analysed later",
-              "ru": "Одна запись, разобранная позже"
+              "en": "After losing serve",
+              "ru": "После потери подачи"
             },
             "body": {
-              "en": "The tables of this week come from Nevobo results as they stood on 5 October. The VVM'63 match was analysed from its recording on 26 December: 179 of 179 rallies, side-out 42/95 (44.2%), break-point 41/83 (49.4%).",
-              "ru": "Таблицы этой недели построены по результатам Nevobo на 5 октября. Матч с VVM'63 разобран по записи 26 декабря: 179 из 179 розыгрышей, на приёме 42/95 (44,2%), на своей подаче 41/83 (49,4%)."
-            },
-            "tag": {
-              "en": "Evidence · this week",
-              "ru": "Данные · эта неделя"
+              "en": "We won the next point 16/42 times. Across 1 matches we conceded 4 runs of four or more. After two losses, name the passer and the backup setter.",
+              "ru": "Следующий мяч взяли 16/42. Матчей — 1, серий соперника от четырёх очков — 4. После двух потерь назовите принимающего и второго связующего."
             }
           }
         ]
@@ -571,11 +563,199 @@
         "widget": "rally_diff_chart"
       },
       {
-        "type": "prose",
-        "text": {
-          "en": "**Read of the chart:** the 2 Oct round split the league — five teams improved their balance (Zaanstad +32, MOVE +24, VVM'63 +13, vv Jonas +11, vc De Where HS 3 +9) while HS11 (−13 this week), HS8 (−11), De Where HS 4 (−24), Setfighters (−32) and Croonenburg (−9) moved down. HS11's deficit is the mildest of the losing five and half of it was created inside one set — a recoverable position heading into the direct match with De Where HS 4 (−37).",
-          "ru": "**Как читать график:** тур 2 окт. разделил лигу — пять команд улучшили баланс (Zaanstad +32, MOVE +24, VVM'63 +13, vv Jonas +11, vc De Where HS 3 +9), а HS11 (−13 за неделю), HS8 (−11), De Where HS 4 (−24), Setfighters (−32) и Croonenburg (−9) просели. У HS11 дефицит самый мягкий из проигравших и наполовину создан одним сетом — перед прямым матчем с De Where HS 4 (−37) позиция восстановимая."
+        "type": "callout",
+        "tone": "info",
+        "body": {
+          "en": "Updated 27 December. Points won on receive 43/95, on serve 40/83. The action counts include 0 human, 36 verified green AI and 90 provisional yellow AI tags. Only recorded endings count.",
+          "ru": "Обновлено 27 декабря. Выиграно на приёме 43/95, на подаче 40/83. В подсчёт действий вошли отметки команды (0), проверенные зелёные (36) и предварительные жёлтые (90) отметки ИИ. Считаем только зафиксированные завершения."
         }
+      },
+      {
+        "type": "table",
+        "title": {
+          "en": "HS11 by match",
+          "ru": "HS11 по матчам"
+        },
+        "columns": [
+          {
+            "en": "Match",
+            "ru": "Матч"
+          },
+          {
+            "en": "Endings",
+            "ru": "Завершения"
+          },
+          {
+            "en": "Receive",
+            "ru": "Приём"
+          },
+          {
+            "en": "Serve",
+            "ru": "Подача"
+          },
+          {
+            "en": "Aces",
+            "ru": "Эйсы"
+          },
+          {
+            "en": "Serve errors",
+            "ru": "Ошибки подачи"
+          },
+          {
+            "en": "Kills",
+            "ru": "Атаки в очко"
+          },
+          {
+            "en": "Attack errors",
+            "ru": "Ошибки атаки"
+          },
+          {
+            "en": "Point blocks",
+            "ru": "Блоки в очко"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "[10-02 · VVM'63 HS 1](/matches/2017494/)",
+              "ru": "[10-02 · VVM'63 HS 1](/matches/2017494/)"
+            },
+            "126/179",
+            "43/95",
+            "40/83",
+            "9",
+            "4",
+            "24",
+            "12",
+            "10"
+          ]
+        ]
+      },
+      {
+        "type": "table",
+        "title": {
+          "en": "Points from known rotations",
+          "ru": "Очки в известных расстановках"
+        },
+        "columns": [
+          {
+            "en": "Rotation",
+            "ru": "Расстановка"
+          },
+          {
+            "en": "Receive",
+            "ru": "Приём"
+          },
+          {
+            "en": "Serve",
+            "ru": "Подача"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "R1",
+              "ru": "№1"
+            },
+            "9/21",
+            "10/19"
+          ],
+          [
+            {
+              "en": "R2",
+              "ru": "№2"
+            },
+            "8/22",
+            "6/15"
+          ],
+          [
+            {
+              "en": "R3",
+              "ru": "№3"
+            },
+            "8/18",
+            "11/19"
+          ],
+          [
+            {
+              "en": "R4",
+              "ru": "№4"
+            },
+            "6/17",
+            "4/12"
+          ],
+          [
+            {
+              "en": "R5",
+              "ru": "№5"
+            },
+            "5/7",
+            "5/10"
+          ],
+          [
+            {
+              "en": "R6",
+              "ru": "№6"
+            },
+            "7/10",
+            "4/9"
+          ]
+        ]
+      },
+      {
+        "type": "table",
+        "title": {
+          "en": "Practice goals",
+          "ru": "Цели тренировки"
+        },
+        "columns": [
+          {
+            "en": "Measure",
+            "ru": "Показатель"
+          },
+          {
+            "en": "Baseline",
+            "ru": "Сейчас"
+          },
+          {
+            "en": "Target",
+            "ru": "Цель"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Side-out",
+              "ru": "Съём"
+            },
+            "43/95",
+            "≥55%"
+          ],
+          [
+            {
+              "en": "Immediate recovery",
+              "ru": "Возврат подачи"
+            },
+            "16/42",
+            "≥55%"
+          ],
+          [
+            {
+              "en": "Break-point",
+              "ru": "На подаче"
+            },
+            "40/83",
+            "≥45%"
+          ],
+          [
+            {
+              "en": "Conceded run",
+              "ru": "Серия соперника"
+            },
+            "6",
+            "≤3"
+          ]
+        ]
       }
     ],
     "opponents_blocks": [
@@ -715,12 +895,8 @@
     ],
     "edition_notes": [
       {
-        "en": "**Revised on 26 December 2026.** The recording of the VVM'63 match shows that this report had two things wrong: the match was not lost at the start, and in set 3 HS11 won more often when serving than when receiving. Both are corrected. The standings and the rest of the briefing are unchanged.",
-        "ru": "**Обновлено 26 декабря 2026 года.** Запись матча с VVM'63 показала, что в отчёте были две ошибки: матч проигран не в начале, а в 3-м сете HS11 чаще выигрывал на своей подаче, чем на приёме. Обе исправлены. Таблица и остальная часть подготовки не изменились."
-      },
-      {
-        "en": "**Reconstructed historical edition:** ranking is provisional (ties ordered by points, set and rally differential), fixture dates are eventual recorded dates, and the original schedule and venues are unverified. `metrics.json` is kept byte-identical to the archived snapshot (cutoff 2026-10-05, zero future leakage).",
-        "ru": "**Восстановленная историческая версия:** таблица предварительная (равные показатели упорядочены по очкам и разницам сетов/мячей), даты матчей — фактически состоявшиеся, исходное расписание и залы не подтверждены. `metrics.json` сохранён байт-в-байт с архивным срезом (граница 2026-10-05, будущих данных нет)."
+        "en": "27 December 2026 · Standings and previews reflect the original week. The team review below uses the latest tags for matches played before that Monday.",
+        "ru": "27 декабря 2026 · Таблица и прогнозы сохранены на начало недели. В разборе команды учтены последние отметки матчей, сыгранных до этого понедельника."
       }
     ]
   },
@@ -3427,6 +3603,25 @@
           }
         }
       }
+    },
+    "revision_verification_20261227": {
+      "main_revision": "d43334692b0c8505751ee8a2bd8a67fc67c2b938",
+      "statistics_revision": "1f4d423080716b068785f14a5db3b09090907612",
+      "checked_at": "2026-12-27T18:13:26.438122+00:00",
+      "fresh_until": "2026-12-28T11:37:42+00:00",
+      "last_successful_fetch_at": "2026-12-27T05:37:42+00:00",
+      "recording": {
+        "blocking": [],
+        "status": "ok"
+      },
+      "match_date_before": "2026-10-05",
+      "revised_match_reviews": [
+        "2017494"
+      ],
+      "tags": {
+        "high": 36,
+        "low": 90
+      }
     }
   },
   "metadata": {
@@ -3434,15 +3629,15 @@
     "edition": "revised",
     "source_revision": "636b17738eff130dfe7a35815255d2585d8150b6",
     "knowledge_cutoff": "2026-10-05T00:00:00+02:00",
-    "generated_at": "2026-12-26T01:15:56Z",
-    "previous_revision": "9041d9b588930f3b724206d39d237983bb21d05a",
-    "editorial_reason": "The recording of the VVM'63 match corrects two statements about how it was lost.",
+    "generated_at": "2026-12-27T18:17:10.912471+00:00",
+    "previous_revision": "d43334692b0c8505751ee8a2bd8a67fc67c2b938",
+    "editorial_reason": "Recalculate the retrospective with human tags, verified green AI tags and provisional yellow AI tags.",
     "authoring_skill": ".claude/skills/weekly-championship-intelligence/SKILL.md",
-    "authoring_skill_revision": "8d290d13b8d8c368943475adce69d95f2b61b629",
+    "authoring_skill_revision": "d43334692b0c8505751ee8a2bd8a67fc67c2b938",
     "qa": {
-      "numbers": "Quoted figures were recomputed from the pinned statistics",
-      "site": "Website build and site check pass locally",
-      "languages": "English and Russian carry the same content"
+      "numbers": "Compiled match statistics and score-flow insights",
+      "languages": "English and Russian",
+      "site": "Local site build and link checks"
     }
   }
 }

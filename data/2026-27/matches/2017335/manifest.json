@@ -24,14 +24,14 @@
       25
     ]
   ],
-  "available_at": "2026-12-26T20:07:57.523432+00:00",
+  "available_at": "2026-12-27T18:12:28.486565+00:00",
   "status": "finalized",
   "approved_for_publication": true,
   "analytical_eligibility": {
     "score_flow": true,
     "season_rate_aggregation": true,
-    "technical_observations": false,
-    "reason": "All 177 points and serving sides are resolved. Technical tags cover a selective subset pending review."
+    "technical_observations": true,
+    "reason": "All 177 points and serving sides are resolved. Technical observations cover tagged contacts only."
   },
   "videos": [
     {
@@ -41,20 +41,20 @@
   ],
   "youtube_url": "https://www.youtube.com/watch?v=Tf5Trz7-L2M",
   "sha256": {
-    "rallies.csv": "1419608eb452d777a68518b36135b659a9e4c187a81d1a7dcff7a2a94f8aca3e",
+    "rallies.csv": "e9612bcea3671ab9514bd3dc0c33444de07c44145a4f71629517efbefdaa7c93",
     "observations.json": "32d875b405b95cfca85015bc118cb8e8af6f0327e6c4da3293898d2d33f17f3a"
   },
   "review_notes": {
     "original_analysis_available_at": "2026-11-07T13:34:00+01:00",
-    "reviewed_rallies": 63,
-    "reviewed_classified": 63,
+    "reviewed_rallies": 177,
+    "reviewed_classified": 177,
     "reviewed_unclassified": 0,
-    "not_reviewed": 114,
+    "not_reviewed": 0,
     "coverage": "All 177 points match the four official set scores. The scoreboard message history resolves 32 omitted points in eight intervals.",
     "score_confidence": "The log and overlay are one source. Scorer reversals in sets 1 and 3 were applied before indexing. Video confirms the order at 1-5 in set 2 and 7-5 in set 3. Set 2 ended after the rally at 21-24. The extra 22nd point was retracted and no further rally was played.",
     "serving": "Confirmed first serves and winner of the preceding contiguous rally. Existing human review retained.",
     "timestamps": "Score changes use message time minus 75405.5 seconds, the median alignment with the video overlay. The opening point retains its published timing. Serve and end times are video estimates. Scorer updates may lag play.",
     "visibility": "Near court in sets 1 and 3, far court in sets 2 and 4. Players at the net can obscure the far side.",
-    "review_scope": "Only human tags and high-confidence AI outcomes are classified here. Other proposals await confirmation in the tagger. Contact and phase coverage is partial."
+    "review_scope": "27 December refresh includes 1 human, 62 verified green AI and 114 provisional yellow AI rally tags. Human tags take precedence. Both AI tiers count as medium-confidence observations in the compiled data. Contact coverage remains partial."
   }
 }

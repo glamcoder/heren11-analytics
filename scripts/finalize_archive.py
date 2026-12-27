@@ -169,6 +169,20 @@ def check_archive_commit(top, rel, rev, label):
     if not is_commit(top, rev):
         raise FinalizeError(f"{label} {rev} is not a commit in this repository")
     raw = commit_file(top, rel, rev, "metadata.json")
+    # Early weekly editions stored identity in analysis.json. Only an original
+    # reference can use this format. A preceding edition still needs metadata.
+    if raw is None and label == "original_revision" and Path(rel).parts[0] == "reports":
+        try:
+            analysis = json.loads(commit_file(top, rel, rev, "analysis.json") or b"null")
+            metrics = json.loads(commit_file(top, rel, rev, "metrics.json") or b"null")
+        except ValueError as exc:
+            raise FinalizeError(f"{label} {rev} holds unreadable legacy weekly data") from exc
+        if (isinstance(analysis, dict) and isinstance(metrics, dict)
+                and analysis.get("week") == Path(rel).name
+                and analysis.get("sections") and commit_file(top, rel, rev, "report.html")
+                and SHA1.fullmatch(str(analysis.get("source_revision")))
+                and analysis["source_revision"] == metrics.get("source_revision")):
+            return {"week": analysis["week"], "source_revision": analysis["source_revision"]}
     if raw is None:
         raise FinalizeError(f"{label} {rev} is not a commit whose tree contains {rel}/metadata.json")
     try:
