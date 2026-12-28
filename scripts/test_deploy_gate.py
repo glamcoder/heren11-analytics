@@ -2,8 +2,10 @@
 import ast
 import contextlib
 import io
+import os
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -64,7 +66,39 @@ class WorkflowTest(unittest.TestCase):
         compose = (REPO / "apps/deploy/compose.yaml").read_text(encoding="utf-8")
         self.assertIn("depends_on: [tagger, roster]", compose)
         self.assertNotIn("ports:", compose)
+        self.assertIn("MCP_ACCESS_AUD: ${MCP_ACCESS_AUD:-}", compose)
         self.assertIn("ROSTER_WRITERS: ${ROSTER_WRITERS:-}", compose)
+
+
+class NasTest(unittest.TestCase):
+    """nas.sh with a stand-in for docker: which app may fail a deploy?"""
+
+    def activate(self, broken):
+        with tempfile.TemporaryDirectory() as temp:
+            nas = Path(temp)
+            for name in ("app", "app.new"):
+                shutil.copytree(REPO / "apps/deploy", nas / name / "apps/deploy", ignore=shutil.ignore_patterns(".env", "remote.env", ".omc"))
+                (nas / name / "REVISION").write_text(name)
+            (nas / ".env").write_text("")
+            docker = nas / "docker"
+            docker.write_text(f"""#!/bin/sh
+case "$*" in
+  "compose version") ;;
+  *" config --services") printf 'tagger\\nroster\\nmcp\\ncloudflared\\n' ;;
+  *" exec -T {broken} "*) exit 1 ;;
+esac
+""")
+            docker.chmod(0o755)
+            env = {**os.environ, "DOCKER": str(docker), "WAIT_TRIES": "1"}
+            done = subprocess.run(["sh", str(REPO / "apps/deploy/nas.sh"), str(nas), "activate"], env=env, capture_output=True, text=True, check=False)
+            return done.returncode, (nas / "app/REVISION").read_text(), done.stderr
+
+    def test_only_the_tagger_and_roster_roll_back_a_deploy(self):
+        self.assertEqual(self.activate("nothing")[:2], (0, "app.new"))
+        self.assertEqual(self.activate("roster")[:2], (1, "app"))
+        code, revision, said = self.activate("mcp")
+        self.assertEqual((code, revision), (0, "app.new"))
+        self.assertIn("MCP server did not start", said)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Remote commands interpolate NAS_DIR and friends on purpose; load_remote validates them first.
 # shellcheck disable=SC2029,SC2015
-# Build and deploy the hosted apps (tagger and roster) and their tunnel to a NAS over SSH.
-# See docs/video-tagger.md ("Hosting") and docs/roster-app.md.
+# Build and deploy the hosted apps (tagger, roster and MCP server) and their tunnel to a NAS over SSH.
+# See docs/video-tagger.md ("Hosting"), docs/roster-app.md and docs/mcp-server.md.
 #
 #   apps/deploy/deploy.sh check        check settings, SSH and the NAS folder; change nothing
-#   apps/deploy/deploy.sh smoke        build the image here and test it on 127.0.0.1 (needs Docker)
+#   apps/deploy/deploy.sh smoke        build the images here and test them on 127.0.0.1 (needs Docker)
 #   apps/deploy/deploy.sh deploy       upload the committed HEAD, build and start on the NAS
 #   apps/deploy/deploy.sh status|logs|restart|rollback|down
 #
@@ -91,7 +91,15 @@ check_env() {
   else warn "ROSTER_WRITERS takes relatienummers (like ABC1D2E) separated by commas, not usernames or emails"; failed=1; fi
   if [[ -n $ru && ! $ru =~ ^[0-9]+(\ *,\ *[0-9]+)*$ ]]; then
     warn "ROSTER_ALLOWED_USERS takes DWF account numbers separated by commas"; failed=1; fi
-  for k in REPO_DIR WORK_DIR PUBLISH_DIR DATA_DIR; do
+  local ma mo; ma=$(get "$ENV_FILE" MCP_ACCESS_AUD); mo=$(get "$ENV_FILE" MCP_ORIGIN)
+  if [ -z "$ma" ]; then ok "MCP_ACCESS_AUD not set: the MCP server answers nobody"
+  elif [ "$ma" = "$aud" ]; then warn "MCP_ACCESS_AUD is the tagger's tag: the MCP server needs its own Access application"; failed=1
+  elif [[ $ma =~ ^[0-9a-f]{64}$ ]]; then ok "MCP_ACCESS_AUD set"
+  else warn "MCP_ACCESS_AUD should be the audience tag of the MCP Access application (64 characters, 0-9 and a-f)"; failed=1; fi
+  if [ -z "$mo" ]; then ok "MCP_ORIGIN not set: the MCP server uses https://mcp.heren11.nl"
+  elif [[ $mo =~ ^https://[A-Za-z0-9.-]+$ ]]; then ok "MCP_ORIGIN $mo"
+  else warn "MCP_ORIGIN should be https://<tunnel hostname>, no path"; failed=1; fi
+  for k in REPO_DIR WORK_DIR PUBLISH_DIR DATA_DIR MCP_DATA_DIR; do
     [ -z "$(get "$ENV_FILE" "$k")" ] || warn "$k in .env is ignored: deploy.sh sets it to the NAS layout"
   done
   return $failed
@@ -141,9 +149,9 @@ cmd_check() {
 
 # The .env sent to the NAS: yours, with paths set to the NAS layout.
 remote_env() {
-  grep -Ev '^(REPO_DIR|WORK_DIR|PUBLISH_DIR|DATA_DIR)=' "$ENV_FILE" || true
-  printf 'REPO_DIR=%s/app\nWORK_DIR=%s/work\nPUBLISH_DIR=%s/publish\nDATA_DIR=%s/data\n' \
-    "$NAS_DIR" "$NAS_DIR" "$NAS_DIR" "$NAS_DIR"
+  grep -Ev '^(REPO_DIR|WORK_DIR|PUBLISH_DIR|DATA_DIR|MCP_DATA_DIR)=' "$ENV_FILE" || true
+  printf 'REPO_DIR=%s/app\nWORK_DIR=%s/work\nPUBLISH_DIR=%s/publish\nDATA_DIR=%s/data\nMCP_DATA_DIR=%s/mcp-data\n' \
+    "$NAS_DIR" "$NAS_DIR" "$NAS_DIR" "$NAS_DIR" "$NAS_DIR"
   [ -n "$(get "$ENV_FILE" VIDEO_DIR)" ] || printf 'VIDEO_DIR=%s/videos\n' "$NAS_DIR"
 }
 
@@ -171,7 +179,7 @@ cmd_deploy() {
   fi
   connect || die "SSH to $NAS_SSH failed"
   say "Uploading ${sha:0:12} to $NAS_SSH:$NAS_DIR/app.new ..."
-  remote "rm -rf '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new' '$NAS_DIR/work' '$NAS_DIR/videos' '$NAS_DIR/publish' '$NAS_DIR/data'"
+  remote "rm -rf '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new' '$NAS_DIR/work' '$NAS_DIR/videos' '$NAS_DIR/publish' '$NAS_DIR/data' '$NAS_DIR/mcp-data'"
   # Only committed, tracked files: nothing gitignored (video, work, secrets) can leave this machine this way.
   git -C "$REPO" archive --format=tar.gz "$sha" \
     | remote "tar -xzf - -C '$NAS_DIR/app.new' && mkdir -p '$NAS_DIR/app.new/recordings/work' && echo '$sha' > '$NAS_DIR/app.new/REVISION' && echo '$date' > '$NAS_DIR/app.new/REVISION_DATE'"
@@ -182,9 +190,9 @@ cmd_deploy() {
 
 cmd_smoke() {
   command -v docker >/dev/null || die "Docker is not installed here"
-  local name=hs11-tagger-smoke port=8797 rname=hs11-roster-smoke rport=8798 work code
+  local name=hs11-tagger-smoke port=8797 rname=hs11-roster-smoke rport=8798 mname=hs11-mcp-smoke mport=8799 work code
   work=$(mktemp -d)
-  trap 'docker rm -f '"$name $rname"' >/dev/null 2>&1 || true; rm -rf "'"$work"'"' EXIT
+  trap 'docker rm -f '"$name $rname $mname"' >/dev/null 2>&1 || true; rm -rf "'"$work"'"' EXIT
   say "Building image..."
   docker build -q -t hs11-tagger:local "$HERE" >/dev/null
   docker rm -f "$name" >/dev/null 2>&1 || true
@@ -216,7 +224,19 @@ assert t.Tagger(t.REPO, '2026-27').matches()" && ok "match list can be read" || 
   [ "$code" = 200 ] && ok "roster sign-in page: 200" || { docker logs "$rname"; die "expected 200 for the roster page, got $code"; }
   code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$rport/api/state")
   [ "$code" = 401 ] && ok "rosters without signing in: 401" || die "expected 401 for rosters without a session, got $code"
-  docker logs "$rname" 2>&1 | grep -q 'saving: off' && ok "roster saving is off by default" || die "roster saving should be off by default"
+  docker logs "$rname" 2>&1 | grep 'saving: off' >/dev/null && ok "roster saving is off by default" || die "roster saving should be off by default"
+  docker build -q -t hs11-mcp:local "$REPO/apps/mcp" >/dev/null
+  docker rm -f "$mname" >/dev/null 2>&1 || true
+  docker run -d --name "$mname" --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+    --user "$(id -u):$(id -g)" -e MCP_ACCESS_DOMAIN=smoke.cloudflareaccess.com -e MCP_ACCESS_AUD="$(printf '0%.0s' {1..64})" \
+    -e MCP_ORIGIN=https://mcp.heren11.nl -v "$REPO":/repo:ro -p "127.0.0.1:$mport:8768" hs11-mcp:local >/dev/null
+  for _ in $(seq 1 30); do
+    curl -sf -o /dev/null "http://127.0.0.1:$mport/healthz" && break
+    sleep 1
+  done
+  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$mport/mcp")
+  [ "$code" = 401 ] && ok "MCP server without a pass: 401" || { docker logs "$mname"; die "expected 401 from the MCP server, got $code"; }
+  docker logs "$mname" 2>&1 | grep '^data .* loaded' >/dev/null && ok "MCP server read the match data" || { docker logs "$mname"; die "the MCP server can't read the match data"; }
   say "Smoke test passed."
 }
 

@@ -8,6 +8,20 @@ concurrency:
   group: pr-validation-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
+  mcp-server:
+    name: MCP server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --require-hashes -r apps/mcp/requirements.txt
+      - run: python3 apps/mcp/test_server.py
   regression:
     name: Regression and archive checks
     runs-on: ubuntu-latest
