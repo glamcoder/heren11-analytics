@@ -47,7 +47,7 @@ const byPlayer = (heads: Bi[], used: (c: Counts) => number, sort: (c: Counts) =>
     return total && rows.length ? [...rows, { label: t('Команда', 'Team'), cells: total(team), strong: true }, ...(season ? [{ label: t('За сезон', 'Season'), cells: total(teamTotals(setsOf(season))), strong: true }] : [])] : rows;
   },
 });
-const attackCells = (c: Counts) => [c.attacks, c.kill, c.attack_error, c.blocked, c.attacks - c.kill - c.attack_error - c.blocked].map(String);
+const attackCells = (c: Counts) => [c.attacks, c.kill, c.attack_error, c.blocked, c.continued, c.attacks - c.kill - c.attack_error - c.blocked - c.continued].map(String);
 
 export const VIEWS: View[] = [
   { key: 'court', name: t('Время', 'Court time'),
@@ -60,9 +60,9 @@ export const VIEWS: View[] = [
       c => scored(c) + errors(c), c => scored(c), c => [String(scored(c)), String(c.kill), String(c.ace), String(c.block), String(errors(c)), signed(scored(c) - errors(c))],
       c => [String(scored(c)), String(c.kill), String(c.ace), String(c.block), String(errors(c)), signed(scored(c) - errors(c))]) },
   (() => {
-    const players = byPlayer([t('Атак', 'Attacks'), t('Очко', 'Point'), t('Ошибка', 'Error'), t('В блок', 'Blocked'), t('Игра шла дальше', 'Play went on')], c => c.attacks, c => c.kill, attackCells);
+    const players = byPlayer([t('Атак', 'Attacks'), t('Очко', 'Point'), t('Ошибка', 'Error'), t('В блок', 'Blocked'), t('Игра шла дальше', 'Play went on'), t('?', '?')], c => c.attacks, c => c.kill, attackCells);
     return { key: 'attack', name: t('Атака', 'Attack'), heads: players.heads,
-      note: t('Процент не считаем: на записи отмечены в основном атаки, которыми закончился розыгрыш. Амплуа — по расстановке в этом сете.', 'No percentages: the tags mostly hold attacks that ended the rally. Roles follow the line-up of that set.'),
+      note: t('Процент не считаем: на записи отмечены в основном атаки, которыми закончился розыгрыш. «?»: по записи не видно, чем кончилась атака. Амплуа — по расстановке в этом сете.', 'No percentages: the tags mostly hold attacks that ended the rally. “?”: the video does not show how the attack ended. Roles follow the line-up of that set.'),
       rows: (matches: MatchStats[], set: number, roles: Record<string, Bi>) => {
         const sets = setsOf(matches, set), sums = Object.keys(roles).map(role => ({ role, c: add(sets.map(s => s.roles[role]).filter(Boolean)) })).filter(r => r.c.attacks);
         return [...players.rows(matches, set), ...sums.sort((a, b) => b.c.kill - a.c.kill).map(r => ({ label: roles[r.role], cells: attackCells(r.c), strong: true }))];

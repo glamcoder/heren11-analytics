@@ -18,12 +18,12 @@ from player_analytics import reliable
 COURT = ("on", "won", "lost")  # rallies on court and how they ended
 SERVE = ("serves", "ace", "serve_error", "turns_won", "run")
 RECEPTION = ("received", "clean", "difficult", "reception_error")
-ATTACK = ("attacks", "kill", "attack_error", "blocked")
+ATTACK = ("attacks", "kill", "attack_error", "blocked", "continued")  # the rest of `attacks` has no known outcome
 FIELDS = (*COURT, *SERVE, *RECEPTION, *ATTACK, "block")
 _CONTACT = {("serve", "ace"): "ace", ("serve", "error"): "serve_error",
             ("reception", "positive"): "clean", ("reception", "difficult"): "difficult",
             ("reception", "error"): "reception_error", ("attack", "kill"): "kill", ("attack", "error"): "attack_error",
-            ("attack", "blocked_terminal"): "blocked", ("block", "point"): "block"}
+            ("attack", "blocked_terminal"): "blocked", ("attack", "continued"): "continued", ("block", "point"): "block"}
 _TOTAL = {"serve": "serves", "reception": "received", "attack": "attacks"}
 _ROLE = {"setter": "setter", "outside_1": "outside", "outside_2": "outside", "middle_1": "middle",
          "middle_2": "middle", "opposite": "opposite"}
@@ -72,7 +72,8 @@ def _serve_turns(rows, servers, players):
 
 
 def set_stats(number, rows, contacts, states, rotation, listed, role_of):
-    """One set. rows: its rallies in order; contacts: {rally: our reliable contacts}."""
+    """One set. rows: its rallies in order; contacts: {rally: our reliable contacts};
+    rotation: {rally: (serving side, rotation)} as published, for the rallies where both are known."""
     lines = defaultdict(lambda: dict.fromkeys(FIELDS, 0))
     points = {"won": Counter(), "lost": Counter()}
     lost_by = Counter()
@@ -92,13 +93,12 @@ def set_stats(number, rows, contacts, states, rotation, listed, role_of):
                 worn = {_SLOT[k]: v if v in listed else None for k, v in state["roles"].items()}
                 worn["L"] = state["libero"] if state["libero"] in listed else None
                 lineups[json.dumps(worn, sort_keys=True)] += 1
-        name = rotation.get(int(key))
+        serving, name = rotation.get(int(key), (None, None))
         if name:
             cell = rotations.setdefault(name, {"receive": [0, 0], "serve": [0, 0], "lost": Counter()})
-            if r["serving"] in ("us", "them"):
-                pair = cell["serve" if r["serving"] == "us" else "receive"]
-                pair[0] += won
-                pair[1] += 1
+            pair = cell["serve" if serving == "us" else "receive"]
+            pair[0] += won
+            pair[1] += 1
             if not won:
                 cell["lost"][cause(r["outcome"])] += 1
         for a in contacts.get(int(key), []):
@@ -150,7 +150,8 @@ def match_stats(rallies_csv, actions_json, sheet, anchors, analysis, listed, rol
     for n in sorted({int(r["set"]) for r in rows}):
         mine = sorted((r for r in rows if int(r["set"]) == n), key=lambda r: int(r["rally"]))
         out.append(set_stats(n, mine, {k[1]: v for k, v in contacts.items() if k[0] == n}, states,
-                             {row[0]: row[2] for row in (labels.get(str(n)) or {}).get("rows", [])}, listed, role_of))
+                             {rally: (serving, name) for rally, serving, name, _ in (labels.get(str(n)) or {}).get("rows", [])
+                              if "unknown" not in (serving, name)}, listed, role_of))
     return out
 
 
@@ -171,7 +172,8 @@ def focus(number, season):
     for _, sets in season:
         for s in sets:
             team.update(s["team"])
-    played = [(mid, sets) for mid, sets in season if total(sets, number)["on"]][-FOCUS_MATCHES:]
+    # Contacts count even where the line-up does not show the player on court.
+    played = [(mid, sets) for mid, sets in season if any(total(sets, number).values())][-FOCUS_MATCHES:]
     if not played:
         return None
     mine = total([s for _, sets in played for s in sets], number)

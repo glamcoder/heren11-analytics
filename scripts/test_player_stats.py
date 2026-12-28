@@ -28,7 +28,7 @@ class PlayerStatsTest(unittest.TestCase):
         states["1:7"] = serve
         contacts = {2: [contact(1, "serve", "ace")], 3: [contact(1, "serve", "error")],
                     4: [contact(9, "reception", "positive"), contact(77, "attack", "kill"), contact(None, "block", "point")]}
-        out = ps.set_stats(1, rows, contacts, states, {1: "R1", 3: "R1"}, {1, 5, 9}, {})
+        out = ps.set_stats(1, rows, contacts, states, {1: ("us", "R1"), 3: ("us", "R1")}, {1, 5, 9}, {})
         self.assertEqual(set(out["players"]), {"1", "5", "9"})
         one, five, libero = (out["players"][k] for k in ("1", "5", "9"))
         self.assertEqual([one[k] for k in ("on", "won", "lost", "serves", "ace", "serve_error", "turns_won", "run")], [6, 5, 1, 2, 1, 1, 4, 2])
@@ -37,6 +37,17 @@ class PlayerStatsTest(unittest.TestCase):
         self.assertEqual(out["points"], {"won": {"attack": 3, "ace": 1, "block": 0, "error": 1, "unknown": 0},
                                          "lost": {"attack": 0, "ace": 0, "block": 0, "error": 1, "unknown": 0}})
         self.assertEqual((out["lost_by"]["own_serve"], out["rotations"]["R1"]["serve"], out["tagged"]), (1, [1, 2], 3))
+
+    def test_unknown_outcomes_and_inferred_serving(self):
+        rows = [rally(1, "unknown", "them")]
+        contacts = {1: [contact(1, "attack", "continued"), contact(1, "attack", None)]}
+        out = ps.set_stats(1, rows, contacts, {}, {1: ("them", "R2")}, {1}, {1: "outside"})
+        for line in (out["players"]["1"], out["roles"]["outside"], out["team"]):
+            self.assertEqual((line["attacks"], line["continued"], line["kill"]), (2, 1, 0))
+        self.assertEqual((out["rotations"]["R2"]["receive"], out["rotations"]["R2"]["lost"]["their_attack"]), ([0, 1], 1))
+        # Tagged contacts stay without a line-up, also for what to train.
+        self.assertEqual(out["players"]["1"]["on"], 0)
+        self.assertEqual(ps.focus(1, [("1", [out])])["tagged"], 2)
 
     def test_focus_compares_with_the_team(self):
         def match(serves, errors, others=100):
@@ -59,6 +70,12 @@ class PlayerStatsTest(unittest.TestCase):
             if not stats:
                 continue
             checked += 1
+            for s in stats:
+                for name, want in ((analysis["rotations"]["per_set_per_rotation"] or {}).get(str(s["number"])) or {}).items():
+                    cell = s["rotations"].get(name, {"receive": [0, 0], "serve": [0, 0], "lost": {}})
+                    self.assertEqual((cell["receive"], cell["serve"]), ([want["receive_won"], want["receive_attempts"]],
+                                     [want["serve_won"], want["serve_attempts"]]), (path.parent.name, s["number"], name))
+                    self.assertEqual(sum(cell["lost"].values()), sum(cell[k][1] - cell[k][0] for k in ("receive", "serve")))
             for p in analysis["players"]["players"]:
                 if p["number"] not in index:
                     continue

@@ -18,6 +18,7 @@ import site_model as sm
 REPO = Path(__file__).resolve().parent.parent
 MODULES = REPO / "website/node_modules"
 MATCH, WEEK, PLAYER = "9999999", "2027-W03", 999
+BARE = "999999998"
 PLAN = "Call who takes the ball"
 EVIL = "Safe **<img src=x onerror=alert(1)>** & `a < b`"
 NOW = "2027-01-23T12:00:00+01:00"
@@ -62,8 +63,11 @@ class SiteBuildTest(unittest.TestCase):
             review = json.loads((root / "reports/2026-27/matches/2017479.json").read_text(encoding="utf-8"))["metrics"]
             row = {**next(r for r in doc["hs11_results"]), **played, "set_scores": review["official_set_scores"],
                    "home_sets": review["official_result"][0], "away_sets": review["official_result"][1]}
+            # The newest result has no set scores and no video yet.
+            bare = {**row, "date": "2027-01-23T20:00:00+01:00", "url": row["url"].replace(MATCH, BARE), "set_scores": [],
+                    "home_sets": 3, "away_sets": 2}
             for key in ("results", "hs11_results"):
-                doc[key].append(row)
+                doc[key] += [row, bare]
         change(root / "data/normalized.json", add_result)
 
         text = (root / "reports/2026-27/matches/2017479.json").read_text(encoding="utf-8").replace("2017479", MATCH)
@@ -119,6 +123,8 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn(f'href="{link}"', self.page(path), path or "home")
         self.assertIn('href="/matches/2017474/poster/"', self.page("matches/2017474"))
         self.assertFalse((self.site / f"matches/{MATCH}/poster").exists())  # no stored contacts, no picture
+        self.assertIn(f'href="/matches/{BARE}/"', self.page(""))
+        self.assertNotIn(f"/matches/{BARE}/poster/", self.page(""))
         self.assertNotIn("102", re.findall(r'data-shirt="(\d+)"', self.page("matches/2017474")))
         # Later matches do not change the review of the first half.
         self.assertNotIn("MOVE 3, 22", self.page("half-season"))
@@ -145,6 +151,7 @@ class SiteBuildTest(unittest.TestCase):
         page = (self.public / "index.html").read_text(encoding="utf-8")
         for shown in ("Zaanstad HS 6", "MOVE 3", "https://team.heren11.nl/"):
             self.assertIn(shown, page)
+        self.assertIn("Победа 3–2: MOVE 3", page)
         files = "".join(p.read_text(encoding="utf-8") for p in self.public.rglob("*") if p.suffix in (".html", ".css", ".txt"))
         self.assertIn('href="https://www.youtube.com/watch?v=GFtkDHZ07lw"', page)
         self.assertNotIn("<iframe", page)  # nothing loads from YouTube before a tap
