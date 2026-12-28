@@ -11,7 +11,7 @@
    "2017564",
    "2017651"
   ],
-  "cutoff": "2026-12-28T14:11:10.329598+00:00",
+  "cutoff": "2026-12-28T17:44:56.575547+00:00",
   "excluded": [],
   "inputs": [
    {
@@ -208,7 +208,7 @@
  ],
  "cutoff_basis": "publication_snapshot",
  "excluded": {},
- "fetched_at": "2026-12-28T14:11:06+00:00",
+ "fetched_at": "2026-12-28T17:44:52+00:00",
  "inputs": [
   {
    "path": "data/2026-27/matches/2017335/statistics.json",
@@ -300,11 +300,11 @@
   },
   {
    "path": "data/readiness.json",
-   "sha256": "a8d76a8341867e1a1e03b04d9db72d88aef76df39510e027394c693558e4f101"
+   "sha256": "3cf7422fed1ef6d0671fe51fa8c77b3f29ae8b0014903752506cc840c0022601"
   }
  ],
  "kind": "hs11_authoring_bundle",
- "knowledge_cutoff": "2026-12-28T14:11:10.329598+00:00",
+ "knowledge_cutoff": "2026-12-28T17:44:56.575547+00:00",
  "latest_published_available_at": "2026-12-27T18:12:30.142364+00:00",
  "league": {
   "current": {
@@ -7970,17 +7970,17 @@
  },
  "readiness": {
   "blocking": [],
-  "checked_at": "2026-12-28T14:11:10.329598+00:00",
-  "fresh_until": "2026-12-28T20:11:06+00:00",
+  "checked_at": "2026-12-28T17:44:56.575547+00:00",
+  "fresh_until": "2026-12-28T23:44:52+00:00",
   "path": "data/readiness.json",
   "ready": true,
   "report_week": "2026-W53",
-  "sha256": "a8d76a8341867e1a1e03b04d9db72d88aef76df39510e027394c693558e4f101",
+  "sha256": "3cf7422fed1ef6d0671fe51fa8c77b3f29ae8b0014903752506cc840c0022601",
   "snapshot": {
    "cutoff_exclusive": "2026-12-28",
    "path": "data/analytics/history/2026-27/2026-W53.json"
   },
-  "source_revision": "ce2b502ea8bc20b664a3c17a18b247ae3ba5fcbe",
+  "source_revision": "baa94b2fbf6b2d6b9afa8ac185fe28d38cdbb5df",
   "warnings": []
  },
  "recording": {
