@@ -1,0 +1,38 @@
+---
+// The matches before the winter break. Each block is one picture for the team talk.
+import PointBars from '../components/PointBars.astro';
+import RotationCourt from '../components/RotationCourt.astro';
+import SeasonTape from '../components/SeasonTape.astro';
+import StatsBoard from '../components/StatsBoard.astro';
+import T from '../components/T.astro';
+import Base from '../layouts/Base.astro';
+import { rotationTitle, wonMatch } from '../lib/answers';
+import { lostTitle, periodStats, pointsTitle } from '../lib/focus';
+import { model, playedMatches } from '../lib/model';
+import { mainLineup } from '../lib/players';
+import { href } from '../lib/routes';
+import { rotationTotals, setsOf } from '../lib/stats';
+import { bi, en, ru, score } from '../lib/text';
+const year = model.season.slice(0, 4), played = playedMatches.filter(m => m.date.startsWith(year));
+const matches = periodStats('first_half'), sets = setsOf(matches), wins = played.filter(wonMatch).length, losses = played.length - wins;
+const all = played.flatMap(m => m.season_sets), sum = all.reduce((t, s) => [t[0] + s[0], t[1] + s[1]], [0, 0]), league = played.reduce((n, m) => n + m.league_points, 0);
+const taken = all.filter(([a, b]) => a > b).length, numbers = [1, 2, 3, 4, 5].map(n => { const s = played.map(m => m.season_sets[n - 1]).filter(Boolean); return { n, won: s.filter(([a, b]) => a > b).length, all: s.length }; }).filter(s => s.all);
+const rotations = Object.fromEntries(rotationTotals(sets).map(r => [r.name, { sideout: { won: r.receive[0], attempts: r.receive[1] }, breakpoint: { won: r.serve[0], attempts: r.serve[1] } }]));
+const lineup = mainLineup(sets);
+const count = matches.length;
+---
+<Base title={{ ru: 'Итоги половины сезона', en: 'Half-season review' }} section="team">
+  <div class="hero" slot="hero"><div class="heroi"><a class="back" href={href('/team/')}>← <T t={{ ru: 'Команда', en: 'Team' }} /></a><p class="q">{model.team}</p><h1><T t={{ ru: 'Первая половина сезона', en: 'The first half of the season' }} /></h1><p class="lede"><T t={{ ru: 'Каждый блок — отдельная картинка: сделайте снимок экрана и вставьте в презентацию.', en: 'Each block is one picture: take a screenshot and put it in your slides.' }} /></p></div></div>
+  {played.length === 0 ? <p class="co top20"><T t={{ ru: 'До перерыва матчей не было.', en: 'No matches before the break.' }} /></p> : <Fragment>
+    <section class="slide"><h2><T t={bi(`${ru(wins, 'победа', 'победы', 'побед')}, ${ru(losses, 'поражение', 'поражения', 'поражений')}`, `${en(wins, 'win')}, ${en(losses, 'loss', 'losses')}`)} /></h2>
+      <div class="kv"><div><b>{league}</b><span><T t={{ ru: 'очков в таблицу', en: 'league points' }} /></span></div><div><b>{score([taken, all.length - taken])}</b><span><T t={{ ru: 'сеты', en: 'sets' }} /></span></div><div><b>{score(sum)}</b><span><T t={{ ru: 'очки в игре', en: 'points in play' }} /></span></div><div><b>{played.length}</b><span><T t={{ ru: 'матчей', en: 'matches' }} /></span></div></div>
+      <SeasonTape matches={played} />
+      <p class="chips">{numbers.map(s => <span class={2 * s.won >= s.all ? 'w' : 'l'}><T t={bi(`${s.n}-й сет: ${s.won} из ${s.all}`, `Set ${s.n}: ${s.won} of ${s.all}`)} /></span>)}</p></section>
+    {count > 0 && <Fragment>
+      <section class="slide"><h2><T t={pointsTitle(sets)} /></h2><PointBars {sets} /><p><T t={lostTitle(sets)} />.</p></section>
+      <section class="slide" data-rates><h2><T t={rotationTitle(rotations)} /></h2><RotationCourt series={[{ name: bi('до перерыва', 'before the break'), rotations }]} shirts={lineup?.shirts} lineup={lineup && bi(`Самый частый состав: ${lineup.rallies} из ${lineup.all} розыгрышей.`, `The most used line-up: ${lineup.rallies} of ${lineup.all} rallies.`)} /><StatsBoard {matches} only={['rotations']} controls={false} /></section>
+      {[['court', bi('Кто сколько играл', 'Who played how much')], ['points', bi('Очки и ошибки игроков', 'Points and errors per player')], ['serve', bi('Подача', 'Serve')], ['reception', bi('Приём', 'Reception')], ['attack', bi('Атака', 'Attack')]].map(([key, name]) => <section class="slide"><h2><T t={name} /></h2><StatsBoard {matches} only={[key]} controls={false} /></section>)}
+      <p class="mut sm"><T t={bi(`Причины очков, игроки и расстановки: ${count} из ${ru(played.length, 'матча', 'матчей', 'матчей')} с записью.`, `Causes, players and rotations: ${count} of ${played.length} matches with video.`)} /></p>
+    </Fragment>}
+  </Fragment>}
+</Base>

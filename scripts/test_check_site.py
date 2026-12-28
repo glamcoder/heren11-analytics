@@ -75,7 +75,7 @@ class CheckSiteTest(unittest.TestCase):
             return check_site.check_public(site)
 
     def test_public_site_holds_nothing_from_the_team_site(self):
-        self.assertEqual(self.public('<a href="https://team.heren11.nl/">1</a><a href="https://www.volleybal.nl/x">2</a>'), [])
+        self.assertEqual(self.public('<a href="https://team.heren11.nl/">1</a><a href="https://www.volleybal.nl/x">2</a><a href="https://www.youtube.com/watch?v=x">3</a>'), [])
         self.assertProblem("/404.html: public page is missing", self.public(pages=("index.html",)))
         self.assertProblem("/train/index.html: does not belong", self.public(more=("train/index.html",)))
         self.assertProblem("/_astro/model.json: does not belong", self.public(more=("_astro/model.json",)))

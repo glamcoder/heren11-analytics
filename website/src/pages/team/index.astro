@@ -2,6 +2,7 @@
 import DotLegend from '../../components/DotLegend.astro';
 import Dots from '../../components/Dots.astro';
 import EvidenceChip from '../../components/EvidenceChip.astro';
+import Go from '../../components/Go.astro';
 import RateTrend from '../../components/RateTrend.astro';
 import RotationCourt from '../../components/RotationCourt.astro';
 import Section from '../../components/Section.astro';
@@ -10,7 +11,7 @@ import TeamFilter from '../../components/TeamFilter.astro';
 import Base from '../../layouts/Base.astro';
 import { firstToEight, form, heavyLosses, phasesTitle, rotationText, rotationTitle, setNumbersTitle, teamLede, teamTitle, trendTitle } from '../../lib/answers';
 import { matchById, model, playedMatches } from '../../lib/model';
-import { ROLES, SKILLS } from '../../lib/players';
+import { dots, mainLineup, ROLES, SKILLS } from '../../lib/players';
 import { href } from '../../lib/routes';
 import { bi, date, percent, ru, short } from '../../lib/text';
 
@@ -26,11 +27,12 @@ const pooled = Object.fromEntries(NAMES.map(n => [n, { sideout: sum(n, 'sideout'
 const named = ([id, rotations]) => { const m = matchById(id), d = date(m.date).short; return { name: bi(`${short(m.opponent)}, ${d.ru}`, `${short(m.opponent)}, ${d.en}`), rotations }; };
 const series = byMatch.length > 2 ? [{ name: bi('все матчи', 'all matches'), rotations: pooled }, named(byMatch.at(-1))] : byMatch.map(named);
 
+const latest = model.stats.matches.at(-1), lineup = latest && mainLineup(latest.sets), against = latest && short(matchById(latest.id).opponent);
 const groups = ROLES.map(([role, name]) => ({ name, players: model.players.filter(p => p.role === role).sort((a, b) => a.number - b.number) })).filter(g => g.players.length);
-const best = p => Object.entries(p.skills).filter(([, v]) => v.rated).sort(([, a], [, b]) => b.rated - a.rated).slice(0, 2);
+const best = p => Object.entries(p.skills).map(([k, v]) => [k, dots(v)]).filter(([, v]) => v.rated).sort(([, a], [, b]) => b.rated - a.rated).slice(0, 2);
 ---
 <Base title={{ ru: 'Команда', en: 'Team' }} section="team">
-  <div class="hero" slot="hero"><div class="heroi"><p class="q">{model.team}, <T t={bi(`сезон ${model.season.replace('-', '–')}`, `season ${model.season.replace('-', '–')}`)} /></p><h1><T t={total ? teamTitle() : bi('Сезон ещё не начался', 'The season has not started')} /></h1>{total > 0 && <p class="lede"><T t={teamLede()} /></p>}</div></div>
+  <div class="hero" slot="hero"><div class="heroi"><p class="q">{model.team}, <T t={bi(`сезон ${model.season.replace('-', '–')}`, `season ${model.season.replace('-', '–')}`)} /></p><h1><T t={total ? teamTitle() : bi('Сезон ещё не начался', 'The season has not started')} /></h1>{total > 0 && <p class="lede"><T t={teamLede()} /></p>}{total > 0 && <div class="bts"><Go class="btn y" to="/coach/" t={{ ru: 'Цифры для тренера', en: 'Numbers for the coach' }} /><Go class="btn o" to="/half-season/" t={{ ru: 'Итоги половины сезона', en: 'Half-season review' }} /></div>}</div></div>
   {total > 0 && <Fragment>
     <Section q={{ ru: 'Как у нас дела?', en: 'How are we doing?' }} title={bi(`Сезон в ${sets} сетах`, `The season in ${sets} sets`)}><TeamFilter /></Section>
     {s.rates.sideout.attempts > 0 && <Section q={{ ru: 'Становится лучше?', en: 'Is it getting better?' }} title={trendTitle()}>
@@ -51,7 +53,7 @@ const best = p => Object.entries(p.skills).filter(([, v]) => v.rated).sort(([, a
         <details class="dr"><summary><span><T t={{ ru: 'Отдельно на приёме и на своей подаче', en: 'Receive and serve apart' }} /></span></summary><div class="db"><div class="ts" data-rates><table class="tb"><thead><tr><th scope="col"><T t={{ ru: 'Фаза сета', en: 'Phase of the set' }} /></th><th scope="col"><T t={{ ru: 'На приёме', en: 'On receive' }} /></th><th scope="col"><T t={{ ru: 'На своей подаче', en: 'On serve' }} /></th></tr></thead><tbody>{PHASES.map(([k, label]) => <tr><th scope="row"><T t={label} /></th>{['sideout', 'breakpoint'].map(f => { const r = s.phases[k][f]; return <td>{r.attempts ? <Fragment><b>{percent(r)}</b> <span class="mut">{r.won}/{r.attempts}</span></Fragment> : '—'}</td>; })}</tr>)}</tbody></table></div></div></details>
       </Section>}
     </div>
-    {series.length > 0 && <Section id="rotations" q={{ ru: 'В какой расстановке?', en: 'In which rotation?' }} title={rotationTitle(pooled)}><EvidenceChip slot="evidence" used={byMatch.length} {total} />{rotationText(pooled, byMatch.length) && <p><T t={rotationText(pooled, byMatch.length)} /></p>}<RotationCourt {series} /></Section>}
+    {series.length > 0 && <Section id="rotations" q={{ ru: 'В какой расстановке?', en: 'In which rotation?' }} title={rotationTitle(pooled)}><EvidenceChip slot="evidence" used={byMatch.length} {total} />{rotationText(pooled, byMatch.length) && <p><T t={rotationText(pooled, byMatch.length)} /></p>}<RotationCourt {series} shirts={lineup?.shirts} lineup={lineup && bi(`Номера: самый частый состав последнего матча, ${against}.`, `Shirts: the most used line-up of the last match, ${against}.`)} /><Go to="/coach/" t={{ ru: 'На чём теряем очки в каждой расстановке', en: 'What costs us points in each rotation' }} /></Section>}
   </Fragment>}
   <Section id="players" q={{ ru: 'Кто что даёт команде?', en: 'What does each player bring?' }} title={{ ru: 'Состав по амплуа', en: 'Squad by role' }}>
     {total > 0 && <EvidenceChip slot="evidence" used={s.tagged_match_ids.length} {total} />}

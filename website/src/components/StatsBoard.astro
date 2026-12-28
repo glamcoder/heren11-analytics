@@ -1,0 +1,73 @@
+---
+// Tables of counts with a choice of table, period and set. Without JavaScript every table is on the page.
+import { MIN_SKILL, ROLES } from '../lib/players';
+import { VIEWS, setsOf, type MatchStats } from '../lib/stats';
+import { bi } from '../lib/text';
+import T from './T.astro';
+const { matches, periods = [], only = VIEWS.map(v => v.key), controls = true } = Astro.props as { matches: MatchStats[]; periods?: { name: any; ids: string[] }[]; only?: string[]; controls?: boolean };
+const views = VIEWS.filter(v => only.includes(v.key)), roles = Object.fromEntries(ROLES);
+const last = Math.max(...matches.flatMap(m => m.sets.map(s => s.number)));
+const sets = setsOf(matches), sum = f => sets.reduce((n, s) => n + s[f], 0);
+const data = JSON.stringify({ matches, roles, periods: periods.map(p => p.ids) }).replace(/</g, '\\u003c');
+---
+<div class="sub" data-board data-rates data-one={matches.length === 1 ? '' : undefined}>
+  {controls && <Fragment>
+    <div class="seg" role="group" aria-label="Что показать" data-label-ru="Что показать" data-label-en="What to show" data-pick="view" hidden>{views.map((v, i) => <button type="button" value={v.key} class:list={{ on: !i }} aria-pressed={String(!i)}><T t={v.name} /></button>)}</div>
+    {periods.length > 1 && <div class="seg line" role="group" aria-label="Период" data-label-ru="Период" data-label-en="Period" data-pick="period" hidden>{periods.map((p, i) => <button type="button" value={i} class:list={{ on: !i }} aria-pressed={String(!i)}><T t={p.name} /></button>)}</div>}
+    <div class="seg" role="group" aria-label="Сет" data-label-ru="Сет" data-label-en="Set" data-pick="set" hidden>{Array.from({ length: last + 1 }, (_, n) => <button type="button" value={n} class:list={{ on: !n }} aria-pressed={String(!n)}><T t={n ? bi(`Сет ${n}`, `Set ${n}`) : bi('Все сеты', 'All sets')} /></button>)}</div>
+  </Fragment>}
+  {views.map(v => <div class="sub" data-view={v.key}>
+    {views.length > 1 && <h3><T t={v.name} /></h3>}
+    <div class="ts" tabindex="0" role="group" aria-label={v.name.ru} data-label-ru={v.name.ru} data-label-en={v.name.en}><table class="tb stats"><thead><tr><td></td>{v.heads.map(h => <th scope="col"><T t={h} /></th>)}</tr></thead><tbody>
+      {v.rows(matches, 0, roles).map(r => <tr class:list={{ strong: r.strong }}><th scope="row" data-shirt={r.shirt}>{r.shirt ? `№${r.shirt}` : <T t={r.label} />}</th>{r.cells.map(c => <td>{c}</td>)}</tr>)}
+    </tbody></table></div>
+    <p class="mut sm"><T t={v.note} /></p>
+  </div>)}
+  <p class="mut sm"><T t={{ ru: 'Действия отмечены в', en: 'Actions are tagged in' }} /> <span data-tagged>{sum('tagged')}/{sum('rallies')}</span> <T t={bi(`розыгрышей. Процент показываем от ${MIN_SKILL} действий.`, `rallies. A percentage needs at least ${MIN_SKILL} actions.`)} /></p>
+  {controls && <script type="application/json" set:html={data} />}
+</div>
+<script>
+  import { VIEWS, setsOf, type Bi, type Row } from '../lib/stats';
+  const cell = (tag: 'th' | 'td', text: string) => { const el = document.createElement(tag); el.textContent = text; return el; };
+  const words = (label: Bi) => (['ru', 'en'] as const).map(lang => Object.assign(document.createElement('span'), { className: lang, lang, textContent: label[lang] }));
+  function line(row: Row) {
+    const tr = document.createElement('tr'), head = cell('th', row.shirt ? `№${row.shirt}` : '');
+    head.scope = 'row';
+    if (row.shirt) head.dataset.shirt = row.shirt;
+    else if (row.label) head.append(...words(row.label));
+    tr.classList.toggle('strong', !!row.strong);
+    tr.append(head, ...row.cells.map(c => cell('td', c)));
+    return tr;
+  }
+  for (const board of document.querySelectorAll<HTMLElement>('[data-board]')) {
+    const json = board.querySelector('script[type="application/json"]');
+    if (!json) continue;
+    const { matches, roles, periods } = JSON.parse(json.textContent!);
+    const views = [...board.querySelectorAll<HTMLElement>('[data-view]')], state = { view: views[0].dataset.view!, period: '0', set: '0' };
+    const draw = () => {
+      const chosen = periods.length ? matches.filter((m: any) => periods[+state.period].includes(m.id)) : matches;
+      const played = new Set(setsOf(chosen).map(s => s.number));
+      if (+state.set && !played.has(+state.set)) state.set = '0';
+      const sets = setsOf(chosen, +state.set), sum = (f: 'tagged' | 'rallies') => sets.reduce((n, s) => n + s[f], 0);
+      for (const el of views) {
+        el.hidden = el.dataset.view !== state.view;
+        if (!el.hidden) el.querySelector('tbody')!.replaceChildren(...VIEWS.find(v => v.key === state.view)!.rows(chosen, +state.set, roles, chosen.length < matches.length ? matches : undefined).map(line));
+      }
+      board.querySelector('[data-tagged]')!.textContent = `${sum('tagged')}/${sum('rallies')}`;
+      for (const group of board.querySelectorAll<HTMLElement>('[data-pick]')) for (const b of group.querySelectorAll('button')) {
+        const kind = group.dataset.pick as keyof typeof state, on = b.value === state[kind];
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        if (kind === 'set') b.hidden = +b.value > 0 && !played.has(+b.value);
+      }
+    };
+    for (const group of board.querySelectorAll<HTMLElement>('[data-pick]')) {
+      group.hidden = false;
+      group.addEventListener('click', event => {
+        const b = (event.target as Element).closest('button');
+        if (b) { state[group.dataset.pick as keyof typeof state] = b.value; draw(); }
+      });
+    }
+    draw();
+  }
+</script>

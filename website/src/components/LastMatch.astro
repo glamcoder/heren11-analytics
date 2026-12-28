@@ -13,6 +13,7 @@ const story = matchStory(match), d = date(match.date), won = match.result[0] > m
     <span class="chips">{match.sets.map(s => <span class={s[0] > s[1] ? 'w' : 'l'}>{score(s)}</span>)}</span>
     {match.result_corrected && <p class="co warn"><T t={{ ru: 'Nevobo исправил результат после публикации разбора. Текст ниже описывает прежний счёт.', en: 'Nevobo corrected this result after the review was published. The text below describes the old score.' }} /></p>}
     {story.body && <p><T t={story.body} rich /></p>}
+    {match.stats && <Go to={`/matches/${match.id}/poster/`} t={{ ru: 'Матч одной картинкой', en: 'The match in one picture' }} />}
     <Go to={`/matches/${match.id}/`} t={{ ru: 'Почему так вышло', en: 'Why it went that way' }} />
   </div>
 </Section>

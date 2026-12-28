@@ -258,6 +258,16 @@ export function lastTimeTitle(m: Match) {
   return bi(`${won(m) ? 'Выиграли' : 'Проиграли'} ${s} ${at.ru}`, `We ${won(m) ? 'won' : 'lost'} ${s} ${at.en}`);
 }
 
+/** A short news text about a result, from Nevobo facts only. */
+export function newsItem(m: Match): { title: Text; body: Text } {
+  const at = whereSentence(m), s = score(m.result!), name = short(m.opponent), close = Math.abs(m.result![0] - m.result![1]) === 1;
+  const title = won(m) ? bi(`Победа ${s}: ${name}`, `${s} win against ${name}`) : bi(`Поражение ${s}: ${name}`, `${s} defeat to ${name}`);
+  const last = m.nevobo_sets?.at(-1); // Nevobo can publish a result before its set scores
+  const end = close && last ? bi(` Всё решил последний сет, ${score(last)}.`, ` The last set decided it, ${score(last)}.`)
+    : m.result!.includes(0) ? bi(won(m) ? ' Взяли все сеты.' : ' Соперник взял все сеты.', won(m) ? ' We took every set.' : ' They took every set.') : bi('');
+  return { title, body: bi(`Сыграли ${at.ru} и ${won(m) ? 'выиграли' : 'уступили'} со счётом ${s}.${end.ru}`, `We played ${at.en} and ${won(m) ? 'won' : 'lost'} ${s}.${end.en}`) };
+}
+
 // --- training --------------------------------------------------------------------
 
 export function trainKicker(next?: Match) {

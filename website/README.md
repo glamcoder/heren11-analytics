@@ -4,7 +4,7 @@ One build makes two static sites ([ADR 0006](../docs/decisions/0006-website-view
 
 | Site | Address | For | Source | Output |
 |---|---|---|---|---|
-| Public site | [heren11.nl](https://heren11.nl/) | everyone: standings, coming matches, results | `src-public/` | `_site_public/` |
+| Public site | [heren11.nl](https://heren11.nl/) | everyone: news from results, standings, coming matches, results, match videos | `src-public/` | `_site_public/` |
 | Team site | [team.heren11.nl](https://team.heren11.nl/) | the team, after sign-in: everything else | `src/` | `_site/` |
 
 ```sh
@@ -20,10 +20,11 @@ python3 scripts/check_site.py       # checks both
 | Where | What |
 |---|---|
 | `src-public/` | the public site: its page, its 404 page and its frame. It shares components and styles with `src/` |
-| `src/pages/` | one file per page type of the team site: Home, `matches/`, `train`, `league`, `team/`, `weeks/`, `card` |
+| `src/pages/` | one file per page type of the team site: Home, `matches/`, `train`, `league`, `team/`, `weeks/`, `card` (courtside), `coach` (tables with filters), `half-season` (blocks for slides), `matches/<id>/poster` (one match in one picture) |
 | `src/components/blocks/` | one form per report block type and weekly widget |
 | `src/components/match/` | charts and player drawers of a match |
 | `src/lib/answers.ts` | every rule-based headline and answer, in Russian and English |
+| `src/lib/stats.ts` | adds up the counts per set and lists the columns of every statistics table; the browser runs it too, for the filters |
 | `src/lib/routes.ts` | internal addresses; report text that points to a missing page loses the link, not the words |
 | `src/styles/hs11.css` | the design: colours, type, spacing, components. Copied from the design file; do not add other colours |
 | `src/styles/site.css` | small layout glue |
@@ -31,10 +32,11 @@ python3 scripts/check_site.py       # checks both
 
 **Rules**
 
-- The public site shows only what [the Nevobo team page](https://www.volleybal.nl/competitie/vereniging/clk5c5a/heren/11) shows to everyone. A new field needs a line in `PUBLIC_TEAM` or `PUBLIC_MATCH` in `site_model.py`; a new page or outside link needs one in `check_site.py`.
+- The public site shows only what [the Nevobo team page](https://www.volleybal.nl/competitie/vereniging/clk5c5a/heren/11) shows to everyone, and links to our match videos on YouTube (`youtube_url` in a match `manifest.json`). A video loads only after a tap. A new field needs a line in `PUBLIC_TEAM` or `PUBLIC_MATCH` in `site_model.py`; a new page or outside link needs one in `check_site.py`.
 - The match plan and our weak spots stay off Home, which guests see first. It links to Train.
 - Headlines use plain words: "on receive", not "side-out" (`съём`).
 - Put data rules into `site_model.py`, never into a component.
+- Counts per player, set and rotation come from `scripts/player_stats.py`. They count tagged actions, so attack and block never get a percentage, and each table says how many rallies are tagged. A review page uses the match files of its own `source_revision`. A restricted match has no such counts.
 - Every visible text has Russian and English. Percentages show their counts.
 - Mark player shirts with `data-shirt` and team or rotation rates with `data-rates`. The site check uses both.
 - Pages work without JavaScript. Scripts exist for language and theme, the rally replay, What if, the team filter, the rotation court and opening a drawer from a link.

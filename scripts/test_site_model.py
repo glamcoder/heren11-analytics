@@ -159,6 +159,11 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(set(public["league"]), {"standings"})
         self.assertEqual({k for r in public["league"]["standings"] for k in r}, set(sm.PUBLIC_TEAM))
         self.assertEqual({k for m in public["matches"] for k in m}, {*sm.PUBLIC_MATCH, "state"})
+        self.assertEqual({m["video"] for m in public["matches"] if m["state"] == "upcoming"}, {None})
+        with self.assertRaisesRegex(sm.SiteModelError, "youtube_url must look like"):
+            self.edit("data/2026-27/matches/2017479/manifest.json", lambda doc: doc.update(youtube_url="https://example.test/x"))
+            self.build()
+        self.doCleanups()
         model = copy.deepcopy(self.model)
         model["matches"][0]["withdrawn"], model["matches"][1]["season"] = True, "2025-26"
         self.assertEqual([m["id"] for m in sm.public_model(model)["matches"]], [m["id"] for m in model["matches"][2:]])
@@ -171,7 +176,11 @@ class RepositoryTest(unittest.TestCase):
         self.edit("reports/2026-27/matches/2017335.json", restrict)
         restricted = self.build()
         match = next(m for m in restricted["matches"] if m["id"] == "2017335")
-        self.assertEqual(match["state"], "restricted")
+        self.assertEqual((match["state"], match["stats"]), ("restricted", None))
+        bad_stats = copy.deepcopy(restricted)
+        next(m for m in bad_stats["matches"] if m["id"] == "2017335")["stats"] = self.by_id["2017335"]["stats"]
+        with self.assertRaisesRegex(sm.SiteModelError, "2017335: stats must not"):
+            sm.validate_model(bad_stats)
         for part in [match["analysis"], *match["analysis"]["sets"]]:
             self.assertFalse(set(part) & set(sm.RATE_FIELDS))
         self.assertEqual({r["kind"] for s in match["lost_sets"] for r in s["reasons"]}, {"run"})
@@ -195,6 +204,9 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual((after479["newer_data"], after479["analysis"]), (True, before479["analysis"]))
         self.assertEqual((after564["sets"], after564["season_sets"][0]), (before564["sets"], [31, 33]))
         self.assertNotIn("2017479", model["season_analysis"]["tagged_match_ids"])
+        # Contacts that are not behind the published statistics leave the season counts; the review keeps its own.
+        self.assertEqual(after479["stats"], before479["stats"])
+        self.assertNotIn("2017479", [m["id"] for m in model["stats"]["matches"]])
 
         match = self.by_id["2017474"]
         listed = match["analysis"]["players"]["list"]
