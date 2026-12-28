@@ -7,7 +7,7 @@
     "evidence_directory": "data/2026-27/matches/2017494",
     "evidence_revision": null,
     "players": {
-      "action_sha256": "b63026582a867897ef1d0f061ce43c36a2711bcd65ac2c2b43e2e73e21caef13",
+      "action_sha256": "4d86aaf9dbfd9b3ea787d8b5090e2ac10d8caf041279ba70aa872754b40a12e9",
       "coverage": {
         "logged_rallies": 179,
         "missing_rallies": 0,
@@ -1682,8 +1682,8 @@
         }
       },
       "source_sha256": {
-        "manifest.json": "4f5732ecdf799a549058a5aa0aa6f7851ce94b8694da1fffa705c5af240969e9",
-        "match.json": "010bb544a1ca413ae2c84366f750a9431129a7a56a381eb443948301af4682c7",
+        "manifest.json": "2b4b0d00e8bfee337907bcc74d367238b3bc9f49f04868b070644905c087e892",
+        "match.json": "5180bf41e590265121bc2459ff1af78296096e359441a6fea3781ed6841bce32",
         "rallies.csv": "9b654ff3118919dab57595947b61d2aa4c0c6650e3d4e9887c69460fb70417fd"
       },
       "team": "Spaarnestad HS 11"
@@ -1796,8 +1796,8 @@
         "technical_observations": true
       },
       "inputs": {
-        "anchors_sha256": "2678187405600bc5c20fdadb6c08d319324cf2e5b34f6aabdc64d68be7b27836",
-        "match_json_sha256": "010bb544a1ca413ae2c84366f750a9431129a7a56a381eb443948301af4682c7",
+        "anchors_sha256": "532310cfd7b70691d1ff33af96f71af30f0326dda308ec538016d0dc59bf5568",
+        "match_json_sha256": "5180bf41e590265121bc2459ff1af78296096e359441a6fea3781ed6841bce32",
         "rallies_sha256": "9b654ff3118919dab57595947b61d2aa4c0c6650e3d4e9887c69460fb70417fd"
       },
       "match_id": "2017494",
@@ -3366,8 +3366,8 @@
     }
   },
   "player_inputs": {
-    "anchors.json": "2678187405600bc5c20fdadb6c08d319324cf2e5b34f6aabdc64d68be7b27836",
-    "player-actions.json": "b63026582a867897ef1d0f061ce43c36a2711bcd65ac2c2b43e2e73e21caef13",
+    "anchors.json": "532310cfd7b70691d1ff33af96f71af30f0326dda308ec538016d0dc59bf5568",
+    "player-actions.json": "4d86aaf9dbfd9b3ea787d8b5090e2ac10d8caf041279ba70aa872754b40a12e9",
     "roster.json": "fc6d4f4e5ce20e97a3d7e0d988291e07716a20a4336642a6147266e11f9705c1"
   },
   "team": {
@@ -8801,7 +8801,7 @@
     },
     "source_schema_version": "1.2",
     "source_sha256": {
-      "manifest.json": "4f5732ecdf799a549058a5aa0aa6f7851ce94b8694da1fffa705c5af240969e9",
+      "manifest.json": "2b4b0d00e8bfee337907bcc74d367238b3bc9f49f04868b070644905c087e892",
       "observations.json": "d4c7f4c74b78782ef1bbabe093d60fc4ddb4923b8d50908c2c8cdc6b94be9f37",
       "rallies.csv": "9b654ff3118919dab57595947b61d2aa4c0c6650e3d4e9887c69460fb70417fd"
     },
