@@ -158,9 +158,13 @@ class DataTest(unittest.TestCase):
         self.assertEqual(self.data.query_data("WITH a AS (SELECT count(*) AS n FROM rallies) SELECT n > 0 FROM a")["rows"], [[1]])
         for sql in ("DELETE FROM rallies", "SELECT * FROM sqlite_master", "SELECT * FROM pragma_database_list", "PRAGMA table_info(rallies)",
                     "ATTACH '/etc/passwd' AS x", "CREATE TABLE x (a)", "SELECT * FROM reports_fts_data", "SELECT zeroblob(9)",
-                    "SELECT 1; SELECT 2", "SELECT load_extension('x')", "", "SELECT printf('%.*c', 900000000, 'x')"):
+                    "SELECT 1; SELECT 2", "SELECT load_extension('x')", ""):
             with self.subTest(sql), self.assertRaises(queries.Problem):
                 self.data.query_data(sql)
+        try:  # Over the length limit, newer SQLite raises and older SQLite gives NULL. Neither builds the string.
+            self.assertEqual(self.data.query_data("SELECT printf('%.*c', 900000000, 'x')")["rows"], [[None]])
+        except queries.Problem as problem:
+            self.assertIn("too big", str(problem))
         self.refused("query_data", "longer than", sql="WITH RECURSIVE a(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM a) SELECT count(*) FROM a")
         # One slow function call can't be interrupted inside SQLite.
         slow = "SELECT sum(instr(printf('%.*c', 190000, 'a'), printf('%.*c', 90000, 'a') || rally)) FROM rallies"
