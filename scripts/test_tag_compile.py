@@ -148,9 +148,14 @@ class AiTagsTest(unittest.TestCase):
                     "lineups": {"1": dict(lineup(), source="ai", confidence="low", doubts=[{"field": "zones", "note": "5/6"}])}}
         merged, report = tc.effective_state(human, ai_state)
         self.assertEqual((merged["rallies"]["1:1"]["outcome"], merged["rallies"]["1:2"]["source"]), ("attack_error", "ai"))
-        self.assertEqual(report, {"ai_used": ["1:2"], "ai_pending": ["1:3", "lineup 1"]})
+        self.assertEqual(report, {"ai_used": ["1:2", "1:3"], "ai_provisional": ["1:3"], "ai_pending": ["lineup 1"]})
+        self.assertNotIn("1", merged["lineups"])
         clear = {"type": "rally", "set": 1, "rally": 2, "outcome": None, "at": "2026-12-20T10:00:00+00:00"}
-        self.assertNotIn("1:2", tc.effective_state(tc.replay([json.dumps(clear)]), {"rallies": {"1:2": ai(rally=2)}, "lineups": {}})[0]["rallies"])
+        for confidence in tc.AI_CONFIDENCE:
+            rejected = {"rallies": {"1:2": ai(rally=2, confidence=confidence)}, "lineups": {}}
+            self.assertNotIn("1:2", tc.effective_state(tc.replay([json.dumps(clear)]), rejected)[0]["rallies"])
+        # A person's tag replaces a published provisional one.
+        self.assertFalse(tc.is_published(tag("kill", at="2026-12-20T10:00:00+00:00"), tc.tag_id(ai(confidence="low"))))
 
         if (REPO / "data" / SEASON / "matches" / MATCH / "manifest.json").is_file():
             with tempfile.TemporaryDirectory() as tmp:
@@ -158,8 +163,10 @@ class AiTagsTest(unittest.TestCase):
                 rel = Path("data") / SEASON / "matches" / MATCH
                 shutil.copytree(REPO / rel, root / rel)
                 p = tc.paths(root, SEASON, MATCH)
-                p["ai"].write_text(json.dumps(ai(rally=1, confidence="low")) + "\n", encoding="utf-8")
+                p["ai"].write_text(json.dumps(dict(lineup(), source="ai", confidence="low", doubts=[{"field": "zones", "note": "5/6"}])) + "\n", encoding="utf-8")
                 self.assertFalse(tc.has_tags(root, SEASON, MATCH))
+                p["ai"].write_text(json.dumps(ai(rally=1, confidence="low")) + "\n", encoding="utf-8")
+                self.assertTrue(tc.has_tags(root, SEASON, MATCH))
                 p["ai"].write_text(json.dumps(ai(rally=1, player=1000)) + "\n", encoding="utf-8")
                 p["tagging"].mkdir(parents=True)
                 (p["tagging"] / "tags.jsonl").write_text("", encoding="utf-8")
@@ -258,7 +265,7 @@ class PublishedMatchTest(unittest.TestCase):
             "lineups": {}}
         eff, ai_report = tc.effective_state(tc.replay([]), ai_state)
         ai_files, rep_ai = self.compile(eff)
-        self.assertEqual((rep_ai["tagged_rallies"], ai_report["ai_pending"]), (1, [f"1:{r2['rally']}"]))
+        self.assertEqual((rep_ai["tagged_rallies"], ai_report["ai_provisional"], ai_report["ai_pending"]), (2, [f"1:{r2['rally']}"], []))
         self.assertFalse([rel for rel, text in ai_files.items() if "test-model" in text or '"ai"' in text])
 
         state = tc.replay([])

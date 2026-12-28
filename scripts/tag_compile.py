@@ -138,10 +138,12 @@ def with_clean_details(ev):
 # ---------------------------------------------------------------- AI pre-tags
 # data/<season>/matches/<id>/ai-tags.jsonl: the video-analysis skill's proposed
 # tags, in the same event shape as tags.jsonl plus source/confidence/doubts.
-# A human tag always wins; AI "high" counts when no human tag exists; AI "low"
-# is shown for verification and never published on its own. A rally the AI
-# leaves out is untagged (needs a human).
+# A human tag always wins. Where there is none, AI rally tags count, "low" ones
+# provisionally: they stay marked for verification in the tagger. A "low" line-up
+# waits for a human, because a wrong one shifts every rotation of the set. A rally
+# the AI leaves out is untagged (needs a human).
 AI_CONFIDENCE = ("high", "low")
+AI_COUNTS = {"rallies": ("high", "low"), "lineups": ("high",)}
 AI_DOUBT_FIELDS = {"rally": ("outcome", "player", "server", "reception", "t_serve", "t_end", "rally", "details"),
                    "lineup": ("zones", "setter", "libero", "libero_for", "first_server", "lineup")}
 AI_NOTE_MAX = 300
@@ -198,24 +200,26 @@ def load_ai_state(path, roster=None):
 
 
 def effective_state(human, ai):
-    """Human tags, plus AI high-confidence tags where no human tag exists.
+    """Human tags, plus the AI tags that count (AI_COUNTS) where no human tag exists.
 
     A rally a person cleared keeps no AI tag (the person rejected it). An AI's
     optional details are untested: the page shows them, but only a person's save
     publishes them. Returns
-    (state, report): report lists the AI tags used and the low-confidence ones
-    still waiting for a human."""
+    (state, report): report lists the AI tags used, which of them are provisional
+    (low confidence), and those still waiting for a human."""
     state = {k: dict(v) for k, v in human.items()}
-    report = {"ai_used": [], "ai_pending": []}
+    report = {"ai_used": [], "ai_provisional": [], "ai_pending": []}
     for kind, prefix in (("rallies", ""), ("lineups", "lineup ")):
         for key, ev in sorted(ai.get(kind, {}).items()):
             if key in human[kind] or (kind == "rallies" and key in human.get("cleared", {})):
                 continue
             if kind == "rallies" and human.get("winners", {}).get(key, {}).get("winner"):
                 continue  # the AI believed the scoreboard about who won it
-            if ev["confidence"] == "high":
+            if ev["confidence"] in AI_COUNTS[kind]:
                 state[kind][key] = {k: v for k, v in ev.items() if k != "details"}
                 report["ai_used"].append(prefix + key)
+                if ev["confidence"] == "low":
+                    report["ai_provisional"].append(prefix + key)
             else:
                 report["ai_pending"].append(prefix + key)
     return state, report
@@ -1479,7 +1483,7 @@ def load_sheet(path, match_id, roster, rows):
 
 
 def has_tags(repo, season, match_id, work=None):
-    """Anything to compile: a tag log, or AI pre-tags (a valid file with a high one)."""
+    """Anything to compile: a tag log, or AI pre-tags (a valid file with one that counts)."""
     p = paths(repo, season, match_id, work)
     if (p["tagging"] / "tags.jsonl").is_file():
         return True
@@ -1487,7 +1491,7 @@ def has_tags(repo, season, match_id, work=None):
         ai = load_ai_state(p["ai"], load_roster(repo, season, match_id))
     except TagError:
         return False
-    return any(ev["confidence"] == "high" for kind in ("rallies", "lineups") for ev in ai[kind].values())
+    return any(ev["confidence"] in counts for kind, counts in AI_COUNTS.items() for ev in ai[kind].values())
 
 
 def build_candidate(repo, season, match_id, work=None, sent=None):
