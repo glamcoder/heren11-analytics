@@ -28,13 +28,14 @@ OUTCOMES = ("ace", "kill", "block", "serve_error", "reception_error", "attack_er
 SKILLS = {"serve": ("ace", "error", "in_play"), "reception": ("positive", "difficult", "error"),
           "attack": ("kill", "error", "blocked_terminal", "continued"), "block": ("point", "touch", "error", "no_touch"),
           "dig": ("controlled", "difficult", "error"), "set": ("playable", "limited", "error")}
+# People are grouped by their main shirt number; a guest has only the shirt they wore.
 GROUPS = {  # name -> (columns to show, needs our line-up)
     "match": ("r.match_id, substr(m.date, 1, 10) AS date, m.opponent", False), "opponent": ("m.opponent", False),
     "set": ("r.set_no", False), "rotation": ("r.rotation", False), "serving": ("r.serving", False),
-    "outcome": ("r.winner, r.outcome", False), "server": ("r.server AS server_shirt", False),
+    "outcome": ("r.winner, r.outcome", False), "server": ("coalesce((SELECT s.player FROM shirts s WHERE s.shirt = r.server), r.server) AS server", False),
     "score_phase": ("CASE WHEN max(r.us_before, r.them_before) < 8 THEN 'opening' WHEN max(r.us_before, r.them_before) < 16 "
                     "THEN 'middle' ELSE 'closing' END AS score_phase", False),
-    "player": ("c.shirt, c.player", True), "lineup": ("l.six", True)}
+    "player": ("coalesce(c.player, c.shirt) AS player", True), "lineup": ("l.six", True)}
 SQL_ROWS, SQL_SECONDS, SQL_CHARS, SQL_MEMORY = 200, 5, 60_000, 256 * 1024 * 1024
 _SQL_SLOTS = threading.Semaphore(2)  # queries at the same time
 
@@ -396,7 +397,8 @@ class Analytics:
         if "player" in groups:
             joins += " JOIN on_court c ON c.match_id = r.match_id AND c.set_no = r.set_no AND c.rally = r.rally"
         if "lineup" in groups:
-            joins += (" JOIN (SELECT match_id, set_no, rally, group_concat(shirt, ' ') AS six FROM (SELECT * FROM on_court ORDER BY shirt) "
+            joins += (" JOIN (SELECT match_id, set_no, rally, group_concat(person, ' ') AS six FROM "
+                      "(SELECT *, coalesce(player, shirt) AS person FROM on_court ORDER BY person) "
                       "GROUP BY 1, 2, 3) l ON l.match_id = r.match_id AND l.set_no = r.set_no AND l.rally = r.rally")
         if any(GROUPS[g][1] for g in groups) and not lineup:
             where, lineup = f"{where} AND r.lineup_known = 1", True

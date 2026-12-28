@@ -7,6 +7,7 @@ player from scripts/player_stats.py, rotations from the published statistics. St
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import re
@@ -188,6 +189,9 @@ def _match(db, folder, mid, person, roles, videos):
         raise ValueError("statistics.json belongs to another match")
     raw = {n: (folder / n).read_bytes() if (folder / n).is_file() else None
            for n in ("rallies.csv", "player-actions.json", "team-sheet.json", "anchors.json", "manifest.json")}
+    # New raw files reach main some minutes before the statistics made from them (recordings.yml).
+    if any(hashlib.sha256((folder / name).read_bytes()).hexdigest() != digest for name, digest in team["source_sha256"].items()):
+        return "the recording changed and its statistics are not updated yet"
     manifest = json.loads(raw["manifest.json"])
     rows = list(csv.DictReader(raw["rallies.csv"].decode("utf-8").splitlines()))
     if analysis and storage.player_inputs_stale(folder, doc):

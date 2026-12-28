@@ -36,7 +36,7 @@ Claude, ChatGPT ──HTTPS──▶ Cloudflare Access (sign-in) ──tunnel─
 | `apps/mcp/server.py` | The MCP tools (official Python SDK), the sign-in check, and the refresh. |
 
 - **No second set of rules.** Line-ups, counts per player, rotations and league points come from the same scripts as the website. Only verified recordings are used, and a match without `season_rate_aggregation` stays out of percentages.
-- **Fresh data.** Every 15 minutes the server looks at `main` on GitHub and rebuilds when something changed. No deploy is needed for new matches. It needs no token. If new data can't be read, the version in use stays; `deploy.sh logs` says why.
+- **Fresh data.** Every 15 minutes the server looks at `main` on GitHub and rebuilds when something changed. No deploy is needed for new matches. It needs no token. A match whose recording just changed is left out until its statistics are updated too, usually a few minutes. If new data can't be read, the version in use stays; `deploy.sh logs` says why.
 - **Video links** use the YouTube alignment saved in the tagger. Without one, the link is marked as inexact.
 
 Try it on this computer, without sign-in:

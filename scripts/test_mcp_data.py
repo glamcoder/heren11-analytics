@@ -75,6 +75,18 @@ class DataTest(unittest.TestCase):
         # 45 and 54 are the same person.
         self.assertEqual(self.data.get_rally_stats(on_court=[45])["total"], self.data.get_rally_stats(on_court=[54])["total"])
 
+    def test_a_player_with_two_shirts_is_one_group(self):
+        known = {r["shirt"]: r["player"] for r in self.data.rows("SELECT * FROM shirts")}
+        second = {s for s, p in known.items() if s != p}
+        self.assertTrue(second)
+        by_player = {g["player"]: g["rallies"] for g in self.data.get_rally_stats(group_by=["player"])["groups"]}
+        self.assertEqual(by_player[45], self.data.get_rally_stats(on_court=[45])["total"]["rallies"])
+        servers = [g["server"] for g in self.data.get_rally_stats(group_by=["server"])["groups"]]
+        self.assertEqual(len(servers), len(set(servers)))
+        sixes = [{int(s) for s in g["six"].split()} for g in self.data.get_rally_stats(group_by=["lineup"])["groups"]]
+        self.assertFalse(second & (set(by_player) | set(servers) | set().union(*sixes)))
+        self.assertEqual({len(s) for s in sixes}, {6})
+
     def test_every_grouping_adds_up(self):
         for name in queries.GROUPS:
             result = self.data.get_rally_stats(match_ids=[JONAS], group_by=[name])
@@ -208,6 +220,15 @@ class BrokenDataTest(unittest.TestCase):
         self.assertNotIn(JONAS, counts)
         self.assertIn(CROONENBURG, counts)
         self.assertEqual(data.rows("SELECT has_rallies FROM matches WHERE match_id = ?", [JONAS])[0]["has_rallies"], 0)
+
+    def test_a_recording_newer_than_its_statistics_waits(self):
+        def change(_root, folder):
+            path = folder / "manifest.json"
+            path.write_text(json.dumps({**json.loads(path.read_text()), "changed": True}))
+        data, warnings = self.build(change)
+        self.assertTrue(any(JONAS in w and "not updated yet" in w for w in warnings))
+        self.assertEqual(data.rows("SELECT count(*) AS n FROM rallies WHERE match_id = ?", [JONAS])[0]["n"], 0)
+        self.assertGreater(data.rows("SELECT count(*) AS n FROM rallies")[0]["n"], 0)
 
     def test_a_substitution_without_a_score_leaves_the_line_up_unknown(self):
         def change(_root, folder):
