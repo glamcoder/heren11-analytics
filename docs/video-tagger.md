@@ -104,19 +104,19 @@ When the video-analysis skill has pre-tagged a match (`data/<season>/matches/<id
 | Sign | Meaning | What you do |
 |---|---|---|
 | **AI** ✓ (green) | AI tag with high confidence | Nothing. It counts as tagged. Open it to correct it if you disagree. |
-| **AI** ? (yellow) | AI tag with low confidence | Verify. The top of the fields says in one line what the AI saw, then what it doubted. A time in a doubt is a link to that moment. Correct anything wrong, then press **Enter**. |
+| **AI** ? (yellow) | AI tag with low confidence. It counts in the statistics until someone checks it. | Verify. The top of the fields says in one line what the AI saw, then what it doubted. A time in a doubt is a link to that moment. Correct anything wrong, then press **Enter**. |
 | ○ | No AI tag | Tag it as usual. |
 | ✓ | Tagged by a person | Done. A person's tag always wins over the AI's. |
 
 - The page opens at the first rally with ? or ○, and **N** jumps to the next one. A link with `&r=<set>.<rally>` (for example `?m=2017335&r=1.6`) opens that rally, so you can send a teammate the exact one.
 - Above the list you see what is left in this set ("35 to check, 3 to tag").
-- **Clear** (Delete) on a green or yellow rally rejects the AI's tag: the rally turns to ○ and the AI tag is not published. Tag it again to replace it, or press **Undo clear**.
+- **Clear** (Delete) on a green or yellow rally rejects the AI's tag: the rally turns to ○ and the AI tag is not sent. If it is already published, it stays until someone tags the rally. Tag it again to replace it, or press **Undo clear**.
 - An AI starting six with high confidence is used for rotation and server suggestions. A low one shows its doubts and is prefilled when you press **L**.
 - On the match list, the Tagged column adds the AI counts.
-- **Compile & validate** and **Send tags** use your tags plus the green AI ones. The report lists the AI tags used (`ai_used`) and the yellow ones still waiting (`ai_pending`), which are not published.
+- **Compile & validate** and **Send tags** use your tags, and the green and yellow AI ones where nobody tagged. The report lists the AI tags used (`ai_used`), the yellow ones among them (`ai_provisional`), and AI line-ups with low confidence (`ai_pending`), which are not published.
 - AI pre-tags can hold details too. They are shown for you to check, and are published only when you save the rally, also for a green one.
 - If the AI file is invalid, the page says so and works without it.
-- **Blind mode:** press **Hide AI suggestions** in the **⋯** menu to hide every AI suggestion, its signs, and the endings published earlier (some came from an AI analysis). Use it for rallies that will test the AI. The top bar then says "AI suggestions hidden". That stays on in this browser, also for other matches, until you click it. A link with `&blind=1` or `&blind=0` sets it too. It only changes what you see: compiling and publishing still use the green AI tags.
+- **Blind mode:** press **Hide AI suggestions** in the **⋯** menu to hide every AI suggestion, its signs, and the endings published earlier (some came from an AI analysis). Use it for rallies that will test the AI. The top bar then says "AI suggestions hidden". That stays on in this browser, also for other matches, until you click it. A link with `&blind=1` or `&blind=0` sets it too. It only changes what you see: compiling and publishing still use the AI tags.
 - When two models pre-tagged the match, a yellow rally that starts with "Both models agree" needs only a quick look. The others say where the models differ.
 
 ## Files

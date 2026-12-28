@@ -103,7 +103,7 @@ HS11 individual and rotation analytics (`statistics.json.player_analysis`) are o
 
 Proposed tags from the video-analysis skill for the video tagger (`.agents/skills/volleyball-match-analysis/references/ai-pretag.md`). One JSON object per line, in the tagger's `rally` or `lineup` event shape, plus `source: "ai"`, `confidence` (`high` or `low`), `doubts` (`[{field, note}]`, required for `low`; notes up to 300 characters, shirt numbers only, no names), and optional `model` and `details` (section 5e). The last line for a rally or set wins. A rally with no line is untagged.
 
-They are not published evidence. They enter `rallies.csv`, `player-actions.json`, and `anchors.json` only through the tagger's compile: a human tag wins, `high` counts where there is none, and `low` waits for a human. `scripts/tag_compile.py` (`validate_ai_event`, `load_ai_state`, `effective_state`) is the reference. `ai_tags.py validate` also checks the roster and that each outcome fits who served and won.
+They are not published evidence. They enter `rallies.csv`, `player-actions.json`, and `anchors.json` only through the tagger's compile: a human tag wins, and where there is none the AI's rally tag counts. A `low` one counts provisionally (owner's decision, 28 December 2026): it is published like a `high` one, with `outcome_confidence` `medium`, and the tagger keeps asking a person to check it. A `low` line-up waits for a human. `scripts/tag_compile.py` (`validate_ai_event`, `load_ai_state`, `effective_state`) is the reference. `ai_tags.py validate` also checks the roster and that each outcome fits who served and won.
 
 ## 5c. Team Sheet (`data/<season>/matches/<id>/team-sheet.json`)
 
