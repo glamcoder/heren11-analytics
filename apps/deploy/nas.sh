@@ -11,11 +11,13 @@
 #   videos/   optional fallback video files (or VIDEO_DIR in .env)
 #   publish/  working clone used by "Publish to GitHub" (kept across deploys)
 #   data/     match data pulled by "Pull from GitHub" (kept across deploys)
+#   mcp-data/ match data pulled by the MCP server (kept across deploys)
 #   .env      settings and secrets (written by deploy.sh, mode 600)
 #
 # Commands:
-#   activate  swap app.new in, (re)build and start tagger, roster and tunnel, check both
-#             apps answer; roll back on failure
+#   activate  swap app.new in, (re)build and start the apps and the tunnel, check that
+#             tagger and roster answer; roll back on failure.
+#             The MCP server only gives a warning
 #   rollback  swap app.old back in and restart
 #   status | logs | restart | down
 #
@@ -81,6 +83,13 @@ probe_roster() {
 u.urlopen('http://127.0.0.1:8766/healthz', timeout=4)" >/dev/null 2>&1
 }
 
+has_mcp() { compose config --services 2>/dev/null | grep -qx mcp; }
+
+probe_mcp() {
+  compose exec -T mcp python3 -c "import urllib.request as u
+u.urlopen('http://127.0.0.1:8768/healthz', timeout=4)" >/dev/null 2>&1
+}
+
 tunnel_up() {  # "running", not merely present: with a wrong token it keeps restarting
   id=$(compose ps -q cloudflared 2>/dev/null | head -1)
   [ -n "$id" ] && [ "$($DOCKER inspect -f '{{.State.Status}}' "$id" 2>/dev/null)" = running ]
@@ -105,10 +114,24 @@ start_tunnel() {
   fi
 }
 
+# The MCP server is an extra: if it fails, say so and leave the other apps running.
+start_mcp() {
+  if compose up -d --build --force-recreate --no-deps mcp; then
+    i=0
+    while [ $i -lt "${WAIT_TRIES:-30}" ]; do
+      if probe_mcp; then say "mcp is up"; return 0; fi
+      i=$((i + 1)); sleep 2
+    done
+  fi
+  say "warning: the MCP server did not start; the other apps are fine. Last log lines:" >&2
+  compose logs --tail 30 mcp >&2 || true
+  return 0
+}
+
 start() {
   # The apps are always recreated: their code folder was swapped.
   apps=tagger
-  if has_roster; then apps="tagger roster"; fi
+  if has_roster; then apps="$apps roster"; fi
   # start runs inside `if`, where set -e is off: fail here, or a probe could pass
   # against the old container that a failed `up` left running.
   # shellcheck disable=SC2086
@@ -118,6 +141,7 @@ start() {
   fi
   if wait_up; then
     if has_roster; then say "roster is up"; fi
+    if has_mcp; then start_mcp; fi
     say "tagger is up: revision $(cat "$NAS_DIR/app/REVISION" 2>/dev/null || echo unknown)"
     return 0
   fi
@@ -159,6 +183,9 @@ case $CMD in
     if probe; then say "tagger: answering"; else say "tagger: NOT answering"; fi
     if has_roster; then
       if probe_roster; then say "roster: answering"; else say "roster: NOT answering"; fi
+    fi
+    if has_mcp; then
+      if probe_mcp; then say "mcp: answering"; else say "mcp: NOT answering"; fi
     fi
     if tunnel_up; then say "tunnel: running"; else say "tunnel: NOT running (start everything with: restart)"; fi
     ;;

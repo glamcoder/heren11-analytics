@@ -1,6 +1,6 @@
-# The team's apps behind one Cloudflare tunnel: tagger (http://tagger:8765) and
-# roster (http://roster:8766). See docs/video-tagger.md ("Hosting") and docs/roster-app.md.
-# All three containers start, stop and roll back together, so an app is never up without the tunnel.
+# The team's apps behind one Cloudflare tunnel: tagger (http://tagger:8765), roster (http://roster:8766)
+# and the MCP server (http://mcp:8768). See docs/video-tagger.md ("Hosting"), docs/roster-app.md and
+# docs/mcp-server.md. All containers start, stop and roll back together, so an app is never up without the tunnel.
 # Deployed to a NAS with apps/deploy/deploy.sh; by hand from a checkout:
 #   cp .env.example .env   # then fill it in
 #   docker compose up -d --build
@@ -74,6 +74,34 @@ services:
       timeout: 5s
       start_period: 10s
     # egress: talks to Nevobo.
+    networks: [internal, egress]
+
+  mcp:
+    build: ../mcp
+    mem_limit: 768m  # so that a heavy question can't take the memory of the NAS
+    image: hs11-mcp:local
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # Its own Access application, with Managed OAuth. Empty tag: the server runs but answers nobody.
+      MCP_ACCESS_DOMAIN: ${TAGGER_ACCESS_DOMAIN:-}
+      MCP_ACCESS_AUD: ${MCP_ACCESS_AUD:-}
+      MCP_ORIGIN: ${MCP_ORIGIN:-https://mcp.heren11.nl}
+      GITHUB_REPO: ${GITHUB_REPO:-glamcoder/heren11-analytics}
+      MCP_DATA_DIR: /data
+      MCP_VIDEOS_DIR: /work
+      HOME: /tmp
+    volumes:
+      - ${REPO_DIR:-../..}:/repo:ro
+      # Read for the YouTube alignment saved in the tagger, nothing else.
+      - ${WORK_DIR:-../../recordings/work}:/work:ro
+      # Writable: match data pulled from GitHub.
+      - ${MCP_DATA_DIR:-../../.mcp-data}:/data
+    # egress: github.com for data, cloudflareaccess.com for sign-in checks.
     networks: [internal, egress]
 
   cloudflared:

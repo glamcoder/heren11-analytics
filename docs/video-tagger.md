@@ -161,7 +161,7 @@ Compiling refuses: a corrected winner that leaves the set on another final score
 
 ## Hosting
 
-To let teammates tag from their own browsers, run the tagger in Docker behind a Cloudflare tunnel (`apps/deploy/`). It is set up for a NAS such as Synology, but runs on any Docker host. The same Docker project also runs the [roster app](roster-app.md), so all commands below cover both apps and their shared tunnel.
+To let teammates tag from their own browsers, run the tagger in Docker behind a Cloudflare tunnel (`apps/deploy/`). It is set up for a NAS such as Synology, but runs on any Docker host. The same Docker project also runs the [roster app](roster-app.md) and the [MCP server](mcp-server.md), so all commands below cover all of them and their shared tunnel.
 
 ```
 browser ──HTTPS──▶ Cloudflare ──tunnel──▶ cloudflared ──(internal network)──▶ tagger :8765
@@ -178,7 +178,7 @@ Everything runs from your own checkout. The NAS needs only SSH, `tar` and Docker
    - `.env`: `TAGGER_ACCESS_DOMAIN` (`<team>.cloudflareaccess.com`), `TAGGER_ACCESS_AUD` (the Access application's audience tag), `TAGGER_ORIGIN` (`https://` plus the hostname), `TUNNEL_TOKEN`, and `PUID`/`PGID` (run `id` on the NAS). Set `VIDEO_DIR` to a NAS folder only if you want the local-file fallback. `TAGGER_TUTORIAL` (optional) is the YouTube link of a how-to video; the page then shows **Tutorial** in its header.
    - `remote.env`: `NAS_SSH` (a name from `~/.ssh/config` works best), `NAS_DIR`, and `NAS_DOCKER`.
 4. Run `apps/deploy/deploy.sh check`. It checks the settings, SSH, the folder and the user id, and changes nothing.
-5. Optionally, run `apps/deploy/deploy.sh smoke`. It builds the image here and tests on `127.0.0.1` that both apps start and refuse strangers (needs Docker locally).
+5. Optionally, run `apps/deploy/deploy.sh smoke`. It builds the image here and tests on `127.0.0.1` that the apps start and refuse strangers (needs Docker locally).
 6. Run `apps/deploy/deploy.sh deploy`. To bring the tags you already made here, run `apps/deploy/sync_tags.py push` once.
 
 **Passwords.** Each `deploy.sh` or `sync_tags.py` run logs in over SSH once and does everything through that connection. So a deploy asks for the SSH password once, then once more for `sudo`. With an SSH key on the NAS, only the `sudo` question remains.
@@ -188,7 +188,7 @@ Everything runs from your own checkout. The NAS needs only SSH, `tar` and Docker
 1. Checks `.env`. GitHub runs the tests on every pull request, so deploy commits from `main`; `--with-tests` runs the tagger and roster tests here first.
 2. Uploads the committed `HEAD` as a `git archive` to `NAS_DIR/app.new`, with its commit id in `REVISION` and its commit time in `REVISION_DATE`. Only tracked files go: uncommitted changes, video, `recordings/work/` and secrets never leave this way.
 3. Writes your `.env` to `NAS_DIR/.env` (mode 600), adding the NAS paths.
-4. Runs `nas.sh activate` on the NAS. It keeps the running release as `app.old`, moves `app.new` into place and runs `docker compose up -d --build` for both apps. A running tunnel is left alone, unless its settings changed or you add `--with-tunnel`. Then it waits up to 60 s for the tagger and the roster app to answer. If either doesn't, it moves the previous release back and restarts it.
+4. Runs `nas.sh activate` on the NAS. It keeps the running release as `app.old`, moves `app.new` into place and runs `docker compose up -d --build` for the apps. A running tunnel is left alone, unless its settings changed or you add `--with-tunnel`. Then it waits up to 60 s for the tagger and the roster app to answer. If either doesn't, it moves the previous release back and restarts it.
 
 The image is built on the NAS from `apps/deploy/Dockerfile`, which holds only Python and ffprobe. It is cached, so later deploys rebuild nothing unless the Dockerfile changed. The code is mounted from `app/`, so a deploy only swaps folders and restarts the two apps.
 
@@ -201,6 +201,7 @@ Folder layout on the NAS:
 | `NAS_DIR/videos/` | Default fallback video folder (or `VIDEO_DIR`). |
 | `NAS_DIR/publish/` | Working clone used by **Send tags**. |
 | `NAS_DIR/data/` | Match data fetched by **Pull from GitHub** (see below). Safe to delete: the tagger then uses `app/`. |
+| `NAS_DIR/mcp-data/` | Match data fetched by the MCP server. Safe to delete. |
 | `NAS_DIR/.env` | Settings and secrets. |
 
 **Day to day**
@@ -209,10 +210,10 @@ Folder layout on the NAS:
 |---|---|
 | **Pull from GitHub** (match list) | Fetch the latest matches from `main` without a deploy. |
 | `apps/deploy/deploy.sh deploy` | Ship the committed `HEAD` (new tagger code, and its match data). |
-| `apps/deploy/deploy.sh status` | Deployed revision, containers, whether both apps answer, and whether the tunnel runs. |
+| `apps/deploy/deploy.sh status` | Deployed revision, containers, whether the apps answer, and whether the tunnel runs. |
 | `apps/deploy/deploy.sh logs` | Last 100 log lines of all containers. |
 | `apps/deploy/deploy.sh rollback` | Swap back to the previous release. |
-| `apps/deploy/deploy.sh restart` / `down` | Restart both apps, or stop everything. `restart` also brings back a missing tunnel. |
+| `apps/deploy/deploy.sh restart` / `down` | Restart the apps, or stop everything. `restart` also brings back a missing tunnel. |
 | `--with-tunnel` | Add to `deploy`, `restart` or `rollback` to restart a running tunnel too. |
 | `apps/deploy/sync_tags.py status` | Tag lines on each side, and how many each side is missing. |
 | `apps/deploy/sync_tags.py pull` | Bring the team's tags home (append only; add `--dry-run` to preview). |
